@@ -1180,11 +1180,129 @@ def test_an_amendment_scope_that_no_longer_differs_REFUSES_by_naming_it(tmp_path
     assert values is None
     assert "(SR-001)" in why and "differs from its" in why, why
     assert "SR-002" not in why, why
-    # A scope naming a row the spine no longer has refuses the same way.
+    # A scope naming a row neither the live registry nor its recorded copy
+    # holds refuses too, naming it.
     values, why = ab.amendment_brief.amendment_values(
         repo, _am_row(Adjudicates="SR-404")
     )
     assert values is None and "(SR-404)" in why, why
+
+
+# --- a scoped row the lane removed is briefed as a removal ----------------------
+#
+# A row the recorded copy holds approved and the live registry no longer
+# carries is a retirement the sitting rules: its approved cells are the
+# `before`, the removal is the `after`, and its tier is counted like a drifted
+# row's. A scope token naming a row in neither home refuses by name.
+
+_TC_002 = (
+    "TC-002,LLR-001,unit,run the subtraction check,fast,the difference is right,"
+    "yes,tests/test_demo.py::test_sub,Approved,P1\n"
+)
+_REMOVED_AFTER = "    - after: ({})".format(baseline_snapshot.ROW_REMOVED)
+
+
+def _removed_tc_repo(tmp_path):
+    """The demo spine plus an approved TC-002, seeded, then TC-002 deleted
+    from the live registry: a retirement in a chained tier."""
+    repo = _spine_repo(tmp_path)
+    tcs = repo / "docs" / "test" / "test-cases.csv"
+    tcs.write_text(tcs.read_text(encoding="utf-8") + _TC_002, encoding="utf-8")
+    baseline_snapshot.copy_live(repo, seed=True)
+    tcs.write_text(SPINE_TCS, encoding="utf-8")
+    return repo
+
+
+def _removed_da_repo(tmp_path):
+    """The demo spine plus an approved DA-001 and SUR-001, seeded, then DA-001
+    deleted from the live registry: a retirement in an unchained tier."""
+    repo = _spine_repo(tmp_path)
+    path = repo / "docs" / "requirements" / "assumptions.toml"
+    path.write_text(_ASSUMPTION_TOML.format("it holds", "stand-in"), encoding="utf-8")
+    baseline_snapshot.copy_live(repo, seed=True)
+    path.write_text(
+        _ASSUMPTION_TOML.format("x", "stand-in").split("\n\n", 1)[1], encoding="utf-8"
+    )
+    return repo
+
+
+def _recorded_digest(repo, rel, id_col, rid):
+    """The approved-text digest of row `rid` as its recorded copy holds it."""
+    recorded = baseline_snapshot.rows_for(baseline_snapshot.load_all(repo), rel, id_col)
+    return acceptance_record.approved_text_digest(rel, id_col, recorded[rid])
+
+
+def _removal_block(rows, kind, rid):
+    """The rendered block of removed row `rid`: its header line onward."""
+    lines = rows.splitlines()
+    head = "- {} {} ({})".format(kind, rid, baseline_snapshot.ROW_REMOVED)
+    assert head in lines, rows
+    return lines[lines.index(head) :]
+
+
+def test_a_removed_scoped_tc_is_briefed_as_a_removal(tmp_path):
+    repo = _removed_tc_repo(tmp_path)
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="TC-002")
+    )
+    assert why is None, why
+    block = _removal_block(values["rows"], "TC", "TC-002")
+    assert "    - before: the difference is right" in block, block
+    assert block.count(_REMOVED_AFTER) == len([b for b in block if "before:" in b])
+    assert TC_TOML in values["baseline"], values["baseline"]
+    assert "THE DIAL FOR THIS ROW: the TC tier(s)" in values["aftermath"]
+    digest = _recorded_digest(repo, TC_TOML, "TC-ID", "TC-002")
+    assert _JUDGED.findall(values["identity"]) == [("TC-002", digest)]
+
+
+def test_a_removed_scoped_assumption_is_briefed_as_a_removal(tmp_path):
+    repo = _removed_da_repo(tmp_path)
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="DA-001")
+    )
+    assert why is None, why
+    block = _removal_block(values["rows"], "DA", "DA-001")
+    assert "    - before: it holds" in block, block
+    assert _REMOVED_AFTER in block, block
+    assert "docs/requirements/assumptions.toml" in values["baseline"]
+    rel = "docs/requirements/assumptions.toml"
+    digest = _recorded_digest(repo, rel, "DA-ID", "DA-001")
+    assert _JUDGED.findall(values["identity"]) == [("DA-001", digest)]
+
+
+@pytest.mark.parametrize(
+    "repo_of, kind, rid",
+    [(_removed_tc_repo, "TC", "TC-002"), (_removed_da_repo, "DA", "DA-001")],
+    ids=["chained", "unchained"],
+)
+def test_a_combined_sitting_briefs_a_removed_scoped_row(tmp_path, repo_of, kind, rid):
+    repo = repo_of(tmp_path)
+    row = _am_row(Brief="combined", Adjudicates="amendment:" + rid)
+    text = _composed(repo, row)
+    _removal_block(text, kind, rid)
+    assert _REMOVED_AFTER in text, text
+    assert rid in ab.requested_identities(text), text
+
+
+def test_a_scope_token_in_neither_home_refuses_naming_it(tmp_path):
+    repo = _removed_tc_repo(tmp_path)
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="TC-002;TC-404")
+    )
+    assert values is None
+    assert "(TC-404)" in why and "neither" in why, why
+    assert "TC-002" not in why, why
+
+
+def test_a_present_undrifted_scoped_row_still_drops_beside_a_removal(tmp_path):
+    repo = _removed_tc_repo(tmp_path)
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SR-001;TC-002")
+    )
+    assert why is None, why
+    shown = re.findall(r"^- (\S+) (\S+)", values["rows"], re.M)
+    assert shown == [("TC", "TC-002")], values["rows"]
+    assert [rid for rid, _d in _JUDGED.findall(values["identity"])] == ["TC-002"]
 
 
 def test_an_amended_row_under_two_SRs_is_rendered_once(tmp_path):

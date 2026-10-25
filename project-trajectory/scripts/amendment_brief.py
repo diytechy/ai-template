@@ -216,7 +216,11 @@ def amendment_values(root, row):
     model = tr.reattest_model(root, reg.srs, reg.llrs, reg.tcs)
     lines, tiers, chained = _amended_rows(model, scope)
     more, more_tiers, unchained = _unchained_amended_rows(root, scope)
-    lines, tiers = lines + more, tiers | more_tiers
+    gone, gone_tiers, removed, unknown = _removed_amended_rows(root, scope)
+    if unknown:
+        why = "the scope names ({}), which neither the live registries nor their {} copy hold, so it names no row to rule on: re-mint the row"
+        return None, why.format(", ".join(unknown), baseline_snapshot.SNAPSHOT_DIR)
+    lines, tiers = lines + more + gone, tiers | more_tiers | gone_tiers
     if not lines:
         # One refusal for every way the SCOPED population empties, naming the
         # scope: a repo-wide "nothing to judge" beside it would be two answers
@@ -239,7 +243,7 @@ def amendment_values(root, row):
         "rows": "\n".join(lines),
         "aftermath": _aftermath(root, tiers),
         "questions": questions,
-        "identity": _identity(root, chained, unchained),
+        "identity": _identity(root, chained, unchained + removed),
         # The amended needs make this a decomposition round (`plan_briefs`);
         # the amended SRs' needs join its parents.
         plan_briefs.HAT_PARENTS: ((), needs, [r for k, r in chained if k == "SR"]),
@@ -258,12 +262,21 @@ def _amended_rows(model, scope):
     chains, cells_of = _scoped_chain_rows(model, scope)
     lines = []
     for (kind, rid), sids in chains.items():
-        lines.append("- {} {} (chain of {})".format(kind, rid, ", ".join(sids)))
-        for name, before, after in cells_of[(kind, rid)]:
-            lines.append("  - {}".format(name))
-            lines.append("    - before: {}".format(before or "(empty)"))
-            lines.append("    - after: {}".format(after or "(empty)"))
+        head = "- {} {} (chain of {})".format(kind, rid, ", ".join(sids))
+        lines += _cell_block(head, cells_of[(kind, rid)])
     return lines, {kind for kind, _rid in chains}, list(chains)
+
+
+def _cell_block(head, cells):
+    """One shown row's block: `head`, then each approved cell's name and its
+    before and after, an empty side shown as `(empty)`.
+
+    Implements: SR-146, LLR-167"""
+    lines = [head]
+    for name, before, after in cells:
+        lines += ["  - " + name, "    - before: " + (before or "(empty)")]
+        lines.append("    - after: " + (after or "(empty)"))
+    return lines
 
 
 def _scoped_chain_rows(model, scope):
@@ -313,12 +326,36 @@ def _unchained_amended_rows(root, scope):
                 continue
             shown.add(kind)
             rows.append((rid, rel, id_col, row))
-            lines.append("- {} {}".format(kind, rid))
-            for name, before, after in cells:
-                lines.append("  - {}".format(name))
-                lines.append("    - before: {}".format(before or "(empty)"))
-                lines.append("    - after: {}".format(after or "(empty)"))
+            lines += _cell_block("- {} {}".format(kind, rid), cells)
     return lines, shown, rows
+
+
+def _removed_amended_rows(root, scope):
+    """`(lines, tiers, shown, unknown)` for the scoped rows the recorded copy
+    holds approved and the live registry no longer carries, in every tier the
+    amendment brief serves (`baseline_snapshot.removed_rows`): each rendered as
+    a removal, its approved cells as `before` and the removal as `after`; the
+    tiers those rows sit in; each such row's `(row id, registry, id column,
+    recorded row)`; and the scope's ids that neither a live registry nor the
+    recorded copy holds.
+
+    A removed row is in no live model, so neither the chain model nor
+    `tier_owing` can show it; the recorded copy is the only home its approved
+    text has left. A removed row of a tier this brief does not serve drops.
+
+    Implements: SR-146, LLR-167"""
+    snapshot = baseline_snapshot.load_all(root)
+    removed, unknown = baseline_snapshot.removed_rows(root, scope, snapshot)
+    lines, tiers, shown = [], set(), []
+    gone = "({})".format(baseline_snapshot.ROW_REMOVED)
+    for rel, id_col, rid, cells, row in removed:
+        kind = id_col[: -len("-ID")]
+        if kind in _REGISTRY_OF:
+            head = "- {} {} {}".format(kind, rid, gone)
+            lines += _cell_block(head, [(n, b, gone) for n, b, _a in cells])
+            tiers.add(kind)
+            shown.append((rid, rel, id_col, row))
+    return lines, tiers, shown, unknown
 
 
 def _identity(root, chained, unchained):

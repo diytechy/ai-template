@@ -9848,6 +9848,9 @@ matches the new one instead.
   parses to the same rulings with or without them.
 - `PROCESS.md` §1, `prompts/spine-questions.md` (c3) and the shipped roster
   template's header state the review-record rule in place of the record.
+- The amendment sitting brief now briefs a scoped row that the approved
+  copy holds and the live registry lacks as a removal for the sitting to
+  rule, and refuses a scope token naming a row in neither.
 
 **What to do.**
 
@@ -9866,6 +9869,7 @@ matches the new one instead.
 `scripts/plan_briefs.py`, `scripts/adjudicate_brief.py`,
 `scripts/amendment_brief.py` (new: the amendment brief's arm, moved out of
 `scripts/adjudicate_brief.py`, which imports it),
+`scripts/baseline_snapshot.py`,
 `prompts/adjudicate-first-approval.template.md`,
 `prompts/adjudicate-amendment.template.md`, `prompts/spine-questions.md`,
 `prompts/CATALOG.md`, `registries/hats.template.toml` (its header comment
