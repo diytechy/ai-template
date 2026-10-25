@@ -9867,8 +9867,9 @@ matches the new one instead.
 `prompts/adjudicate-first-approval.template.md`,
 `prompts/adjudicate-amendment.template.md`, `prompts/spine-questions.md`,
 `prompts/CATALOG.md`, `registries/hats.template.toml` (its header comment
-only) and `PROCESS.md`. One `scope: this-repo`
-skill changed too, only if you vendored it: `skills/coordinator-cycle/`.
+only) and `PROCESS.md`. Two `scope: this-repo`
+skills changed too, only if you vendored them: `skills/coordinator-cycle/`
+and `skills/byte-budget-guard/SKILL.md`.
 
 ## 5. Promotion: when this pack stops being prose
 

@@ -54,3 +54,17 @@ alternative = "Re-grade REVIEW-A F1 to MINOR as REVIEW-B graded it, and go to th
 reversal_cost = "Low: one text fix round."
 why_not_escalated = "SKILL section 3, Iterate step 4 (triage and re-grades recorded here); recorded for confirm or overrule."
 review = ""
+
+[decision.D-008]
+decided = "Fix round 2 (one fresh kit-builder, both stages in one dispatch; both coverage plans gated to exit 0 and re-run by the coordinator). Round 2's REVIEW-A F1 with REVIEW-B F1 is fixed at its one owning definition, the recipe's 'Terra, first turn' bullet (a decomposition-round turn's HATS names each need it amends, each need a new SR sits under and each need an SR it amends names), with the skill's dispatch step reduced to a pointer there, mkprompt.py's docstring and the prompts test comment aligned; the author template's round test is unchanged and true. Its regression test, test_the_spine_authors_hats_value_puts_the_sittings_questions, composes the sitting for an amended SN-001 plus an amended SR-002 under SN-002 and runs the real mkprompt.py; the builder ran it red with the pre-fix value HATS=SN-001 (need-b missing) and green with the rule's value; the recipe pin test_the_cycle_names_the_hats_slot_at_dispatch now requires the rule in all three copies (red on the old text). REVIEW-B F2: the RESYNC entry names the byte-budget-guard skill. REVIEW-A F2 excluded as re-graded (D-007). The builder weighed mkprompt.py deriving the needs from the change set and rejected it: the intent turn has no change set yet."
+alternative = "Have mkprompt.py derive the needs from the lane's change set."
+reversal_cost = "Low: recipe text and one test."
+why_not_escalated = "Within the spec's surface; recorded for confirm or overrule."
+review = ""
+
+[decision.D-009]
+decided = "The convergence map for counted round 3 (the cap's last round, convergence stance; revisions 8 and 33), recorded before its render. Every accepted finding maps to a regression test the builder ran red on the pre-fix code, or to checkable evidence: round 1 REVIEW-A F1 -> tests/test_adjudicate_brief.py::test_an_amendment_round_reaches_the_need_of_every_sr_it_judges and ::test_a_combined_round_reaches_the_need_of_an_sr_another_section_amends (fix round 1's red run: 7 failed at their own assertions); round 1 REVIEW-A F2 and REVIEW-B F2 -> tests/test_prompts.py::test_mkprompt_asks_only_the_hats_of_the_needs_the_turn_names; round 1 REVIEW-B F3 -> tests/test_prompts.py::test_mkprompt_refuses_a_hats_value_naming_no_need (four cases, exit 0 before); round 1 REVIEW-B F4 -> the corrected text at project-trajectory/PROCESS.md section 1 (the sitting's verdict names each hat's outcome as its review record; the questions are regenerated, never hand-copied); round 1 REVIEW-B F1 -> SUCCESSOR, sitting 004 (no fix in this lane); round 2 REVIEW-A F1 and REVIEW-B F1 -> tests/test_adjudicate_brief.py::test_the_spine_authors_hats_value_puts_the_sittings_questions and the recipe pin tests/test_prompts.py::test_the_cycle_names_the_hats_slot_at_dispatch; round 2 REVIEW-A F2 -> re-graded (D-007): the checkpoint sitting's verdict, its acts and TC-211's re-judge; round 2 REVIEW-B F2 -> the corrected RESYNC entry text (names skills/byte-budget-guard/SKILL.md). The map is complete, so round 3 may render."
+alternative = "None: a round that cannot be mapped in full does not start."
+reversal_cost = "None."
+why_not_escalated = "SKILL section 3, the convergence map."
+review = ""

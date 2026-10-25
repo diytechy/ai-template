@@ -8,9 +8,10 @@ template names a machine.
 
 `HATS` is computed, not substituted: `none` for a turn that adds no SR under a
 need and amends no need, which fills the stated no-round line; otherwise the
-`;`-joined SN ids the turn amends or adds an SR under, which fills the
-questions of that decomposition round's applicable hats, computed by the kit from the
-lane worktree (`<WTROOT>/<LANE_SLUG>`): its hats roster, its needs and the work
+`;`-joined SN ids of every need the round's sitting reaches (each need the
+turn amends, each need a new SR sits under and each need an SR it amends
+names), which fills the questions of that decomposition round's applicable
+hats, computed by the kit from the lane worktree (`<WTROOT>/<LANE_SLUG>`): its hats roster, its needs and the work
 item `WI`, each named need widened by the work item's tags; the work item's own
 SR-Refs and SpecRef add no parent, as in the round's sitting. A value naming no
 need, an unknown work item or a roster that cannot be read refuses (exit 2).

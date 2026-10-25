@@ -40,6 +40,7 @@ from conftest import (
     pin_autocrlf,
     run_py,
     set_process_key,
+    ROOT,
     SCRIPTS,
 )
 
@@ -2241,6 +2242,48 @@ def test_a_combined_round_reaches_the_need_of_an_sr_another_section_amends(
         assert text.count(question) == 1, question
         assert text.index(question) > head, question
     assert "unreached question?" not in text
+
+
+_MKPROMPT = ROOT / "scripts" / "coordinator" / "mkprompt.py"
+_AUTHOR_TEMPLATE = ROOT / "scripts" / "coordinator" / "terra-spine-prompt.template.md"
+
+
+def test_the_spine_authors_hats_value_puts_the_sittings_questions(tmp_path):
+    # A turn that amends SN-001 (need-a) and SR-002 (under SN-002, need-b) is
+    # a decomposition round. Its HATS value names each need the sitting
+    # reaches: the amended need and the need the amended SR names. The real
+    # author prompt then asks exactly the sitting's questions.
+    repo = _hat_repo(tmp_path, amend_need=True, amended_sr=True)
+    sitting = _composed(repo, _am_row(Adjudicates="SN-001;SR-002"))
+    spec = {column: "" for column in wi_convert.COLUMNS}
+    spec.update({"WI-ID": "WI-301", "Title": "a mixed amendment", "Status": "queued"})
+    wi_convert.write_spec_file(repo / "docs" / "work", spec)
+    out = tmp_path / "author-prompt.md"
+    proc = run_py(
+        [
+            _MKPROMPT,
+            _AUTHOR_TEMPLATE,
+            out,
+            "WI=WI-301",
+            "LANE=" + repo.name,
+            "WTROOT=" + repo.parent.as_posix(),
+            "PY=python",
+            "BASE=0000000",
+            "SPEC=docs/work/unused.md",
+            "CHANGES=SN-001;SR-002",
+            "TESTS=",
+            "HATS=SN-001;SN-002",
+        ],
+        cwd=tmp_path,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    author = out.read_text(encoding="utf-8")
+
+    def asked(text):
+        return {question for question in _HAT_QUESTIONS if question in text}
+
+    assert "need-b question?" in asked(sitting)
+    assert asked(author) == asked(sitting)
 
 
 _OVERRIDE = (

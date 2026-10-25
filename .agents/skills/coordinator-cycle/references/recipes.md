@@ -125,11 +125,14 @@ Contents: 1 Invocations · 2 Claiming · 3 Landing · 4 Rebasing ·
     does not request a whole subtree or arms map. At the intent turn fill
     `CHANGES=none` and leave `TESTS=` empty: no build has run, so there is
     no change list and no lane test yet.
-  - Fill `HATS` at every turn: the `;`-joined SN ids the set amends or
-    adds an SR under, and `mkprompt.py` puts the applicable hats'
-    questions in the prompt, computed from the lane's roster, needs and
-    work item; `HATS=none` for any other set states that the turn is no
-    decomposition round. A missing or empty `HATS` refuses.
+  - Fill `HATS` at every turn. A set that amends a need or adds an SR
+    under one is a decomposition round: give the `;`-joined SN ids of
+    every need its sitting reaches, which are each need it amends, each
+    need a new SR sits under and each need an SR it amends names, and
+    `mkprompt.py` puts the applicable hats' questions in the prompt,
+    computed from the lane's roster, needs and work item. `HATS=none`
+    for any other set states that the turn is no decomposition round. A
+    missing or empty `HATS` refuses.
   - Commit a turn's log before the next turn: the call commits it in the
     lane, and after an exit 4 commit the named log yourself. The resumed
     turn reads its session id from that committed log: a lane resumed

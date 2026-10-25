@@ -538,9 +538,8 @@ def test_the_terra_brief_has_an_intent_form_before_build_round_1():
 # A decomposition round's sitting brief carries the applicable hats' questions
 # through an optional `{hats}` slot the two spine sitting templates declare;
 # the spine author's prompt carries the same block through `@HATS@`, which the
-# prompt filler computes from the lane's work item and the needs the turn
-# amends or adds an SR under, or fills with the stated no-round line for
-# `none`.
+# prompt filler computes from the lane's work item and the needs the turn's
+# sitting reaches, or fills with the stated no-round line for `none`.
 
 
 @pytest.mark.parametrize("key", [pr.ADJUDICATE_FIRST_APPROVAL, pr.ADJUDICATE_AMENDMENT])
@@ -690,6 +689,9 @@ def test_the_cycle_names_the_hats_slot_at_dispatch(copy):
     )
     assert match, "no Terra first-turn bullet"
     assert "HATS" in match.group(0)
+    # A round's sitting also reaches the need each amended SR names, so the
+    # author's value must name it too.
+    assert "each need an SR it amends names" in " ".join(match.group(0).split())
 
 
 def test_both_builder_briefs_search_before_minting_a_file_or_function():
