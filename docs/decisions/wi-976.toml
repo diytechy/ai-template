@@ -103,3 +103,10 @@ alternative = "None: the gate always runs after the checkpoint."
 reversal_cost = "None."
 why_not_escalated = "SKILL section 3, Checkpoint step 4."
 review = ""
+
+[decision.D-015]
+decided = "The gate over the checkpoint tip 452eec010 (uncounted, convergence stance after the D-014 map; REVIEW-B the Claude Opus high stand-in, ruling 7, launched first): REVIEW-A Sol 013-REVIEW-A-452eec0.md APPROVE findings=0; REVIEW-B 014-REVIEW-B-452eec0.md APPROVE findings=1, one MINOR: SR-165's approved rationale changed though the spec's change set does not name SR-165. Disposition, no fix after the gate (wi-935 D-005): the edit is the remedy of round 3 REVIEW-A's for-clarity finding (SR-161 no longer has the form SR-165's rationale compared itself to; an approved cell the change makes untrue may be amended), sitting 012 judged it CLARITY, and the act re-attests it; the gate MINOR is listed as a follow-up for the owner's confirm or overrule rather than reverted. The gate passes: no BLOCKER or MAJOR."
+alternative = "Restore SR-165's clause and leave the stale cross-reference for a follow-up row."
+reversal_cost = "Low: one rationale clause."
+why_not_escalated = "SKILL section 3, Checkpoint step 4, and the recipes' gate-MINOR rule; recorded for confirm or overrule."
+review = ""
