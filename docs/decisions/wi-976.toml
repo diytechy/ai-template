@@ -124,3 +124,10 @@ alternative = "A reviewed ratchet baseline entry for adjudicate_brief.py at 1009
 reversal_cost = "Medium: a module split the gate reviews; reverting it is a move back."
 why_not_escalated = "The recipes rule the ratchet (decompose, never bump) and the module is the spec's named surface; recorded for confirm or overrule."
 review = ""
+
+[decision.D-018]
+decided = "The post-gate fix's checkpoint (SKILL section 3, Checkpoint; the one more checkpoint a fix after the gate owes). Terra (the lane's retained session, resumed) reconciled the three rows the fix makes owe text: LLR-167's detail gains one clause stating the removal briefing, the neither-home refusal and the undrifted drop; TC-161's method gains the matching sentence (its expected states no per-outcome list, so it stays); LLR-273's detail corrects only the moved helper's module qualifier. A mechanical check confirmed only those three cells moved, every approved sentence survives verbatim (LLR-273's one changed sentence is the qualifier alone), LF throughout, and no added LLR text carries a shall. LLR-271's code_symbol gained the shared removal reader as a traced-only change, its text unchanged. The whole set is re-sat at once as sitting 015 (wi-958 D-014), its scope sitting 012's plus the three rows above and the retired LLR-297 and TC-312, which the fixed composer now briefs as removals; it judges SN-036 again, so by the plan's P9 step 6 TC-211's sample moves to it: B' = docs/reviews/wi-976/015-ADJUDICATE-91ed238.brief.md and V' = docs/reviews/wi-976/015-ADJUDICATE-91ed238.md, TC-211's inputs naming them (a byte-exact path substitution by guarded replace, applied openly by the coordinator, as D-013). Sittings 011 and 012 stay chain evidence."
+alternative = "Re-sit only the retired rows and the three reconciled rows, keeping sitting 012 as TC-211's sample."
+reversal_cost = "Low: a sitting's scope and a path pair in TC-211's inputs."
+why_not_escalated = "The cycle's checkpoint rule and the plan's P9 step 6 decide it; recorded for confirm or overrule."
+review = ""
