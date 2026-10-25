@@ -12,3 +12,10 @@ alternative = "Write the ruling record after the intent set."
 reversal_cost = "Low: a log fragment's commit order."
 why_not_escalated = "The plan's P1 and the Done-when's first item fix the order; recorded for confirm or overrule."
 review = ""
+
+[decision.D-002]
+decided = "The intent set (Terra, the lane's retained session, first turn; P2): SN-036 acceptance, SR-161 (title, requirement, acceptance, verification Inspection, rationale, coincident), LLR-183 detail, TC-178 expected, TC-211 (verifies, method, expected, inputs) and IF-133 data amended; LLR-360 and TC-399 added Drafted (the lane's floor, through trace.py --bump-ids). A mechanical check confirmed only those rows moved, LF throughout, and SN-036, SR-161 (requirement, acceptance, verification), TC-178 and TC-211 (method, expected) equal contract_split's 961f9e47 text and SR-161's coincident the spec's. Two coordinator fixes before the commit, by guarded replace: LLR-183's approved middle sentence 'Absence is NOT RECORDED' restored (Terra took contract_split's 'Absence means', while the plan keeps this branch's middle text), and TC-399's method no longer cites the spec's clause numbers ('Exercise D17-D22' became 'Exercise each state of the hat block'). LLR-297 and TC-312 stay until P4's code commit retires them (the plan's P2)."
+alternative = "Resume Terra for both fixes."
+reversal_cost = "Low: two phrases in Drafted or lane-amended cells, re-judged at the checkpoint."
+why_not_escalated = "Byte-exact restores of approved text and a lane-added phrase, applied openly (SKILL section 3, Checkpoint step 3); recorded for confirm or overrule."
+review = ""
