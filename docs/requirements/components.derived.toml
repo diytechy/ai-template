@@ -765,6 +765,7 @@ llr_refs = [
   "LLR-293",
   "LLR-294",
   "LLR-295",
+  "LLR-297",
   "LLR-298",
   "LLR-299",
   "LLR-300",
@@ -809,7 +810,6 @@ llr_refs = [
   "LLR-356",
   "LLR-358",
   "LLR-359",
-  "LLR-360",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -826,9 +826,7 @@ modules = [
   "project-trajectory/PROCESS.md",
   "project-trajectory/hooks/commit-msg",
   "project-trajectory/hooks/pre-commit",
-  "project-trajectory/prompts/adjudicate-amendment.template.md",
   "project-trajectory/prompts/adjudicate-dispute.template.md",
-  "project-trajectory/prompts/adjudicate-first-approval.template.md",
   "project-trajectory/prompts/reviewer.template.md",
   "project-trajectory/scripts/acceptance_record.py",
   "project-trajectory/scripts/adjudicate_act.py",
