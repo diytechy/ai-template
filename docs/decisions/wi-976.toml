@@ -131,3 +131,10 @@ alternative = "Re-sit only the retired rows and the three reconciled rows, keepi
 reversal_cost = "Low: a sitting's scope and a path pair in TC-211's inputs."
 why_not_escalated = "The cycle's checkpoint rule and the plan's P9 step 6 decide it; recorded for confirm or overrule."
 review = ""
+
+[decision.D-019]
+decided = "Whole-set re-sit 015 (docs/reviews/wi-976/015-ADJUDICATE-91ed238.md, accepted; its brief committed beside it) blessed LLR-297 and TC-312 as removals, LLR-167, TC-161, SR-161, LLR-183, TC-178 and TC-211 (MEANING), ruled SR-165 CLARITY, approved LLR-360 and TC-399, named every one of SN-036's eleven hats' outcomes and left SN-036 (MEANING, held rung) to the owner; it did not bless LLR-273, whose reconcile put a new module name into row text, and returned it with its exact remedy: drop the module qualifier and keep the approved symbol verbatim. That is a byte-exact one-cell fix, applied by the coordinator openly by guarded replace (SKILL section 3, Checkpoint step 3), as the verdict's 'Returns answered in the lane' section words it. A return holds its whole registry, and several partial verdicts authorize no act (wi-798 D-023; wi-958 D-014), so the whole set is re-sat once more as sitting 016; it judges SN-036 again, so by the plan's P9 step 6 TC-211's sample moves to it (B' = docs/reviews/wi-976/016-ADJUDICATE-9d6ad4c.brief.md, V' = docs/reviews/wi-976/016-ADJUDICATE-9d6ad4c.md, TC-211's inputs naming them by guarded replace). Sittings 011, 012 and 015 stay chain evidence."
+alternative = "Resume Terra for the one-cell return, or re-sit LLR-273 alone and act per registry."
+reversal_cost = "Low: a dropped qualifier in one approved cell and a path pair."
+why_not_escalated = "The sitting dictated the text and the cycle's re-sit rule decides the scope; recorded for confirm or overrule."
+review = ""
