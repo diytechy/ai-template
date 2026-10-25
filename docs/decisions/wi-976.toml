@@ -82,3 +82,10 @@ alternative = "Name the verdict after the post-reconcile tip, and set TC-211's i
 reversal_cost = "Low: the paths are labels."
 why_not_escalated = "The plan's P9 step 1 asks that this be recorded; recorded for confirm or overrule."
 review = ""
+
+[decision.D-012]
+decided = "The arms map (a read-only Claude Opus sub-agent over the reconciled set; map kept at review-tmp/2026-10-25b-leg20/arms/arms-map.md) found three gaps the lane introduced, closed by one more resumed Terra turn before the sitting: LLR-360 now states that the outcome lines change no parsed ruling and that outside a round the roster is not read, the refusal holding only for a round whose template declares the slot; TC-399's evidence drops the author-prompt test (it pins this repo's unshipped tooling, which no row in the set states; it stays as a pin); TC-178's evidence (traced) gains three existing tests that exercise LLR-183 arms its method states. The map's other gaps sit in LLR-183's and TC-178's approved text from before this lane (among them TC-178's coverage clause against an existing pin); they are left to the sitting, which judges LLR-183 and TC-178 whole, rather than reworded here beyond the ruling's scope."
+alternative = "Reword LLR-183 and TC-178 to close the older gaps before the sitting."
+reversal_cost = "Low: a return at the sitting reworks them."
+why_not_escalated = "The spec keeps the change to the ruling's rows; recorded for confirm or overrule."
+review = ""
