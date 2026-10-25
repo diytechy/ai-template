@@ -89,3 +89,10 @@ alternative = "Reword LLR-183 and TC-178 to close the older gaps before the sitt
 reversal_cost = "Low: a return at the sitting reworks them."
 why_not_escalated = "The spec keeps the change to the ruling's rows; recorded for confirm or overrule."
 review = ""
+
+[decision.D-013]
+decided = "Checkpoint sitting 011 (docs/reviews/wi-976/011-ADJUDICATE-a46aad8.md, accepted) blessed SR-161, LLR-183 and TC-211 (MEANING), ruled SR-165 CLARITY, approved LLR-360 and TC-399, named every one of SN-036's eleven hats' outcomes, recommended SN-036 (MEANING, held rung) to the owner, and returned TC-178: its pre-existing Method clause 'COVERAGE NEVER GATES ... reports exactly one coverage advisory' for a tree with no Hat-Refs contradicts the code and its pin. Terra (resumed) restated that one clause to the code (no finding and no advisory for a tree with no Hat-Refs; exactly one advisory once a row carries the cell) and cited the pin; every other Method sentence is byte-identical. The whole set is re-sat at once, one sitting and one verdict for the act turn (wi-958 D-014; wi-798 D-023), rather than TC-178 alone as the verdict allows. That re-sit judges SN-036 again, so it is a decomposition round and, by the plan's P9 step 6 second case, the TC-211 sample moves to it: its paths are fixed at the tip it reconciles, B' = docs/reviews/wi-976/012-ADJUDICATE-066e66c.brief.md and V' = docs/reviews/wi-976/012-ADJUDICATE-066e66c.md, and TC-211's inputs name them (a byte-exact path substitution by guarded replace, applied openly by the coordinator), TC-211 joining the re-sit. Sitting 011 stays chain evidence for P11."
+alternative = "Re-sit TC-178 alone, keep sitting 011 as the sample, and take the acts across two verdicts."
+reversal_cost = "Low: one sitting."
+why_not_escalated = "The recipes' one-verdict act and the plan's P9 step 6; recorded for confirm or overrule."
+review = ""
