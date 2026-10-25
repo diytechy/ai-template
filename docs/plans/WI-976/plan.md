@@ -6,6 +6,39 @@ revisions 21–25, 30, 31), and the ruling it quotes (`contract_split` tip `961f
 "2026-09-06 — SN-036 / SR-161 owner ruling: review pass, not a guard", with that tip's SN-036,
 SR-161, LLR-183, TC-178, TC-211 and decomposition-proportionality procedure text).
 
+**Revision 2** (the one allowed revision), answering `docs/plans/WI-976/critique-1.md` at lane
+tip `d848abda2`. Only P9, P10 and P11 change, plus the F1 cites in their table rows. Every other
+step stands as planned.
+
+## Revision 2: the critique's finding, judged
+
+**F1 [MAJOR], the TC-211 sample after a re-sit: confirmed, and adopted.** Checked against the
+spec and the code:
+
+- The finding holds. P9 step 6 said "If the sample sitting is re-sat, TC-211's `inputs` move to
+  the re-sit's `B` and `V`", with no condition. A RETURN of only the new LLR or the new TC is a
+  normal outcome. SKILL §3 "Checkpoint" step 3 then re-sits "returned rows and any affected chain
+  or newly changed rows", and those rows alone make a first-approval set of LLR and TC rows. So
+  does a re-sit of SR-161 alone, which is an SR amendment. Under P5 (and D17) both sittings get
+  `NOT_A_ROUND`, with no questions and no outcome lines. If such a re-sit became the sample, the
+  P11 inspection would have no questions or outcomes to read, so D26, D27 and SR-161's acceptance
+  could not be met.
+- It is worse than the finding says. `inputs` is a statement the TC row makes: it is a TC-ID key
+  in `project-trajectory/scripts/kitlib/spine.py`, beside `verifies` and `expected`. So moving
+  TC-211's `inputs` after its sitting is itself a row change, and it must be re-sat. P9 step 6 did
+  not carry TC-211 into that re-sit.
+- The repair, carried in P9 step 6, P10 and P11:
+  - The sample is the latest sitting of this lane that is itself a decomposition round: its judged
+    set holds SN-036 as amended. No SR here awaits first approval, so SN-036 is the only trigger.
+    Its brief must carry the perspectives part, and its verdict must name each applicable hat's
+    outcome.
+  - A narrow follow-up re-sit (the new LLR or TC, SR-161, LLR-183 or TC-178, without SN-036) leaves
+    the sample and TC-211's `inputs` unchanged. Its verdicts are chain evidence: P11 reads them and
+    names them in its record, so that the inspected record is a *completed* chain.
+  - The sample moves only to a re-sit that judges SN-036: a sitting return of SN-036 (P9), or the
+    owner's return of its text (D31, P10). TC-211 then joins that re-sit, with its `inputs` set to
+    the re-sit's pre-fixed paths, as P9 step 1 does for the first sitting.
+
 ## The architectural-delta answer
 
 DELTA: within
@@ -34,9 +67,9 @@ beyond this item is needed, given the size budget stated under P5.
 | P6 | The spine-author prompt's `@HATS@` slot: `mkprompt.py` computes the block from the lane's work item; the template, the `coordinator-cycle` skill's dispatch step and the recipe name it | D23; SR-161 | no interface: this repo's own coordinator tooling under `scripts/coordinator/`, outside the component map | P5 |
 | P7 | No instruction asks for the record: PROCESS.md §1, `spine-questions.md` (c3), both roster headers, the recipe line in all three copies; SAFETY leaves this repo's roster; the proportionality procedure and rubric | D8; D9; D13; D14; SR-161; SR-186; TC-211 | no interface: prose and registry comments only | P4; P5 |
 | P8 | Shipping: one RESYNC entry superseding the 9233772b entry; generated pages and prompt catalogue regenerated; byte-budget delta and restamp; the live-surface sweep | D15; D32; D33; D34; SR-161 | no interface: docs and generated views | P6; P7 |
-| P9 | The checkpoint: Terra reconciles the set (TC-211's `inputs` name this sitting's brief and verdict), the closure check, the combined sitting composed with the block, its brief committed beside its verdict | D25; D26; SR-161; SR-186; TC-178; TC-211 | IF-115 | P8 |
-| P10 | The acts: the adjudicator's act turn takes every act but one; SN-036's re-attestation is the owner's, attended, in text-then-act order; a headless leg stops before it; no landing before it | D28; D29; D30; D31; SR-161 | IF-115 | P9 |
-| P11 | TC-211's re-judge: a fresh session inspects this lane's sitting under the amended procedure; the result goes into the procedure's result section, then through `record_observation.py` | D27; SR-161; SR-186; TC-211 | no interface: an Inspection and the existing observation writer | P10 |
+| P9 | The checkpoint: Terra reconciles the set (TC-211's `inputs` name this sitting's brief and verdict), the closure check, the combined sitting composed with the block, its brief committed beside its verdict; the sample stays a decomposition-round sitting through any re-sit | D25; D26; F1; SR-161; SR-186; TC-178; TC-211 | IF-115 | P8 |
+| P10 | The acts: the adjudicator's act turn takes every act but one; SN-036's re-attestation is the owner's, attended, in text-then-act order; a headless leg stops before it; no landing before it; an owner return re-sits SN-036 with TC-211 as the new sample | D28; D29; D30; D31; F1; SR-161; TC-211 | IF-115 | P9 |
+| P11 | TC-211's re-judge: a fresh session inspects the decomposition-round sample named in TC-211's `inputs`, with any follow-up re-sits as chain evidence, under the amended procedure; the result goes into the procedure's result section, then through `record_observation.py` | D27; F1; SR-161; SR-186; TC-211 | no interface: an Inspection and the existing observation writer | P10 |
 | P12 | The bar on the landing tip: the commit bar green, `trace.py --strict` and `check_trajectory.py --strict` clean | D35; SR-161; SR-186; TC-178; TC-211 | no interface: verification only | P11 |
 
 Excludes: TC-198 — it verifies SR-161 through LLR-202's `Hat-Refs` staging arm, which the spec keeps unchanged on purpose ("Unchanged, on purpose: `Hat-Refs` (LLR-183, LLR-202; TC-178, TC-198)"); no row amends or re-points it, and its tests run unchanged in the full suite at phase close.
@@ -424,7 +457,7 @@ and amendment brief now carries a slot value, and the slow modules (`test_agent_
   retirement notice D33 requires), and none in the generated pages. "Perspective record" meaning
   `Hat-Refs` stays, on purpose.
 
-### P9 — The checkpoint and its sample (D25, D26)
+### P9 — The checkpoint and its sample (D25, D26, F1)
 
 1. Fix the sitting's paths before the checkpoint turn:
    - verdict `V = docs/reviews/wi-976/<NNN>-ADJUDICATE-<sha7>.md`, where `<sha7>` is the build tip the
@@ -449,10 +482,26 @@ and amendment brief now carries a slot value, and the slow modules (`test_agent_
    --verdict V`. The sitting writes `V`, with one `- HAT <NAME> -> ...` line per applicable hat
    (D20/D26), and commits it.
 6. Check that `V` names every hat in the perspectives part. A missing one is a finding to re-sit,
-   never a check. A RETURN is re-sat alone (SKILL §3). If the sample sitting is re-sat, TC-211's
-   `inputs` move to the re-sit's `B` and `V`.
+   never a check. A RETURN is re-sat alone (SKILL §3 "Checkpoint", step 3: the returned rows and
+   any affected chain or newly changed rows). Which sitting is TC-211's sample depends on what the
+   re-sit judges (F1):
+   - **A re-sit without SN-036.** Examples: only the new LLR or TC, or SR-161, LLR-183 or TC-178
+     returned for their own text. This re-sit is not a decomposition round, so its brief says
+     `NOT_A_ROUND` (P5, D17).
+     - The sample stays `B` and `V`, and TC-211's `inputs` are not touched.
+     - The re-sit's verdict, committed as usual under `docs/reviews/wi-976/`, is chain evidence for
+       P11. It is not a sample.
+     - Record in `docs/decisions/wi-976.toml` that the sample stays and why.
+   - **A re-sit with SN-036.** Here the sitting returned SN-036, so its children return with it for
+     their chain. This re-sit is a decomposition round, and it becomes the sample.
+     - Before the reconcile turn that precedes it, fix its paths `B'` and `V'` as in step 1.
+     - Terra sets TC-211's `inputs` to the P2 set plus `B'` and `V'`. `inputs` is a row statement
+       (`kitlib/spine.py`'s TC-ID keys), so TC-211 joins the re-sit's scope.
+     - Compose the re-sit as in step 4. Its brief must again carry the perspectives part.
+     - Commit `B'` beside `V'`, and check `V'` as above.
+   - **Never move TC-211's `inputs` to a sitting whose brief says `NOT_A_ROUND`.**
 
-### P10 — The acts and the owner-held step (D28–D31)
+### P10 — The acts and the owner-held step (D28–D31, F1)
 
 - The act turn (SKILL §4; recipes) takes every act the verdict authorizes except SN-036's. The
   amendment act goes first: SR-161, LLR-183, TC-178 and TC-211 by their marks, with LLR-297 and
@@ -467,20 +516,36 @@ and amendment brief now carries a slot value, and the slow modules (`test_agent_
   `docs/decisions/wi-976.toml` and under the handoff's "For the owner". It never takes the act.
 - **No landing before the act.** If the owner returns SN-036's text, Terra reworks it, together with
   any row whose meaning follows it (SR-161's acceptance and `coincident`), and the reworked rows are
-  re-sat alone.
+  re-sat alone. That re-sit judges an amended SN-036, so it is a decomposition round and becomes the
+  sample under P9 step 6's second case (F1):
+  - TC-211 joins it, with its `inputs` moved to the re-sit's pre-fixed `B'` and `V'`;
+  - the re-sit's acts follow, and the owner's SN-036 act names `V'`;
+  - P11 waits for those acts.
 - Evidence: the act ledger entry and the snapshot copy at the act commit. `trace.py --strict` shows
   no unattested drift.
 
-### P11 — TC-211's re-judge (D27)
+### P11 — TC-211's re-judge (D27, F1)
 
-- After the acts, a fresh session that wrote none of the rows, `B` or `V` (not Terra, not this
-  sitting's adjudicator, not the coordinator) follows the amended procedure against `V`, `B`, the
-  roster and the chain:
-  - it re-derives the applicable set from the roster for SN-036 widened by WI-976's tags;
-  - it confirms that `B` presents every question and that `V` names every outcome;
-  - it checks the chain's child purposes and the stopping reason;
-  - it rejects the two abnormal inputs (missing perspective outcome, paraphrasing child).
-- Its record goes under `docs/reviews/wi-976/`.
+- After the acts (the last ones, if P9 or P10 re-sat anything), a fresh session inspects the
+  sample.
+  - **The sample** is the brief and verdict TC-211's `inputs` name: `B` and `V`, or `B'` and `V'`
+    if the sample moved under P9 step 6. By that rule it is always a decomposition-round sitting
+    (F1). This step reads it from TC-211's `inputs`, so P9 and P11 agree.
+  - **The inspector** wrote none of the rows, the sample's brief or the sample's verdict: not Terra,
+    not any of the lane's adjudicators, not the coordinator.
+  - **What it checks**, against the sample, the roster and the chain:
+    - it re-derives the applicable set from the roster for SN-036, widened by WI-976's tags;
+    - it confirms that the sample's brief presents every question and that its verdict names every
+      outcome;
+    - it reads the lane's narrow follow-up verdicts under `docs/reviews/wi-976/`, the ones P9 step 6
+      kept as chain evidence. With them it confirms that the chain the sample judged is completed:
+      every row that was returned has since been re-sat and approved;
+    - it checks the chain's child purposes and the stopping reason;
+    - it rejects the two abnormal inputs (missing perspective outcome, paraphrasing child).
+  - **The follow-up verdicts are not added to TC-211's `inputs`.** Adding them would change an
+    approved row after its sitting.
+- Its record goes under `docs/reviews/wi-976/`. It names the sample and each follow-up verdict it
+  read.
 - Then, in one commit, in this order: write the dated result into "Decomposition proportionality
   inspection result" (it is a declared input, so it must be written before the digest), then
   `record_observation.py --tc TC-211 --outcome pass|fail --by "<model, session, TC-211>"`. A fail is
