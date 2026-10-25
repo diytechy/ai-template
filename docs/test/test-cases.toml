@@ -2181,7 +2181,7 @@ automated = "No"
 evidence = "docs/test/inspection-procedures.md#decomposition-proportionality-inspection-result"
 status = "Approved"
 phase = 5
-inputs = ["docs/test/inspection-procedures.md", "SR-161", "SR-186", "docs/requirements/hats.toml"]
+inputs = ["docs/test/inspection-procedures.md", "SR-161", "SR-186", "docs/requirements/hats.toml", "docs/reviews/wi-976/011-ADJUDICATE-a46aad8.brief.md", "docs/reviews/wi-976/011-ADJUDICATE-a46aad8.md"]
 max_age = 90
 rubric = "docs/rubrics/decomposition-proportionality.md"
 trigger = "release"
@@ -3947,7 +3947,7 @@ phase = 6
 [test.TC-399]
 verifies = ["SR-161", "LLR-360"]
 level = "Unit"
-method = "Exercise each state of the hat block: a non-round neither reads the roster nor asks a perspective question; a first-approved system requirement or amended approved need supplies each applicable parent need; work-item tags widen one need without merging siblings; an absent roster supplies the no-perspective line; an unreadable roster refuses and names it; each applicable perspective receives one non-ruling outcome line; declared template slots receive the block while undeclared slots compose unchanged; a combined sitting carries one union block; and those outcome lines do not alter parsed row rulings or judged rows."
+method = "Exercise each state of the hat block: a non-round neither reads the roster nor asks a perspective question; a first-approved system requirement or amended approved need makes the round, and every judged system requirement's need and every amended need is a parent; work-item tags widen one need without merging siblings; an absent roster supplies the no-perspective line; an unreadable roster refuses and names it; each applicable perspective receives one non-ruling outcome line; declared template slots receive the block while undeclared slots compose unchanged; a combined sitting carries one union block; and those outcome lines do not alter parsed row rulings or judged rows."
 tier = "Full"
 expected = "Satisfies LLR-360 (parent SR-161): a decomposition-round sitting presents each applicable perspective question and requires one outcome, while another sitting has no perspective question; optional-slot, combined-sitting, absent-roster, unreadable-roster, and verdict-parsing outcomes remain as stated."
 automated = "Yes"

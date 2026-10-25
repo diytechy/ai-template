@@ -75,3 +75,10 @@ alternative = "Exclude the finding citing sitting 004 and go to the checkpoint."
 reversal_cost = "Low: one sitting."
 why_not_escalated = "SKILL section 3, the cap and the convergence round."
 review = ""
+
+[decision.D-011]
+decided = "Dispute sitting 010 (docs/reviews/wi-976/010-ADJUDICATE-5eac2e5.md, accepted) ruled round 3's open MAJOR RB3-F1 DISMISS not-worth-cost: the class sitting 004 ruled SUCCESSOR, unchanged since, owed by that successor; this lane's own sample unaffected. With no open BLOCKER or MAJOR after the cap, the checkpoint follows. The plan's P9 fixes the sitting's paths before the reconcile: verdict V = docs/reviews/wi-976/011-ADJUDICATE-a46aad8.md and brief B = docs/reviews/wi-976/011-ADJUDICATE-a46aad8.brief.md, labelled by the build tip the checkpoint reconciles (a46aad8ad), not the post-reconcile tip, so TC-211's inputs can name both before they exist. Terra's checkpoint turn (resumed, the prompt filled by the lane's own mkprompt.py with HATS=SN-036, the slot's first use: eleven hats) set TC-211's inputs to the P2 set plus B and V; LLR-360's detail now names the parents of every SR the sitting judges, amended SRs included, and the authoring work item's tags (sitting 004's note); TC-399's method states the round and parent rule as built; SR-161's rationale says 'the planning briefs' (round 3 REVIEW-B F2); SR-165's rationale drops its obsolete 'SR-161 form' analogy (round 3 REVIEW-A F1), its other sentences verbatim. A cell-by-cell check confirmed no other row moved, LF and UTF-8 throughout."
+alternative = "Name the verdict after the post-reconcile tip, and set TC-211's inputs in a commit after the sitting."
+reversal_cost = "Low: the paths are labels."
+why_not_escalated = "The plan's P9 step 1 asks that this be recorded; recorded for confirm or overrule."
+review = ""
