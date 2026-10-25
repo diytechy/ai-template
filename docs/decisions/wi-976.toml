@@ -145,3 +145,10 @@ alternative = "Keep the lane's partly regenerated components.derived.toml."
 reversal_cost = "Low: a generated view the landing regenerates."
 why_not_escalated = "The cycle's convergence-map and view-restore rules decide it; recorded for confirm or overrule."
 review = ""
+
+[decision.D-021]
+decided = "The uncounted gate over the checkpoint tip 14f786d1a (convergence stance after the D-020 map; REVIEW-B the Claude Opus high stand-in, ruling 7, launched first): REVIEW-A Sol 017-REVIEW-A-14f786d.md APPROVE findings=0; REVIEW-B 018-REVIEW-B-14f786d.md CHANGES-REQUESTED findings=4, all MINOR, so the gate passes (MINORs never cost a round). Dispositions, none a fix after the gate (wi-935 D-005): (1) WI-976's RESYNC entry's kit-owned overwrite list omits the bootstrap manifest the move changed: the landing re-anchors that entry in the staged squash on trunk, and adds the file to the list there (a shipping-list line, no code); (2) LLR-273's traced module cell still names the composer, which no longer holds any of its symbols: a traced-only follow-up at the row's next touch; (3) SR-165's rationale edit is outside the spec's named change set: the same MINOR the first gate raised, disposed by D-015; (4) the split leaves the composer reaching four of the new module's private names, and the arm-shared helpers sit in the module named for the amendment arm: a consolidation follow-up (one shared home under public names), outside this post-gate fix. Each goes to status.md's unfiled follow-ups at the close-out."
+alternative = "Fix the four MINORs in the lane now, then another checkpoint and gate."
+reversal_cost = "Low: two follow-ups, a list line at the landing, and a disposition already made."
+why_not_escalated = "The cycle rules MINORs to follow-ups and a gate MINOR never moves the gated tip; recorded for confirm or overrule."
+review = ""
