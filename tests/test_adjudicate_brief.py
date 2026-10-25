@@ -753,7 +753,7 @@ def test_the_amendment_brief_carries_the_snapshot_as_its_anchor(tmp_path):
     # asserted — the before text is present, and it is labelled as not being
     # the thing under judgement.
     repo = _amendment_repo(tmp_path)
-    values, why = ab.amendment_values(repo, _am_row())
+    values, why = ab.amendment_brief.amendment_values(repo, _am_row())
     assert why is None, why
     assert baseline_snapshot.SNAPSHOT_DIR in values["baseline"]
     assert "not the change under judgement" in values["baseline"]
@@ -774,7 +774,7 @@ def test_only_APPROVED_cells_reach_the_judge(tmp_path):
         ),
         encoding="utf-8",
     )
-    values, why = ab.amendment_values(repo, _am_row())
+    values, why = ab.amendment_brief.amendment_values(repo, _am_row())
     # Stronger than "the cell is filtered out of the listing": a traced-only
     # change never makes the row DRIFT in the first place, so it does not reach
     # the model, the brief, or a judge. One ruling (§A5.1), enforced once.
@@ -791,7 +791,7 @@ def test_with_no_snapshot_the_brief_HOLDS_and_says_FIRST_APPROVAL(tmp_path):
     # neither.
     repo = _spine_repo(tmp_path)
     assert not baseline_snapshot.exists(repo)
-    values, why = ab.amendment_values(repo, _am_row())
+    values, why = ab.amendment_brief.amendment_values(repo, _am_row())
     assert values is None
     assert "FIRST-APPROVAL" in why and "no accepted anchor" in why
 
@@ -810,14 +810,14 @@ def test_the_MEANING_aftermath_is_DERIVED_from_the_dial_not_left_to_the_judge(tm
     row = _am_row()
 
     set_process_key(repo, "attestation", "human_approval_through", "DevStg-Needs")
-    values, why = ab.amendment_values(repo, row)
+    values, why = ab.amendment_brief.amendment_values(repo, row)
     assert why is None, why
     assert "RELEASED" in values["aftermath"]
     assert "[MEANING+BLESS]" in values["aftermath"]
     assert "later act turn" in values["aftermath"]
 
     set_process_key(repo, "attestation", "human_approval_through", "DevStg-Release")
-    values, why = ab.amendment_values(repo, row)
+    values, why = ab.amendment_brief.amendment_values(repo, row)
     assert why is None, why
     assert "still HOLDS for a human" in values["aftermath"]
     assert "the signature is the owner's" in values["aftermath"]
@@ -863,7 +863,9 @@ def test_a_need_scoped_amendment_row_composes_with_its_before_and_after(tmp_path
     # must render them. The SR-chain model holds no need, so before WI-791 a
     # need-scoped row refused as "nothing in scope" and held for a human.
     repo = _need_amendment_repo(tmp_path)
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="SN-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SN-001")
+    )
     assert why is None, why
     assert re.findall(r"^- (\S+) (\S+)", values["rows"], re.M) == [("SN", "SN-001")]
     assert "a team can use it" in values["rows"]  # before
@@ -901,7 +903,9 @@ def test_assumption_and_surrogate_scoped_amendment_rows_compose_within_their_sco
     path.write_text(
         _ASSUMPTION_TOML.format("it holds, mostly", "new stand-in"), encoding="utf-8"
     )
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="DA-001;SUR-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="DA-001;SUR-001")
+    )
     assert why is None, why
     shown = re.findall(r"^- (\S+) (\S+)", values["rows"], re.M)
     assert shown == [("DA", "DA-001"), ("SUR", "SUR-001")], values["rows"]
@@ -914,7 +918,9 @@ def test_assumption_and_surrogate_scoped_amendment_rows_compose_within_their_sco
     ):
         block = lines[lines.index("- {} {}".format(rid.split("-")[0], rid)) :][:4]
         assert block[2:] == ["    - before: " + before, "    - after: " + after], block
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="DA-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="DA-001")
+    )
     assert why is None, why
     shown = re.findall(r"^- (\S+) (\S+)", values["rows"], re.M)
     assert shown == [("DA", "DA-001")], values["rows"]
@@ -926,7 +932,9 @@ def test_the_held_aftermath_gives_each_verdict_its_own_arm(tmp_path):
     that it stops for the owner, never the other way round (WI-912)."""
     repo = _need_amendment_repo(tmp_path)
     set_process_key(repo, "attestation", "human_approval_through", "DevStg-Needs")
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="SN-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SN-001")
+    )
     assert why is None, why
     clarity, meaning = values["aftermath"].split("A MEANING verdict on them", 1)
     assert "later act turn" in clarity and "naming this verdict" in clarity, clarity
@@ -971,7 +979,9 @@ def test_the_amendment_brief_states_each_shown_rows_digest(tmp_path):
             repo, "docs/requirements/stakeholder-needs.toml", "SN-ID", "SN-001"
         ),
     }
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="SR-001;SN-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SR-001;SN-001")
+    )
     assert why is None, why
     lines = _JUDGED.findall(values.get("identity") or "")
     assert sorted(lines) == sorted(expected.items()), values.get("identity")
@@ -1099,14 +1109,16 @@ def test_a_one_row_amendment_mint_renders_that_row_alone(tmp_path):
     assert drafts[0]["adjudicates"] == ["SR-001"]
     row = intake._draft_row("WI-301", drafts[0])
     assert row["Adjudicates"] == "SR-001"
-    values, why = ab.amendment_values(repo, row)
+    values, why = ab.amendment_brief.amendment_values(repo, row)
     assert why is None, why
     assert re.findall(r"^- (?:SR|LLR|TC) (\S+)", values["rows"], re.M) == ["SR-001"]
     assert "refuse floats" in values["rows"]
     assert "subtract and round" not in values["rows"]
     # The premise, or the assertion above is vacuous: SR-002 really has drifted
     # from its copy, so a scope naming it renders it.
-    wide, why = ab.amendment_values(repo, dict(row, Adjudicates="SR-001;SR-002"))
+    wide, why = ab.amendment_brief.amendment_values(
+        repo, dict(row, Adjudicates="SR-001;SR-002")
+    )
     assert why is None, why
     assert "subtract and round" in wide["rows"]
 
@@ -1116,7 +1128,7 @@ def test_an_amendment_row_with_no_declared_scope_is_REFUSED_not_widened(tmp_path
     # is an unstated boundary, and reading it as "every drifted row in the tree"
     # is the widening itself. So it fails toward the human, naming the cell.
     repo = _amendment_repo(tmp_path)
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates=""))
+    values, why = ab.amendment_brief.amendment_values(repo, _am_row(Adjudicates=""))
     assert values is None
     assert "declares no `Adjudicates` scope" in why, why
     text, why = ab.compose(repo, _am_row(Adjudicates=""), repo / "docs/reviews/v.md")
@@ -1156,16 +1168,22 @@ def test_an_amendment_scope_that_no_longer_differs_REFUSES_by_naming_it(tmp_path
 
     assert sr_001(srs) == sr_001(copy) and ",Approved," in sr_001(srs)
     # ...and the drift OUTSIDE the scope is real: a scope naming it renders it.
-    outside, why = ab.amendment_values(repo, _am_row(Adjudicates="SR-002"))
+    outside, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SR-002")
+    )
     assert why is None, why
     assert "subtract and round" in outside["rows"]
 
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="SR-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SR-001")
+    )
     assert values is None
     assert "(SR-001)" in why and "differs from its" in why, why
     assert "SR-002" not in why, why
     # A scope naming a row the spine no longer has refuses the same way.
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="SR-404"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SR-404")
+    )
     assert values is None and "(SR-404)" in why, why
 
 
@@ -1191,7 +1209,9 @@ def test_an_amended_row_under_two_SRs_is_rendered_once(tmp_path):
         ),
         encoding="utf-8",
     )
-    values, why = ab.amendment_values(repo, _am_row(Adjudicates="LLR-001"))
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="LLR-001")
+    )
     assert why is None, why
     headers = re.findall(r"^- (?:SR|LLR|TC) .*$", values["rows"], re.M)
     assert len(headers) == 1, values["rows"]
@@ -1987,7 +2007,7 @@ def test_a_change_to_the_home_changes_the_brief(tmp_path, monkeypatch):
         "- the one LLR question\n\n## Q for SR\n<!-- tiers: SR -->\n"
         "- the one SR question\n",
     )
-    monkeypatch.setattr(ab, "QUESTIONS_HOME", home)
+    monkeypatch.setattr(ab.amendment_brief, "QUESTIONS_HOME", home)
     text, why = ab.compose(repo, _fa_row(), repo / "v.md")
     assert why is None, why
     assert "- the one LLR question" in text
@@ -2007,7 +2027,7 @@ def test_an_absent_or_unreadable_home_refuses_the_render(tmp_path, monkeypatch, 
         home.mkdir()
     elif make == "undecodable":
         home.write_bytes(b"## Q\n<!-- tiers: LLR -->\n\xff\xfe\xfa\n")
-    monkeypatch.setattr(ab, "QUESTIONS_HOME", home)
+    monkeypatch.setattr(ab.amendment_brief, "QUESTIONS_HOME", home)
     for row in (
         _fa_row(),
         _fa_row(Brief="combined", Adjudicates="first-approval:LLR-001"),
@@ -2029,7 +2049,9 @@ def test_a_home_that_cannot_answer_the_rows_tiers_refuses(
     tmp_path, monkeypatch, body, expect
 ):
     repo = _first_approval_repo(tmp_path)
-    monkeypatch.setattr(ab, "QUESTIONS_HOME", _home(tmp_path / "home.md", body))
+    monkeypatch.setattr(
+        ab.amendment_brief, "QUESTIONS_HOME", _home(tmp_path / "home.md", body)
+    )
     text, why = ab.compose(repo, _fa_row(), repo / "v.md")
     assert text is None
     assert expect in why, why
@@ -2049,10 +2071,10 @@ def test_no_second_copy_of_the_questions_exists(tmp_path):
     # The skill and the templates read the home; none of them restates it. A
     # question whose opening reappears in any of them is the second home this
     # change removed.
-    home = ab.QUESTIONS_HOME.read_text(encoding="utf-8")
+    home = ab.amendment_brief.QUESTIONS_HOME.read_text(encoding="utf-8")
     openings = _question_lines(home)
     assert len(openings) > 20
-    kit = ab.QUESTIONS_HOME.parent.parent
+    kit = ab.amendment_brief.QUESTIONS_HOME.parent.parent
     readers = list((kit / "prompts").glob("*.template.md"))
     readers += list((kit / "skills" / "spine-authoring").rglob("*.md"))
     repo_root = kit.parent

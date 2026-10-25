@@ -36,7 +36,7 @@ from conftest import KIT, ROOT, load_script, run_py
 pr = load_script("prompts")
 plan_briefs = load_script("plan_briefs")
 review_brief = load_script("review_brief")
-adjudicate_brief = load_script("adjudicate_brief")
+amendment_brief = load_script("amendment_brief")
 wi_convert = load_script("wi_convert")
 
 
@@ -853,7 +853,7 @@ def test_every_tier_receives_the_one_naming_rule():
     every_row = flat_home[flat_home.index("## 0. Every row") : flat_home.index("## 1.")]
     assert NAMING_RULE in every_row
     for tier in ("SN", "SR", "LLR", "TC"):
-        text, why = adjudicate_brief.tier_questions({tier})
+        text, why = amendment_brief.tier_questions({tier})
         assert why is None, why
         flat = " ".join(text.split())
         assert NAMING_RULE in flat, tier

@@ -9864,6 +9864,8 @@ matches the new one instead.
 
 **Kit-owned files — overwrite:** `scripts/hats.py`,
 `scripts/plan_briefs.py`, `scripts/adjudicate_brief.py`,
+`scripts/amendment_brief.py` (new: the amendment brief's arm, moved out of
+`scripts/adjudicate_brief.py`, which imports it),
 `prompts/adjudicate-first-approval.template.md`,
 `prompts/adjudicate-amendment.template.md`, `prompts/spine-questions.md`,
 `prompts/CATALOG.md`, `registries/hats.template.toml` (its header comment

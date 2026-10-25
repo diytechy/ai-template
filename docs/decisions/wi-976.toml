@@ -117,3 +117,10 @@ alternative = "Append a hand-written retirement section to the composed brief an
 reversal_cost = "Low: no act was taken."
 why_not_escalated = "Within the spec's surface and the cycle's steps (a fix after the gate is followed by one more checkpoint); no owner decision blocks it; recorded for confirm or overrule."
 review = ""
+
+[decision.D-017]
+decided = "Headless leg 21 builds D-016's route. A fresh kit-builder built the composer fix (a scoped Adjudicates row the recorded copy holds approved and the live registry lacks is briefed as a removal; a scope token in neither home refuses by name), with six regression tests that each fail on the pre-fix code on their own assertion (the builder's pre-fix log, 6 failed and 1 passed, the pass a pre-existing case). It carried adjudicate_brief.py from 993 to 1009 SLOC, past the 1000 ratchet, and the builder stopped. The recipes' rule is that such a module is decomposed, never bumped, so no baseline entry is written. The composer is this lane's named surface, so the decomposition runs in the lane, not as a preparatory row: the fix was saved outside the tree, a second fresh builder moved the amendment arm and the helpers it shares with the first-approval arm byte for byte into a new amendment_brief.py (verified by ast segment comparison; composer 785 SLOC, new module 231; one-way import, the deferred-import window re-stamped 40 to 41 with its reason), committed alone as a structural move; the fix is then re-applied on the new module in its own commit. The approved LLR-273 detail names the moved helper under the composer's module; the reconcile turn corrects that qualifier as a CLARITY amendment."
+alternative = "A reviewed ratchet baseline entry for adjudicate_brief.py at 1009, or a preparatory decomposition row filed and landed on trunk first."
+reversal_cost = "Medium: a module split the gate reviews; reverting it is a move back."
+why_not_escalated = "The recipes rule the ratchet (decompose, never bump) and the module is the spec's named surface; recorded for confirm or overrule."
+review = ""
