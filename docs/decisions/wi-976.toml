@@ -152,3 +152,10 @@ alternative = "Fix the four MINORs in the lane now, then another checkpoint and 
 reversal_cost = "Low: two follow-ups, a list line at the landing, and a disposition already made."
 why_not_escalated = "The cycle rules MINORs to follow-ups and a gate MINOR never moves the gated tip; recorded for confirm or overrule."
 review = ""
+
+[decision.D-022]
+decided = "The act turn on sitting 016 (coordinator_adjudicate.py act, exit 0, after the rebase onto trunk e4a3a4ccd and the unchanged-rows check: the four spine registries byte-identical between the verdict's commit and the rebased tip) took every act the verdict authorizes: the amendment act (act seq 160: re-attest LLR-167, TC-161, LLR-273, SR-161, LLR-183, TC-178, SR-165 and TC-211; retire LLR-297 and TC-312 from the recorded copy) and the first-approval act (seq 161: LLR-360 and TC-399 Drafted to Approved). The commit bar ran green in the lane after it (3282 passed, 3 skipped; a CPU-seconds WARN only the audit judges). The lane now stops at the owner-held step (the Done-when's 'The owner-held step'): SN-036's re-attestation act, attended in the lane after a re-claim (the lane is headless-marked; SKILL section 7, 'The re-claim'), in text-then-act order: intake.py snapshot --approves stakeholder-needs=docs/log.d/2026-10-25-wi976-sn036-ruling.md --reattests SN-036, adding --verdict docs/reviews/wi-976/016-ADJUDICATE-9d6ad4c.md where the route asks for it. Evidence: sitting 016 rules SN-036 MEANING on its held rung and recommends it, its text the owner's 2026-09-06 ruling carried verbatim from contract_split, with each of its eleven hats' outcomes named. P11 (TC-211's re-judge by a fresh session) follows SN-036's act; the lane lands alone after both."
+alternative = "None: the act is the owner's."
+reversal_cost = "None: nothing owner-held was taken."
+why_not_escalated = "It is escalated: listed under the handoff's 'For the owner'."
+review = ""
