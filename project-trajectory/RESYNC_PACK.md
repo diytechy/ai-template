@@ -9835,8 +9835,10 @@ matches the new one instead.
   `- HAT <NAME> -> ...` line. A missing outcome is a finding for the
   review; nothing checks it.
 - A sitting is a decomposition round when it judges an SR awaiting its
-  first approval or an amended approved need. Any other sitting's brief
-  says it is none, and reads no roster.
+  first approval or an amended approved need. Its hats are those
+  applicable to each amended need and to the need each judged SR names;
+  an amended SR's need joins a round another row makes, but makes none
+  alone. Any other sitting's brief says it is none, and reads no roster.
 - `adjudicate-first-approval.template.md` and `adjudicate-amendment.template.md`
   gain an optional `{hats}` slot, filled only where a template declares
   it. A combined sitting carries the questions once, after its last

@@ -129,7 +129,7 @@ Contents: 1 Invocations · 2 Claiming · 3 Landing · 4 Rebasing ·
     adds an SR under, and `mkprompt.py` puts the applicable hats'
     questions in the prompt, computed from the lane's roster, needs and
     work item; `HATS=none` for any other set states that the turn is no
-    decomposition round. A missing `HATS` refuses.
+    decomposition round. A missing or empty `HATS` refuses.
   - Commit a turn's log before the next turn: the call commits it in the
     lane, and after an exit 4 commit the named log yourself. The resumed
     turn reads its session id from that committed log: a lane resumed

@@ -2137,19 +2137,29 @@ def _write_roster(repo, roster):
     return repo
 
 
-def _hat_repo(tmp_path, roster=_HAT_ROSTER, amend_need=False, drafted_sr=False):
+def _hat_repo(
+    tmp_path, roster=_HAT_ROSTER, amend_need=False, drafted_sr=False, amended_sr=False
+):
     """The demo spine with two approved needs, seeded, on a dial that releases
-    the requirement rungs; then SN-001's text amended and/or an SR-002 drafted
-    under SN-002, and the roster written."""
+    the requirement rungs; then SN-001's text amended and/or an SR-002 under
+    SN-002 drafted (or, with `amended_sr`, approved before the seed and its
+    text amended after it), and the roster written."""
     repo = _spine_repo(tmp_path)
     set_process_key(repo, "attestation", "human_approval_through", "DevStg-Needs")
     needs = repo / "docs" / "requirements" / "stakeholder-needs.toml"
     needs.write_text(_HAT_NEEDS.format("a team can use it"), encoding="utf-8")
+    srs = repo / "docs" / "requirements" / "system-requirements.csv"
+    if amended_sr:
+        approved = _DRAFTED_SR.replace(",Drafted,", ",Approved,")
+        srs.write_text(srs.read_text(encoding="utf-8") + approved, encoding="utf-8")
     baseline_snapshot.copy_live(repo, seed=True)
     if amend_need:
         needs.write_text(_HAT_NEEDS.format("a team can use the kit"), encoding="utf-8")
+    if amended_sr:
+        text = srs.read_text(encoding="utf-8")
+        text = text.replace("subtract two numbers", "subtract two integers")
+        srs.write_text(text, encoding="utf-8")
     if drafted_sr:
-        srs = repo / "docs" / "requirements" / "system-requirements.csv"
         srs.write_text(srs.read_text(encoding="utf-8") + _DRAFTED_SR, encoding="utf-8")
     return _write_roster(repo, roster)
 
@@ -2200,6 +2210,37 @@ def test_an_amendment_of_an_sr_only_says_no_decomposition_round(tmp_path):
     text = _composed(repo, _am_row())
     assert _not_a_round() in text
     assert not [q for q in _HAT_QUESTIONS if q in text]
+
+
+def test_an_amendment_round_reaches_the_need_of_every_sr_it_judges(tmp_path):
+    # SN-001 (need-a) is amended, which makes the round; SR-002, amended in
+    # the same sitting, names SN-002 (need-b), which joins the round's
+    # parents although an amended SR alone makes no round.
+    repo = _hat_repo(tmp_path, amend_need=True, amended_sr=True)
+    text = _composed(repo, _am_row(Adjudicates="SN-001;SR-002"))
+    assert "subtract two integers" in text  # SR-002 is judged here
+    assert "need-a question?" in text
+    assert "need-b question?" in text
+    assert "unreached question?" not in text
+
+
+def test_a_combined_round_reaches_the_need_of_an_sr_another_section_amends(
+    tmp_path,
+):
+    # The first-approval section's drafted SR-002 (under SN-002) makes the
+    # round; the amendment section's SR-001 names SN-001, whose hat the
+    # sitting's one perspectives part carries too.
+    repo = _hat_repo(tmp_path, drafted_sr=True)
+    _amend(repo)
+    row = _am_row(
+        Brief="combined", Adjudicates="amendment:SR-001;first-approval:SR-002"
+    )
+    text = _composed(repo, row)
+    head = text.index(_PERSPECTIVES_HEAD)
+    for question in ("always-on question?", "need-a question?", "need-b question?"):
+        assert text.count(question) == 1, question
+        assert text.index(question) > head, question
+    assert "unreached question?" not in text
 
 
 _OVERRIDE = (

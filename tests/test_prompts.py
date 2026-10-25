@@ -562,31 +562,51 @@ applies_when = 'tags contains "need-a"'
 asks = "need-a question?"
 listens_for = "need-a failure"
 
+[hat.NEED-B]
+applies_when = 'tags contains "need-b"'
+asks = "need-b question?"
+listens_for = "need-b failure"
+
 [hat.UNREACHED]
 applies_when = 'tags contains "nobody"'
 asks = "unreached question?"
 listens_for = "unreached failure"
 """
 
+# SN-001 carries tag need-a; SN-002 carries need-b and is the parent of the
+# approved SR-001 a work item may name in its SR-Refs.
+_LANE_NEEDS = (
+    '[need.SN-001]\nstatus = "Approved"\ntags = ["need-a"]\n\n'
+    '[need.SN-002]\nstatus = "Approved"\ntags = ["need-b"]\n'
+)
+_LANE_SRS = (
+    "SR-ID,Title,SN-Refs,Requirement,Rationale,AcceptanceCriteria,Priority,"
+    "Verification,Status,Phase,Area\n"
+    "SR-001,Subtracts,SN-002,The system shall subtract two numbers.,r,a,Must,"
+    "Test,Approved,P1,core\n"
+)
 
-def _mkprompt_lane(tmp_path):
-    """A lane under a stand-in `.wt` root holding a roster, a needs registry
-    and the work item's spec."""
+
+def _mkprompt_lane(tmp_path, sr_refs=""):
+    """A lane under a stand-in `.wt` root holding a roster, a needs registry,
+    a system-requirements registry and the work item's spec, whose SR-Refs
+    are `sr_refs`."""
     lane = tmp_path / "wt" / "wi-001"
     req = lane / "docs" / "requirements"
     req.mkdir(parents=True)
     (req / "hats.toml").write_text(_LANE_ROSTER, encoding="utf-8")
-    (req / "stakeholder-needs.toml").write_text(
-        '[need.SN-001]\nstatus = "Approved"\ntags = ["need-a"]\n', encoding="utf-8"
-    )
+    (req / "stakeholder-needs.toml").write_text(_LANE_NEEDS, encoding="utf-8")
+    (req / "system-requirements.csv").write_text(_LANE_SRS, encoding="utf-8")
     row = {column: "" for column in wi_convert.COLUMNS}
-    row.update({"WI-ID": "WI-001", "Title": "a lane", "Status": "queued"})
+    row.update(
+        {"WI-ID": "WI-001", "Title": "a lane", "Status": "queued", "SR-Refs": sr_refs}
+    )
     wi_convert.write_spec_file(lane / "docs" / "work", row)
     return tmp_path / "wt"
 
 
-def _mkprompt(tmp_path, *extra):
-    wtroot = _mkprompt_lane(tmp_path)
+def _mkprompt(tmp_path, *extra, sr_refs=""):
+    wtroot = _mkprompt_lane(tmp_path, sr_refs)
     out = tmp_path / "prompt.md"
     proc = run_py(
         [
@@ -630,6 +650,27 @@ def test_mkprompt_refuses_without_hats(tmp_path):
     proc, _text = _mkprompt(tmp_path)
     assert proc.returncode == 2, proc.stdout + proc.stderr
     assert "HATS" in proc.stderr
+
+
+def test_mkprompt_asks_only_the_hats_of_the_needs_the_turn_names(tmp_path):
+    # The work item's SR-Refs reach SN-002 (need-b); the turn amends only
+    # SN-001, so its sitting puts need-a's hat and never need-b's, and the
+    # author's block is the same set.
+    proc, text = _mkprompt(tmp_path, "HATS=SN-001", sr_refs="SR-001")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "always-on question?" in text
+    assert "need-a question?" in text
+    assert "need-b question?" not in text
+
+
+@pytest.mark.parametrize(
+    "value", ["", " ", ";", " ; "], ids=["empty", "blank", "sep", "seps"]
+)
+def test_mkprompt_refuses_a_hats_value_naming_no_need(tmp_path, value):
+    proc, text = _mkprompt(tmp_path, "HATS=" + value)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "HATS" in proc.stderr
+    assert text == ""
 
 
 def _intent_or_checkpoint_step_1(text, heading):

@@ -77,9 +77,9 @@ perspective carrying `applies_when` (a closed, evaluable condition), `asks`
 it catches — a hat naming no failure is ceremony). The roster is **owner
 text**, tailored with the frame at `DevStg-Boundary`; `scripts/hats.py` reads
 it and the planning briefs and a decomposition round's sitting brief put
-each applicable hat's question to the decomposition, the sitting's verdict
-naming each hat's outcome, so edge-case and discipline coverage is regenerated per
-decomposition, never hand-recorded. An obligation only a hat's charter demands enters the spine as
+each applicable hat's question to the decomposition, and the sitting's
+verdict names each hat's outcome as its review record; the questions are
+regenerated per decomposition, never hand-copied. An obligation only a hat's charter demands enters the spine as
 a **derived** SR naming the deriving hat in `Hat-Refs` — the SR/LLR cell listing,
 by roster name, the perspectives a row is attributable to (an undeclared name is
 a finding; a blank means *not recorded*, never *none applied*). An LLR lists only

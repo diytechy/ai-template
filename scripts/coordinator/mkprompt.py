@@ -11,8 +11,9 @@ need and amends no need, which fills the stated no-round line; otherwise the
 `;`-joined SN ids the turn amends or adds an SR under, which fills the
 questions of that decomposition round's applicable hats, computed by the kit from the
 lane worktree (`<WTROOT>/<LANE_SLUG>`): its hats roster, its needs and the work
-item `WI`, each need widened by the work item's tags. An unknown work item or a
-roster that cannot be read refuses (exit 2).
+item `WI`, each named need widened by the work item's tags; the work item's own
+SR-Refs and SpecRef add no parent, as in the round's sitting. A value naming no
+need, an unknown work item or a roster that cannot be read refuses (exit 2).
 """
 
 import re
@@ -34,17 +35,18 @@ def hats_block(values):
     hats = values["HATS"].strip()
     if hats == NO_ROUND:
         return plan_briefs.NOT_A_ROUND, None
+    needs = tuple(n.strip() for n in hats.split(";") if n.strip())
+    if not needs:
+        return None, "names no need: give {!r} or the SN ids".format(NO_ROUND)
     lane = Path(values["WTROOT"]) / values["LANE_SLUG"]
     rows = {r.get("WI-ID"): r for r in consolidate.read_rows(lane)}
     row = rows.get(values.get("WI", ""))
     if row is None:
         return None, "no work item {!r} under {}".format(values.get("WI", ""), lane)
-    needs = tuple(n.strip() for n in hats.split(";") if n.strip())
     # The round's questions without the sitting's verdict instruction: the
     # template asks the author for each hat's outcome in its final message.
     try:
-        surface = plan_briefs.hat_surface_for_work_item(lane, row, needs)
-        return surface[plan_briefs.HAT_QUESTIONS_SLOT], None
+        return plan_briefs.round_questions(lane, row, needs=needs), None
     except plan_briefs.HatsError as exc:
         return None, str(exc)
 

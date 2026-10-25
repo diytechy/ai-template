@@ -699,7 +699,8 @@ def tier_questions(tiers):
 def amendment_values(root, row):
     """`({baseline, rows, aftermath}, None)` for the spine rows whose approved
     text moved after they were approved, or `(None, reason)`; the values also
-    report the amended needs under `plan_briefs.HAT_PARENTS`, never a slot.
+    report the amended needs and SRs under `plan_briefs.HAT_PARENTS`, never a
+    slot.
 
     `{baseline}` is the SNAPSHOT STAMP, and the substitution is the whole point
     of this assembler existing. The slot asks for "the accepted anchor this diff
@@ -793,14 +794,16 @@ def amendment_values(root, row):
     questions, why = tier_questions(tiers)
     if questions is None:
         return None, why
+    needs = [r[0] for r in unchained if r[2] == "SN-ID"]
     return {
         "baseline": _amendment_baseline(root, tiers),
         "rows": "\n".join(lines),
         "aftermath": _aftermath(root, tiers),
         "questions": questions,
         "identity": _identity(root, chained, unchained),
-        # The amended needs make this a decomposition round (`plan_briefs`).
-        plan_briefs.HAT_PARENTS: ((), [r[0] for r in unchained if r[2] == "SN-ID"]),
+        # The amended needs make this a decomposition round (`plan_briefs`);
+        # the amended SRs' needs join its parents.
+        plan_briefs.HAT_PARENTS: ((), needs, [r for k, r in chained if k == "SR"]),
     }, None
 
 
@@ -1339,7 +1342,7 @@ def first_approval_values(root, row):
         # from the one home (`tier_questions`).
         "questions": questions,
         # The SRs awaiting a first approval make this a decomposition round.
-        plan_briefs.HAT_PARENTS: (list(registries.get(_REGISTRY_OF["SR"], ())), ()),
+        plan_briefs.HAT_PARENTS: (list(registries.get(_REGISTRY_OF["SR"], ())), (), ()),
     }, None
 
 
