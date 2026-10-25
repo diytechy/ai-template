@@ -68,3 +68,10 @@ alternative = "None: a round that cannot be mapped in full does not start."
 reversal_cost = "None."
 why_not_escalated = "SKILL section 3, the convergence map."
 review = ""
+
+[decision.D-010]
+decided = "Counted round 3 over e12f69aa1, the cap's last round, in convergence stance after the D-009 map (REVIEW-B again the Claude Opus high stand-in, ruling 7, launched first): REVIEW-A Sol 007-REVIEW-A-e12f69a.md CHANGES-REQUESTED, one MINOR (SR-165's rationale analogy, for clarity); REVIEW-B 008-REVIEW-B-e12f69a.md CHANGES-REQUESTED, one MAJOR tagged convergence-class (the merge-mint route widens by the minted row's tags) and one MINOR (SR-161's rationale says 'plan briefs'). The two MINORs go to the spine change list for the checkpoint. The MAJOR is the class sitting 004 ruled SUCCESSOR as RB1-F1; at the cap every open BLOCKER or MAJOR goes to one dispute sitting, and the reviewer's convergence-class tag is advice to it, so it goes to dispute sitting 010 rather than being excluded by the coordinator. The coordinator checked the round's probe: it widens an invented authoring row (Workstream scripts, SafetyClass personal-data), and for WI-976's own tags (process, ordinary) the in-lane and minted shapes give the same eleven hats for an amendment of SN-036 and of SN-036 with SR-161, so the position given to sitting 004 stands."
+alternative = "Exclude the finding citing sitting 004 and go to the checkpoint."
+reversal_cost = "Low: one sitting."
+why_not_escalated = "SKILL section 3, the cap and the convergence round."
+review = ""
