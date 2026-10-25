@@ -47,3 +47,10 @@ alternative = "None: the sitting's ruling is final."
 reversal_cost = "None."
 why_not_escalated = "SKILL section 3, Iterate step 7."
 review = ""
+
+[decision.D-007]
+decided = "Counted round 2 over 8ffd25250 (ordinary stance; REVIEW-B again the Claude Opus high stand-in, ruling 7, launched first): REVIEW-A Sol 005-REVIEW-A-8ffd252.md CHANGES-REQUESTED, two MAJOR; REVIEW-B 006-REVIEW-B-8ffd252.md APPROVE, two MINOR. REVIEW-A F1 and REVIEW-B F1 are one defect (the recipe, mkprompt's docstring and the author template define HATS as the needs the set amends or adds an SR under, so a turn that amends a need and an SR under another need omits that SR's need while the sitting asks it): accepted at REVIEW-A's MAJOR, since the cycle's own recipe reaches it and it leaves the Done-when's 'carries the same block' unmet; it costs fix round 2. REVIEW-A F2 (TC-211's inputs name no checkpoint brief or verdict, LLR-360 and TC-399 Drafted, no acts, no fresh inspection) names no code defect: its remedy is the checkpoint sitting, its acts and the re-judge, the cycle's next steps, so it is re-graded here and costs no round (wi-931 D-006, D-008); the convergence map points it at the sitting's verdict and act. REVIEW-B F2 (RESYNC entry omits the byte-budget-guard skill) is a MINOR fixed in the same round."
+alternative = "Re-grade REVIEW-A F1 to MINOR as REVIEW-B graded it, and go to the checkpoint."
+reversal_cost = "Low: one text fix round."
+why_not_escalated = "SKILL section 3, Iterate step 4 (triage and re-grades recorded here); recorded for confirm or overrule."
+review = ""
