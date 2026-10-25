@@ -9822,7 +9822,7 @@ matches the new one instead.
 `scope: this-repo` skill changed too, only if you vendored it:
 `skills/coordinator-cycle/`.
 
-### A decomposition round's sitting brief carries the applicable hats' questions; the perspective record retires [since aa36a5b6e]
+### A decomposition round's sitting brief carries the applicable hats' questions; the perspective record retires [since e4a3a4ccd]
 
 *(Anchored at the preceding commit: the change lands in the commit after it.)*
 
