@@ -44,6 +44,7 @@ from conftest import (
 )
 
 ab = load_script("adjudicate_brief")
+plan_briefs = load_script("plan_briefs")
 acceptance_record = load_script("acceptance_record")
 baseline_snapshot = load_script("baseline_snapshot")
 agent_loop = load_script("agent_loop")
@@ -2056,3 +2057,292 @@ def test_no_second_copy_of_the_questions_exists(tmp_path):
         body = path.read_text(encoding="utf-8")
         copied = [o for o in openings if o in body]
         assert copied == [], "{} restates {}".format(path, copied[:3])
+
+
+# --- the perspectives a decomposition round's sitting brief carries -----------
+#
+# A first approval of an SR, or an amendment of an approved need, is a
+# decomposition round: the brief carries the question of every declared hat
+# applicable to the round's parent needs and asks for one outcome per hat. Any
+# other sitting says it is none. The slot is filled only where the template
+# declares it, a combined sitting carries the questions once over the union of
+# its sections' parents, and a roster that exists and does not parse refuses a
+# round's brief by name.
+
+# A strict xfail fails at its own assertion, never at an import or attribute.
+NEW_BEHAVIOUR = pytest.mark.xfail(
+    strict=True, raises=(AssertionError, pytest.fail.Exception)
+)
+
+_HAT_ROSTER = """
+[hat.ALWAYS-ON]
+applies_when = "always"
+asks = "always-on question?"
+listens_for = "always-on failure"
+
+[hat.NEED-A]
+applies_when = 'tags contains "need-a"'
+asks = "need-a question?"
+listens_for = "need-a failure"
+
+[hat.NEED-B]
+applies_when = 'tags contains "need-b"'
+asks = "need-b question?"
+listens_for = "need-b failure"
+
+[hat.UNREACHED]
+applies_when = 'tags contains "nobody"'
+asks = "unreached question?"
+listens_for = "unreached failure"
+"""
+_MALFORMED_ROSTER = "[hat.BROKEN\n"
+_ROSTER_REL = "docs/requirements/hats.toml"
+_HAT_QUESTIONS = (
+    "always-on question?",
+    "need-a question?",
+    "need-b question?",
+    "unreached question?",
+)
+
+# SN-001 (tag need-a) is SR-001's parent; SN-002 (tag need-b) is the parent of
+# the SR-002 a lane drafts.
+_HAT_NEEDS = (
+    "[need.SN-001]\n"
+    'status = "Approved"\n'
+    'need = "{}"\n'
+    'why = "why"\n'
+    'priority = "M"\n'
+    'acceptance = "ac"\n'
+    'tags = ["need-a"]\n'
+    "\n[need.SN-002]\n"
+    'status = "Approved"\n'
+    'need = "a team can subtract"\n'
+    'why = "why"\n'
+    'priority = "M"\n'
+    'acceptance = "ac"\n'
+    'tags = ["need-b"]\n'
+)
+_DRAFTED_SR = (
+    "SR-002,Subtracts,SN-002,The system shall subtract two numbers.,the demo "
+    "needs it,the difference is right,Must,Test,Drafted,P1,core\n"
+)
+
+
+def _write_roster(repo, roster):
+    if roster is not None:
+        path = repo / "docs" / "requirements" / "hats.toml"
+        path.write_text(roster, encoding="utf-8")
+    return repo
+
+
+def _hat_repo(tmp_path, roster=_HAT_ROSTER, amend_need=False, drafted_sr=False):
+    """The demo spine with two approved needs, seeded, on a dial that releases
+    the requirement rungs; then SN-001's text amended and/or an SR-002 drafted
+    under SN-002, and the roster written."""
+    repo = _spine_repo(tmp_path)
+    set_process_key(repo, "attestation", "human_approval_through", "DevStg-Needs")
+    needs = repo / "docs" / "requirements" / "stakeholder-needs.toml"
+    needs.write_text(_HAT_NEEDS.format("a team can use it"), encoding="utf-8")
+    baseline_snapshot.copy_live(repo, seed=True)
+    if amend_need:
+        needs.write_text(_HAT_NEEDS.format("a team can use the kit"), encoding="utf-8")
+    if drafted_sr:
+        srs = repo / "docs" / "requirements" / "system-requirements.csv"
+        srs.write_text(srs.read_text(encoding="utf-8") + _DRAFTED_SR, encoding="utf-8")
+    return _write_roster(repo, roster)
+
+
+def _not_a_round():
+    line = getattr(plan_briefs, "NOT_A_ROUND", None)
+    assert isinstance(line, str) and line.strip(), "plan_briefs states no NOT_A_ROUND"
+    return line
+
+
+def _composed(repo, row, prompt_templates=None):
+    text, why = ab.compose(repo, row, repo / "docs/reviews/v.md", prompt_templates)
+    assert why is None, why
+    return text
+
+
+@NEW_BEHAVIOUR
+def test_a_first_approval_of_a_drafted_sr_carries_the_hat_block(tmp_path):
+    repo = _hat_repo(tmp_path, drafted_sr=True)
+    text = _composed(repo, _fa_row(Adjudicates="SR-002"))
+    assert "SR-002 [AWAITING FIRST APPROVAL]" in text
+    assert "always-on question?" in text
+    assert "need-b question?" in text  # SR-002's parent need reaches its hat
+    assert "need-a question?" not in text  # SN-001 is no parent of this round
+    assert "unreached question?" not in text
+    assert "- HAT " in text  # the verdict is asked for one outcome per hat
+
+
+@NEW_BEHAVIOUR
+def test_a_first_approval_of_llr_and_tc_rows_only_says_no_decomposition_round(
+    tmp_path,
+):
+    repo = _write_roster(_first_approval_repo(tmp_path), _HAT_ROSTER)
+    text = _composed(repo, _fa_row())
+    assert _not_a_round() in text
+    assert not [q for q in _HAT_QUESTIONS if q in text]
+
+
+@NEW_BEHAVIOUR
+def test_an_amendment_of_an_approved_need_carries_the_hat_block(tmp_path):
+    repo = _hat_repo(tmp_path, amend_need=True)
+    text = _composed(repo, _am_row(Adjudicates="SN-001"))
+    assert "always-on question?" in text
+    assert "need-a question?" in text  # the amended need reaches its own hat
+    assert "need-b question?" not in text
+    assert "- HAT " in text
+
+
+@NEW_BEHAVIOUR
+def test_an_amendment_of_an_sr_only_says_no_decomposition_round(tmp_path):
+    repo = _write_roster(_amendment_repo(tmp_path), _HAT_ROSTER)
+    text = _composed(repo, _am_row())
+    assert _not_a_round() in text
+    assert not [q for q in _HAT_QUESTIONS if q in text]
+
+
+_OVERRIDE = (
+    "An operator's own first-approval brief, written before the hats slot.\n"
+    "{chain}\n\n{baseline}\n\n{questions}\n\n"
+    "Write your verdict to {verdict} for {wi}.\n"
+)
+
+
+@NEW_BEHAVIOUR
+def test_an_override_without_the_hats_slot_composes_unchanged(tmp_path):
+    # Over a malformed roster, in a round: the override declares no slot, so
+    # its brief is the plain fill of the assembler's values and the roster is
+    # never read.
+    repo = _hat_repo(tmp_path, roster=_MALFORMED_ROSTER, drafted_sr=True)
+    row = _fa_row(Adjudicates="SR-002")
+    key = ab.BRIEF_PROMPTS["first-approval"]
+    text = _composed(repo, row, {key: _OVERRIDE})
+    values, why = ab.first_approval_values(repo, row)
+    assert why is None, why
+    declared = ab.prompts.slots(_OVERRIDE)
+    values = {k: v for k, v in values.items() if k in declared}
+    values.update(verdict=str(repo / "docs/reviews/v.md"), wi="WI-301")
+    assert text == ab.prompts.fill(key, _OVERRIDE, values)
+    # The shipped template declares the slot, so the same round refuses there.
+    shipped, why = ab.compose(repo, row, repo / "docs/reviews/v.md")
+    assert shipped is None, "a malformed roster composed a round's brief"
+    assert _ROSTER_REL in why.replace("\\", "/"), why
+
+
+_PERSPECTIVES_HEAD = "=== THIS SITTING'S PERSPECTIVES ==="
+_SECTION_HEAD = "=== SECTION `## "
+
+
+@NEW_BEHAVIOUR
+def test_a_combined_sitting_carries_the_hat_questions_once_over_the_union(tmp_path):
+    # The amendment section amends SN-001 (need-a); the first-approval section
+    # drafts SR-002 under SN-002 (need-b). One perspectives part follows the
+    # last section and carries the union, each question once.
+    repo = _hat_repo(tmp_path, amend_need=True, drafted_sr=True)
+    row = _am_row(
+        Brief="combined", Adjudicates="amendment:SN-001;first-approval:SR-002"
+    )
+    text = _composed(repo, row)
+    assert text.count(_SECTION_HEAD) == 2
+    assert text.count(_PERSPECTIVES_HEAD) == 1
+    head = text.index(_PERSPECTIVES_HEAD)
+    assert head > text.rindex(_SECTION_HEAD)
+    for question in ("always-on question?", "need-a question?", "need-b question?"):
+        assert text.count(question) == 1, question
+        assert text.index(question) > head, question
+    assert "unreached question?" not in text
+
+
+@NEW_BEHAVIOUR
+def test_a_combined_sitting_that_is_no_round_states_it_once(tmp_path):
+    # An amended SR and a drafted LLR: neither section is a decomposition
+    # round, and the sitting says so once.
+    repo = _first_approval_repo(tmp_path)
+    _amend(repo)
+    _write_roster(repo, _HAT_ROSTER)
+    row = _fa_row(
+        Brief="combined", Adjudicates="amendment:SR-001;first-approval:LLR-001"
+    )
+    text = _composed(repo, row)
+    assert text.count(_not_a_round()) == 1
+    assert not [q for q in _HAT_QUESTIONS if q in text]
+
+
+@NEW_BEHAVIOUR
+def test_a_malformed_roster_refuses_a_round_sitting_by_name(tmp_path):
+    repo = _hat_repo(tmp_path, roster=_MALFORMED_ROSTER, drafted_sr=True)
+    text, why = ab.compose(
+        repo, _fa_row(Adjudicates="SR-002"), repo / "docs/reviews/v.md"
+    )
+    assert text is None, "a malformed roster composed a round's brief"
+    assert _ROSTER_REL in why.replace("\\", "/"), why
+
+
+_NO_HATS_BRIEFS = sorted(
+    {key for brief, key in ab.BRIEF_PROMPTS.items() if brief not in ab.QUESTION_BRIEFS}
+    | {ab.prompts.ADJUDICATE_COMBINED, ab.prompts.ADJUDICATE_ACT}
+)
+
+
+@pytest.mark.parametrize("key", _NO_HATS_BRIEFS)
+def test_no_other_brief_declares_the_hats_slot(key):
+    """Only the two spine sitting templates carry the perspectives slot; the
+    done-when, red-TC, rejudge, disposition, consolidate, dispute, act and
+    combined templates do not. Adequacy witness: a `{hats}` slot added to the
+    done-when template (or a combined template that declared it beside its
+    sections' own) fails here."""
+    assert "hats" not in ab.prompts.slots(ab.prompts.load(key))
+
+
+_HAT_LINES = (
+    "- HAT ALWAYS-ON -> no finding -> the rows name their authority\n"
+    "- HAT NEED-A -> SR-001 -> it raised the bound\n"
+)
+_AMENDMENT_VERDICT = "VERDICT: CLARITY rows=1\n- [CLARITY] SR-001 -> a rewording\n"
+_FIRST_APPROVAL_VERDICT = (
+    "OUTCOME: APPROVE rows=2\n"
+    "- [APPROVE] LLR-001 -> ready\n"
+    "- [RETURN] TC-001 -> its expected result is vague\n"
+)
+_COMBINED_VERDICT = (
+    "SITTING: JUDGED kinds=amendment;first-approval\n\n"
+    "## amendment\n\n" + _AMENDMENT_VERDICT + "\n## first-approval\n\n"
+    "" + _FIRST_APPROVAL_VERDICT
+)
+
+
+def _rulings(text, brief, kinds):
+    """What a verdict rules: its parsed machine lines, each part's row
+    rulings, and the rows it authorizes an act on."""
+    parsed, why = ksitting.parse(text, brief, kinds)
+    assert why is None, why
+    binding = ksitting.render_requested(brief, kinds, "accepted")
+    accepted = ksitting.accepted(text, binding)
+    assert accepted, text
+    rows = {kind: part[3] for kind, part in accepted.items()}
+    return parsed, rows, ksitting.judged_rows(accepted)
+
+
+@pytest.mark.parametrize(
+    "brief, kinds, verdict",
+    [
+        ("amendment", ("amendment",), _AMENDMENT_VERDICT),
+        ("first-approval", ("first-approval",), _FIRST_APPROVAL_VERDICT),
+        (ksitting.SITTING, ("amendment", "first-approval"), _COMBINED_VERDICT),
+    ],
+    ids=["amendment", "first-approval", "combined"],
+)
+def test_hat_outcome_lines_change_no_ruling(brief, kinds, verdict):
+    """A verdict naming each hat's outcome on `- HAT <NAME> -> ...` lines
+    parses to the same machine lines, row rulings and authorized rows as the
+    same verdict without them: the outcome lines are neither row lines nor
+    machine lines. Adequacy witness: a reader counting any `- ` line under a
+    kind as a row line would add a ruling for `ALWAYS-ON` or `NEED-A`, and a
+    reader taking `HAT` as a keyword would refuse the verdict."""
+    plain = _rulings(verdict, brief, kinds)
+    with_hats = _rulings(verdict + _HAT_LINES, brief, kinds)
+    assert with_hats == plain
+    assert plain[2], "the fixture verdict authorizes no act"

@@ -31,12 +31,18 @@ driven in test_prompts_driven.py.
 import re
 
 import pytest
-from conftest import KIT, ROOT, load_script
+from conftest import KIT, ROOT, load_script, run_py
 
 pr = load_script("prompts")
 plan_briefs = load_script("plan_briefs")
 review_brief = load_script("review_brief")
 adjudicate_brief = load_script("adjudicate_brief")
+wi_convert = load_script("wi_convert")
+
+# A strict xfail fails at its own assertion, never at an import or attribute.
+NEW_BEHAVIOUR = pytest.mark.xfail(
+    strict=True, raises=(AssertionError, pytest.fail.Exception)
+)
 
 
 # --- the catalogue ------------------------------------------------------------
@@ -486,6 +492,7 @@ def test_the_close_out_and_headless_leg_ingest_before_the_handoff_is_written():
             )
 
 
+@NEW_BEHAVIOUR
 def test_the_terra_brief_has_an_intent_form_before_build_round_1():
     # The spine author's brief serves the intent turn, before any build, as
     # well as the checkpoint: at intent it presumes no built code, no change
@@ -522,6 +529,7 @@ def test_the_terra_brief_has_an_intent_form_before_build_round_1():
         "PY",
         "LANE_SLUG",
         "TESTS",
+        "HATS",
     }
     recipes = " ".join(
         (KIT / "skills" / "coordinator-cycle" / "references" / "recipes.md")
@@ -529,6 +537,129 @@ def test_the_terra_brief_has_an_intent_form_before_build_round_1():
         .split()
     )
     assert "At the intent turn fill `CHANGES=none`" in recipes
+
+
+# --- the perspectives slot of the spine sitting and author briefs ------------
+#
+# A decomposition round's sitting brief carries the applicable hats' questions
+# through an optional `{hats}` slot the two spine sitting templates declare;
+# the spine author's prompt carries the same block through `@HATS@`, which the
+# prompt filler computes from the lane's work item and the needs the turn
+# amends or adds an SR under, or fills with the stated no-round line for
+# `none`.
+
+
+@NEW_BEHAVIOUR
+@pytest.mark.parametrize("key", [pr.ADJUDICATE_FIRST_APPROVAL, pr.ADJUDICATE_AMENDMENT])
+def test_the_two_spine_sitting_templates_declare_the_hats_slot(key):
+    assert "hats" in pr.slots(pr.load(key))
+
+
+MKPROMPT = ROOT / "scripts" / "coordinator" / "mkprompt.py"
+TERRA_TEMPLATE = ROOT / "scripts" / "coordinator" / "terra-spine-prompt.template.md"
+
+_LANE_ROSTER = """
+[hat.ALWAYS-ON]
+applies_when = "always"
+asks = "always-on question?"
+listens_for = "always-on failure"
+
+[hat.NEED-A]
+applies_when = 'tags contains "need-a"'
+asks = "need-a question?"
+listens_for = "need-a failure"
+
+[hat.UNREACHED]
+applies_when = 'tags contains "nobody"'
+asks = "unreached question?"
+listens_for = "unreached failure"
+"""
+
+
+def _mkprompt_lane(tmp_path):
+    """A lane under a stand-in `.wt` root holding a roster, a needs registry
+    and the work item's spec."""
+    lane = tmp_path / "wt" / "wi-001"
+    req = lane / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "hats.toml").write_text(_LANE_ROSTER, encoding="utf-8")
+    (req / "stakeholder-needs.toml").write_text(
+        '[need.SN-001]\nstatus = "Approved"\ntags = ["need-a"]\n', encoding="utf-8"
+    )
+    row = {column: "" for column in wi_convert.COLUMNS}
+    row.update({"WI-ID": "WI-001", "Title": "a lane", "Status": "queued"})
+    wi_convert.write_spec_file(lane / "docs" / "work", row)
+    return tmp_path / "wt"
+
+
+def _mkprompt(tmp_path, *extra):
+    wtroot = _mkprompt_lane(tmp_path)
+    out = tmp_path / "prompt.md"
+    proc = run_py(
+        [
+            MKPROMPT,
+            TERRA_TEMPLATE,
+            out,
+            "WI=WI-001",
+            "LANE=wi-001",
+            "BASE=0000000",
+            "SPEC=docs/work/WI-001-a-lane.md",
+            "CHANGES=none",
+            "TESTS=",
+            "WTROOT=" + wtroot.as_posix(),
+            "PY=python",
+            *extra,
+        ],
+        cwd=tmp_path,
+    )
+    text = out.read_text(encoding="utf-8") if out.exists() else ""
+    return proc, text
+
+
+@NEW_BEHAVIOUR
+def test_mkprompt_expands_hats_for_a_decomposition_turn(tmp_path):
+    proc, text = _mkprompt(tmp_path, "HATS=SN-001")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "always-on question?" in text
+    assert "need-a question?" in text  # the named need reaches its own hat
+    assert "unreached question?" not in text
+
+
+@NEW_BEHAVIOUR
+def test_mkprompt_says_no_decomposition_round_for_hats_none(tmp_path):
+    proc, text = _mkprompt(tmp_path, "HATS=none")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    line = getattr(plan_briefs, "NOT_A_ROUND", None)
+    assert isinstance(line, str) and line.strip(), "plan_briefs states no NOT_A_ROUND"
+    assert line in text
+    assert "always-on question?" not in text
+
+
+@NEW_BEHAVIOUR
+def test_mkprompt_refuses_without_hats(tmp_path):
+    proc, _text = _mkprompt(tmp_path)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "HATS" in proc.stderr
+
+
+def _intent_or_checkpoint_step_1(text, heading):
+    match = re.search(r"^### {}.*?^1\. (.*?)^2\. ".format(heading), text, re.M | re.S)
+    assert match, heading
+    return match.group(1)
+
+
+@NEW_BEHAVIOUR
+@pytest.mark.parametrize("copy", CYCLE_COPIES, ids=["kit", "claude", "agents"])
+def test_the_cycle_names_the_hats_slot_at_dispatch(copy):
+    skill = (copy / "SKILL.md").read_text(encoding="utf-8")
+    for heading in ("Intent:", "Checkpoint:"):
+        assert "HATS" in _intent_or_checkpoint_step_1(skill, heading), heading
+    recipes = (copy / "references" / "recipes.md").read_text(encoding="utf-8")
+    match = re.search(
+        r"^- \*\*Terra, first turn:\*\*.*?(?=^- \*\*)", recipes, re.M | re.S
+    )
+    assert match, "no Terra first-turn bullet"
+    assert "HATS" in match.group(0)
 
 
 def test_both_builder_briefs_search_before_minting_a_file_or_function():
