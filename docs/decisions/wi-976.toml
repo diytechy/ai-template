@@ -40,3 +40,10 @@ alternative = "Build remedy (a) in intake.py's mints within this lane."
 reversal_cost = "Medium: the mint route's row shape, if a later ruling wants it."
 why_not_escalated = "SKILL section 3, Iterate step 7: a contested finding goes to the dispute sitting, whose ruling is final; it may ESCALATE."
 review = ""
+
+[decision.D-006]
+decided = "Dispute sitting 004 (docs/reviews/wi-976/004-ADJUDICATE-81e623b.md, accepted) ruled REVIEW-B round 1 F1 (RB1-F1) SUCCESSOR, not convergence-class: make both routes widen a sitting's parent needs by the authoring work item's declared tags (the merge mint carries the merged lane's Workstream and SafetyClass, in a cell other than the routing SafetyClass, or a link to it, onto every minted first-approval and amendment row; resolve the branchless sweep; LLR-360 states it; a test composes the minted and in-lane shapes for one SR and asserts one hat set). One successor row is filed on trunk at the landing from the sitting's binding; the next coverage plan excludes the finding citing the verdict. The sitting's note for this lane (LLR-360's 'the work item' names no work item) goes to the spine change list for the checkpoint."
+alternative = "None: the sitting's ruling is final."
+reversal_cost = "None."
+why_not_escalated = "SKILL section 3, Iterate step 7."
+review = ""
