@@ -26,3 +26,10 @@ alternative = "Fill the author prompt with the sitting's round block verbatim, a
 reversal_cost = "Low: one call site in this repo's coordinator tooling."
 why_not_escalated = "Within the plan's P6 surface and the spec's Done-when; recorded for confirm or overrule."
 review = ""
+
+[decision.D-004]
+decided = "Counted round 1 over de132d748 (base aa36a5b6e), two full-lane reviewers in parallel from their own renders: REVIEW-A Codex Sol at medium (001-REVIEW-A-de132d7.md: CHANGES-REQUESTED, one MAJOR, one MINOR) and REVIEW-B a Claude Opus stand-in at high effort for the Gemini slot (ruling 7; coordinator-2026-10-16 D-008; 002-REVIEW-B-de132d7.md: CHANGES-REQUESTED, one MAJOR, three MINOR). REVIEW-B launched first, as a headless leg's order requires. The two MAJORs cost a fix round: an amendment sitting that amends a need and an SR under another need omits the SR's need (REVIEW-A F1), and the tag-widening source differs between the in-lane composer and the kit's merge-mint route (REVIEW-B F1). The author prompt's parent scope (REVIEW-A F2, REVIEW-B F2), the empty HATS value (REVIEW-B F3) and PROCESS.md's closing clause (REVIEW-B F4) are MINORs; they cost no round and go to the fix round's coverage plans where the builder's class reaches them, or the spine change list."
+alternative = "None: the cycle's round shape."
+reversal_cost = "None."
+why_not_escalated = "The cycle's own steps (SKILL section 3, Iterate); the stand-in substitution is recorded here as ruling 7 asks."
+review = ""
