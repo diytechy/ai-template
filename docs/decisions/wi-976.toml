@@ -1,0 +1,14 @@
+# docs/decisions/wi-976.toml — delegated calls the coordinator made in the
+# wi-976 lane (WI-976, the perspective-record sidecar's retirement and the
+# SN-036 ruling applied here), claimed in headless leg 20 of loop session
+# 20261025T055732Z-64b2b6.
+# Format: project-trajectory/decisions.template.toml.
+
+high_risk = []
+
+[decision.D-001]
+decided = "The single plan passed at its second critique: round 1 (fresh Codex Sol, medium) read CHANGES-REQUESTED with one MAJOR (an unconditional move of TC-211's sample to a re-sit that is no decomposition round); the one revision (a fresh Claude Opus planner) keeps the sample on the latest sitting that judges SN-036, a narrower re-sit's verdict serving as chain evidence; round 2 (fresh Sol, convergence stance, reading exclusion appended by hand) read APPROVE findings=0, and the pass record binds the plan and the Done-when. P1's ruling record is docs/log.d/2026-10-25-wi976-sn036-ruling.md, committed alone before any registry row changes; it is the fragment P10's owner command names (intake.py snapshot --approves stakeholder-needs=docs/log.d/2026-10-25-wi976-sn036-ruling.md --reattests SN-036)."
+alternative = "Write the ruling record after the intent set."
+reversal_cost = "Low: a log fragment's commit order."
+why_not_escalated = "The plan's P1 and the Done-when's first item fix the order; recorded for confirm or overrule."
+review = ""
