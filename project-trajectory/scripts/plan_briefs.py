@@ -333,9 +333,8 @@ def _parent_need_ids(root, row):
     return need_ids
 
 
-def _parent_need_contexts(root, row, work_context):
-    """One WI+SN context per parent; declared missing inputs refuse."""
-    need_ids = _parent_need_ids(root, row)
+def _parent_need_contexts(root, need_ids, work_context):
+    """One WI+SN context per parent need id; declared missing inputs refuse."""
     if not need_ids:
         return []
     if spine_carrier.resolve(root / NEEDS_REL, spine_carrier.NEED_CARRIERS) is None:
@@ -356,14 +355,24 @@ def _parent_need_contexts(root, row, work_context):
     return [_hat_parent_context(work_context, needs[need_id]) for need_id in need_ids]
 
 
-def hat_surface_for_work_item(root, row):
-    """Hat surface for a WI and each exact parent, without merging parents."""
+def hat_surface_for_work_item(root, row, needs=()):
+    """Hat surface for a WI and each exact parent, without merging parents.
+
+    The parents are the needs the row's SR-Refs and SpecRef reach, plus
+    `needs` (exact SN ids): a round that amends a need names it here, since
+    no reference on the row reaches it. Each parent is one context, widened
+    by the work item's tags.
+
+    Implements: SR-161, LLR-360"""
     root = Path(root)
     roster = hats_roster.load(root)
     if not roster:  # absent/empty roster is the declared opt-out
         return {HAT_QUESTIONS_SLOT: hats_roster.brief_block(roster)}
     work_context = hats_roster.context_from_work_item(row)
-    contexts = [work_context] + _parent_need_contexts(root, row, work_context)
+    need_ids = _parent_need_ids(root, row)
+    for need_id in needs:
+        need_ids.setdefault(need_id, None)
+    contexts = [work_context] + _parent_need_contexts(root, need_ids, work_context)
     selected = {
         hat["name"]
         for context in contexts
@@ -372,6 +381,126 @@ def hat_surface_for_work_item(root, row):
 
     chosen = [hat for hat in roster if hat["name"] in selected]
     return {HAT_QUESTIONS_SLOT: hats_roster.brief_block(chosen)}
+
+
+# --- the perspectives a decomposition round's sitting brief carries -----------
+# A sitting that judges a system requirement awaiting its first approval, or an
+# approved need whose text is amended, is a decomposition round: its brief puts
+# every applicable hat's question and asks the verdict for one outcome line per
+# hat. The outcome lines are review text, read by the review of the verdict;
+# no code counts them, and a missing one is a finding, never a check.
+
+# The optional single-brace slot the two spine sitting templates declare.
+HAT_SLOT = "hats"
+# The key an assembler reports its judged parents under: `(srs, needs)`, the
+# SR ids awaiting a first approval and the amended SN ids. Never a slot.
+HAT_PARENTS = "_hat_parents"
+
+NOT_A_ROUND = (
+    "_(no decomposition round: nothing judged here is a system requirement "
+    "awaiting its first approval or an amended stakeholder need, so no "
+    "perspective question is put and no hat outcome is owed.)_"
+)
+
+_OUTCOME_INSTRUCTION = (
+    "Name every hat listed above in your verdict, once each, on its own line "
+    "beside your row lines and under no heading of its own:\n\n"
+    "    - HAT <NAME> -> <the rows it raised, by their Hat-Refs, or no finding> "
+    "-> <why>\n\n"
+    "An outcome line rules no row and is no machine line. A listed hat with no "
+    "outcome line is a finding for the review of this verdict, never a check."
+)
+
+_POINTER = (
+    "_(this sitting's perspectives follow its last section, once for the "
+    "whole sitting.)_"
+)
+
+_PERSPECTIVES_HEAD = "=== THIS SITTING'S PERSPECTIVES ==="
+
+
+def round_hat_block(root, row, needs=()):
+    """The block a decomposition round's brief carries: each hat applicable to
+    the work item and to each of its parent needs (`needs` added), then the
+    instruction to name each hat's outcome once. With no applicable hat, or
+    no roster, it is the roster's stated no-hats line and asks for nothing.
+    A roster that exists and does not parse raises `HatsError`.
+
+    Implements: SR-161, LLR-360"""
+    block = hat_surface_for_work_item(root, row, needs)[HAT_QUESTIONS_SLOT]
+    if block == hats_roster.NO_HATS:
+        return block
+    return block + "\n\n" + _OUTCOME_INSTRUCTION
+
+
+def sitting_hat_block(root, row, srs, needs):
+    """The perspectives a sitting judging `srs` (SR ids awaiting a first
+    approval) and `needs` (amended SN ids) carries. Neither: `NOT_A_ROUND`,
+    and the roster is not read. Otherwise the round's block, the judged SRs
+    standing in for the work item's own references, its tags kept.
+
+    Implements: SR-161, LLR-360"""
+    if not srs and not needs:
+        return NOT_A_ROUND
+    judged = dict(row, **{"SR-Refs": ";".join(srs), "SpecRef": ""})
+    return round_hat_block(root, judged, tuple(needs))
+
+
+def fill_hat_slot(root, row, base, values, sitting=None):
+    """Take the assembler's reported parents out of `values` and, only when
+    the template `base` declares the slot, fill it: with the sitting's block
+    for a brief composed alone, or, inside a combined sitting (`sitting`, a
+    list the sections share), with a line pointing at the one block that
+    follows the sitting's last section, the parents kept in `sitting`. A
+    roster that cannot be read raises `prompts.PromptError` naming it.
+
+    Implements: SR-161, LLR-360"""
+    srs, needs = values.pop(HAT_PARENTS, ((), ()))
+    declared = HAT_SLOT in prompts.slots(base)
+    if sitting is not None:
+        sitting.append((tuple(srs), tuple(needs), declared))
+        if declared:
+            values[HAT_SLOT] = _POINTER
+        return
+    if not declared:
+        return
+    try:
+        values[HAT_SLOT] = sitting_hat_block(root, row, srs, needs)
+    except HatsError as exc:
+        raise prompts.PromptError(_roster_refusal(exc)) from exc
+
+
+def sitting_tail(root, row, sitting):
+    """`(text, None)`: the one perspectives part a combined sitting carries
+    after its last section, over the union of every section's parents, or
+    `("", None)` when no section's template declared the slot, or
+    `(None, reason)` naming the roster when it cannot be read.
+
+    Implements: SR-161, LLR-360"""
+    if not any(declared for _srs, _needs, declared in sitting):
+        return "", None
+    srs = list(dict.fromkeys(sr for part in sitting for sr in part[0]))
+    needs = list(dict.fromkeys(sn for part in sitting for sn in part[1]))
+    try:
+        block = sitting_hat_block(root, row, srs, needs)
+    except HatsError as exc:
+        return None, _roster_refusal(exc)
+    where = (
+        ""
+        if block in (NOT_A_ROUND, hats_roster.NO_HATS)
+        else "\n\nWrite these outcome lines once for the whole sitting, under "
+        "the last section's `## <kind>` heading."
+    )
+    return "{}\n\n{}{}".format(_PERSPECTIVES_HEAD, block, where), None
+
+
+def _roster_refusal(exc):
+    """The refusal a roster that cannot be read gives, naming the roster.
+
+    Implements: SR-161, LLR-360"""
+    return "the perspectives block cannot be composed from {}: {}".format(
+        hats_roster.ROSTER_REL, exc
+    )
 
 
 # --- strict slot fill ---------------------------------------------------------

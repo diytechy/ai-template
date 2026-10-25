@@ -39,11 +39,6 @@ review_brief = load_script("review_brief")
 adjudicate_brief = load_script("adjudicate_brief")
 wi_convert = load_script("wi_convert")
 
-# A strict xfail fails at its own assertion, never at an import or attribute.
-NEW_BEHAVIOUR = pytest.mark.xfail(
-    strict=True, raises=(AssertionError, pytest.fail.Exception)
-)
-
 
 # --- the catalogue ------------------------------------------------------------
 
@@ -492,7 +487,6 @@ def test_the_close_out_and_headless_leg_ingest_before_the_handoff_is_written():
             )
 
 
-@NEW_BEHAVIOUR
 def test_the_terra_brief_has_an_intent_form_before_build_round_1():
     # The spine author's brief serves the intent turn, before any build, as
     # well as the checkpoint: at intent it presumes no built code, no change
@@ -549,7 +543,6 @@ def test_the_terra_brief_has_an_intent_form_before_build_round_1():
 # `none`.
 
 
-@NEW_BEHAVIOUR
 @pytest.mark.parametrize("key", [pr.ADJUDICATE_FIRST_APPROVAL, pr.ADJUDICATE_AMENDMENT])
 def test_the_two_spine_sitting_templates_declare_the_hats_slot(key):
     assert "hats" in pr.slots(pr.load(key))
@@ -616,7 +609,6 @@ def _mkprompt(tmp_path, *extra):
     return proc, text
 
 
-@NEW_BEHAVIOUR
 def test_mkprompt_expands_hats_for_a_decomposition_turn(tmp_path):
     proc, text = _mkprompt(tmp_path, "HATS=SN-001")
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -625,7 +617,6 @@ def test_mkprompt_expands_hats_for_a_decomposition_turn(tmp_path):
     assert "unreached question?" not in text
 
 
-@NEW_BEHAVIOUR
 def test_mkprompt_says_no_decomposition_round_for_hats_none(tmp_path):
     proc, text = _mkprompt(tmp_path, "HATS=none")
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -635,7 +626,6 @@ def test_mkprompt_says_no_decomposition_round_for_hats_none(tmp_path):
     assert "always-on question?" not in text
 
 
-@NEW_BEHAVIOUR
 def test_mkprompt_refuses_without_hats(tmp_path):
     proc, _text = _mkprompt(tmp_path)
     assert proc.returncode == 2, proc.stdout + proc.stderr
@@ -648,7 +638,6 @@ def _intent_or_checkpoint_step_1(text, heading):
     return match.group(1)
 
 
-@NEW_BEHAVIOUR
 @pytest.mark.parametrize("copy", CYCLE_COPIES, ids=["kit", "claude", "agents"])
 def test_the_cycle_names_the_hats_slot_at_dispatch(copy):
     skill = (copy / "SKILL.md").read_text(encoding="utf-8")

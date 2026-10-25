@@ -360,12 +360,6 @@ def test_cli_surface_prints_registry_material_not_sentinel(tmp_path):
 # decomposition round and reads no roster. Each parent need is one context,
 # widened by the work item's tags and never merged with a sibling need.
 
-# A strict xfail fails at its own assertion (an AssertionError, or a
-# `pytest.raises` that saw nothing), never at an import or an attribute.
-NEW_BEHAVIOUR = pytest.mark.xfail(
-    strict=True, raises=(AssertionError, pytest.fail.Exception)
-)
-
 ROUND_ROSTER = """
 [hat.ALWAYS-ON]
 applies_when = "always"
@@ -446,7 +440,6 @@ def _not_a_round():
     return line
 
 
-@NEW_BEHAVIOUR
 def test_a_sitting_with_no_first_approval_sr_and_no_amended_need_says_it_is_no_decomposition_round(
     tmp_path,
 ):
@@ -460,14 +453,12 @@ def test_a_sitting_with_no_first_approval_sr_and_no_amended_need_says_it_is_no_d
     assert "always-on question?" not in block
 
 
-@NEW_BEHAVIOUR
 def test_outside_a_round_the_roster_is_not_read(tmp_path):
     root = _round_repo(tmp_path, roster=MALFORMED_ROSTER)
     block = _round_fn("sitting_hat_block")(root, {"WI-ID": "WI-1"}, [], [])
     assert block == _not_a_round()
 
 
-@NEW_BEHAVIOUR
 def test_an_amended_need_is_a_parent_the_work_items_refs_do_not_reach(tmp_path):
     root = _round_repo(tmp_path)
     surface = pb.hat_surface_for_work_item
@@ -483,7 +474,6 @@ def test_an_amended_need_is_a_parent_the_work_items_refs_do_not_reach(tmp_path):
     assert "need-a question?" in with_need
 
 
-@NEW_BEHAVIOUR
 def test_a_judged_sr_reaches_hats_through_the_need_it_names(tmp_path):
     # The row's own SR-Refs (SR-2) and its SpecRef (SN-3) both reach OTHER; the
     # judged SR-1 reaches NEED-A. The judged SRs replace the row's anchors.
@@ -499,7 +489,6 @@ def test_a_judged_sr_reaches_hats_through_the_need_it_names(tmp_path):
     assert "other question?" not in block
 
 
-@NEW_BEHAVIOUR
 def test_the_work_items_tags_widen_each_need_and_sibling_needs_never_merge(tmp_path):
     root = _round_repo(tmp_path)
     fn = _round_fn("sitting_hat_block")
@@ -510,7 +499,6 @@ def test_the_work_items_tags_widen_each_need_and_sibling_needs_never_merge(tmp_p
     assert "both question?" in widened
 
 
-@NEW_BEHAVIOUR
 def test_an_absent_roster_yields_the_opt_out_line_in_a_round(tmp_path):
     root = _round_repo(tmp_path, roster=None)
     block = _round_fn("sitting_hat_block")(root, {"WI-ID": "WI-1"}, [], ["SN-1"])
@@ -518,7 +506,6 @@ def test_an_absent_roster_yields_the_opt_out_line_in_a_round(tmp_path):
     assert "- HAT " not in block
 
 
-@NEW_BEHAVIOUR
 def test_a_malformed_roster_refuses_a_round_naming_the_roster(tmp_path):
     root = _round_repo(tmp_path, roster=MALFORMED_ROSTER)
     fn = _round_fn("sitting_hat_block")
@@ -527,7 +514,6 @@ def test_a_malformed_roster_refuses_a_round_naming_the_roster(tmp_path):
     assert hats_roster.ROSTER_REL in str(caught.value).replace("\\", "/")
 
 
-@NEW_BEHAVIOUR
 def test_the_round_block_asks_one_outcome_line_per_hat_in_a_non_ruling_form(
     tmp_path,
 ):

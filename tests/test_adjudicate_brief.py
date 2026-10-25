@@ -1358,7 +1358,14 @@ def test_the_first_approval_brief_carries_the_WHOLE_CHAIN(tmp_path):
     assert "SR-001 [approved]" in chain
     # The act's `--approves` argument is no longer this brief's: the act turn
     # derives it from the committed verdict (WI-912).
-    assert set(values) == {"chain", "baseline", "questions"}
+    # The SRs it marks as this session's are reported beside the slots, under
+    # a key the composer takes out before the fill.
+    assert set(values) == {
+        "chain",
+        "baseline",
+        "questions",
+        plan_briefs.HAT_PARENTS,
+    }
     assert baseline_snapshot.SNAPSHOT_DIR in values["baseline"]
 
     # ...and the whole brief composes with NO hole. Strict fill makes the
@@ -2069,11 +2076,6 @@ def test_no_second_copy_of_the_questions_exists(tmp_path):
 # its sections' parents, and a roster that exists and does not parse refuses a
 # round's brief by name.
 
-# A strict xfail fails at its own assertion, never at an import or attribute.
-NEW_BEHAVIOUR = pytest.mark.xfail(
-    strict=True, raises=(AssertionError, pytest.fail.Exception)
-)
-
 _HAT_ROSTER = """
 [hat.ALWAYS-ON]
 applies_when = "always"
@@ -2164,7 +2166,6 @@ def _composed(repo, row, prompt_templates=None):
     return text
 
 
-@NEW_BEHAVIOUR
 def test_a_first_approval_of_a_drafted_sr_carries_the_hat_block(tmp_path):
     repo = _hat_repo(tmp_path, drafted_sr=True)
     text = _composed(repo, _fa_row(Adjudicates="SR-002"))
@@ -2176,7 +2177,6 @@ def test_a_first_approval_of_a_drafted_sr_carries_the_hat_block(tmp_path):
     assert "- HAT " in text  # the verdict is asked for one outcome per hat
 
 
-@NEW_BEHAVIOUR
 def test_a_first_approval_of_llr_and_tc_rows_only_says_no_decomposition_round(
     tmp_path,
 ):
@@ -2186,7 +2186,6 @@ def test_a_first_approval_of_llr_and_tc_rows_only_says_no_decomposition_round(
     assert not [q for q in _HAT_QUESTIONS if q in text]
 
 
-@NEW_BEHAVIOUR
 def test_an_amendment_of_an_approved_need_carries_the_hat_block(tmp_path):
     repo = _hat_repo(tmp_path, amend_need=True)
     text = _composed(repo, _am_row(Adjudicates="SN-001"))
@@ -2196,7 +2195,6 @@ def test_an_amendment_of_an_approved_need_carries_the_hat_block(tmp_path):
     assert "- HAT " in text
 
 
-@NEW_BEHAVIOUR
 def test_an_amendment_of_an_sr_only_says_no_decomposition_round(tmp_path):
     repo = _write_roster(_amendment_repo(tmp_path), _HAT_ROSTER)
     text = _composed(repo, _am_row())
@@ -2211,7 +2209,6 @@ _OVERRIDE = (
 )
 
 
-@NEW_BEHAVIOUR
 def test_an_override_without_the_hats_slot_composes_unchanged(tmp_path):
     # Over a malformed roster, in a round: the override declares no slot, so
     # its brief is the plain fill of the assembler's values and the roster is
@@ -2236,7 +2233,6 @@ _PERSPECTIVES_HEAD = "=== THIS SITTING'S PERSPECTIVES ==="
 _SECTION_HEAD = "=== SECTION `## "
 
 
-@NEW_BEHAVIOUR
 def test_a_combined_sitting_carries_the_hat_questions_once_over_the_union(tmp_path):
     # The amendment section amends SN-001 (need-a); the first-approval section
     # drafts SR-002 under SN-002 (need-b). One perspectives part follows the
@@ -2256,7 +2252,6 @@ def test_a_combined_sitting_carries_the_hat_questions_once_over_the_union(tmp_pa
     assert "unreached question?" not in text
 
 
-@NEW_BEHAVIOUR
 def test_a_combined_sitting_that_is_no_round_states_it_once(tmp_path):
     # An amended SR and a drafted LLR: neither section is a decomposition
     # round, and the sitting says so once.
@@ -2271,7 +2266,6 @@ def test_a_combined_sitting_that_is_no_round_states_it_once(tmp_path):
     assert not [q for q in _HAT_QUESTIONS if q in text]
 
 
-@NEW_BEHAVIOUR
 def test_a_malformed_roster_refuses_a_round_sitting_by_name(tmp_path):
     repo = _hat_repo(tmp_path, roster=_MALFORMED_ROSTER, drafted_sr=True)
     text, why = ab.compose(

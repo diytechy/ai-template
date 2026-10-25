@@ -331,7 +331,6 @@ LIVE_ALWAYS = [
 ]
 
 
-@pytest.mark.xfail(strict=True, raises=(AssertionError, pytest.fail.Exception))
 def test_the_shipped_roster_selects_the_always_on_hats_at_minimum():
     """The kit's own roster, read from disk. The `always` hats are the floor
     every decomposition faces; the rest are conditional, which is the whole

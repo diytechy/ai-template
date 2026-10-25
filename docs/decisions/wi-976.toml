@@ -19,3 +19,10 @@ alternative = "Resume Terra for both fixes."
 reversal_cost = "Low: two phrases in Drafted or lane-amended cells, re-judged at the checkpoint."
 why_not_escalated = "Byte-exact restores of approved text and a lane-added phrase, applied openly (SKILL section 3, Checkpoint step 3); recorded for confirm or overrule."
 review = ""
+
+[decision.D-003]
+decided = "Build stage 2 (P4 to P8, one fresh kit-builder) is committed as built, with three calls of the builder's confirmed here. (1) The spine-author prompt's hat block is filled with the roster's questions alone (the planner briefs' questions slot), not the sitting's round block, whose closing line tells a verdict to name each hat's outcome; the author template instead asks for each hat's outcome in the author's final message. The questions are the same set, so the Done-when's 'carries the same block' reads as the same questions; a reviewer may contest it. (2) mkprompt.py carries no Implements tag: no LLR's module names this repo's unshipped coordinator tooling, and SR-161 does not ask for it. (3) LLR-297 and TC-312 are retired with no successor: LLR-360 and TC-399 state a different obligation. LLR-360's code_symbol gains HAT_PARENTS and _roster_refusal, a traced-only update the coordinator applied by guarded replace (SKILL section 3, Iterate step 9). TC-399's tier is Full (its evidence cites a SLOW_MODULES module), applied in the stage on the coordinator's instruction."
+alternative = "Fill the author prompt with the sitting's round block verbatim, and tag mkprompt.py under LLR-360."
+reversal_cost = "Low: one call site in this repo's coordinator tooling."
+why_not_escalated = "Within the plan's P6 surface and the spec's Done-when; recorded for confirm or overrule."
+review = ""

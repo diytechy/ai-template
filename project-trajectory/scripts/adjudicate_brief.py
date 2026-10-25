@@ -122,6 +122,7 @@ import agent_brief
 import agent_common as ac
 import baseline_snapshot
 import consolidate as cons
+import plan_briefs
 import prompts
 import rejudge
 import spine_carrier
@@ -697,7 +698,8 @@ def tier_questions(tiers):
 
 def amendment_values(root, row):
     """`({baseline, rows, aftermath}, None)` for the spine rows whose approved
-    text moved after they were approved, or `(None, reason)`.
+    text moved after they were approved, or `(None, reason)`; the values also
+    report the amended needs under `plan_briefs.HAT_PARENTS`, never a slot.
 
     `{baseline}` is the SNAPSHOT STAMP, and the substitution is the whole point
     of this assembler existing. The slot asks for "the accepted anchor this diff
@@ -797,6 +799,8 @@ def amendment_values(root, row):
         "aftermath": _aftermath(root, tiers),
         "questions": questions,
         "identity": _identity(root, chained, unchained),
+        # The amended needs make this a decomposition round (`plan_briefs`).
+        plan_briefs.HAT_PARENTS: ((), [r[0] for r in unchained if r[2] == "SN-ID"]),
     }, None
 
 
@@ -1155,7 +1159,9 @@ def _render_assumption_cases(root, reg, scope, registries):
 
 def first_approval_values(root, row):
     """`({chain, baseline, questions}, None)` for the spine rows a lane
-    authored `Drafted` and did not approve, or `(None, reason)`.
+    authored `Drafted` and did not approve, or `(None, reason)`; the values
+    also report the SRs marked as this session's under
+    `plan_briefs.HAT_PARENTS`, never a slot.
 
     THE APPROVAL ACT IS AN INDEPENDENT ADJUDICATOR'S, in the authoring lane or
     on trunk (owner ruling 6, 2026-10-07): a lane's merge is refused if it
@@ -1332,6 +1338,8 @@ def first_approval_values(root, row):
         # The questions for the tiers of the rows marked as this session's,
         # from the one home (`tier_questions`).
         "questions": questions,
+        # The SRs awaiting a first approval make this a decomposition round.
+        plan_briefs.HAT_PARENTS: (list(registries.get(_REGISTRY_OF["SR"], ())), ()),
     }, None
 
 
@@ -1809,22 +1817,29 @@ def combined_values(root, row, verdict_path, prompt_templates=None):
     by `compose` for a row scoped to that kind's ids, its verdict path naming
     its `## <kind>` section of this sitting's one file, so each keeps its own
     grammar, its own acts and its own refusals. ALL OR NOTHING: a section that
-    cannot be composed refuses the sitting, naming the kind (rule 2).
+    cannot be composed refuses the sitting, naming the kind (rule 2). The
+    sections' perspectives follow the last one, once
+    (`plan_briefs.sitting_tail`).
 
-    Implements: SR-232, LLR-310
+    Implements: SR-232, SR-161, LLR-310, LLR-360
     """
     scopes, reason = _sitting_scopes(row)
     if scopes is None:
         return None, reason
     kinds = [kind for kind in COMBINABLE if kind in scopes]
-    sections = []
+    sections, parents = [], []
     for kind in kinds:
         sub = dict(row, Brief=kind, Adjudicates=";".join(scopes[kind]))
         where = "the `## {}` section of {}".format(kind, verdict_path)
-        text, why = compose(root, sub, where, prompt_templates)
+        text, why = compose(root, sub, where, prompt_templates, sitting=parents)
         if text is None:
             return None, "the {} section: {}".format(kind, why)
         sections.append("=== SECTION `## {}` ===\n\n{}".format(kind, text))
+    # The sitting's perspectives, once, over every section's parents.
+    tail, why = plan_briefs.sitting_tail(root, row, parents)
+    if tail is None:
+        return None, why
+    sections += [tail] if tail else []
     return {"sections": "\n\n".join(sections), "kinds": ";".join(kinds)}, None
 
 
@@ -1965,7 +1980,7 @@ def _add_act_template(classes, prompt_templates, paths, texts):
         paths.append(prompts.template_path(key))
 
 
-def compose(root, row, verdict_path, prompt_templates=None):
+def compose(root, row, verdict_path, prompt_templates=None, sitting=None):
     """`(prompt_text, None)` when this adjudication row's declared brief could
     be filled IN FULL, else `(None, reason)` — on which the caller HOLDS the
     row for a human (rule 3), never quietly downgrading it to a build.
@@ -1976,7 +1991,12 @@ def compose(root, row, verdict_path, prompt_templates=None):
     override declaring slots this evidence cannot fill) is a refusal, never a
     partially-filled send.
 
-    Implements: SR-146, LLR-167
+    A spine sitting's template may declare the optional perspectives slot
+    (`plan_briefs.fill_hat_slot`, which also takes the assembler's reported
+    parents out of the values); `sitting` is the list a combined sitting's
+    sections share, so their perspectives are carried once after them.
+
+    Implements: SR-146, SR-161, LLR-167, LLR-360
     """
     brief = declared_brief(row)
     if not brief:
@@ -1997,6 +2017,7 @@ def compose(root, row, verdict_path, prompt_templates=None):
     values["wi"] = (row.get("WI-ID") or "").strip()
     try:
         base = (prompt_templates or {}).get(key) or prompts.load(key)
+        plan_briefs.fill_hat_slot(root, row, base, values, sitting)
         return prompts.fill(key, base, values), None
     except prompts.PromptError as exc:
         return None, str(exc)

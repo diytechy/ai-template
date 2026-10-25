@@ -3179,17 +3179,6 @@ evidence = "tests/test_rejudge.py::test_trajectory_rubric_warning_survives_stric
 status = "Approved"
 phase = 6
 
-[test.TC-312]
-verifies = ["SR-161", "LLR-297"]
-level = "Unit"
-method = "Over a temporary tree with a three-hat roster (one always, one reached by a parent need's tag, one reached by nothing), widened by conjunctive hats where a case needs one, and SR, LLR and TC rows, write a record and assert: applicability per parent need and production from the rows' own Hat-Refs, as derived; parents reached from an LLR through its SR-Refs, from a TC through an SR it verifies and from a TC through a verified LLR's SR-Refs; a hat whose predicate needs facts from two sibling needs does not apply; declared tags widen every parent context, shown by hats only the first or only the second parent need reaches with the tag, and a refresh keeps the tags; an unknown row, a first write without rows and a first write naming no recorder (--by) refuse; a written record carries recorded_by and a recorded_on date, a refresh keeps an earlier recorded_on, and a record missing either refuses; an applicable hat with nothing recorded is MISSING until a no_finding is written, and the no_finding and subject survive a refresh; the not-applicable and no-finding entries parse differently; a Hat-Refs edit makes the record STALE and the kept no_finding a CONFLICT, and an edit that removes a hat's only production makes it MISSING as well as STALE; a moved parent set, a moved applies_when and a newly declared hat that does not apply are each STALE; a no_finding on a not-applicable hat is a CONFLICT; an entry for a hat removed from the roster is kept on rewrite and reported STALE; a write interrupted at the final replace leaves the previous record byte-identical; a malformed record refuses; an absent roster writes no perspectives and checks vacuous; the CLI exits 0 with findings, 1 under --strict, 0 once they are answered, and 2 when --check is given write inputs."
-tier = "Smoke"
-expected = "Satisfies the acceptance folded into LLR-297 (parent SR-161)"
-automated = "Yes"
-evidence = "tests/test_hats_record.py"
-status = "Approved"
-phase = 6
-
 [test.TC-313]
 verifies = ["SR-148", "LLR-298"]
 level = "Integration"
@@ -3959,7 +3948,7 @@ phase = 6
 verifies = ["SR-161", "LLR-360"]
 level = "Unit"
 method = "Exercise each state of the hat block: a non-round neither reads the roster nor asks a perspective question; a first-approved system requirement or amended approved need supplies each applicable parent need; work-item tags widen one need without merging siblings; an absent roster supplies the no-perspective line; an unreadable roster refuses and names it; each applicable perspective receives one non-ruling outcome line; declared template slots receive the block while undeclared slots compose unchanged; a combined sitting carries one union block; and those outcome lines do not alter parsed row rulings or judged rows."
-tier = "Smoke"
+tier = "Full"
 expected = "Satisfies LLR-360 (parent SR-161): a decomposition-round sitting presents each applicable perspective question and requires one outcome, while another sitting has no perspective question; optional-slot, combined-sitting, absent-roster, unreadable-roster, and verdict-parsing outcomes remain as stated."
 automated = "Yes"
 evidence = "tests/test_plan_briefs.py::test_a_sitting_with_no_first_approval_sr_and_no_amended_need_says_it_is_no_decomposition_round; tests/test_plan_briefs.py::test_outside_a_round_the_roster_is_not_read; tests/test_plan_briefs.py::test_an_amended_need_is_a_parent_the_work_items_refs_do_not_reach; tests/test_plan_briefs.py::test_a_judged_sr_reaches_hats_through_the_need_it_names; tests/test_plan_briefs.py::test_the_work_items_tags_widen_each_need_and_sibling_needs_never_merge; tests/test_plan_briefs.py::test_an_absent_roster_yields_the_opt_out_line_in_a_round; tests/test_plan_briefs.py::test_a_malformed_roster_refuses_a_round_naming_the_roster; tests/test_plan_briefs.py::test_the_round_block_asks_one_outcome_line_per_hat_in_a_non_ruling_form; tests/test_adjudicate_brief.py::test_a_first_approval_of_a_drafted_sr_carries_the_hat_block; tests/test_adjudicate_brief.py::test_a_first_approval_of_llr_and_tc_rows_only_says_no_decomposition_round; tests/test_adjudicate_brief.py::test_an_amendment_of_an_approved_need_carries_the_hat_block; tests/test_adjudicate_brief.py::test_an_amendment_of_an_sr_only_says_no_decomposition_round; tests/test_adjudicate_brief.py::test_an_override_without_the_hats_slot_composes_unchanged; tests/test_adjudicate_brief.py::test_a_combined_sitting_carries_the_hat_questions_once_over_the_union; tests/test_adjudicate_brief.py::test_a_combined_sitting_that_is_no_round_states_it_once; tests/test_adjudicate_brief.py::test_a_malformed_roster_refuses_a_round_sitting_by_name; tests/test_adjudicate_brief.py::test_no_other_brief_declares_the_hats_slot; tests/test_adjudicate_brief.py::test_hat_outcome_lines_change_no_ruling"
