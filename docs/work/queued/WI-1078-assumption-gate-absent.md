@@ -8,6 +8,7 @@ needs = ["WI-1075"]
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -27,13 +28,39 @@ wrong". WI-1075's census accepts the line because it names an absence (the
 setting); LLR-516 asks that a run on a tree holding none of the checker's
 optional inputs name what it found absent.
 
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1078.md`): the naming is
+added without changing what the gate fails (Accepted LLR-242 and IF-230
+fail an enabled gate whose frame is declared and whose assumptions registry
+is missing); the steps, their registries and the coverage bound are
+stated; `planmode` is `single`.
+
 ## Done-when
 
-- [ ] On a tree missing any of the registries the gate reads, each of its
-      steps names each absent registry in its output, exits 0, and prints
-      no failure label; a tree holding them prints as today.
+- [ ] Each of the gate's four steps (IF-230: the assumption gate, crossing
+      allocation, interface allocation and assumption evidence) names in its
+      output each registry it reads that the tree lacks. Read from the code
+      at `5fc138f56`: the assumption-gate step reads the requirements, the
+      needs file (needs and stakeholders), the external frame (entities and
+      crossings) and the assumptions registry (assumptions and surfaces);
+      crossing allocation, the requirements, the assumptions registry and
+      the frame's crossings; interface allocation, the requirements, the
+      interface registry, the design rows and the test cases; assumption
+      evidence, the assumptions registry, the frame's crossings, the needs,
+      the test cases, the requirements and the observation records. The
+      plan confirms this table by reading the code. A registry a step does
+      not read is never named by it, and a tree holding every registry a
+      step reads prints as today.
+- [ ] On a tree holding none of a step's registries (LLR-516's absent-input
+      case), the step exits 0 and prints no failure label. On a partly
+      populated tree the gate's findings, their severity and its exit code
+      are unchanged: only the naming is added, so an enabled gate that fails
+      today on a missing registry (LLR-242, IF-230) still fails.
+- [ ] Coverage bound: the shipped steps, on project trees the kit produces
+      or supports (PROCESS.md §6, "Review threat model").
 - [ ] WI-1075's census pins the new phrase in the assumption gate's
-      absent-input cases, red first against today's output.
+      absent-input cases, red first against today's output, and a partly
+      populated enabled-gate case shows the failure kept.
 - [ ] Any row stating the gate's output stays true (amended in text only
       under the row rules); a RESYNC entry if the shipped output changes in
       a way an adopter could parse.

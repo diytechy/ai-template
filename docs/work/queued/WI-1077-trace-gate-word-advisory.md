@@ -8,6 +8,7 @@ needs = ["WI-1075"]
 buildtier = "medium"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -32,6 +33,10 @@ check plants a finding of another class, and it checks only `FAIL` and
 `ERROR` as failure labels. LLR-516 calls a failure label "the word a
 checker prints on a finding that fails its run", which for this checker
 includes `FINDING (<class>)`.
+
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1077.md`): `planmode` is
+`single`.
 
 ## Done-when
 
