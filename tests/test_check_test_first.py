@@ -211,10 +211,14 @@ def test_first_implementation_commits_reads_each_id_at_its_earliest_line(tmp_pat
     # back-link grammar does not read, is not code declaring an implementation.
     h.write("docs/notes.md", "Implements: SR-002\n")
     h.write("tests/test_a.py", implements("SR-003")).commit("elsewhere", False)
+    # Under the source root too, only the file types the reverse back-link
+    # scan reads declare: a text file there names an id and lands nothing.
+    h.write("src/notes.txt", "Implements: SR-004\n").commit("a note", False)
     found = ctf.first_implementation_commits(h.root, src="src")
     assert found["SR-001"] == one
     assert found["LLR-001"] == two
     assert "SR-002" not in found and "SR-003" not in found
+    assert "SR-004" not in found
 
 
 # --- clause: two late test cases, both acceptance commits named -----------------

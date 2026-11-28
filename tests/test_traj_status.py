@@ -168,6 +168,7 @@ def block_of(root):
 
 
 def test_status_splices_derived_facts(tmp_path):
+    """Implements: TC-038"""
     make_status_repo(tmp_path)
     proc = run_status(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -194,6 +195,24 @@ def test_status_splices_derived_facts(tmp_path):
     # the hand-authored intent + Scope stay OUTSIDE the markers, untouched
     after = status_text(tmp_path).split("<!-- END GENERATED STATUS -->", 1)[1]
     assert "hand-authored intent stays here" in after and "## Scope" in after
+
+
+def test_the_status_block_counts_the_interface_rows_the_check_reads(tmp_path):
+    """Implements: TC-038"""
+    # The seam count comes from the interface rows read through the work-item
+    # check's own loader: the two real rows count and the example row does not.
+    make_status_repo(tmp_path)
+    (tmp_path / "docs" / "requirements" / "interfaces.toml").write_text(
+        "".join(
+            '[interface.{}]\nowner = "CMP-001"\nconsumers = ["CMP-002"]\n'
+            'channel = "call"\nstatus = "Drafted"\n\n'.format(iid)
+            for iid in ("IF-000", "IF-001", "IF-002")
+        ),
+        encoding="utf-8",
+    )
+    proc = run_status(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert " · 2 seams · " in block_of(tmp_path)
 
 
 def test_stage_facts_reads_only_the_recorded_stage(tmp_path):

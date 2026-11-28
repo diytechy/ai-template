@@ -85,6 +85,7 @@ def test_sr_with_no_sn_link_is_an_orphan(scaffold):
 
 
 def test_strict_integrity_ignores_orphans_but_fails_bad_ids(scaffold):
+    """Implements: TC-002"""
     # The pre-commit floor: orphans (a gate criterion) pass, a malformed id (an
     # always-invalid state) fails.
     make_minimal_project(scaffold)
@@ -466,6 +467,105 @@ def test_html_view_is_self_contained(scaffold):
     assert "<!DOCTYPE html>" in html
     assert "<details" in html  # collapsible tree
     assert "<script" not in html  # zero JS — self-contained
+
+
+# SR-002 an accepted orphan, SR-003 a Drafted row (decomposition-exempt), so
+# the views carry one node of each marked kind.
+ORPHAN_AND_DRAFT_SR = ORPHAN_SR + (
+    'SR-003,Later,SN-001,"The system shall do a later thing.","Drafted.","n/a",,'
+    "S,Test,Drafted\n"
+)
+
+
+def test_the_html_view_labels_each_node_and_a_run_without_the_flag_leaves_it(
+    scaffold,
+):
+    # Asked for, the page carries the forest with every node's status, orphan
+    # flag and title, the orphan and the drafted row marked by their classes,
+    # its styles inline. A run that does not ask for it writes no page, so the
+    # last one stays as it was.
+    make_minimal_project(scaffold)
+    (scaffold / "docs" / "requirements" / "system-requirements.csv").write_text(
+        ORPHAN_AND_DRAFT_SR, encoding="utf-8"
+    )
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--html"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    html_path = scaffold / "docs" / "test" / "report.html"
+    html = html_path.read_text(encoding="utf-8")
+    assert "<style>" in html and "<link" not in html
+    assert (
+        '<div class="leaf orphan">SR-002 [Accepted] [orphan] — Orphaned</div>' in html
+    )
+    assert '<div class="leaf draft">SR-003 [Drafted] — Later</div>' in html
+    assert "<summary>SR-001 [Accepted] — Addition</summary>" in html
+    html_path.write_text("an earlier page\n", encoding="utf-8")
+    proc = run_py(["scripts/trace.py"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert html_path.read_text(encoding="utf-8") == "an earlier page\n"
+
+
+def test_every_checking_run_writes_the_report_anew(scaffold):
+    # The report is the run's, not an accumulation: a run rewrites it whole, so
+    # nothing an earlier run (or a hand) left in it survives.
+    make_minimal_project(scaffold)
+    report = scaffold / "docs" / "test" / "report.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text("STALE LINE FROM AN EARLIER RUN\n", encoding="utf-8")
+    proc = run_py(["scripts/trace.py"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    text = report.read_text(encoding="utf-8")
+    assert "STALE LINE FROM AN EARLIER RUN" not in text
+    assert text.startswith("# Coverage & Traceability Report")
+    assert "## SR -> LLR -> TC matrix" in text
+
+
+def test_the_console_caps_each_failing_class_and_closes_on_the_summary(scaffold):
+    # Under the strict flag the failing findings print on stdout, ten lines a
+    # class and one line counting the rest, which the report lists whole; the
+    # advisories print as warning lines; the last line is the summary.
+    make_minimal_project(scaffold)
+    orphans = "".join(
+        'SR-{n},Orphan {n},SN-001,"The system shall do {n}.","r.","n/a",,M,Test,'
+        "Accepted\n".format(n=n)
+        for n in range(101, 112)
+    )
+    (scaffold / "docs" / "requirements" / "system-requirements.csv").write_text(
+        ORPHAN_SR.splitlines(keepends=True)[0]
+        + ORPHAN_SR.splitlines(keepends=True)[1]
+        + orphans,
+        encoding="utf-8",
+    )
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    assert len([ln for ln in lines if ln.startswith("FINDING (orphan): ")]) == 10
+    assert "... +12 more orphan finding(s) in the report" in lines
+    assert any(ln.startswith("WARNING (advisory): ") for ln in lines)
+    assert lines[-1].startswith("Traceability: ") and "orphans=22" in lines[-1]
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert len([n for n in range(101, 112) if f"SR SR-{n} has no LLR" in report]) == 11
+
+
+def test_the_engine_is_a_load_call_then_a_judging_call(scaffold):
+    # The orphan and status engine is offered as two library calls: loading
+    # returns the registries' rows, an absent optional registry loading empty,
+    # and judging returns the findings from what was loaded. A docs tree with no
+    # registry at all loads and judges to no finding.
+    trace = load_script("trace")
+    empty = trace.load_registries(scaffold / "nothing-here" / "docs")
+    assert (empty.srs, empty.llrs, empty.tcs, empty.ifs) == ([], [], [], [])
+    findings = trace.analyze(empty, trace.AnalysisFlags(require_verified=True))
+    assert (findings.orphans, findings.status_findings) == ([], [])
+    make_minimal_project(scaffold)
+    (scaffold / "docs" / "requirements" / "system-requirements.csv").write_text(
+        ORPHAN_SR, encoding="utf-8"
+    )
+    reg = trace.load_registries(scaffold / "docs")
+    assert [r["SR-ID"] for r in reg.srs] == ["SR-001", "SR-002"]
+    findings = trace.analyze(reg, trace.AnalysisFlags())
+    assert "SR SR-002 has no test (TC)" in findings.orphans
 
 
 def test_gitignore_ignores_the_html_artifact(scaffold):

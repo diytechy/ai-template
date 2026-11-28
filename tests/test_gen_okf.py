@@ -355,6 +355,15 @@ def test_prune_removes_emptied_tier_directory(scaffold):
     (req / "interfaces.toml").write_text("", encoding="utf-8")
     assert okf(scaffold).returncode == 0
     assert not (bundle(scaffold) / "interfaces").exists()
+    # LLR-039: a registry the repository does not carry at all contributes no
+    # file and no index entry for its tier, and the run goes on without it.
+    (req / "interfaces.toml").unlink()
+    proc = okf(scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert not (bundle(scaffold) / "interfaces").exists()
+    index = (bundle(scaffold) / "index.md").read_text(encoding="utf-8")
+    assert "interfaces/index.md" not in index
+    assert (bundle(scaffold) / "system-requirements" / "SR-001.md").is_file()
 
 
 def test_generated_banner_on_every_file_type(scaffold):

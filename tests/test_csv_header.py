@@ -211,6 +211,7 @@ def test_the_kits_own_budget_registry_declares_and_still_loads():
 
 
 def test_check_perf_reads_a_header_carrying_registry_end_to_end(scaffold):
+    """Implements: TC-014"""
     make_minimal_project(scaffold)
     use_legacy_spine_carrier(scaffold)
     (scaffold / "docs" / "requirements" / "performance-budgets.csv").write_text(

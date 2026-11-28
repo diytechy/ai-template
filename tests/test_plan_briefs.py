@@ -542,7 +542,7 @@ def test_a_malformed_roster_refuses_a_round_naming_the_roster(tmp_path):
 def test_the_round_block_asks_one_outcome_line_per_hat_in_a_non_ruling_form(
     tmp_path,
 ):
-    """Implements: TC-399"""
+    """Implements: TC-399, TC-178"""
     root = _round_repo(tmp_path)
     block = _round_fn("round_hat_block")(root, {"WI-ID": "WI-1"}, needs=("SN-1",))
     assert "always-on question?" in block and "need-a question?" in block

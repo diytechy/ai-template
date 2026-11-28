@@ -377,14 +377,17 @@ def test_check_missing_html_is_stale(tmp_path):
 
 
 def test_placeholder_only_renders_nothing(tmp_path):
+    """Implements: TC-038"""
     make_repo(tmp_path, "WI-000,EXAMPLE - delete,track,SR-000,,queued,demo\n")
     proc = gen(tmp_path)
     assert proc.returncode == 0
+    assert "vacuously clean" in proc.stdout
     assert not (tmp_path / "PROJECT_STATE.html").exists()
     assert gen(tmp_path, "--check").returncode == 0  # vacuously fresh
 
 
 def test_opt_out_silences(tmp_path):
+    """Implements: TC-038"""
     make_repo(tmp_path)
     (tmp_path / "docs" / "trajectory-check").write_text("off\n", encoding="utf-8")
     proc = gen(tmp_path, "--check")
@@ -419,6 +422,7 @@ def test_splice_flows_into_panel_raises_on_a_malformed_panel():
 
 
 def test_load_script_resolves_sibling_import_in_process():
+    """Implements: TC-038"""
     # gen_trajectory imports its sibling check_trajectory. Loading it the
     # in-process way (importlib via the suite's load_script — the first script to
     # need it) must resolve that import, not raise a bare ImportError: the trap

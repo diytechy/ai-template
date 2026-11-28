@@ -172,7 +172,7 @@ def test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it(scaffold
     names every other tier's rows, so the acceptance is recorded in a typed field
     and not only in the snapshot's prose stamp.
 
-    Implements: TC-269
+    Implements: TC-269, TC-633
     """
     root = scaffold
     _append(
@@ -311,6 +311,48 @@ def test_the_operators_brief_and_open_items_name_each_registrys_own_copy(scaffol
     (entry,) = [e for e in model if e["id"] == "SR-001"]
     assert entry["baselines"]["SR"][0] == seeded, entry
     assert entry["baselines"]["TC"][0] == later, entry
+    # The requirement registry's own copy stands as the entry's baseline.
+    assert entry["baseline"] == seeded, entry
+
+
+def test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy(
+    tmp_path,
+):
+    """The off-spine census names the rulings whose commits touched an
+    off-spine registry since THAT registry's copy was written, not since the
+    record's newest write, which here is a later act's copy of the test-case
+    registry (LLR-273): read from the newest write, the ruling that amended the
+    interface would be missed.
+
+    Implements: TC-271
+    """
+    from conftest import ROOT
+
+    root = tmp_path / "repo"
+    for rel in SNAP.SNAPSHOTTED:
+        src = ROOT / rel
+        if src.is_file():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, root / rel)
+    run_git = _git(root)
+    SNAP.copy_live(root, seed=True)
+    _commit(run_git, "the seeding signature")
+    if_rel = "docs/requirements/interfaces.toml"
+    data = (root / if_rel).read_bytes()
+    m = re.search(rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = ".*?)"$', data)
+    assert m, "fixture: IF-001's data cell not found"
+    (root / if_rel).write_bytes(data.replace(m.group(1), m.group(1) + b" (amended)", 1))
+    _commit(run_git, "WI-901: the interface's data amended")
+    tcs = (root / TC_REL).read_bytes()
+    e = re.search(rb'(?m)^evidence = "', tcs)
+    assert e, "fixture: no evidence cell in the test-case registry"
+    (root / TC_REL).write_bytes(tcs[: e.end()] + b"later/" + tcs[e.end() :])
+    SNAP.copy_live(root, accepts={TC_REL: "a later act"})
+    later = _commit(run_git, "a later act copies the test-case registry")
+    assert SNAP.stamp(root)[0] == later, "fixture: the newest write is the later act"
+    rows = load_script("trace").offspine_census_rows(root)
+    (row,) = [r for r in rows if r["rel"] == if_rel]
+    assert row["ruling"] == "WI-901", row
 
 
 _SPINE = ((SR_REL, "SR-ID"), (LLR_REL, "LLR-ID"), (TC_REL, "TC-ID"))

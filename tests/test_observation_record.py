@@ -299,3 +299,41 @@ def test_the_write_raises_after_its_bounded_retries_and_leaves_no_readable_recor
     assert not target.exists()
     assert OBS.read_records(tmp_path) == []
     assert all(p.name.startswith(".") for p in folder.iterdir())
+    # The temporary file is removed whenever the write fails (LLR-234).
+    assert list(folder.iterdir()) == [], "the failed write left its temporary file"
+
+
+def test_the_write_takes_any_text_as_utf8_with_lf_line_ends(tmp_path):
+    """The atomic write judges nothing about the text it writes, so a writer
+    of any file another process may read takes it, not only a record
+    (LLR-234): the text lands as UTF-8 with its LF line ends kept on every
+    platform, and no temporary file is left beside it."""
+    target = tmp_path / "lease.json"
+    text = '{"holder": "a session — résumé"}\nsecond line\n'
+    OBS.write_atomic(target, text)
+    assert target.read_bytes() == text.encode("utf-8")
+    assert [p.name for p in tmp_path.iterdir()] == ["lease.json"]
+
+
+def test_the_record_module_imports_only_the_standard_library_and_its_package():
+    """The record's module sits in the shared helper package and imports no
+    sibling script, only the standard library and the package's own modules
+    (LLR-234), so the writer, the checker and every other caller read one
+    format without pulling a script's import graph along."""
+    import ast
+    import sys
+    from pathlib import Path
+
+    tree = ast.parse(Path(OBS.__file__).read_text(encoding="utf-8"))
+    outside = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name.split(".")[0] for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:  # a relative import stays inside the package
+                continue
+            names = [(node.module or "").split(".")[0]]
+        else:
+            continue
+        outside |= {name for name in names if name not in sys.stdlib_module_names}
+    assert outside == set()

@@ -250,6 +250,7 @@ def test_and_needs_every_clause_while_or_needs_one():
 
 # --- 3. selection -------------------------------------------------------------
 def test_selection_filters_on_the_declared_condition(tmp_path):
+    """Implements: TC-178"""
     roster = hats.load(_write(tmp_path, WELL_FORMED))
 
     def names(ctx):
@@ -798,7 +799,9 @@ def test_the_shipped_planner_template_declares_the_slot():
 def test_a_composed_brief_carries_every_applicable_hats_question_and_no_other():
     """THE POINT OF THE WHOLE LAYER. Composed from the real shipped template and
     the kit's real roster: a decomposition session cannot avoid a perspective
-    that applies, and is not taxed with one that does not."""
+    that applies, and is not taxed with one that does not.
+
+    Implements: TC-178"""
     roster = hats.load(ROOT)
     context = {"tags": ["unattended"]}
     applicable = hats.applicable(roster, context)

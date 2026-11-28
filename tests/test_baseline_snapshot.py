@@ -300,7 +300,10 @@ def test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepte
     act (SR-202, LLR-239): which rows it accepted and which it re-accepted, one
     entry per act. The README stays prose that nothing reads. Two acts naming
     the same row in the same words on the same day are two entries, so the
-    later act is never mistaken for the earlier one."""
+    later act is never mistaken for the earlier one.
+
+    Implements: TC-633
+    """
     root = _seeded_with_a_drafted_sr(tmp_path)
     draft_id, _draft = _first_row_at(root, "drafted")
     sid, row = _first_row_at(root, "accepted", {draft_id})
@@ -318,6 +321,8 @@ def test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepte
         ([], [sid]),
     ], acts
     assert len({a["seq"] for a in acts}) == 3, acts
+    # Each entry's number is one above the highest already present (LLR-534).
+    assert [a["seq"] for a in acts] == [1, 2, 3], acts
     stamp = (SNAP.snapshot_root(root) / SNAP.README).read_text(encoding="utf-8")
     assert "Nothing parses it" in stamp
 
@@ -327,7 +332,7 @@ def test_an_act_that_copies_nothing_adds_no_ledger_entry(tmp_path):
     empty. Adequacy witness: a writer that appended an entry for a no-copy act,
     with `copied = []` or without it, fails the count.
 
-    Implements: TC-400
+    Implements: TC-400, TC-633
     """
     root = _seeded(tmp_path)
     before = SNAP.read_acts(root)
@@ -916,6 +921,49 @@ def test_seed_is_unreachable_from_every_loop_module_and_hook():
     )
     # The pin is only worth having if the token really is the reachable one.
     assert "--seed" in (SCRIPTS / "intake.py").read_text(encoding="utf-8")
+
+
+def test_regenerating_every_view_leaves_the_record_byte_for_byte(scaffold):
+    """The generated views read the record and never write it (LLR-173): a
+    view that refreshed the record on regeneration would erase the lag between
+    the record and live it exists to show. Driven, not grepped: a scaffold
+    carrying one accepted requirement is seeded, its live text then drifts from
+    the record, and the trunk step regenerates every generated view; the
+    record's listing and every byte of it are what the seed wrote.
+
+    Implements: TC-167
+    """
+    sr = scaffold / SR_REL
+    sr.write_text(sr.read_text(encoding="utf-8") + _WORKED_SR, encoding="utf-8")
+    assert run_py(["scripts/trace.py", "--bump-ids"], cwd=scaffold).returncode == 0
+    seed = run_py(["scripts/intake.py", "snapshot", "--seed"], cwd=scaffold)
+    assert seed.returncode == 0, seed.stdout + seed.stderr
+    record = scaffold / "docs" / "archive" / "last_accepted"
+
+    def snapshot():
+        return {
+            str(p.relative_to(record)): p.read_bytes()
+            for p in sorted(record.rglob("*"))
+            if p.is_file()
+        }
+
+    before = snapshot()
+    assert any(rel.endswith("system-requirements.toml") for rel in before), before
+    # Live drifts from the record: a view that re-copied live would now differ.
+    data = sr.read_bytes()
+    assert b'title = "The worked row"' in data
+    sr.write_bytes(data.replace(b'title = "The worked row"', b'title = "Reworded"', 1))
+    # The acceptance brief, a reader of the record, regenerates only where its
+    # file exists, as it does on a repository past its first act.
+    brief = scaffold / "docs" / "ratify" / "CURRENT.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text("", encoding="utf-8")
+    regen = run_py(["scripts/trunk_step.py", "--regen"], cwd=scaffold)
+    assert regen.returncode == 0, regen.stdout + regen.stderr
+    said = regen.stdout + regen.stderr
+    for step in ("trajectory", "open-items", "acceptance-brief"):
+        assert " {} ok.".format(step) in said, said
+    assert snapshot() == before
 
 
 # --- copy_live's own contract -------------------------------------------------
@@ -1796,7 +1844,7 @@ _BAD_LEDGERS.update(_COPIED_DEFECTS)
 
 @pytest.mark.parametrize("defect", sorted(_BAD_LEDGERS))
 def test_a_malformed_act_ledger_is_refused_whole(defect):
-    """Implements: TC-400"""
+    """Implements: TC-400, TC-633"""
     text = _BAD_LEDGERS[defect]
     assert SNAP.acts_problems(text), defect
     with pytest.raises(SNAP.ActLedgerError):
@@ -1804,6 +1852,7 @@ def test_a_malformed_act_ledger_is_refused_whole(defect):
 
 
 def test_a_well_formed_act_ledger_parses_in_file_order():
+    """Implements: TC-633"""
     second = _GOOD_ACT.replace("seq = 1", "seq = 3").replace(
         'date = "2026-09-26"', "date = 2026-09-27"
     )
@@ -1819,7 +1868,10 @@ def test_a_well_formed_act_ledger_parses_in_file_order():
 def test_a_ledger_entry_may_name_the_verdict_that_ruled_it():
     """OI-100 gap 2 (WI-791): an act may name the verdict file that ruled its
     re-accepted rows. The field is optional, so every entry written before it
-    still parses in its old shape; when present it is a non-empty path."""
+    still parses in its old shape; when present it is a non-empty path.
+
+    Implements: TC-633
+    """
     named = _GOOD_ACT + 'verdict = "docs/reviews/v.md"\n'
     assert SNAP.acts_problems(named) == []
     (entry,) = SNAP.parse_acts(named)
@@ -1921,7 +1973,10 @@ def test_a_relative_verdict_path_is_canonicalized_and_confined(tmp_path):
 
 def test_a_malformed_ledger_refuses_the_act_before_the_record_moves(tmp_path):
     """The refusal comes before any copy or stamp: a person fixes the ledger
-    and re-runs, and the record they fix is the record that stood."""
+    and re-runs, and the record they fix is the record that stood.
+
+    Implements: TC-633
+    """
     root = _seeded_with_a_drafted_sr(tmp_path)
     ledger = SNAP.snapshot_root(root) / SNAP.ACTS
     ledger.write_text(
@@ -1939,7 +1994,10 @@ def test_a_malformed_ledger_refuses_the_act_before_the_record_moves(tmp_path):
 
 def test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN(scaffold):
     """Reported where the record's other integrity faults are: the always-on
-    `--strict-integrity` floor the pre-commit hook runs."""
+    `--strict-integrity` floor the pre-commit hook runs.
+
+    Implements: TC-633
+    """
     sr = scaffold / SR_REL
     sr.write_text(sr.read_text(encoding="utf-8") + _WORKED_SR, encoding="utf-8")
     assert run_py(["scripts/trace.py", "--bump-ids"], cwd=scaffold).returncode == 0

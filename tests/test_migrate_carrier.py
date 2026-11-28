@@ -699,6 +699,7 @@ def test_a_long_open_items_cell_round_trips_cell_for_cell(tmp_path):
     )
     row = tomllib.loads(out)["open_item"]["OI-1"]
     assert row["options"] == long_cell  # byte-exact, not merely "close"
+    assert 'options = """' in out, "a long value is a multi-line basic string"
     assert row["wi_refs"] == ["WI-1", "WI-2"]  # a ref list is a typed array
 
 
@@ -799,6 +800,7 @@ def _if_shape_repo(tmp_path, ifs=OLD_SHAPE_IFS):
 def test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells(
     tmp_path,
 ):
+    """Implements: TC-629"""
     root = _if_shape_repo(tmp_path)
     report, written = mc.convert_if_shape(root, write=True)
     assert [p.name for p in written] == ["interfaces.toml"]
@@ -825,9 +827,70 @@ def test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells
     assert report[0].startswith("docs/requirements/interfaces.toml: 3 row(s) rewritten")
 
 
+SEEDED_CHANNEL_IFS = """# rows whose owners seed each channel kind
+[interface.IF-000]
+owner = "CMP-000"
+provider = "scripts/example.py"
+consumers = ["CMP-000"]
+
+[interface.IF-010]
+owner = "CMP-001"
+provider = "external:upstream docs"
+consumers = ["CMP-002"]
+
+[interface.IF-011]
+owner = "CMP-001"
+provider = "docs/requirements/"
+consumers = ["CMP-002"]
+
+[interface.IF-012]
+owner = "CMP-001"
+provider = "docs/stack.ini"
+consumers = ["CMP-002"]
+
+[interface.IF-013]
+owner = "CMP-001"
+provider = "scripts/trace"
+consumers = ["CMP-002"]
+"""
+
+
+def test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_example(
+    tmp_path,
+):
+    """An external party's row seeds bytes, a directory's and a file's seed
+    file, any other owner seeds call; the example row is left as written.
+
+    Implements: TC-629"""
+    root = _if_shape_repo(tmp_path, ifs=SEEDED_CHANNEL_IFS)
+    report, _written = mc.convert_if_shape(root, write=True)
+    text = (root / "docs/requirements/interfaces.toml").read_text(encoding="utf-8")
+    rows = tomllib.loads(text)["interface"]
+    assert {
+        rid: rows[rid]["channel"] for rid in ("IF-010", "IF-011", "IF-012", "IF-013")
+    } == {
+        "IF-010": "bytes",
+        "IF-011": "file",
+        "IF-012": "file",
+        "IF-013": "call",
+    }
+    assert rows["IF-010"]["owner"] == "external:upstream docs"
+    assert any("IF-012: channel seeded 'file'" in r for r in report)
+    # The example row keeps its earlier shape untouched and is not counted.
+    assert rows["IF-000"] == {
+        "owner": "CMP-000",
+        "provider": "scripts/example.py",
+        "consumers": ["CMP-000"],
+    }
+    assert report[0].endswith(
+        "4 row(s) rewritten to the owner / far side / channel shape"
+    )
+
+
 def test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing(
     tmp_path,
 ):
+    """Implements: TC-629"""
     root = _if_shape_repo(tmp_path)
     before = (root / "docs/requirements/interfaces.toml").read_bytes()
     report, written = mc.convert_if_shape(root, write=False)
@@ -863,6 +926,7 @@ def test_the_meta_repos_own_registry_is_already_the_new_shape():
 
 
 def test_the_if_shape_cli_reports_and_honours_check(tmp_path):
+    """Implements: TC-629"""
     import subprocess
     import sys
 
@@ -879,3 +943,51 @@ def test_the_if_shape_cli_reports_and_honours_check(tmp_path):
     assert 'provider = "scripts/trace"' in (
         root / "docs/requirements/interfaces.toml"
     ).read_text(encoding="utf-8")
+
+
+def test_the_command_names_each_lost_cell_exits_1_and_its_check_mode_writes_nothing(
+    tmp_path, monkeypatch, capsys
+):
+    """The converting arm as a command. Its check mode converts and compares in
+    memory and writes nothing; a writing run prints one line per registry it
+    converts and copies a status word it does not recognise rather than mapping
+    it; a cell that does not survive the round trip prints a LOSSY line naming
+    the registry, the row and the cell on the error stream, the run says it
+    refused, counting the lost cells, and exits 1, the converted file already
+    written beside its source."""
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "system-requirements.csv").write_text(
+        "SR-ID,Title,Status\nSR-001,Adder,Modified\n", encoding="utf-8"
+    )
+    dest = req / "system-requirements.toml"
+
+    assert mc.main(["--root", str(tmp_path), "--check"]) == 0
+    assert "migrate_carrier: round-trip clean." in capsys.readouterr().out
+    assert not dest.exists(), "the check mode wrote the converted registry"
+
+    assert mc.main(["--root", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert (
+        "migrate_carrier: docs/requirements/system-requirements.csv -> "
+        "docs/requirements/system-requirements.toml (1 rows, "
+    ) in out
+    row = tomllib.loads(dest.read_text(encoding="utf-8"))["requirement"]["SR-001"]
+    assert row["status"] == "Modified", "a status word is copied, never mapped"
+
+    dest.unlink()
+    real = mc.rows_to_toml
+    monkeypatch.setattr(
+        mc,
+        "rows_to_toml",
+        lambda *a, **k: real(*a, **k).replace('title = "Adder"\n', ""),
+    )
+    assert mc.main(["--root", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    lossy = [
+        ln for ln in err.splitlines() if ln.startswith("migrate_carrier: LOSSY - ")
+    ]
+    assert len(lossy) == 1, err
+    assert "system-requirements.csv SR-001.title" in lossy[0], lossy
+    assert "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip" in err
+    assert dest.exists(), "a writing run that finds a loss has written its file"

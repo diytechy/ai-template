@@ -213,6 +213,57 @@ def test_each_refusal_writes_nothing(repo, args):
     assert not (repo / "docs" / "log.d" / "retired").exists()
 
 
+def test_the_command_answers_on_one_line_and_a_usage_error_exits_2(repo):
+    """Implements: TC-299"""
+    # A retirement prints exactly one `retire:` line on standard output and
+    # nothing on standard error; a refusal prints its one REFUSED line on
+    # standard error alone; a command line argparse cannot read exits 2 and
+    # writes nothing.
+    before = (repo / SR_PATH).read_bytes()
+    proc = _retire(repo, "SR-002", "--reason", "x", "--bogus")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert (repo / SR_PATH).read_bytes() == before
+    assert not (repo / "docs" / "log.d" / "retired").exists()
+    proc = _retire(repo, "SR-099", "--reason", "x")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert proc.stdout == ""
+    assert len(proc.stderr.splitlines()) == 1
+    assert proc.stderr.startswith("retire: REFUSED")
+    # The census's own options belong to the seed alone.
+    for extra in (["--exclude", "SR-005"], ["--replace"]):
+        proc = _retire(repo, "SR-002", "--reason", "x", *extra)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+        assert proc.stderr.startswith("retire: REFUSED")
+    assert (repo / SR_PATH).read_bytes() == before
+    proc = _retire(repo, "SR-002", "--reason", "Gone.", "--date", "2026-09-28")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert proc.stderr == ""
+    (line,) = proc.stdout.splitlines()
+    assert line.startswith("retire: removed SR-002 ")
+
+
+def test_a_cut_that_would_change_another_row_is_refused():
+    """Implements: TC-299"""
+    # The cut is accepted only when the registry it leaves parses to the old
+    # one minus exactly that row: a header-shaped line the cut stops at, a
+    # sub-table of the row or a line inside a multi-line string, refuses it.
+    sub_table = (
+        '[requirement.SR-001]\ntitle = "One"\n\n'
+        '[requirement.SR-001.extra]\nnote = "x"\n\n'
+        '[requirement.SR-002]\ntitle = "Two"\n'
+    )
+    with pytest.raises(ValueError, match="would change another row"):
+        rt.drop_row(sub_table, "requirement", "SR-001")
+    in_string = (
+        '[requirement.SR-001]\ntitle = "One"\nrequirement = """first\n'
+        '[requirement.SR-009]\nlast"""\n\n[requirement.SR-002]\ntitle = "Two"\n'
+    )
+    with pytest.raises(ValueError):
+        rt.drop_row(in_string, "requirement", "SR-001")
+    kept = rt.drop_row(SR_TOML, "requirement", "SR-001")
+    assert sorted(tomllib.loads(kept)["requirement"]) == ["SR-002", "SR-003"]
+
+
 def test_an_id_already_recorded_is_refused(repo):
     """Implements: TC-299"""
     # A record is written once; a second retirement of the id never overwrites it.

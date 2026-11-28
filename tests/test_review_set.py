@@ -301,11 +301,23 @@ def test_the_tag_readers_refusal_passes_through(tmp_path):
     seed = _tagged()
     seed["tags"] = {TEST_A: ["TC-001"], TEST_B: ["TC-404"]}
     lane = _lane(tmp_path, **seed)
+    # The unknown tag sits below the file's first line, so a refusal that lost
+    # the finding's own line could not pass for one that kept it.
+    _stage(
+        lane, TEST_B, '"""Test b."""\n\n\ndef test_b():\n    """Implements: TC-404"""\n'
+    )
     _stage(lane, "src/app.py")
     derived, refusal = _derive(lane)
     assert derived is None
     assert "TC-404 is no live row of the test-case registry" in refusal, refusal
     assert TEST_B in refusal, refusal
+    # The reader's finding passes through unchanged: its file, the line the tag
+    # sits on in that file, and its detail, on one line of the refusal.
+    tagged = (lane / TEST_B).read_text(encoding="utf-8").splitlines()
+    line = next(n for n, text in enumerate(tagged, 1) if "TC-404" in text)
+    [passed] = [ln for ln in refusal.splitlines() if ln.strip().startswith(TEST_B)]
+    assert passed.strip().startswith("{}:{}: ".format(TEST_B, line)), (passed, line)
+    assert passed.endswith("TC-404 is no live row of the test-case registry"), passed
 
 
 # --- the closed copy and a scaffold -------------------------------------------

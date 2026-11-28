@@ -245,6 +245,7 @@ def _amend_sr(root, req, status):
 
 
 def test_staged_spine_amend_without_flip_warns(tmp_path):
+    """Implements: TC-153"""
     # Amending an Accepted SR's content cells while Status stays Accepted warns,
     # naming the row and the changed cells — the write-time discipline the
     # RE-ATTESTATION-PENDING commit-message prose never had (process.md §7).
@@ -269,6 +270,7 @@ def test_staged_spine_amend_without_flip_warns(tmp_path):
 
 
 def test_staged_spine_amend_with_a_status_move_is_silent(tmp_path):
+    """Implements: TC-153"""
     # The same amendment WITH the row's Status MOVING in the same commit is a
     # deliberate call the guard does not second-guess: no warn.
     # Mutation-proves the warn keys on the STATUS STAYING PUT, not on the diff.
@@ -354,6 +356,7 @@ def test_staged_spine_warn_survives_a_bom(tmp_path):
 
 
 def test_staged_spine_new_row_and_status_only_flip_are_silent(tmp_path):
+    """Implements: TC-153"""
     # A NEW row is not an amendment; a Status-only change (e.g. the acceptance
     # flip Drafted->Accepted with no content delta) made a deliberate call the
     # warn does not second-guess. Both stay silent.
@@ -394,6 +397,7 @@ def _sr_at(root, run_git, *rows, message=None):
 
 
 def test_a_status_flip_into_accepted_is_read_as_an_acceptance_act(tmp_path):
+    """Implements: TC-153"""
     # The shape the ruling names first, and the one the record actually holds:
     # a lane moved four spine rows Drafted -> Accepted in its own delta
     # (`580df781`, WI-508 slice 6), and the next review round returned
@@ -415,6 +419,7 @@ def test_a_status_flip_into_accepted_is_read_as_an_acceptance_act(tmp_path):
 
 
 def test_a_row_born_accepted_is_read_as_an_acceptance_act(tmp_path):
+    """Implements: TC-153"""
     # The second measured shape: four lanes (WI-483, WI-500, WI-501, WI-507)
     # minted rows that ARRIVED `Accepted`, skipping the acceptance brief entirely.
     # There is no Status to have moved, so a flip-only reading would miss every
@@ -433,6 +438,7 @@ def test_a_row_born_accepted_is_read_as_an_acceptance_act(tmp_path):
 
 
 def test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal(tmp_path):
+    """Implements: TC-153"""
     # THE OTHER HALF, which is what makes the rung a rule rather than a ban on
     # touching the spine. A lane may author `Drafted` rows and may WITHDRAW a
     # claim: neither blesses text, so neither owes a snapshot and neither
@@ -476,6 +482,7 @@ def test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal(tmp_
 
 
 def test_the_lane_refusal_names_every_act_and_the_snapshot_write(tmp_path):
+    """Implements: TC-153"""
     # The refusal a merging lane actually reads. It must be ACTIONABLE — each
     # row id, which registry, which shape of act, and every snapshot file the
     # branch wrote — and it must name the rule and the remedy, because a lane
@@ -764,6 +771,7 @@ def test_staged_llr_sr_refs_repoint_is_traced_not_a_reaccept_warn(tmp_path):
 
 
 def test_staged_spine_amendments_expose_the_traced_half_for_adjudication(tmp_path):
+    """Implements: TC-153"""
     # The SEAM WI-388 consumes. The warn is silent on a traced-only edit, but
     # the change must not VANISH — adjudication is what decides whether a
     # re-pointed SN-Refs moved scope, and it needs the row, the cell and the
@@ -819,6 +827,7 @@ def test_an_accepted_needs_amendment_is_recorded_and_warned(tmp_path):
 
 
 def test_staged_spine_amendments_read_a_commit_range_not_only_the_index(tmp_path):
+    """Implements: TC-153"""
     # REVIEW-A finding 2. The seam's RECORD was consumable but its SCAN was not
     # callable where §A5.2 puts the trigger: adjudication is minted from a trunk
     # COMMIT, and the scan was index-vs-HEAD, so once the change was committed
@@ -954,7 +963,7 @@ def test_hat_refs_arm_is_vacuous_where_a_row_has_no_baseline(tmp_path):
 
 
 def test_hat_refs_arm_is_silent_on_a_tier_that_carries_no_such_column(tmp_path):
-    """Implements: TC-198"""
+    """Implements: TC-198, TC-153"""
     # STRUCTURAL SCOPE, not an allowlist. `Hat-Refs` is classified at the SR and
     # LLR tiers; the TC tier has no such column, and an absent column classes
     # `accepted` under the fail-safe residual — so without this scoping every
@@ -1502,3 +1511,16 @@ def test_render_surface_fallback_arm_finds_both_scaffold_homes(tmp_path):
             assert home + "/" + name in paths, (name, paths)
         assert home + "/rendering/traj_graph.py" in paths, (home, paths)
         assert home + "/rendering/traj_render.py" in paths, (home, paths)
+
+
+def test_the_walks_readers_return_no_rows_where_git_cannot_answer(tmp_path):
+    """Off a git repository the two-tree walk yields nothing, so the amendment,
+    acceptance-act and drafted-row readers each return no rows rather than
+    raising (LLR-158). Each reader asks git, so the case sits in this
+    slow-tiered module rather than the in-process acceptance-record pin.
+
+    Implements: TC-153"""
+    ar = load_script("acceptance_record")
+    assert ar.staged_spine_amendments(tmp_path) == []
+    assert ar.staged_acceptance_acts(tmp_path, "HEAD", None) == []
+    assert ar.staged_drafted_rows(tmp_path) == []

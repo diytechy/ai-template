@@ -378,7 +378,7 @@ def test_the_paraphrase_advisory_compares_a_grandchild_with_its_chains_requireme
 
 
 def test_a_grandchilds_effective_perspectives_include_its_chains_requirements():
-    """Implements: TC-567"""
+    """Implements: TC-567, TC-178"""
     trace = load_script("trace")
     srs = fx.srs()
     srs[0]["Hat-Refs"] = "SECURITY"

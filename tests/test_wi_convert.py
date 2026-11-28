@@ -29,6 +29,8 @@ you have not seen fail is not a guard (WI-293):
 
 These run in-process (`conftest.load_script`), so a failure points at a line of
 the converter rather than at a subprocess's exit code.
+
+Implements: TC-129
 """
 
 import csv
@@ -528,7 +530,9 @@ def test_the_checks_stage_cell_round_trips_and_a_context_body_is_read_past(tmp_p
     run at; it never affects scheduling) crosses the round trip like any
     scalar, and the advisory `## Context` body section a minted spec carries is
     read PAST exactly like `## Handback` — `--to-csv` on a minted folder must
-    not refuse, and the section maps to no CSV column."""
+    not refuse, and the section maps to no CSV column.
+
+    Implements: TC-443"""
     rows = [_row("WI-001", Status="queued", ChecksStage="DevStg-Tests")]
     back = _round_trip(tmp_path, rows)
     assert back[0]["ChecksStage"] == "DevStg-Tests"
@@ -540,6 +544,9 @@ def test_the_checks_stage_cell_round_trips_and_a_context_body_is_read_past(tmp_p
     # ...and a closed row's Deliverable survives with the Context clipped off.
     body = "\n## Deliverable\n\nshipped\n\n## Context\n\n- joins, kept\n"
     assert kitlib_registry.parse_spec_deliverable("w", body) == "shipped"
+    # A returned spec's handback note is read past the same way (LLR-388).
+    returned = "\n## Deliverable\n\nshipped\n\n## Handback\nwhat remains\n"
+    assert kitlib_registry.parse_spec_deliverable("w", returned) == "shipped"
 
 
 def test_row_order_survives_a_registry_that_is_not_id_sorted(tmp_path, live_csv):
@@ -603,6 +610,103 @@ def test_a_byte_difference_is_reported_with_its_reason_not_asserted(tmp_path):
 
 
 # --- refusals -----------------------------------------------------------------
+
+
+def test_a_written_spec_that_does_not_read_back_as_its_row_is_refused_and_kept(
+    tmp_path, monkeypatch
+):
+    """LLR-136: the single writer re-reads and re-parses every file it writes
+    before it returns the path; a file that does not reconstruct its source row
+    cell-exact, the order key included, is refused naming the file and each
+    mismatching cell, and is left where it was written for inspection."""
+    work = tmp_path / "work"
+    row = _row("WI-001", Title="kept", Workstream="scripts")
+    real = wi_convert.parse_spec
+
+    def lossy(text, relpath, where=None):
+        back, order = real(text, relpath, where=where)
+        back["Workstream"] = ""
+        return back, None
+
+    monkeypatch.setattr(wi_convert, "parse_spec", lossy)
+    with pytest.raises(wi_convert.ConvertError) as refused:
+        wi_convert.write_spec_file(work, row, order=3)
+    message = str(refused.value)
+    assert "WI-001-kept.md" in message
+    assert "does not read back as its source row" in message
+    assert "Workstream: 'scripts' -> ''" in message
+    assert "order: 3 -> None" in message
+    assert (work / "queued" / "WI-001-kept.md").is_file()
+
+
+def test_verify_exits_1_on_a_cell_mismatch_and_writes_neither_home(
+    tmp_path, monkeypatch, capsys
+):
+    """LLR-136: the verify mode round-trips the CSV through spec files in a
+    temporary directory, exits nonzero on any cell mismatch, and leaves both
+    homes as they were (the source CSV byte-identical, no spec folder beside
+    it)."""
+    import sys
+    from pathlib import Path
+
+    rows = [_row("WI-001", Workstream="scripts"), _row("WI-002", Status="done")]
+    source = tmp_path / "in.csv"
+    _write_csv(source, rows)
+    before = source.read_bytes()
+    real = wi_convert.to_csv
+
+    def lossy(work_dir, out_path):
+        count = real(work_dir, out_path)
+        text = Path(out_path).read_text(encoding="utf-8")
+        Path(out_path).write_text(
+            text.replace("scripts", "docs"), encoding="utf-8", newline="\n"
+        )
+        return count
+
+    monkeypatch.setattr(wi_convert, "to_csv", lossy)
+    monkeypatch.setattr(
+        sys, "argv", ["wi_convert.py", "--verify", "--csv", str(source)]
+    )
+    assert wi_convert.main() == 1
+    out = capsys.readouterr().out
+    assert "MISMATCH row 2 (WI-001) Workstream: 'scripts' -> 'docs'" in out, out
+    assert "cell-exact: NO (1 mismatch(es))" in out, out
+    assert source.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["in.csv"]
+
+
+def test_the_bulk_conversion_writes_each_spec_through_the_single_writer(
+    tmp_path, monkeypatch
+):
+    """LLR-136: the bulk conversion, like the filing of a work item, goes
+    through the format's single writer, so no converted spec skips its
+    re-read."""
+    source = tmp_path / "in.csv"
+    _write_csv(source, [_row("WI-001"), _row("WI-002", Status="done")])
+    calls = []
+    real = wi_convert.write_spec_file
+
+    def spy(work_dir, row, order=None):
+        calls.append(row["WI-ID"])
+        return real(work_dir, row, order)
+
+    monkeypatch.setattr(wi_convert, "write_spec_file", spy)
+    written = wi_convert.to_specs(source, tmp_path / "work")
+    assert calls == ["WI-001", "WI-002"]
+    assert written == ["queued/WI-001-wi-001.md", "complete/WI-002-wi-002.md"]
+
+
+def test_a_readme_under_a_status_directory_is_residue_to_both_sides(tmp_path):
+    """LLR-136: the converter's read takes its population from the registry's
+    own spec-file listing, so a tracked readme under a status directory is
+    residue to the converter as it is to the registry, never a broken row."""
+    source = tmp_path / "in.csv"
+    _write_csv(source, [_row("WI-001", Status="cancelled")])
+    work = tmp_path / "work"
+    wi_convert.to_specs(source, work)
+    (work / "cancelled" / "README.md").write_text("# Cancelled\n", encoding="utf-8")
+    assert wi_convert.to_csv(work, tmp_path / "out.csv") == 1
+    assert [r["WI-ID"] for r in kitlib_registry.read_spec_rows(work)] == ["WI-001"]
 
 
 def test_to_specs_refuses_a_non_empty_work_dir_without_force(tmp_path):

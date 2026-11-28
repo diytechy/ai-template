@@ -300,7 +300,10 @@ def test_two_identical_re_acceptances_on_one_day_are_two_acts(repo):
     """Each act is its own entry in the act ledger, so the latest act moves the
     anchor even when an earlier one the same day named the same rows in the
     same words: the second re-acceptance here re-binds the risk to the text it
-    saw, and the first act's text no longer counts."""
+    saw, and the first act's text no longer counts.
+
+    Implements: TC-633
+    """
     root, _act = repo
     _edit(root, DA_REL, "reads the brief", "reads the whole brief")
     _commit(root, "amend DA-001")
@@ -335,7 +338,10 @@ def test_the_prose_stamp_moves_no_anchor(repo):
 def test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses(repo):
     """A ledger whose numbers repeat cannot say which entries a commit added,
     so the anchor is not read at all: the reason names the ledger, and the
-    risk reads unproven until the ledger is repaired."""
+    risk reads unproven until the ledger is repaired.
+
+    Implements: TC-633
+    """
     root, _act = repo
     _reaccept(root)
     ledger = SNAP.snapshot_root(root) / SNAP.ACTS
@@ -463,6 +469,23 @@ def test_a_shallow_clone_missing_the_act_reads_unproven_with_the_reason(repo, tm
     state, reasons = _state(clone)
     assert state == RULES.RISK_UNPROVEN
     assert any("shallow" in r for r in reasons), reasons
+
+
+def test_with_no_git_to_read_there_is_no_anchor_and_the_reason_says_so(tmp_path):
+    """Off a git checkout no history can be read at all, so no act is found
+    and the reading names why (LLR-239): the risk reads unproven with that
+    reason, and since the record was not read whole it is neither reopened
+    nor never accepted."""
+    anchor, reason = SNAP.risk_acceptance_act(tmp_path, "DA-001")
+    assert anchor is None and "git" in reason, reason
+    view = SNAP.risk_acceptance_view(tmp_path, "DA-001")
+    assert view["act"] is None and view["unaccepted"] is False, view
+    da = {"DA-ID": "DA-001", "AcceptedRisk": "the cost of a wrong premise"}
+    state, reasons = RULES.accepted_risk_state(da, view, [])
+    assert state == RULES.RISK_UNPROVEN
+    assert reasons == [
+        "no act accepting assumption DA-001's risk was found: " + reason
+    ], reasons
 
 
 # --- the advisory, through the checker --------------------------------------------
