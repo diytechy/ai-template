@@ -130,12 +130,34 @@ class CarveOut(NamedTuple):
     runs: list
 
 
-STEPS = (
-    "assumption-gate",
-    "crossing-allocation",
-    "interface-allocation",
-    "assumption-evidence",
-)
+# The assumption gate's four steps, each with the registries it reads in the
+# order its absence line names them; on the empty tree it names every one.
+GATE_READS = {
+    "assumption-gate": (
+        "docs/requirements/stakeholder-needs.toml",
+        "docs/requirements/system-requirements.toml",
+        "docs/requirements/external.toml",
+        "docs/requirements/assumptions.toml",
+    ),
+    "crossing-allocation": (
+        "docs/requirements/system-requirements.toml",
+        "docs/requirements/external.toml",
+        "docs/requirements/assumptions.toml",
+    ),
+    "interface-allocation": (
+        "docs/requirements/system-requirements.toml",
+        "docs/requirements/low-level-requirements.toml",
+        "docs/test/test-cases.toml",
+        "docs/requirements/interfaces.toml",
+    ),
+    "assumption-evidence": (
+        "docs/requirements/stakeholder-needs.toml",
+        "docs/requirements/system-requirements.toml",
+        "docs/test/test-cases.toml",
+        "docs/requirements/assumptions.toml",
+        "docs/test/observations/",
+    ),
+}
 DOCS_STEP = ["--ignore", "docs/test/report.md", "--ignore", "docs/work/*"]
 DOCS_STEP += [
     "--ignore",
@@ -156,10 +178,16 @@ TRACE_STEP_IMPL = TRACE_STEP + ["--require-verified", "--strict-schema"]
 # or the documented form carries one run per argument set. The source of each
 # command line is in its comment.
 ABSENT = {
-    # check.py: one step per gate question.
+    # check.py: one step per gate question, each naming the registries it reads.
     "check_assumption_gate": (
         {},
-        [(["--root", ".", "--step", s], "the assumption gate is off") for s in STEPS],
+        [
+            (
+                ["--root", ".", "--step", step],
+                "{}: absent, read as empty: {}".format(step, ", ".join(reads)),
+            )
+            for step, reads in GATE_READS.items()
+        ],
     ),
     # its documented [step:complexity], and its default (warn) mode; the tree
     # holds source but no baseline.

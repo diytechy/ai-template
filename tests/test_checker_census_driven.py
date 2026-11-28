@@ -59,6 +59,46 @@ def test_an_advisory_finding_leaves_the_exit_code_alone(checker, tmp_path):
         assert code == case.strict_exit, out
 
 
+def test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict(
+    tmp_path,
+):
+    """The assumption gate's advisory tree (a needs file, a frame declaring a
+    crossing, one requirement neither coincident nor citing an assumption, no
+    assumptions registry): with the gate off the finding is an advisory and
+    the run exits 0; with it on the same finding fails the run. Each run names
+    the absent registry on the line before its summary, and nothing else.
+
+    Implements: TC-639"""
+    case = ADVISORY["check_assumption_gate"]
+    plant(tmp_path, case.files)
+    finding = (
+        "SR SR-001 cites no assumption in DA-Refs and records no Coincident "
+        "waiver: the gate asks every requirement for the argument that carries "
+        "it to its needs"
+    )
+    named = "assumption-gate: absent, read as empty: docs/requirements/assumptions.toml"
+    off = run_checker("check_assumption_gate", case.plain, tmp_path)
+    assert (off[0], off[1].splitlines()) == (
+        0,
+        [
+            "ADVISORY: " + finding,
+            named,
+            "assumption-gate: 1 finding(s), the assumption gate is off "
+            "([checks] assumption_gate), so none fails",
+        ],
+    ), off[1]
+    plant(tmp_path, {"docs/process.toml": "[checks]\nassumption_gate = true\n"})
+    on = run_checker("check_assumption_gate", case.plain, tmp_path)
+    assert (on[0], on[1].splitlines()) == (
+        1,
+        [
+            "FAIL: " + finding,
+            named,
+            "assumption-gate: 1 finding(s), the assumption gate is on",
+        ],
+    ), on[1]
+
+
 @pytest.mark.parametrize("checker", sorted(CARVE_OUTS))
 def test_a_carve_out_fails_as_its_reason_argues(checker, tmp_path):
     for argv, exit_code, phrase in CARVE_OUTS[checker].runs:

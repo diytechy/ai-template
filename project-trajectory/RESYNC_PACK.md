@@ -12952,6 +12952,30 @@ census. A script that matched `FAIL` in warn-mode output matches
 
 **Project-owned files — edit:** none.
 
+### The assumption gate's steps name each registry they read that the tree lacks [since 8c534943e]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** Each step of `scripts/check_assumption_gate.py` run on a
+tree lacking a registry it reads now prints one line, `<step>: absent, read
+as empty: <path>, ...`, immediately before its summary line, naming each
+such registry (and `docs/test/observations/` for the release step's
+observation records). The line carries no label and is no finding: the
+`FAIL:` and `ADVISORY:` lines, the summary line and the exit code are
+unchanged, and a tree holding every registry a step reads prints exactly as
+before. A file present but holding no row is not named. On a fresh
+scaffold, which holds every registry but no observation records,
+`assumption-evidence` now prints `assumption-evidence: absent, read as
+empty: docs/test/observations/` until a first record is written.
+
+**What to do.** Nothing, unless a script reads the step's output by line
+position or treats every line but the summary as a finding: match the
+`FAIL: ` and `ADVISORY: ` lines and the summary line by their prefixes.
+
+**Kit-owned files — overwrite:** `scripts/check_assumption_gate.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
