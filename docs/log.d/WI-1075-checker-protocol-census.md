@@ -51,5 +51,11 @@ found and not fixed, and the acts owed.
   that change with the rung, the tier or the documented form (eight more
   runs across six cases); no row or code changed. After: `88 passed in 6.13s`; `trace.py
   --strict` clean.
+- **Review round 2** (narrow, over `8a63738f7`): Sol one MINOR, adopted:
+  the reference check ran only its strict form, though the template
+  documents a warn-first run. Fixed in `e43af72e2` with a re-sweep from the
+  kit's documents and skills: 13 runs added across seven cases (the sweep's
+  table is in the Deliverable); no row or code changed. After: `88 passed
+  in 10.36s`; `trace.py --strict` clean.
 
 <!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round1 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="8a63738f7's tree, 2026-11-28" -->

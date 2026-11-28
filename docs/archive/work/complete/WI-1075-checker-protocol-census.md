@@ -29,8 +29,9 @@ LLR-516, SR-183 or IF-144.
 - `2a1bff341`: the build: the census tests, the complexity census's fix,
   the rows, the regenerated views and the RESYNC entry.
 - `ee1be9177`: the close-out.
-- `8a63738f7`: review round 1's fix (Sol's MINOR).
-- The commit after it: the review record here and in the log fragment.
+- `8a63738f7`: review round 1's fix (Sol's MINOR); `814951538`: its record.
+- `e43af72e2`: review round 2's fix (Sol's MINOR); the commit after it: its
+  record, here and in the log fragment.
 
 **Review round 1** (`b8e91e7cd..ee1be9177`): Gemini Hydrogen (prose)
 APPROVE findings=0; OpenAI Sol (code and prose) one MINOR, adopted by the
@@ -53,6 +54,52 @@ change; no row or code changed. After: the census modules and
 unchanged, so no smoke rerun.
 
 <!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round1 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="8a63738f7's tree, 2026-11-28" -->
+
+**Review round 2** (narrow, over `8a63738f7`): OpenAI Sol one MINOR,
+adopted: the reference check's case ran only its strict form, though
+`stack.ini.template` documents triaging without `--strict` first. Fixed in
+`e43af72e2`, with a re-sweep from the documents (`stack.ini.template`,
+`docs/stack.ini`, PROCESS.md, PROCESS_OPTIONS.md, ADOPTING.md, the shipped
+skills, besides `check.py` and each checker's documented step): 13 runs
+added (Sol's and 12 more). Every added run exits as LLR-516 says, probed
+before the change; no row or code changed. After: `88 passed in 10.36s`;
+`trace.py --root . --strict` exit 0, `orphans=0 integrity=0`; the in-process
+test count is unchanged, so no smoke rerun. The sweep, one row per checker
+(r1, r2: the round that added the run; a form differing from a driven one
+only in a path or root value is covered by it):
+
+| Checker | Documented forms (where) | Runs |
+|---|---|---|
+| assumption gate | `--root . --step` each step (`check.py`) | the four |
+| complexity census | `--root . --mode enforce` (`docs/stack.ini`, docstring); the default warn mode (its CLI) | both (warn r2) |
+| coverage-floor comparator | `--tier {tier} --skip-tiers smoke` (template, `docs/stack.ini`) | `full`; `smoke` r1 |
+| reference check | `--root . --strict` (template); `--root .`, triage first (template comment); `--record-prefix` values (`docs/stack.ini`) | strict; plain r2 |
+| documents check | the step's ignores and `--stale` (`check.py`; `docs/stack.ini`'s `--root . --stale`); `--root .`, `--root . --strict-orphans` (coordinator recipes) | step; plain r2; orphans r2 |
+| duplication census | `--root .` (docstring, `docs/stack.ini`) | one |
+| figure check | `--root . --strict` (`docs/stack.ini`, docstring); warn first (`docs/stack.ini` comment) | strict; plain r2 |
+| runtime-flows check | `--no-placeholders` (`check.py`, PROCESS.md); bare (its usage) | carve-out, both (bare r2) |
+| need-form check | `--root .` (`check.py`) | one |
+| performance comparator | `--tier` smoke, full, release, all (`check.py`) | four (three r1) |
+| privacy scan | `--repo` (`check.py`); `--author`, `--message <file>`, `--range` (PROCESS_OPTIONS.md); the staged default (the hooks) | repo; author r2; message r2; staged and range in the carve-out |
+| readability report | `--root .` (template, `docs/stack.ini`) | one |
+| stub detector | `--strict`, and bare to warn (`check.py`'s documented step) | both (bare r1) |
+| test-first report | `--src <root>` (`check.py`) | one |
+| trajectory check | bare below the Impl rung, `--strict` from it (`check.py`; `docs/stack.ini`, recipes) | both (bare r1) |
+| vendored-drift check | `--root .`, `--strict` (its usage) | both (default r1) |
+| vocabulary check | `--root .`, `--strict` by rung (`check.py`) | both (plain r1) |
+| traceability check | the step's two sets and `--strict-integrity` (`check.py`, PROCESS.md, registry-hygiene skill); bare (ADOPTING.md); `--strict`, `--strict --no-placeholders`, the Impl set less `--html` (registry-hygiene skill); `--strict-schema`, `--html` (PROCESS.md, PROCESS_OPTIONS.md) | eight (Impl r1; bare, strict, no-placeholders, schema, html r2); the Impl set less `--html` covered by the Impl set (the flag only writes a report) |
+
+Not census runs, each documented: the writers (the complexity census's
+`--restamp`; the performance comparator's `--update-baseline`, which exits 1
+with no metrics as LLR-014 states; the traceability check's `--bump-ids`,
+`--mint-acceptance-brief` and `--accept --out`), the traceability check's
+acceptance-brief freshness step (`--accept modified --check`, excluded as
+D13 excludes the generators' freshness checks; it names its absent brief and
+exits 0) and the privacy scan's hook-policy answer. Seen beyond the named
+documents: the pre-commit hook's `check_trajectory.py --staged`, whose exit
+the hook discards, prints nothing and exits 0 outside a repository.
+
+<!-- fig: cmd="python probe_round2.py (scratch, outside the repository: each added argument set on its case's tree); python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round2 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="e43af72e2's tree (the probe at 814951538), 2026-11-28" -->
 
 **1. The design row (Done-when 1).** LLR-516 (new, `Drafted`, under
 SR-006, `constrains = ["IF-144"]`) states the advisory and absent-input
