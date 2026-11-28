@@ -7,7 +7,7 @@ method = """Run the trace suite; a linked chain is orphan-free and an injected o
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-001 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_trace.py"
+evidence = "tests/test_trace.py; tests/test_trace_golden.py::test_golden_clean_spine; tests/test_trace_golden.py::test_golden_offspine_rich_spine; tests/test_trace_golden.py::test_golden_orphaned_spine"
 status = "Accepted"
 phase = 1
 
@@ -18,7 +18,7 @@ method = """Run the registry-checks suite; duplicate/malformed ids and mis-colum
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-002 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_registry_checks.py"
+evidence = "tests/test_registry_checks.py; tests/test_trace.py::test_strict_integrity_ignores_orphans_but_fails_bad_ids"
 status = "Accepted"
 phase = 1
 
@@ -150,7 +150,7 @@ method = "Run the performance-budget comparator over a fresh scaffold: with no b
 tier = "Full"
 expected = "With no budget rows one OK line, and with no metrics file one SKIP line naming where the metrics were expected, each exiting 0. A fail-level breach prints a FAIL line naming the budget, its metric and the reason and exits 1; a warn-level breach prints a WARN line and exits 0; a regression within tolerance passes and one beyond fails; the out-of-tier budget fails only at its own tier; a non-numeric metric fails at fail level and warns at warn level, naming the value. The unmeasured fail-level budget prints a WARN line marked as a skip and the warn-level one no line, and the summary, the last line, counts both as skips and no warning. The report holds one row per in-tier budget giving its status, id, metric, measured value, baseline, delta, budget, direction and gate, and a finding naming the reason for the failing and the warning budget, and the out-of-tier budget has no row. The baseline update merges the metrics into the baseline and exits 0; with no metrics it prints that it cannot update the baseline, naming where the metrics were expected, and exits 1, writing no baseline. The no-budgets, no-metrics and baseline-update runs write no report. The harness's DevStg-Impl run over the fail-level breach fails at the budget comparator's step, which the harness lists as a process-layer step. This satisfies SR-167's breach verdict and SR-006's step plan through LLR-014."
 automated = "Yes"
-evidence = "tests/test_check_perf.py; tests/test_check_perf.py::test_harness_runs_perf_at_g3"
+evidence = "tests/test_check_perf.py; tests/test_check_perf.py::test_harness_runs_perf_at_g3; tests/test_csv_header.py::test_check_perf_reads_a_header_carrying_registry_end_to_end"
 status = "Accepted"
 phase = 1
 
@@ -238,7 +238,7 @@ method = """Run the gen-arch-map suite; --check fails on a stale map and regener
 tier = "Full"
 expected = "A stale map fails --check and a current map passes; regeneration rewrites only the marker block."
 automated = "Yes"
-evidence = "tests/test_gen_arch_map.py"
+evidence = "tests/test_gen_arch_map.py; tests/test_registry_checks.py::test_strict_parse_cli_fails_only_with_flag"
 status = "Accepted"
 phase = 1
 
@@ -348,7 +348,7 @@ method = """Run gen_release_checklist.py over a warn-tier PB budget; assert the 
 tier = "Full"
 expected = "Satisfies SR-033 AcceptanceCriteria"
 automated = "Yes"
-evidence = "tests/test_check_perf.py::test_release_checklist_lists_perf_budgets"
+evidence = "tests/test_check_perf.py::test_release_checklist_lists_perf_budgets; tests/test_gen_release_checklist.py::test_absent_registries_still_produce_a_sane_checklist; tests/test_gen_release_checklist.py::test_blank_automated_lands_on_the_human_checklist; tests/test_gen_release_checklist.py::test_fresh_scaffold_example_rows_do_not_count; tests/test_gen_release_checklist.py::test_needs_carry_their_acceptance_and_only_provided_interfaces_are_listed; tests/test_gen_release_checklist.py::test_phase_filter_drops_deferred_and_keeps_foundation"
 status = "Accepted"
 phase = 1
 
@@ -398,7 +398,7 @@ method = """Run WI id, predecessor, cycle, placeholder, absent-registry, and opt
 tier = "Full"
 expected = """Valid graphs pass; malformed ids, unknown predecessors and cycles fail with named offenders; vacuous cases pass."""
 automated = "Yes"
-evidence = """tests/test_trajectory.py::test_valid_graph_passes; tests/test_trajectory.py::test_cycle_fails; tests/test_trajectory.py::test_unresolved_predecessor_fails; tests/test_trajectory.py::test_malformed_id_fails; tests/test_trajectory.py::test_absent_registry_is_vacuously_clean; tests/test_trajectory.py::test_placeholder_only_is_vacuously_clean; tests/test_trajectory.py::test_opt_out_silences_even_a_broken_registry"""
+evidence = "tests/test_trajectory.py::test_valid_graph_passes; tests/test_trajectory.py::test_cycle_fails; tests/test_trajectory.py::test_unresolved_predecessor_fails; tests/test_trajectory.py::test_malformed_id_fails; tests/test_trajectory.py::test_absent_registry_is_vacuously_clean; tests/test_trajectory.py::test_placeholder_only_is_vacuously_clean; tests/test_trajectory.py::test_opt_out_silences_even_a_broken_registry; tests/test_trajectory.py::test_a_command_line_the_check_does_not_accept_exits_2; tests/test_trajectory.py::test_duplicate_id_fails; tests/test_trajectory.py::test_soft_only_cycle_warns_but_passes; tests/test_wi_folder_loaders.py::test_the_validator_fails_the_run_on_a_stray_csv"
 status = "Accepted"
 phase = 1
 
@@ -409,7 +409,7 @@ method = """Generate the core offline dashboard and inspect completeness, spine 
 tier = "Full"
 expected = "One self-contained root HTML file contains all core views and no external fetches."
 automated = "Yes"
-evidence = """tests/test_gen_trajectory.py::test_generates_self_contained_dashboard; tests/test_traj_graph.py::test_dag_layers_by_dependency_rank"""
+evidence = "tests/test_gen_trajectory.py::test_generates_self_contained_dashboard; tests/test_traj_graph.py::test_dag_layers_by_dependency_rank; tests/test_gen_trajectory.py::test_load_script_resolves_sibling_import_in_process; tests/test_gen_trajectory.py::test_opt_out_silences; tests/test_gen_trajectory.py::test_placeholder_only_renders_nothing; tests/test_traj_status.py::test_status_splices_derived_facts; tests/test_traj_status.py::test_the_status_block_counts_the_interface_rows_the_check_reads; tests/test_traj_views.py::test_cycle_refuses_to_render; tests/test_traj_views.py::test_how_sw_collapses_above_component_threshold; tests/test_traj_views.py::test_how_sw_view_renders_from_the_module_map; tests/test_traj_views.py::test_wi272_deferred_and_blocked_are_never_rewritten_as_queued"
 status = "Accepted"
 phase = 1
 
@@ -736,7 +736,7 @@ method = "Run dual and single plan coverage, reference, graph, exclusion, review
 tier = "Full"
 expected = "A review verdict yields ordered F# clauses for its declared-severity findings only; a bracketed non-severity bullet yields no clause and does not shift later F# ids. A covered or reasoned-excluded finding passes; an uncovered finding, bad reference or plan graph, unexplained clause gap in either run (SINGLE Done-when or finding, DUAL goal clause), undeclared or reasonless exclusion, an F# exclusion citing a FIX, ESCALATE, non-accepted, mismatched, missing, unrelated, another-round same-numbered, or unshown dispute finding, an item SR no row cites (even if excluded), or a TC verifying an item SR that no row names nor excludes exits 1 by name. A mixed declared/verdict findings file, malformed input, or a missing Done-when exits 2; DUAL report bytes remain unchanged; absent registries note without failure. An accepted SUCCESSOR of the same finding resolves its exclusion; a SUCCESSOR of another finding or another round, or an unrecorded SUCCESSOR, leaves the finding unresolved; refusals of FIX or ESCALATE name DISMISS and SUCCESSOR as the resolving rulings. Two dispute rounds in one lane reusing ids each resolve their own finding, while round 1's verdict cited for round 2's same-id finding refuses. A binding without the record refuses by name with a matching findings file beside it; recorded files that are missing, directories, not TOML, or record no such id also refuse by name with a matching file beside them. The pass-record route at HEAD refuses a dismissal bound without its record. A dispute bound through the entry point resolves only its own round's finding."
 automated = "Yes"
-evidence = "tests/test_plan_coverage.py::test_the_shared_step_turns_a_real_verdict_into_F_clauses; tests/test_plan_coverage.py::test_a_bracketed_word_that_is_not_a_severity_never_shifts_the_F_ids; tests/test_plan_coverage.py::test_a_findings_file_mixing_both_shapes_is_malformed; tests/test_plan_coverage.py::test_an_uncovered_review_finding_refuses_the_dispatch; tests/test_plan_coverage.py::test_covered_or_excluded_review_findings_pass; tests/test_plan_coverage.py::test_a_dismissed_dispute_citing_its_ruling_passes; tests/test_plan_coverage.py::test_a_dispute_ruling_cited_by_its_own_id_passes; tests/test_plan_coverage.py::test_a_dismissal_of_an_unrelated_finding_refuses; tests/test_plan_coverage.py::test_a_dismissal_from_another_round_under_the_same_id_refuses; tests/test_plan_coverage.py::test_a_dismissal_whose_finding_cannot_be_shown_refuses; tests/test_plan_coverage.py::test_a_ruling_of_the_same_finding_passes_through_typographic_drift; tests/test_plan_coverage.py::test_a_cited_ruling_that_does_not_dismiss_refuses; tests/test_plan_coverage.py::test_a_real_dispute_verdict_ruling_FIX_refuses_its_exclusion; tests/test_plan_coverage_step.py::test_an_unexcluded_gap_in_plan_a_alone_bounces_only_a;tests/test_plan_coverage.py::test_a_successor_ruling_citing_its_verdict_passes;tests/test_plan_coverage.py::test_a_successor_ruling_of_another_finding_refuses; tests/test_plan_coverage.py::test_two_dispute_rounds_reusing_ids_each_resolve_their_own_finding; tests/test_plan_coverage.py::test_round_ones_verdict_cited_for_round_twos_same_id_finding_refuses; tests/test_plan_coverage.py::test_a_binding_without_the_findings_record_refuses_and_reads_no_sibling; tests/test_plan_coverage.py::test_a_recorded_findings_file_that_cannot_show_the_finding_refuses; tests/test_plan_filing.py::test_at_the_cap_a_dismissal_bound_without_its_findings_file_is_refused; tests/test_coordinator_adjudicate.py::test_the_entry_points_dispute_binding_resolves_only_its_own_rounds_finding"
+evidence = "tests/test_plan_coverage.py::test_the_shared_step_turns_a_real_verdict_into_F_clauses; tests/test_plan_coverage.py::test_a_bracketed_word_that_is_not_a_severity_never_shifts_the_F_ids; tests/test_plan_coverage.py::test_a_findings_file_mixing_both_shapes_is_malformed; tests/test_plan_coverage.py::test_an_uncovered_review_finding_refuses_the_dispatch; tests/test_plan_coverage.py::test_covered_or_excluded_review_findings_pass; tests/test_plan_coverage.py::test_a_dismissed_dispute_citing_its_ruling_passes; tests/test_plan_coverage.py::test_a_dispute_ruling_cited_by_its_own_id_passes; tests/test_plan_coverage.py::test_a_dismissal_of_an_unrelated_finding_refuses; tests/test_plan_coverage.py::test_a_dismissal_from_another_round_under_the_same_id_refuses; tests/test_plan_coverage.py::test_a_dismissal_whose_finding_cannot_be_shown_refuses; tests/test_plan_coverage.py::test_a_ruling_of_the_same_finding_passes_through_typographic_drift; tests/test_plan_coverage.py::test_a_cited_ruling_that_does_not_dismiss_refuses; tests/test_plan_coverage.py::test_a_real_dispute_verdict_ruling_FIX_refuses_its_exclusion; tests/test_plan_coverage_step.py::test_an_unexcluded_gap_in_plan_a_alone_bounces_only_a;tests/test_plan_coverage.py::test_a_successor_ruling_citing_its_verdict_passes;tests/test_plan_coverage.py::test_a_successor_ruling_of_another_finding_refuses; tests/test_plan_coverage.py::test_two_dispute_rounds_reusing_ids_each_resolve_their_own_finding; tests/test_plan_coverage.py::test_round_ones_verdict_cited_for_round_twos_same_id_finding_refuses; tests/test_plan_coverage.py::test_a_binding_without_the_findings_record_refuses_and_reads_no_sibling; tests/test_plan_coverage.py::test_a_recorded_findings_file_that_cannot_show_the_finding_refuses; tests/test_plan_filing.py::test_at_the_cap_a_dismissal_bound_without_its_findings_file_is_refused; tests/test_coordinator_adjudicate.py::test_the_entry_points_dispute_binding_resolves_only_its_own_rounds_finding; tests/test_plan_coverage.py::test_a_dual_gap_fails_naming_only_its_plan; tests/test_plan_coverage.py::test_absent_registries_degrade_to_notes_not_findings; tests/test_plan_coverage.py::test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail; tests/test_plan_coverage.py::test_goal_without_clauses_is_a_malformed_input; tests/test_plan_coverage.py::test_out_writes_the_report_file; tests/test_plan_coverage.py::test_plan_without_table_is_a_malformed_input; tests/test_plan_coverage.py::test_two_plans_pass_with_coverage_diff; tests/test_plan_coverage.py::test_unknown_clause_and_sr_refs_fail; tests/test_plan_coverage.py::test_unresolvable_if_and_rationale_less_proposed_fail; tests/test_plan_coverage_shapes.py::test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report"
 status = "Accepted"
 phase = 1
 
@@ -769,7 +769,7 @@ method = "Generate with and without module/component and OKF bundles."
 tier = "Full"
 expected = """Each conditional view appears only with its source and source-less generation is byte-identical."""
 automated = "Yes"
-evidence = """tests/test_traj_views.py::test_how_sw_view_renders_from_the_module_map; tests/test_traj_views.py::test_no_cmp_renders_flat_view_byte_identical; tests/test_traj_panels.py::test_knowledge_tab_renders_from_bundle; tests/test_traj_panels.py::test_knowledge_tab_omitted_and_byte_identical_without_bundle"""
+evidence = "tests/test_traj_views.py::test_how_sw_view_renders_from_the_module_map; tests/test_traj_views.py::test_no_cmp_renders_flat_view_byte_identical; tests/test_traj_panels.py::test_knowledge_tab_renders_from_bundle; tests/test_traj_panels.py::test_knowledge_tab_omitted_and_byte_identical_without_bundle; tests/test_traj_views.py::test_the_software_view_keeps_modules_with_a_public_function_and_files_mode_omits_it"
 status = "Accepted"
 phase = 1
 
@@ -1264,7 +1264,7 @@ method = """Run the converter suite: the live registry round-trips in whichever 
 tier = "Full"
 expected = "Satisfies SR-129 AcceptanceCriteria"
 automated = "Yes"
-evidence = """tests/test_wi_convert.py::test_the_live_registry_round_trips_in_whichever_home_is_authoritative"""
+evidence = "tests/test_wi_convert.py::test_the_live_registry_round_trips_in_whichever_home_is_authoritative; tests/test_plan_artifacts.py::test_filing_writes_each_spec_through_the_formats_single_writer; tests/test_wi_convert.py"
 status = "Accepted"
 phase = 4
 
@@ -1517,7 +1517,7 @@ method = "Run the drift half of the baseline-snapshot suite. It first drives the
 tier = "Smoke"
 expected = "Satisfies SR-178 AcceptanceCriteria via the LLR-158 detail contract"
 automated = "Yes"
-evidence = """tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses; tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned; tests/test_baseline_snapshot.py::test_the_amendment_seam_is_BLIND_to_an_amend_plus_flip; tests/test_baseline_drift.py::test_a_accepted_cell_moving_under_an_accepted_row_is_DRIFT; tests/test_baseline_drift.py::test_a_TRACED_cell_moving_is_NOT_drift; tests/test_baseline_drift.py::test_status_itself_is_never_the_amendment; tests/test_baseline_drift.py::test_a_row_below_acceptance_can_never_be_drifted"""
+evidence = "tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses; tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned; tests/test_baseline_snapshot.py::test_the_amendment_seam_is_BLIND_to_an_amend_plus_flip; tests/test_baseline_drift.py::test_a_accepted_cell_moving_under_an_accepted_row_is_DRIFT; tests/test_baseline_drift.py::test_a_TRACED_cell_moving_is_NOT_drift; tests/test_baseline_drift.py::test_status_itself_is_never_the_amendment; tests/test_baseline_drift.py::test_a_row_below_acceptance_can_never_be_drifted; tests/test_acceptance_record.py::test_an_off_spine_status_flip_is_not_the_act_this_rung_refuses; tests/test_acceptance_record.py::test_no_snapshotted_tier_can_go_unseen_by_the_acceptance_rung; tests/test_acceptance_record.py::test_the_cell_split_tables_still_cover_both_halves; tests/test_acceptance_record.py::test_the_checker_re_exports_the_same_objects_not_copies; tests/test_trajectory_staged.py::test_a_row_born_accepted_is_read_as_an_acceptance_act; tests/test_trajectory_staged.py::test_a_status_flip_into_accepted_is_read_as_an_acceptance_act; tests/test_trajectory_staged.py::test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal; tests/test_trajectory_staged.py::test_hat_refs_arm_is_silent_on_a_tier_that_carries_no_such_column; tests/test_trajectory_staged.py::test_staged_spine_amend_with_a_status_move_is_silent; tests/test_trajectory_staged.py::test_staged_spine_amend_without_flip_warns; tests/test_trajectory_staged.py::test_staged_spine_amendments_expose_the_traced_half_for_adjudication; tests/test_trajectory_staged.py::test_staged_spine_amendments_read_a_commit_range_not_only_the_index; tests/test_trajectory_staged.py::test_staged_spine_new_row_and_status_only_flip_are_silent; tests/test_trajectory_staged.py::test_the_lane_refusal_names_every_act_and_the_snapshot_write; tests/test_trajectory_staged.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer"
 status = "Accepted"
 phase = 5
 
@@ -1726,7 +1726,7 @@ method = """Drive the carrier reader over a REAL repo whose spine is cut over fr
 tier = "Smoke"
 expected = "Satisfies SR-147 AcceptanceCriteria"
 automated = "Yes"
-evidence = """tests/test_trajectory_staged.py::test_the_cutover_commit_is_checked_by_the_amendment_guard_not_exempt_from_it; tests/test_trajectory_staged.py::test_text_smuggled_into_the_cutover_commit_is_caught; tests/test_rule_sync.py::test_the_two_spine_carrier_readers_agree; tests/test_rule_sync.py::test_the_readers_are_the_exact_inverse_of_the_writer"""
+evidence = "tests/test_trajectory_staged.py::test_the_cutover_commit_is_checked_by_the_amendment_guard_not_exempt_from_it; tests/test_trajectory_staged.py::test_text_smuggled_into_the_cutover_commit_is_caught; tests/test_rule_sync.py::test_the_two_spine_carrier_readers_agree; tests/test_rule_sync.py::test_the_readers_are_the_exact_inverse_of_the_writer; tests/test_gen_cases.py::test_csv_format_stays_available_for_the_legacy_carrier; tests/test_spine_carrier.py::test_BOTH_homes_at_once_is_refused_rather_than_resolved; tests/test_spine_carrier.py::test_a_BASELINE_read_stays_permissive_about_empty_strings; tests/test_spine_carrier.py::test_a_duplicate_id_is_a_PARSE_error_not_a_check; tests/test_spine_carrier.py::test_a_ref_list_is_an_ARRAY_so_prose_cannot_become_an_orphan; tests/test_spine_carrier.py::test_an_ABSENT_key_is_absent_and_reads_as_empty_downstream; tests/test_spine_carrier.py::test_an_EXPLICIT_empty_string_is_REFUSED_not_quietly_accepted; tests/test_spine_carrier.py::test_an_absent_registry_is_still_an_empty_list; tests/test_spine_carrier.py::test_an_open_items_registry_that_does_not_parse_is_absent_never_empty; tests/test_spine_carrier.py::test_an_unquoted_dotted_id_is_refused_rather_than_read_as_a_table; tests/test_spine_carrier.py::test_both_carriers_at_once_is_refused_for_the_new_registries; tests/test_spine_carrier.py::test_draft_need_ids_reads_STATUS_and_nothing_else; tests/test_spine_carrier.py::test_every_tier_schema_key_is_one_the_carrier_can_map; tests/test_spine_carrier.py::test_resolve_does_not_mangle_a_MULTI_DOT_filename; tests/test_spine_carrier.py::test_resolve_names_the_live_carrier_under_either_suffix_or_none; tests/test_spine_carrier.py::test_status_cells_and_the_text_readers_answer_none_for_toml_that_does_not_parse; tests/test_spine_carrier.py::test_the_folded_needs_are_the_core_four_in_id_order_without_examples_or_emphasis; tests/test_spine_carrier.py::test_the_live_loader_keeps_DUPLICATE_csv_ids_for_the_integrity_check; tests/test_spine_carrier.py::test_the_live_loader_keeps_file_order_and_the_examples_unless_asked_to_drop_them; tests/test_spine_carrier.py::test_the_need_tier_reads_through_either_carrier_and_refuses_an_unreadable_one; tests/test_spine_carrier.py::test_the_reader_runs_no_git_reads_no_command_line_and_writes_nothing; tests/test_spine_carrier.py::test_reading_a_populated_tree_changes_no_file_and_starts_no_process"
 status = "Accepted"
 phase = 5
 
@@ -1803,7 +1803,7 @@ method = """Run the record half of the baseline suite over real temp repos - the
 tier = "Full"
 expected = "Satisfies SR-140 AcceptanceCriteria via the LLR-173 detail contract, and covers the IF-123 provider seam with the two seams this module itself consumes (IF-128 the carrier, IF-129 the comparison basis). The three CONSUMPTION rows IF-124/125/126 are the consumers' own to cover; IF-124 rides TC-161, IF-126 rides TC-271, and IF-125 is uncited today"
 automated = "Yes"
-evidence = "tests/test_baseline_snapshot.py; tests/test_baseline_snapshot.py::test_the_commit_that_wrote_a_copy_is_read_from_git_with_its_author; tests/test_record_rows.py; tests/test_baseline_snapshot.py::test_a_merge_carrying_an_act_is_not_that_acts_reviewer; tests/test_baseline_snapshot.py::test_a_row_no_act_names_reads_the_last_write_of_its_copy; tests/test_baseline_snapshot.py::test_each_row_reads_the_reviewer_whose_act_named_it"
+evidence = "tests/test_baseline_snapshot.py; tests/test_baseline_snapshot.py::test_the_commit_that_wrote_a_copy_is_read_from_git_with_its_author; tests/test_record_rows.py; tests/test_baseline_snapshot.py::test_a_merge_carrying_an_act_is_not_that_acts_reviewer; tests/test_baseline_snapshot.py::test_a_row_no_act_names_reads_the_last_write_of_its_copy; tests/test_baseline_snapshot.py::test_each_row_reads_the_reviewer_whose_act_named_it; tests/test_baseline_snapshot.py::test_regenerating_every_view_leaves_the_record_byte_for_byte"
 status = "Accepted"
 phase = 5
 
@@ -1924,7 +1924,7 @@ method = """Four halves, one per claim the row makes. RESOLUTION: build a spine 
 tier = "Full"
 expected = "Satisfies LLR-183's Hat-Refs provenance, name-resolution, severity and effective-set mechanics; SR-161's perspective-review acceptance is inspected by TC-211."
 automated = "Yes"
-evidence = """tests/test_trace_hats.py::test_an_undeclared_hat_name_is_a_finding; tests/test_trace_hats_driven.py::test_an_undeclared_hat_reds_a_real_run_under_strict; tests/test_trace_hats.py::test_the_rule_is_vacuous_without_a_roster; tests/test_trace_hats.py::test_an_unparseable_roster_is_vacuous_not_loud; tests/test_trace_hats.py::test_coverage_is_one_advisory_and_never_a_finding; tests/test_trace_hats.py::test_a_spine_that_uses_the_cell_nowhere_gets_NO_advisories; tests/test_trace_hats.py::test_effective_hats_unions_the_parents; tests/test_trace_hats.py::test_a_parent_re_ruling_moves_the_child_with_no_child_cell_edited; tests/test_trace_hats.py::test_a_dangling_parent_contributes_nothing_rather_than_raising; tests/test_trace_hats.py::test_the_roster_path_matches_the_hats_module; tests/test_trace_hats.py::test_the_design_tier_is_checked_too_and_names_its_own_id; tests/test_trace_hats.py::test_an_absent_roster_file_reads_as_no_names; tests/test_trace_hats.py::test_a_hat_no_row_is_attributable_to_is_reported"""
+evidence = "tests/test_trace_hats.py::test_an_undeclared_hat_name_is_a_finding; tests/test_trace_hats_driven.py::test_an_undeclared_hat_reds_a_real_run_under_strict; tests/test_trace_hats.py::test_the_rule_is_vacuous_without_a_roster; tests/test_trace_hats.py::test_an_unparseable_roster_is_vacuous_not_loud; tests/test_trace_hats.py::test_coverage_is_one_advisory_and_never_a_finding; tests/test_trace_hats.py::test_a_spine_that_uses_the_cell_nowhere_gets_NO_advisories; tests/test_trace_hats.py::test_effective_hats_unions_the_parents; tests/test_trace_hats.py::test_a_parent_re_ruling_moves_the_child_with_no_child_cell_edited; tests/test_trace_hats.py::test_a_dangling_parent_contributes_nothing_rather_than_raising; tests/test_trace_hats.py::test_the_roster_path_matches_the_hats_module; tests/test_trace_hats.py::test_the_design_tier_is_checked_too_and_names_its_own_id; tests/test_trace_hats.py::test_an_absent_roster_file_reads_as_no_names; tests/test_trace_hats.py::test_a_hat_no_row_is_attributable_to_is_reported; tests/test_hats.py::test_a_composed_brief_carries_every_applicable_hats_question_and_no_other; tests/test_hats.py::test_selection_filters_on_the_declared_condition; tests/test_plan_briefs.py::test_the_round_block_asks_one_outcome_line_per_hat_in_a_non_ruling_form; tests/test_requirement_tree.py::test_a_grandchilds_effective_perspectives_include_its_chains_requirements; tests/test_trace_hats.py::test_a_declared_name_is_silent; tests/test_trace_hats.py::test_a_roster_whose_hat_table_is_not_a_table_is_vacuous; tests/test_trace_hats.py::test_a_well_formed_roster_yields_its_names; tests/test_trace_hats.py::test_multiple_parents_all_contribute_and_duplicates_collapse; tests/test_trace_hats.py::test_the_cell_is_an_optional_list_of_names_on_both_row_tiers; tests/test_trace_hats.py::test_the_cell_is_traced_on_both_row_tiers_so_moving_it_drifts_nothing"
 status = "Accepted"
 phase = 5
 
@@ -1946,7 +1946,7 @@ method = """The remaining four corner cases, driven over real registry rows in a
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-186 (parent SR-139)"
 automated = "Yes"
-evidence = """tests/test_derive_stage.py::test_ONE_drafted_row_does_not_drop_the_effective_stage; tests/test_derive_stage.py::test_a_draft_that_OPENS_A_NEW_PHASE_does_not_drop_it_either; tests/test_derive_stage.py::test_per_phase_stages_exist_and_the_global_reading_is_defined_over_them; tests/test_derive_stage.py::test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases; tests/test_derive_stage.py::test_a_fresh_scaffold_reads_a_DEFINED_non_raising_selection_value; tests/test_derive_stage.py::test_on_a_CLAIMED_BRANCH_the_reader_derives_from_the_branch_s_own_registries; tests/test_derive_stage.py::test_the_check_py_STEP_fails_on_a_stale_cache; tests/test_derive_stage.py::test_a_freshly_scaffolded_repo_PASSES_on_the_placeholder"""
+evidence = "tests/test_derive_stage.py::test_ONE_drafted_row_does_not_drop_the_effective_stage; tests/test_derive_stage.py::test_a_draft_that_OPENS_A_NEW_PHASE_does_not_drop_it_either; tests/test_derive_stage.py::test_per_phase_stages_exist_and_the_global_reading_is_defined_over_them; tests/test_derive_stage.py::test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases; tests/test_derive_stage.py::test_a_fresh_scaffold_reads_a_DEFINED_non_raising_selection_value; tests/test_derive_stage.py::test_on_a_CLAIMED_BRANCH_the_reader_derives_from_the_branch_s_own_registries; tests/test_derive_stage.py::test_the_check_py_STEP_fails_on_a_stale_cache; tests/test_derive_stage.py::test_a_freshly_scaffolded_repo_PASSES_on_the_placeholder; tests/test_derive_stage.py::test_check_detects_state_drift; tests/test_derive_stage.py::test_check_on_an_ABSENT_file_asks_for_the_first_generation; tests/test_derive_stage.py::test_next_phase_prints_max_plus_one; tests/test_derive_stage.py::test_print_answers_the_record_and_writes_nothing; tests/test_derive_stage.py::test_write_then_check_roundtrips"
 status = "Accepted"
 phase = 5
 
@@ -2100,7 +2100,7 @@ method = "The join, the three coverage edges, the standing constraint and the fr
 tier = "Smoke"
 expected = "Satisfies the acceptance folded into LLR-199 (parent SR-070)"
 automated = "Yes"
-evidence = "tests/test_gen_components.py::test_membership_and_the_requirement_reach; tests/test_gen_components.py::test_the_hat_union_is_DERIVED_from_the_parent_not_copied; tests/test_gen_components.py::test_a_parent_re_ruling_moves_the_view_with_no_design_cell_edited; tests/test_gen_components.py::test_a_childless_requirement_is_listed_ONCE_and_never_dropped; tests/test_gen_components.py::test_a_shared_requirement_appears_in_EVERY_component_it_reaches; tests/test_gen_components.py::test_seams_enter_the_view_split_internal_from_boundary; tests/test_gen_components.py::test_a_seam_is_placed_by_the_components_its_endpoints_name; tests/test_gen_components.py::test_an_unplaceable_seam_is_REPORTED_not_silently_excluded; tests/test_gen_components.py::test_the_generated_view_carries_NO_acceptance_cell; tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated; tests/test_gen_components.py::test_check_reds_when_the_view_is_missing_entirely; tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible; tests/test_gen_components.py::test_a_repo_with_no_real_component_is_VACUOUS; tests/test_gen_components.py::test_the_cli_runs_out_of_process; tests/test_gen_components.py::test_a_design_row_sits_where_the_interface_it_constrains_is_owned; tests/test_gen_components.py::test_the_view_is_declared_generated_and_the_trunk_regeneration_re_derives_it; tests/test_gen_components.py::test_the_view_opens_with_the_generated_file_header"
+evidence = "tests/test_gen_components.py::test_membership_and_the_requirement_reach; tests/test_gen_components.py::test_the_hat_union_is_DERIVED_from_the_parent_not_copied; tests/test_gen_components.py::test_a_parent_re_ruling_moves_the_view_with_no_design_cell_edited; tests/test_gen_components.py::test_a_childless_requirement_is_listed_ONCE_and_never_dropped; tests/test_gen_components.py::test_a_shared_requirement_appears_in_EVERY_component_it_reaches; tests/test_gen_components.py::test_seams_enter_the_view_split_internal_from_boundary; tests/test_gen_components.py::test_a_seam_is_placed_by_the_components_its_endpoints_name; tests/test_gen_components.py::test_an_unplaceable_seam_is_REPORTED_not_silently_excluded; tests/test_gen_components.py::test_the_generated_view_carries_NO_acceptance_cell; tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated; tests/test_gen_components.py::test_check_reds_when_the_view_is_missing_entirely; tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible; tests/test_gen_components.py::test_a_repo_with_no_real_component_is_VACUOUS; tests/test_gen_components.py::test_the_cli_runs_out_of_process; tests/test_gen_components.py::test_a_design_row_sits_where_the_interface_it_constrains_is_owned; tests/test_gen_components.py::test_the_view_is_declared_generated_and_the_trunk_regeneration_re_derives_it; tests/test_gen_components.py::test_the_view_opens_with_the_generated_file_header; tests/test_gen_components.py::test_the_example_rows_never_enter_the_view"
 status = "Accepted"
 phase = 5
 
@@ -2371,7 +2371,7 @@ method = "Driven on a scaffold with a declared frame and an assumptions registry
 tier = "Full"
 expected = "Satisfies SR-191's acceptance: required cells and closed vocabularies enforced naming row and cell; undeclared landing fails; spent ids never reissued; no declared frame is vacuous."
 automated = "Yes"
-evidence = "tests/test_assumptions_registry.py"
+evidence = "tests/test_assumptions_registry.py; tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous"
 status = "Accepted"
 phase = 6
 
@@ -2514,7 +2514,7 @@ method = "The writer run as a command on a scaffold, in a module registered as s
 tier = "Full"
 expected = "Satisfies SR-199's acceptance: a malformed or out-of-policy record refused when written; writing never edits the test case."
 automated = "Yes"
-evidence = "tests/test_observation_writer.py"
+evidence = "tests/test_observation_writer.py; tests/test_rejudge.py::test_a_checked_out_symlink_leaving_the_repository_is_never_read; tests/test_rejudge.py::test_a_committed_link_is_not_content; tests/test_rejudge.py::test_a_committed_symlink_leaving_the_repository_is_never_read; tests/test_rejudge.py::test_a_directory_link_to_itself_is_harmless; tests/test_rejudge.py::test_an_input_outside_the_repository_is_never_hashed"
 status = "Accepted"
 phase = 6
 
@@ -2558,7 +2558,7 @@ method = "The acceptance brief rendered for a scope holding an assumption, a fid
 tier = "Full"
 expected = "Satisfies SR-203's acceptance: each assumption presented with its citing requirements, derived needs, landing crossings and parties, the cases that can falsify it and falsifier, with no evidence level; fidelity beside its surrogate; a batch without assumptions unchanged; generated, never hand-copied."
 automated = "Yes"
-evidence = "tests/test_trace_briefs.py"
+evidence = "tests/test_trace_briefs.py; tests/test_assumption_rules.py::test_an_id_the_registries_do_not_declare_has_no_chain"
 status = "Accepted"
 phase = 6
 
@@ -2679,7 +2679,7 @@ method = "obstacle_hat_findings called with a roster: an assumption naming decla
 tier = "Smoke"
 expected = "Satisfies SR-214's acceptance: declared perspectives pass, an undeclared one fails naming assumption and perspective, an empty cell reads as not recorded."
 automated = "Yes"
-evidence = "tests/test_assumption_rules.py"
+evidence = "tests/test_assumption_rules.py; tests/test_trace_hats.py::test_the_checker_passes_an_obstacle_perspective_the_roster_declares; tests/test_trace_interfaces.py::test_an_obstacle_perspective_with_no_roster_fails_and_is_counted"
 status = "Accepted"
 phase = 6
 
@@ -2756,7 +2756,7 @@ method = "Driven in process on temporary repositories, in a fast module. With an
 tier = "Smoke"
 expected = "Satisfies IF-176 as LLR-058's readiness gate consumes it: open-item states read through the registry reader the spine enforcer owns, a real registry resolving each edge by its row's status and an absent registry failing every open-item edge closed."
 automated = "Yes"
-evidence = "tests/test_schedule.py::test_load_oi_status_resolves_a_real_open_items_registry; tests/test_schedule.py::test_load_oi_status_answers_empty_where_the_repo_has_no_registry"
+evidence = "tests/test_schedule.py::test_load_oi_status_resolves_a_real_open_items_registry; tests/test_schedule.py::test_load_oi_status_answers_empty_where_the_repo_has_no_registry; tests/test_schedule.py::test_an_open_items_state_is_its_trimmed_status_and_only_open_item_ids_count"
 status = "Accepted"
 phase = 6
 
@@ -2921,7 +2921,7 @@ method = "Driven on real git repositories. A record seeded at one commit whose t
 tier = "Full"
 expected = "Satisfies LLR-273 (parent SR-178): each owner and judge surface names the commit that last wrote each registry's own copy."
 automated = "Yes"
-evidence = "tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy"
+evidence = "tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy; tests/test_snapshot_readers.py::test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy"
 status = "Accepted"
 phase = 6
 
@@ -3063,7 +3063,7 @@ method = """A temporary git repository holding the four spine registries, a wate
 tier = "Full"
 expected = "Satisfies SR-226 AcceptanceCriteria: a retirement removes exactly its row and writes its record for one commit, every refusal writes nothing, the record survives the log fold, a spent id without a record and a record moved after landing are each reported, and neither report fails a check"
 automated = "Yes"
-evidence = "tests/test_retire.py::test_retiring_a_live_row_removes_it_and_writes_its_record; tests/test_retire.py::test_a_retirement_without_a_successor_records_none; tests/test_retire.py::test_each_refusal_writes_nothing; tests/test_retire.py::test_an_id_already_recorded_is_refused; tests/test_retire.py::test_the_log_fold_leaves_retirement_records_in_place; tests/test_retire.py::test_the_seed_declares_the_spent_ids_once; tests/test_retire.py::test_a_spent_id_without_a_record_is_reported; tests/test_retire.py::test_legacy_registry_rows_are_live_and_only_a_spent_id_is_reported; tests/test_retire.py::test_the_missing_rule_is_pure_over_its_four_sets; tests/test_retire.py::test_an_unreadable_record_is_reported; tests/test_retire.py::test_a_record_changed_after_it_landed_is_reported; tests/test_retire.py::test_an_uncommitted_record_is_not_an_edit; tests/test_retire.py::test_off_git_the_edit_report_is_silent; tests/test_retire.py::test_the_reports_never_change_the_exit_code; tests/test_retire.py::test_trace_prints_the_reports_as_advisories; tests/test_retire.py::test_the_seed_never_declares_an_excluded_id; tests/test_retire.py::test_a_malformed_exclusion_is_refused; tests/test_retire.py::test_the_census_is_replaced_only_before_it_lands; tests/test_retire.py::test_a_shallow_clone_says_the_record_is_unverifiable; tests/test_retire.py::test_a_record_outside_the_declared_format_is_unreadable; tests/test_retire.py::test_the_final_newline_alone_is_not_a_body; tests/test_retire.py::test_an_exclusion_run_excludes_every_id_in_it_and_nothing_else"
+evidence = "tests/test_retire.py::test_retiring_a_live_row_removes_it_and_writes_its_record; tests/test_retire.py::test_a_retirement_without_a_successor_records_none; tests/test_retire.py::test_each_refusal_writes_nothing; tests/test_retire.py::test_an_id_already_recorded_is_refused; tests/test_retire.py::test_the_log_fold_leaves_retirement_records_in_place; tests/test_retire.py::test_the_seed_declares_the_spent_ids_once; tests/test_retire.py::test_a_spent_id_without_a_record_is_reported; tests/test_retire.py::test_legacy_registry_rows_are_live_and_only_a_spent_id_is_reported; tests/test_retire.py::test_the_missing_rule_is_pure_over_its_four_sets; tests/test_retire.py::test_an_unreadable_record_is_reported; tests/test_retire.py::test_a_record_changed_after_it_landed_is_reported; tests/test_retire.py::test_an_uncommitted_record_is_not_an_edit; tests/test_retire.py::test_off_git_the_edit_report_is_silent; tests/test_retire.py::test_the_reports_never_change_the_exit_code; tests/test_retire.py::test_trace_prints_the_reports_as_advisories; tests/test_retire.py::test_the_seed_never_declares_an_excluded_id; tests/test_retire.py::test_a_malformed_exclusion_is_refused; tests/test_retire.py::test_the_census_is_replaced_only_before_it_lands; tests/test_retire.py::test_a_shallow_clone_says_the_record_is_unverifiable; tests/test_retire.py::test_a_record_outside_the_declared_format_is_unreadable; tests/test_retire.py::test_the_final_newline_alone_is_not_a_body; tests/test_retire.py::test_an_exclusion_run_excludes_every_id_in_it_and_nothing_else; tests/test_retire.py::test_a_cut_that_would_change_another_row_is_refused; tests/test_retire.py::test_the_command_answers_on_one_line_and_a_usage_error_exits_2"
 status = "Accepted"
 phase = 6
 
@@ -4391,7 +4391,7 @@ method = "Parse a well-formed spec with an integer priority through kitlib.regis
 tier = "Smoke"
 expected = "The well-formed spec reads the same through both, the integer priority as its digits. Each malformed input is refused by both, the registry with a ValueError and the converter with a ConvertError, each naming the same fault; so is each list element carrying a semicolon, for every list key, while the same references as two elements are read into the cell. wi_convert carries none of the former helpers. read_spec_rows returns only the well-formed row and reports the other file once, naming it and the title fault."
 automated = "Yes"
-evidence = "tests/test_policy_one_home.py; tests/test_policy_one_home.py::test_the_converter_parses_a_spec_through_the_one_parser; tests/test_policy_one_home.py::test_a_spec_with_a_non_string_title_is_reported_and_skipped; tests/test_policy_one_home.py::test_a_list_element_carrying_the_cell_join_is_refused; tests/test_policy_one_home.py::test_the_schedule_keys_keep_their_list_and_integer_spellings"
+evidence = "tests/test_policy_one_home.py; tests/test_policy_one_home.py::test_the_converter_parses_a_spec_through_the_one_parser; tests/test_policy_one_home.py::test_a_spec_with_a_non_string_title_is_reported_and_skipped; tests/test_policy_one_home.py::test_a_list_element_carrying_the_cell_join_is_refused; tests/test_policy_one_home.py::test_the_schedule_keys_keep_their_list_and_integer_spellings; tests/test_wi_convert.py::test_the_checks_stage_cell_round_trips_and_a_context_body_is_read_past; tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed; tests/test_wi_folder_loaders.py::test_terminal_history_reads_from_its_archive_home; tests/test_wi_folder_loaders.py::test_the_directory_is_the_status; tests/test_wi_folder_loaders.py::test_the_scheduler_and_coordinator_skip_a_malformed_spec_silently; tests/test_wi_folder_loaders.py::test_the_validator_reports_a_malformed_spec_and_names_the_file"
 status = "Accepted"
 phase = 6
 
@@ -4457,7 +4457,7 @@ method = "Derive the stage over inputs in which every tier is adopted, read and 
 tier = "Full"
 expected = "The settled inputs derive DevStg-Release, and the table names no tier at that rung. Each tier put in work derives the rung the table names it at, and the table names them as SN and STK at DevStg-Needs; B, DA and SUR at DevStg-Boundary; SR at DevStg-Reqs; CMP at DevStg-Arch; LLR at DevStg-LLReqs; TC at DevStg-Tests; and the evidence record at DevStg-Impl. The table's rungs are the ladder's eight, in ladder order; no tier name or input appears twice; the inputs it names, with the four companions, are exactly the derivation's inputs, each companion's tier among them; and every tier it names is one the test puts in work."
 automated = "Yes"
-evidence = "tests/test_spine_rules.py::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads; tests/test_spine_rules.py::test_each_tier_in_work_holds_the_rung_rung_tiers_names"
+evidence = "tests/test_spine_rules.py::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads; tests/test_spine_rules.py::test_each_tier_in_work_holds_the_rung_rung_tiers_names; tests/test_spine_rules.py::test_the_loader_returns_every_tier_but_the_evidence_record_without_examples; tests/test_spine_rules.py::test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_case"
 status = "Accepted"
 phase = 6
 
@@ -4999,3 +4999,58 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_agent_loop.py::test_model_dial_precedence; tests/test_agent_loop.py::test_model_placeholder_without_model_fails_preflight; tests/test_agent_loop_policy.py::test_read_agent_loop_config_reads_declared_dials; tests/test_agent_loop_policy.py::test_resolve_coordinator_dials_precedence; tests/test_agent_loop_policy.py::test_the_model_map_resolves_from_the_command_line_then_environment_then_profile"
+
+[test.TC-613]
+verifies = ["SR-006", "LLR-516", "IF-144"]
+level = "Integration"
+method = "Find the shipped checkers afresh and compare them with the census's cases, and their number with the count the interface row's notes state; point the same finding at a scripts directory holding one extra checker; check that every case classifies its checker for both parts and that each carve-out the census drives is one the design row states. Run each checker as the harness runs it, as a process, on a project tree holding none of its optional inputs; plant one finding of each advisory class and run it at its default severity, then with its strict flag where it declares one; for the traceability check, check that each class its strict flags promote is one the design row names, run a finding of each such class alone, as a process, under every argument set the harness passes, and run the three together in process at its default severity and under each strict flag; drive each carve-out: the runtime-flows check with no document, the traceability check with no id watermark at its default severity and under each strict flag the harness passes, and the privacy scan's staged-diff and commit-range modes outside a repository."
+tier = "Full"
+expected = "Every found checker has a case and every case a checker, their number is the interface row's count, and the extra checker is reported uncovered; every checker is classified and every driven carve-out and promoted class is stated by the design row. Each absent-input run exits 0, prints its checker's line naming what is absent and no failure label, the traceability check's named line being its advisory class no flag promotes, under every strict flag; each advisory run exits 0 reporting its planted finding with no failure label, including the three whose severity is a project's declaration, each strict run exits 1, and the duplication census's exits 0; each of the traceability check's promoted classes carries no failure label and exits 0 under an argument set with no flag promoting it, and carries one and exits 1 under a set with one; the runtime-flows check exits 1 naming its document; the traceability check exits 0 at its default severity and 1 under each strict flag, naming the missing watermark; and the two privacy modes exit 2 naming the git call that failed."
+automated = "Yes"
+status = "Accepted"
+phase = 6
+evidence = "tests/test_checker_census.py; tests/test_checker_census_driven.py; tests/test_check_complexity.py::test_an_absent_baseline_is_named_and_the_census_reported_bare; tests/test_check_complexity.py::test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail"
+
+[test.TC-639]
+verifies = ["LLR-242"]
+level = "Integration"
+method = "Run each of the assumption gate's four steps in process on a project tree holding none of the registries it reads, once with the gate off and the project root left to its default and once with the gate on; then, for each registry a step reads, on a tree holding every other registry that step reads and none it does not read; then on a tree holding every registry the step reads, each present but holding no row, with the needs file under its markdown carrier and the requirements under their comma-separated carrier. Run the assumption-gate step as a process on a tree holding the needs file, a frame declaring one crossing and one requirement neither recorded coincident nor citing an assumption, with no assumptions registry, first with the gate off and then with it on."
+tier = "Full"
+expected = "On the tree holding none, each step exits 0 with the gate off and on, prints before its summary line one line naming every registry it reads, prints no failure label, counts no finding, and leaves the tree's files as they were; with one registry lacking, the line names that registry alone; with every registry present, the step prints its summary line alone. The assumption-gate step prints the requirement's finding as an advisory and exits 0 with the gate off, and as a failure line exiting 1 with the gate on; each run prints the line naming the assumptions registry alone between the finding and a summary line counting one finding, and no other line."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_assumption_gate_absent.py; tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict"
+
+[test.TC-624]
+verifies = ["SR-174", "LLR-526"]
+level = "Unit"
+method = "Read a tree whose watermark is absent, one whose watermark holds a line that is not a space and a whole number, and one whose watermark holds a blank line and no line for two spaces, one of them with a live id, then bump that last tree. Bump a tree whose live ids sit above their marks in every spine tier, one whose mark sits above its only live id, one whose watermark carries a correction record, one whose watermark carries reservation records and one whose watermark carries a merge-conflict line; bump a work tree holding one work item and no watermark, then delete the item and read the mark."
+tier = "Smoke"
+expected = "The first two reads are refused, the absent watermark said to be missing and the malformed line named as not a space and a number; the third skips the blank line and holds neither missing space, and its bump writes every space, the one with a live id at that id and the other at zero; each mark rises to its space's highest live id and the higher mark stays; the correction and the reservation records survive the bump; the conflicted watermark is refused and keeps its marks; the first bump writes the work item's number as the work-item mark, which stays after the item is deleted."
+automated = "Yes"
+status = "Accepted"
+phase = 6
+evidence = "tests/test_id_watermark.py::test_a_malformed_file_does_not_let_the_writer_discard_the_record; tests/test_id_watermark.py::test_a_malformed_line_is_refused_rather_than_skipped; tests/test_id_watermark.py::test_an_absent_mark_file_is_an_ERROR_not_an_empty_set; tests/test_id_watermark.py::test_bump_ids_covers_all_four_spine_tiers_over_the_toml_carrier; tests/test_id_watermark.py::test_bump_ids_keeps_every_reservation_record; tests/test_id_watermark.py::test_bump_only_ever_raises; tests/test_id_watermark.py::test_bump_raises_to_the_live_maximum; tests/test_id_watermark.py::test_bump_watermark_preserves_a_recorded_correction; tests/test_id_watermark.py::test_the_mint_does_not_reissue_a_deleted_id; tests/test_id_watermark.py::test_the_mint_refuses_when_the_mark_is_missing; tests/test_id_watermark.py::test_a_blank_line_is_skipped_and_a_space_the_file_lacks_starts_from_zero"
+
+[test.TC-629]
+verifies = ["SR-036", "LLR-531"]
+level = "Unit"
+method = "Migrate an interface registry in the earlier shape under a header comment whose three rows each carry the retired cells and a contract cell: one naming a provider, one owned by a design row naming one module and carrying a notes cell, and one owned by a requirement no cell derives. Run it writing; run it over a fresh copy in check mode, then writing, then writing again; and run the migration as a command in check mode over the earlier shape. Migrate a registry whose rows' stated providers are an external party, a directory, a file carrying an extension and a module, beside an example row in the earlier shape."
+tier = "Smoke"
+expected = "The writing run rewrites the registry: the provider and the design row's module become owners, the underivable owner is left as written and named, no retired cell survives, each row gains a channel and keeps its far side, and the comment, the first row's contract cell and the notes cell stay as written; the report's first line counts three rows, and it lists the first row's dropped requirement references and names the second row's seeded channel. The check mode writes nothing and counts three rows. Over the rewritten registry a further run writes nothing, counts no row, and names each row still carrying a contract cell. The command prints the count, names the underivable owner, says nothing was written, leaves the file as it was and exits 0. The external party's row is seeded bytes, the directory's and the file's file and the module's call, the report names a seeded file channel, and the example row keeps its earlier shape and is not counted among the four rows rewritten."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_migrate_carrier.py::test_the_if_shape_cli_reports_and_honours_check; tests/test_migrate_carrier.py::test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells; tests/test_migrate_carrier.py::test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing; tests/test_migrate_carrier.py::test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_example"
+
+[test.TC-633]
+verifies = ["SR-140", "LLR-534"]
+level = "Integration"
+method = "Seed a record and take two acts re-accepting the same row on one day, the first also carrying a drafted row into acceptance; take an act that copies nothing; accept a stakeholder in an act; record an act naming its verdict. Parse ledgers whose text, fields, ids, verdict or numbering is faulty, one fault each, and a well-formed ledger of two entries; take a snapshot act over a malformed ledger and run the integrity check over one; and read an accepted risk through a ledger whose numbers repeat."
+tier = "Full"
+expected = "The seed and each copying act append one entry, numbered 1, 2 and 3, each naming the rows it carried into acceptance and those it re-accepted, the stakeholder among the accepted and the verdict where one was named; the act copying nothing appends none. Each faulty ledger is refused whole and the well-formed one parses in file order; the act over the malformed ledger is refused naming it with every byte of the record unchanged, the integrity check exits 1 naming it, and the accepted risk finds no anchor and reads unproven; the prose stamp says nothing parses it."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_accepted_risk.py::test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses; tests/test_accepted_risk.py::test_two_identical_re_acceptances_on_one_day_are_two_acts; tests/test_baseline_snapshot.py::test_a_ledger_entry_may_name_the_verdict_that_ruled_it; tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole; tests/test_baseline_snapshot.py::test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN; tests/test_baseline_snapshot.py::test_a_malformed_ledger_refuses_the_act_before_the_record_moves; tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order; tests/test_baseline_snapshot.py::test_an_act_that_copies_nothing_adds_no_ledger_entry; tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted; tests/test_snapshot_readers.py::test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it"

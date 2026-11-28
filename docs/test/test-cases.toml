@@ -5007,7 +5007,7 @@ method = "Find the shipped checkers afresh and compare them with the census's ca
 tier = "Full"
 expected = "Every found checker has a case and every case a checker, their number is the interface row's count, and the extra checker is reported uncovered; every checker is classified and every driven carve-out and promoted class is stated by the design row. Each absent-input run exits 0, prints its checker's line naming what is absent and no failure label, the traceability check's named line being its advisory class no flag promotes, under every strict flag; each advisory run exits 0 reporting its planted finding with no failure label, including the three whose severity is a project's declaration, each strict run exits 1, and the duplication census's exits 0; each of the traceability check's promoted classes carries no failure label and exits 0 under an argument set with no flag promoting it, and carries one and exits 1 under a set with one; the runtime-flows check exits 1 naming its document; the traceability check exits 0 at its default severity and 1 under each strict flag, naming the missing watermark; and the two privacy modes exit 2 naming the git call that failed."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_checker_census.py; tests/test_checker_census_driven.py; tests/test_check_complexity.py::test_an_absent_baseline_is_named_and_the_census_reported_bare; tests/test_check_complexity.py::test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail"
 
@@ -5029,7 +5029,7 @@ method = "Read a tree whose watermark is absent, one whose watermark holds a lin
 tier = "Smoke"
 expected = "The first two reads are refused, the absent watermark said to be missing and the malformed line named as not a space and a number; the third skips the blank line and holds neither missing space, and its bump writes every space, the one with a live id at that id and the other at zero; each mark rises to its space's highest live id and the higher mark stays; the correction and the reservation records survive the bump; the conflicted watermark is refused and keeps its marks; the first bump writes the work item's number as the work-item mark, which stays after the item is deleted."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_id_watermark.py::test_a_malformed_file_does_not_let_the_writer_discard_the_record; tests/test_id_watermark.py::test_a_malformed_line_is_refused_rather_than_skipped; tests/test_id_watermark.py::test_an_absent_mark_file_is_an_ERROR_not_an_empty_set; tests/test_id_watermark.py::test_bump_ids_covers_all_four_spine_tiers_over_the_toml_carrier; tests/test_id_watermark.py::test_bump_ids_keeps_every_reservation_record; tests/test_id_watermark.py::test_bump_only_ever_raises; tests/test_id_watermark.py::test_bump_raises_to_the_live_maximum; tests/test_id_watermark.py::test_bump_watermark_preserves_a_recorded_correction; tests/test_id_watermark.py::test_the_mint_does_not_reissue_a_deleted_id; tests/test_id_watermark.py::test_the_mint_refuses_when_the_mark_is_missing; tests/test_id_watermark.py::test_a_blank_line_is_skipped_and_a_space_the_file_lacks_starts_from_zero"
 

@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-11-16 (db12d3857)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-11-24 (86cb4f806)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (7422266b4)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (dadba937d)._
 _Baseline: `docs/test/test-cases.toml` copied 2026-11-28 (7422266b4)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 201, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 202, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,44 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 30 chain(s): SR-006, SR-017, SR-036, SR-140, SR-146, SR-147, SR-157, SR-168, SR-174, SR-176, SR-178, SR-191, SR-193, SR-198, SR-199, SR-201, SR-202, SR-203, SR-205, SR-206, SR-207, SR-208, SR-210, SR-211, SR-212, SR-214, SR-219, SR-228, SR-246, SR-247</summary>
-
-## SR-006 — Gate/tier harness enforces required steps
-
-> **Requirement.** The delivered harness shall run the required steps of the gate that must next be passed (the strictness selector cached in docs/stage) and fail that gate when a required tool is missing, reporting SKIP(missing) rather than silently passing — and, on a claimed work branch (one whose history holds a docs/work/active/<branch>/ claim), SKIP its generated-artifact freshness steps with a stated trunk-lane reason, generated artifacts being trunk-only, while every non-freshness step still runs.
-
-> **Rationale.** Realizes SN-004 (gates enforce their stage's checks), SN-008 (no false pass) and the dissolved edge expectation that a missing tool fails, never skips. A sanctioned SKIP class of this harness's own step plan is not a second crossing observable, it is the same one qualified. The skip is not a weakening: a work branch cannot commit generated artifacts at all (concurrency-restructure §5.2), so demanding their freshness there would force the very conflict the rule deletes; the skip is reported, never silent, and any signal ambiguity resolves toward the full trunk checks.
-
-
-### LLR LLR-516 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-516
-- **SR-Refs**: SR-006
-- **Title**: Every shipped checker exits 0 on an advisory finding and on an absent optional input, held by a census that admits no checker without its case
-- **Detail**: The population is every checker the kit ships: each script at the top of its shipped scripts directory that is named as a checker, and the traceability check. The census finds them afresh on each run and fails on a found checker it holds no case for, so a new checker joins by adding its case. Each is run as the harness runs it or, for a checker the harness runs only as a step a project declares, as the kit documents that step; the promise covers those runs on project trees the kit produces or supports, and a checker an adopter adds outside the kit's scripts directory is outside it. Absent input: run on a project tree holding none of its optional inputs, each checker exits 0 and prints a line naming what it found absent, and no line of that run carries a failure label, the word a checker prints on a finding that fails its run. Advisory: for each checker with an advisory class, a planted finding of that class is reported, the run exits 0 and no line carries a failure label; where the checker declares a strict flag, the same run with it exits 1, save the duplication census, whose strict flag is declared to change nothing, so that run exits 0. The traceability check's planted findings are one of each class its strict flags promote, the requirement form, spine stand-alone and acceptance record classes: under each argument set the harness passes, a finding of such a class carries no failure label and leaves the exit at 0 when no flag in the set promotes its class, and carries one a… [1404 more chars — read the registry row]
-- **Rationale**: The harness's verdict on a gate is its steps' exit codes, so a step whose advisory reached its exit code, or whose absent optional input failed it, would fail the gate for something the parent does not ask, and an absence passed in silence would be the silent pass it forbids; this row is the per-step protocol that makes the verdict mean what the parent says. The location and severity parts of the same protocol are judged at review, since a checker emits findings from many sites and one planted finding drives one of them. The census admits no checker without its case because a population found by name is otherwise unbounded the day a checker is added, and a carve-out stands only with its reason, so an exception is argued rather than assumed.
-- **TestRefs**: TC-613
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-144
-
-### TC TC-014
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_check_perf.py; tests/test_check_perf.py::test_harness_runs_perf_at_g3
-  - after: tests/test_check_perf.py; tests/test_check_perf.py::test_harness_runs_perf_at_g3; tests/test_csv_header.py::test_check_perf_reads_a_header_carrying_registry_end_to_end
-
-### TC TC-613 — ADDED since the snapshot, Drafted — never accepted
-- **TC-ID**: TC-613
-- **Verifies**: SR-006;LLR-516;IF-144
-- **Level**: Integration
-- **Method**: Find the shipped checkers afresh and compare them with the census's cases, and their number with the count the interface row's notes state; point the same finding at a scripts directory holding one extra checker; check that every case classifies its checker for both parts and that each carve-out the census drives is one the design row states. Run each checker as the harness runs it, as a process, on a project tree holding none of its optional inputs; plant one finding of each advisory class and run it at its default severity, then with its strict flag where it declares one; for the traceability check, check that each class its strict flags promote is one the design row names, run a finding of each such class alone, as a process, under every argument set the harness passes, and run the three together in process at its default severity and under each strict flag; drive each carve-out: the runtime-flows check with no document, the traceability check with no id watermark at its default severity and under each strict flag the harness passes, and the privacy scan's staged-diff and commit-range modes outside a repository.
-- **Tier**: Full
-- **Expected**: Every found checker has a case and every case a checker, their number is the interface row's count, and the extra checker is reported uncovered; every checker is classified and every driven carve-out and promoted class is stated by the design row. Each absent-input run exits 0, prints its checker's line naming what is absent and no failure label, the traceability check's named line being its advisory class no flag promotes, under every strict flag; each advisory run exits 0 reporting its planted finding with no failure label, including the three whose severity is a project's declaration, each strict run exits 1, and the duplication census's exits 0; each of the traceability check's promoted classes carries no failure label and exits 0 under an argument set with no flag promoting it, and carries one and exits 1 under a set with one; the runtime-flows check exits 1 naming its document; the traceability check exits 0 at its default severity and 1 under each strict flag, naming the missing watermark; and the two privacy modes exit 2 naming the git call that failed.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_checker_census.py; tests/test_checker_census_driven.py; tests/test_check_complexity.py::test_an_absent_baseline_is_named_and_the_census_reported_bare; tests/test_check_complexity.py::test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail
+<summary>Waiting for automated adjudication — 28 chain(s): SR-017, SR-036, SR-140, SR-146, SR-147, SR-157, SR-168, SR-176, SR-178, SR-191, SR-193, SR-198, SR-199, SR-201, SR-202, SR-203, SR-205, SR-206, SR-207, SR-208, SR-210, SR-211, SR-212, SR-214, SR-219, SR-228, SR-246, SR-247</summary>
 
 ## SR-017 — Always-on secrets floor
 
@@ -114,7 +77,8 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Phase**: 6
 - **Constrains**: IF-103
 
-### TC TC-629 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-629 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-629
 - **Verifies**: SR-036;LLR-531
 - **Level**: Unit
@@ -156,13 +120,8 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Phase**: 6
 - **Constrains**: IF-220
 
-### TC TC-167
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_baseline_snapshot.py; tests/test_baseline_snapshot.py::test_the_commit_that_wrote_a_copy_is_read_from_git_with_its_author; tests/test_record_rows.py; tests/test_baseline_snapshot.py::test_a_merge_carrying_an_act_is_not_that_acts_reviewer; tests/test_baseline_snapshot.py::test_a_row_no_act_names_reads_the_last_write_of_its_copy; tests/test_baseline_snapshot.py::test_each_row_reads_the_reviewer_whose_act_named_it
-  - after: tests/test_baseline_snapshot.py; tests/test_baseline_snapshot.py::test_the_commit_that_wrote_a_copy_is_read_from_git_with_its_author; tests/test_record_rows.py; tests/test_baseline_snapshot.py::test_a_merge_carrying_an_act_is_not_that_acts_reviewer; tests/test_baseline_snapshot.py::test_a_row_no_act_names_reads_the_last_write_of_its_copy; tests/test_baseline_snapshot.py::test_each_row_reads_the_reviewer_whose_act_named_it; tests/test_baseline_snapshot.py::test_regenerating_every_view_leaves_the_record_byte_for_byte
-
-### TC TC-633 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-633 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-633
 - **Verifies**: SR-140;LLR-534
 - **Level**: Integration
@@ -190,12 +149,6 @@ _adjudicated link — goes to a sitting_
 - **Constrains**
   - before: (empty)
   - after: IF-126
-
-### TC TC-271
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy
-  - after: tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy; tests/test_snapshot_readers.py::test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy
 
 ## SR-147 — One machine-parseable carrier for the requirement spine
 
@@ -229,12 +182,6 @@ _adjudicated link — goes to a sitting_
 - **Constrains**
   - before: (empty)
   - after: IF-102;IF-104;IF-105;IF-106;IF-107;IF-108;IF-109;IF-110;IF-111;IF-112;IF-114;IF-118;IF-119;IF-120;IF-122;IF-133;IF-270;IF-178;IF-021;IF-161
-
-### TC TC-160
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_trajectory_staged.py::test_the_cutover_commit_is_checked_by_the_amendment_guard_not_exempt_from_it; tests/test_trajectory_staged.py::test_text_smuggled_into_the_cutover_commit_is_caught; tests/test_rule_sync.py::test_the_two_spine_carrier_readers_agree; tests/test_rule_sync.py::test_the_readers_are_the_exact_inverse_of_the_writer
-  - after: tests/test_trajectory_staged.py::test_the_cutover_commit_is_checked_by_the_amendment_guard_not_exempt_from_it; tests/test_trajectory_staged.py::test_text_smuggled_into_the_cutover_commit_is_caught; tests/test_rule_sync.py::test_the_two_spine_carrier_readers_agree; tests/test_rule_sync.py::test_the_readers_are_the_exact_inverse_of_the_writer; tests/test_gen_cases.py::test_csv_format_stays_available_for_the_legacy_carrier; tests/test_spine_carrier.py::test_BOTH_homes_at_once_is_refused_rather_than_resolved; tests/test_spine_carrier.py::test_a_BASELINE_read_stays_permissive_about_empty_strings; tests/test_spine_carrier.py::test_a_duplicate_id_is_a_PARSE_error_not_a_check; tests/test_spine_carrier.py::test_a_ref_list_is_an_ARRAY_so_prose_cannot_become_an_orphan; tests/test_spine_carrier.py::test_an_ABSENT_key_is_absent_and_reads_as_empty_downstream; tests/test_spine_carrier.py::test_an_EXPLICIT_empty_string_is_REFUSED_not_quietly_accepted; tests/test_spine_carrier.py::test_an_absent_registry_is_still_an_empty_list; tests/test_spine_carrier.py::test_an_open_items_registry_that_does_not_parse_is_absent_never_empty; tests/test_spine_carrier.py::test_an_unquoted_dotted_id_is_refused_rather_than_read_as_a_table; tests/test_spine_carrier.py::test_both_carriers_at_once_is_refused_for_the_new_registries; tests/test_spine_carrier.py::test_draft_need_ids_reads_STATUS_and_nothing_else; tests/test_spine_carrier.py::test_every_tier_schema_key_is_one_the_carrier_can_map; tests/test_spine_carrier.py::test_resolve_does_not_mangle_a_MULTI_DOT_filename; tests/test_spine_carrier.py::test_resolve_names_the_live_carrier_under_either_suffix_or_none; tests/test_spine_carrier.py::test_status_cells_and_the_text_readers_answer_none_for_toml_that_does_not_parse; tests/test_spine_carrier.py::test_the_folded_needs_are_the_core_four_in_id_order_without_examples_or_emphasis; tests/test_spine_carrier.py::test_the_live_loader_keeps_DUPLICATE_csv_ids_for_the_integrity_check; tests/test_spine_carrier.py::test_the_live_loader_keeps_file_order_and_the_examples_unless_asked_to_drop_them; tests/test_spine_carrier.py::test_the_need_tier_reads_through_either_carrier_and_refuses_an_unreadable_one; tests/test_spine_carrier.py::test_the_reader_runs_no_git_reads_no_command_line_and_writes_nothing; tests/test_spine_carrier.py::test_reading_a_populated_tree_changes_no_file_and_starts_no_process
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 
@@ -274,30 +221,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **TestRefs**: TC-532
 - **Status**: Drafted
 - **Phase**: 6
-
-### TC TC-001
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_trace.py
-  - after: tests/test_trace.py; tests/test_trace_golden.py::test_golden_clean_spine; tests/test_trace_golden.py::test_golden_offspine_rich_spine; tests/test_trace_golden.py::test_golden_orphaned_spine
-
-### TC TC-002
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_registry_checks.py
-  - after: tests/test_registry_checks.py; tests/test_trace.py::test_strict_integrity_ignores_orphans_but_fails_bad_ids
-
-### TC TC-037
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_trajectory.py::test_valid_graph_passes; tests/test_trajectory.py::test_cycle_fails; tests/test_trajectory.py::test_unresolved_predecessor_fails; tests/test_trajectory.py::test_malformed_id_fails; tests/test_trajectory.py::test_absent_registry_is_vacuously_clean; tests/test_trajectory.py::test_placeholder_only_is_vacuously_clean; tests/test_trajectory.py::test_opt_out_silences_even_a_broken_registry
-  - after: tests/test_trajectory.py::test_valid_graph_passes; tests/test_trajectory.py::test_cycle_fails; tests/test_trajectory.py::test_unresolved_predecessor_fails; tests/test_trajectory.py::test_malformed_id_fails; tests/test_trajectory.py::test_absent_registry_is_vacuously_clean; tests/test_trajectory.py::test_placeholder_only_is_vacuously_clean; tests/test_trajectory.py::test_opt_out_silences_even_a_broken_registry; tests/test_trajectory.py::test_a_command_line_the_check_does_not_accept_exits_2; tests/test_trajectory.py::test_duplicate_id_fails; tests/test_trajectory.py::test_soft_only_cycle_warns_but_passes; tests/test_wi_folder_loaders.py::test_the_validator_fails_the_run_on_a_stray_csv
-
-### TC TC-443
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_policy_one_home.py; tests/test_policy_one_home.py::test_the_converter_parses_a_spec_through_the_one_parser; tests/test_policy_one_home.py::test_a_spec_with_a_non_string_title_is_reported_and_skipped; tests/test_policy_one_home.py::test_a_list_element_carrying_the_cell_join_is_refused; tests/test_policy_one_home.py::test_the_schedule_keys_keep_their_list_and_integer_spellings
-  - after: tests/test_policy_one_home.py; tests/test_policy_one_home.py::test_the_converter_parses_a_spec_through_the_one_parser; tests/test_policy_one_home.py::test_a_spec_with_a_non_string_title_is_reported_and_skipped; tests/test_policy_one_home.py::test_a_list_element_carrying_the_cell_join_is_refused; tests/test_policy_one_home.py::test_the_schedule_keys_keep_their_list_and_integer_spellings; tests/test_wi_convert.py::test_the_checks_stage_cell_round_trips_and_a_context_body_is_read_past; tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed; tests/test_wi_folder_loaders.py::test_terminal_history_reads_from_its_archive_home; tests/test_wi_folder_loaders.py::test_the_directory_is_the_status; tests/test_wi_folder_loaders.py::test_the_scheduler_and_coordinator_skip_a_malformed_spec_silently; tests/test_wi_folder_loaders.py::test_the_validator_reports_a_malformed_spec_and_names_the_file
 
 ### TC TC-531 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
@@ -341,49 +264,6 @@ _adjudicated link — goes to a sitting_
 - **Constrains**
   - before: (empty)
   - after: IF-325;IF-051
-
-### TC TC-038
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_gen_trajectory.py::test_generates_self_contained_dashboard; tests/test_traj_graph.py::test_dag_layers_by_dependency_rank
-  - after: tests/test_gen_trajectory.py::test_generates_self_contained_dashboard; tests/test_traj_graph.py::test_dag_layers_by_dependency_rank; tests/test_gen_trajectory.py::test_load_script_resolves_sibling_import_in_process; tests/test_gen_trajectory.py::test_opt_out_silences; tests/test_gen_trajectory.py::test_placeholder_only_renders_nothing; tests/test_traj_status.py::test_status_splices_derived_facts; tests/test_traj_status.py::test_the_status_block_counts_the_interface_rows_the_check_reads; tests/test_traj_views.py::test_cycle_refuses_to_render; tests/test_traj_views.py::test_how_sw_collapses_above_component_threshold; tests/test_traj_views.py::test_how_sw_view_renders_from_the_module_map; tests/test_traj_views.py::test_wi272_deferred_and_blocked_are_never_rewritten_as_queued
-
-### TC TC-455
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_spine_rules.py::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads; tests/test_spine_rules.py::test_each_tier_in_work_holds_the_rung_rung_tiers_names
-  - after: tests/test_spine_rules.py::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads; tests/test_spine_rules.py::test_each_tier_in_work_holds_the_rung_rung_tiers_names; tests/test_spine_rules.py::test_the_loader_returns_every_tier_but_the_evidence_record_without_examples; tests/test_spine_rules.py::test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_case
-
-## SR-174 — Identity is allocated once and never re-issued
-
-> **Requirement.** The delivered loop content shall allocate each identity it mints at most once. Work items are minted on the integration branch alone. The registry identities that parallel lanes author are drawn from one shared reservation record. No two concurrent actors receive the same identity, and an identity freed by a deletion is never re-issued.
-
-> **Rationale.** Identity allocation is its own decision, not a consequence of serialization: serializing the writer makes a COLLISION unlikely and does nothing about RE-USE, which is the half that silently re-points every commit message and archived document citing the freed id. The non-reuse clause has a `shall` of its own here rather than living in SR-170's acceptance, which is a cell that cannot mint a requirement. Contributes to SN-025 (the ready frontier ordered deterministically, so two readers of the same registry dispatch the same work) by supplying a work-item identity that names one record for every reader, before and after a deletion. It contributes to SN-027 by assigning the registry identities independently authored by parallel lanes from one reservation record, so concurrent lanes cannot receive the same identity.
-
-
-### LLR LLR-526 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-526
-- **SR-Refs**: SR-174
-- **Title**: The id watermark is read whole or refused, and a bump only raises its marks to the highest live ids
-- **Detail**: The id watermark records each id space's mark, the highest id ever allocated in it. Reading it refuses a watermark that is absent, or that holds a line other than a blank line, a comment, or a space and a whole number, rather than reading any space as holding no id. A bump raises each declared space's mark to the highest id live in that space, never lowering a mark, keeps every correction and reservation record the watermark carries, and writes a line for every declared space; a space the watermark holds no line for starts from zero, as every space does when the bump creates the watermark. A watermark it cannot read is refused and left as it was.
-- **Rationale**: The watermark is the one record of which ids were ever allocated, and the live tree cannot answer that once a row is deleted, so a read that degraded to zero, or a bump that replaced an unreadable watermark with the live maximum, would free every deleted id for re-issue at once.
-- **TestRefs**: TC-624
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-101
-
-### TC TC-624 — ADDED since the snapshot, Drafted — never accepted
-- **TC-ID**: TC-624
-- **Verifies**: SR-174;LLR-526
-- **Level**: Unit
-- **Method**: Read a tree whose watermark is absent, one whose watermark holds a line that is not a space and a whole number, and one whose watermark holds a blank line and no line for two spaces, one of them with a live id, then bump that last tree. Bump a tree whose live ids sit above their marks in every spine tier, one whose mark sits above its only live id, one whose watermark carries a correction record, one whose watermark carries reservation records and one whose watermark carries a merge-conflict line; bump a work tree holding one work item and no watermark, then delete the item and read the mark.
-- **Tier**: Smoke
-- **Expected**: The first two reads are refused, the absent watermark said to be missing and the malformed line named as not a space and a number; the third skips the blank line and holds neither missing space, and its bump writes every space, the one with a live id at that id and the other at zero; each mark rises to its space's highest live id and the higher mark stays; the correction and the reservation records survive the bump; the conflicted watermark is refused and keeps its marks; the first bump writes the work item's number as the work-item mark, which stays after the item is deleted.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_id_watermark.py::test_a_malformed_file_does_not_let_the_writer_discard_the_record; tests/test_id_watermark.py::test_a_malformed_line_is_refused_rather_than_skipped; tests/test_id_watermark.py::test_an_absent_mark_file_is_an_ERROR_not_an_empty_set; tests/test_id_watermark.py::test_bump_ids_covers_all_four_spine_tiers_over_the_toml_carrier; tests/test_id_watermark.py::test_bump_ids_keeps_every_reservation_record; tests/test_id_watermark.py::test_bump_only_ever_raises; tests/test_id_watermark.py::test_bump_raises_to_the_live_maximum; tests/test_id_watermark.py::test_bump_watermark_preserves_a_recorded_correction; tests/test_id_watermark.py::test_the_mint_does_not_reissue_a_deleted_id; tests/test_id_watermark.py::test_the_mint_refuses_when_the_mark_is_missing; tests/test_id_watermark.py::test_a_blank_line_is_skipped_and_a_space_the_file_lacks_starts_from_zero
 
 ## SR-176 — A privacy finding persists by class and location, never by value
 
@@ -462,18 +342,6 @@ _adjudicated link — goes to a sitting_
   - before: (empty)
   - after: IF-220
 
-### TC TC-153
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses; tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned; tests/test_baseline_snapshot.py::test_the_amendment_seam_is_BLIND_to_an_amend_plus_flip; tests/test_baseline_drift.py::test_a_accepted_cell_moving_under_an_accepted_row_is_DRIFT; tests/test_baseline_drift.py::test_a_TRACED_cell_moving_is_NOT_drift; tests/test_baseline_drift.py::test_status_itself_is_never_the_amendment; tests/test_baseline_drift.py::test_a_row_below_acceptance_can_never_be_drifted
-  - after: tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses; tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned; tests/test_baseline_snapshot.py::test_the_amendment_seam_is_BLIND_to_an_amend_plus_flip; tests/test_baseline_drift.py::test_a_accepted_cell_moving_under_an_accepted_row_is_DRIFT; tests/test_baseline_drift.py::test_a_TRACED_cell_moving_is_NOT_drift; tests/test_baseline_drift.py::test_status_itself_is_never_the_amendment; tests/test_baseline_drift.py::test_a_row_below_acceptance_can_never_be_drifted; tests/test_acceptance_record.py::test_an_off_spine_status_flip_is_not_the_act_this_rung_refuses; tests/test_acceptance_record.py::test_no_snapshotted_tier_can_go_unseen_by_the_acceptance_rung; tests/test_acceptance_record.py::test_the_cell_split_tables_still_cover_both_halves; tests/test_acceptance_record.py::test_the_checker_re_exports_the_same_objects_not_copies; tests/test_trajectory_staged.py::test_a_row_born_accepted_is_read_as_an_acceptance_act; tests/test_trajectory_staged.py::test_a_status_flip_into_accepted_is_read_as_an_acceptance_act; tests/test_trajectory_staged.py::test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal; tests/test_trajectory_staged.py::test_hat_refs_arm_is_silent_on_a_tier_that_carries_no_such_column; tests/test_trajectory_staged.py::test_staged_spine_amend_with_a_status_move_is_silent; tests/test_trajectory_staged.py::test_staged_spine_amend_without_flip_warns; tests/test_trajectory_staged.py::test_staged_spine_amendments_expose_the_traced_half_for_adjudication; tests/test_trajectory_staged.py::test_staged_spine_amendments_read_a_commit_range_not_only_the_index; tests/test_trajectory_staged.py::test_staged_spine_new_row_and_status_only_flip_are_silent; tests/test_trajectory_staged.py::test_the_lane_refusal_names_every_act_and_the_snapshot_write; tests/test_trajectory_staged.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer
-
-### TC TC-271
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy
-  - after: tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_adjudicate_brief.py::test_the_first_acceptance_anchor_names_the_copied_registrys_own_copy; tests/test_snapshot_readers.py::test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy
-
 ## SR-191 — Domain assumptions are rows of their own
 
 > **Requirement.** Where a project declares its frame, the delivered process shall hold each domain assumption that a requirement's argument relies on as a row of its own stating where its outcome lands, what it assumes, the conditions under which it holds, the obstacle under which it fails, its maturity and its validity.
@@ -490,12 +358,6 @@ _adjudicated link — goes to a sitting_
 - **Constrains**
   - before: (empty)
   - after: IF-190
-
-### TC TC-217
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_assumptions_registry.py
-  - after: tests/test_assumptions_registry.py; tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous
 
 ## SR-193 — Each requirement cites its assumptions or records why it needs none
 
@@ -558,12 +420,6 @@ _adjudicated link — goes to a sitting_
   - before: (empty)
   - after: IF-215
 
-### TC TC-230
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_observation_writer.py
-  - after: tests/test_observation_writer.py; tests/test_rejudge.py::test_a_checked_out_symlink_leaving_the_repository_is_never_read; tests/test_rejudge.py::test_a_committed_link_is_not_content; tests/test_rejudge.py::test_a_committed_symlink_leaving_the_repository_is_never_read; tests/test_rejudge.py::test_a_directory_link_to_itself_is_harmless; tests/test_rejudge.py::test_an_input_outside_the_repository_is_never_hashed
-
 ## SR-201 — A falsified assumption is reported with everything that relies on it
 
 > **Requirement.** When an assumption is recorded as falsified, or an observation result fails on one of the test cases whose failure shows it false, the delivered harness shall report every system requirement and test case that relies on it.
@@ -615,12 +471,6 @@ _adjudicated link — goes to a sitting_
   - before: (empty)
   - after: IF-226
 
-### TC TC-235
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_trace_briefs.py
-  - after: tests/test_trace_briefs.py; tests/test_assumption_rules.py::test_an_id_the_registries_do_not_declare_has_no_chain
-
 ## SR-205 — With the assumption gate on, the boundary rung requires accepted, active assumptions that reach their stakeholders
 
 > **Requirement.** Where the assumption gate is enabled, the delivered harness shall fail the boundary gate for each system requirement not recorded as coincident and not delivered jointly with a sibling that shares one of its needs, that cites no assumption, and for each requirement that cites an assumption which is not accepted, not active, does not reach the stakeholders of its needs, or is a fidelity assumption naming a surrogate that is not accepted.
@@ -628,7 +478,8 @@ _other trace cell — owes no act_
 > **Rationale.** Without a gate the assumption rows are optional documentation: a requirement could cite a draft, a falsified premise or one landing nowhere its stakeholders are, and still pass. At the boundary rung only maturity can be judged, because test results do not exist until the harness has run; evidence is the release rung's question. The gate is opt-in because it asks for a written argument behind every requirement, a cost a small project may rightly decline.
 
 
-### TC TC-639 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-639 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-639
 - **Verifies**: LLR-242
 - **Level**: Integration
@@ -750,12 +601,6 @@ _adjudicated link — goes to a sitting_
 - **Constrains**
   - before: (empty)
   - after: IF-208
-
-### TC TC-246
-_other trace cell — owes no act_
-- **Evidence**
-  - before: tests/test_assumption_rules.py
-  - after: tests/test_assumption_rules.py; tests/test_trace_hats.py::test_the_checker_passes_an_obstacle_perspective_the_roster_declares; tests/test_trace_interfaces.py::test_an_obstacle_perspective_with_no_roster_fails_and_is_counted
 
 ## SR-219 — A requirement's system of interest is derived from its crossings, and one spanning both is reported
 
