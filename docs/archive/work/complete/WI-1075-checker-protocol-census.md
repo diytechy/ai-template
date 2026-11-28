@@ -101,6 +101,10 @@ the hook discards, prints nothing and exits 0 outside a repository.
 
 <!-- fig: cmd="python probe_round2.py (scratch, outside the repository: each added argument set on its case's tree); python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round2 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="e43af72e2's tree (the probe at 814951538), 2026-11-28" -->
 
+**Review round 3** (narrow, over `e43af72e2`): OpenAI Sol APPROVE,
+findings=0. Hydrogen's round-1 APPROVE stands: rounds 2 and 3 changed the
+census table and this record only.
+
 **1. The design row (Done-when 1).** LLR-516 (new, `Drafted`, under
 SR-006, `constrains = ["IF-144"]`) states the advisory and absent-input
 parts for every shipped checker: the population (each checker script at the
