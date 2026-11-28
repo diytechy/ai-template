@@ -28,7 +28,31 @@ LLR-516, SR-183 or IF-144.
 - `30a7ad4b4`: the plan.
 - `2a1bff341`: the build: the census tests, the complexity census's fix,
   the rows, the regenerated views and the RESYNC entry.
-- The commit after it: this close-out.
+- `ee1be9177`: the close-out.
+- `8a63738f7`: review round 1's fix (Sol's MINOR).
+- The commit after it: the review record here and in the log fragment.
+
+**Review round 1** (`b8e91e7cd..ee1be9177`): Gemini Hydrogen (prose)
+APPROVE findings=0; OpenAI Sol (code and prose) one MINOR, adopted by the
+coordinator: the traceability case omitted the two flags `check.py` adds
+from the Impl rung on, which is every rung that step runs at. Fixed in
+`8a63738f7`: that argument set is now a run in the traceability check's
+absent-input case and its watermark carve-out (its `--phase` variant is not
+added: it only narrows the rows read). The same check over every case found
+and added the trajectory and vocabulary steps' below-Impl runs, the
+performance comparator at each tier, the coverage step at the tier it
+skips, the stub detector's documented warn form and the vendored-drift
+check's default run; every other case's command line is one fixed set
+(each assumption-gate step, the documents, need-form, privacy, test-first,
+registry-integrity, runtime-flows, reference, figure, duplication,
+complexity and readability steps; the test-first step's source root is a
+value, not a flag). Every added run exits as LLR-516 says, probed before the
+change; no row or code changed. After: the census modules and
+`test_check_complexity.py` `88 passed in 6.13s`; `trace.py --root .
+--strict` exit 0, `orphans=0 integrity=0`. The in-process test count is
+unchanged, so no smoke rerun.
+
+<!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round1 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="8a63738f7's tree, 2026-11-28" -->
 
 **1. The design row (Done-when 1).** LLR-516 (new, `Drafted`, under
 SR-006, `constrains = ["IF-144"]`) states the advisory and absent-input

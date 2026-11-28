@@ -44,3 +44,12 @@ found and not fixed, and the acts owed.
   registries.
 - Deferred open items: none — the operator owes no decision from this row;
   the new and rewritten rows go to the next sitting as owed acts.
+- **Review round 1** (`b8e91e7cd..ee1be9177`): Gemini Hydrogen (prose)
+  APPROVE findings=0; OpenAI Sol (code and prose) one MINOR, adopted: the
+  traceability case lacked the flags the harness adds from the Impl rung on.
+  Fixed in `8a63738f7`, with every other case checked for argument sets
+  that change with the rung, the tier or the documented form (eight more
+  runs across six cases); no row or code changed. After: `88 passed in 6.13s`; `trace.py
+  --strict` clean.
+
+<!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1075/pt/round1 tests/test_checker_census.py tests/test_checker_census_driven.py tests/test_check_complexity.py; python project-trajectory/scripts/trace.py --root . --strict" rev="8a63738f7's tree, 2026-11-28" -->
