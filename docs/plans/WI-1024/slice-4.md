@@ -2185,5 +2185,137 @@ Both sittings' total: 65 rows (59 accepted design rows and 6 new rows), each new
 
 ## 7. Review record
 
-None yet: this record is written before the slice's review rounds, which the
-coordinator runs and records here, as slice 3's section 7 does.
+**Round 1**, in five sessions over `b8e91e7cd..d7254fc3d`: Gemini Hydrogen
+`APPROVE findings=0` on D1 and on D2; OpenAI Sol `CHANGES-REQUESTED`, ten
+MINORs (the code half three, D1 three, D2 four). The coordinator adopted nine
+and dismissed one; the nine are fixed in one commit, `166c072b8`, every
+recorded clause kept and the three row rules held. Each new test or assertion
+failed against a deliberate breakage of the code and passed restored, by a
+scratch runner outside the repository (byte-exact replace, the module's
+bytecode cleared, one test by node id, restore in the same process, `git
+status` clean after each).
+
+1. **Two tests that launch processes sat in the smoke tier** (code; adopted).
+   The plan-coverage argument-shape test (five subprocess runs) moves to a new
+   slow module, `tests/test_plan_coverage_shapes.py`, listed in the slow
+   modules with its in-process family left in `tests/test_plan_coverage.py`;
+   the walk's no-git readers test (each reader asks git) moves to its slow
+   twin, `tests/test_trajectory_staged.py`, beside TC-153's other walk tests,
+   with `tests/test_acceptance_record.py` the in-process pin. Their tags (TC-069,
+   TC-153) moved with them and the `evidence` cells were regenerated. No row
+   changed.
+2. **LLR-166's read-only promise was only scanned** (code; adopted). Added
+   `tests/test_spine_carrier.py::test_reading_a_populated_tree_changes_no_file_and_starts_no_process`
+   (tagged TC-160): every carrier reader (the loader under both row carriers
+   and over an absent registry, resolve, the column reader, the need-tier
+   readers, the folded needs, the open-items load, the status cells) runs over
+   a populated tree with every process start patched to fail, and the tree's
+   listing and every file's bytes are unchanged. The scan test stays beside it.
+3. **LLR-173's promise was grepped** (code; adopted). The grep pin is replaced
+   by `tests/test_baseline_snapshot.py::test_regenerating_every_view_leaves_the_record_byte_for_byte`
+   (tagged TC-167): a scaffold carrying one accepted requirement is seeded, its
+   live text then drifts, the acceptance brief's file is laid down, and the
+   trunk step regenerates every view (the step's trajectory, open-items and
+   acceptance-brief lines asserted); the record's listing and bytes are what
+   the seed wrote.
+4. **LLR-526 misstated the reader's grammar and the bump's start** (D1;
+   adopted). The row now says the reader skips a blank line as it skips a
+   comment, and that a bump writes a line for every declared space, a space
+   the watermark holds no line for starting from zero, as every space does
+   when the bump creates it. `tests/test_id_watermark.py::test_a_blank_line_is_skipped_and_a_space_the_file_lacks_starts_from_zero`
+   (tagged TC-624) is added, and TC-624's `method` and `expected` state the
+   case (a new `Drafted` row, so no act changes kind).
+5. **LLR-367 did not state the pass-through IF-310 carries** (D1; adopted).
+   One sentence added: "A test-declaration refusal carries each of the tag
+   reader's findings unchanged, one to a line: its file, its line in that
+   file, its shape and its detail." `tests/test_review_set.py::test_the_tag_readers_refusal_passes_through`
+   (TC-416) now stages the unknown tag below its file's first line and
+   asserts the refusal's line for it starts with the file and that line and
+   ends with the reader's detail. LLR-367 thereby moves from a link only to an
+   amended `detail`, owed to D1 (section 5); TC-416's text is unchanged.
+6. **The in-flight claim refusal had two homes** (D1; adopted). It stays in
+   LLR-136 ("any in-flight claim under the claimed directory by name",
+   driven by `tests/test_wi_convert.py::test_an_in_flight_claim_refuses_conversion_by_name`
+   in TC-129's module-tagged file); LLR-388's clause 8 now reads "The
+   converter's spec read, past the refusal of an in-flight claim that LLR-136
+   states, calls the one parse ...", and the test's TC-443 tag, added for that
+   clause, is removed. LLR-388's SR-157 still holds: it was added for the
+   refusals written in for IF-023 (a malformed work-registry row named by its
+   file), which stay.
+7. **Four test cases keep implementation names in their `method`** (D2;
+   dismissed): TC-153, TC-160, TC-229 and TC-246 changed in their regenerated
+   `evidence` cell alone, a traced cell no sitting judges, so no act is owed
+   and no sitting reads their text. Their inherited names are listed in
+   section 6, item 18, for the next amendment that touches each.
+8. **LLR-393 did not say how the statuses determine maturity** (D2; adopted).
+   Of the two routes the ruling allowed, the clause is written into LLR-393
+   and tested, since no clean row states it (LLR-197 states only the status
+   predicates): "A row reading Drafted puts its tier in work and one reading
+   Accepted settles it, the status read in any letter case with its padding
+   ignored (the assumption, surrogate and stakeholder tiers are read only once
+   one of their rows is accepted, as LLR-241 states); a row reading Founded
+   settles every tier but the boundary frame, whose crossings know only
+   Drafted and Accepted and read Founded as in work." Read in the code: the
+   requirement, design-row and test-case tiers read Drafted alone as in work,
+   and the component, assumption, surrogate and stakeholder tables know
+   Founded while the boundary frame's does not.
+   `tests/test_spine_rules.py::test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_case`
+   (tagged TC-455) is added. The rule-3 note is section 6, item 20.
+9. **LLR-531 claimed rows the migration rewrites wrongly** (D2; adopted with
+   care). The row now opens with its scope, a registry whose rows each carry no
+   channel cell or are already in the current shape, rewrites each row of the
+   first kind with the example row excepted, and names the seeded channel
+   (bytes for an external party, file for an owner naming a directory or a
+   file carrying an extension, call for any other). It claims nothing for a
+   row carrying both a channel and a retired cell; that defect is measured in
+   section 6, item 19, for the coordinator to file, and the migrator is not
+   changed.
+10. **TC-629's fixtures all seeded call** (D2; adopted).
+    `tests/test_migrate_carrier.py::test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_example`
+    (tagged TC-629) migrates rows whose stated providers are an external party,
+    a directory, a file with an extension and a module, beside an example row,
+    and asserts bytes, file, file and call, the seeded-file report line, the
+    example row unchanged and the count of four; TC-629's `method` and
+    `expected` state it.
+
+**Breakage runs** (`1 failed` each; each test passed restored):
+
+| Breakage | Test that caught it | Failing assertion |
+|---|---|---|
+| the loader writing a file beside the registry it read | the read-only carrier test | `assert ({'docs\\requ...ements.toml']) == ({'docs\\requ...l.seen', ...])`, `1 failed in 0.58s` |
+| the loader starting a process | the same | `AssertionError: the carrier started a process: (['git', '--version'],)`, `1 failed in 0.39s` |
+| the open-items view re-copying live into the record | the regeneration test | `assert {'acts.toml':...} == {'acts.toml':...}`, `1 failed in 15.93s` |
+| a blank line refused by the reader | the watermark test | ``ValueError: docs/id-watermark:2: not a `<SPACE> = <int>` line: ''``, `1 failed in 0.74s` |
+| a space the existing watermark lacks left unwritten | the same | `KeyError: 'SR'`, `1 failed in 0.50s` |
+| the finding's line replaced in the refusal | the TC-416 test | `AssertionError: ('  tests/test_b.py:1: unknown: TC-404 is no live row of the test-case registry', 5)`, `1 failed in 14.86s` |
+| the finding's detail dropped | the same | `tests/test_b.py:5: unknown: refused`, `1 failed in 16.44s` |
+| a component reading Founded held in work | the status test | `AssertionError: Founded`, `assert 'DevStg-Arch' == 'DevStg-Release'`, `1 failed in 0.33s` |
+| the boundary frame's crossings settled by Founded | the same | `assert 'DevStg-Release' == 'DevStg-Boundary'`, `1 failed in 0.21s` |
+| a status read without its padding stripped | the same | `assert 'DevStg-Needs' == 'DevStg-Release'`, `1 failed in 0.19s` |
+| every channel seeded call | the seeded-channel test | `assert {'IF-010': 'c...-013': 'call'} == {'IF-010': 'b...-013': 'call'}`, `1 failed in 0.26s` |
+| an external party seeded file | the same | `assert {'IF-010': 'f...-013': 'call'} == {'IF-010': 'b...-013': 'call'}`, `1 failed in 0.21s` |
+| the example row rewritten too | the same | `assert {'owner': 'sc...nnel': 'file'} == {'owner': 'CM...: ['CMP-000']}`, `1 failed in 0.26s` |
+
+The first run of the TC-416 line breakage passed (`1 passed in 13.83s`): the
+fixture's tag sat on its file's first line, so a refusal naming line 1 could
+not be told from one that kept the line. The test now stages the tag on line
+5, and the two breakages above are its reruns.
+
+**Round 1's tests:** the modules holding the tests of every test case the
+fixes touched (TC-069, TC-129, TC-153, TC-160, TC-167, TC-401, TC-416, TC-443,
+TC-455, TC-624, TC-629), every test module the fix edited and the new slow
+module, the four ratchet and sync modules, the smoke-budget ratchet and the
+evidence check, 29 modules, `-n 6`, `--basetemp` outside the repository:
+`929 passed, 1 skipped in 1080.98s (0:18:00)`. `trace.py --root . --strict`:
+exit 0, `Traceability: SN=31 SR=141 LLR=375 TC=451 orphans=0 integrity=0 ...
+interfaces=239 interface-findings=0`, the coverage and placement lines
+unchanged (232, 0, 6, 0, 1; 176 placed). `check_trajectory.py --root .
+--strict`: `check_trajectory: clean (1073 work item(s), 947 done (88%), 37
+cancelled, graph acyclic).` The `evidence` cells (TC-069, TC-153, TC-160,
+TC-167, TC-443, TC-455, TC-624, TC-629) and the views were regenerated before
+the fix commit, which the hook passed. `run_menu.py smoke`, once, after it:
+exit 0, `check_docs: OK - 3730 doc(s), 3854 intra-repo link(s), 0 broken.`,
+`check_resync: OK, no shipped path changed`, the tier `4039 passed, 3 skipped,
+17 warnings in 144.79s (0:02:24)` (membership 4042, under `max-tests =
+4060`), and the known CPU-over-budget warning (`CPU 716.0 s vs 540 s`), which
+the checks do not fail on.
