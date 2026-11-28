@@ -165,6 +165,9 @@ a first acceptance: **LLR-516** (`detail`) and **TC-613** (`method`,
 `expected`). No `Accepted` row is amended, and no routed traced change is
 made to an `Accepted` row.
 
+**Review round 1** (`8c534943e..36fe13391`): OpenAI Sol (code and prose)
+APPROVE, findings=0; Gemini Hydrogen (prose) APPROVE, findings=0.
+
 ## Context
 
 Filed on trunk on 2026-11-28 by the queue drill's coordinator, from

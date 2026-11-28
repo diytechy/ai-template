@@ -42,5 +42,6 @@ per-item record, the red-first lines and the acts owed.
 - **Found, not fixed** (the coordinator notes it): under its gating flags an
   acceptance-record finding prints twice, as `FINDING (acceptance record)`
   and again as `FINDING (integrity)`, since it joins the integrity class.
+- Review round 1: Sol and Hydrogen APPROVE, findings=0.
 - Deferred open items: none — the operator owes no decision from this row;
   the two amended rows go to the next sitting as owed acts.
