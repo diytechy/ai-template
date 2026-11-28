@@ -161,14 +161,13 @@ ABSENT = {
         {},
         [(["--root", ".", "--step", s], "the assumption gate is off") for s in STEPS],
     ),
-    # its documented [step:complexity]; the tree holds source but no baseline.
+    # its documented [step:complexity], and its default (warn) mode; the tree
+    # holds source but no baseline.
     "check_complexity": (
         {"tests/busy.py": BUSY},
         [
-            (
-                ["--root", ".", "--mode", "enforce"],
-                "no baseline at docs/complexity-baseline",
-            )
+            (argv, "no baseline at docs/complexity-baseline")
+            for argv in (["--root", ".", "--mode", "enforce"], ["--root", "."])
         ],
     ),
     # stack.ini.template's [step:module-coverage], at a measuring tier and at
@@ -183,17 +182,41 @@ ABSENT = {
             for tier in ("full", "smoke")
         ],
     ),
-    # its documented [step:doc-refs].
-    "check_doc_refs": ({}, [(["--root", ".", "--strict"], "no symbol inventory")]),
-    # check.py's doc-navigability step.
-    "check_docs": ({}, [(DOCS_STEP, "no Markdown docs found")]),
+    # stack.ini.template's [step:doc-refs], and the run without its strict
+    # flag the template says to triage with first.
+    "check_doc_refs": (
+        {},
+        [
+            (argv, "no symbol inventory")
+            for argv in (["--root", ".", "--strict"], ["--root", "."])
+        ],
+    ),
+    # check.py's doc-navigability step, and the coordinator recipes' plain and
+    # orphan-gating runs.
+    "check_docs": (
+        {},
+        [
+            (argv, "no Markdown docs found")
+            for argv in (
+                DOCS_STEP,
+                ["--root", "."],
+                ["--root", ".", "--strict-orphans"],
+            )
+        ],
+    ),
     # its documented [step:dupes-census].
     "check_dupes_census": (
         {},
         [(["--root", "."], "no project-trajectory/scripts/ here")],
     ),
-    # its documented [step:figures].
-    "check_figures": ({}, [(["--root", ".", "--strict"], "no declared figures")]),
+    # its documented [step:figures], and the warn-first run it gates from.
+    "check_figures": (
+        {},
+        [
+            (argv, "no declared figures")
+            for argv in (["--root", ".", "--strict"], ["--root", "."])
+        ],
+    ),
     # check.py's need-form step.
     "check_need_form": ({}, [(["--root", "."], "0 need cell(s)")]),
     # check.py's perf-budgets step, at each tier it threads through.
@@ -204,8 +227,17 @@ ABSENT = {
             for tier in ("smoke", "full", "release", "all")
         ],
     ),
-    # check.py's privacy step; the armed layers name the privacy layer's absence.
-    "check_privacy": ({}, [(["--repo"], "secrets floor")]),
+    # check.py's privacy step, and the author and commit-message modes the
+    # options document: the armed layers, or the off setting, name the privacy
+    # layer's absence. The message file is the mode's own argument.
+    "check_privacy": (
+        {"COMMIT_EDITMSG": "A subject line\n\nA body.\n"},
+        [
+            (["--repo"], "secrets floor"),
+            (["--author"], "privacy check off"),
+            (["--message", "COMMIT_EDITMSG"], "secrets floor"),
+        ],
+    ),
     # stack.ini.template's [step:readability].
     "check_readability": ({}, [(["--root", "."], "nothing is measured")]),
     # check.py's documented [step:no-stubs], gating and (its flag dropped) warning.
@@ -237,13 +269,25 @@ ABSENT = {
         ],
     ),
     # check.py's traceability step (both argument sets above) and its
-    # registry-integrity step; the scaffold writes the id watermark
-    # (carve-out), so the tree holds it.
+    # registry-integrity step, then the forms the kit's documents give: the
+    # bare run (ADOPTING.md), the registry-hygiene skill's rung ladder (its
+    # last form is the Impl set without the report-only HTML flag), the
+    # schema flag alone and the HTML map (PROCESS.md). The scaffold writes the
+    # id watermark (carve-out), so the tree holds it.
     "trace": (
         {"docs/id-watermark": WATERMARK},
         [
             (argv, "no committed docs/id-watermark")
-            for argv in (TRACE_STEP, TRACE_STEP_IMPL, ["--strict-integrity"])
+            for argv in (
+                TRACE_STEP,
+                TRACE_STEP_IMPL,
+                ["--strict-integrity"],
+                [],
+                ["--strict"],
+                ["--strict", "--no-placeholders"],
+                ["--strict-schema"],
+                ["--html"],
+            )
         ],
     ),
 }
@@ -364,7 +408,10 @@ NO_ADVISORY_CLASS = frozenset({"check_coverage", "check_flows", "check_privacy"}
 CARVE_OUTS = {
     "check_flows": CarveOut(
         "the runtime-flows check's document",
-        [(["--no-placeholders"], 1, "runtime-flows.md does not exist")],
+        [
+            (argv, 1, "runtime-flows.md does not exist")
+            for argv in (["--no-placeholders"], [])
+        ],
     ),
     "trace": CarveOut(
         "the traceability check's id watermark",
