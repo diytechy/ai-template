@@ -9,23 +9,29 @@ one entry per checker, and the in-process checks over it: the population
 found afresh equals the table both ways (deny by default, so a new checker
 joins by adding its case), every checker is classified for both parts, each
 carve-out is one the design row states, and the population is the count
-IF-144's notes give. The driven half, every case run as the harness runs the
-checker, is `test_checker_census_driven.py` (slow tier), which imports the
-table from here.
+IF-144's notes give. The traceability check labels three of its classes by
+the flags that promote them; their table is here too, with the check that
+each is a class the design row names and the rule's in-process pin. The
+driven half, every case run as the harness runs the checker, is
+`test_checker_census_driven.py` (slow tier), which imports the tables from
+here.
 
 Implements: TC-613
 """
 
+import os
 import re
+import sys
 import tomllib
 from pathlib import Path
 from typing import NamedTuple
 
-from conftest import KIT, ROOT, SCRIPTS, wi_row, write_wi_registry
+from conftest import KIT, ROOT, SCRIPTS, load_script, wi_row, write_wi_registry
 
-# A token a checker prints on a finding that fails its run. An exit-0 run that
-# prints one says "failure" while passing.
-FAILURE_LABEL = re.compile(r"\b(?:FAIL|ERROR)\b")
+# A token a checker prints on a finding that fails its run (`FINDING` is the
+# traceability check's, in `FINDING (<class>)`). An exit-0 run that prints one
+# says "failure" while passing.
+FAILURE_LABEL = re.compile(r"\b(?:FAIL|ERROR|FINDING)\b")
 
 
 def shipped_checkers(scripts):
@@ -171,6 +177,103 @@ DOCS_STEP += [
 # under phased delivery only narrows the rows read, so no run adds it.
 TRACE_STEP = ["--strict", "--no-placeholders", "--html"]
 TRACE_STEP_IMPL = TRACE_STEP + ["--require-verified", "--strict-schema"]
+# Every argument set the traceability check runs with: check.py's
+# traceability step (both sets above) and its registry-integrity step, then
+# the forms the kit's documents give: the bare run (ADOPTING.md), the
+# registry-hygiene skill's rung ladder (its last form is the Impl set without
+# the report-only HTML flag), the schema flag alone and the HTML map
+# (PROCESS.md).
+TRACE_RUNS = (
+    TRACE_STEP,
+    TRACE_STEP_IMPL,
+    ["--strict-integrity"],
+    [],
+    ["--strict"],
+    ["--strict", "--no-placeholders"],
+    ["--strict-schema"],
+    ["--html"],
+)
+
+# The traceability check's classes a strict flag promotes, each planted alone
+# on a tree holding no other gate-level finding, so a run's exit is the
+# class's own. The two requirement trees hold one accepted requirement,
+# verified by inspection, and a drafted test case naming it, so neither
+# orphan rule fires.
+TRACE_SR = (
+    '[requirement.SR-001]\ntitle = "{}"\nrequirement = "{}"\n'
+    'verification_method = "Inspection"\nstatus = "Accepted"\n'
+)
+TRACE_TC = (
+    '[test.TC-001]\nverifies = ["SR-001"]\nlevel = "Unit"\nmethod = "Run it."\n'
+    'tier = "Smoke"\nexpected = "It adds."\nautomated = "Yes"\nstatus = "Drafted"\n'
+)
+TWO_SHALLS = "The system shall add. The system shall subtract."
+# One act-ledger entry, sound but for its number.
+BAD_ACT = (
+    '[[act]]\nseq = 0\ndate = "2026-01-01"\naccepted = []\nreaccepted = []\n'
+    'copied = ["docs/requirements/system-requirements.toml"]\nkept = []\n'
+)
+
+
+def requirement_tree(title, requirement):
+    """The watermark covering SR-001 and TC-001, the requirement and its case."""
+    return {
+        "docs/id-watermark": re.sub(r"(?m)^(SR|TC) = 0$", r"\1 = 1", WATERMARK),
+        "docs/requirements/system-requirements.toml": TRACE_SR.format(
+            title, requirement
+        ),
+        "docs/test/test-cases.toml": TRACE_TC,
+    }
+
+
+class Promoted(NamedTuple):
+    """One class the traceability check's strict flags promote: its planted
+    tree, a fragment of its finding's line, the flags that promote it (the
+    composition its exit code reads), and the labels its finding's lines
+    carry when one of them is passed (otherwise the advisory label alone)."""
+
+    files: dict
+    fragment: str
+    flags: frozenset
+    gated: frozenset
+
+
+TRACE_PROMOTED = {
+    "requirement form": Promoted(
+        requirement_tree("Adds and subtracts", TWO_SHALLS),
+        "Requirement carries 2 'shall'",
+        frozenset({"--strict"}),
+        frozenset({"FINDING (requirement form)"}),
+    ),
+    "spine stand-alone": Promoted(
+        requirement_tree("Adds (WI-001)", "The system shall add."),
+        "Title cites 'WI-001'",
+        frozenset({"--strict"}),
+        frozenset({"FINDING (spine stand-alone)"}),
+    ),
+    # An acceptance-record finding is an integrity finding too, so under its
+    # flags the integrity class prints it again under its own name.
+    "acceptance record": Promoted(
+        {
+            "docs/id-watermark": WATERMARK,
+            "docs/archive/last_accepted/acts.toml": BAD_ACT,
+        },
+        "act entry 1",
+        frozenset({"--strict", "--strict-integrity"}),
+        frozenset({"FINDING (acceptance record)", "FINDING (integrity)"}),
+    ),
+}
+# The three together: the advisory case's tree.
+ALL_PROMOTED = requirement_tree("Adds and subtracts (WI-001)", TWO_SHALLS) | {
+    "docs/archive/last_accepted/acts.toml": BAD_ACT
+}
+
+
+def labels_on(out, fragment):
+    """The labels (each line's text before its first `: `) on the lines of
+    `out` that carry `fragment`."""
+    return {line.split(": ", 1)[0] for line in out.splitlines() if fragment in line}
+
 
 # Part 4: the tree with no optional input, and each run the harness makes (its
 # built-in step's arguments, else the step the kit documents) with the phrase
@@ -296,27 +399,13 @@ ABSENT = {
             for argv in (["--root", "."], ["--root", ".", "--strict"])
         ],
     ),
-    # check.py's traceability step (both argument sets above) and its
-    # registry-integrity step, then the forms the kit's documents give: the
-    # bare run (ADOPTING.md), the registry-hygiene skill's rung ladder (its
-    # last form is the Impl set without the report-only HTML flag), the
-    # schema flag alone and the HTML map (PROCESS.md). The scaffold writes the
-    # id watermark (carve-out), so the tree holds it.
+    # Every argument set it runs with (TRACE_RUNS). The scaffold writes the id
+    # watermark (carve-out), so the tree holds it. The line naming the absent
+    # history is its advisory class no flag promotes, so each strict run
+    # exiting 0 here is that class staying advisory under the flag.
     "trace": (
         {"docs/id-watermark": WATERMARK},
-        [
-            (argv, "no committed docs/id-watermark")
-            for argv in (
-                TRACE_STEP,
-                TRACE_STEP_IMPL,
-                ["--strict-integrity"],
-                [],
-                ["--strict"],
-                ["--strict", "--no-placeholders"],
-                ["--strict-schema"],
-                ["--html"],
-            )
-        ],
+        [(argv, "no committed docs/id-watermark") for argv in TRACE_RUNS],
     ),
 }
 
@@ -423,11 +512,9 @@ ADVISORY = {
         "docs/notes.md:1",
         ["--root", ".", "--strict"],
     ),
-    # Its advisory class never gates; its strict flag promotes its findings,
-    # which carve-out 2 drives.
-    "trace": Advisory(
-        {"docs/id-watermark": WATERMARK}, [], "WARNING (advisory)", ["--strict"], 0
-    ),
+    # One finding of each class its strict flags promote (TRACE_PROMOTED). Its
+    # class no flag promotes is the line its absent-input case names.
+    "trace": Advisory(ALL_PROMOTED, [], "Requirement carries 2 'shall'", ["--strict"]),
 }
 
 # Every finding fails; an absence is a skip.
@@ -519,3 +606,42 @@ def test_the_carve_outs_are_the_ones_the_design_row_states():
     ]
     for name, case in CARVE_OUTS.items():
         assert case.stated in detail, (name, case.stated)
+
+
+def test_the_promoted_classes_are_the_ones_the_design_row_states():
+    detail = _row("requirements/low-level-requirements.toml", "design", "LLR-516")[
+        "detail"
+    ]
+    for name in TRACE_PROMOTED:
+        assert name in detail, name
+
+
+def _exit_of(main):
+    """The exit code `main` ends with: 0 when it returns."""
+    try:
+        main()
+    except SystemExit as exc:
+        return exc.code
+    return 0
+
+
+def test_the_traceability_check_labels_by_flag_in_process(
+    tmp_path, monkeypatch, capsys
+):
+    """The driven class-by-flag rule's in-process pin: the three classes
+    together, at the default severity and under each strict flag, through the
+    check's own entry point with git discovery fenced at the tree."""
+    trace = load_script("trace")
+    root = tmp_path / "tree"
+    plant(root, ALL_PROMOTED)
+    for name in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    for argv, code in (([], 0), (["--strict-integrity"], 1), (["--strict"], 1)):
+        monkeypatch.setattr(sys, "argv", ["trace.py", "--root", str(root), *argv])
+        got = _exit_of(trace.main)
+        out = capsys.readouterr().out
+        for name, case in TRACE_PROMOTED.items():
+            want = case.gated if case.flags & set(argv) else {"WARNING (advisory)"}
+            assert labels_on(out, case.fragment) == want, (argv, name, out)
+        assert got == code, (argv, out)
