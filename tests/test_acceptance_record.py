@@ -534,14 +534,3 @@ def test_the_text_digest_takes_its_width_from_the_done_when_digest(monkeypatch):
         len(acceptance_record.accepted_text_digest(sr, "SR-ID", row))
         == len("sha256:") + 9
     )
-
-
-def test_the_walks_readers_return_no_rows_where_git_cannot_answer(tmp_path):
-    """Off a git repository the two-tree walk yields nothing, so the amendment,
-    acceptance-act and drafted-row readers each return no rows rather than
-    raising (LLR-158).
-
-    Implements: TC-153"""
-    assert acceptance_record.staged_spine_amendments(tmp_path) == []
-    assert acceptance_record.staged_acceptance_acts(tmp_path, "HEAD", None) == []
-    assert acceptance_record.staged_drafted_rows(tmp_path) == []

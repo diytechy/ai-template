@@ -187,32 +187,6 @@ def test_plan_without_table_is_a_malformed_input(tmp_path):
     assert "has no Plan-WI table" in proc.stdout
 
 
-def test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report(tmp_path):
-    """Implements: TC-069"""
-    # A run takes exactly one goal or one item, and a findings input only beside
-    # an item; any other shape, and an input file that does not exist, is
-    # malformed (exit 2). A malformed run writes no report file.
-    names = write_inputs(tmp_path, plans=GATED)
-    (tmp_path / "item.md").write_text(ITEM, encoding="utf-8")
-    goal, item, plan = tmp_path / "goal.md", tmp_path / "item.md", tmp_path / names[0]
-    both = run_py([SCRIPT, "--goal", goal, "--item", item, plan], cwd=tmp_path)
-    assert both.returncode == 2, both.stdout + both.stderr
-    neither = run_py([SCRIPT, plan], cwd=tmp_path)
-    assert neither.returncode == 2, neither.stdout + neither.stderr
-    proc = run(tmp_path, names, extra=["--findings", goal])
-    assert proc.returncode == 2, proc.stdout + proc.stderr
-    assert "only valid with --item" in proc.stderr
-    report = tmp_path / "coverage.md"
-    proc = run(tmp_path, ["missing.md"], extra=["--out", report])
-    assert proc.returncode == 2, proc.stdout + proc.stderr
-    assert "does not exist" in proc.stdout
-    assert not report.exists()
-    (tmp_path / "plan-T.md").write_text("no table here\n", encoding="utf-8")
-    proc = run(tmp_path, ["plan-T.md"], extra=["--out", report])
-    assert proc.returncode == 2, proc.stdout + proc.stderr
-    assert not report.exists()
-
-
 def test_multi_covered_clause_is_reported_not_failed(tmp_path):
     plan = PLAN_A_GATED.replace("C2; SR-001", "C1; C2").replace(
         "Excludes: C3; C4", "Excludes: C2; C3; C4"

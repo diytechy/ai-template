@@ -41,10 +41,12 @@ joins). The builder applied the registry changes once, regenerated the
 | 7. RESYNC | None owed: no shipped file changed. |
 | 8. Checks and tests | Section 2. |
 
-The registry changes: 59 accepted design rows gain `constrains`, 48 of them
+The registry changes: 59 accepted design rows gain `constrains`, 49 of them
 with `detail` amended under rule 1 and answers 1 and 5 (every recorded clause
 kept, code names scrubbed, and the behaviour across the named interface written
-in and tested where the text did not yet state it) and 11 a link only. Seven
+in and tested where the text did not yet state it) and 10 a link only (review
+round 1 amended LLR-367, a link only in the build, and LLR-388, LLR-393 and
+the new LLR-526 and LLR-531 again; section 7). Seven
 also amend `rationale` (LLR-158, LLR-165, LLR-166, LLR-186, LLR-205, LLR-286,
 LLR-299); no `title` changed. Two add a parent to their requirements cell, each
 a routed change: LLR-186 gains SR-049 and LLR-388 SR-157. Ten of the 59 are
@@ -144,7 +146,7 @@ project-trajectory/` clean for every file F3 broke).
 | `tests/test_traj_views.py::test_cycle_refuses_to_render` (extended) | LLR-035, the loader's finding refused | the loader's id errors left out of the refusal: `gen_trajectory: wrote PROJECT_STATE.html`, `assert 0 == 1`, `1 failed in 0.92s`; restored `1 passed in 0.72s` |
 | `tests/test_traj_status.py::test_the_status_block_counts_the_interface_rows_the_check_reads` (new) | LLR-035, the interface rows counted | the count not read from the rows: `assert ' · 2 seams · ' in ...`, `1 failed in 0.50s`; restored `1 passed in 0.40s` |
 | `tests/test_loop_order.py::test_the_overlaps_are_given_to_a_caller_as_sorted_pairs_of_ids_and_finding` (new) | LLR-160, the overlaps as data | a pair's ids in row order: `At index 0 diff: ('WI-002', 'WI-001') != ('WI-001', 'WI-002')`, `1 failed in 0.32s`; restored `1 passed in 0.23s` |
-| `tests/test_plan_coverage.py::test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (new) | LLR-069, the run's shapes, an absent input, no report on a malformed run | (a) goal and item neither exclusive nor required: the both-run reported `# Plan coverage report`, `1 failed in 0.42s`; (b) a findings input accepted beside a goal: the same, `1 failed in 0.68s`; (c) an absent input not malformed: `Traceback ... main()`, `1 failed in 0.81s`; (d) the report written before the inputs are read: `assert not True` (`exists()`), `1 failed in 0.84s`; each restored `1 passed` (0.86s, 0.90s, 0.84s, 0.92s) |
+| `tests/test_plan_coverage_shapes.py::test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (new; moved to this slow module in review round 1) | LLR-069, the run's shapes, an absent input, no report on a malformed run | (a) goal and item neither exclusive nor required: the both-run reported `# Plan coverage report`, `1 failed in 0.42s`; (b) a findings input accepted beside a goal: the same, `1 failed in 0.68s`; (c) an absent input not malformed: `Traceback ... main()`, `1 failed in 0.81s`; (d) the report written before the inputs are read: `assert not True` (`exists()`), `1 failed in 0.84s`; each restored `1 passed` (0.86s, 0.90s, 0.84s, 0.92s) |
 | `tests/test_plan_coverage.py::test_two_plans_pass_with_coverage_diff` (extended) | LLR-069, the OK line's counts | the counts dropped: `assert 'plan_coverage: OK - 2 plan(s), 4 clause(s)' in ...`, `1 failed in 0.47s`; restored `1 passed in 0.37s` |
 | `tests/test_gen_arch_map.py::test_an_empty_module_is_left_out_and_an_undecodable_one_fails_only_the_map` (new) | LLR-023, the inventory's skips | (a) an empty module kept: `assert ['src/a', 'src/empty'] == ['src/a']`, `1 failed in 0.24s`; (b) the data read failing on an undecodable module: `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9`, `1 failed in 0.31s`; (c) the map dropping it silently: `Failed: DID NOT RAISE UnicodeDecodeError`, `1 failed in 0.25s`; each restored `1 passed in 0.14s` |
 | `tests/test_gen_arch_map.py::test_the_map_targets_are_refused_unless_present_and_marked` (new) | LLR-023, the refusals and the check mode writing nothing | (a) no map target accepted: `assert (0 != 0)`, `1 failed in 0.49s`; (b) an absent target read without the refusal: `FileNotFoundError ... 'nowhere.md'` where the message was asserted, `1 failed in 0.61s`; (c) a target without the marker pair passed over: `assert (0 != 0)` ("code map already up to date"), `1 failed in 1.09s`; (d) the check mode writing the stale target: the bytes differ, `1 failed in 1.09s`; restored `1 passed` (1.14s, 1.14s, 1.21s, 1.42s) |
@@ -230,10 +232,10 @@ the file restored in the same process, `git status` clean after each).
 | same | LLR-235, the line opens with the writer's name and REFUSED | the line reworded "the observation writer REFUSED": `assert False` (no line opens with the marker), `1 failed in 6.40s` |
 | `tests/test_accepted_risk.py::test_with_no_git_to_read_there_is_no_anchor_and_the_reason_says_so` (new) | LLR-239, no git | the no-git arm answering "no acceptance act names this assumption" with `unaccepted` true: `AssertionError: no acceptance act names this assumption`, `1 failed in 0.38s` |
 | `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted` (assertion added) | LLR-534, one above the highest | the writer numbering `+ 2`: `assert [2, 4, 6] == [1, 2, 3]`, `1 failed in 7.61s` |
-| `tests/test_baseline_snapshot.py::test_no_generated_view_writes_the_record` (new) | LLR-173, no generated view writes the record | the record's writer named in the open-items generator: `AssertionError: a generated view names the record's writer: gen_open_items.py`, `1 failed in 0.29s` |
+| `tests/test_baseline_snapshot.py::test_no_generated_view_writes_the_record` (new; replaced in review round 1 by `::test_regenerating_every_view_leaves_the_record_byte_for_byte`, section 7) | LLR-173, no generated view writes the record | the record's writer named in the open-items generator: `AssertionError: a generated view names the record's writer: gen_open_items.py`, `1 failed in 0.29s` |
 | `tests/test_snapshot_readers.py::test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy` (new) | LLR-273, the census since each registry's own copy | the census reading the record's newest write: `assert 'none cited' == 'WI-901'`, `1 failed in 8.14s` |
 | `tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy` (assertion added) | LLR-273, the requirement registry's copy as the entry's baseline | the entry's baseline taken from the test-case copy: `assert 'd1e752a' == '9dbb700'`, `1 failed in 42.10s` |
-| `tests/test_acceptance_record.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer` (new) | LLR-158, off git no rows | the walk raising where git cannot answer: `RuntimeError: git cannot answer`, `1 failed in 0.26s` |
+| `tests/test_trajectory_staged.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer` (new; moved to this slow module in review round 1) | LLR-158, off git no rows | the walk raising where git cannot answer: `RuntimeError: git cannot answer`, `1 failed in 0.26s` |
 
 Restored, each passed: the four record tests `55 passed in 0.48s` (the
 module), the writer's refusal cases `7 passed in 10.84s`, the no-git test
@@ -780,7 +782,7 @@ restating the derivation there would give it a second home (answer 2).
 
 | Interface | Channel | Constraining row | Change | Clause-to-test |
 |---|---|---|---|---|
-| IF-060, IF-152, IF-153 | exit-code, cli, file | LLR-069 | amended `detail` | every recorded clause: TC-069's named tests; the run's shapes, an absent input, a malformed run's missing report: `test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (new); exit 0 and the OK line: `test_two_plans_pass_with_coverage_diff` (tagged, extended); the report file: `test_out_writes_the_report_file`, `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail` (tagged); FAIL lines naming the plan: `test_a_dual_gap_fails_naming_only_its_plan` (tagged); malformed goal and plan, references at the root: `test_goal_without_clauses_is_a_malformed_input`, `test_plan_without_table_is_a_malformed_input`, `test_unknown_clause_and_sr_refs_fail`, `test_absent_registries_degrade_to_notes_not_findings` (tagged) |
+| IF-060, IF-152, IF-153 | exit-code, cli, file | LLR-069 | amended `detail` | every recorded clause: TC-069's named tests; the run's shapes, an absent input, a malformed run's missing report: `tests/test_plan_coverage_shapes.py::test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (moved there in round 1) (new); exit 0 and the OK line: `test_two_plans_pass_with_coverage_diff` (tagged, extended); the report file: `test_out_writes_the_report_file`, `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail` (tagged); FAIL lines naming the plan: `test_a_dual_gap_fails_naming_only_its_plan` (tagged); malformed goal and plan, references at the root: `test_goal_without_clauses_is_a_malformed_input`, `test_plan_without_table_is_a_malformed_input`, `test_unknown_clause_and_sr_refs_fail`, `test_absent_registries_degrade_to_notes_not_findings` (tagged) |
 
 **The architecture map, its inventory and the readers of it**
 
@@ -791,7 +793,7 @@ restating the derivation there would give it a second home (answer 2).
 | IF-131 | call | LLR-365 | link | the tag reader's answer: each live id to its node, each refusal naming file, line and shape (misplaced, malformed, unknown, unreadable): TC-404 to TC-409, TC-411 by name |
 | IF-132 | call | LLR-078 (unassigned) | amended `detail` | the conditional views: TC-078's four tests; modules with a public function, files mode: `tests/test_traj_views.py::test_the_software_view_keeps_modules_with_a_public_function_and_files_mode_omits_it` (new) |
 | IF-199 | call | LLR-257 | amended `detail` (one sentence); routed link beside IF-198 | the landing read with the one back-link grammar, under the source root, in the scan's file types: TC-250 `tests/test_check_test_first.py` (file level), `test_first_implementation_commits_reads_each_id_at_its_earliest_line` (extended) |
-| IF-310, IF-311 | call, call | LLR-367 (slice 3's row) | link (routed, beside IF-309) | a test-declaration refusal and an unreadable or malformed registry refuse by name, the lane's own tree read: TC-416 `test_the_tag_readers_refusal_passes_through`, `test_each_unreadable_input_refuses_by_name`, `test_a_lane_closed_in_its_own_tree_reads_its_closed_copy` |
+| IF-310, IF-311 | call, call | LLR-367 (slice 3's row) | routed link beside IF-309; amended `detail` (one sentence, review round 1) | a test-declaration refusal and an unreadable or malformed registry refuse by name, the lane's own tree read: TC-416 `test_the_tag_readers_refusal_passes_through`, `test_each_unreadable_input_refuses_by_name`, `test_a_lane_closed_in_its_own_tree_reads_its_closed_copy`; each tag-reader finding passed through with its file, line and detail (round 1): `test_the_tag_readers_refusal_passes_through` (extended) |
 | IF-316 | call | LLR-397 | amended `detail` (one token) | every clause unchanged: TC-458 by name |
 | IF-026 | file | LLR-016 (unassigned; slice 2's row) | amended `detail`; routed link beside IF-006 | public functions and public classes' methods, after an optional docstring, the five stub shapes, abstract and overload skipped, warn-first and strict: TC-016 `tests/test_check_stubs.py` (file level), `test_stub_kind_recognizes_every_shape`, `test_find_stubs_scope_and_skips`, `test_stub_flagged_but_warn_first`, `test_strict_gates_when_stubs_present` |
 
@@ -1159,7 +1161,7 @@ Title and rationale unchanged (clean).
 - Link: IF-073 (clause 1 states its data cell's second part).
 - Nothing added; rule 3: SR-148 unchanged in reach.
 
-**LLR-388** (SR-166, and SR-157 added; TC-443, `tests/test_policy_one_home.py` file level and by name, and the tests tagged below). Title and rationale unchanged (clean).
+**LLR-388** (SR-166, and SR-157 added; TC-443, `tests/test_policy_one_home.py` file level and by name, and the tests tagged below). Review round 1 moved clause 8 to its one home, LLR-136 (section 7, finding 6). Title and rationale unchanged (clean).
 1. "parse_spec_row in kitlib/registry.py reads one spec file into its registry row": kept ("The one spec parse reads one spec file into its work-item row"); `test_the_converter_parses_a_spec_through_the_one_parser`.
 2. "It refuses, naming the file, an id the filename does not carry": kept ("an id that ... is not the one the file name carries"); file level (its parametrized case), `tests/test_wi_folder_loaders.py::test_the_validator_reports_a_malformed_spec_and_names_the_file` (`id-filename-mismatch`, tagged).
 3. "an adjudicates value adjudicates_tokens refuses": kept ("an adjudicates value its token reader refuses"); file level (the two adjudicates cases).
@@ -1252,7 +1254,7 @@ unchanged; no rationale.
 
 **LLR-363** (SR-174; TC-402). Link only, the recorded text verbatim. It states IF-101's landing check and fold lag: "A landing with no added carrier-space identity passes without a reservation ... an added identity outside such a record, an unreadable claim when identities were added, a missing carrier, or a landing-only record refuses before landing", the retired-identity refusals, "An identity is added when the lane's tip holds it and its merge base with the integration branch does not, and a hand landing also judges an identity its staged tree adds over the integration branch's tip", and "Each landing carries the fold of the carrier tip it read: the automated landing refreshes a lagging tip, and the hand landing folds its staged watermark and refuses while it still lags". Driven by TC-402's `tests/test_id_landing.py` tests by name, `test_landing_fold_lag_reads_a_commit_and_an_index_tree` among them.
 
-**LLR-526** (new, Drafted, SR-174; TC-624, new). Each clause and its test, all in `tests/test_id_watermark.py`, each tagged TC-624 (two beside TC-158):
+**LLR-526** (new, Drafted, SR-174; TC-624, new). Review round 1 restated clauses 3 and 7 as the code has them (section 7, finding 4). Each clause and its test, all in `tests/test_id_watermark.py`, each tagged TC-624 (two beside TC-158):
 1. "The id watermark records each id space's mark, the highest id ever allocated in it": `test_bump_raises_to_the_live_maximum` (the written mark read back).
 2. "Reading it refuses a watermark that is absent ... rather than reading any space as holding no id": `test_an_absent_mark_file_is_an_ERROR_not_an_empty_set`, `test_the_mint_refuses_when_the_mark_is_missing`.
 3. "or that holds a line other than a comment or a space and a whole number": `test_a_malformed_line_is_refused_rather_than_skipped`.
@@ -1346,7 +1348,7 @@ that module's `Implements` tag.
 
 **LLR-069** (SR-155, SR-236; TC-069, by name in `tests/test_plan_coverage.py` and four other modules).
 Every recorded sentence verbatim but one name: "through finding_clauses" reads "through the shared finding-clause step" (a function name). The recorded clauses and their tests are TC-069's named tests as they stand (its evidence lists them clause by clause; none changed). The markers F#, F1..Fn, DISMISS and SUCCESSOR are the input's and the verdict's own tokens and stay.
-- Added (IF-152): "A run takes exactly one goal, for a dual run, or one item, for a single run, and one or more plan files; a findings input is accepted only beside an item": `test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (new: both, neither, findings beside a goal each exit 2). "references resolve in the repository root the run is given": `test_unknown_clause_and_sr_refs_fail` (tagged). "and a report file it is given receives the report as well as the console": `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail` (tagged; the file is the report and the console the report then the FAIL lines).
+- Added (IF-152): "A run takes exactly one goal, for a dual run, or one item, for a single run, and one or more plan files; a findings input is accepted only beside an item": `tests/test_plan_coverage_shapes.py::test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report` (moved there in round 1) (new: both, neither, findings beside a goal each exit 2). "references resolve in the repository root the run is given": `test_unknown_clause_and_sr_refs_fail` (tagged). "and a report file it is given receives the report as well as the console": `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail` (tagged; the file is the report and the console the report then the FAIL lines).
 - Added (IF-060, IF-152): "Another argument shape, an input file that does not exist, a goal declaring no clauses and a plan holding no plan table are malformed input too": the new test (an absent plan, exit 2 naming it), `test_goal_without_clauses_is_a_malformed_input`, `test_plan_without_table_is_a_malformed_input` (both tagged).
 - Added (IF-060): "The run prints its report, then a FAIL line naming the plan for each finding, or one OK line counting the plans and the clauses, and it exits 0 when it reports no finding": `test_a_dual_gap_fails_naming_only_its_plan` (tagged), `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail`, `test_two_plans_pass_with_coverage_diff` (tagged; the OK line's counts now asserted).
 - Added (IF-153): "The report file holds the printed report without the FAIL, OK and note lines, and is written by a run that reports findings or none, not by a malformed run": `test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail` (findings run, report bytes without the FAIL lines), `test_out_writes_the_report_file` (clean run, tagged), the new test (an absent input and a tableless plan each leave no report file).
@@ -1394,7 +1396,7 @@ Every recorded sentence verbatim but one name: "through finding_clauses" reads "
 
 **LLR-365** (SR-157; TC-404 to TC-409, TC-411). Link only, the recorded text verbatim: "Every live id in a valid declaration maps to its test node. Each refusal names the repository-relative file, line and shape", with the shapes misplaced, malformed, unknown and unreadable named clause by clause, states the tag reader IF-131 carries (its answer: each test case's node ids, and findings carrying file, line, shape and detail). Driven by TC-409's named tests (`tests/test_trajectory_arch.py::test_tag_findings_warn_plain_and_error_under_strict` and its siblings) and the `tests/test_gen_arch_map.py` reader tests TC-404 to TC-408 name.
 
-**LLR-367** (SR-241; TC-413 to TC-420, TC-563; slice 3's row, re-accepted by the tenth sitting). Link only (routed, beside IF-309), the recorded text verbatim: "unreadable or malformed registries ... or a test-declaration refusal refuse by name" and "The derivation reads the lane's own tree" state IF-310 (the requestor refuses on any tag-reader finding) and IF-311 (the lane's tiers read through the carrier, an absent or unparseable carrier a refusal). Driven by TC-416 `tests/test_review_set.py::test_the_tag_readers_refusal_passes_through`, `::test_each_unreadable_input_refuses_by_name`, `::test_a_lane_closed_in_its_own_tree_reads_its_closed_copy`.
+**LLR-367** (SR-241; TC-413 to TC-420, TC-563; slice 3's row, re-accepted by the tenth sitting). Review round 1 added one sentence (section 7, finding 5); the build's link-only reading follows, the recorded text verbatim: "unreadable or malformed registries ... or a test-declaration refusal refuse by name" and "The derivation reads the lane's own tree" state IF-310 (the requestor refuses on any tag-reader finding) and IF-311 (the lane's tiers read through the carrier, an absent or unparseable carrier a refusal). Driven by TC-416 `tests/test_review_set.py::test_the_tag_readers_refusal_passes_through`, `::test_each_unreadable_input_refuses_by_name`, `::test_a_lane_closed_in_its_own_tree_reads_its_closed_copy`.
 
 #### F7, the perspective derivation (and the acceptance model, carried)
 
@@ -1515,7 +1517,7 @@ by name, and now 21 `tests/test_spine_carrier.py` tests and one
 
 **LLR-407** (SR-036; TC-484). Link only, the recorded text verbatim: "Run over a repository's design-row registry, the migration removes the file, symbol and component cells from every design row in place ... It re-reads the result and refuses, writing nothing, unless it parses to the same rows less exactly those cells. A check mode reports the count ... an absent registry is reported and nothing is written" states IF-103's trace-cell arm; `tests/test_llr_trace_cells.py::test_the_migration_drops_the_three_cells_and_nothing_else`, `::test_the_migration_drops_a_multi_line_literal_value`, `::test_the_migration_keeps_crlf_line_ends`, `::test_a_migration_that_does_not_re_read_is_refused_and_writes_nothing`, `::test_an_absent_registry_is_reported_and_nothing_is_written`.
 
-**LLR-531** (new, SR-036; TC-629, three `tests/test_migrate_carrier.py` tests tagged).
+**LLR-531** (new, SR-036; TC-629, three `tests/test_migrate_carrier.py` tests tagged). Review round 1 bounded the row to the rows the migration rewrites, stated the example row's exclusion and the seeded channels, and added a fourth test (section 7, findings 9 and 10).
 1. Rewrites in place each row carrying a retired cell or no channel, keeping comments, row order and every other cell; drops the provider, requirement-reference, signal and signal-note cells: `test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells` (no retired cell survives, the header comment, the contract and the notes kept).
 2. The owner: the stated provider, else a single-module owning design row's module: the same test (`IF-001` from its provider, `IF-002` from its design row).
 3. A channel seeded from the owner's kind: the same test (each row's channel in the closed set, `IF-002` seeded `call`).
@@ -1525,7 +1527,7 @@ by name, and now 21 `tests/test_spine_carrier.py` tests and one
 7. As a command: each report line, whether it wrote, exit 0: `test_the_if_shape_cli_reports_and_honours_check`.
 - Rule 3: SR-036, a re-sync preserving the adopter's filled registry; the row keeps every byte but the retired cells, the owner and the added channel, and names each call it does not make. Rule 2: one obligation (the earlier shape's rewrite); no unbounded absolute. TC-629's every observable is asserted in those three tests.
 
-**LLR-393** (SR-168; TC-455, `tests/test_spine_rules.py` by name). Title unchanged (clean). The recorded text verbatim; one sentence pair appended.
+**LLR-393** (SR-168; TC-455, `tests/test_spine_rules.py` by name). Title unchanged (clean). The recorded text verbatim; one sentence pair appended, and review round 1 added the status sentence for IF-051 (section 7, finding 8).
 - Added (IF-325): "The derivation's one loader returns, under the input names the table gives them, what each tier the table names holds, the need tier as its set of ids, except the evidence record, which the stage derivation supplies itself; with them come the need tier's drafted set and whether the boundary frame's registry and the component registry exist, and every example row is left out. Neither the table nor the loader writes anything": `test_the_loader_returns_every_tier_but_the_evidence_record_without_examples` (new). Read in the code: the loader does not return the requirements the need-coverage arm reads either (the derivation computes them), so the sentence names exactly the companions it returns, as the test's set equality asserts.
 - Rule 3: SR-168, the one state view's per-tier completeness; the loader is what the lifecycle panel counts. Within it.
 
@@ -1745,7 +1747,7 @@ Title and rationale unchanged (clean).
 
 **LLR-173** (SR-140; TC-167, `tests/test_baseline_snapshot.py`, module tag). Every recorded word verbatim; one sentence added after the refusals.
 - The recorded clauses keep TC-167's tests (its method's (a) to (f) arms, file level and by name).
-- Added (IF-125's and IF-126's read-only promise): "No generated view writes the record: the views read it, so a regeneration never erases the lag between the record and live that they exist to show": `test_no_generated_view_writes_the_record` (new, a grep over every generator, the view renderers and the read models, as the seed pin is).
+- Added (IF-125's and IF-126's read-only promise): "No generated view writes the record: the views read it, so a regeneration never erases the lag between the record and live that they exist to show": `test_regenerating_every_view_leaves_the_record_byte_for_byte` (round 1's driven replacement of the grep pin) (new, a grep over every generator, the view renderers and the read models, as the seed pin is).
 - Rule 3: SR-140's record rides only its act; within it.
 
 **LLR-245** (SR-207, SR-228; TC-240, `tests/test_baseline_snapshot.py`, module tag). Every recorded clause verbatim but three edits:
@@ -1791,7 +1793,7 @@ Title and rationale unchanged (clean).
 21. "The two lists are pinned as one exhaustive, disjoint statement, SNAPSHOTTED == ACCEPTANCE_ACT_CSVS + OUTSIDE_THE_ACCEPTANCE_ACT, against baseline_snapshot.SNAPSHOTTED's eight": kept ("against the record's eight registries"); the pin test.
 22. "A tier added to the snapshot therefore lands on one side or the other by a deliberate edit, and cannot reach no acceptance reader at all": verbatim ("the record"); the pin test.
 - `rationale`: one phrase scrubbed, "a file a human can open and `git diff`" reads "a file a human can open and compare with live by any diff tool"; every other word verbatim.
-- Added (IF-091): "between two trees its caller names, so the same walk answers the index against the checked-out commit and one commit against another": `tests/test_trajectory_staged.py::test_staged_spine_amendments_read_a_commit_range_not_only_the_index` (tagged); "Where git cannot answer, the walk yields nothing, so the three row readers return no rows rather than raising": `tests/test_acceptance_record.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer` (new, tagged TC-153).
+- Added (IF-091): "between two trees its caller names, so the same walk answers the index against the checked-out commit and one commit against another": `tests/test_trajectory_staged.py::test_staged_spine_amendments_read_a_commit_range_not_only_the_index` (tagged); "Where git cannot answer, the walk yields nothing, so the three row readers return no rows rather than raising": `tests/test_trajectory_staged.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer` (moved there in round 1) (new, tagged TC-153).
 - Rule 3: SR-178's one definition of movement, the id and status excluded and the remainder split; the walk's readers and sets decompose it. Nothing beyond it.
 
 **LLR-359** (SR-178, SR-208; TC-398, TC-461). Every recorded word verbatim; one phrase added to the first sentence: "and written as sha256: and the 16 lowercase hex characters the Done-when blessing's digest is cut to" (IF-129's form); TC-461 `tests/test_acceptance_record.py::test_the_text_digest_takes_its_width_from_the_done_when_digest`, TC-398 `tests/test_held_status.py::test_the_digest_has_the_done_when_shape`. Rule 3: the digest's shape; nothing beyond SR-178 or SR-208.
@@ -1818,8 +1820,9 @@ empty one. TC-455 `tests/test_spine_rules.py::test_the_loader_returns_every_tier
 `::test_each_tier_in_work_holds_the_rung_rung_tiers_names`,
 `::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads`. The
 status vocabulary's three predicates (Drafted, Accepted, Founded) are
-LLR-197's (not linked); which status counts as in work at each rung is the
-rung fall-through's, which no clean row states (section 6, item 9).
+LLR-197's (not linked). Review round 1 (section 7, finding 8) wrote into
+LLR-393 how each status reads: Drafted in work, Accepted settled, Founded
+settled on every tier but the boundary frame, in any letter case.
 
 **LLR-358** (SR-246; TC-397). A link only, the recorded text verbatim (it
 names no code; `the index:` and `commit <sha10>:` are the prefixes the
@@ -1891,10 +1894,10 @@ at the limit of one sitting's 400K, so the two sittings the plan expects.
 | LLR-397 | F3 | `detail` | `constrains` IF-316 |
 | LLR-016 | F3 | `detail` | `constrains` IF-026, beside slice 2's IF-006 |
 | LLR-365 | F3 | none | `constrains` IF-131 |
-| LLR-367 | F3 | none | `constrains` IF-310, IF-311, beside slice 3's IF-309 |
+| LLR-367 | F3 | `detail` (review round 1) | `constrains` IF-310, IF-311, beside slice 3's IF-309 |
 | LLR-183 | F7 | `detail` | `constrains` IF-141 |
 
-32 rows: 30 accepted design rows (26 with text amended, 4 link only, each with a routed `constrains` change) and 2 new `Drafted` rows.
+32 rows: 30 accepted design rows (27 with text amended, 3 link only, each with a routed `constrains` change) and 2 new `Drafted` rows.
 
 **Sitting D2**
 
@@ -2080,8 +2083,8 @@ Both sittings' total: 65 rows (59 accepted design rows and 6 new rows), each new
    - D2: IF-102's tier carrier choice and IF-112's refusing need-text reader
      (LLR-277's; TC-272 names IF-112 for it); each spine-carrier
      constituent's requestor-side handling (its own row's); IF-051's status
-     vocabulary (LLR-197's) and the rung fall-through by status (no clean
-     row); IF-190's surrogate, form, advisory, reach and gap rules (LLR-221,
+     vocabulary's predicates (LLR-197's; how each status reads at the rungs
+     is LLR-393's since round 1); IF-190's surrogate, form, advisory, reach and gap rules (LLR-221,
      LLR-224, LLR-228, LLR-227, LLR-214); IF-216's observation-record
      findings (LLR-236, LLR-235) and the accepted risk's binding (LLR-239);
      IF-195's live dial of a chosen tree and IF-196's moves (LLR-246's);
@@ -2142,6 +2145,43 @@ Both sittings' total: 65 rows (59 accepted design rows and 6 new rows), each new
     from the brief's ranges: LLR-519 to LLR-525, LLR-527 to LLR-530,
     LLR-532, LLR-533, LLR-535; TC-617 to TC-623, TC-625 to TC-628, TC-630 to
     TC-632, TC-634, TC-635.
+17. **The coordinator's answers (review round 1).** IF-075: option (b), it
+    stays reached through its naming test case TC-161 into slice 5, as slice
+    3's IF-271 to IF-275 do (item 2). The thirteen accepted test cases stating
+    fewer clauses than their rows stay as they are, as in slice 3 (item 5).
+    The two design smells (item 11), the migrator defect (item 19) and the
+    stale interface rows (item 10) stay recorded here; the coordinator files
+    the carrier-migration ones after the merge.
+18. **Inherited code names left for each row's next amendment** (review
+    round 1, finding 7, dismissed): four accepted test cases this slice
+    changed in their regenerated `evidence` cell alone, a traced cell no
+    sitting judges, still carry implementation names in their `method`, to be
+    scrubbed by the next amendment that touches each: TC-153 (the three
+    registry-list constants, the drift basis's module and function, the
+    cell-split and staged-amendment functions, and seven test names), TC-160
+    (the writer's key map, `KEY`), TC-229 (the atomic write's function and the
+    instant field's name), TC-246 (the obstacle-perspective rule's function).
+19. **A carrier-migration defect, measured, not fixed** (review round 1,
+    finding 9; for the coordinator to file beside the lossy-write smell of
+    item 11). The interface-shape arm rewrites a row that carries a channel
+    and a retired cell as it rewrites a row with no channel: it inserts a
+    seeded channel beside the row's own, so the rewrite carries the key twice
+    and the whole registry's re-read refuses it. Measured on a scratch
+    registry holding one row (`owner = "CMP-001"`, `provider =
+    "scripts/a.py"`, `consumers = ["CMP-002"]`, `channel = "call"`, `data =
+    "rows"`): the row's rewrite reads `owner = "scripts/a.py"`, `consumers =
+    ["CMP-002"]`, `channel = "file"`, `channel = "call"`, `data = "rows"`, and
+    the run raises `TOMLDecodeError: Cannot overwrite a value (at line 6,
+    column 17)`, writing nothing (the registry's bytes unchanged). One such row
+    stops the migration of every other row. LLR-531 is bounded to the rows the
+    code rewrites correctly (no channel, or already in the current shape) and
+    claims nothing for this row.
+20. **LLR-393's status sentence under SR-168** (review round 1, finding 8): the
+    row already stated the rung table and its "in-work rows" under SR-168, the
+    one state view's per-tier completeness; the added sentence says what "in
+    work" means, so it adds no obligation beyond the table the row states. A
+    sitting reading it as the derived stage's own obligation would point at
+    SR-049; not added (no routed change made).
 
 ## 7. Review record
 

@@ -297,9 +297,7 @@ def test_the_folder_home_round_trip_is_proven_against_a_materialized_registry(
 def test_an_in_flight_claim_refuses_conversion_by_name(tmp_path):
     """An active/<branch>/ spec (the Phase 4 claim) is not convertible content:
     conversion is a drained-stop operation (§3.2), and the converter says so by
-    name instead of coercing the claim or crashing on the branch directory.
-
-    Implements: TC-443"""
+    name instead of coercing the claim or crashing on the branch directory."""
     work = tmp_path / "work"
     row = {c: "" for c in wi_convert.COLUMNS}
     row.update({"WI-ID": "WI-9", "Title": "claimed work", "Status": "queued"})

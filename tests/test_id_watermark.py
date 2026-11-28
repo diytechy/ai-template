@@ -384,6 +384,30 @@ def test_bump_raises_to_the_live_maximum(tmp_path):
     assert TRACE.read_watermark(root)["SR"] == 55
 
 
+def test_a_blank_line_is_skipped_and_a_space_the_file_lacks_starts_from_zero(
+    tmp_path,
+):
+    """The reader skips a blank line as it skips a comment; a bump over an
+    existing watermark that holds no line for a space starts that space from
+    zero, raises it to its highest live id and writes every space.
+
+    Implements: TC-624"""
+    marks = {s: 0 for s in TRACE.WATERMARK_SPACES if s not in ("SR", "TC")} | {"LLR": 4}
+    root = _repo(tmp_path, srs=("SR-001", "SR-007"))
+    lines = ["# hand-written, a blank line and two spaces missing", ""]
+    lines += ["{} = {}".format(s, v) for s, v in marks.items()]
+    (root / TRACE.WATERMARK).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    read = TRACE.read_watermark(root)
+    assert read == marks and "SR" not in read and "TC" not in read
+    written, raised = TRACE.bump_watermark(root)
+    assert written["SR"] == 7 and raised["SR"] == (0, 7)
+    assert written["TC"] == 0 and "TC" not in raised
+    assert written["LLR"] == 4
+    reread = TRACE.read_watermark(root)
+    assert set(reread) == set(TRACE.WATERMARK_SPACES)
+    assert reread["SR"] == 7 and reread["TC"] == 0
+
+
 def test_the_live_repos_own_mark_covers_its_live_ids():
     # The dogfood arm: this repo's committed mark must actually hold.
     from conftest import ROOT

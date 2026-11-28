@@ -1511,3 +1511,16 @@ def test_render_surface_fallback_arm_finds_both_scaffold_homes(tmp_path):
             assert home + "/" + name in paths, (name, paths)
         assert home + "/rendering/traj_graph.py" in paths, (home, paths)
         assert home + "/rendering/traj_render.py" in paths, (home, paths)
+
+
+def test_the_walks_readers_return_no_rows_where_git_cannot_answer(tmp_path):
+    """Off a git repository the two-tree walk yields nothing, so the amendment,
+    acceptance-act and drafted-row readers each return no rows rather than
+    raising (LLR-158). Each reader asks git, so the case sits in this
+    slow-tiered module rather than the in-process acceptance-record pin.
+
+    Implements: TC-153"""
+    ar = load_script("acceptance_record")
+    assert ar.staged_spine_amendments(tmp_path) == []
+    assert ar.staged_acceptance_acts(tmp_path, "HEAD", None) == []
+    assert ar.staged_drafted_rows(tmp_path) == []

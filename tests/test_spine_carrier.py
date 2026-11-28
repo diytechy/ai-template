@@ -530,6 +530,76 @@ def test_the_reader_runs_no_git_reads_no_command_line_and_writes_nothing():
     assert "open" not in {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
 
 
+def test_reading_a_populated_tree_changes_no_file_and_starts_no_process(
+    tmp_path, monkeypatch
+):
+    """The read-only promise driven, not only scanned for: every reader of the
+    carrier runs over a populated tree, under both row carriers and the need
+    carriers, with every way of starting a process patched to fail, and the
+    tree's listing and every file's bytes are the same afterwards.
+
+    Implements: TC-160
+    """
+    import os
+    import subprocess
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the carrier started a process: {!r}".format(args))
+
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "system-requirements.toml").write_text(
+        '[requirement.SR-000]\ntitle = "example"\nstatus = "Drafted"\n'
+        '[requirement.SR-001]\ntitle = "one"\nstatus = "Accepted"\nphase = 2\n',
+        encoding="utf-8",
+    )
+    (req / "low-level-requirements.csv").write_text(
+        "LLR-ID,SR-Refs,Title,Status\nLLR-001,SR-001,a row,Drafted\n",
+        encoding="utf-8",
+    )
+    (req / "stakeholder-needs.toml").write_text(
+        '[need.SN-000]\nneed = "example"\nstatus = "Drafted"\n'
+        '[need.SN-001]\nneed = "a need"\nstatus = "Accepted"\n',
+        encoding="utf-8",
+    )
+    (req / "open-items.toml").write_text(
+        '[open_item.OI-001]\ntitle = "a question"\nstatus = "pending"\n',
+        encoding="utf-8",
+    )
+
+    def snapshot():
+        return {
+            str(p.relative_to(tmp_path)): p.read_bytes()
+            for p in sorted(tmp_path.rglob("*"))
+            if p.is_file()
+        }, sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*"))
+
+    before = snapshot()
+    monkeypatch.setattr(subprocess, "Popen", refuse)
+    monkeypatch.setattr(os, "system", refuse)
+    monkeypatch.setattr(os, "popen", refuse)
+    srs = req / "system-requirements.toml"
+    assert [r["SR-ID"] for r in sc.load(srs, SR)] == ["SR-000", "SR-001"]
+    assert [
+        r["SR-ID"] for r in sc.load(req / "system-requirements.csv", SR, False)
+    ] == ["SR-001"]
+    assert sc.load(req / "low-level-requirements.toml", "LLR-ID")[0]["Status"] == (
+        "Drafted"
+    )
+    assert sc.resolve(req / "low-level-requirements.toml").name == (
+        "low-level-requirements.csv"
+    )
+    assert sc.resolve(req / "test-cases.toml") is None
+    assert sc.load(req / "test-cases.toml", "TC-ID") == []
+    assert sc.columns(srs, SR)
+    assert sc.load_needs(req / "stakeholder-needs.md")
+    assert sc.load_need_tier(req / "stakeholder-needs.toml", "SN-ID", False)
+    assert [n["id"] for n in sc.needs_for_root(tmp_path)] == ["SN-001"]
+    assert sc.load(req / "open-items.toml", "OI-ID")
+    assert sc.status_cells(srs.read_text(encoding="utf-8"))
+    assert before == snapshot()
+
+
 def test_the_live_loader_keeps_file_order_and_the_examples_unless_asked_to_drop_them(
     tmp_path,
 ):

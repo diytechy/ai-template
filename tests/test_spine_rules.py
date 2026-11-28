@@ -749,6 +749,44 @@ def test_each_tier_in_work_holds_the_rung_rung_tiers_names():
             assert got == rung, (code, keyword, got)
 
 
+def _restatus(kw, old, new):
+    """The same inputs with every row whose status reads `old` reading `new`."""
+    return {
+        key: [dict(r, Status=new) if r.get("Status") == old else r for r in value]
+        if isinstance(value, list)
+        else value
+        for key, value in kw.items()
+    }
+
+
+def test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_case():
+    """A row reading Drafted puts its tier in work and one reading Accepted
+    settles it, the status read in any letter case with its padding ignored; a
+    row reading Founded settles every tier but the boundary frame, whose
+    crossings know only Drafted and Accepted and read Founded as in work.
+
+    Implements: TC-455"""
+    settled = _settled()
+    assert RULES.spine_stage(**_restatus(settled, "Accepted", "  accepted ")) == (
+        RULES.STAGE_RELEASE
+    )
+    for status in ("Founded", " FOUNDED "):
+        founded = _restatus(settled, "Accepted", status)
+        founded["bifs"] = settled["bifs"]
+        assert RULES.spine_stage(**founded) == RULES.STAGE_RELEASE, status
+        crossing = [{"B-ID": "B-01", "Status": status}]
+        assert RULES.spine_stage(**dict(settled, bifs=crossing)) == (
+            "DevStg-Boundary"
+        ), status
+    for rung, tiers in RULES.RUNG_TIERS.items():
+        for code, keyword in tiers:
+            if keyword in ("sn_ids", "evidence_passed"):
+                continue  # the need tier's drafted set and the evidence verdict
+            in_work = _restatus(_IN_WORK[keyword](settled), "Drafted", " drafted ")
+            got = RULES.spine_stage(**in_work)
+            assert got == rung, (code, keyword, got)
+
+
 def test_the_loader_returns_every_tier_but_the_evidence_record_without_examples(
     tmp_path,
 ):

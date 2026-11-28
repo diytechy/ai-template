@@ -923,39 +923,47 @@ def test_seed_is_unreachable_from_every_loop_module_and_hook():
     assert "--seed" in (SCRIPTS / "intake.py").read_text(encoding="utf-8")
 
 
-def test_no_generated_view_writes_the_record():
+def test_regenerating_every_view_leaves_the_record_byte_for_byte(scaffold):
     """The generated views read the record and never write it (LLR-173): a
     view that refreshed the record on regeneration would erase the lag between
-    the record and live it exists to show. A grep, as the seed pin is: the
-    property is that the record's writer is named in no view's source.
+    the record and live it exists to show. Driven, not grepped: a scaffold
+    carrying one accepted requirement is seeded, its live text then drifts from
+    the record, and the trunk step regenerates every generated view; the
+    record's listing and every byte of it are what the seed wrote.
 
     Implements: TC-167
     """
-    views = (
-        sorted(SCRIPTS.glob("gen_*.py"))
-        + sorted((SCRIPTS / "rendering").glob("*.py"))
-        + [
-            SCRIPTS / name
-            for name in (
-                "traj_display.py",
-                "traj_parse.py",
-                "traj_status.py",
-                "pending.py",
-                "census.py",
-            )
-        ]
-    )
-    assert all(path.is_file() for path in views) and len(views) > 10, views
-    offenders = [
-        path.name
-        for path in views
-        if "copy_live" in path.read_text(encoding="utf-8", errors="replace")
-    ]
-    assert not offenders, "a generated view names the record's writer: " + ", ".join(
-        offenders
-    )
-    # The grep is only worth having if the token really is the writer's.
-    assert "copy_live" in (SCRIPTS / "intake.py").read_text(encoding="utf-8")
+    sr = scaffold / SR_REL
+    sr.write_text(sr.read_text(encoding="utf-8") + _WORKED_SR, encoding="utf-8")
+    assert run_py(["scripts/trace.py", "--bump-ids"], cwd=scaffold).returncode == 0
+    seed = run_py(["scripts/intake.py", "snapshot", "--seed"], cwd=scaffold)
+    assert seed.returncode == 0, seed.stdout + seed.stderr
+    record = scaffold / "docs" / "archive" / "last_accepted"
+
+    def snapshot():
+        return {
+            str(p.relative_to(record)): p.read_bytes()
+            for p in sorted(record.rglob("*"))
+            if p.is_file()
+        }
+
+    before = snapshot()
+    assert any(rel.endswith("system-requirements.toml") for rel in before), before
+    # Live drifts from the record: a view that re-copied live would now differ.
+    data = sr.read_bytes()
+    assert b'title = "The worked row"' in data
+    sr.write_bytes(data.replace(b'title = "The worked row"', b'title = "Reworded"', 1))
+    # The acceptance brief, a reader of the record, regenerates only where its
+    # file exists, as it does on a repository past its first act.
+    brief = scaffold / "docs" / "ratify" / "CURRENT.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text("", encoding="utf-8")
+    regen = run_py(["scripts/trunk_step.py", "--regen"], cwd=scaffold)
+    assert regen.returncode == 0, regen.stdout + regen.stderr
+    said = regen.stdout + regen.stderr
+    for step in ("trajectory", "open-items", "acceptance-brief"):
+        assert " {} ok.".format(step) in said, said
+    assert snapshot() == before
 
 
 # --- copy_live's own contract -------------------------------------------------
