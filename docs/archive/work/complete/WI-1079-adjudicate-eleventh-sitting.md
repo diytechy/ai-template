@@ -2,7 +2,7 @@
 id = "WI-1079"
 title = "adjudicate: the eleventh sitting, F-4's slice 4 (D1) and the census rows: 30 amended, 5 first acceptances"
 workstream = "process"
-specref = "docs/plans/WI-1024/slice-4.md"
+specref = ""
 sr_refs = ["SR-006", "SR-033", "SR-049", "SR-070", "SR-129", "SR-139", "SR-148", "SR-155", "SR-157", "SR-158", "SR-159", "SR-161", "SR-166", "SR-167", "SR-168", "SR-174", "SR-205", "SR-217", "SR-221", "SR-226", "SR-236", "SR-241"]
 needs = ["WI-1024", "WI-1075", "WI-1077", "WI-1078"]
 buildtier = "medium"
@@ -11,6 +11,42 @@ brief = "combined"
 adjudicates = ["amendment:LLR-288", "amendment:LLR-299", "amendment:LLR-388", "amendment:LLR-136", "amendment:LLR-071", "amendment:LLR-039", "amendment:LLR-033", "amendment:LLR-014", "amendment:LLR-001", "amendment:LLR-002", "amendment:LLR-263", "amendment:LLR-058", "amendment:LLR-362", "amendment:LLR-363", "amendment:LLR-186", "amendment:LLR-286", "amendment:LLR-199", "amendment:LLR-034", "amendment:LLR-035", "amendment:LLR-160", "amendment:LLR-069", "amendment:LLR-023", "amendment:LLR-038", "amendment:LLR-078", "amendment:LLR-257", "amendment:LLR-397", "amendment:LLR-016", "amendment:LLR-365", "amendment:LLR-367", "amendment:LLR-183", "first-acceptance:LLR-516", "first-acceptance:TC-613", "first-acceptance:TC-639", "first-acceptance:LLR-526", "first-acceptance:TC-624"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-28. The eleventh
+combined adjudication sitting judged the 35 rows its `adjudicates` names
+(Gemini Neon, 453 seconds, one session, on a 238,119-character brief
+composed at `0f90de0ce`). Its verdict
+(`docs/reviews/wi-1079-adjudicate-eleventh-sitting/001-ADJUDICATE-0f90de0.md`,
+`40d6caeba`) was recorded by `record_outcome` (`5e45f658f`), and the act
+it derives is taken whole. No operator ruling was needed: the act's first
+snapshot was tested read-only and read no refusal, and `trace.py --strict`
+passes after the flips.
+
+- **Re-accepted (`dadba937d`, act seq 201), 30 rows**, every accepted
+  design row of F-4's slice 4 sitting D1. CLARITY (6): LLR-263, LLR-299,
+  LLR-362, LLR-363, LLR-365, LLR-397. MEANING+BLESS (24): LLR-001,
+  LLR-002, LLR-014, LLR-016, LLR-023, LLR-033, LLR-034, LLR-035, LLR-038,
+  LLR-039, LLR-058, LLR-069, LLR-071, LLR-078, LLR-136, LLR-160, LLR-183,
+  LLR-186, LLR-199, LLR-257, LLR-286, LLR-288, LLR-367, LLR-388. LLR-186's
+  routed SR-049 and LLR-388's routed SR-157 are blessed with them. LEFT
+  OWED by this act, as intended: sitting D2's 29 accepted rows, which the
+  twelfth sitting (WI-1080) judges.
+- **Accepted (`4dbfcf1f8`, act seq 202), 4 rows:** LLR-516 and TC-613
+  (WI-1075's checker census, as WI-1077 amended them) and LLR-526 with
+  TC-624 (the id watermark's read and bump), flipped together.
+- **RETURN: TC-639** (WI-1078's absent-registry tests). It verifies
+  LLR-242 alone, which states the boundary half only and no absent-registry
+  line, while its tests drive all four gate steps and LLR-516's absent-input
+  protocol, and its text leaves the steps unnamed. Follow-up filed with
+  this close: WI-1081 (TC-639 names the four steps and verifies the rows it
+  drives), carrying the verdict's Dispositions draft. TC-639 stays
+  `Drafted`.
+- **MEANING, not blessed: none.**
+- **Held out:** LLR-421, LLR-422, TC-531, TC-532 (`Drafted`, slice 5).
+  **Not shown:** the off-spine rows (IF-144 and IF-230 rewritten and
+  `Drafted`; IF-312 and CMP-006 drifted).
 
 ## Context
 
@@ -60,11 +96,11 @@ session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1079-adjudicate-eleventh-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, each part in its own commit;
+- [x] The act `compose_act` derives is taken, each part in its own commit;
       a row the act leaves owed is listed. A refusal of any other kind goes
       to the operator.
-- [ ] Each MEANING amendment and RETURN row is listed in the Deliverable
+- [x] Each MEANING amendment and RETURN row is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
