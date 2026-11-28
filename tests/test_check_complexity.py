@@ -569,6 +569,40 @@ def test_warn_mode_reports_without_failing(repo, capsys):
     assert "SIMPLIFY" in capsys.readouterr().err
 
 
+def test_an_absent_baseline_is_named_and_the_census_reported_bare(repo, capsys):
+    """An unstamped repo reports the bare census (SR-183): one line names the
+    absent baseline, the over-threshold rows follow, and with nothing to
+    diverge from, enforce mode passes too.
+
+    Implements: TC-613"""
+    assert cc.main(["--root", str(repo), "--mode", "enforce"]) == 0
+    out = capsys.readouterr()
+    assert "no baseline at docs/complexity-baseline" in out.out
+    assert "project-trajectory/scripts/mod.py\ttangled\t21\t" in out.out
+    assert "\tsimple\t" not in out.out, "only the rows a re-stamp would write"
+    assert "FAIL" not in out.out + out.err
+
+
+def test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail(repo, capsys):
+    """A divergence is advisory in warn mode and printed so; enforce mode fails
+    it and says so.
+
+    Implements: TC-613"""
+    cc.main(["--root", str(repo), "--restamp"])
+    path = repo / "project-trajectory" / "scripts" / "mod.py"
+    path.write_text(
+        SAMPLE.replace("    return a\n", "    if b:\n        return a\n"),
+        encoding="utf-8",
+    )
+    finding = "- project-trajectory/scripts/mod.py::tangled cognitive 21 -> 22"
+    assert cc.main(["--root", str(repo)]) == 0
+    warned = capsys.readouterr().err
+    assert "check_complexity: WARN " + finding in warned
+    assert "FAIL" not in warned
+    assert cc.main(["--root", str(repo), "--mode", "enforce"]) == 1
+    assert "check_complexity: FAIL " + finding in capsys.readouterr().err
+
+
 def test_the_checker_passes_its_own_check():
     """The ratchet must not be a baseline entry in its own census."""
     from pathlib import Path

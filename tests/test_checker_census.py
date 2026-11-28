@@ -1,0 +1,417 @@
+"""The checker census: its one table, and the checks on it that need no process.
+
+LLR-516 holds every checker the kit ships to two parts of IF-144's reporting
+protocol: an advisory finding leaves the exit code at 0 unless the checker's
+strict flag promotes it, and an absent optional input exits 0 and is named.
+The population is every `check_*.py` at the top of the shipped scripts
+directory, and the traceability check. This module holds the census's table,
+one entry per checker, and the in-process checks over it: the population
+found afresh equals the table both ways (deny by default, so a new checker
+joins by adding its case), every checker is classified for both parts, each
+carve-out is one the design row states, and the population is the count
+IF-144's notes give. The driven half, every case run as the harness runs the
+checker, is `test_checker_census_driven.py` (slow tier), which imports the
+table from here.
+
+Implements: TC-613
+"""
+
+import re
+import tomllib
+from pathlib import Path
+from typing import NamedTuple
+
+from conftest import KIT, ROOT, SCRIPTS, wi_row, write_wi_registry
+
+# A token a checker prints on a finding that fails its run. An exit-0 run that
+# prints one says "failure" while passing.
+FAILURE_LABEL = re.compile(r"\b(?:FAIL|ERROR)\b")
+
+
+def shipped_checkers(scripts):
+    """The checkers in a scripts directory: each `check_*.py` at its top level
+    (the kit runs its scripts from there, and none lives below it), and the
+    traceability check by name."""
+    return frozenset(p.stem for p in Path(scripts).glob("check_*.py")) | {"trace"}
+
+
+# --- trees a case plants ------------------------------------------------------
+
+WATERMARK = (KIT / "id-watermark.template").read_text(encoding="utf-8")
+
+# Six nested branches: cognitive 1 + 2 + ... + 6 = 21, over the threshold 15.
+BUSY = (
+    "def busy(a):\n"
+    + "".join("    " * (i + 1) + "if a > {}:\n".format(i) for i in range(6))
+    + "    " * 7
+    + "return 1\n    return 0\n"
+)
+DUPLICATE_BODY = (
+    "    x = a + 1\n    y = x * 2\n    z = y - 3\n    w = z / 4\n    return w\n"
+)
+
+NEEDS = """[need.SN-001]
+need = "An operator can tell what the system did with their request."
+why = "A silent system is indistinguishable from a broken one."
+priority = "M"
+acceptance = "The operator names the outcome from what the system shows."
+stakeholder_refs = ["STK-001"]
+status = "Accepted"
+
+[stakeholder.STK-001]
+name = "Operator"
+description = "Runs the system and owns what it shows."
+party = "EXT-001"
+status = "Accepted"
+"""
+FRAME = """[entity.EXT-001]
+name = "Operator"
+class = "operational"
+description = "The person running the system."
+status = "Accepted"
+
+[boundary.B-01]
+entity = "EXT-001"
+direction = "out"
+carries = "the outcome shown to the operator"
+system = "operation"
+status = "Accepted"
+"""
+UNARGUED_REQUIREMENT = """[requirement.SR-001]
+title = "Shows the outcome"
+sn_refs = ["SN-001"]
+boundary_refs = ["B-01"]
+requirement = "The system shall show the outcome."
+status = "Accepted"
+"""
+BUDGETS = (
+    "PB-ID,Metric,Refs,Budget,Unit,Tolerance,Direction,Tier,Gate,Owner,Notes\n"
+    "PB-001,size,SR-001,10,KB,10%,lower-better,Full,warn,Integration,warn-gated\n"
+)
+
+
+def queued_item_with_a_dangling_spec(root):
+    """One queued work item whose spec reference names no file."""
+    write_wi_registry(root, [wi_row("WI-001", status="queued")])
+
+
+def plant(root, files):
+    """Write `files` (a relative path to text map, or a callable) under `root`."""
+    if callable(files):
+        files(root)
+        return
+    for rel, text in files.items():
+        path = Path(root) / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+
+# --- the table ----------------------------------------------------------------
+
+
+class Advisory(NamedTuple):
+    """One planted advisory finding: the tree, the default run, a fragment of
+    the finding's line, and the strict run with the exit code it must give
+    (None: the checker's severity is a project's declaration, not a flag)."""
+
+    files: object
+    plain: list
+    finding: str
+    strict: list = None
+    strict_exit: int = 1
+
+
+class CarveOut(NamedTuple):
+    """An input or mode the checker argues is not optional: the phrase LLR-516
+    states it by, and the runs on an empty tree with their exit code and the
+    phrase each prints."""
+
+    stated: str
+    runs: list
+
+
+STEPS = (
+    "assumption-gate",
+    "crossing-allocation",
+    "interface-allocation",
+    "assumption-evidence",
+)
+DOCS_STEP = ["--ignore", "docs/test/report.md", "--ignore", "docs/work/*"]
+DOCS_STEP += [
+    "--ignore",
+    "docs/archive/work/*",
+    "--ignore",
+    "docs/handbacks/*",
+    "--stale",
+]
+
+# Part 4: the tree with no optional input, and each run the harness makes (its
+# built-in step's arguments, else the step the kit documents) with the phrase
+# naming what is absent. The source of each command line is in its comment.
+ABSENT = {
+    # check.py: one step per gate question.
+    "check_assumption_gate": (
+        {},
+        [(["--root", ".", "--step", s], "the assumption gate is off") for s in STEPS],
+    ),
+    # its documented [step:complexity]; the tree holds source but no baseline.
+    "check_complexity": (
+        {"tests/busy.py": BUSY},
+        [
+            (
+                ["--root", ".", "--mode", "enforce"],
+                "no baseline at docs/complexity-baseline",
+            )
+        ],
+    ),
+    # stack.ini.template's [step:module-coverage].
+    "check_coverage": (
+        {},
+        [
+            (
+                ["--tier", "full", "--skip-tiers", "smoke"],
+                "no per-module coverage floors declared",
+            )
+        ],
+    ),
+    # its documented [step:doc-refs].
+    "check_doc_refs": ({}, [(["--root", ".", "--strict"], "no symbol inventory")]),
+    # check.py's doc-navigability step.
+    "check_docs": ({}, [(DOCS_STEP, "no Markdown docs found")]),
+    # its documented [step:dupes-census].
+    "check_dupes_census": (
+        {},
+        [(["--root", "."], "no project-trajectory/scripts/ here")],
+    ),
+    # its documented [step:figures].
+    "check_figures": ({}, [(["--root", ".", "--strict"], "no declared figures")]),
+    # check.py's need-form step.
+    "check_need_form": ({}, [(["--root", "."], "0 need cell(s)")]),
+    # check.py's perf-budgets step.
+    "check_perf": ({}, [(["--tier", "full"], "no performance budgets to compare")]),
+    # check.py's privacy step; the armed layers name the privacy layer's absence.
+    "check_privacy": ({}, [(["--repo"], "secrets floor")]),
+    # stack.ini.template's [step:readability].
+    "check_readability": ({}, [(["--root", "."], "nothing is measured")]),
+    # check.py's documented [step:no-stubs].
+    "check_stubs": ({}, [(["--strict"], "no source directory at src")]),
+    # check.py's test-first step.
+    "check_test_first": ({}, [(["--src", "src"], "history unreadable")]),
+    # check.py's trajectory step at the top rung.
+    "check_trajectory": ({}, [(["--strict"], "vacuously clean")]),
+    # no step ships; its usage's strongest run.
+    "check_vendored": (
+        {},
+        [(["--root", ".", "--strict"], "no manifest at docs/guardrails/UPSTREAM")],
+    ),
+    # check.py's vocabulary step at the top rung.
+    "check_vocab": ({}, [(["--root", ".", "--strict"], "0 live authored file(s)")]),
+    # check.py's traceability and registry-integrity steps; the scaffold writes
+    # the id watermark (carve-out), so the tree holds it.
+    "trace": (
+        {"docs/id-watermark": WATERMARK},
+        [
+            (
+                ["--strict", "--no-placeholders", "--html"],
+                "no committed docs/id-watermark",
+            ),
+            (["--strict-integrity"], "no committed docs/id-watermark"),
+        ],
+    ),
+}
+
+# Part 3: one planted finding of each advisory class.
+ADVISORY = {
+    # The setting that makes the class gate-level is its declared severity.
+    "check_assumption_gate": Advisory(
+        {
+            "docs/requirements/stakeholder-needs.toml": NEEDS,
+            "docs/requirements/external.toml": FRAME,
+            "docs/requirements/system-requirements.toml": UNARGUED_REQUIREMENT,
+        },
+        ["--root", ".", "--step", "assumption-gate"],
+        "SR-001",
+    ),
+    "check_complexity": Advisory(
+        {
+            "tests/busy.py": BUSY,
+            "docs/complexity-baseline": "tests/busy.py\tbusy\t16\t9\n",
+        },
+        ["--root", "."],
+        "tests/busy.py::busy",
+        ["--root", ".", "--mode", "enforce"],
+    ),
+    "check_doc_refs": Advisory(
+        {"README.md": "See `docs/missing.md` for more.\n"},
+        ["--root", "."],
+        "docs/missing.md",
+        ["--root", ".", "--strict"],
+    ),
+    "check_docs": Advisory(
+        {"README.md": "PROJECT-VISION: a thing.\n", "docs/orphan.md": "# Orphan\n"},
+        ["--root", "."],
+        "docs/orphan.md",
+        ["--root", ".", "--strict-orphans"],
+    ),
+    "check_dupes_census": Advisory(
+        {
+            "project-trajectory/scripts/twins.py": "def f(a):\n"
+            + DUPLICATE_BODY
+            + "\n\ndef g(a):\n"
+            + DUPLICATE_BODY
+        },
+        ["--root", "."],
+        "1 group(s)",
+        ["--root", ".", "--strict"],
+        0,  # its strict flag is declared to change nothing
+    ),
+    "check_figures": Advisory(
+        {"README.md": 'Total 5 <!-- fig: cmd="ls" -->\n'},
+        ["--root", "."],
+        "README.md:1",
+        ["--root", ".", "--strict"],
+    ),
+    "check_need_form": Advisory(
+        {
+            "docs/requirements/stakeholder-needs.toml": '[need.SN-001]\nneed = "Read '
+            'docs/status.md daily."\nwhy = "x"\npriority = "M"\nacceptance = "x"\n'
+            'status = "Accepted"\n'
+        },
+        ["--root", "."],
+        "SN-001",
+        ["--root", ".", "--strict"],
+    ),
+    # A row's gate cell is its declared severity.
+    "check_perf": Advisory(
+        {
+            "docs/requirements/performance-budgets.csv": BUDGETS,
+            "docs/test/perf-metrics.json": '{"PB-001": 50}\n',
+        },
+        ["--tier", "full"],
+        "PB-001",
+    ),
+    # The gating list is the declared severity; an unknown measure needs no git.
+    "check_readability": Advisory(
+        {"docs/stack.ini": "[readability]\nmeasures = nosuchmeasure\ngating =\n"},
+        ["--root", "."],
+        "nosuchmeasure",
+    ),
+    "check_stubs": Advisory(
+        {"src/stubbed.py": "def f():\n    raise NotImplementedError\n"},
+        [],
+        "src/stubbed.py:1",
+        ["--strict"],
+    ),
+    # Its unreadable-history warning needs no history.
+    "check_test_first": Advisory(
+        {}, ["--src", "src"], "history unreadable", ["--src", "src", "--strict"]
+    ),
+    "check_trajectory": Advisory(
+        queued_item_with_a_dangling_spec, [], "R-E WI-001", ["--strict"]
+    ),
+    "check_vendored": Advisory(
+        {
+            "docs/guardrails/UPSTREAM": "base = https://example.invalid/x\ndocs/guardrails/core.md = CLAUDE.md\n"
+        },
+        ["--root", "."],
+        "docs/guardrails/core.md",
+        ["--root", ".", "--strict"],
+    ),
+    "check_vocab": Advisory(
+        {"docs/notes.md": "We clear Dev" + "Bar-Reqs next.\n"},
+        ["--root", "."],
+        "docs/notes.md:1",
+        ["--root", ".", "--strict"],
+    ),
+    # Its advisory class never gates; its strict flag promotes its findings,
+    # which carve-out 2 drives.
+    "trace": Advisory(
+        {"docs/id-watermark": WATERMARK}, [], "WARNING (advisory)", ["--strict"], 0
+    ),
+}
+
+# Every finding fails; an absence is a skip.
+NO_ADVISORY_CLASS = frozenset({"check_coverage", "check_flows", "check_privacy"})
+
+CARVE_OUTS = {
+    "check_flows": CarveOut(
+        "the runtime-flows check's document",
+        [(["--no-placeholders"], 1, "runtime-flows.md does not exist")],
+    ),
+    "trace": CarveOut(
+        "the traceability check's id watermark",
+        [
+            ([], 0, "integrity=1"),
+            (["--strict"], 1, "docs/id-watermark is missing"),
+            (["--strict-integrity"], 1, "docs/id-watermark is missing"),
+        ],
+    ),
+    "check_privacy": CarveOut(
+        "the privacy scan's staged-diff and commit-range modes",
+        [
+            ([], 2, "git diff --cached failed"),
+            (["--range", "HEAD~1..HEAD"], 2, "git log failed for range"),
+        ],
+    ),
+}
+
+
+def census_keys():
+    """Every checker the table names."""
+    return (
+        frozenset(ABSENT)
+        | frozenset(ADVISORY)
+        | frozenset(CARVE_OUTS)
+        | NO_ADVISORY_CLASS
+    )
+
+
+def uncovered(found):
+    """Found checkers the census holds no case for, and cases for no checker."""
+    return sorted(found - census_keys()), sorted(census_keys() - found)
+
+
+def _row(registry, table, rid):
+    with open(ROOT / "docs" / registry, "rb") as handle:
+        return tomllib.load(handle)[table][rid]
+
+
+# --- the checks ---------------------------------------------------------------
+
+
+def test_every_shipped_checker_has_a_census_case_and_every_case_a_checker():
+    found = shipped_checkers(SCRIPTS)
+    missing, stale = uncovered(found)
+    assert missing == [], (
+        "no census case for {}: add its absent-input run (or carve-out) and its "
+        "advisory plant (or NO_ADVISORY_CLASS entry)".format(missing)
+    )
+    assert stale == [], "census cases for no shipped checker: {}".format(stale)
+    # IF-144's notes count the checkers it covers; the census holds the count.
+    stated = re.search(
+        r"Covers (\d+) shipped checkers",
+        _row("requirements/interfaces.toml", "interface", "IF-144")["notes"],
+    )
+    assert stated and int(stated.group(1)) == len(found), (len(found), stated)
+
+
+def test_a_checker_without_a_census_case_fails_the_census(tmp_path):
+    (tmp_path / "check_extra.py").write_text("", encoding="utf-8")
+    (tmp_path / "helper.py").write_text("", encoding="utf-8")
+    missing, _ = uncovered(shipped_checkers(tmp_path))
+    assert missing == ["check_extra"]
+
+
+def test_every_case_classifies_its_checker_for_both_parts():
+    for name in census_keys():
+        assert name in ABSENT or name in CARVE_OUTS, name
+        assert (name in ADVISORY) != (name in NO_ADVISORY_CLASS), name
+    assert len(CARVE_OUTS) == 3
+
+
+def test_the_carve_outs_are_the_ones_the_design_row_states():
+    detail = _row("requirements/low-level-requirements.toml", "design", "LLR-516")[
+        "detail"
+    ]
+    for name, case in CARVE_OUTS.items():
+        assert case.stated in detail, (name, case.stated)

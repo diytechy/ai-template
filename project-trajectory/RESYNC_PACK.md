@@ -12922,6 +12922,36 @@ instead. No registry or setting changes.
 
 **Project-owned files — edit:** none.
 
+### The complexity census names an absent baseline, and a warn-mode divergence prints WARN [since b8e91e7cd]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** Run with no `docs/complexity-baseline` (outside
+`--report` and `--restamp`), `scripts/check_complexity.py` now prints one
+`OK` line naming the absent baseline, then each function over the threshold
+with its cognitive score and source lines (the rows `--restamp` would
+write), and exits 0 in `warn` and `enforce` mode alike: an unstamped
+repository reports the bare census, as SR-183 states, and with no baseline
+there is no divergence for enforce mode to fail on. Before, it compared
+against an empty baseline, printed each over-threshold function as `FAIL
+... cognitive None -> N`, and `--mode enforce` exited 1. **So `--mode
+enforce` with no baseline now exits 0 with the bare census.** Separately, in
+the default `warn` mode a divergence from a stamped baseline now prints
+`WARN` where it printed `FAIL`; its exit code is unchanged (0), and `--mode
+enforce` still prints `FAIL` and exits 1 on a divergence.
+
+**What to do.** Nothing with a stamped baseline. A repository that relies on
+`--mode enforce` failing when it has no baseline must stamp one (run
+`scripts/check_complexity.py --restamp` with the same `--root` and
+`--include` arguments its step passes, then review and commit
+`docs/complexity-baseline`): until it does, the step passes and prints the
+census. A script that matched `FAIL` in warn-mode output matches
+`WARN` now.
+
+**Kit-owned files — overwrite:** `scripts/check_complexity.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

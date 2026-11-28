@@ -31,7 +31,11 @@ for one reason — the minimum merge-conflict surface when two concurrent
 sessions re-stamp; it matches the extension-less house data files under `docs/`
 (`docs/coverage-floors`). There is NO inline suppression pragma and there must
 never be one; the escape hatch is this one reviewed central file, because a
-scattered opt-out self-replicates as new code copies it.
+scattered opt-out self-replicates as new code copies it. With no baseline
+there is nothing to compare: the run names the absent file and reports the
+over-threshold rows bare, exiting 0 in every mode (SR-183's unstamped repo).
+A divergence prints WARN in warn mode, where it is advisory, and FAIL in
+enforce mode, where it fails the run.
 
 Component: CMP-007
 
@@ -447,21 +451,40 @@ def compare(over, old):
     return grew, improved
 
 
-def _fail(grew, improved):
+def _findings(grew, improved, label):
+    """Each divergence, labelled `label`: WARN where it is advisory (warn
+    mode), FAIL where it fails the run (enforce mode)."""
     for rel, name, was, score in grew:
         print(
-            "check_complexity: FAIL - {}::{} cognitive {} -> {}. SIMPLIFY; a "
+            "check_complexity: {} - {}::{} cognitive {} -> {}. SIMPLIFY; a "
             "bump is a reviewed baseline edit whose reason lands in the log, "
-            "never a drive-by.\n{}".format(rel, name, was, score, FIXES),
+            "never a drive-by.\n{}".format(label, rel, name, was, score, FIXES),
             file=sys.stderr,
         )
     for rel, name, was, score in improved:
         print(
-            "check_complexity: FAIL - {}::{} cognitive {} -> {}. RE-STAMP "
+            "check_complexity: {} - {}::{} cognitive {} -> {}. RE-STAMP "
             "DOWNWARD (or delete the row) in this same commit, so the ratchet "
-            "only ever tightens; `--restamp` writes it.".format(rel, name, was, score),
+            "only ever tightens; `--restamp` writes it.".format(
+                label, rel, name, was, score
+            ),
             file=sys.stderr,
         )
+
+
+def _unstamped(over, baseline, threshold):
+    """An unstamped repo reports the bare census (SR-183): one line naming the
+    absent baseline, then each over-threshold row, the rows a re-stamp would
+    write. Nothing is compared, so no mode has a divergence to fail on."""
+    print(
+        "check_complexity: OK - no baseline at {}, so nothing is compared: {} "
+        "row(s) over {}, reported bare below (`--restamp` stamps one).".format(
+            baseline, len(over), threshold
+        )
+    )
+    for row in over:
+        print("\t".join(str(cell) for cell in row))
+    return 0
 
 
 def _report(rows, modules, threshold):
@@ -505,6 +528,8 @@ def main(argv=None):
             )
         )
         return 0
+    if not path.exists():
+        return _unstamped(over, args.baseline, args.threshold)
 
     grew, improved = compare(over, old)
     if not grew and not improved:
@@ -514,8 +539,9 @@ def main(argv=None):
             )
         )
         return 0
-    _fail(grew, improved)
-    return 1 if args.mode == "enforce" else 0
+    enforce = args.mode == "enforce"
+    _findings(grew, improved, "FAIL" if enforce else "WARN")
+    return 1 if enforce else 0
 
 
 if __name__ == "__main__":
