@@ -126,7 +126,7 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 
 ### TC TC-639 — ADDED since the snapshot, Drafted — never accepted
 - **TC-ID**: TC-639
-- **Verifies**: LLR-242;IF-230
+- **Verifies**: LLR-242
 - **Level**: Integration
 - **Method**: Run each of the assumption gate's four steps in process on a project tree holding none of the registries it reads, once with the gate off and the project root left to its default and once with the gate on; then, for each registry a step reads, on a tree holding every other registry that step reads and none it does not read; then on a tree holding every registry the step reads, each present but holding no row, with the needs file under its markdown carrier and the requirements under their comma-separated carrier. Run the assumption-gate step as a process on a tree holding the needs file, a frame declaring one crossing and one requirement neither recorded coincident nor citing an assumption, with no assumptions registry, first with the gate off and then with it on.
 - **Tier**: Full

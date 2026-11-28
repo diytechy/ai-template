@@ -82,8 +82,9 @@ changed; no shared census code changed.
 check's advisory 160 ceiling was already crossed at 186). `notes` gains "The
 line naming absent registries is printed only when the tree lacks a
 registry the step reads, and names each such registry; it is not a finding
-and never changes the exit code." TC-639 (new, `Drafted`, verifying LLR-242
-and IF-230) holds the new tests. No `Accepted` row is amended. LLR-242's and
+and never changes the exit code." TC-639 (new, `Drafted`, verifying LLR-242,
+which constrains IF-230; review round 1 dropped IF-230 from its `verifies`)
+holds the new tests. No `Accepted` row is amended. LLR-242's and
 TC-237's "reports nothing" read as "reports no finding": their runs with no
 frame already print a summary line. LLR-516 and TC-613 are unchanged. The
 RESYNC entry, anchored `[since 8c534943e]`, names the new line and the fresh
@@ -134,9 +135,14 @@ scaffold's one changed step.
 row is amended, and no routed traced change is made to an `Accepted` row
 (TC-639's link to LLR-242 lives on the new row).
 
-**Left for the coordinator.** The repeat advisory above: dropping IF-230
-from TC-639's `verifies` would clear it, since IF-230 is then reached
-through LLR-242's `constrains`, but your ruling named both. TC-639 is
+**Review round 1** (`8c534943e..20e15d9a3`): Gemini Hydrogen (prose)
+APPROVE, findings=0, noting the repeat advisory; OpenAI Sol (code and
+prose) one MINOR: TC-639's `verifies` repeats IF-230, which LLR-242 already
+constrains. Adopted by the coordinator: IF-230 dropped from TC-639's
+`verifies`, so the repeat advisory above no longer prints; IF-230 is
+reached through LLR-242's `constrains`.
+
+**Left for the coordinator.** TC-639 is
 appended after TC-613 at the end of `docs/test/test-cases.toml`, where a
 sibling's new test case would also land, so that merge may need a hand
 resolution.

@@ -18,7 +18,10 @@ the per-item record, the red-first lines and the acts owed.
   phrase, and a new driven case shows the enabled gate's failure kept on a
   tree with no assumptions registry.
 - **Rows.** IF-230 (`Drafted`) amended in `data` and `notes`; TC-639 (new,
-  `Drafted`, verifying LLR-242 and IF-230). Each is owed a first acceptance.
+  `Drafted`, verifying LLR-242, which constrains IF-230). Each is owed a
+  first acceptance.
+- **Review round 1:** Hydrogen APPROVE; Sol one MINOR (TC-639 repeated
+  IF-230 in `verifies`), adopted: IF-230 dropped.
   No `Accepted` row is amended.
 - **Deviations from the spec:** the spec's table listed the frame among
   `assumption-evidence`'s reads; the code does not read it (its framed
