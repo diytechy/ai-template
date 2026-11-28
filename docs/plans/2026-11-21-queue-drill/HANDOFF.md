@@ -12,8 +12,9 @@ F-7 (WI-1027) are merged, and so are F-4's slices 1 to 3 (WI-1024), with
 the rows beside them (WI-1045, WI-1070 to WI-1073 in the seventh session).
 Ten adjudication sittings have run; the tenth (WI-1076, eighth session)
 blessed all 50 amendments, F-4's slice 3 and WI-1072's two rows, so no
-spine row differs from its recorded copy. Next: WI-1075, then F-4's
-slice 4. **Start at §0.**
+spine row differs from its recorded copy. WI-1075 is merged (its
+LLR-516 and TC-613 owe a first acceptance); F-4's slice 4 is building in
+its worktree. **Start at §0.**
 
 ## 0. Resume here (2026-11-24, end of the seventh session)
 
@@ -37,7 +38,11 @@ running. **First run `git log --oneline -3` and `git status --short` in it.**
    `trace.py --strict` after any flips), close. WI-1072's composition check
    now refuses any brief carrying an identity line its composer did not
    write; a real dry compose passed it (`0de9125ad`).
-2. **WI-1075** (IF-144's checker protocol, a census test): critiqued and
+2. **WI-1075: merged in the eighth session** (`1f5439f1a`, §10). Its
+   new `Drafted` LLR-516 and TC-613 go to the next sitting as first
+   acceptances (IF-144, off-spine, stays `Drafted`); its two found defects
+   are filed as WI-1077 and WI-1078, uncritiqued. What it was:
+   (IF-144's checker protocol, a census test): critiqued and
    its dispositions applied at this hand-off's commit (`planmode =
    "single"`, parent SR-006, the discovery rule and bound stated). Build
    it (plan first) before F-4's slice 5. Ranges at launch: LLR from 516, TC
@@ -1528,3 +1533,18 @@ Append one line per step taken: the item, what happened, the commit.
   tested read-only, `trace.py --strict` clean after it), closed with this
   line. No spine row now differs from its recorded copy; LLR-421, LLR-422,
   TC-531 and TC-532 stay `Drafted` for slice 5.
+- 2026-11-28 (eighth session): WI-1075 and F-4's slice 4 launched in
+  parallel from `b8e91e7cd` (IF-144 is CMP-007's, so slice 4 does not
+  touch it; ranges WI-1075 LLR 516 to 518, TC 613 to 616; slice 4 LLR 519
+  to 535, TC 617 to 635). WI-1075's plan approved (D1 to D13; D5 and D6
+  left out to be filed; D7 option A, SR-183's unstamped repo; D10 changed:
+  the census pins IF-144's checker count), built (18 checkers, 35
+  subprocess cases in a slow module, 4 in the smoke tier; the complexity
+  census names an absent baseline and labels a warn-mode divergence WARN;
+  LLR-516, TC-613; IF-144 rewritten). Review: round 1 Hydrogen APPROVE,
+  Sol one MINOR (the traceability check's DevStg-Impl arguments); round 2
+  Sol one MINOR (the reference check's warn-first form; a re-sweep from the
+  documents added 13 runs); round 3 Sol APPROVE. Merged `1f5439f1a`, regen
+  `994631de8`; smoke `4020 passed, 3 skipped`, the census modules `88
+  passed`. WI-1077 and WI-1078 filed `674e6cc49` (D5, D6). Worktree
+  removed. Trunk's marks: SR 251, LLR 516, TC 613, IF 326, WI 1078.
