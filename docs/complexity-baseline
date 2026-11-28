@@ -136,7 +136,7 @@ project-trajectory/scripts/trace.py	interface_findings	24	48
 project-trajectory/scripts/trace.py	main	20	205	RE-STAMPED DOWN 23 -> 20 (WI-657): WI-633 (6ee918f5) routed two approval-scope branches to `_approval_body`; never recorded.
 project-trajectory/scripts/trace.py	mermaid_graph	26	43	RE-STAMPED DOWN 31 -> 26 (WI-1027): a design row's edges into the graph moved out to `_design_up_edges`, which draws a child's from its parent row.
 project-trajectory/scripts/trace.py	reaccept_model	34	119
-project-trajectory/scripts/trace.py	render_console	27	109
+project-trajectory/scripts/trace.py	render_console	24	104	RE-STAMPED DOWN 27 -> 24 (WI-1077): the three flag-labelled finding classes' loops moved out to `_print_flag_gated`.
 project-trajectory/scripts/trace.py	render_report	64	358	RE-STAMPED DOWN 65 -> 64 (WI-1027): the SR -> LLR -> TC matrix moved out to `matrix_lines`, which reads the requirement tree's walk. ABSORBED FROM TRUNK at the WI-657 re-stamp (2026-09-27), not introduced by it (the census went unrun at the commit bar and at the repo's effective stage): 65 -> 66 with WI-637 (1be5ca08): a hat finding is counted with no roster (`hat_names or hat_dangling`), so a strict failure never stands without its summary line.
 project-trajectory/scripts/trace.py	schema_findings	29	28	ABSORBED FROM TRUNK at the WI-657 re-stamp (2026-09-27), not introduced by it (the census went unrun at the commit bar and at the repo's effective stage): 25 -> 29 with WI-631 (8d25242f): a test case's Verifies is required unless it evidences assumptions instead (LLR-229), a nested conditional arm. Repair is owed on trunk.
 project-trajectory/scripts/trace_text.py	form_findings	36	62

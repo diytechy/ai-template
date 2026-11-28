@@ -12952,6 +12952,39 @@ census. A script that matched `FAIL` in warn-mode output matches
 
 **Project-owned files — edit:** none.
 
+### The traceability check labels a finding advisory on a run whose flags do not gate its class [since 8c534943e]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** `scripts/trace.py` prints three finding classes on every
+run: requirement form, spine stand-alone and acceptance record. Each now
+carries `FINDING (<class>)` only on a run whose flags make the class fail
+it: `--strict` for all three, and `--strict-integrity` for the acceptance
+record. On a run whose flags do not gate the class the line reads `WARNING
+(advisory): <message>`, the label the check's other advisories carry, where
+it read `FINDING (<class>): <message>`. That covers a run with neither flag,
+for all three classes, and **a run with `--strict-integrity` alone, for the
+requirement form and spine stand-alone classes: the run the pre-commit hook
+makes on every commit, and the registry-integrity step `check.py` runs from
+the first rung**, so a project with such findings sees them as advisories
+there now. The message is unchanged, and no exit code moves: those runs
+exited 0 before and still do. A `--strict` run's output is unchanged, as are
+the summary line's counters and `docs/test/report.md`.
+
+**What to do.** Nothing, unless a script or test of yours reads
+`trace.py`'s output. One that counts `FINDING (requirement form)`, `FINDING
+(spine stand-alone)` or `FINDING (acceptance record)` lines on a run without
+the flag that gates the class finds none now: run it with that flag, read
+the summary line's `form-findings=`, `provenance-findings=` or
+`acceptance-record=` counter, or match the message after `WARNING
+(advisory): `. One that read any `FINDING` line as a failure was wrong on
+those runs and is right now; one that counts `WARNING (advisory)` lines
+counts these findings among them.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

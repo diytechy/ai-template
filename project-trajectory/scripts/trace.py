@@ -6428,6 +6428,32 @@ def _print_gating(findings, args, cap=10):
             print(f"... +{len(items) - cap} more {label} finding(s) in the report")
 
 
+def _print_flag_gated(findings, args):
+    """The three classes printed on every run whatever its flags, each
+    labelled by whether those flags make it fail the run: `FINDING (<class>)`,
+    the gate word, under a flag `exit_code` gates it on, and the advisory label
+    the always-advisory pipes carry otherwise. An advisory never reaches the
+    exit code (IF-144), so its line must not read as a failure. `--strict`
+    gates all three; `--strict-integrity` gates the acceptance record alone,
+    since `main` joins it to the integrity class (and the gating printer then
+    repeats it under that name). The record keeps a loop of its own rather
+    than folding into the integrity cap because its message only makes sense
+    under its own name: "accepted with no copy recording it" is a claim about
+    the RECORD, not about a malformed row. Split out of `render_console`."""
+    for label, items, gated in (
+        (
+            "acceptance record",
+            findings.snapshot_findings,
+            args.strict or args.strict_integrity,
+        ),
+        ("spine stand-alone", findings.provenance, args.strict),
+        ("requirement form", findings.form, args.strict),
+    ):
+        word = f"FINDING ({label})" if gated else "WARNING (advisory)"
+        for f in items:
+            print(f"{word}: {f}")
+
+
 def _count_lines(reg):
     """The informational count lines the console prints before its summary:
     where the design rows sit, and how the interfaces reach a test case (the
@@ -6496,17 +6522,10 @@ def render_console(reg, findings, args, out, html_out):
     ):
         print(f"WARNING (advisory): {a}")
     # ARMED AT MIGRATION STEP 7: the UNANCHORED rule left the advisory loop above
-    # and joined the INTEGRITY class (snapshot design §B4), so it prints as a
-    # finding and `exit_code` gates on it through `findings.integrity`. It kept
-    # its own loop rather than folding into the integrity cap below because the
-    # message only makes sense under its own name — "accepted with no copy
-    # recording it" is a claim about the RECORD, not about a malformed row.
-    for f in snapshot_findings:
-        print(f"FINDING (acceptance record): {f}")
-    for f in provenance:
-        print(f"FINDING (spine stand-alone): {f}")
-    for f in form:
-        print(f"FINDING (requirement form): {f}")
+    # and joined the INTEGRITY class (snapshot design §B4), so `exit_code` gates
+    # on it through `findings.integrity`. It prints beside the two classes only
+    # `--strict` gates, each under the gate word only where it gates.
+    _print_flag_gated(findings, args)
     # Gating findings print here too, not only as counts: the report file is
     # gitignored, and the harness checks are "print the real output — never
     # summarize a failure away" (check.py). Mirrors exit_code()'s composition;
