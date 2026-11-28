@@ -1247,3 +1247,11 @@ accepted = ["LLR-423", "LLR-493", "LLR-494", "LLR-495", "TC-530", "TC-533", "TC-
 reaccepted = []
 copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
 kept = ["LLR-014"]
+
+[[act]]
+seq = 200
+date = "2026-11-28"
+accepted = []
+reaccepted = ["LLR-014", "LLR-028", "LLR-031", "LLR-040", "LLR-044", "LLR-046", "LLR-047", "LLR-056", "LLR-058", "LLR-075", "LLR-137", "LLR-140", "LLR-151", "LLR-162", "LLR-207", "LLR-247", "LLR-254", "LLR-255", "LLR-259", "LLR-262", "LLR-264", "LLR-265", "LLR-269", "LLR-280", "LLR-283", "LLR-288", "LLR-290", "LLR-293", "LLR-294", "LLR-301", "LLR-305", "LLR-306", "LLR-307", "LLR-310", "LLR-313", "LLR-314", "LLR-316", "LLR-335", "LLR-337", "LLR-338", "LLR-339", "LLR-340", "LLR-345", "LLR-347", "LLR-355", "LLR-359", "LLR-367", "TC-014", "TC-028", "TC-398"]
+copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
+kept = []
