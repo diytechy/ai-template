@@ -2357,3 +2357,7 @@ unchanged (232, 0, 6, 0, 1); every `evidence` cell already current.
 item(s), 947 done (88%), 37 cancelled, graph acyclic).` The views were
 regenerated before the fix commit, which the hook passed. No smoke rerun: the
 changed test sits in a slow module, so the tier's membership is unchanged.
+
+**Round 3** (narrow, Sol, over `a4f3b617c..42805ad4d`, the round-2 fix):
+VERDICT: APPROVE findings=0. Hydrogen's round-2 APPROVE stands (round 3
+changed one slow-module test and LLR-393's parenthesis).
