@@ -770,9 +770,18 @@ def test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_c
     assert RULES.spine_stage(**_restatus(settled, "Accepted", "  accepted ")) == (
         RULES.STAGE_RELEASE
     )
-    for status in ("Founded", " FOUNDED "):
+    for status in ("Founded", " FOUNDED ", "  fOuNdEd"):
         founded = _restatus(settled, "Accepted", status)
         founded["bifs"] = settled["bifs"]
+        # The assumption, surrogate and stakeholder tiers are read only once a
+        # row of theirs reads Accepted, so each keeps its Accepted row and gains
+        # a separate Founded one: the tier is active and the Founded row's
+        # maturity is looked up.
+        for key, id_key in (("das", "DA-ID"), ("surs", "SUR-ID"), ("stks", "STK-ID")):
+            founded[key] = settled[key] + [
+                {id_key: id_key[:-3] + "-002", "Status": status}
+            ]
+            assert RULES.tier_active(founded[key]), (key, status)
         assert RULES.spine_stage(**founded) == RULES.STAGE_RELEASE, status
         crossing = [{"B-ID": "B-01", "Status": status}]
         assert RULES.spine_stage(**dict(settled, bifs=crossing)) == (
