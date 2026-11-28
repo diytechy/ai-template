@@ -2319,3 +2319,41 @@ exit 0, `check_docs: OK - 3730 doc(s), 3854 intra-repo link(s), 0 broken.`,
 17 warnings in 144.79s (0:02:24)` (membership 4042, under `max-tests =
 4060`), and the known CPU-over-budget warning (`CPU 716.0 s vs 540 s`), which
 the checks do not fail on.
+
+**Round 2** (narrow, over `d7254fc3d..166c072b8`, round 1's findings and the
+coordinator's rulings prepended): Gemini Hydrogen `APPROVE findings=0`;
+OpenAI Sol `CHANGES-REQUESTED`, one MINOR, adopted by the coordinator as Sol
+worded it and fixed in `42805ad4d`.
+
+1. **The Founded case never reached three tiers' maturity lookup.** Round 1's
+   status test turned every Accepted row Founded, which switched the
+   assumption, surrogate and stakeholder tiers off: read in the code, a tier
+   is active only once a row of it reads Accepted (case-insensitively, padding
+   stripped; a Founded row does not count), and the tier rule asks a row's
+   maturity only for an active tier, so the test passed whatever Founded meant
+   there. Each of the three tiers now keeps its Accepted row and gains a
+   separate Founded row, in the spellings `Founded`, ` FOUNDED ` and
+   `  fOuNdEd`; the test asserts each tier active and the stage at its top
+   rung, and keeps the boundary frame's case (a crossing reading Founded holds
+   DevStg-Boundary). LLR-393's text promised nothing the activation rule makes
+   unreachable, but its parenthesis said the three tiers are read "once one of
+   their rows is accepted"; it now reads "once one of their rows reads
+   Accepted, a row reading Founded not switching the tier on, as LLR-241
+   states", which is what the code does. LLR-393 stays owed to D2 as an
+   amended row.
+
+| Breakage | Failing assertion (`1 failed` each; each test passed restored) |
+|---|---|
+| Founded removed from the assumption tier's maturity table, so a Founded row held it in work | `AssertionError: Founded`, `assert 'DevStg-Boundary' == 'DevStg-Release'`, `1 failed in 0.26s` |
+| the same for the surrogate tier | `AssertionError: Founded`, `assert 'DevStg-Boundary' == 'DevStg-Release'`, `1 failed in 0.27s` |
+| the same for the stakeholder tier | `AssertionError: Founded`, `assert 'DevStg-Needs' == 'DevStg-Release'`, `1 failed in 0.23s` |
+
+**Round 2's tests:** the status test's module, the evidence check and the
+dogfood sync, `-n 4`: `83 passed, 1 skipped in 45.59s`. `trace.py --root .
+--strict`: exit 0, `Traceability: SN=31 SR=141 LLR=375 TC=451 orphans=0
+integrity=0 ... interfaces=239 interface-findings=0`, the coverage line
+unchanged (232, 0, 6, 0, 1); every `evidence` cell already current.
+`check_trajectory.py --root . --strict`: `check_trajectory: clean (1073 work
+item(s), 947 done (88%), 37 cancelled, graph acyclic).` The views were
+regenerated before the fix commit, which the hook passed. No smoke rerun: the
+changed test sits in a slow module, so the tier's membership is unchanged.
