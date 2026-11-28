@@ -1872,10 +1872,10 @@ rationale = """The assumption gate is four questions asked at four rungs, and th
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "--step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a summary line; 1 when the gate is on and a finding stands, else 0"
+data = "--step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a summary line; 1 when the gate is on and a finding stands, else 0"
 version = "v1"
 status = "Drafted"
-notes = """The gate's setting is read from `[checks] assumption_gate`, absent or unreadable reading off, so a project that never opts in sees advisories and never a failure. It writes nothing."""
+notes = """The gate's setting is read from `[checks] assumption_gate`, absent or unreadable reading off, so a project that never opts in sees advisories and never a failure. The line naming absent registries is printed only when the tree lacks a registry the step reads, and names each such registry; it is not a finding and never changes the exit code. It writes nothing."""
 
 [interface.IF-231]
 rationale = """Whether a requirement's argument holds is a join across rows the tier already judges, and the reach check and the accepted risk each have one derivation here. Keeping the gate's four rules beside them, pure, means the gate fails exactly what the reports report, and the step that runs them grows by its reads alone."""

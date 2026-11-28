@@ -36,6 +36,14 @@ while no stakeholder is accepted with a party, reach cannot be judged, so the
 `assumption-gate` step prints its reach-caused advisories as one line with
 their count; every other advisory is still listed.
 
+WHY IT NAMES WHAT IS ABSENT. An absent registry is read as holding no row, so a
+step run on a tree lacking what it reads finds nothing, and "nothing to check"
+would print as "nothing wrong". So before its summary line a step names each
+input it reads that the tree lacks (`READS`, beside `step_findings`): a
+registry no file of which exists under any carrier, or the observation
+records' directory. The line is no finding: it is not counted and never sets
+the exit code, and a tree holding every input a step reads prints as before.
+
 WHAT IT NEVER TOUCHES. The findings are the step's alone: the derived stage
 never reads them and its single release producer stays the harness evidence
 verdict (spine map D16). The rules are `assumption_rules.py`'s, pure; this
@@ -56,9 +64,11 @@ Contract IF-230: the assumption gate's steps, as a command.
     line per finding, `FAIL: <finding>` with the gate on (`[checks]
     assumption_gate = true`) or `ADVISORY: <finding>` otherwise (the
     `assumption-gate` step's reach-caused advisories become one `ADVISORY:`
-    count line while no stakeholder is agreed), then a summary line naming the
-    step, and exits
-    1 when a finding FAILS, else 0. It reads
+    count line while no stakeholder is agreed), then, when the tree lacks an
+    input the step reads (`READS`), one unlabelled line `<step>: absent, read
+    as empty: <name>, ...` naming each, in `INPUTS` order, which is no finding
+    and never sets the exit code, then a summary line naming the step, and
+    exits 1 when a finding FAILS, else 0. It reads
     the registries under `<root>/docs`, and for `assumption-evidence` the
     observation records and the acceptance acts accepting risks; it writes
     nothing. `check.py` runs it as the built-in steps of the same names.
@@ -76,8 +86,10 @@ import arch_inputs  # noqa: E402
 import arch_interfaces  # noqa: E402
 import assumption_rules as rules  # noqa: E402
 import record_observation  # noqa: E402
+import spine_carrier  # noqa: E402
 import trace  # noqa: E402
 from kitlib import config as kitconfig  # noqa: E402
+from kitlib import observation as kitobservation  # noqa: E402
 
 # The four steps, in ladder order; `check.py` names each a built-in step.
 # Implements: SR-205, LLR-242
@@ -102,6 +114,48 @@ def _evidence_findings(root, reg):
         for d in reg.das
     }
     return rules.release_gate_findings(reg.das, reg.srs, risks)
+
+
+# Every input a step reads, in the order its absence line names them (the
+# spine tiers in spine order, the off-spine registries, then the observation
+# records): the name printed and the carrier suffix sets its tiers are read
+# under, exactly as the loader resolves them (the needs file's needs under
+# `.toml` or `.md`, its stakeholders under `.toml` or `.csv`); None marks the
+# records' directory.
+INPUTS = {
+    "needs": (
+        "docs/requirements/stakeholder-needs.toml",
+        (spine_carrier.NEED_CARRIERS, spine_carrier.CARRIERS),
+    ),
+    "requirements": (
+        "docs/requirements/system-requirements.toml",
+        (spine_carrier.CARRIERS,),
+    ),
+    "design rows": (
+        "docs/requirements/low-level-requirements.toml",
+        (spine_carrier.CARRIERS,),
+    ),
+    "test cases": ("docs/test/test-cases.toml", (spine_carrier.CARRIERS,)),
+    "frame": ("docs/requirements/external.toml", (spine_carrier.CARRIERS,)),
+    "assumptions": ("docs/requirements/assumptions.toml", (spine_carrier.CARRIERS,)),
+    "interfaces": ("docs/requirements/interfaces.toml", (spine_carrier.CARRIERS,)),
+    "observation records": (kitobservation.OBSERVATIONS_DIR + "/", None),
+}
+
+# The inputs each step reads: the files whose rows `step_findings`, directly
+# below, hands that step's rule. Keep the two together. The release step is
+# handed the frame's crossings, but `_evidence_findings` reads as framed
+# whatever they are, so it reads no frame.
+READS = {
+    "assumption-gate": frozenset({"needs", "requirements", "frame", "assumptions"}),
+    "crossing-allocation": frozenset({"requirements", "frame", "assumptions"}),
+    "interface-allocation": frozenset(
+        {"requirements", "design rows", "test cases", "interfaces"}
+    ),
+    "assumption-evidence": frozenset(
+        {"needs", "requirements", "test cases", "assumptions", "observation records"}
+    ),
+}
 
 
 def step_findings(root, step, reg):
@@ -129,6 +183,32 @@ def step_findings(root, step, reg):
             reg.tcs,
         )
     return _evidence_findings(root, reg)
+
+
+def absent_inputs(root, step):
+    """The names of the inputs `step` reads that the tree at `root` lacks, in
+    `INPUTS` order: a registry no file of which exists under any carrier its
+    tiers are read from (one present but holding no row is not lacking), and
+    the observation records when their directory does not exist. Read from the
+    file system alone, after the load, so it changes no finding.
+
+    Implements: SR-006, LLR-516
+    """
+    root = Path(root)
+    return [
+        name
+        for key, (name, carriers) in INPUTS.items()
+        if key in READS[step] and not _present(root / name, carriers)
+    ]
+
+
+def _present(path, carriers):
+    """Whether the input at `path` exists: the directory, for `carriers` None,
+    else a file under one of the suffix sets, each resolved as the loader
+    resolves it (so no state the load accepted is refused here)."""
+    if carriers is None:
+        return path.is_dir()
+    return any(spine_carrier.resolve(path, s) is not None for s in carriers)
 
 
 def _fold_reach_caused(findings, reg):
@@ -169,6 +249,9 @@ def main(argv=None):
         shown = _fold_reach_caused(findings, reg)
     for line in shown:
         print("{}: {}".format(kind, line))
+    absent = absent_inputs(root, args.step)
+    if absent:
+        print("{}: absent, read as empty: {}".format(args.step, ", ".join(absent)))
     print(
         "{}: {} finding(s), the assumption gate is {}{}".format(
             args.step,

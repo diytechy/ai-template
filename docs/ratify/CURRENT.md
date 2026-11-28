@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-006, SR-157</summary>
+<summary>Waiting for automated adjudication — 3 chain(s): SR-006, SR-157, SR-205</summary>
 
 ## SR-006 — Gate/tier harness enforces required steps
 
@@ -116,5 +116,24 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Evidence**: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair
 - **Status**: Drafted
 - **Phase**: 6
+
+## SR-205 — With the assumption gate on, the boundary rung requires accepted, active assumptions that reach their stakeholders
+
+> **Requirement.** Where the assumption gate is enabled, the delivered harness shall fail the boundary gate for each system requirement not recorded as coincident and not delivered jointly with a sibling that shares one of its needs, that cites no assumption, and for each requirement that cites an assumption which is not accepted, not active, does not reach the stakeholders of its needs, or is a fidelity assumption naming a surrogate that is not accepted.
+
+> **Rationale.** Without a gate the assumption rows are optional documentation: a requirement could cite a draft, a falsified premise or one landing nowhere its stakeholders are, and still pass. At the boundary rung only maturity can be judged, because test results do not exist until the harness has run; evidence is the release rung's question. The gate is opt-in because it asks for a written argument behind every requirement, a cost a small project may rightly decline.
+
+
+### TC TC-639 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-639
+- **Verifies**: LLR-242;IF-230
+- **Level**: Integration
+- **Method**: Run each of the assumption gate's four steps in process on a project tree holding none of the registries it reads, once with the gate off and the project root left to its default and once with the gate on; then, for each registry a step reads, on a tree holding every other registry that step reads and none it does not read; then on a tree holding every registry the step reads, each present but holding no row, with the needs file under its markdown carrier and the requirements under their comma-separated carrier. Run the assumption-gate step as a process on a tree holding the needs file, a frame declaring one crossing and one requirement neither recorded coincident nor citing an assumption, with no assumptions registry, first with the gate off and then with it on.
+- **Tier**: Full
+- **Expected**: On the tree holding none, each step exits 0 with the gate off and on, prints before its summary line one line naming every registry it reads, prints no failure label, counts no finding, and leaves the tree's files as they were; with one registry lacking, the line names that registry alone; with every registry present, the step prints its summary line alone. The assumption-gate step prints the requirement's finding as an advisory and exits 0 with the gate off, and as a failure line exiting 1 with the gate on; each run prints the line naming the assumptions registry alone between the finding and a summary line counting one finding, and no other line.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_assumption_gate_absent.py; tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict
 
 </details>
