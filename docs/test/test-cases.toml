@@ -4999,3 +4999,14 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_agent_loop.py::test_model_dial_precedence; tests/test_agent_loop.py::test_model_placeholder_without_model_fails_preflight; tests/test_agent_loop_policy.py::test_read_agent_loop_config_reads_declared_dials; tests/test_agent_loop_policy.py::test_resolve_coordinator_dials_precedence; tests/test_agent_loop_policy.py::test_the_model_map_resolves_from_the_command_line_then_environment_then_profile"
+
+[test.TC-613]
+verifies = ["SR-006", "LLR-516", "IF-144"]
+level = "Integration"
+method = "Find the shipped checkers afresh and compare them with the census's cases, and their number with the count the interface row's notes state; point the same finding at a scripts directory holding one extra checker; check that every case classifies its checker for both parts and that each carve-out the census drives is one the design row states. Run each checker as the harness runs it, as a process, on a project tree holding none of its optional inputs; plant one finding of each advisory class and run it at its default severity, then with its strict flag where it declares one; drive each carve-out: the runtime-flows check with no document, the traceability check with no id watermark at its default severity and under each strict flag the harness passes, and the privacy scan's staged-diff and commit-range modes outside a repository."
+tier = "Full"
+expected = "Every found checker has a case and every case a checker, their number is the interface row's count, and the extra checker is reported uncovered; every checker is classified and every driven carve-out is stated by the design row. Each absent-input run exits 0, prints its checker's line naming what is absent and no failure label; each advisory run exits 0 reporting its planted finding with no failure label, including the three whose severity is a project's declaration, each strict run exits 1, and the duplication census's and the traceability check's exit 0; the runtime-flows check exits 1 naming its document; the traceability check exits 0 at its default severity and 1 under each strict flag, naming the missing watermark; and the two privacy modes exit 2 naming the git call that failed."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_checker_census.py; tests/test_checker_census_driven.py; tests/test_check_complexity.py::test_an_absent_baseline_is_named_and_the_census_reported_bare; tests/test_check_complexity.py::test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail"

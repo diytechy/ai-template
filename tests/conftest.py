@@ -455,6 +455,8 @@ SLOW_MODULES = frozenset(
         "test_review_set",  # a tmp git repo and lane per case, a bootstrap in one; its in-process pin is test_review_set_walk
         # WI-1065: the vocabulary migrator over records the snapshot writer wrote.
         "test_migrate_vocabulary_record",  # a tmp git repo, snapshot acts and the hook's trace.py integrity step per case; its in-process pin is test_migrate_vocabulary
+        # WI-1075: the checker census, every shipped checker driven as a process.
+        "test_checker_census_driven",  # every case runs a shipped checker as a subprocess; its in-process pin is test_checker_census
     }
 )
 

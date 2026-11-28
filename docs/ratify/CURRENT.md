@@ -30,7 +30,37 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-157</summary>
+<summary>Waiting for automated adjudication — 2 chain(s): SR-006, SR-157</summary>
+
+## SR-006 — Gate/tier harness enforces required steps
+
+> **Requirement.** The delivered harness shall run the required steps of the gate that must next be passed (the strictness selector cached in docs/stage) and fail that gate when a required tool is missing, reporting SKIP(missing) rather than silently passing — and, on a claimed work branch (one whose history holds a docs/work/active/<branch>/ claim), SKIP its generated-artifact freshness steps with a stated trunk-lane reason, generated artifacts being trunk-only, while every non-freshness step still runs.
+
+> **Rationale.** Realizes SN-004 (gates enforce their stage's checks), SN-008 (no false pass) and the dissolved edge expectation that a missing tool fails, never skips. A sanctioned SKIP class of this harness's own step plan is not a second crossing observable, it is the same one qualified. The skip is not a weakening: a work branch cannot commit generated artifacts at all (concurrency-restructure §5.2), so demanding their freshness there would force the very conflict the rule deletes; the skip is reported, never silent, and any signal ambiguity resolves toward the full trunk checks.
+
+
+### LLR LLR-516 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-516
+- **SR-Refs**: SR-006
+- **Title**: Every shipped checker exits 0 on an advisory finding and on an absent optional input, held by a census that admits no checker without its case
+- **Detail**: The population is every checker the kit ships: each script at the top of its shipped scripts directory that is named as a checker, and the traceability check. The census finds them afresh on each run and fails on a found checker it holds no case for, so a new checker joins by adding its case. Each is run as the harness runs it or, for a checker the harness runs only as a step a project declares, as the kit documents that step; the promise covers those runs on project trees the kit produces or supports, and a checker an adopter adds outside the kit's scripts directory is outside it. Absent input: run on a project tree holding none of its optional inputs, each checker exits 0 and prints a line naming what it found absent, and no line of that run carries a failure label, the word a checker prints on a finding that fails its run. Advisory: for each checker with an advisory class, a planted finding of that class is reported, the run exits 0 and no line carries a failure label; where the checker declares a strict flag, the same run with it exits 1, save two that exit 0: the duplication census, whose strict flag is declared to change nothing, and the traceability check, whose advisory class stays advisory under its strict flag, which promotes its findings instead. Where a project's own declaration makes a class gate-level (the assumption gate's setting, a budget row's gate cell, the readability report's gating list), that declaration is the class's severity, each requirement's own d… [1056 more chars — read the registry row]
+- **Rationale**: The harness's verdict on a gate is its steps' exit codes, so a step whose advisory reached its exit code, or whose absent optional input failed it, would fail the gate for something the parent does not ask, and an absence passed in silence would be the silent pass it forbids; this row is the per-step protocol that makes the verdict mean what the parent says. The location and severity parts of the same protocol are judged at review, since a checker emits findings from many sites and one planted finding drives one of them. The census admits no checker without its case because a population found by name is otherwise unbounded the day a checker is added, and a carve-out stands only with its reason, so an exception is argued rather than assumed.
+- **TestRefs**: TC-613
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-144
+
+### TC TC-613 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-613
+- **Verifies**: SR-006;LLR-516;IF-144
+- **Level**: Integration
+- **Method**: Find the shipped checkers afresh and compare them with the census's cases, and their number with the count the interface row's notes state; point the same finding at a scripts directory holding one extra checker; check that every case classifies its checker for both parts and that each carve-out the census drives is one the design row states. Run each checker as the harness runs it, as a process, on a project tree holding none of its optional inputs; plant one finding of each advisory class and run it at its default severity, then with its strict flag where it declares one; drive each carve-out: the runtime-flows check with no document, the traceability check with no id watermark at its default severity and under each strict flag the harness passes, and the privacy scan's staged-diff and commit-range modes outside a repository.
+- **Tier**: Full
+- **Expected**: Every found checker has a case and every case a checker, their number is the interface row's count, and the extra checker is reported uncovered; every checker is classified and every driven carve-out is stated by the design row. Each absent-input run exits 0, prints its checker's line naming what is absent and no failure label; each advisory run exits 0 reporting its planted finding with no failure label, including the three whose severity is a project's declaration, each strict run exits 1, and the duplication census's and the traceability check's exit 0; the runtime-flows check exits 1 naming its document; the traceability check exits 0 at its default severity and 1 under each strict flag, naming the missing watermark; and the two privacy modes exit 2 naming the git call that failed.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_checker_census.py; tests/test_checker_census_driven.py; tests/test_check_complexity.py::test_an_absent_baseline_is_named_and_the_census_reported_bare; tests/test_check_complexity.py::test_warn_mode_labels_a_divergence_warn_and_enforce_labels_it_fail
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 
