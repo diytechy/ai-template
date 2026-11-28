@@ -415,6 +415,46 @@ def test_the_view_is_declared_generated_and_the_trunk_regeneration_re_derives_it
     assert gen.main(["--root", str(repo), "--check"]) == 0
 
 
+EXAMPLE_ROWS = {
+    "docs/requirements/components.toml": (
+        CMPS,
+        '\n[component.CMP-000]\nname = "EXAMPLE"\ncategory = "software"\n',
+    ),
+    "docs/requirements/system-requirements.toml": (
+        SRS,
+        '\n[requirement.SR-000]\ntitle = "example"\nstatus = "Accepted"\n',
+    ),
+    "docs/requirements/low-level-requirements.toml": (
+        LLRS,
+        '\n[design.LLR-000]\nsr_refs = ["SR-001"]\ntitle = "example"\n'
+        'constrains = ["IF-001"]\nstatus = "Accepted"\n',
+    ),
+    "docs/requirements/interfaces.toml": (
+        IFS,
+        '\n[interface.IF-000]\nowner = "CMP-001"\nconsumers = ["CMP-002"]\n'
+        'channel = "call"\n',
+    ),
+    "docs/test/test-cases.toml": (
+        TCS,
+        '\n[test.TC-000]\nverifies = ["LLR-000", "IF-000"]\nstatus = "Accepted"\n',
+    ),
+}
+
+
+def test_the_example_rows_never_enter_the_view(repo):
+    """Implements: TC-195"""
+    # The view reads its five registries without their inert example rows: an
+    # example component, requirement, design row, interface and test case add
+    # nothing, so the view is the one rendered without them.
+    gen = load_script(GEN)
+    without = gen.render(repo)
+    for rel, (rows, example) in EXAMPLE_ROWS.items():
+        _write(repo, rel, rows + example)
+    with_examples = gen.render(repo)
+    assert "-000" not in with_examples
+    assert with_examples == without
+
+
 def test_a_repo_with_no_real_component_is_VACUOUS(tmp_path):
     """Implements: TC-195"""
     # The layer is optional and off-spine: a fresh scaffold ships only the inert

@@ -177,6 +177,7 @@ def test_toml_format_matches_the_shipped_registry_schema(tmp_path):
 
 
 def test_csv_format_stays_available_for_the_legacy_carrier(tmp_path):
+    """Implements: TC-160"""
     # An adopting repo that has not run migrate_carrier yet still writes CSV, so
     # the legacy paste form ships on. Pinned to the same schema, rendered as a
     # header: one column per template key, id first.

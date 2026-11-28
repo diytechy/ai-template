@@ -127,6 +127,25 @@ def test_unknown_module_is_flagged(tmp_path):
     assert "not in the module map" in proc.stderr
 
 
+def test_the_inventory_holds_public_top_level_functions_and_a_broken_module_none(
+    tmp_path,
+):
+    # The inventory a symbol reference is held to is each module's public
+    # top-level functions: a class name is not in it. A module that does not
+    # parse contributes no name and costs only its own references, the rest of
+    # the scan still answering.
+    make_repo(tmp_path, "Use sym:demo.add, sym:demo.Widget and sym:broken.f here.\n")
+    (tmp_path / "src" / "demo.py").write_text(
+        DEMO_SRC + '\n\nclass Widget:\n    """A class."""\n', encoding="utf-8"
+    )
+    (tmp_path / "src" / "broken.py").write_text("def f(:\n", encoding="utf-8")
+    proc = refs(tmp_path, "--strict")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "sym:demo.Widget — symbol 'Widget' is not in module 'demo'" in proc.stderr
+    assert "sym:broken.f — module 'broken' is not in the module map" in proc.stderr
+    assert "sym:demo.add" not in proc.stderr
+
+
 def test_node_id_file_half_is_judged_and_joined_lists_stay_out_of_scope(tmp_path):
     # WI-394 (operator ruling R2 2026-08-01, option (c)) RE-SCOPED the A2-era `::`
     # guard this test used to pin: a pytest node id — the kit's sanctioned

@@ -173,6 +173,32 @@ def test_multiple_gates_all_have_to_be_ruled(tmp_path):
     assert held["open_items"] == [{"id": "OI-99", "title": "OI-99 title"}]
 
 
+def test_the_held_rows_titles_come_through_the_carrier_and_a_broken_registry_refuses(
+    tmp_path,
+):
+    # LLR-288: the titles a held row lists are read from the open-items
+    # registry through the shared carrier, in either of its forms; an absent
+    # registry supplies no title, and one that does not parse is refused,
+    # naming the file, rather than read as holding no item.
+    _spec(tmp_path, "WI-684", needs=["OI-98"])
+    wis = {w["id"]: w for w in sched._load(tmp_path)}
+    assert wis["WI-684"]["open_items"] == [{"id": "OI-98", "title": ""}]
+    legacy = tmp_path / "docs/requirements/open-items.csv"
+    legacy.parent.mkdir(parents=True, exist_ok=True)
+    legacy.write_text(
+        "OI-ID,Title,Status\nOI-98,the legacy title,pending\n", encoding="utf-8"
+    )
+    wis = {w["id"]: w for w in sched._load(tmp_path)}
+    assert wis["WI-684"]["open_items"] == [{"id": "OI-98", "title": "the legacy title"}]
+    legacy.unlink()
+    broken = tmp_path / OI
+    broken.write_text('[open_item.OI-98\ntitle = "x"\n', encoding="utf-8")
+    with pytest.raises(SystemExit) as refused:
+        sched._load(tmp_path)
+    assert "open-items.toml" in str(refused.value)
+    assert "does not parse" in str(refused.value)
+
+
 def test_only_queued_rows_are_held_and_a_drained_frontier_still_lists_gates(tmp_path):
     repo(tmp_path)
     path = tmp_path / "docs/work/queued/WI-688-test.md"

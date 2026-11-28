@@ -158,6 +158,7 @@ def test_a_missing_space_is_a_finding_not_a_free_pass(tmp_path):
 
 
 def test_an_absent_mark_file_is_an_ERROR_not_an_empty_set(tmp_path):
+    """Implements: TC-624"""
     # THE fail-open this guard exists to dodge. Every other declared-file reader
     # in the kit returns empty for a missing file, which is right for a floor or
     # an allowlist — absence means "nothing declared". Here absence would mean
@@ -168,6 +169,7 @@ def test_an_absent_mark_file_is_an_ERROR_not_an_empty_set(tmp_path):
 
 
 def test_a_malformed_line_is_refused_rather_than_skipped(tmp_path):
+    """Implements: TC-624"""
     # Skipping an unparseable line silently un-marks that one space — the same
     # hole as a missing row, but harder to see.
     root = _repo(tmp_path, marks={s: 0 for s in TRACE.WATERMARK_SPACES})
@@ -342,6 +344,7 @@ def test_the_agents_registry_holds_no_watermark_space(tmp_path):
 
 
 def test_bump_ids_covers_all_four_spine_tiers_over_the_toml_carrier(tmp_path):
+    """Implements: TC-624"""
     # `--bump-ids` is the documented repair path, and it reads the same
     # `live_max_ids`: if the scan cannot see a tier, the repair cannot fix it.
     root = _toml_repo(
@@ -362,6 +365,7 @@ def test_bump_ids_covers_all_four_spine_tiers_over_the_toml_carrier(tmp_path):
 
 
 def test_bump_only_ever_raises(tmp_path):
+    """Implements: TC-624"""
     root = _repo(tmp_path, marks={s: 0 for s in TRACE.WATERMARK_SPACES} | {"SR": 9})
     marks, raised = TRACE.bump_watermark(root)
     # Live max is SR-001, well under the mark of 9 — a bump must not pull it down.
@@ -370,6 +374,7 @@ def test_bump_only_ever_raises(tmp_path):
 
 
 def test_bump_raises_to_the_live_maximum(tmp_path):
+    """Implements: TC-624"""
     root = _repo(
         tmp_path, marks={s: 0 for s in TRACE.WATERMARK_SPACES}, srs=("SR-001", "SR-055")
     )
@@ -404,7 +409,7 @@ def _wi_repo(tmp_path, existing=(), mark=None):
 
 
 def test_the_mint_does_not_reissue_a_deleted_id(tmp_path):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-624"""
     # THE POINT OF THE WHOLE MECHANISM. Under D-4 a superseded row is DELETED,
     # so `max(live) + 1` hands its number straight back out — and a reused id
     # silently re-points every commit message and archived document citing it.
@@ -494,6 +499,7 @@ def test_the_mint_still_respects_a_live_id_above_the_mark(tmp_path):
 
 
 def test_the_mint_refuses_when_the_mark_is_missing(tmp_path):
+    """Implements: TC-624"""
     # A mint with no record of what has been allocated is the one operation that
     # must not proceed on a guess, so the reader's refusal is NOT caught.
     import pytest
@@ -536,6 +542,7 @@ def test_the_rules_are_actually_WIRED_INTO_the_integrity_floor(tmp_path):
 
 
 def test_a_malformed_file_does_not_let_the_writer_discard_the_record(tmp_path):
+    """Implements: TC-624"""
     # The blocker: `bump_watermark` used to catch read_watermark's refusal and
     # start from `{}`, so the documented remediation (`--bump-ids`, named in the
     # reader's own error text) DESTROYED every mark for an already-deleted id —
@@ -801,6 +808,7 @@ def test_correction_verb_refuses_a_non_raising_value(tmp_path):
 
 
 def test_bump_watermark_preserves_a_recorded_correction(tmp_path):
+    """Implements: TC-624"""
     # An ordinary regeneration (`--bump-ids`) must carry a ruled correction
     # forward unchanged — its only writer is `correct_watermark`, and a bump
     # silently dropping the record would re-open the space it corrected.
@@ -876,7 +884,7 @@ def test_an_unchanged_committed_baseline_passes_the_floor(
 
 
 def test_bump_ids_keeps_every_reservation_record(tmp_path):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-624"""
     root = _repo(tmp_path, srs=("SR-001", "SR-004"))
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS))
     TRACE.bump_watermark(root)

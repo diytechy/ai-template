@@ -1236,6 +1236,7 @@ def test_an_undeclared_speaks_for_fails_the_strict_checker_run(hat_project):
 
 
 def test_an_obstacle_perspective_with_no_roster_fails_and_is_counted(hat_project):
+    """Implements: TC-246"""
     obstacle = BRIDGE_ASSUMPTION + 'obstacle_hats = ["SECURITY"]\n'
     proc = _hat_run(hat_project, None, obstacle)
     assert proc.returncode == 1, proc.stdout + proc.stderr

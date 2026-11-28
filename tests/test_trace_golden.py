@@ -161,6 +161,7 @@ def _report(root):
 
 
 def test_golden_clean_spine(scaffold):
+    """Implements: TC-001"""
     make_minimal_project(scaffold)
     proc = run_py(
         [
@@ -176,6 +177,7 @@ def test_golden_clean_spine(scaffold):
 
 
 def test_golden_offspine_rich_spine(scaffold):
+    """Implements: TC-001"""
     _make_rich(scaffold)
     proc = run_py(
         ["scripts/trace.py", "--require-verified", "--html"],
@@ -186,6 +188,7 @@ def test_golden_offspine_rich_spine(scaffold):
 
 
 def test_golden_orphaned_spine(scaffold):
+    """Implements: TC-001"""
     make_minimal_project(scaffold)
     (scaffold / "docs" / "requirements" / "system-requirements.csv").write_text(
         ORPHAN_SRS, encoding="utf-8"

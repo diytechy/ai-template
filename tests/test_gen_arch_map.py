@@ -137,6 +137,54 @@ def test_collect_parse_errors_clean_tree(two_module_src):
     assert gen_arch_map.collect_parse_errors([two_module_src]) == []
 
 
+def test_an_empty_module_is_left_out_and_an_undecodable_one_fails_only_the_map(
+    tmp_path,
+):
+    # A module carrying no summary, import, contract or public symbol is left
+    # out of the map and of the inventory. A module that cannot be decoded fails
+    # the map's regeneration, while the inventory read as data drops it and
+    # keeps the rest.
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "a.py").write_text(MOD_A, encoding="utf-8")
+    (src / "empty.py").write_text("x = 1\n", encoding="utf-8")
+    assert [rel for rel, *_ in gen_arch_map.scan_inventory([str(src)])] == ["src/a"]
+    assert "src/empty" not in gen_arch_map.build_map([str(src)])
+    (src / "latin.py").write_bytes(b'"""caf\xe9."""\n\ndef f():\n    return 1\n')
+    with pytest.raises(UnicodeDecodeError):
+        gen_arch_map.build_map([str(src)])
+    data = gen_arch_map.scan_inventory([str(src)], strict=False)
+    assert [rel for rel, *_ in data] == ["src/a"]
+
+
+def test_the_map_targets_are_refused_unless_present_and_marked(
+    tmp_path, two_module_src
+):
+    # A run must name a map target; each target must exist and carry the
+    # marker pair, or the run is refused with a message and a nonzero exit.
+    # The check mode writes nothing: a stale target is named and left as it was.
+    from conftest import run_py
+
+    script = SCRIPTS / "gen_arch_map.py"
+    base = [script, "--src", two_module_src]
+    none = run_py(base, cwd=tmp_path)
+    assert none.returncode != 0 and "pass --doc" in none.stderr
+    gone = run_py(base + ["--doc", "nowhere.md"], cwd=tmp_path)
+    assert gone.returncode != 0 and "target file not found" in gone.stderr
+    bare = tmp_path / "bare.md"
+    bare.write_text("# no markers\n", encoding="utf-8")
+    unmarked = run_py(base + ["--doc", bare], cwd=tmp_path)
+    assert unmarked.returncode != 0 and "missing markers" in unmarked.stderr
+    doc = tmp_path / "map.md"
+    stale = "# Map\n{}\nold\n{}\n".format(gen_arch_map.BEGIN, gen_arch_map.END)
+    doc.write_text(stale, encoding="utf-8")
+    check = run_py(base + ["--doc", doc, "--check"], cwd=tmp_path)
+    assert check.returncode == 1 and "STALE in" in check.stderr
+    assert doc.read_text(encoding="utf-8") == stale
+    assert run_py(base + ["--doc", doc], cwd=tmp_path).returncode == 0
+    assert run_py(base + ["--doc", doc, "--check"], cwd=tmp_path).returncode == 0
+
+
 def test_splice_refuses_duplicated_markers():
     b, e = gen_arch_map.BEGIN, gen_arch_map.END
     doc = "x\n{b}\nold\n{e}\ny\n{b}\nagain\n{e}\n".format(b=b, e=e)

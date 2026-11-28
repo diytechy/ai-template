@@ -174,6 +174,26 @@ def test_opt_out_silences_even_a_broken_registry(tmp_path):
     proc = run_traj(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "off" in proc.stdout
+    # The declared home, the process configuration's checks dial, opts out on
+    # its own once the legacy one-word file is gone.
+    (tmp_path / "docs" / "trajectory-check").unlink()
+    assert run_traj(tmp_path).returncode == 1  # the cycle fails with no opt-out
+    (tmp_path / "docs" / "process.toml").write_text(
+        "[checks]\ntrajectory_check = false\n", encoding="utf-8"
+    )
+    proc = run_traj(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "off" in proc.stdout
+
+
+def test_a_command_line_the_check_does_not_accept_exits_2(tmp_path):
+    """Implements: TC-037"""
+    # The exit alphabet's third code: an argument the check does not take is a
+    # usage error, told apart from a finding (1) and a clean run (0).
+    (tmp_path / "docs" / "requirements").mkdir(parents=True)
+    proc = run_traj(tmp_path, "--no-such-option")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "usage" in proc.stderr
 
 
 # --- a real graph validates -----------------------------------------------------
@@ -228,6 +248,7 @@ def test_unresolved_predecessor_fails(tmp_path):
 
 
 def test_duplicate_id_fails(tmp_path):
+    """Implements: TC-037"""
     write_wis(
         tmp_path,
         "WI-001,A,t,,,queued,d\nWI-001,B,t,,,queued,d\n",
@@ -258,6 +279,7 @@ def test_soft_predecessor_must_still_resolve(tmp_path):
 
 
 def test_soft_only_cycle_warns_but_passes(tmp_path):
+    """Implements: TC-037"""
     # A cycle that closes only through soft edges is a hint conflict (WARN),
     # not an unstartable trajectory (the hard-edge acyclicity rule).
     write_wis(

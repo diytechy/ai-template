@@ -98,6 +98,7 @@ def test_the_design_tier_is_checked_too_and_names_its_own_id():
 
 
 def test_a_declared_name_is_silent():
+    """Implements: TC-178"""
     findings, _ = trace.hat_findings(
         [sr("SR-001", "SECURITY;MAINTAINER")], [], {"SECURITY", "MAINTAINER"}
     )
@@ -131,11 +132,13 @@ def test_an_unparseable_roster_is_vacuous_not_loud(tmp_path):
 
 
 def test_a_well_formed_roster_yields_its_names(tmp_path):
+    """Implements: TC-178"""
     write_roster(tmp_path)
     assert trace.load_hat_names(tmp_path) == ({"SECURITY", "MAINTAINER"}, {})
 
 
 def test_a_roster_whose_hat_table_is_not_a_table_is_vacuous(tmp_path):
+    """Implements: TC-178"""
     write_roster(tmp_path, 'hat = "not a table"\n')
     assert trace.load_hat_names(tmp_path) == (set(), {})
 
@@ -236,6 +239,7 @@ def test_a_parent_re_ruling_moves_the_child_with_no_child_cell_edited():
 
 
 def test_multiple_parents_all_contribute_and_duplicates_collapse():
+    """Implements: TC-178"""
     parents = {
         "SR-001": sr("SR-001", "SECURITY"),
         "SR-002": sr("SR-002", "SECURITY;MAINTAINER"),
@@ -255,6 +259,66 @@ def test_a_dangling_parent_contributes_nothing_rather_than_raising():
 
 def test_a_row_with_no_refs_anywhere_derives_the_empty_set():
     assert trace.effective_hats(llr("LLR-001"), {}) == []
+
+
+# --- the cell's declaration and its class --------------------------------------
+
+
+def _write_row_tiers(root):
+    req = root / "docs" / "requirements"
+    req.mkdir(parents=True, exist_ok=True)
+    srs = req / "system-requirements.toml"
+    srs.write_text(
+        '[requirement.SR-001]\ntitle = "t"\nstatus = "Accepted"\n'
+        'hat_refs = ["SECURITY", "MAINTAINER"]\n',
+        encoding="utf-8",
+    )
+    llrs = req / "low-level-requirements.toml"
+    llrs.write_text(
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "t"\nstatus = "Accepted"\n'
+        'hat_refs = ["SECURITY"]\n\n'
+        '[design.LLR-002]\nsr_refs = ["SR-001"]\ntitle = "u"\nstatus = "Accepted"\n',
+        encoding="utf-8",
+    )
+    return srs, llrs
+
+
+def test_the_cell_is_an_optional_list_of_names_on_both_row_tiers(tmp_path):
+    """Implements: TC-178"""
+    # A requirement and a design row carrying the cell as a list of roster names
+    # load through the one carrier with it; a design row without it loads too,
+    # the cell absent rather than refused, and no rule asks for it.
+    carrier = load_script("spine_carrier")
+    srs_path, llrs_path = _write_row_tiers(tmp_path)
+    (sr_row,) = carrier.load(srs_path, "SR-ID")
+    with_cell, without = carrier.load(llrs_path, "LLR-ID")
+    assert trace.effective_hats(sr_row, {}) == ["MAINTAINER", "SECURITY"]
+    assert trace.effective_hats(with_cell, {}) == ["SECURITY"]
+    assert "Hat-Refs" not in without
+    findings, _adv = trace.hat_findings(
+        [sr_row], [with_cell, without], {"SECURITY", "MAINTAINER"}
+    )
+    assert findings == []
+
+
+def test_the_cell_is_traced_on_both_row_tiers_so_moving_it_drifts_nothing(tmp_path):
+    """Implements: TC-178"""
+    # Traced, not accepted, at both tiers that carry it: moving only the cell on
+    # an accepted row arms no re-accept window and is no drift against the
+    # recorded copy.
+    record = load_script("acceptance_record")
+    snapshot = load_script("baseline_snapshot")
+    for rel, id_col, rid in (
+        ("docs/requirements/system-requirements.toml", "SR-ID", "SR-001"),
+        ("docs/requirements/low-level-requirements.toml", "LLR-ID", "LLR-001"),
+    ):
+        assert record.spine_cell_class(rel, "Hat-Refs") == "traced", rel
+        before = {id_col: rid, "Title": "t", "Status": "Accepted", "Hat-Refs": ""}
+        moved = dict(before, **{"Hat-Refs": "SECURITY"})
+        assert not snapshot.is_drifted(rel, id_col, moved, {rid: before}), rel
+        # Not vacuous: an accepted cell moving the same way is drift.
+        retitled = dict(before, Title="t2")
+        assert snapshot.is_drifted(rel, id_col, retitled, {rid: before}), rel
 
 
 # --- the anti-drift pin for the second reader ---------------------------------
@@ -463,5 +527,6 @@ def test_the_checker_fails_and_counts_an_obstacle_perspective_with_no_roster(
 
 
 def test_the_checker_passes_an_obstacle_perspective_the_roster_declares(tmp_path):
+    """Implements: TC-246"""
     hat, code, _ = _check(tmp_path, ROSTER, _assumption(["SECURITY"]))
     assert hat == [] and code == 0, hat

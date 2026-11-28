@@ -781,7 +781,10 @@ def _escape_repo(tmp_path, outside):
 def test_an_input_outside_the_repository_is_never_hashed(tmp_path, style):
     """Only committed bytes are hashed: a declared input naming a file outside
     the repository, in either path style, digests as a fixed token and never
-    as the file's content, so editing that file moves nothing."""
+    as the file's content, so editing that file moves nothing.
+
+    Implements: TC-230
+    """
     target = tmp_path / "outside.txt"
     target.write_text("outside, as judged\n", encoding="utf-8")
     name = {
@@ -1018,7 +1021,10 @@ def test_a_committed_symlink_leaving_the_repository_is_never_read(tmp_path, styl
     """A committed link whose target lies outside the repository is a link
     like any other, excluded from the digest: its target is never read, so
     editing that target moves nothing, and the checkpoint neither refuses nor
-    follows it."""
+    follows it.
+
+    Implements: TC-230
+    """
     target = tmp_path / "outside.txt"
     target.write_text("outside, as judged\n", encoding="utf-8")
     root = _escape_repo(tmp_path, "docs/link.txt")
@@ -1035,7 +1041,10 @@ def test_a_committed_symlink_leaving_the_repository_is_never_read(tmp_path, styl
 def test_a_checked_out_symlink_leaving_the_repository_is_never_read(tmp_path):
     """The writer's half: a link in the checkout whose target lies outside the
     repository is recorded without being read, as a declared input and inside
-    a declared directory."""
+    a declared directory.
+
+    Implements: TC-230
+    """
     target = tmp_path / "outside.txt"
     target.write_text("outside, as judged\n", encoding="utf-8")
     root = git_repo(tmp_path)
@@ -1155,7 +1164,10 @@ def test_a_committed_link_is_not_content(tmp_path, declared):
     """A committed link is excluded from the digest, by the writer and the
     checkpoint alike: a result recorded through the writer is not due at the
     checkpoint, whatever this platform checked the link out as, and a change
-    to the link's target does not make it due."""
+    to the link's target does not make it due.
+
+    Implements: TC-230
+    """
     root = _linked_repo(tmp_path, declared, "lnk/link.txt", "../src/target.txt")
     _record_through_the_writer(root, "TC-002")
     sha = _commit(root, "judged through the writer")
@@ -1167,7 +1179,10 @@ def test_a_committed_link_is_not_content(tmp_path, declared):
 
 def test_a_directory_link_to_itself_is_harmless(tmp_path):
     """`lnk/self -> .` names the directory holding it: it is excluded like any
-    link, so neither side walks into it and the checkpoint copies nothing."""
+    link, so neither side walks into it and the checkpoint copies nothing.
+
+    Implements: TC-230
+    """
     root = _linked_repo(tmp_path, "lnk", "lnk/self", ".")
     _record_through_the_writer(root, "TC-002")
     sha = _commit(root, "judged through the writer")

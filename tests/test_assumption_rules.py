@@ -376,6 +376,25 @@ def test_an_assumptions_needs_are_derived_from_the_requirements_citing_it(rules)
     assert not {"sn_refs", "needs"} & set(SPINE.OFFSPINE_KEYS["DA-ID"])
 
 
+def test_the_citing_map_keeps_row_order_names_each_row_once_and_skips_the_example(
+    rules,
+):
+    """The one derivation of an assumption's citing requirements: in row
+    order, a requirement citing an assumption twice listed once, the
+    template's example requirement contributing nothing, and a requirement
+    citing no assumption appearing nowhere."""
+    srs = [
+        _sr("SR-000", **{"DA-Refs": "DA-001"}),
+        _sr("SR-002", **{"DA-Refs": "DA-001;DA-001"}),
+        _sr("SR-003"),
+        _sr("SR-001", **{"DA-Refs": "DA-002;DA-001"}),
+    ]
+    assert rules.da_citing_srs(srs) == {
+        "DA-001": ["SR-002", "SR-001"],
+        "DA-002": ["SR-001"],
+    }
+
+
 def test_no_assumptions_registry_makes_every_call_vacuous(rules):
     srs = [_sr("SR-001"), _sr("SR-002", **{"DA-Refs": "DA-009"})]
     assert rules.classify_srs(srs, []) == {}
@@ -496,6 +515,7 @@ def test_neither_report_moves_the_strict_exit(rules):
 
 
 def test_with_no_crossing_declared_the_whole_tier_is_vacuous(rules):
+    """Implements: TC-217"""
     broken = _da(EffectAt="B-09", Status="Bananas", RealizedBy="SUR-009")
     srs = [_sr("SR-001", **{"DA-Refs": "DA-404"}, Form="behavioural")]
     assert rules.assumption_row_findings([broken], []) == []
@@ -895,6 +915,22 @@ def test_a_bad_mediation_joins_the_frame_class(trace, tmp_path):
     assert _pipes_holding(findings, lines[0]) == ["frame_backlink_findings"]
 
 
+def test_a_malformed_observation_declaration_joins_the_integrity_floor(trace, tmp_path):
+    """A lifetime under the floor is a failure in the always-on integrity class
+    and in no other list; an omitted lifetime is an advisory on the warn pipe
+    alone. Composed with no frame declared: the declaration applies whatever
+    the frame declares."""
+    omitted = _obs("TC-002")
+    del omitted["MaxAge"]
+    findings = _analyzed(trace, tmp_path, tcs=[_obs("TC-001", MaxAge="6"), omitted])
+    bad = _named(findings.integrity, "TC TC-001", "MaxAge")
+    assert len(bad) == 1, findings.integrity
+    assert _pipes_holding(findings, bad[0]) == ["integrity"], bad[0]
+    gap = _named(findings.interface_advisories, "TC TC-002", "MaxAge")
+    assert len(gap) == 1, findings.interface_advisories
+    assert _pipes_holding(findings, gap[0]) == ["interface_advisories"], gap[0]
+
+
 # --- TC-228: the observation test case's declaration (SR-198, LLR-232, LLR-233)
 # A test case recorded as not automated is a judgment the harness cannot rerun.
 # It declares the inputs its judgment reads and how long its result holds, and,
@@ -1015,6 +1051,17 @@ def test_an_input_inside_the_repository_passes(rules, name):
     `docs/../src/a.txt` names `src/a.txt`."""
     assert rules.input_escape(name) is None
     assert rules.observation_tc_findings([_obs(Inputs=name)]) == ([], [])
+
+
+def test_an_inside_input_is_read_as_the_repository_relative_path_it_names(rules):
+    """The one spelling every reader resolves a declared input by: forward
+    slashes, inner climbs resolved, and no path at all for an escaping one."""
+    assert rules.input_path("docs/../src/a.txt") == "src/a.txt"
+    assert rules.input_path(r"docs\..\src\a.txt") == "src/a.txt"
+    assert rules.input_path("./src/a.txt") == "src/a.txt"
+    assert rules.input_path(r"docs\m.md") == "docs/m.md"
+    for escaping in ("/etc/passwd", r"C:\x.txt", "../a.txt", r"docs\..\..\a.txt"):
+        assert rules.input_path(escaping) is None, escaping
 
 
 @pytest.mark.parametrize("name", ["SR-184", "LLR-233", "TC-055", "SN-043", "DA-001"])
@@ -1415,6 +1462,21 @@ def test_the_chain_names_the_cases_that_can_falsify_it_and_no_level(rules):
     assert chain["cases"] == ["TC-001"]
     assert chain["falsifier"] == _da()["Falsifier"]
     assert "level" not in chain
+
+
+def test_an_id_the_registries_do_not_declare_has_no_chain(rules):
+    """Neither an undeclared assumption nor an undeclared surrogate has a
+    chain, and the template's example rows declare nothing.
+
+    Implements: TC-235"""
+    reg = {
+        "das": [_da(), _da("DA-000")],
+        "surs": [_sur(), _sur("SUR-000")],
+    }
+    for rid in ("DA-009", "SUR-009", "DA-000", "SUR-000"):
+        assert rules.assumption_chain(rid, reg) is None, rid
+    assert rules.assumption_chain("DA-001", reg)["id"] == "DA-001"
+    assert rules.assumption_chain("SUR-001", reg)["id"] == "SUR-001"
 
 
 # --- TC-233: the falsification worklist (SR-201, LLR-238) ---------------------

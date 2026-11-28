@@ -260,6 +260,27 @@ def test_load_oi_status_answers_empty_where_the_repo_has_no_registry(tmp_path):
     assert [r["id"] for r in sched.frontier(wis, oi_status=oi)] == []
 
 
+def test_an_open_items_state_is_its_trimmed_status_and_only_open_item_ids_count(
+    tmp_path,
+):
+    """Implements: TC-253"""
+    # The shared reading trims the status before it lowers its case, so a
+    # padded "Pending" still holds its citer, and a row whose id is not an
+    # open-item id is no state at all.
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "open-items.toml").write_text(
+        _OI_REGISTRY
+        + '\n[open_item.OI-72]\ntitle = "Padded"\nstatus = " Pending "\n'
+        + '\n[open_item.WI-9]\ntitle = "Not an open item"\nstatus = "ruled"\n',
+        encoding="utf-8",
+    )
+    oi = sched.load_oi_status(tmp_path)
+    assert oi == {"OI-70": "pending", "OI-71": "ruled", "OI-72": "pending"}
+    wis = sched.load_wis([row("WI-001", preds="OI-72"), row("WI-002", preds="OI-71")])
+    assert [r["id"] for r in sched.frontier(wis, oi_status=oi)] == ["WI-002"]
+
+
 # --- WI-384: `draft` is never-ready, exactly like `deferred` ------------------
 
 

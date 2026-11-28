@@ -466,6 +466,23 @@ def test_each_conflicting_pair_is_reported_once_per_signal_not_per_direction():
     assert found == sorted(found), "deterministic order"
 
 
+def test_the_overlaps_are_given_to_a_caller_as_sorted_pairs_of_ids_and_finding():
+    # The same overlaps as data, the grain the consolidation census reads: one
+    # entry per pair per signal holding the first id, the second id and the
+    # finding, the ids in sorted order and the list sorted, computed from the
+    # rows passed in alone (no repository is given).
+    rows = [
+        _open("WI-003", "Gamma task", srs=["SR-020"]),
+        _open("WI-002", "Alpha work", srs=["SR-010"], specref="x.md"),
+        _open("WI-001", "Alpha work", srs=["SR-010"], specref="x.md"),
+        _open("WI-004", "Delta task", srs=["SR-020"], status="done"),
+    ]
+    pairs = ct.queue_conflict_pairs(rows)
+    assert [(a, b) for a, b, _ in pairs] == [("WI-001", "WI-002")] * 3
+    assert pairs == sorted(pairs)
+    assert [text for _a, _b, text in pairs] == ct.queue_conflict_findings(rows)
+
+
 def test_queue_conflicts_NEVER_join_the_exit_code(tmp_path, monkeypatch):
     # Overlap between two open rows is frequently correct — two rows may
     # legitimately answer one SR from different sides — and a checker that

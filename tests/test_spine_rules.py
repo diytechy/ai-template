@@ -747,3 +747,53 @@ def test_each_tier_in_work_holds_the_rung_rung_tiers_names():
         for code, keyword in tiers:
             got = RULES.spine_stage(**_IN_WORK[keyword](settled))
             assert got == rung, (code, keyword, got)
+
+
+def test_the_loader_returns_every_tier_but_the_evidence_record_without_examples(
+    tmp_path,
+):
+    """The derivation's one loader returns, under the input names the rung table
+    gives them, the rows of every tier the table names but the evidence record,
+    which the stage derivation supplies itself, with the need tier's drafted set
+    and whether the frame and component registries exist; every example row is
+    left out, and the read writes nothing.
+
+    Implements: TC-455
+    """
+    docs = tmp_path / "docs"
+    req = docs / "requirements"
+    req.mkdir(parents=True)
+    (docs / "test").mkdir()
+    pair = (
+        '[{t}.{p}-000]\nstatus = "Drafted"\n{x}[{t}.{p}-001]\nstatus = "Accepted"\n{x}'
+    )
+    files = {
+        req / "system-requirements.toml": pair.format(t="requirement", p="SR", x=""),
+        req / "low-level-requirements.toml": pair.format(t="design", p="LLR", x=""),
+        docs / "test" / "test-cases.toml": pair.format(t="test", p="TC", x=""),
+        req / "stakeholder-needs.toml": pair.format(t="need", p="SN", x='need = "n"\n')
+        + pair.format(t="stakeholder", p="STK", x='name = "s"\n'),
+        req / "assumptions.toml": pair.format(t="assumption", p="DA", x="")
+        + pair.format(t="surrogate", p="SUR", x=""),
+        req / "external.toml": pair.format(t="boundary", p="B", x=""),
+        req / "components.toml": pair.format(t="component", p="CMP", x=""),
+    }
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+
+    spine = RULES.load_spine(docs)
+
+    named = {kw for tiers in RULES.RUNG_TIERS.values() for _code, kw in tiers}
+    assert set(spine) == (named - {"evidence_passed"}) | {
+        "sn_draft",
+        "have_bifs",
+        "have_cmps",
+    }
+    for keyword in ("srs", "llrs", "tcs", "bifs", "cmps", "das", "surs", "stks"):
+        ids = [v for row in spine[keyword] for k, v in row.items() if k.endswith("ID")]
+        assert ids and not [i for i in ids if i.endswith("-000")], (keyword, ids)
+    assert spine["sn_ids"] == {"SN-001"}
+    assert spine["have_bifs"] and spine["have_cmps"]
+    after = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    assert after == before, "the loader wrote"

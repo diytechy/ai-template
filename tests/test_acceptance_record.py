@@ -305,6 +305,8 @@ def test_the_checker_re_exports_the_same_objects_not_copies():
     `load_script` execs a fresh module that never enters `sys.modules`, so the
     two are legitimately different objects and comparing across them would
     measure the test harness rather than the shim.
+
+    Implements: TC-153
     """
     source = check_trajectory.acceptance_record
     for name in MOVED:
@@ -367,7 +369,10 @@ def test_the_cell_split_tables_still_cover_both_halves():
     """The one INVARIANT worth restating at the new home, because it is the
     reason the tables are here at all: a column in neither set falls through to
     ACCEPTED (fail-safe loud, never silently un-accepted), and the two halves
-    must not disagree about a column they both name."""
+    must not disagree about a column they both name.
+
+    Implements: TC-153
+    """
     for rel, _ in acceptance_record.SPINE_CSVS:
         traced = acceptance_record.SPINE_TRACED_CELLS[rel]
         accepted = acceptance_record.SPINE_ACCEPTED_CELLS[rel]
@@ -414,7 +419,10 @@ def test_no_snapshotted_tier_can_go_unseen_by_the_acceptance_rung():
     for the operator — a lane flipping it is the worst case, not an exempt one.
 
     A new tier therefore fails HERE, naming itself, and its author has to put it
-    on one side or the other."""
+    on one side or the other.
+
+    Implements: TC-153
+    """
     snapshotted = set(baseline_snapshot.SNAPSHOTTED)
     refused = {rel for rel, _ in acceptance_record.ACCEPTANCE_ACT_CSVS}
     declared_out = set(acceptance_record.OUTSIDE_THE_ACCEPTANCE_ACT)
@@ -442,7 +450,10 @@ def test_an_off_spine_status_flip_is_not_the_act_this_rung_refuses(tmp_path):
     tier was in this exempt set until round 028 and is now covered — see
     `tests/test_intake.py::test_a_lane_flipping_a_STAKEHOLDER_NEED_is_refused_and_mints_nothing`.) Driven
     against a real git tree so this pins the READER's behaviour, not a re-reading
-    of the constant the test above already pins."""
+    of the constant the test above already pins.
+
+    Implements: TC-153
+    """
     import subprocess
 
     def git(*args):
@@ -523,3 +534,14 @@ def test_the_text_digest_takes_its_width_from_the_done_when_digest(monkeypatch):
         len(acceptance_record.accepted_text_digest(sr, "SR-ID", row))
         == len("sha256:") + 9
     )
+
+
+def test_the_walks_readers_return_no_rows_where_git_cannot_answer(tmp_path):
+    """Off a git repository the two-tree walk yields nothing, so the amendment,
+    acceptance-act and drafted-row readers each return no rows rather than
+    raising (LLR-158).
+
+    Implements: TC-153"""
+    assert acceptance_record.staged_spine_amendments(tmp_path) == []
+    assert acceptance_record.staged_acceptance_acts(tmp_path, "HEAD", None) == []
+    assert acceptance_record.staged_drafted_rows(tmp_path) == []

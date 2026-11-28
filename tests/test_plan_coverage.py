@@ -82,6 +82,7 @@ def run(tmp_path, names, extra=()):
 
 
 def test_two_plans_pass_with_coverage_diff(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, plans=GATED)
     proc = run(tmp_path, names)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -90,10 +91,11 @@ def test_two_plans_pass_with_coverage_diff(tmp_path):
     assert "only plan-B.md: C3" in out
     assert "both: C1" in out
     assert "neither: C4" in out
-    assert "plan_coverage: OK" in out
+    assert "plan_coverage: OK - 2 plan(s), 4 clause(s)" in out
 
 
 def test_out_writes_the_report_file(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, plans=GATED)
     proc = run(tmp_path, names, extra=["--out", tmp_path / "coverage.md"])
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -103,6 +105,7 @@ def test_out_writes_the_report_file(tmp_path):
 
 
 def test_unknown_clause_and_sr_refs_fail(tmp_path):
+    """Implements: TC-069"""
     bad = PLAN_A.replace("C2; SR-001", "C9; SR-999")
     names = write_inputs(tmp_path, plans=(bad,))
     proc = run(tmp_path, names)
@@ -112,6 +115,7 @@ def test_unknown_clause_and_sr_refs_fail(tmp_path):
 
 
 def test_unresolvable_if_and_rationale_less_proposed_fail(tmp_path):
+    """Implements: TC-069"""
     bad = PLAN_B.replace(
         "Proposed: nearest is IF-001, wrong direction - a new Provides row is needed",
         "Proposed:",
@@ -159,6 +163,7 @@ def test_duplicate_plan_wi_id_fails(tmp_path):
 
 
 def test_absent_registries_degrade_to_notes_not_findings(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, plans=GATED, registries=False)
     proc = run(tmp_path, names)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -167,6 +172,7 @@ def test_absent_registries_degrade_to_notes_not_findings(tmp_path):
 
 
 def test_goal_without_clauses_is_a_malformed_input(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, goal="# just prose\n")
     proc = run(tmp_path, names)
     assert proc.returncode == 2
@@ -174,10 +180,37 @@ def test_goal_without_clauses_is_a_malformed_input(tmp_path):
 
 
 def test_plan_without_table_is_a_malformed_input(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, plans=("no table here\n",))
     proc = run(tmp_path, names)
     assert proc.returncode == 2
     assert "has no Plan-WI table" in proc.stdout
+
+
+def test_the_argument_shapes_an_absent_input_and_a_malformed_runs_report(tmp_path):
+    """Implements: TC-069"""
+    # A run takes exactly one goal or one item, and a findings input only beside
+    # an item; any other shape, and an input file that does not exist, is
+    # malformed (exit 2). A malformed run writes no report file.
+    names = write_inputs(tmp_path, plans=GATED)
+    (tmp_path / "item.md").write_text(ITEM, encoding="utf-8")
+    goal, item, plan = tmp_path / "goal.md", tmp_path / "item.md", tmp_path / names[0]
+    both = run_py([SCRIPT, "--goal", goal, "--item", item, plan], cwd=tmp_path)
+    assert both.returncode == 2, both.stdout + both.stderr
+    neither = run_py([SCRIPT, plan], cwd=tmp_path)
+    assert neither.returncode == 2, neither.stdout + neither.stderr
+    proc = run(tmp_path, names, extra=["--findings", goal])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "only valid with --item" in proc.stderr
+    report = tmp_path / "coverage.md"
+    proc = run(tmp_path, ["missing.md"], extra=["--out", report])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "does not exist" in proc.stdout
+    assert not report.exists()
+    (tmp_path / "plan-T.md").write_text("no table here\n", encoding="utf-8")
+    proc = run(tmp_path, ["plan-T.md"], extra=["--out", report])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert not report.exists()
 
 
 def test_multi_covered_clause_is_reported_not_failed(tmp_path):
@@ -375,7 +408,10 @@ def test_dual_report_bytes_unchanged_and_unexplained_dual_gaps_fail(tmp_path):
     """WI-803, dispute-1 ruling (a): over the pre-gate DUAL fixture the
     `--out` report is byte-identical to the one the pre-gate script wrote, and
     each unexplained C# gap is now a finding. PLAN_A's prose "C3, C4 excluded"
-    note is not an `Excludes:` line, so it explains nothing."""
+    note is not an `Excludes:` line, so it explains nothing.
+
+    Implements: TC-069
+    """
     names = write_inputs(tmp_path)
     proc = run(tmp_path, names, extra=["--out", tmp_path / "coverage.md"])
     assert proc.returncode == 1, proc.stdout + proc.stderr
@@ -393,6 +429,7 @@ def test_a_dual_gap_excluded_with_a_reason_passes(tmp_path):
 
 
 def test_a_dual_gap_fails_naming_only_its_plan(tmp_path):
+    """Implements: TC-069"""
     names = write_inputs(tmp_path, plans=(PLAN_A_GATED, PLAN_B))
     proc = run(tmp_path, names)
     assert proc.returncode == 1, proc.stdout + proc.stderr

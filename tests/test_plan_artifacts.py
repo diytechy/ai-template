@@ -305,6 +305,31 @@ def test_a_folder_registry_gets_spec_files_not_csv_rows(tmp_path):
         assert b"\r" not in path.read_bytes(), path.name
 
 
+def test_filing_writes_each_spec_through_the_formats_single_writer(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-129
+
+    LLR-136: filing a work item goes through the spec form's single writer, the
+    one that re-reads every file it writes, so no filed spec skips that check."""
+    _seed_registry(tmp_path)
+    _write_spec(
+        tmp_path, "complete", "WI-010", slug="round-parent", deliverable="shipped"
+    )
+    calls = []
+    real = pa.wi_convert.write_spec_file
+
+    def spy(work_dir, row, order=None):
+        calls.append(row["WI-ID"])
+        return real(work_dir, row, order)
+
+    monkeypatch.setattr(pa.wi_convert, "write_spec_file", spy)
+    assert _file_three(tmp_path) == {"P1": "WI-011", "P2": "WI-012", "P3": "WI-013"}
+    assert calls == ["WI-011", "WI-012", "WI-013"]
+    filed = sorted(p.name for p in (_work(tmp_path) / "queued").glob("*.md"))
+    assert len(filed) == 3, filed
+
+
 # (test_a_filed_spec_reads_back_as_the_row_csv_mode_would_have_written
 # retired with CSV-mode filing at Phase 5; the RA-compliance test above
 # reads the filed specs cell-by-cell through the scheduler's own reader.)

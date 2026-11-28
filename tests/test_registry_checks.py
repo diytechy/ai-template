@@ -426,6 +426,7 @@ def test_harness_wires_new_flags():
 
 
 def test_strict_parse_cli_fails_only_with_flag(scaffold):
+    """Implements: TC-023"""
     # A syntax-broken module: bake the PARSE ERROR text in first so --check alone
     # sees the map as up to date, then show --strict-parse still fails (F5).
     # The CLI is opt-in since WI-455 (no scaffolded docs/architecture.md), so

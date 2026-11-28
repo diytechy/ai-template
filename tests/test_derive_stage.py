@@ -413,6 +413,7 @@ def test_on_a_CLAIMED_BRANCH_the_reader_derives_from_the_branch_s_own_registries
 
 # --- the producer's own contract ---------------------------------------------
 def test_write_then_check_roundtrips(scaffold):
+    """Implements: TC-181"""
     make_minimal_project(scaffold)
     _no_frame(scaffold)
     write = run_py([SCRIPTS / "derive_stage.py", "--root", scaffold], cwd=scaffold)
@@ -425,6 +426,7 @@ def test_write_then_check_roundtrips(scaffold):
 
 
 def test_check_detects_state_drift(scaffold):
+    """Implements: TC-181"""
     make_minimal_project(scaffold)
     _no_frame(scaffold)
     run_py([SCRIPTS / "derive_stage.py", "--root", scaffold], cwd=scaffold)
@@ -439,13 +441,31 @@ def test_check_detects_state_drift(scaffold):
 def test_check_on_an_ABSENT_file_asks_for_the_first_generation(scaffold):
     """Distinct from the placeholder case below: a scaffold SHIPS the file, so an
     absent one means it was deleted or an adopter has not resynced. That is a
-    hard fail with an actionable message, not a note."""
+    hard fail with an actionable message, not a note.
+
+    Implements: TC-181
+    """
     (scaffold / kitstage.STAGE_FILE).unlink()
     proc = run_py(
         [SCRIPTS / "derive_stage.py", "--root", scaffold, "--check"], cwd=scaffold
     )
     assert proc.returncode == 1
     assert "absent" in proc.stderr
+
+
+def test_print_answers_the_record_and_writes_nothing(scaffold):
+    """Implements: TC-181"""
+    # The print mode is an output mode over the same derivation: it prints the
+    # record's field block, exits 0 and writes no record, not even a missing one.
+    stage_file = scaffold / kitstage.STAGE_FILE
+    stage_file.unlink()
+    proc = run_py(
+        [SCRIPTS / "derive_stage.py", "--root", scaffold, "--print"], cwd=scaffold
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert kitstage.parse(proc.stdout) is not None
+    assert "fingerprint" in proc.stdout
+    assert not stage_file.exists()
 
 
 def test_the_written_file_is_LF_and_parses_back(scaffold):
@@ -526,6 +546,7 @@ def _phased_srs(scaffold):
 
 
 def test_next_phase_prints_max_plus_one(scaffold):
+    """Implements: TC-181"""
     # --next-phase = max(phase over non-draft spine rows) + 1, printed bare so
     # the intake mint helper (WI-388) can shell out and int() the answer when a
     # confirmed scope change opens a new phase. A Drafted row's phase is not yet

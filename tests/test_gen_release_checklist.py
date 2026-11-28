@@ -75,6 +75,7 @@ def gen(root, *extra):
 
 
 def test_phase_filter_drops_deferred_and_keeps_foundation(scaffold):
+    """Implements: TC-033"""
     write_srs(
         scaffold,
         sr_row("SR-001", "Foundation capability", phase="1"),
@@ -131,18 +132,31 @@ def test_tc_citing_only_an_llr_follows_the_parent_sr_phase(scaffold):
 
 
 def test_blank_automated_lands_on_the_human_checklist(scaffold):
-    write_srs(scaffold, sr_row("SR-001", "Cap", verification="Test"))
+    """Implements: TC-033"""
+    write_srs(
+        scaffold,
+        sr_row("SR-001", "Cap", verification="Test"),
+        sr_row("SR-002", "Hand check", verification="Manual"),
+        sr_row("SR-003", "Read check", verification="Inspection"),
+    )
     write_tcs(
         scaffold,
         tc_row("TC-001", "SR-001", tier="Full", automated=""),  # unclassified
         tc_row("TC-002", "SR-001", tier="Full", automated="Yes"),
+        tc_row("TC-003", "SR-001", tier="Release", automated="Yes"),
     )
     proc = gen(scaffold)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     text = checklist(scaffold)
     assert "TC-001" in text, "an unclassified test must not silently drop off"
     assert "TC-002" not in text, "an automated full-tier TC is not a manual item"
-    assert "manual-TC=1" in proc.stdout
+    # LLR-033: every release-tier case is an item, automated or not; a
+    # requirement verified by Manual or Inspection is a human-verified one and
+    # one verified by Test is not.
+    assert "TC-003" in text
+    assert "manual-TC=2" in proc.stdout and "human-SR=2" in proc.stdout
+    assert "**SR-002** [Manual]" in text and "**SR-003** [Inspection]" in text
+    assert "**SR-001**" not in text
 
 
 # --- (d) --version routes under docs/releases/ --------------------------------
@@ -158,10 +172,50 @@ def test_version_writes_the_release_stamped_copy(scaffold):
     assert "checklist-1.2.3.md" in proc.stdout
 
 
+# --- (f) the needs and the provided interfaces reach their sections -----------
+
+
+def test_needs_carry_their_acceptance_and_only_provided_interfaces_are_listed(
+    scaffold,
+):
+    """Implements: TC-033
+
+    LLR-033: each stakeholder need is an item carrying its acceptance intent,
+    and an interface row is an item only when a component owns it and an
+    external party requests or consumes it."""
+    req = scaffold / "docs" / "requirements"
+    (req / "stakeholder-needs.toml").write_text(
+        '[stakeholder.STK-001]\nname = "Operator"\nstatus = "Accepted"\n\n'
+        '[need.SN-001]\nstatus = "Accepted"\nstakeholder_refs = ["STK-001"]\n'
+        'need = "The release can be installed."\n'
+        'acceptance = "A person installs it from the release page alone."\n',
+        encoding="utf-8",
+    )
+    (req / "interfaces.toml").write_text(
+        '[interface.IF-001]\nowner = "CMP-001"\nrequestors = ["external:adopter"]\n'
+        'channel = "cli"\nstatus = "Accepted"\nversion = "v1"\n\n'
+        '[interface.IF-002]\nowner = "CMP-001"\nconsumers = ["CMP-002"]\n'
+        'channel = "call"\nstatus = "Accepted"\nversion = "v1"\n',
+        encoding="utf-8",
+    )
+    proc = gen(scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "SN=1 " in proc.stdout and " IF=1 " in proc.stdout, proc.stdout
+    text = checklist(scaffold)
+    assert (
+        "- [ ] **SN-001** — A person installs it from the release page alone. "
+        "(SN-001)" in text
+    ), text
+    assert "## 4. Cross-project contracts still honored" in text
+    assert "**IF-001**" in text and "external:adopter" in text
+    assert "IF-002" not in text
+
+
 # --- (e) empty/absent registries degrade sanely -------------------------------
 
 
 def test_absent_registries_still_produce_a_sane_checklist(tmp_path):
+    """Implements: TC-033"""
     # No docs/ at all: every input degrades to empty; the script writes a
     # checklist carrying the honest empty-section placeholders and exits 0.
     proc = run_py([SCRIPTS / "gen_release_checklist.py"], cwd=tmp_path)
@@ -171,9 +225,13 @@ def test_absent_registries_still_produce_a_sane_checklist(tmp_path):
     assert "(no stakeholder needs registered)" in text
     assert "every requirement is automated" in text
     assert "no release-tier or manual test cases" in text
+    # LLR-033: the interface and budget sections are left out, not emptied.
+    assert "Cross-project contracts" not in text
+    assert "Performance budgets" not in text
 
 
 def test_fresh_scaffold_example_rows_do_not_count(scaffold):
+    """Implements: TC-033"""
     # A fresh scaffold carries only the -000 example rows — ignored like
     # everywhere else in the kit, so the counts are all zero and the run
     # passes out of the box.

@@ -59,6 +59,11 @@ def test_no_real_budgets_passes(scaffold):
     proc = run_py(["scripts/check_perf.py"], cwd=scaffold)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "no performance budgets" in proc.stdout
+    # LLR-014: an absent budget registry holds no budgets either.
+    (scaffold / "docs" / "requirements" / "performance-budgets.csv").unlink()
+    proc = run_py(["scripts/check_perf.py"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "no performance budgets" in proc.stdout
 
 
 def test_budgets_present_but_no_metrics_skips(scaffold):

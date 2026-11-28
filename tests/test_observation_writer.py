@@ -119,8 +119,13 @@ def _utc(moment):
 )
 def test_the_writer_refuses_and_writes_nothing(repo, args, needle):
     proc = _record(repo, *args)
-    assert proc.returncode != 0, proc.stdout + proc.stderr
+    assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "REFUSED" in proc.stderr and needle in proc.stderr, proc.stderr
+    # One line on standard error opens with the writer's refusal marker.
+    assert any(
+        line.startswith("record_observation: REFUSED")
+        for line in proc.stderr.splitlines()
+    ), proc.stderr
     assert _written(repo) == []
 
 

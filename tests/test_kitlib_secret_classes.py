@@ -246,3 +246,21 @@ def test_pre_wi520_redact_behavior_is_preserved_or_is_the_declared_addition(name
             name,
             probe,
         )
+
+
+# --- 4. The table claims no exhaustiveness ------------------------------------
+#
+# The redactor is deliberately imperfect: a credential of a shape no class
+# declares passes through it, as the floor lets it through, rather than a
+# catch-all pattern redacting every long token.
+
+UNKNOWN_SHAPES = (
+    "token=zq9" + "K" * 40,
+    "secret: " + "abcdefghij" * 4,
+)
+
+
+@pytest.mark.parametrize("text", UNKNOWN_SHAPES)
+def test_a_token_of_an_unknown_shape_passes_both_sides(text):
+    assert _redactor_catches(text) is False, text
+    assert _scanner_catches(text) is False, text

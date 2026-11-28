@@ -97,7 +97,7 @@ def _real_repo_snapshot(tmp_path):
 
 
 def test_how_sw_view_renders_from_the_module_map(tmp_path):
-    """Implements: TC-078"""
+    """Implements: TC-078, TC-038"""
     # WI-039: with a committed symbol-mode module map, PROJECT_STATE gains the
     # How (SW architecture) view — a view of the code-map view; without one
     # (files-mode / absent) the tab is simply omitted.
@@ -111,14 +111,51 @@ def test_how_sw_view_renders_from_the_module_map(tmp_path):
     assert "src/m" in text and "add" in text
 
 
+def test_the_software_view_keeps_modules_with_a_public_function_and_files_mode_omits_it(
+    tmp_path,
+):
+    """Implements: TC-078"""
+    # The view's modules are those the source scan finds carrying at least one
+    # public function: a module holding only a class, or only a private
+    # function, is left out. Under the declared files mode the scan gives the
+    # view no module, and the tab is omitted.
+    gt = load_script("gen_trajectory")
+    make_repo(tmp_path)
+    write_arch_src(tmp_path)
+    (tmp_path / "src" / "klass.py").write_text(
+        '"""A class only."""\n\n\nclass Thing:\n    def run(self):\n        return 1\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "src" / "priv.py").write_text(
+        '"""Private only."""\n\n\ndef _hidden():\n    return 1\n', encoding="utf-8"
+    )
+    assert [m["name"] for m in gt.sw_modules(tmp_path)] == ["src/m"]
+    (tmp_path / "docs" / "stack.ini").write_text(
+        "[arch-map]\nmode = files\n", encoding="utf-8"
+    )
+    assert gt.sw_modules(tmp_path) == []
+    assert gen(tmp_path).returncode == 0
+    assert "How (SW architecture)" not in html_of(tmp_path)
+
+
 def test_cycle_refuses_to_render(tmp_path):
+    """Implements: TC-038"""
     make_repo(
         tmp_path,
         "WI-001,A,scripts,,WI-002,queued,d\nWI-002,B,scripts,,WI-001,queued,d\n",
     )
     proc = gen(tmp_path)
     assert proc.returncode == 1 and "cycle" in proc.stderr
+    assert "gen_trajectory: ERROR - dependency cycle" in proc.stderr
     assert not (tmp_path / "PROJECT_STATE.html").exists()
+    # An id the check's loader refuses is refused the same way: a malformed
+    # work-item id is printed on its error line and nothing is written.
+    bad = tmp_path / "bad"
+    make_repo(bad, "WI-001,A,scripts,,,queued,d\nWI-abc,B,scripts,,,queued,d\n")
+    proc = gen(bad)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "gen_trajectory: ERROR - malformed work-item id" in proc.stderr
+    assert not (bad / "PROJECT_STATE.html").exists()
 
 
 # --- WI-056: the How-SW panel becomes a real interface graph --------------------
@@ -759,6 +796,8 @@ def test_wi272_deferred_and_blocked_are_never_rewritten_as_queued(tmp_path):
 
     Sharing a swatch is fine and stays (minting two more hues would worsen the
     live U5 near-duplicate residue); rewriting the STATUS is the defect.
+
+    Implements: TC-038
     """
     make_repo(tmp_path, SIX_STATUS_WIS)
     assert gen(tmp_path).returncode == 0
@@ -1220,7 +1259,7 @@ FOUR_CMPS = (
 
 
 def test_how_sw_collapses_above_component_threshold(tmp_path):
-    """Implements: TC-088, TC-102"""
+    """Implements: TC-088, TC-102, TC-038"""
     # > 3 top-level components -> the root layer holds four component blocks, each a
     # descend container (double-click / Enter to explode into its modules).
     containerize(tmp_path)

@@ -301,7 +301,9 @@ def test_mutation_removing_the_csv_clears_the_stray_finding(tmp_path):
 )
 def test_the_directory_is_the_status(tmp_path, where, expected):
     """`active/<branch>/` is the only status two levels deep, so the status is
-    the FIRST path component — a rule the file's own parent cannot express."""
+    the FIRST path component — a rule the file's own parent cannot express.
+
+    Implements: TC-443"""
     write_spec(tmp_path, where, "WI-001")
     for name, mod in MODULES:
         rows = mod.read_spec_rows(tmp_path / "docs" / "work")
@@ -332,7 +334,9 @@ def test_terminal_history_reads_from_its_archive_home(tmp_path):
     logical set of rows split across two directory trees, so a terminal row
     relocated one directory deeper is neither lost nor duplicated, and a repo
     with an open row still in `docs/work/` and terminal history already moved
-    reads BOTH halves as a single ordered registry."""
+    reads BOTH halves as a single ordered registry.
+
+    Implements: TC-443"""
     write_spec(tmp_path, "queued", "WI-001", order=0)
     write_archived_spec(
         tmp_path, "cancelled", "WI-002", order=1, deliverable="why it never will"
@@ -720,6 +724,7 @@ MALFORMED = {
 
 @pytest.mark.parametrize("kind", sorted(MALFORMED))
 def test_the_validator_reports_a_malformed_spec_and_names_the_file(tmp_path, kind):
+    """Implements: TC-443"""
     path = tmp_path / "docs" / "work" / "queued" / "WI-001-thing.md"
     path.parent.mkdir(parents=True)
     path.write_text(MALFORMED[kind], encoding="utf-8", newline="\n")
@@ -734,6 +739,7 @@ def test_the_validator_reports_a_malformed_spec_and_names_the_file(tmp_path, kin
 def test_the_scheduler_and_coordinator_skip_a_malformed_spec_silently(
     tmp_path, capsys, kind
 ):
+    """Implements: TC-443"""
     path = tmp_path / "docs" / "work" / "queued" / "WI-001-thing.md"
     path.parent.mkdir(parents=True)
     path.write_text(MALFORMED[kind], encoding="utf-8", newline="\n")
@@ -747,7 +753,9 @@ def test_the_scheduler_and_coordinator_skip_a_malformed_spec_silently(
 
 def test_an_unknown_status_directory_is_refused_not_bucketed(tmp_path):
     """The catch-all failure this repo has made twice: a directory nobody
-    declared must be a refusal naming the file, never a silent `queued`."""
+    declared must be a refusal naming the file, never a silent `queued`.
+
+    Implements: TC-443"""
     write_spec(tmp_path, "in-review", "WI-001")
     errors = []
     assert ctraj.read_registry_rows(csv_path(tmp_path), errors) == []
@@ -848,7 +856,9 @@ def test_the_validator_runs_clean_over_a_folder_registry(tmp_path):
 
 def test_the_validator_fails_the_run_on_a_stray_csv(tmp_path):
     """A resurrected CSV is an ERROR at the exit code, not a warn: it is a
-    second encoding of the registry that nothing reads."""
+    second encoding of the registry that nothing reads.
+
+    Implements: TC-037"""
     _validator_repo(tmp_path)
     write_csv(tmp_path, [{"WI-ID": "WI-001", "Title": "csv", "Status": "done"}])
     proc = run_py([SCRIPTS / "check_trajectory.py"], cwd=tmp_path)
