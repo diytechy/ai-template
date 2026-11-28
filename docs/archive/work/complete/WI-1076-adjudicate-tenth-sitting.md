@@ -2,7 +2,7 @@
 id = "WI-1076"
 title = "adjudicate: the tenth sitting, F-4's slice 3 (C1 and C2) and WI-1072's two rows: 50 amended rows"
 workstream = "process"
-specref = "docs/reviews/wi-1074-adjudicate-ninth-sitting/001-ADJUDICATE-ee3f528.md"
+specref = ""
 sr_refs = ["SR-006", "SR-028", "SR-031", "SR-043", "SR-046", "SR-139", "SR-146", "SR-148", "SR-154", "SR-156", "SR-157", "SR-167", "SR-168", "SR-170", "SR-173", "SR-178", "SR-208", "SR-209", "SR-215", "SR-220", "SR-222", "SR-223", "SR-225", "SR-227", "SR-229", "SR-230", "SR-231", "SR-232", "SR-234", "SR-235", "SR-237", "SR-239", "SR-240", "SR-241", "SR-243", "SR-244"]
 needs = ["WI-1072"]
 buildtier = "medium"
@@ -11,6 +11,50 @@ brief = "combined"
 adjudicates = ["amendment:LLR-028", "amendment:LLR-031", "amendment:LLR-040", "amendment:LLR-044", "amendment:LLR-047", "amendment:LLR-056", "amendment:LLR-058", "amendment:LLR-075", "amendment:LLR-137", "amendment:LLR-280", "amendment:LLR-288", "amendment:LLR-140", "amendment:LLR-151", "amendment:LLR-207", "amendment:LLR-247", "amendment:LLR-259", "amendment:LLR-262", "amendment:LLR-307", "amendment:LLR-339", "amendment:LLR-340", "amendment:LLR-014", "amendment:TC-014", "amendment:TC-028", "amendment:LLR-046", "amendment:LLR-313", "amendment:LLR-314", "amendment:LLR-367", "amendment:LLR-337", "amendment:LLR-254", "amendment:LLR-255", "amendment:LLR-264", "amendment:LLR-265", "amendment:LLR-293", "amendment:LLR-294", "amendment:LLR-162", "amendment:LLR-283", "amendment:LLR-335", "amendment:LLR-345", "amendment:LLR-347", "amendment:LLR-355", "amendment:LLR-290", "amendment:LLR-269", "amendment:LLR-305", "amendment:LLR-301", "amendment:LLR-306", "amendment:LLR-310", "amendment:LLR-316", "amendment:LLR-338", "amendment:LLR-359", "amendment:TC-398"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-28. The tenth
+combined adjudication sitting judged the 50 rows its `adjudicates` names
+(Gemini Neon, 455 seconds, one session, on a 297,839-character brief
+composed at `fa26be469`), holding F-4's sittings C1 and C2 as one. Its
+verdict (`docs/reviews/wi-1076-adjudicate-tenth-sitting/001-ADJUDICATE-fa26be4.md`,
+`0f39e787a`) was recorded by `record_outcome` (`322890622`), and the act
+it derives is taken whole. No operator ruling was needed: the act's first
+snapshot was tested read-only and read no refusal, and `trace.py --strict`
+passes after it.
+
+- **Re-accepted (`7422266b4`), all 50 rows; none left owed** (the act's
+  ledger entry, seq 200, keeps none).
+  CLARITY (24): the nine rows that gain a `constrains` link alone (LLR-031,
+  LLR-047, LLR-247, LLR-288, LLR-335, LLR-338, LLR-347, LLR-355, LLR-367),
+  each judged as moving no obligation, since the unmoved Detail already
+  states the linked contract; and fifteen whose text drops implementation
+  names and gains links the text already states (LLR-207, LLR-254,
+  LLR-259, LLR-262, LLR-264, LLR-280, LLR-290, LLR-293, LLR-294, LLR-305,
+  LLR-307, LLR-310, LLR-314, LLR-316, LLR-340).
+  MEANING+BLESS (26): LLR-014 and TC-014, LLR-028 and TC-028, LLR-040,
+  LLR-044, LLR-046, LLR-056, LLR-058, LLR-075, LLR-137, LLR-140, LLR-151,
+  LLR-162, LLR-255, LLR-265, LLR-269, LLR-283, LLR-301, LLR-306, LLR-313,
+  LLR-337, LLR-339, LLR-345, LLR-359 and TC-398. Most add the exit codes,
+  output lines or refusals their newly linked interfaces state. Three
+  change what an accepted row promised: LLR-283's import boundary relaxes
+  from importing nothing to the standard library and the kernel's id
+  reading; LLR-056's terminal-outcome cards become merged, cancelled and
+  partial, read from the merge slot's outcome vocabulary; and LLR-137's
+  and LLR-301's routed `sr_refs` gain SR-173 and SR-229.
+- **LLR-014**, the ninth sitting's MEANING row, is blessed on slice 3's
+  answer (an unmeasured fail-level budget prints a WARN marked as a skip;
+  IF-147's baseline-update refusal and IF-167's report stated), with
+  TC-014 beside it. It leaves the owed list.
+- **MEANING, not blessed: none. RETURN: none** (no first acceptance was in
+  scope). No follow-up is owed from this sitting.
+- **Held out** (WI-1024's plan, D11): LLR-421, LLR-422, TC-531 and TC-532
+  stay `Drafted` until slice 5. **Not shown:** IF-312 and CMP-006 still
+  drift in their off-spine registries, and the `Drafted` interface rows
+  stay so.
+
+No spine row now differs from its recorded copy.
 
 ## Context
 
@@ -65,11 +109,11 @@ derives, its first snapshot tested read-only before it is taken, and
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1076-adjudicate-tenth-sitting/`, as the adjudicator
       returned it, and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken in its own commit; a row the
+- [x] The act `compose_act` derives is taken in its own commit; a row the
       act leaves owed is listed. A refusal of any other kind goes to the
       operator.
-- [ ] Each MEANING amendment is listed in the Deliverable with its finding,
+- [x] Each MEANING amendment is listed in the Deliverable with its finding,
       and its follow-up is filed or named.

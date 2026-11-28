@@ -10,9 +10,10 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023) and
 F-7 (WI-1027) are merged, and so are F-4's slices 1 to 3 (WI-1024), with
 the rows beside them (WI-1045, WI-1070 to WI-1073 in the seventh session).
-Nine adjudication sittings have run; the ninth (WI-1074) blessed 49 of 50
-amendments and accepted all 10 new rows. Owed now: F-4's slice 3 (48 rows,
-its sittings C1 and C2) and WI-1072's LLR-359 and TC-398. **Start at §0.**
+Ten adjudication sittings have run; the tenth (WI-1076, eighth session)
+blessed all 50 amendments, F-4's slice 3 and WI-1072's two rows, so no
+spine row differs from its recorded copy. Next: WI-1075, then F-4's
+slice 4. **Start at §0.**
 
 ## 0. Resume here (2026-11-24, end of the seventh session)
 
@@ -21,7 +22,9 @@ worktree is open, `D:/ai-template-wt-wi1024` (F-4, `maint/wi-1024` at
 `a76ffcd3c`, clean, merged into trunk, nothing unmerged); no builder is
 running. **First run `git log --oneline -3` and `git status --short` in it.**
 
-1. **The tenth sitting.** File it first: every spine row owed on trunk.
+1. **The tenth sitting: done in the eighth session** (WI-1076, §10's
+   last line; every row blessed, none left owed). What it ran, kept for
+   the next sitting's recipe: file every spine row owed on trunk.
    That is F-4's slice 3 (`docs/plans/WI-1024/slice-3.md` §5: C1, 23 rows,
    LLR-014 among them answering the ninth sitting; C2, 25 rows) and
    WI-1072's LLR-359 and TC-398 (amendments). All are amendments; no new
@@ -1516,3 +1519,12 @@ Append one line per step taken: the item, what happened, the commit.
   regen `3a187cd39`; smoke `4014 passed, 3 skipped`. WI-1075 filed
   `e12781779` from slice 3's IF-144 proposal and critiqued (Sol four
   findings, Hydrogen one, all adopted), with this hand-off.
+- 2026-11-28 (eighth session, from the projects root): the tenth sitting,
+  WI-1076 (filed `fa26be469`; 50 amendment tokens, slice 3's C1 and C2
+  held as one, brief 297,839 characters; Neon 455 s, combined, amendment
+  only): all 50 blessed, 24 CLARITY and 26 MEANING+BLESS, LLR-014 among
+  them on slice 3's answer. Verdict `0f39e787a`, recorded `322890622`,
+  re-acceptance `7422266b4` (act seq 200, none kept; the first snapshot
+  tested read-only, `trace.py --strict` clean after it), closed with this
+  line. No spine row now differs from its recorded copy; LLR-421, LLR-422,
+  TC-531 and TC-532 stay `Drafted` for slice 5.
