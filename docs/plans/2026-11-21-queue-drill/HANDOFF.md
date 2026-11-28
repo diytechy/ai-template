@@ -8,24 +8,72 @@ reading before starting.
 **Where the drill stands.** Waves A and B are merged, and WI-1036 and
 WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023) and
-F-7 (WI-1027) are merged, and so are F-4's slices 1 to 3 (WI-1024), with
-the rows beside them (WI-1045, WI-1070 to WI-1073 in the seventh session).
-Ten adjudication sittings have run; the tenth (WI-1076, eighth session)
-blessed all 50 amendments, F-4's slice 3 and WI-1072's two rows, so no
-spine row differs from its recorded copy. WI-1075 is merged (its
-LLR-516 and TC-613 owe a first acceptance); F-4's slice 4 is building in
-its worktree. **Start at §0.**
+F-7 (WI-1027) are merged, and so are F-4's slices 1 to 4 (WI-1024), with
+the rows beside them (WI-1045, WI-1070 to WI-1073 in the seventh session;
+WI-1075, WI-1077 and WI-1078 in the eighth). Twelve adjudication sittings
+have run; the tenth to twelfth (WI-1076, WI-1079, WI-1080, eighth session)
+judged slices 3 and 4 and the checker-census rows, and no spine row differs
+from its recorded copy. `Drafted` spine rows left: LLR-421, LLR-422,
+TC-531, TC-532 (slice 5) and TC-639 (returned; WI-1081). Next: WI-1081,
+then F-4's slice 5. **Start at §0.**
 
-## 0. Resume here (2026-11-24, end of the seventh session)
+## 0. Resume here (2026-11-28, end of the eighth session)
 
 Trunk `refactor_again` is clean at this hand-off's commit. One drill
 worktree is open, `D:/ai-template-wt-wi1024` (F-4, `maint/wi-1024` at
-`a76ffcd3c`, clean, merged into trunk, nothing unmerged); no builder is
-running. **First run `git log --oneline -3` and `git status --short` in it.**
+`9b8691df1`, clean, merged into trunk at `4fa830b8a`, nothing unmerged); no
+builder is running. **First run `git log --oneline -3` and `git status
+--short` in it.** The eighth session ran from `C:\Projects`, not the
+repository root, at the operator's wish (so the repository's root files
+are not the session's own instructions); commands ran through absolute
+paths and subshells.
 
-1. **The tenth sitting: done in the eighth session** (WI-1076, §10's
-   last line; every row blessed, none left owed). What it ran, kept for
-   the next sitting's recipe: file every spine row owed on trunk.
+1. **WI-1081** (TC-639's follow-up, filed at WI-1079's close, not yet
+   critiqued): TC-639 names the assumption gate's four steps and verifies
+   the rows its tests drive (LLR-516's absent-input protocol and the steps'
+   design rows, LLR-242 to LLR-244 as the code confirms). Critique it (Sol
+   and Hydrogen; expect `planmode`), build, review, merge; TC-639 then goes
+   to the next sitting with whatever else is owed. Ranges at launch: TC
+   from 640 (no LLR expected).
+2. **F-4's slice 5** (the strictness): fast-forward the branch to trunk
+   (`git -C D:/ai-template-wt-wi1024 merge --ff-only refactor_again`) and
+   brief it from `brief-1024-s4.md` and the plan's slice-5 entry. Slice 4's
+   §6 carries: IF-075 stays reached through its naming case TC-161 (ruled,
+   option (b)), as do IF-271 to IF-275; the repeat check names five strips
+   (TC-301's IF-054, IF-073, IF-264, IF-265; TC-253's IF-176); LLR-421,
+   LLR-422, TC-531 and TC-532 turn their warn-first sentence strict and go
+   to the sitting after the slice. Ranges at launch: LLR from 542, TC from
+   642.
+3. **The smoke tier's membership** is at 4,053 of `max-tests = 4060`
+   (`docs/stack.ini`); slice 5 or WI-1081 will likely cross it. Re-stamp
+   with the reason and about 4% headroom (§9), not current+1.
+4. **To file** (found in the eighth session; critique each before a
+   build): the carrier migration's interface-shape arm writes two channel
+   lines for a row carrying both a channel and retired cells, so the run
+   raises a TOML error and writes nothing (`slice-4.md` §6 item 19), and a
+   carrier-migration run that finds a loss has already written the lossy
+   file (§6's design smells): one row on the carrier migrator; a gated
+   acceptance-record finding also prints as `FINDING (integrity)`
+   (WI-1077's Deliverable, "found, not fixed"); `spec_move.py` relinks a
+   Deliverable link written for the spec's final location one directory
+   too deep (WI-1077's Deliverable).
+5. **Then:** WI-1039 on a quiet box; F-5 (WI-1025) after F-4 closes. Brief
+   every builder from the scratchpad's briefs (`brief-1075.md` for a
+   planned row, `brief-1024-s4.md` for a slice) or `common-rules.md`.
+6. **For the operator:**
+   - A push: the remote is at `ae0d328e2` (the seventh session's end);
+     trunk is ahead of it by the eighth session's commits (52 at this
+     hand-off's commit).
+   - Scratch folders to delete by hand: `D:/rt*` (`D:/rt1024`, `D:/rt1072`,
+     `D:/rt1075`, `D:/rt1077`, `D:/rt1078`, `D:/rtm` among them) and
+     `D:/review-tmp/2026-11-23-wi1060`, `D:/review-tmp/2026-11-24-wi1070`.
+
+Done in the eighth session, kept as the recipe for the next ones:
+
+1. **The tenth sitting** (WI-1076, §10; every row blessed, none left
+   owed); the eleventh and twelfth (WI-1079, WI-1080) ran the same way,
+   two sittings because slice 4's 68 tokens composed to 435K. What the
+   tenth ran: file every spine row owed on trunk.
    That is F-4's slice 3 (`docs/plans/WI-1024/slice-3.md` §5: C1, 23 rows,
    LLR-014 among them answering the ninth sitting; C2, 25 rows) and
    WI-1072's LLR-359 and TC-398 (amendments). All are amendments; no new
@@ -38,36 +86,6 @@ running. **First run `git log --oneline -3` and `git status --short` in it.**
    `trace.py --strict` after any flips), close. WI-1072's composition check
    now refuses any brief carrying an identity line its composer did not
    write; a real dry compose passed it (`0de9125ad`).
-2. **WI-1075: merged in the eighth session** (`1f5439f1a`, §10). Its
-   new `Drafted` LLR-516 and TC-613 go to the next sitting as first
-   acceptances (IF-144, off-spine, stays `Drafted`); its two found defects
-   are filed as WI-1077 and WI-1078, uncritiqued. What it was:
-   (IF-144's checker protocol, a census test): critiqued and
-   its dispositions applied at this hand-off's commit (`planmode =
-   "single"`, parent SR-006, the discovery rule and bound stated). Build
-   it (plan first) before F-4's slice 5. Ranges at launch: LLR from 516, TC
-   from 613.
-3. **F-4's slice 4** (CMP-006's population, about 98 interfaces, likely two
-   sittings D1 and D2): brief it from `brief-1024-s3.md`, fast-forwarding
-   the branch to trunk first (`git -C D:/ai-template-wt-wi1024 merge
-   --ff-only refactor_again`). Carry from slice 3's §6: LLR-288 may become
-   IF-054's and IF-073's row; IF-271 to IF-275 stay reached through their
-   naming cases (IF-274's unstated parse failure goes to LLR-300's next
-   amendment; IF-272 and IF-273 wait for LLR-270's next amendment, IF-247
-   and IF-248 stay on LLR-290); TC-301's repeated IF-264 is slice 5's.
-   Then slice 5 (the strictness) once slice 4's sittings and WI-1075 land.
-4. **The smoke tier's membership** is at 4,017 of `max-tests = 4060`
-   (`docs/stack.ini`); slice 4 or WI-1075 may cross it. Re-stamp with the
-   reason and about 4% headroom (§9), not current+1.
-5. **Then:** WI-1039 on a quiet box; F-5 (WI-1025) after F-4 closes. Brief
-   every builder from the scratchpad's briefs (`brief-1070.md` for a
-   planned row, `brief-1024-s3.md` for a slice) or `common-rules.md`.
-6. **For the operator:**
-   - A push: trunk is ahead of the remote by 133 commits, from
-     `80d64a5f3`.
-   - Scratch folders to delete by hand: `D:/rt*` (`D:/rt1024`, `D:/rt1072`,
-     `D:/rtm` among them) and `D:/review-tmp/2026-11-23-wi1060`,
-     `D:/review-tmp/2026-11-24-wi1070`.
 
 Not filed, noted for WI-1018's list or a later row:
 - IF-231's notes still describe the reach as through the owner's design
@@ -101,10 +119,30 @@ Not filed, noted for WI-1018's list or a later row:
   (slice 3's §6 item 16).
 - `tests/test_migrate_vocabulary_record.py` has an unused import (ruff
   F401), outside the smoke lint.
+- The traceability check's judging step reads the interface registry from
+  disk although its contract says it does no I/O (`slice-4.md` §6).
+- TC-153, TC-160, TC-229 and TC-246 keep inherited code names in their
+  methods; their evidence cells changed in slice 4, which owes no act, so
+  the next amendment touching each scrubs them (`slice-4.md` §6 item 18).
+  Thirteen accepted test cases state fewer clauses than their rows (left,
+  as slice 3 left its own; the coordinator's call in slice 4's review).
+- The `assumption-evidence` step of a fresh scaffold names
+  `docs/test/observations/` until a first record is written (WI-1078, by
+  design; the RESYNC entry says so).
 
-Scratch tools, in the seventh session's scratchpad
-(`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/3f3a88bd-e950-46b6-8d3e-0f9f3ffb7f42/scratchpad`,
-which may be cleared; it holds copies of the sixth session's tools too):
+Scratch tools, in the eighth session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/dbc97c95-1d6f-44fe-8924-7b4c8d5bb4ac/scratchpad`,
+which may be cleared; it holds copies of the sixth and seventh sessions'
+tools too, and the seventh's are still at
+`C:/Users/Peter/AppData/Local/Temp/claude/c7f79f946836b9a2/86f372ab-4248-478b-a670-bae5688ff619/scratchpad`).
+New in the eighth: `mkhalf4.py` (a slice's sitting-half review material,
+picking headings by level), `join_append.py <file> <branch>` (a registry
+conflict where both sides appended whole rows), `join_resync_1077.py` (a
+RESYNC keep-both join restoring the shared closing line the conflict
+folds), `crit4/write_crit4.py`, `brief-1075.md`, `brief-1077.md`,
+`brief-1078.md`, `brief-1024-s4.md`, and under `sit/` `mkspecs-1079.py`,
+`close_1079.py`, `close_1080.py`, `preface-1076-src.md` (amendment only)
+and `preface-1079-src.md` (combined with first acceptances).
 - `resolve.py <file> ours|theirs|both ...` resolves conflict hunks in
   order; `showhunks.py <file> [width]` prints them with long lines cut;
   `check3way.py <base> <ours> <theirs> <registry>...` checks a merged TOML
@@ -841,6 +879,13 @@ to 515 and TC 606 to 612; WI-1073 none. Next free: LLR 516, TC 613, IF 337.
 End of the seventh session: slice 3, WI-1045, WI-1072 and WI-1073 minted
 no ids; WI-1075 filed. Trunk's marks: SR 251, LLR 495, TC 588, IF 326, WI
 1075. Next free: LLR 496, TC 589, IF 327.
+Eighth session: WI-1075 used LLR-516 and TC-613 (range LLR 516 to 518, TC
+613 to 616); slice 4 used LLR-526, LLR-531, LLR-534, TC-624, TC-629 and
+TC-633 (range LLR 519 to 535, TC 617 to 635); WI-1077 minted none (LLR 536
+to 538, TC 636 to 638); WI-1078 used TC-639 (LLR 539 to 541, TC 639 to
+641). WI-1076 to WI-1081 filed. Trunk's marks at the end: SR 251, LLR 534,
+TC 639, IF 326, WI 1081. Next ranges: WI-1081 TC from 640; slice 5 LLR
+from 542, TC from 642.
 
 WI-1019 used LLR-395 only; its TC range went unused and passes to WI-1021,
 which used LLR-396 and LLR-397, TC-457 to TC-461 and IF-326; the rest of its
@@ -1548,3 +1593,40 @@ Append one line per step taken: the item, what happened, the commit.
   `994631de8`; smoke `4020 passed, 3 skipped`, the census modules `88
   passed`. WI-1077 and WI-1078 filed `674e6cc49` (D5, D6). Worktree
   removed. Trunk's marks: SR 251, LLR 516, TC 613, IF 326, WI 1078.
+- 2026-11-28 (eighth session, after the 14:10 rate-limit reset): WI-1077
+  and WI-1078 critiqued (`8c534943e`: Sol's MAJOR on WI-1078 adopted, the
+  naming added without changing what the gate fails; `planmode = "single"`
+  for both), planned (WI-1078's D5 narrowed: IF-230 keeps its command
+  form), built, reviewed and merged. WI-1078: round 1 Hydrogen APPROVE,
+  Sol one MINOR (TC-639's `verifies` repeated IF-230; dropped), round 2
+  Sol APPROVE; merged `a1438a0ed`, regen `12b3beec3`; smoke `4023 passed,
+  3 skipped`. WI-1077: round 1 Sol and Hydrogen APPROVE; merged
+  `81bdf052e` (RESYNC keep-both with the shared closing line restored),
+  regen `10235afe1`; smoke `4025 passed, 3 skipped`. F-4's slice 4 built
+  (96 of CMP-006's 97 interfaces; IF-075 left on TC-161, option (b);
+  IF-308 linked to LLR-358; 59 accepted rows, 49 amended, 10 by the link
+  alone; new LLR-526/TC-624, LLR-531/TC-629, LLR-534/TC-633); round 1 in
+  five sessions (Hydrogen APPROVE both halves; Sol ten MINORs, nine
+  adopted, one dismissed: four test cases changed in evidence only), round
+  2 Hydrogen APPROVE and Sol one MINOR (LLR-393's Founded test), round 3
+  Sol APPROVE. Merged `4fa830b8a` (registries joined, both sides appended
+  whole rows; three-way check clean; watermark bumped to LLR 534; its
+  message's "60 rows, 50 amended" should read 59 and 49), regen
+  `b05eae61e`; smoke `4050 passed, 3 skipped`, slow modules `315 passed`.
+  Interface coverage: 233 through a constraining design row, 6 through a
+  naming case, none unreached.
+- 2026-11-28 (eighth session): the eleventh and twelfth sittings, filed
+  `0f90de0ce` (68 tokens composed to 435K, so slice 4's halves ran apart).
+  WI-1079 (D1 and the census rows, 238,119 characters, Neon 453 s): 30
+  amendments blessed (6 CLARITY, 24 MEANING+BLESS); ACCEPT LLR-516, TC-613,
+  LLR-526, TC-624; RETURN TC-639 (it verifies LLR-242 alone while its tests
+  drive four steps and LLR-516's protocol). Verdict `40d6caeba`, recorded
+  `5e45f658f`, re-acceptance `dadba937d` (act seq 201; D2's 29 kept),
+  first acceptance `4dbfcf1f8` (seq 202), closed `8c88df4d1` with WI-1081
+  filed for TC-639. WI-1080 (D2, 224,415 characters, Neon 414 s): 29
+  amendments blessed (11 CLARITY, 18 MEANING+BLESS); ACCEPT LLR-531,
+  TC-629, LLR-534, TC-633. Verdict `4528280be`, recorded `5f46b6cfc`,
+  re-acceptance `0200eb4fb` (seq 203, none kept), first acceptance
+  `674816165` (seq 204), closed with this hand-off. No spine row differs
+  from its recorded copy. Trunk's marks: SR 251, LLR 534, TC 639, IF 326,
+  WI 1081.
