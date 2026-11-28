@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-11-16 (db12d3857)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-11-24 (86cb4f806)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (4dbfcf1f8)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (0200eb4fb)._
 _Baseline: `docs/test/test-cases.toml` copied 2026-11-28 (4dbfcf1f8)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 203, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 204, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,72 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 4 chain(s): SR-036, SR-140, SR-157, SR-205</summary>
-
-## SR-036 — Deliberate re-sync integration
-
-> **Requirement.** A re-sync of an existing adoption shall integrate relevant kit updates without clobbering the adopter's filled-in files, per the documented re-sync procedure — take kit-owned scripts/hooks wholesale, regenerate generated docs, and preserve filled-in registries/config.
-
-> **Rationale.** Realizes SN-001 and SN-007 — picking up kit updates is a deliberate diff-and-merge, not a mechanical operation: bootstrap.py supplies the docs/kit-version stamp and --force (SR-011), while the operator makes the overwrite-vs-preserve call, aided by the downstream-resync skill.
-
-
-### LLR LLR-531 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-531
-- **SR-Refs**: SR-036
-- **Title**: A migration rewrites an interface registry still in the earlier shape to one owner, its far side and a channel, reporting every call it does not make
-- **Detail**: Run over a repository's interface registry whose rows each carry no channel cell or are already in the current shape, a channel and no retired cell, the interface-shape migration rewrites in place each row of the first kind, the example row excepted, keeping the registry's comments, its row order and every other cell as written: it drops the retired provider, requirement-reference, signal and signal-note cells, gives the row its owner, the stated provider when there is one, else, when its owner is a design row naming exactly one module, that module, and adds a channel seeded from that owner, or from the owner as written where it derives none: bytes for an external party, file for an owner naming a directory, with a trailing slash, or a file carrying an extension, and call for any other. Every judgement it does not make is reported beside its row, after a first line counting the rows it rewrote: an owner it cannot derive is left as written and named for the adopter to supply, each dropped requirement reference is listed, and each seeded channel is named for the adopter to confirm. A row still carrying a contract cell keeps it and is named on every run. A row in the current shape is left as it is, so a second run rewrites nothing. Its check mode reports what a writing run would and writes nothing. As a command it prints each report line and whether it wrote the registry, and exits 0.
-- **Rationale**: An adopter's interface registry from before the owner and channel shape still carries the retired cells after an upgrade; a mechanical rewrite that keeps every other byte and names each call it could not make lets the upgrade land without hand-editing every row, while those calls stay the adopter's.
-- **TestRefs**: TC-629
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-103
-
-### TC TC-629 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-629
-- **Verifies**: SR-036;LLR-531
-- **Level**: Unit
-- **Method**: Migrate an interface registry in the earlier shape under a header comment whose three rows each carry the retired cells and a contract cell: one naming a provider, one owned by a design row naming one module and carrying a notes cell, and one owned by a requirement no cell derives. Run it writing; run it over a fresh copy in check mode, then writing, then writing again; and run the migration as a command in check mode over the earlier shape. Migrate a registry whose rows' stated providers are an external party, a directory, a file carrying an extension and a module, beside an example row in the earlier shape.
-- **Tier**: Smoke
-- **Expected**: The writing run rewrites the registry: the provider and the design row's module become owners, the underivable owner is left as written and named, no retired cell survives, each row gains a channel and keeps its far side, and the comment, the first row's contract cell and the notes cell stay as written; the report's first line counts three rows, and it lists the first row's dropped requirement references and names the second row's seeded channel. The check mode writes nothing and counts three rows. Over the rewritten registry a further run writes nothing, counts no row, and names each row still carrying a contract cell. The command prints the count, names the underivable owner, says nothing was written, leaves the file as it was and exits 0. The external party's row is seeded bytes, the directory's and the file's file and the module's call, the report names a seeded file channel, and the example row keeps its earlier shape and is not counted among the four rows rewritten.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_migrate_carrier.py::test_the_if_shape_cli_reports_and_honours_check; tests/test_migrate_carrier.py::test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells; tests/test_migrate_carrier.py::test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing; tests/test_migrate_carrier.py::test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_example
-
-## SR-140 — Each acceptance is recorded by a copy riding its own acceptance commit
-
-> **Requirement.** The kit shall record each acceptance as a byte-for-byte copy of the accepted rows' live text riding the same reviewed commit as the acceptance itself - so the commit, its date and its author come from git rather than from a cell, and the transition accepted and the acting reviewer that accepted it are distinguishable BY QUERY, an acceptance delegated to automation on a tier the declared acceptance level released from an operator one.
-
-> **Rationale.** Acceptance STATE is already the row's own Status - the stage derivation reads those cells and reads no other source - so a separate ledger is a second home for a fact the row already carries, and three of its seven columns duplicated cells outright (Decision=accepted|meaning IS Status; superseded IS SupersededBy). What a ledger gets right is the BASELINE ITSELF: answering 'has this been accepted' by walking git for the newest commit where a row read Verified is sound only while every amendment flips its row in the same commit - which is neither the sanctioned staged-amendment path nor the acceptance ladder, so the walk returns HEAD and the diff is empty BY CONSTRUCTION on exactly the rows a sitting exists to judge.
-The record is therefore a copy, beside the registries, of the accepted rows' text: the first record copies the registries whole, and each later acceptance copies the rows it accepts byte for byte from live, riding the SAME reviewed commit as the acceptance. Three things follow. First, the commit, its date and its author come FROM that commit, so no cell has to carry them and no cell can lie about them. Second, the record is diffable by every git tool and by eye, since it keeps the registries' own files, row order and comments - a record only a script can read is a record only a script can audit. Third, the copy MUST ride the acceptance commit, because riding it is the only thing that makes "this copy is what was blessed" decidable. Anti-laundering rests on the MIRR… [1943 more chars — read the registry row]
-
-
-### LLR LLR-534 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-534
-- **SR-Refs**: SR-140
-- **Title**: Each act that copies a registry appends one numbered act-ledger entry, and a ledger with any fault is refused whole
-- **Detail**: Beside the record's copies, the act ledger holds one entry for each act that copied a registry, the seed included, and none for an act that copied nothing. An entry carries a sequence number one above the highest already present, so two acts naming the same rows on the same day stay two entries; the act's ISO day; the ids of the compared tiers' rows the act carried into acceptance, the needs file's needs and stakeholders among them; the ids its re-accept option named; and, only when the act named one, the verdict file that ruled those rows; the files it copied and the rows it kept are LLR-361's. A ledger whose text does not parse, whose entry misses or mistypes a field or holds an id not of the kit's id syntax, whose verdict is not a non-empty path, or whose sequence numbers are not unique and increasing in file order, is refused whole: no reader takes the entries it could read. A snapshot act over such a ledger is refused, naming the ledger, before it moves any byte of the record; the always-on integrity check reports it; and the accepted-risk reading finds no anchor through it. The record's prose stamp beside the ledger is prose that nothing parses.
-- **Rationale**: Which act accepted a row is a fact the record's history must answer by query, and the prose stamp is text nothing parses, so each act writes a typed, numbered entry; numbering keeps two identical acts on one day distinct, so the latest act always moves an anchor. A ledger read in part would let a reader silently miss an act, so a fault refuses it whole.
-- **TestRefs**: TC-633
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-220
-
-### TC TC-633 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-633
-- **Verifies**: SR-140;LLR-534
-- **Level**: Integration
-- **Method**: Seed a record and take two acts re-accepting the same row on one day, the first also carrying a drafted row into acceptance; take an act that copies nothing; accept a stakeholder in an act; record an act naming its verdict. Parse ledgers whose text, fields, ids, verdict or numbering is faulty, one fault each, and a well-formed ledger of two entries; take a snapshot act over a malformed ledger and run the integrity check over one; and read an accepted risk through a ledger whose numbers repeat.
-- **Tier**: Full
-- **Expected**: The seed and each copying act append one entry, numbered 1, 2 and 3, each naming the rows it carried into acceptance and those it re-accepted, the stakeholder among the accepted and the verdict where one was named; the act copying nothing appends none. Each faulty ledger is refused whole and the well-formed one parses in file order; the act over the malformed ledger is refused naming it with every byte of the record unchanged, the integrity check exits 1 naming it, and the accepted risk finds no anchor and reads unproven; the prose stamp says nothing parses it.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_accepted_risk.py::test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses; tests/test_accepted_risk.py::test_two_identical_re_acceptances_on_one_day_are_two_acts; tests/test_baseline_snapshot.py::test_a_ledger_entry_may_name_the_verdict_that_ruled_it; tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole; tests/test_baseline_snapshot.py::test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN; tests/test_baseline_snapshot.py::test_a_malformed_ledger_refuses_the_act_before_the_record_moves; tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order; tests/test_baseline_snapshot.py::test_an_act_that_copies_nothing_adds_no_ledger_entry; tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted; tests/test_snapshot_readers.py::test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it
+<summary>Waiting for automated adjudication — 2 chain(s): SR-157, SR-205</summary>
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 

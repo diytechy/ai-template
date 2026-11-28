@@ -5040,7 +5040,7 @@ method = "Migrate an interface registry in the earlier shape under a header comm
 tier = "Smoke"
 expected = "The writing run rewrites the registry: the provider and the design row's module become owners, the underivable owner is left as written and named, no retired cell survives, each row gains a channel and keeps its far side, and the comment, the first row's contract cell and the notes cell stay as written; the report's first line counts three rows, and it lists the first row's dropped requirement references and names the second row's seeded channel. The check mode writes nothing and counts three rows. Over the rewritten registry a further run writes nothing, counts no row, and names each row still carrying a contract cell. The command prints the count, names the underivable owner, says nothing was written, leaves the file as it was and exits 0. The external party's row is seeded bytes, the directory's and the file's file and the module's call, the report names a seeded file channel, and the example row keeps its earlier shape and is not counted among the four rows rewritten."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_migrate_carrier.py::test_the_if_shape_cli_reports_and_honours_check; tests/test_migrate_carrier.py::test_the_if_shape_converter_folds_the_owner_and_drops_the_four_retired_cells; tests/test_migrate_carrier.py::test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing; tests/test_migrate_carrier.py::test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_example"
 
@@ -5051,6 +5051,6 @@ method = "Seed a record and take two acts re-accepting the same row on one day, 
 tier = "Full"
 expected = "The seed and each copying act append one entry, numbered 1, 2 and 3, each naming the rows it carried into acceptance and those it re-accepted, the stakeholder among the accepted and the verdict where one was named; the act copying nothing appends none. Each faulty ledger is refused whole and the well-formed one parses in file order; the act over the malformed ledger is refused naming it with every byte of the record unchanged, the integrity check exits 1 naming it, and the accepted risk finds no anchor and reads unproven; the prose stamp says nothing parses it."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_accepted_risk.py::test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses; tests/test_accepted_risk.py::test_two_identical_re_acceptances_on_one_day_are_two_acts; tests/test_baseline_snapshot.py::test_a_ledger_entry_may_name_the_verdict_that_ruled_it; tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole; tests/test_baseline_snapshot.py::test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN; tests/test_baseline_snapshot.py::test_a_malformed_ledger_refuses_the_act_before_the_record_moves; tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order; tests/test_baseline_snapshot.py::test_an_act_that_copies_nothing_adds_no_ledger_entry; tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted; tests/test_snapshot_readers.py::test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it"
