@@ -144,10 +144,17 @@ DOCS_STEP += [
     "docs/handbacks/*",
     "--stale",
 ]
+# check.py's traceability step: these flags from its first rung, then from the
+# Impl rung on (which is every rung it runs at) the two it adds. Its `--phase`
+# under phased delivery only narrows the rows read, so no run adds it.
+TRACE_STEP = ["--strict", "--no-placeholders", "--html"]
+TRACE_STEP_IMPL = TRACE_STEP + ["--require-verified", "--strict-schema"]
 
 # Part 4: the tree with no optional input, and each run the harness makes (its
 # built-in step's arguments, else the step the kit documents) with the phrase
-# naming what is absent. The source of each command line is in its comment.
+# naming what is absent. A step whose arguments change with the rung, the tier
+# or the documented form carries one run per argument set. The source of each
+# command line is in its comment.
 ABSENT = {
     # check.py: one step per gate question.
     "check_assumption_gate": (
@@ -164,14 +171,16 @@ ABSENT = {
             )
         ],
     ),
-    # stack.ini.template's [step:module-coverage].
+    # stack.ini.template's [step:module-coverage], at a measuring tier and at
+    # the tier it skips.
     "check_coverage": (
         {},
         [
             (
-                ["--tier", "full", "--skip-tiers", "smoke"],
+                ["--tier", tier, "--skip-tiers", "smoke"],
                 "no per-module coverage floors declared",
             )
+            for tier in ("full", "smoke")
         ],
     ),
     # its documented [step:doc-refs].
@@ -187,35 +196,54 @@ ABSENT = {
     "check_figures": ({}, [(["--root", ".", "--strict"], "no declared figures")]),
     # check.py's need-form step.
     "check_need_form": ({}, [(["--root", "."], "0 need cell(s)")]),
-    # check.py's perf-budgets step.
-    "check_perf": ({}, [(["--tier", "full"], "no performance budgets to compare")]),
+    # check.py's perf-budgets step, at each tier it threads through.
+    "check_perf": (
+        {},
+        [
+            (["--tier", tier], "no performance budgets to compare")
+            for tier in ("smoke", "full", "release", "all")
+        ],
+    ),
     # check.py's privacy step; the armed layers name the privacy layer's absence.
     "check_privacy": ({}, [(["--repo"], "secrets floor")]),
     # stack.ini.template's [step:readability].
     "check_readability": ({}, [(["--root", "."], "nothing is measured")]),
-    # check.py's documented [step:no-stubs].
-    "check_stubs": ({}, [(["--strict"], "no source directory at src")]),
+    # check.py's documented [step:no-stubs], gating and (its flag dropped) warning.
+    "check_stubs": (
+        {},
+        [(argv, "no source directory at src") for argv in (["--strict"], [])],
+    ),
     # check.py's test-first step.
     "check_test_first": ({}, [(["--src", "src"], "history unreadable")]),
-    # check.py's trajectory step at the top rung.
-    "check_trajectory": ({}, [(["--strict"], "vacuously clean")]),
-    # no step ships; its usage's strongest run.
+    # check.py's trajectory step below the Impl rung, then at and above it.
+    "check_trajectory": (
+        {},
+        [(argv, "vacuously clean") for argv in ([], ["--strict"])],
+    ),
+    # no step ships; its usage's default and strict runs.
     "check_vendored": (
         {},
-        [(["--root", ".", "--strict"], "no manifest at docs/guardrails/UPSTREAM")],
+        [
+            (argv, "no manifest at docs/guardrails/UPSTREAM")
+            for argv in (["--root", "."], ["--root", ".", "--strict"])
+        ],
     ),
-    # check.py's vocabulary step at the top rung.
-    "check_vocab": ({}, [(["--root", ".", "--strict"], "0 live authored file(s)")]),
-    # check.py's traceability and registry-integrity steps; the scaffold writes
-    # the id watermark (carve-out), so the tree holds it.
+    # check.py's vocabulary step below the Impl rung, then at and above it.
+    "check_vocab": (
+        {},
+        [
+            (argv, "0 live authored file(s)")
+            for argv in (["--root", "."], ["--root", ".", "--strict"])
+        ],
+    ),
+    # check.py's traceability step (both argument sets above) and its
+    # registry-integrity step; the scaffold writes the id watermark
+    # (carve-out), so the tree holds it.
     "trace": (
         {"docs/id-watermark": WATERMARK},
         [
-            (
-                ["--strict", "--no-placeholders", "--html"],
-                "no committed docs/id-watermark",
-            ),
-            (["--strict-integrity"], "no committed docs/id-watermark"),
+            (argv, "no committed docs/id-watermark")
+            for argv in (TRACE_STEP, TRACE_STEP_IMPL, ["--strict-integrity"])
         ],
     ),
 }
@@ -343,6 +371,7 @@ CARVE_OUTS = {
         [
             ([], 0, "integrity=1"),
             (["--strict"], 1, "docs/id-watermark is missing"),
+            (TRACE_STEP_IMPL, 1, "docs/id-watermark is missing"),
             (["--strict-integrity"], 1, "docs/id-watermark is missing"),
         ],
     ),
