@@ -140,7 +140,8 @@ APPROVE, findings=0, noting the repeat advisory; OpenAI Sol (code and
 prose) one MINOR: TC-639's `verifies` repeats IF-230, which LLR-242 already
 constrains. Adopted by the coordinator: IF-230 dropped from TC-639's
 `verifies`, so the repeat advisory above no longer prints; IF-230 is
-reached through LLR-242's `constrains`.
+reached through LLR-242's `constrains`. Review round 2 (narrow, over
+`20e15d9a3..34f549dc9`): Sol APPROVE, findings=0.
 
 **Left for the coordinator.** TC-639 is
 appended after TC-613 at the end of `docs/test/test-cases.toml`, where a
