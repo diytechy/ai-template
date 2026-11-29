@@ -26,7 +26,9 @@ conducting the run.
 - `28617b510`: the plan.
 - `1ac58b6de`: the build: TC-639, LLR-242's sentence, the regenerated views
   and the plan's rulings section.
-- The commit after it: this close-out.
+- `ddd2b22b4`: the close-out.
+- `2ec3650f2`: review round 1's fix (below).
+- The commit after it: round 1's record.
 
 **Done-when 1: the four steps named, and `verifies`.** The spec's mapping
 was confirmed from the code with no correction: the assumption-gate step is
@@ -119,6 +121,35 @@ The evidence cell was regenerated, not written by hand, and is unchanged.
 IF-230's first acceptance is still owed from WI-1078, unchanged here. No
 routed traced change is made to an `Accepted` row: the new links live on
 TC-639, which is `Drafted`.
+
+**Review round 1** (the branch through `ddd2b22b4`).
+
+- Gemini Hydrogen (prose): APPROVE, findings=0.
+- OpenAI Sol (code and prose): CHANGES-REQUESTED, one MINOR, adopted by the
+  coordinator as worded. TC-639's method described what the boundary arm's,
+  architecture arm's and release half's steps check. Those are obligations
+  stated by LLR-244 and LLR-243, not by any row TC-639 verifies, so Done-when
+  2's every-clause condition was unmet despite this Deliverable's claim. Sol
+  asked for the four design-term names to stay and the descriptions to go.
+  Narrowing the text was preferred to adding links that no test drives.
+- The coordinator's ruling: all four steps are named by their design-row
+  terms alone, the boundary half's description dropped too so the names read
+  alike. `verifies` stays LLR-242, LLR-516 and IF-230.
+- The fix, `2ec3650f2`, cuts the four descriptions from TC-639's method. It
+  also corrects the Done-when 1 and 2 accounts above, the log fragment, and
+  the plan's clause table, section 4 text and D8. No test changed, and the
+  evidence regenerated as current.
+
+<!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1081/pt/r1 tests/test_assumption_gate_absent.py tests/test_checker_census_driven.py; python project-trajectory/scripts/trace.py --root . --strict; python project-trajectory/scripts/check_trajectory.py --root . --strict" rev="2ec3650f2's tree, 2026-11-28" -->
+After the fix:
+
+- TC-639's modules: `42 passed in 22.66s`.
+- `trace.py --root . --strict`: exit 0, `orphans=0 integrity=0`, its advisory
+  lines byte-identical to the base's, none naming TC-639.
+- `check_trajectory.py --root . --strict`: exit 0, "check_trajectory: clean
+  (1078 work item(s), 953 done (88%), 37 cancelled, graph acyclic)."
+
+The coordinator runs a narrow round 2 over the fix.
 
 ## Context
 

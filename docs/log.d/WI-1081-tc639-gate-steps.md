@@ -19,6 +19,14 @@ owed.
   tension the eleventh sitting named.
 - **Rows.** TC-639 is owed a first acceptance and LLR-242 a re-acceptance.
   IF-230's first acceptance is still owed from WI-1078.
+- **Review round 1:** Hydrogen APPROVE, findings=0. Sol raised one MINOR,
+  adopted: the method's descriptions of what the boundary arm's,
+  architecture arm's and release half's steps check stated obligations of
+  LLR-244 and LLR-243, rows TC-639 does not verify. Per the coordinator's
+  ruling, all four steps are now named by their design-row terms alone
+  (fix `2ec3650f2`), and `verifies` is unchanged. After the fix, TC-639's
+  modules gave `42 passed in 22.66s`, and `trace.py --strict` and
+  `check_trajectory.py --strict` exited 0. A narrow round 2 follows.
 - **Deviations from the spec:** none in scope. Done-when 1's parenthetical
   listed LLR-243 and LLR-244 "as the code confirms". Read strictly, no test
   drives either, so neither is named; IF-230, whose clauses the tests drive,
@@ -28,9 +36,9 @@ owed.
   skipped in 30.04s`; `trace.py --strict` exit 0, advisories byte-identical
   to the base; `check_trajectory.py --strict` exit 0; `run_menu.py smoke`
   exit 0, the smoke tier `4050 passed, 3 skipped, 17 warnings in 346.68s
-  (0:05:46)` (CPU 1144.0 s over 540, reported only). No test changed. The unfiltered suite is the coordinator's,
-  before the merge.
+  (0:05:46)` (CPU 1144.0 s over 540, reported only). No test changed. The
+  unfiltered suite is the coordinator's, before the merge.
 
-<!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1081/pt/modules <TC-639's two modules and the four whole-tree modules>; python project-trajectory/scripts/run_menu.py smoke" rev="1ac58b6de's tree (modules) and the close-out tree (smoke), 2026-11-28" -->
+<!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1081/pt/modules|r1 <TC-639's two modules and the four whole-tree modules (modules); TC-639's two modules (r1)>; python project-trajectory/scripts/run_menu.py smoke" rev="1ac58b6de's tree (modules), the close-out tree (smoke) and 2ec3650f2's tree (round 1's fix), 2026-11-28" -->
 - Deferred open items: none — the operator owes no decision from this row;
   the amended and changed rows go to the next sitting as owed acts.
