@@ -219,6 +219,11 @@ def test_at_dial_zero_an_adjudication_launches_exactly_as_a_fresh_session(
 ):
     ran = []
     monkeypatch.setattr(svc, "cli_version", lambda *a, **k: ran.append(a) or "")
+
+    def unread(*a, **k):
+        raise AssertionError("an uncovered call read the store")
+
+    monkeypatch.setattr(svc.session_keep, "_read_record", unread)
     kept = svc.plan_keep(
         tmp_path,
         keep.KeepConfig(),
@@ -249,10 +254,107 @@ def test_a_missing_or_malformed_table_reads_as_the_off_dial(tmp_path):
     assert not keep.keep_config(tmp_path).enabled
 
 
+def test_the_keep_configuration_reads_each_adjudicator_setting(tmp_path):
+    """The adjudicator table's four settings: the reset percent, the
+    retained classes, the keep-warm minutes and the same-artifact reset."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "process.toml").write_text(
+        '[adjudicator]\ncontext_reset_pct = 40\nretain_for = ["amendment"]\n'
+        "keepwarm_minutes = 30\nreset_on_same_artifact = true\n",
+        encoding="utf-8",
+    )
+    assert keep.keep_config(tmp_path) == keep.KeepConfig(
+        context_reset_pct=40,
+        retain_for=("amendment",),
+        keepwarm_minutes=30,
+        reset_on_same_artifact=True,
+    )
+
+
+@pytest.mark.parametrize(
+    "line,setting",
+    [
+        ("context_reset_pct = true", "context_reset_pct"),
+        ("context_reset_pct = 150", "context_reset_pct"),
+        ("context_reset_pct = -1", "context_reset_pct"),
+        ('retain_for = "amendment"', "retain_for"),
+        ('keepwarm_minutes = "30"', "keepwarm_minutes"),
+        ('reset_on_same_artifact = "yes"', "reset_on_same_artifact"),
+    ],
+    ids=[
+        "boolean-percent",
+        "percent-150",
+        "percent-minus-one",
+        "classes-not-a-list",
+        "minutes-a-string",
+        "same-artifact-a-string",
+    ],
+)
+def test_each_malformed_adjudicator_setting_reads_its_default(tmp_path, line, setting):
+    """A value outside its type or range reads as that setting's default: a
+    boolean is no percent, and a percent runs from 0 to 100."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "process.toml").write_text(
+        "[adjudicator]\n" + line + "\n", encoding="utf-8"
+    )
+    read = getattr(keep.keep_config(tmp_path), setting)
+    default = getattr(keep.KeepConfig(), setting)
+    assert read == default and type(read) is type(default)
+
+
 def test_only_a_retained_adjudication_class_is_kept(tmp_path):
     assert _keep(tmp_path, ON, brief="first-acceptance") is None
     assert not keep.applies(ON, "REVIEW-A", "disposition", "R")
     assert _keep(tmp_path, ON) is not None
+
+
+@pytest.mark.parametrize(
+    "role,brief,scope",
+    [
+        ("ADJUDICATE", "disposition", ""),
+        ("REVIEW-A", "", "wi-1@base:REVIEW-A:iteration"),
+        ("REVIEW-B", "", "wi-1@base:REVIEW-B:iteration"),
+    ],
+    ids=["adjudication", "review-a", "review-b"],
+)
+def test_a_call_on_no_named_route_or_outside_its_scope_is_never_kept(
+    tmp_path, role, brief, scope
+):
+    """A call is covered only on a named route: an adjudication with no
+    review scope, or a review round of either phase with one."""
+    both = keep.KeepConfig(context_reset_pct=50, review_reset_pct=50)
+    assert keep.applies(both, role, brief, "R", scope)
+    assert not keep.applies(both, role, brief, "", scope)
+    assert not keep.applies(both, role, brief, "R", "" if scope else "a-scope")
+
+
+def test_a_keep_is_never_built_without_its_prepared_launch(tmp_path):
+    """The prepared launch is required: neither the keep nor the hold it
+    returns can be had without it, and nothing is written trying.
+
+    Implements: TC-267
+    """
+    with pytest.raises(TypeError):
+        keep.keep_for(
+            tmp_path,
+            ON,
+            role="ADJUDICATE",
+            brief="disposition",
+            family="ANTHROPIC",
+            route_id="ANTHROPIC-ROUTE",
+            wi="WI-1",
+            lease_wait=0,
+        )
+    assert not keep.store_dir(tmp_path).exists()
+    with pytest.raises(TypeError):
+        keep.Keep(
+            family="ANTHROPIC",
+            route_id="ANTHROPIC-ROUTE",
+            session_id="",
+            wi="WI-1",
+            governing="",
+            cfg=ON,
+        )
 
 
 def test_the_dispatcher_keeps_nothing_warm_at_dial_zero(tmp_path):
@@ -349,7 +451,10 @@ def test_a_retained_codex_route_runs_under_its_dedicated_home_and_reads_occupanc
     """The route-level path: a retained codex adjudication on a codex ACCOUNT
     launches with that account's CODEX_HOME (WI-798, re-pointed from the
     retired per-family home), and its occupancy is read from the rollout
-    under that home."""
+    under that home.
+
+    Implements: TC-267
+    """
     thread = "01a0f5b5-ff52-73c1-b233-c11dd3defd4d"
     config = tmp_path / "user-config"
     monkeypatch.setenv("APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME", str(config))
@@ -386,6 +491,25 @@ def test_a_retained_codex_route_runs_under_its_dedicated_home_and_reads_occupanc
         == 6
     )
     assert keep.store_load(tmp_path, "OPENAI", "OPENAI-ROUTE") is None
+
+
+def test_an_unqualified_retained_route_retains_under_the_ambient_environment(
+    tmp_path,
+):
+    """An unqualified entry has no account home: its keep carries none, its
+    retained call launches under the ambient environment, and its record is
+    the ambient login's, with no account home created.
+
+    Implements: TC-267
+    """
+    kept = _keep(tmp_path, ON)
+    assert kept.account == "" and kept.home_env == {}
+    envs = []
+    svc.act(_call(tmp_path, "ANTHROPIC", kept, _launch(_claude_stream(10), envs=envs)))
+    assert envs == [None]  # the ambient environment, exactly
+    record = _state(tmp_path)
+    assert record["account"] == "" and record["session_id"]
+    assert not (keep.user_config_dir() / "project-trajectory" / "accounts").exists()
 
 
 def test_an_unretained_codex_call_reads_occupancy_under_the_inherited_home(
@@ -1918,6 +2042,27 @@ def test_a_malformed_reviewer_dial_reads_off_and_fresh(tmp_path):
         tmp_path, '[reviewer]\ncontext_reset_pct = 40\nfinal_reviewer = "fresh"\n'
     )
     assert keep.kconfig.reviewer_dials(tmp_path) == (40, "fresh")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '[reviewer]\ncontext_reset_pct = 101\nfinal_reviewer = "persisted"\n',
+        '[reviewer]\ncontext_reset_pct = -1\nfinal_reviewer = "persisted"\n',
+        '[reviewer]\ncontext_reset_pct = true\nfinal_reviewer = "persisted"\n',
+        None,  # the configuration cannot be read at all
+    ],
+    ids=["101", "minus-one", "boolean", "unreadable"],
+)
+def test_each_malformed_reviewer_setting_reads_off_and_fresh(tmp_path, body):
+    """A percent outside 0 to 100, a boolean percent, or a configuration that
+    cannot be read reads off and fresh, even beside a persisted final
+    reviewer."""
+    if body is None:
+        (tmp_path / "docs" / "process.toml").mkdir(parents=True)  # unreadable
+    else:
+        _reviewer_toml(tmp_path, body)
+    assert keep.kconfig.reviewer_dials(tmp_path) == (0, "fresh")
 
 
 def test_the_shipped_reviewer_dial_is_off_and_fresh():
