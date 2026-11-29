@@ -469,7 +469,7 @@ commit (4057), then the seven class cases in the second (4064), past the
 ceiling. So the second commit re-stamps `[smoke-budget] max-tests` with the
 reason and about 4% headroom over the count it measures then (about 4225
 over 4064),
-in the stamp history's form with its `fig:` line, never current+1. The
+in the stamp history's form with its figure line, never current+1. The
 coordinator reconciles the siblings' stamps at the merges.
 
 ## 4. The rows (Done-when 3)
