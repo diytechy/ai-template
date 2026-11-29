@@ -1,9 +1,16 @@
-# WI-1090 plan, revision 1: LLR-270 rewritten under the row rules, constraining IF-272 and IF-273
+# WI-1090 plan, revision 2: LLR-270 rewritten under the row rules, constraining IF-272 and IF-273
 
 Written in the worktree `D:/ai-template-wt-wi1090`, branch `maint/wi-1090`,
 cut from `refactor_again` at `87131a323`. `planmode = "single"`: this
 revision is the plan alone, written before any build. Nothing below is built
 until the coordinator answers §10.
+
+**Revision 2 (2026-11-29): approved as proposed, D1 to D13.** The
+coordinator's answer to revision 1 (`efbb4037a`): build as planned. On D7,
+IF-247 and IF-248 stay unlinked; IF-248's stale body goes in "Found, not
+fixed" for F-5's migration, and the Deliverable notes that IF-247 could be
+linked in a later row. "Found, not fixed" items 1 to 4 go into the
+Deliverable as written.
 
 **Starting material.** WI-1088's plan, §1 (`docs/plans/WI-1088/plan.md`,
 measured at `5c89676de`): IF-272's and IF-273's contracts, the shapes

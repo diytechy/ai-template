@@ -626,20 +626,62 @@ def test_the_loop_folds_the_adjudication_template_into_the_governing_inputs(
 
 
 def test_records_are_written_through_their_own_temporary_file(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10))
     names = sorted(p.name for p in keep.store_dir(tmp_path).iterdir())
     assert not any(n.endswith(".tmp") for n in names)
     assert ".lock" not in names  # released after each write
 
 
+def test_a_record_is_written_through_a_temporary_file_and_a_replace(
+    tmp_path, monkeypatch
+):
+    """A record lands by a replace of its own temporary file beside it, never
+    by a write to its own path, so no reader sees half of one.
+
+    Implements: TC-267
+    """
+    replaced, real = [], keep.os.replace
+
+    def spy(source, target):
+        replaced.append((Path(source), Path(target)))
+        return real(source, target)
+
+    monkeypatch.setattr(keep.os, "replace", spy)
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    record = keep.store_dir(tmp_path) / keep._record_name(
+        "ANTHROPIC", "ANTHROPIC-ROUTE"
+    )
+    landed = [source for source, target in replaced if target == record]
+    assert record.is_file() and landed
+    assert all(s.parent == record.parent and s.name != record.name for s in landed)
+    assert not list(record.parent.glob("*.tmp"))
+
+
 def test_the_store_lock_excludes_a_second_holder(tmp_path):
-    """Implements: TC-317"""
+    """Implements: TC-267, TC-317"""
     with keep.store_lock(tmp_path):
         with pytest.raises(keep.StoreBusy):
             with keep.store_lock(tmp_path, wait=0.1):
                 pass
     with keep.store_lock(tmp_path, wait=0.1):
         pass  # free again once released
+
+
+def test_the_store_lock_is_the_directory_lock_on_the_store(tmp_path):
+    """The store lock is the directory lock on the retained-session store: a
+    holder of the directory lock there holds the store lock, and one on
+    another directory does not.
+
+    Implements: TC-267
+    """
+    with keep.dir_lock(keep.store_dir(tmp_path)):
+        with pytest.raises(keep.StoreBusy):
+            with keep.store_lock(tmp_path, wait=0.1):
+                pass
+    with keep.dir_lock(tmp_path / "elsewhere"):
+        with keep.store_lock(tmp_path, wait=0.1):
+            pass
 
 
 def _refuse_lock_creates(monkeypatch, code, times=None):
@@ -706,6 +748,32 @@ def test_any_other_lock_create_refusal_is_raised_at_once(tmp_path, monkeypatch):
     assert attempts == [True]
 
 
+@pytest.mark.parametrize("age,stale", [(121, True), (60, False)])
+def test_a_lock_file_older_than_two_minutes_is_taken_over_and_a_younger_one_holds(
+    tmp_path, age, stale
+):
+    """A lock file left by a holder that died is stale after two minutes and
+    is taken over; a younger one is still held, and the wait ends busy.
+
+    Implements: TC-267
+    """
+    store = tmp_path / "store"
+    store.mkdir()
+    lock = store / ".lock"
+    lock.write_text("4242", encoding="ascii")
+    then = time.time() - age
+    os.utime(lock, (then, then))
+    if stale:
+        with keep.dir_lock(store, wait=1.0) as directory:
+            assert (directory / ".lock").read_text(encoding="ascii") == str(os.getpid())
+        assert not lock.exists()
+    else:
+        with pytest.raises(keep.StoreBusy):
+            with keep.dir_lock(store, wait=0.2):
+                pass
+        assert lock.read_text(encoding="ascii") == "4242"
+
+
 def _lane(tmp_path):
     """A primary checkout at `tmp_path/primary` with one linked lane worktree
     at `tmp_path/lane`, both returned."""
@@ -728,7 +796,10 @@ def test_one_store_operation_resolves_the_primary_checkout_at_most_once(
     by a git spawn on every store access. Each store operation below (a keep
     taking its lease, an adjudication's bookkeeping releasing it, and the
     coordinator lease's take and release) spawns the lookup at most once,
-    and the lane worktree still shares the primary checkout's stores."""
+    and the lane worktree still shares the primary checkout's stores.
+
+    Implements: TC-267
+    """
     import subprocess
 
     guard = load_script("coordinator_guard")
@@ -778,6 +849,24 @@ def test_one_store_operation_resolves_the_primary_checkout_at_most_once(
     assert guard.lease_dir(lane) == guard.lease_dir(primary)
     assert store.store_dir(primary) == primary / "out" / "adjudicator"
     assert store.store_load(primary, "ANTHROPIC", "ANTHROPIC-ROUTE")["session_id"]
+
+
+@pytest.mark.parametrize("common", [None, "repo.git"])
+def test_outside_a_repository_the_output_directory_is_the_roots(
+    tmp_path, monkeypatch, common
+):
+    """IF-272's fallback: when git gives no answer (no repository, or no git)
+    or names a common directory that is not a checkout's own `.git`, the
+    output directory, and the store under it, are the given root's.
+
+    Implements: TC-267
+    """
+    answer = None if common is None else str(tmp_path / common) + "\n"
+    monkeypatch.setattr(keep.kgit, "git_out", lambda *a, **k: answer)
+    monkeypatch.setattr(keep, "_COMMON_DIR", {})
+    root = tmp_path / "root"
+    assert keep.primary_out_dir(root) == root / "out"
+    assert keep.store_dir(root) == root / "out" / "adjudicator"
 
 
 def test_an_adjudication_waits_out_a_keep_warm_lease_then_runs_unretained(
@@ -1750,7 +1839,7 @@ def test_a_second_lane_on_the_same_route_does_not_resume_the_first(tmp_path):
 
 
 def test_the_empty_scope_keeps_the_adjudicators_file_name(tmp_path):
-    """Implements: TC-351"""
+    """Implements: TC-267, TC-351"""
     import hashlib
 
     key = hashlib.sha256(b"ANTHROPIC-ROUTE").hexdigest()[:24]
