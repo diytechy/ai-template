@@ -43,9 +43,11 @@ and the repository's root files load.
    the emitter trims it. Plan `137ea2e7f`, rulings `319e76d68` (D1 to D13
    confirmed; N-a, the need tier's id-less row, folded in only if its
    reader exposes the row as the comma-separated readers do, else
-   recorded; N-b to N-d recorded). Both build commits are in (`05f8986aa`,
-   `15a6d1ac5`); the close-out may be missing. Next: close-out, review,
-   merge. Brief: `brief-1089.md`. Ranges: LLR 561 to 563, TC 661 to 663.
+   recorded; N-b to N-d recorded). Built and closed out (`05f8986aa`,
+   `15a6d1ac5`, close-out `c94d83611`; smoke `4074 passed`, 4,077 of 4,235;
+   N-a not built, since the need reader never sees an id-less line as a
+   row, recorded). Next: review (code: Sol; prose: Hydrogen), merge. Acts
+   owed: LLR-165 and TC-159 (a MEANING change, two cases added).
 3. **WI-1088** (`D:/ai-template-wt-wi1088`, `maint/wi-1088`): IF-075 and
    IF-271 to IF-275 gain constraining design rows. Plan `54a0bc559`
    committed, **awaiting the coordinator's answer** (D1 to D15 in its
