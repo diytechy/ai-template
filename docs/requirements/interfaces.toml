@@ -20,8 +20,8 @@
 # system boundary each requirement (`SR-###`), whose `constrains` cell names
 # this interface; a row here never lists the requirements it carries. Every
 # interface reaches a test case the harness runs through such a row or through
-# a test case whose `verifies` names it, and `trace.py` reports one that does
-# not (process.md §8).
+# a test case whose `verifies` names it, and `trace.py --strict` fails one
+# that does not (process.md §8).
 #
 # THE FIELDS — what each one is, and how it is used.
 #

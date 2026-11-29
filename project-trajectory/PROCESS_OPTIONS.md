@@ -2537,21 +2537,16 @@ declared IF endpoint; a
 `Contracts: IF-###` docstring line (harvested into the arch-map like
 `Implements:`) matches the registry.
 
-**Seam-TC coverage promotes at DevStg-Tests+ (OI-43 ruled (a), WI-488).** Each
-declared seam should be cited by ≥1 TC — the one warn above that is no longer
-permanent. `interface_findings` still reports the total uncited count,
-informationally, warn-first at every gate; a NEW function,
-`if_tc_coverage_findings`, reports the seams NOT on the migration allowlist
-`docs/if-tc-coverage-allow` and is **WARN plain, ERROR under `--strict`
-(DevStg-Tests+)** — the `component_findings`/`spec_interface_findings` idiom,
-wired the same way (`check.py` passes `--strict` from `DevStg-Tests` on). The
-allowlist was seeded at the population measured when the ruling executed, with
-a declared burn-down expectation stated in the file's own header — a migration
-device, subject to the rule that no list edit makes a check pass, never a permanent
-exemption surface. A listed seam that gains a TC, or an entry naming a retired
-id, is reported (never blocked) by `if_tc_allow_hygiene_findings`, so the
-burn-down stays visible. There is deliberately no separate opt-out dial: the
-promotion shares `interfaces_check`.
+**Interface coverage is derived (WI-1024).** process.md §8 states the rule:
+every interface reaches a test case the harness runs through a requirement
+whose `constrains` names it or a TC whose `Verifies` names it, and a TC names
+an interface only where some row it verifies does not already constrain it.
+`trace.py --strict` fails each interface that reaches no such test case (one
+reached by observation cases alone is named as such) and each repeated name;
+the commit hook's `--strict-integrity` runs neither, and `interfaces_check =
+false` silences the coverage half as it silences the warns above. It replaced
+the direct seam-to-TC promotion (OI-43, WI-488) and that rule's migration
+allowlist, so `check_trajectory.py` counts no uncited seam.
 
 **Where a seam citation goes (ruled, WI-065): the TC's own `Verifies` cell**,
 alongside the SR/LLR ids — `Verifies=SR-074;IF-009`. One cell states everything

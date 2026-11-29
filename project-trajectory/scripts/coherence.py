@@ -88,12 +88,13 @@ except ImportError:  # pragma: no cover - in-process fallback
 def tc_citation_findings(tcs, spine_ids, ifs, da_ids=frozenset()):
     """Every TC citation orphan rule, as ``[(at_fault_id, finding), ...]``.
 
-    The vocabulary is SR/LLR spine ids **plus** `IF-###` seam ids (WI-065). The
-    seam-TC rule (process-options.md "Intra-repo interfaces & the architecture
-    graph") asks an `Active` seam to be cited by a TC, and `check_trajectory`
-    reads that citation out of **this same cell** — so rejecting `IF-###` here
-    made the documented citation unsatisfiable: it passed one check and orphaned
-    under the other. Ruled in favour of ONE citation cell rather than a second
+    The vocabulary is SR/LLR spine ids **plus** `IF-###` seam ids (WI-065). A
+    case naming a seam is one route by which the seam reaches a test (the
+    interface coverage rule, `interface_coverage` below, which replaced
+    `check_trajectory`'s direct seam-TC rule at WI-1024), read out of **this
+    same cell** — so rejecting `IF-###` here made the documented citation
+    unsatisfiable: it passed one check and orphaned under the other. Ruled in
+    favour of ONE citation cell rather than a second
     column: a TC states everything it verifies in one place, and trace already
     loads `interfaces.csv`, so the join is free.
 
@@ -760,29 +761,32 @@ def coverage_line(srs, llrs, tcs, ifs):
     )
 
 
-def coverage_advisories(srs, llrs, tcs, ifs):
-    """The interfaces whose reach holds no test case the harness runs, each
-    named: those reached by observation cases alone on their own line.
-    Reported, not yet failing the strict check.
+_UNCOVERED = (
+    (
+        "unreached",
+        "reaches no test case through a row constraining it or a case naming it",
+    ),
+    (
+        "observation",
+        "is reached by observation cases alone: no test case the harness runs "
+        "reaches it",
+    ),
+)
+
+
+def coverage_findings(srs, llrs, tcs, ifs):
+    """One finding per interface whose reach holds no test case the harness
+    runs, naming it: the unreached first, then those reached by observation
+    cases alone, each in id order. Each fails the strict check.
 
     Implements: SR-157, LLR-421
     """
     routes = interface_coverage(srs, llrs, tcs, ifs)
-    out = []
-    for route, what in (
-        (
-            "unreached",
-            "reach no test case through a row constraining them or a case naming them",
-        ),
-        ("observation", "are reached by observation cases alone"),
-    ):
-        ids = sorted((i for i, v in routes.items() if v == route), key=id_number)
-        if ids:
-            out.append(
-                "interface coverage: {} interface(s) {}: {}. Reported, not yet "
-                "failing --strict".format(len(ids), what, ", ".join(ids))
-            )
-    return out
+    return [
+        "interface coverage: {} {}".format(iid, what)
+        for route, what in _UNCOVERED
+        for iid in sorted((i for i, v in routes.items() if v == route), key=id_number)
+    ]
 
 
 def repeat_findings(srs, llrs, tcs):
@@ -810,17 +814,15 @@ def repeat_findings(srs, llrs, tcs):
 
 def constrains_rules(srs, llrs, tcs, ifs, interfaces_check=True):
     """`(findings, advisories)`: the requirement-to-interface rules as the
-    checker composes them. The cell findings fail the strict check; the
-    missing companion cells, the repeated names and, unless the process
-    settings turn the interface checks off, the interface coverage report
-    are advisories.
+    checker composes them. The cell findings, the interface coverage findings
+    (unless the process settings turn the interface checks off) and the
+    repeated names fail the strict check; the missing companion cells are the
+    one advisory, by the operator's warn-first ruling (2026-11-21).
 
     Implements: SR-157, LLR-417, LLR-418, LLR-419, LLR-421, LLR-422
     """
-    advisories = companion_advisories(llrs, ifs) + [
-        "repeat: {}. Reported, not yet failing --strict".format(f)
-        for f in repeat_findings(srs, llrs, tcs)
-    ]
+    findings = constrains_findings(srs, llrs, ifs)
     if interfaces_check:
-        advisories += coverage_advisories(srs, llrs, tcs, ifs)
-    return constrains_findings(srs, llrs, ifs), advisories
+        findings += coverage_findings(srs, llrs, tcs, ifs)
+    findings += ["repeat: {}".format(f) for f in repeat_findings(srs, llrs, tcs)]
+    return findings, companion_advisories(llrs, ifs)
