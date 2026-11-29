@@ -947,7 +947,7 @@ New form (the generated cell, joined): 0 findings printed, warn-first · 1 findi
 | "detection is opt-in by marker, an unmarked figure is out of scope," | B | M, LLR-146: "Each opt-in figure marker is judged on its own attributes" |
 | "a `fig-ok` line is prose about the convention," | B | M, LLR-146: "lines carrying the figure exemption marker are exempt" |
 | "and a marker whose values are wholly placeholder tokens declares nothing." | B | M, LLR-146: "a marker is grammar prose that declares nothing only when every attribute value is wholly a placeholder token" |
-| "It never runs a recorded command and never re-derives a number — presence, never truth." | C | leaves the body; first M in LLR-146's "Presence only, never truth: re-derivation is rung 2, deliberately not built.", which ruling 4 cut; no row states the clause now, brought to the coordinator (section 17) |
+| "It never runs a recorded command and never re-derives a number — presence, never truth." | B | A-N, LLR-146 gains "It reads a figure's provenance by its presence alone and runs no command a marker records."; driven by `tests/test_check_figures.py::test_a_figures_recorded_command_is_never_run`; first M in the sentence ruling 4 cut, then C; the coordinator's ruling on section 19.4 (item 6) restores the obligation in contract voice; red first in section 19.6 |
 
 #### IF-121 (exit-code, CMP-007; LLR-494) in `project-trajectory/scripts/check_need_form.py`
 
@@ -1154,7 +1154,7 @@ New form (the generated cell, joined): one line per leak, <location>: [<label>] 
 |---|---|---|
 | "the harness runs this CLI (`--repo`, the tracked-file sweep) and reads what it prints." | C | leaves the body; who calls it |
 | "Every leak is named on stdout as `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a `commit message:<n>`," | F | stays: the form |
-| "(every leak is named)" | B | M, LLR-493: "prints on its own line naming its location (a tracked file's path and line, or the commit) and its class label" |
+| "(every leak is named)" | B | M, LLR-493: "prints on its own line naming its location (a tracked file's path and line, the line of a commit message file, or the commit) and its class label" |
 | "or the scanned range —" | B | dropped as false of the code: a leak found in an outgoing range is located at the commit it was found in, or as uncommitted; no line is located at the range |
 | "followed by one summary line that states the finding count and which layers ran." | B | M, LLR-493: "the run then prints one summary line counting the findings and naming the scan and the layers that ran" |
 | "A clean run prints one line naming the scan and the layers, never silence:" | B | M, LLR-493: "a clean run prints one clean line naming the scan and the layers" |
@@ -3195,12 +3195,12 @@ given session).
 | clauses classed | 783 |
 | F (form, stays) | 120 |
 | S (a binding name, docstring prose) | 21 |
-| C (commentary, leaves) | 135 |
-| B (behaviour) | 507 |
+| C (commentary, leaves) | 134 |
+| B (behaviour) | 508 |
 | B: M (the constraining row states it) | 249 |
 | B: E (another row states it) | 90 |
 | B: A-T (added; an existing test drives it) | 97 |
-| B: A-N (added; a new test, red first) | 48 |
+| B: A-N (added; a new test, red first) | 49 |
 | B: X (false of the code; dropped, section 17) | 10 |
 | B: D7 (docstring exceptions, granted, section 15) | 13 |
 | design rows amended (all `Accepted`, text only) | 36 |
@@ -3209,8 +3209,8 @@ given session).
 | system requirements amended (`Accepted`, text only: SR-006, ruling 5) | 1 |
 | test cases with text amended (all `Accepted`) | 35 |
 | test cases whose generated evidence alone moved (TC-421, a renamed node) | 1 |
-| new tests | 92 (52 in groups 1 to 7, 40 in the fix range) |
-| tests replaced (round 1, finding 2) | 1 |
+| new tests | 94 (52 in groups 1 to 7, 42 in the fix range) |
+| tests replaced (round 1, finding 2) or made deterministic (ruling on 19.4, item 7) | 2 |
 | existing tests gaining a case's tag | 42 |
 | tests re-pinned to a form (section 5.2; one renamed) | 2 |
 <!-- fig: derived="stats.py (a scratch driver) over the seven data modules this record's tables are rendered from, and git diff f8b91907a over tests/ and the registries" -->
@@ -3218,7 +3218,9 @@ given session).
 Round 1 moved three clauses (section 19.2): IF-036's comparison rule from F to
 A-T in LLR-022, IF-254's stale line from E (LLR-025) to A-N in LLR-281, and,
 with ruling 4's cut of LLR-146's last sentence, IF-086's "presence, never
-truth" clause from M to C (brought back, section 19.4).
+truth" clause from M to C (brought back, section 19.4); the coordinator's
+ruling on that item restored the obligation in contract voice, and the clause
+is now A-N in LLR-146 (section 19.6).
 
 The plan's sample (section 3.3) found 60% M, 16% E and 24% A among behavioural
 clauses; slice 2 finds 49% M, 18% E, 28% A (19% A-T, 9% A-N), 2% X and 3% D7.
@@ -3241,7 +3243,7 @@ through `contract_home.effective_contracts`, `contract_home.call_form_findings`,
 | every slice 2 cell is the generated form (byte-equal to the reader's form) | 75 of 75 current |
 | every touched row's and case's text passes the code-name scan | 0 findings (one platform name, `macOS`, in LLR-047, is the scan's false positive) |
 | every M and E quote is a substring of its row's current text | 340 quotes, 0 missing |
-| every A clause's text is in its row | 115 texts, 0 missing (the other 30 A clauses point to a sentence another clause added) |
+| every A clause's text is in its row | 116 texts, 0 missing (the other 30 A clauses point to a sentence another clause added) |
 | every touched row's clause-to-test table | complete but for the clauses section 16 lists |
 <!-- fig: cmd="check2.py C1 C2 C3 C4 C5 C6 C7 (a scratch driver outside the repository)" rev="the worktree at the slice's tip" -->
 
@@ -3315,16 +3317,20 @@ fix range's tip; the table above gives the slice's first tip.
 | LLR-022 | gains the comparison rule (round 1, finding 1): "A copy differs from its source when their contents differ, a text file's line endings made canonical on both sides first and any other file compared byte for byte." | CLARITY (A-T) | 501 to 850 |
 | LLR-026 | cut "and the former status-file resume read is retired rather than coexisting with them" | MEANING: it removes the obligation that no session resumes from the former status file | 1,560 to 1,624 |
 | LLR-039 | cut "which YAML reads as scalars" | CLARITY (a fact about YAML) | 1,404 to 1,547 |
-| LLR-047 | cut the Windows working-directory sentence ("On Windows the command processor searches the line's working directory before the search path, ... the prepended directory governs the search.") | CLARITY (a fact about the Windows command processor and a limit of the guarantee; no kit code guards it) | 2,429 to 2,871 |
-| LLR-124 | cut "The snapshot is an output of the kit in operation, read by the person (EXT-006) across B-09" | CLARITY (whom the snapshot serves) | 402 to 638 |
-| LLR-146 | cut "Presence only, never truth: re-derivation is rung 2, deliberately not built." | MEANING: it removes the obligation that the check runs no recorded command and re-derives no figure | 1,242 to 1,198 |
+| LLR-047 | cut the Windows working-directory sentence ("On Windows the command processor searches the line's working directory before the search path, ... the prepended directory governs the search."); and, by the ruling on 19.4, cut "and a line meant to run on Windows declares python" | CLARITY, each (a fact about the Windows command processor and a limit of the guarantee, which no kit code guards; an authoring instruction no code reads) | 2,429 to 2,819 |
+| LLR-124 | cut "The snapshot is an output of the kit in operation, read by the person (EXT-006) across B-09"; and, by the ruling on 19.4, cut "A work branch never commits the artifact." | CLARITY (whom the snapshot serves); MEANING (it removes the obligation that a work branch never commits the status block, which nothing enforces: section 17, item 11) | 402 to 596 |
+| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built." becomes "It reads a figure's provenance by its presence alone and runs no command a marker records." (ruling 4 cut it; the ruling on 19.4 restored the obligation without the rung-2 framing, A-N) | CLARITY (the obligation stays: presence alone, no recorded command run; the unbuilt rung leaves) | 1,242 to 1,289 |
 | LLR-257 | cut "found by the act ledger's one history walk widened to those copies"; "through the shared row reader and acceptance-act rule"; "in this repository the cut is the vocabulary move, which reached trunk at the declared start"; "a rewrite that keeps the start on trunk is read as the history it now is" | CLARITY, each (how the code finds its commits; the reader it shares; a fact about this repository; a sentence stating nothing beyond reading the history there is) | 4,445 to 4,652 |
+| LLR-016 | cut "at the declared gate" (the ruling on 19.4) | MEANING: the row stops promising that a gate runs the detector, which none does (section 17, item 10) | 491 to 547 |
+| LLR-242 | "fails every requirement not recorded coincident" becomes "fails every requirement neither recorded coincident nor joint, a joint requirement still passing there" (the ruling on 19.4, A-N) | CLARITY (the half-closed sentence closed on the side the gate already keeps) | 1,501 to 1,906 |
+| LLR-320 | "querying a workstation tool only once it is found present and reporting an absent one as missing" becomes "reporting an absent workstation tool as missing ..., and its PowerShell form queries a tool only once it has found it present" (the ruling on 19.4) | MEANING: it removes the obligation for the POSIX form, which reads git's hooks-path setting without finding git first (section 17, item 12) | 692 to 762 |
+| LLR-493 | the location gains "the line of a commit message file" (the ruling on 19.4, A-T) | CLARITY (the existing behaviour stated) | 554 to 1,097 |
 | LLR-261 | cut "which is downward-only by convention" | CLARITY (a convention) | 1,466 to 1,962 |
 | LLR-279 | cut "so the scaffold copy and the inventory read one statement of what a skill ships" | CLARITY (a purpose) | 485 to 418 |
 | LLR-281 | gains the stale index (round 1, finding 5): "a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0" | CLARITY (A-N) | 576 to 809 |
 | SR-006 | `requirement`: a missing tool fails the gate naming the tool, reported as a skip only under the explicit lenient mode, where it said "reporting SKIP(missing)"; so it agrees with LLR-006 and its own acceptance criteria. Its two inherited paths (the strictness selector's file and the claim directory) are scrubbed (ruling 5) | MEANING (corrected to the code) | 491 to 546 |
 
-Over 2,000 characters at the fix range's tip: LLR-257 (4,652), LLR-047 (2,871),
+Over 2,000 characters at the fix range's tip: LLR-257 (4,652), LLR-047 (2,819),
 LLR-199 (2,310), LLR-014 (2,052) and LLR-118 (2,007); LLR-261 falls to 1,962.
 
 
@@ -3344,7 +3350,9 @@ owed for a generated cell). No case states a clause another row owns.
 The fix range amended eighteen of them again, text only, so that each states
 the clauses its new tests drive (section 16 and round 1): TC-014, TC-022,
 TC-026, TC-031, TC-042, TC-047, TC-077, TC-101, TC-123, TC-242, TC-249,
-TC-250, TC-251, TC-289, TC-291, TC-343, TC-586, TC-639. No other case moved.
+TC-250, TC-251, TC-289, TC-291, TC-343, TC-586, TC-639; and, after the rulings
+on section 19.4, TC-140 too, with TC-022, TC-343, TC-586 and TC-639 again
+(section 19.6). No other case moved.
 
 ## 13. Acts owed
 
@@ -3487,10 +3495,10 @@ coordinator unchanged (section 19.4).
 | LLR-014 | a warn-level budget regressed beyond tolerance | test | driven: `tests/test_check_perf.py::test_a_warn_level_regression_beyond_tolerance_warns_and_does_not_fail` |
 | LLR-014 | the FAIL summary line; the summary's in-tier count | test | driven: `tests/test_check_perf.py::test_a_failing_run_closes_on_a_fail_summary_counting_only_in_tier_budgets` |
 | LLR-014 | "the baseline update is the reviewed acceptance path for an intended regression" | cut | cut (CLARITY: a statement of purpose) |
-| LLR-016 | the detector runs "at the declared gate" | test the declared step (ruling) | **false of the code, brought back** (19.4): no gate declares the stub detector as a step; it runs only where a project declares its own step |
+| LLR-016 | the detector runs "at the declared gate" | test the declared step (ruling) | false of the code, brought back (19.4); **ruled: cut** (MEANING, section 11; section 17, item 10) |
 | LLR-098 | the report's paths normalized | test | driven: `tests/test_check_coverage.py::test_report_keys_with_backslashes_or_a_leading_dot_match_the_census` |
-| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built" | cut | cut (MEANING: it removes the obligation that the check runs no recorded command and re-derives no figure); IF-086's clause that it stated is now stated by no row, brought back (19.4) |
-| LLR-493 | a commit message's leak location | test | driven for an outgoing range: `tests/test_check_privacy.py::test_a_leak_in_an_outgoing_commit_message_names_that_commit`; a commit message file's leak is named by its message line, which the row's "(a tracked file's path and line, or the commit)" does not state, so brought back (19.4), its test held untagged |
+| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built" | cut | cut, then **ruled: the obligation restored** without the rung-2 framing, "It reads a figure's provenance by its presence alone and runs no command a marker records.", driven by `tests/test_check_figures.py::test_a_figures_recorded_command_is_never_run` (CLARITY, section 11) |
+| LLR-493 | a commit message's leak location | test | driven for an outgoing range: `tests/test_check_privacy.py::test_a_leak_in_an_outgoing_commit_message_names_that_commit`; for a commit message file, **ruled: stated** ("the line of a commit message file", A-T), driven by `tests/test_check_privacy.py::test_a_leak_in_a_commit_message_file_is_located_at_its_message_line`, now tagged |
 | LLR-031 | a gate declaration outside the policies table beside a legacy one | test | driven: `tests/test_process_config.py::test_a_misplaced_gate_reads_on_whatever_the_legacy_gate_file_says` (the parse reads gate on and no hook answers gate off; the hook answers the mixed declaration, 19.4) |
 | LLR-031 | a direct reviewer declaration beside a copy | test | driven: `tests/test_process_config.py::test_a_reviewer_copy_elsewhere_requires_the_reviewer_over_a_direct_opt_down` |
 | LLR-031 | "an unreadable declaration requires the reviewer" | test | driven: `tests/test_process_config.py::test_an_unreadable_policy_file_requires_the_reviewer_over_a_legacy_opt_down` |
@@ -3506,7 +3514,7 @@ coordinator unchanged (section 19.4).
 | LLR-257 | a declaring line landing on a side branch | test | driven: `tests/test_check_test_first.py::test_a_declaring_line_added_on_a_side_branch_lands_at_its_merge` |
 | LLR-242 | the joint class's shared need and the classifier's class, at the gate | test at the gate | driven: `tests/test_assumption_gate.py::test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate` |
 | LLR-261 | "which is downward-only by convention" | cut | cut (CLARITY: a convention) |
-| LLR-320 | a workstation tool queried only once found present | test | driven for the PowerShell form by `tests/test_run_devsetup.py::test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu` (existing, already tagged) and for the POSIX form by `tests/test_run_devsetup.py::test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result` (its version query); but the POSIX form reads git's hooks-path setting without first finding git, so the clause is not wholly true of that form: brought back (19.4) |
+| LLR-320 | a workstation tool queried only once found present | test | **ruled: narrowed** to the PowerShell form, driven by `tests/test_run_devsetup.py::test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu` (existing, tagged, and stated by TC-343); the POSIX form's report of an absent tool by `tests/test_run_devsetup.py::test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result` (MEANING, section 11; section 17, item 12) |
 | LLR-320 | a handed interpreter below the floor exits 1 | test | driven, both forms: `tests/test_run_devsetup.py::test_the_check_for_run_refuses_a_handed_interpreter_below_the_floor` |
 | LLR-039 | "which YAML reads as scalars" | cut | cut (CLARITY: a fact about YAML) |
 | LLR-039 | the body the row's prose | test | driven: `tests/test_gen_okf.py::test_each_bundle_files_body_is_its_rows_prose` |
@@ -3516,13 +3524,13 @@ coordinator unchanged (section 19.4).
 | LLR-118 | the SR cards compared with the acceptance model | test | driven: `tests/test_gen_open_items_render.py::test_the_pages_sr_cards_are_the_acceptance_models_owing_rows` |
 | LLR-258 | "as well as its colour" | test | driven: `tests/test_traj_views.py::test_a_falsified_assumption_keeps_its_colour_beside_its_label` |
 | LLR-124 | "read by the person (EXT-006) across B-09" | cut | cut (CLARITY: whom the snapshot serves) |
-| LLR-124 | "a work branch never commits the artifact" | test | **unenforced, brought back** (19.4): no kit code refuses a work branch's commit of the status block; the row keeps the sentence unchanged pending the ruling |
+| LLR-124 | "a work branch never commits the artifact" | test | unenforced, brought back (19.4); **ruled: cut** (MEANING, section 11; section 17, item 11) |
 | LLR-279 | the copy is "write-once" | test | driven: `tests/test_skill_materialization.py::test_the_agent_layer_copy_is_write_once` |
 | LLR-279 | "so the scaffold copy and the inventory read one statement" | cut | cut (CLARITY: a purpose) |
 | LLR-047 | the Windows prepended directory | test, simulating the platform | driven: `tests/test_run_menu.py::test_on_windows_a_launch_puts_the_interpreters_own_directory_first` |
 | LLR-047 | the POSIX directory per launch (and its shims) | test, simulating the platform | driven: `tests/test_run_menu.py::test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` |
 | LLR-047 | the Windows working-directory search | cut unless a guard | cut (CLARITY: a fact about the Windows command processor and a limit of the guarantee; no kit code guards it) |
-| LLR-047 | a Windows line declaring python | test | **not a behaviour of any code, brought back** (19.4): an instruction to whoever writes a run line; no kit code reads a run line's interpreter name |
+| LLR-047 | a Windows line declaring python | test | not a behaviour of any code, brought back (19.4); **ruled: cut** (CLARITY, section 11) |
 | LLR-047 | the launchers' virtual-environment candidates | test | driven: `tests/test_run_devsetup.py::test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search`, over the three launchers and their kit templates (the POSIX launchers run through Git's shell on this machine and branch on no platform) |
 | LLR-047 | changing to the repository root | test | driven: `tests/test_run_devsetup.py::test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root`, over the same six |
 | LLR-026 | "the default for both provider tools" | test | driven: `tests/test_session_stdin.py::test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin` |
@@ -3595,15 +3603,30 @@ coordinator unchanged (section 19.4).
    copied a kit body into its own registry's cell regenerates the cell (slice
    1's entry, step 1). The builder did not write it, since the plan and the
    brief owe none. **Ruling 1:** the entry is added, anchored at `f8b91907a`,
-   from this draft, saying also that the twenty-five scripts' `--help` now
-   prints the form alone and that the behaviour is stated in the design rows
-   and the interface reference; `scripts/check_resync.py --root .` passes
-   (section 19.5).
+   from this draft, saying also that the behaviour is stated in the design
+   rows and the interface reference, and, as round 2 corrected it, that the
+   contract paragraphs in the twenty-five scripts' docstring-built `--help` now
+   state forms alone while the help prose around them is unchanged;
+   `scripts/check_resync.py --root .` passes (sections 19.5 and 19.7).
 9. **Group 6's commit broke one test** that pins a source line number
    (section 14, the closing run). `fa41639dd` carries it red; the closing
    commit re-pins it. Builder rule 5's importer search cannot find such a
    test: it reads every kit script by walking the directory. **Ruling 6:** no
    squash; this item records it.
+10. **No gate runs the stub detector**; a project that wants it adds its own
+    step. LLR-016's "at the declared gate" is cut (the coordinator's ruling on
+    section 19.4, item 1).
+11. **Nothing enforces that a work branch never commits the status block**: the
+    freshness steps skip on a claimed work branch, the staged-divergence step
+    has no branch logic, the status writer checks no branch and the merge slot
+    admits generated paths; the landing's regeneration overwrites what a branch
+    committed. LLR-124's sentence is cut (item 2).
+12. **The POSIX dev-setup form reads git's hooks-path setting without finding
+    git first** (harmless: the error is discarded inside a test). LLR-320 is
+    narrowed to the PowerShell form for that clause (item 3).
+13. **A misplaced privacy gate key beside a legacy gate record** reads gate on
+    in the parse, and every hook answers the mixed declaration, never gate off.
+    No change (item 9).
 
 ## 18. The sitting's size
 
@@ -3638,7 +3661,7 @@ and no snapshot was taken.
 
 | # | Ruling | Applied |
 |---|---|---|
-| 1 | a RESYNC entry, anchored at `f8b91907a`, from section 17 item 8's draft, saying that the twenty-five scripts whose `--help` is built from the docstring now print the form alone, and that the behaviour is stated in the design rows and the interface reference | the entry "The kit's checks', generators' and run menu's contract bodies are their forms [since f8b91907a]" is added to the kit's RESYNC pack; the RESYNC check passes (19.5) |
+| 1 | a RESYNC entry, anchored at `f8b91907a`, from section 17 item 8's draft, saying that the twenty-five scripts whose `--help` is built from the docstring now print the form alone (round 2 corrected this to the contract paragraphs of that help text, 19.6), and that the behaviour is stated in the design rows and the interface reference | the entry "The kit's checks', generators' and run menu's contract bodies are their forms [since f8b91907a]" is added to the kit's RESYNC pack; the RESYNC check passes (19.5) |
 | 2 | D8 stands: no Deliverable, spec move or log fragment until slice 5 | none made; the record's head says so |
 | 3 | the thirteen D7 proposals granted | section 15 marks each row; the eleven docstring and comment passages holding them are reworded from "pending the coordinator's ruling" to "granted by the coordinator" |
 | 4 | section 16's proposals stand: LLR-016 tested, not cut; LLR-047's platform branches driven by simulating the platform; LLR-026 driven with injected clocks or fakes, the retired read cut; each cut marked in section 11; each new test red first and named by a case that states its clause; a clause false of the code brought back | section 16's last column: 37 clauses driven (40 new tests, one existing test), 12 cuts (10 CLARITY, 2 MEANING) and 6 brought back (19.4) |
@@ -3788,53 +3811,58 @@ as it was, pending a ruling.
    wired into the required floor and is left out of the default plan, and
    neither the kit's stack profile nor its template declares a stub step. It
    runs only where a project declares its own step for it. The builder
-   proposes cutting "at the declared gate" (MEANING), or declaring the step
-   (a code change).
+   proposed cutting "at the declared gate" (MEANING), or declaring the step
+   (a code change). **Ruled: cut** (19.6).
 2. **LLR-124's "A work branch never commits the artifact" is enforced by
    nothing.** The freshness steps skip on a claimed work branch. The
    staged-divergence step has no branch logic. The status writer checks no
    branch, and the merge slot admits generated paths in a lane's changes. The
    rule holds only in effect, because the landing regenerates the block over
-   whatever the branch committed. The builder proposes cutting it (MEANING),
-   or restating it as that regeneration at the landing, with a test.
+   whatever the branch committed. The builder proposed cutting it (MEANING),
+   or restating it as that regeneration at the landing, with a test. **Ruled:
+   cut** (19.6).
 3. **LLR-320's "querying a workstation tool only once it is found present"**
    is true of the PowerShell form. The POSIX form reads git's hooks-path
    setting without first finding git, in two places. The effect is harmless,
    since the error is discarded inside a test, but it is not what the clause
    says. The new tests drive the version query, which both forms guard. The
-   builder proposes narrowing the clause to the version query, or guarding
-   the POSIX form's read (a code change).
+   builder proposed narrowing the clause to the version query, or guarding
+   the POSIX form's read (a code change). **Ruled: narrowed** to the
+   PowerShell form (19.6).
 4. **LLR-047's "a line meant to run on Windows declares python"** is an
    instruction to whoever writes a run line. No kit code reads a run line's
-   interpreter name. The builder proposes cutting it (CLARITY: an authoring
-   instruction).
+   interpreter name. The builder proposed cutting it (CLARITY: an authoring
+   instruction). **Ruled: cut** (19.6).
 5. **LLR-493's location for a commit message file.** A leak found in a commit
    message file is named by its message line. The row's "(a tracked file's
    path and line, or the commit)" does not include that. The test that drives
    it, `tests/test_check_privacy.py::test_a_leak_in_a_commit_message_file_is_located_at_its_message_line`,
    is in the tree untagged. The builder proposes that the parenthetical gain
    "the line of a commit message file", the test take TC-586's tag, and
-   TC-586 state it.
+   TC-586 state it. **Ruled: stated** (A-T), the test tagged (19.6).
 6. **LLR-146's cut sentence** was the row's statement of IF-086's body clause
    "It never runs a recorded command and never re-derives a number". No row
    states that clause now, so the record classes it C. The builder proposes
    either leaving it out, as the cut intends, or restating it in contract
    voice, as a check that runs no command a marker records, with a test.
+   **Ruled: restored**, with a new test (19.6).
 
 For information, not for a ruling:
 
 7. **LLR-031.** With a misplaced privacy gate declaration and a legacy gate
    record both present, the parse reads gate on, as the row says. Every hook
    answers with the mixed declaration, which is one of the answers the row
-   lists, and never with gate off. The test asserts both.
+   lists, and never with gate off. The test asserts both. **Ruled:**
+   found-not-fixed, no change (section 17, item 13).
 8. **LLR-242.** The row's "A frame with no assumptions registry therefore fails
    every requirement not recorded coincident" leaves out that a joint
    requirement still passes with no registry, as the gate's own docstring
-   says. The sub-pass that drove the joint clause found this. Unchanged.
+   says. The sub-pass that drove the joint clause found this. **Ruled:**
+   closed on both sides, with a new test (19.6).
 9. **`tests/test_check_vendored.py::test_offline_degrades_to_skip`** predates
    the slice. It opens the same unreachable local port with a one-second
-   timeout that finding 2's test did. It is outside the fix range and left as
-   it is.
+   timeout that finding 2's test did. **Ruled:** made deterministic in the
+   same way (19.6).
 
 ### 19.5 The tests and checks
 
@@ -3878,3 +3906,73 @@ commits:
   540 s cpu-seconds; wall 125.0 s vs 600 s wall-seconds; meter windows-job; 24
   logical CPUs -> OVER`.
 <!-- fig: cmd="python -m pytest -q -n 6 <the 121 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; run_menu.py smoke" rev="the worktree at 6aace6fbb with the fix range's changes, before its commits" -->
+
+### 19.6 The rulings on section 19.4, and round 2
+
+The coordinator ruled on each item of section 19.4. Round 2 of the review,
+over `6aace6fbb..7a4ea7c0a`, returned one minor finding, which the coordinator
+adopted. The commits after `7a4ea7c0a`, up to and including the one that
+carries this subsection, apply both. They are text, tests and the RESYNC
+pack only. No script changed, no status moved and no id was minted.
+
+| # | Ruling on 19.4 | Applied |
+|---|---|---|
+| 1 | LLR-016: cut "at the declared gate" (MEANING); found-not-fixed: no gate runs the stub detector | cut (section 11); section 17, item 10 |
+| 2 | LLR-124: cut "a work branch never commits the artifact" (MEANING); found-not-fixed: nothing enforces it | cut (section 11); section 17, item 11 |
+| 3 | LLR-320: narrow the clause to the PowerShell form, driven by the existing test, which its case names and states; found-not-fixed: the POSIX form reads git's hooks-path setting without finding git | narrowed (section 11, MEANING); TC-343 states it; section 17, item 12 |
+| 4 | LLR-047: cut the "declares python" instruction (CLARITY) | cut (section 11) |
+| 5 | LLR-493: state the commit-message-file case (A-T); tag the existing test; the case states it | the location gains "the line of a commit message file"; the test carries TC-586's tag; TC-586 states it; IF-005's quote follows the row |
+| 6 | LLR-146: restore the obligation without the rung-2 framing, with a new test, red first; IF-086's clause from C to A-N; section 11's entry judged anew | "It reads a figure's provenance by its presence alone and runs no command a marker records."; `tests/test_check_figures.py::test_a_figures_recorded_command_is_never_run` (new); TC-140 states it; section 11 now CLARITY |
+| 7 | `test_offline_degrades_to_skip`: the same in-process failure injection as its neighbour | converted: no socket, no timeout; red first below |
+| 8 | LLR-242: close the no-registry sentence with the joint requirement passing there, with a test, and the case stating it | "fails every requirement neither recorded coincident nor joint, a joint requirement still passing there"; `tests/test_assumption_gate.py::test_with_no_assumptions_registry_a_joint_requirement_still_passes_the_gate` (new); TC-639 states it |
+| 9 | the misplaced gate key's "mixed, never off": found-not-fixed, no change | section 17, item 13 |
+
+**Round 2's finding.** The RESYNC entry overclaimed the help text. It said
+the scripts that build `--help` from their docstring now print the form
+alone. But the vendored-copy check, for one, passes its whole module
+docstring, so its help still prints the prose around the contract paragraphs.
+The entry now says that the contract paragraphs in that help text state forms
+alone, and that the help prose around them is unchanged. Its "what to do" now
+points to the design rows and the interface reference for the behaviour those
+paragraphs used to state. The RESYNC check still passes (19.7).
+
+**Red first.** The new tests and the converted one, as in 19.3:
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the check runs the command a marker records | `test_a_figures_recorded_command_is_never_run` | `AssertionError: the recorded command was run` | 1 failed in 0.41s |
+| a requirement is joint only while an assumptions registry is declared | `test_with_no_assumptions_registry_a_joint_requirement_still_passes_the_gate` | `AssertionError: ['FAIL: SR SR-001 relies on assumption DA-001, which is not a declared assumption', 'FAIL: SR SR-002 relies on assumpt...absent, read ` | 1 failed in 0.28s |
+| an unfetchable copy is compared instead of skipped | `test_offline_degrades_to_skip` | `AttributeError: 'NoneType' object has no attribute 'decode'` | 1 failed in 0.21s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the commit after 7a4ea7c0a" -->
+
+The two existing tests the rulings name (items 3 and 5) were already shown red against a one-line breakage in 19.3; their rows, repeated:
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a commit-message file's leak no longer names its message line | `test_a_leak_in_a_commit_message_file_is_located_at_its_message_line` | `AssertionError: ['commit message', 'commit message']` | 1 failed in 0.25s |
+| the PowerShell form queries git before it is found present | `test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu` | `AssertionError: dev-setup - profile=all tier=run` | 1 failed in 6.27s |
+
+### 19.7 The tests and checks after the rulings on 19.4
+
+All were run with these commits' changes in the tree, before they were
+committed. Smoke was not run again: the coordinator asked for it only if the
+set went red, and it did not.
+
+- **Builder rule 5's set for these commits**: 35 modules, `-n 6`: `881 passed,
+  19 skipped in 328.31s (0:05:28)`. The set is the four edited test modules;
+  every module holding a test tagged with TC-016, TC-022, TC-047, TC-060,
+  TC-140, TC-343, TC-586 or TC-639; the RESYNC pack's tests; and the layer,
+  size, complexity and sync modules. No script changed.
+- **`trace.py --root . --strict`**: exit 0. The coverage line is unchanged:
+  `interface coverage: 239 interface(s): 239 through a constraining design
+  row, 0 through a constraining requirement, 0 through a naming test case, 0
+  by observation alone, 0 unreached`. So are the call-form line, `... +492
+  more call-form advisory(ies) in the report (502 in all)`, and the stale line,
+  `... +153 more stale form cell(s) in the report (163 in all)`.
+- **`check_trajectory.py --root . --strict`**: exit 0, `check_trajectory: clean
+  (1091 work item(s), 967 done (89%), 37 cancelled, graph acyclic).`, with its
+  stale line at 163.
+- **`scripts/check_resync.py --root .`**, after round 2's edit to the entry:
+  exit 0, `check_resync: OK, 36 shipped path(s) changed; entry anchored at
+  f8b91907ad577ae2c81f2997298fcf333007cd59`.
+<!-- fig: cmd="python -m pytest -q -n 6 <the 35 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root ." rev="the worktree at 7a4ea7c0a with these commits' changes, before they were committed" -->
