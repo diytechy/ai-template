@@ -192,7 +192,7 @@ def test_the_window_function_is_the_only_reader_of_the_dial():
 
 
 def test_a_claim_inside_the_window_is_refused_with_the_guard_off(root, clock):
-    """Implements: TC-317, TC-339"""
+    """Implements: TC-317, TC-339, TC-665"""
     refusal = guard.claim_refusal(root, env={})
     assert "blackout window 12:00-19:00 UTC is open until 2026-07-13 19:00" in refusal
     clock(AFTER)
@@ -200,7 +200,7 @@ def test_a_claim_inside_the_window_is_refused_with_the_guard_off(root, clock):
 
 
 def test_the_dispatchers_claim_is_refused_inside_the_window(root, monkeypatch, capsys):
-    """Implements: TC-317, TC-338, TC-339"""
+    """Implements: TC-317, TC-338, TC-339, TC-665"""
 
     def boom(*a, **k):
         raise AssertionError("the dispatcher's route consulted the context guard")
@@ -505,7 +505,7 @@ ALLOWED = [
 
 @pytest.mark.parametrize("payload", DENIED)
 def test_the_hooks_deny_each_launch_form_with_the_guard_off(root, payload):
-    """Implements: TC-317, TC-339"""
+    """Implements: TC-317, TC-339, TC-665"""
     out = guard.hook(payload, root, env={})
     assert denial(out)
     assert "19:00 UTC" in out["hookSpecificOutput"]["permissionDecisionReason"]
@@ -513,7 +513,7 @@ def test_the_hooks_deny_each_launch_form_with_the_guard_off(root, payload):
 
 @pytest.mark.parametrize("payload", ALLOWED)
 def test_the_hooks_allow_everything_else(root, payload):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     assert not denial(guard.hook(payload, root, env={}))
 
 
@@ -593,13 +593,13 @@ def _decisions(root, cases):
 
 
 def test_a_quoted_launch_form_is_denied(root):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     wrong = [c for c, out in _decisions(root, QUOTED_DENIED) if not denial(out)]
     assert wrong == []
 
 
 def test_a_quoted_operator_is_not_a_command_boundary(root):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     wrong = [c for c, out in _decisions(root, QUOTED_ALLOWED) if denial(out)]
     assert wrong == []
 
@@ -608,7 +608,7 @@ def test_an_unreadable_command_line_is_denied_inside_the_window(root, clock):
     """A line the hook cannot read is refused, naming why, rather than read as
     no launch (decision D-010); outside the window it is not read at all.
 
-    Implements: TC-339
+    Implements: TC-339, TC-665
     """
     for command, out in _decisions(root, UNREADABLE):
         reason = out.get("hookSpecificOutput", {}).get("permissionDecisionReason", "")
@@ -622,7 +622,7 @@ def test_the_one_reading_keeps_quoted_text_in_its_word():
     line: quotes stay inside their word, operators split only unquoted, and
     a substitution's command line is read as a further command.
 
-    Implements: TC-339
+    Implements: TC-339, TC-665
     """
     segments = sys.modules["kitlib.shell_line"].segments
     assert segments('FOO="two words" claude -p x') == [
@@ -638,7 +638,7 @@ def test_a_json_array_template_names_its_cli(root):
     """The CLI names are read by the kit's one template reader, so the
     declared JSON-array form names its executable too.
 
-    Implements: TC-339
+    Implements: TC-339, TC-665
     """
     (root / "docs" / "agents.toml").write_text(
         AGENTS.replace(
@@ -651,18 +651,31 @@ def test_a_json_array_template_names_its_cli(root):
 
 
 def test_a_subagents_call_is_never_denied(root):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     assert not denial(guard.hook({**bash("claude -p x"), "agent_id": "a1"}, root, {}))
 
 
 def test_the_cli_names_come_from_the_route_registry(root):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     assert guard.model_clis(root) == {"claude", "codex"}
     (root / "docs" / "agents.toml").write_text(
         AGENTS.replace("codex exec", "gpt-runner exec"), encoding="utf-8"
     )
     assert guard.model_clis(root) == {"claude", "gpt-runner"}
     assert denial(guard.hook(bash("gpt-runner exec"), root, env={}))
+
+
+def test_a_disabled_routes_cli_is_still_denied_inside_the_window(root):
+    """The CLI names come from every route row, enabled or not: a route left
+    off the enable-list still names its executable, and the hook denies it.
+
+    Implements: TC-665
+    """
+    (root / "docs" / "agents-enabled").write_text("ANTHROPIC-ROUTE\n", "utf-8")
+    assert guard.model_clis(root) == {"claude", "codex"}
+    out = guard.hook(bash("codex exec --model m"), root, env={})
+    assert denial(out)
+    assert "codex" in out["hookSpecificOutput"]["permissionDecisionReason"]
 
 
 def test_outside_the_window_with_the_guard_off_the_hooks_do_nothing(root, clock):
@@ -673,18 +686,37 @@ def test_outside_the_window_with_the_guard_off_the_hooks_do_nothing(root, clock)
 
 
 def test_session_start_and_the_monitored_events_tell_the_close_down(root):
-    """Implements: TC-339"""
+    """Implements: TC-339, TC-665"""
     start = guard.hook(ev("SessionStart"), root, env={})
     text = start["hookSpecificOutput"]["additionalContext"]
     assert "BLACKOUT WINDOW" in text and "next obligation" in text
     assert "pause point" in text and "end the session" in text
     assert "no relaunch is requested" in text
+    assert "wrap-up adjudication of an active claim" in text
     told = [
         guard.hook(ev("Stop"), root, env={}) for _ in range(guard.REMINDER_EVERY + 1)
     ]
     assert [t is not None for t in told] == (
         [True] + [False] * (guard.REMINDER_EVERY - 1) + [True]
     )
+
+
+def test_the_close_down_count_is_kept_per_session_and_per_window(root, clock):
+    """Each main session hears the close-down at its own first monitored
+    event in a window, whatever another session has heard there, and the
+    next window counts afresh.
+
+    Implements: TC-665
+    """
+    other = "c0c0c0c0-0000-4000-8000-0000000000b2"
+    told = [
+        guard.hook(ev("Stop"), root, env={}),
+        guard.hook(ev("Stop"), root, env={}),
+        guard.hook(ev("Stop", session=other), root, env={}),
+    ]
+    assert [t is not None for t in told] == [True, False, True]
+    clock(INSIDE + datetime.timedelta(days=1))  # Tuesday's window
+    assert guard.hook(ev("Stop"), root, env={}) is not None
 
 
 KIT_SETTINGS = (
@@ -720,7 +752,7 @@ def test_a_tool_outside_the_matcher_hears_the_close_down_after_the_call(root, ev
     is told the close-down at its post-call event, at the reminder cadence,
     and nothing is denied.
 
-    Implements: TC-339
+    Implements: TC-339, TC-665
     """
     read = ev(event, tool_name="Read", tool_input={"file_path": "x"})
     told = [guard.hook(read, root, env={}) for _ in range(guard.REMINDER_EVERY + 1)]
@@ -733,7 +765,7 @@ def test_a_tool_outside_the_matcher_hears_the_close_down_after_the_call(root, ev
 
 
 def test_the_window_check_subcommand_exits_nonzero_inside(root, clock, capsys):
-    """Implements: TC-318, TC-339, TC-340"""
+    """Implements: TC-318, TC-339, TC-340, TC-665"""
     assert guard.main(["--root", str(root), "window-check"]) == 1
     assert "blackout window" in capsys.readouterr().err
     clock(AFTER)
@@ -802,7 +834,7 @@ def test_reopening_the_same_session_with_both_drains_needs_the_operators_clear(
     the one blackout close-down, never the relaunch request the window
     refuses; after the window the latch still needs the operator's clear.
 
-    Implements: TC-316, TC-318
+    Implements: TC-316, TC-318, TC-665
     """
     root = tmp_path / "repo"
     write_policy(root, guard_pct=50)

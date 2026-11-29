@@ -218,6 +218,7 @@ def test_the_hook_cli_reads_stdin_and_prints_its_output(draining, tmp_path):
         env=_env(CLAUDE_PROJECT_DIR=str(draining)),
     )
     assert proc.returncode == 0, proc.stderr
+    assert len(proc.stdout.splitlines()) == 1, proc.stdout  # one line of JSON
     out = json.loads(proc.stdout)
     assert "drain mode is latched" in out["hookSpecificOutput"]["additionalContext"]
     broken = subprocess.run(

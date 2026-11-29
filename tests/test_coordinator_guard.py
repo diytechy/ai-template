@@ -638,7 +638,9 @@ def test_the_crossing_replys_claim_refuses_with_no_hook_run(
     _crossing(root, tx)
     monkeypatch.setenv(guard.SESSION_ENV, COORD)
     assert integ.claim(root, "WI-001", "wi-001") == 1
-    assert "drain mode is latched" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "drain mode is latched" in err
+    assert "close out" in err and "request the relaunch" in err  # the recovery
     assert guard._load(guard.lease_dir(root))["latched_pct"] == 52.0
 
 

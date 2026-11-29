@@ -22,7 +22,7 @@
 
 [derived]
 components = 4
-design_rows = 208
+design_rows = 209
 design_rows_unplaced = 199
 seam_rows = 239
 requirements_placed = 95
@@ -719,6 +719,7 @@ llr_refs = [
   "LLR-364",
   "LLR-367",
   "LLR-368",
+  "LLR-564",
 ]
 hat_refs = [
   "CONSISTENCY",

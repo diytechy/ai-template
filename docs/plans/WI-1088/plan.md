@@ -1,10 +1,47 @@
-# WI-1088 plan, revision 2: IF-075, IF-271, IF-274 and IF-275 each gain a constraining design row
+# WI-1088 plan, revision 3: IF-075, IF-271, IF-274 and IF-275 each gain a constraining design row
 
 Written in the worktree `D:/ai-template-wt-wi1088`, branch `maint/wi-1088`,
 cut from `refactor_again` at `5c89676de`. `planmode = "single"`: revision 1
 (`54a0bc559`) was the plan alone, written before any build. The coordinator
 answered it, and revision 2 records that answer and narrows the plan to it
-before the build starts.
+before the build starts. Revision 3 records the coordinator's ruling on a
+blocker the build met in cluster 2.
+
+## Revision 3: LLR-564's test case (the coordinator's ruling, 2026-11-29)
+
+**The blocker.** §2.6 had TC-317 and TC-339 gain LLR-564. Both are
+`Accepted`, and an accepted test case may not verify a row that is not (the
+parent-first rule), so the strict check refused the link:
+`parent-first: TC-317 (Accepted) is accepted under LLR-564 (Drafted), which
+is not`, the same for TC-339, and a third finding that TC-317 cited LLR-564
+without its parent SR-237.
+
+**The ruling.** Where it differs, it replaces §2.5, §2.6, §5 and §6:
+
+- **TC-665, a new `Drafted` case,** verifies SR-237 and LLR-564. It is in
+  the smoke tier, and carries §2.6's TC-339 method and expected text, with
+  two additions: the close-down's wrap-up adjudication (N43) and a disabled
+  route. The blackout tests drive it: the claim, hook,
+  shell-reading, close-down and window-check tests, the guard-on test and
+  N37. "TC-664 only" was the plan's count, not a limit, and TC-665 is inside
+  the brief's TC range.
+- **TC-317 gains SR-237, not LLR-564.** This is a routed link change, so an
+  act is owed. TC-317's expected text states the armed blackout's hook
+  denials at any dial. Once those leave LLR-300, no row it verified would
+  state them, so without SR-237 the case would over-claim (rule 3). No other
+  part of TC-317 changes.
+- **TC-339 is untouched.** It already verifies SR-237, so its hook-denial
+  clauses have a row, and none of its accepted cells moves.
+- **LLR-564 keeps "every row's, enabled or not".** The code reads the
+  model-CLI names from every route row and never reads the enable-list, so
+  the clause is enforced. A new test drives it: a disabled route's CLI is
+  still denied inside the window (TC-665).
+- **The LLR-564 links on TC-317 and TC-339 that §2.6 wanted** go into "Found,
+  not fixed", marked optional. TC-665 already verifies LLR-564, and both
+  cases reach the blackout through SR-237, so a later link would be tidiness,
+  not coverage.
+
+The ids this branch mints become LLR-564, LLR-565, TC-664 and TC-665.
 
 ## Revision 2: the coordinator's rulings
 
@@ -44,7 +81,8 @@ recorded here as given, and the sections below follow it.
   (IF-247 and IF-248 on LLR-290) also goes on WI-1090's list.
 
 So this branch builds clusters 2 and 3 only, one commit each, in the spec's
-order. The ids it mints are LLR-564, LLR-565 and TC-664. WI-1090 is the
+order. The ids it mints are LLR-564, LLR-565 and TC-664 (TC-665 joined them
+at revision 3). WI-1090 is the
 coordinator's id, minted on trunk; this branch names it in prose only and
 never writes it into a registry or the id watermark.
 
