@@ -10,31 +10,37 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
 (WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
 are merged, with the rows beside them (through WI-1085). The interface
-coverage and repeat checks fail `trace.py --strict` on trunk. Sixteen
-adjudication sittings have run; the sixteenth (WI-1094, tenth session)
-blessed all 6 of WI-1090's amendments. Every interface is reached through
-a constraining design row, no spine row differs from its recorded copy,
-and none is `Drafted`.
-Tenth session: WI-1089, WI-1083, WI-1088, WI-1092 and WI-1090 merged; the
-fourteenth to sixteenth sittings (WI-1091, WI-1093, WI-1094) run and
-closed; F-5's plan answered and its slice 1 building. Next: F-5's slices,
-each merged and adjudicated in turn. **Start at §0.**
+coverage and repeat checks fail `trace.py --strict` on trunk. Seventeen
+adjudication sittings have run; the seventeenth (WI-1095, eleventh
+session) blessed all 72 of F-5 slice 2's amendments. Every interface is
+reached through a constraining design row and no spine row differs from
+its recorded copy; LLR-581 to 584 and TC-691 to 694 are `Drafted`, held
+for F-5's slice 5.
+Eleventh session: F-5's slice 2 merged and its sitting (WI-1095) run and
+closed; slice 3 building. Next: F-5's slices 3 to 5, each merged and
+adjudicated in turn. **Start at §0.**
 
-## 0. Resume here (2026-11-29, tenth session, third checkpoint)
+## 0. Resume here (2026-11-29, eleventh session, first checkpoint)
 
 Trunk `refactor_again` is clean at this hand-off's commit. Drill
-worktrees are open on D:; their builder sub-agents belong to the tenth
-session and stop when it ends, so **first run `git log --oneline -5` and
+worktrees are open on D:; **first run `git log --oneline -5` and
 `git status --short` in each**, and treat uncommitted work as unreviewed
 (finish it from the brief, or discard it and redo the step). The briefs
-are in the tenth session's scratchpad (below). The tenth session, like the
-eighth and ninth, ran from `C:\Projects`, not the repository root, at the
+are in the eleventh session's scratchpad (below). The eighth to eleventh
+sessions ran from `C:\Projects`, not the repository root, at the
 operator's wish; end every command that `cd`s into the repository with
 `cd /c/Projects`, or the session's working directory moves and the
-repository's root files load. **A ninth-session builder outlived its
-session** (WI-1083's, which committed its close-out while the tenth's
-re-launched builder ran beside it): before re-launching a builder, check
-that the old one is not still committing.
+repository's root files load. **A builder can outlive a `/clear`:** the
+eleventh session found the tenth's slice 2 builder still running, listed
+by `ListAgents` as its own sub-agent, and `SendMessage` resumed it; a
+ninth-session builder (WI-1083's) committed while the tenth's re-launched
+one ran beside it. Before re-launching a builder, check whether the old
+one is still running (`ListAgents`, the worktree's file times, its
+processes).
+
+Done in the eleventh session: F-5's slice 2 reviewed in three rounds and
+merged, the seventeenth sitting (WI-1095, all 72 rows) run and closed,
+slice 3 launched. Details in §10.
 
 Done in the tenth session: WI-1089, WI-1083 and WI-1088 merged; WI-1090
 (LLR-270's rewrite, split out of WI-1088) filed and critiqued; the
@@ -76,11 +82,20 @@ its recorded copy, and none is `Drafted`. Details in §10.
    one count line. Reviews: Sol (two halves) five MINORs, one dismissed
    (duplicate bodies return no form, by design), round 2 APPROVE. New
    `Drafted` LLR-581 to 584 and TC-691 to 694 held until slice 5; no act
-   owed. **Slice 2 building** (fresh builder, brief `brief-1025-s2.md`,
-   branch fast-forwarded to `f8b91907a`): CMP-007, CMP-009, the four
-   `external:` rows and ten brought-forward bodies, about 75 bodies and 35
-   rows, record `slice-2.md`; its sitting may need splitting by component
-   if it composes well over 400K.
+   owed. **Slice 2 merged** `9a2f2ded7` (regen `913b7a228`; smoke `4179
+   passed`): 75 bodies are their forms, SR-006, 36 design rows and 35
+   test cases amended, 94 new tests; record `slice-2.md` (its section 19
+   holds the coordinator's rulings: a RESYNC entry, since the check counts
+   shipped paths; all 13 D7 proposals granted; undriven clauses driven or
+   cut; no close-out until slice 5). Reviews: round 1 Hydrogen APPROVE,
+   Sol five MINORs; round 2 Sol one; round 3 both APPROVE. The seventeenth
+   sitting WI-1095 (one sitting: 72 tokens composed to 192K, not the
+   410K the plan's measure gave) blessed all 72 (act `627e0c287`, closed
+   `919147e33`). **Slice 3 building** (fresh builder, brief
+   `brief-1025-s3.md`, branch fast-forwarded to `57a7cbd72`): CMP-006,
+   about 96 bodies (54 crossing `call` forms), IF-075, IF-312's cell, and
+   six CMP-008 bodies brought forward by LLR-058, LLR-288 and LLR-367;
+   record `slice-3.md`. The coordinator dry-composes its sitting.
 4. **Then:** WI-1039 on a quiet box; the remaining variant F rows after
    F-5 (WI-1026, WI-1028 to WI-1030; check §2 and their specs).
 5. **Reviewers** (§6): Sol answers (every tenth-session review and
@@ -93,7 +108,7 @@ its recorded copy, and none is `Drafted`. Details in §10.
 6. **For the operator:**
    - A push: the remote is at `4c8de47d2` (the ninth session, after
      WI-1081's merge); trunk is ahead of it by the rest of the ninth
-     session's commits and the tenth's.
+     session's commits, the tenth's and the eleventh's.
    - Scratch folders to delete by hand: `D:/rt*` (`D:/rt1024`, `D:/rt1072`,
      `D:/rt1075`, `D:/rt1077`, `D:/rt1078`, `D:/rt1081` to `D:/rt1089`,
      `D:/rtm` among them) and `D:/review-tmp/2026-11-23-wi1060`,
@@ -102,6 +117,26 @@ its recorded copy, and none is `Drafted`. Details in §10.
      `out_of_domain` become required. No design row carries either; the
      counts by channel are in WI-1024's Deliverable (138 constraining rows,
      all without).
+
+Not filed from the eleventh session, for WI-1018's list or a later row
+(F-5 slice 2's "Found, not fixed", `docs/plans/WI-1025/slice-2.md`
+section 17):
+- LLR-038 says the untraced count is printed on every run; the reference
+  check prints it only when there is one.
+- `trace.py --regen-forms` rewrites every stale cell, the `Accepted`
+  IF-312's included; slices 2 and 3 write their own cells through the
+  writer. A scoped form (interfaces or a component named) would serve
+  slice 4.
+- No gate runs the stub detector; a project adds its own step (LLR-016's
+  "at the declared gate" was cut).
+- Nothing enforces that a work branch never commits the status block
+  (LLR-124's clause was cut).
+- The POSIX dev-setup form reads git's hooks-path setting without first
+  finding git (LLR-320 narrowed to the PowerShell form).
+- A misplaced privacy gate key beside a legacy gate record makes every
+  hook answer "mixed", never "off".
+- The smoke tier's report-only CPU figure has climbed to 840 to 895 s
+  against its 540 s budget (WI-1039).
 
 Not filed from the tenth session, for WI-1018's list or a later row
 (WI-1088's "Found, not fixed"; its item 5 is on WI-1090's spec):
@@ -128,6 +163,21 @@ Not filed from the tenth session, for WI-1018's list or a later row
   migration) and IF-247 could be linked to LLR-270 in a later row; TC-341
   drives its "tick inside the window" through the keep-warm lease, not the
   dispatcher's tick.
+
+Scratch tools, the eleventh session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/4894603d-4866-47d0-85a0-5289cb4f44e3/scratchpad`,
+which may be cleared): a copy of the tenth's tools (below, without the
+commit logs), and new: `ast_same.py <repo> <base> <tip> [path]` (each
+changed Python file's syntax tree with docstrings removed, base against
+tip: confirms a slice changed no code), `brief-1025-s3-top.md` and
+`brief-1025-s3.md` (slice 3's brief), `checks-1025s2*.md` and the review
+folders `rev1025s2/` (two halves; `record-summary.md` stands in for the
+304K record), `rev1025s2r2/`, `rev1025s2r3/` (each with its
+`findings-r*.md`), and under `sit/` the seventeenth sitting's
+`WI-1095-adjudicate-17th-sitting.md`, `preface-1095-src.md`,
+`deliverable-1095.md`, `close_1095.py`, `act-1095.txt` and the commit
+messages `msg-*1095.txt`. The filename stem `WI-1095-adjudicate-seventeenth-sitting`
+is 38 characters, over the bound, hence `17th`.
 
 Scratch tools, the tenth session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/658c04ff-b152-4805-95c2-acd04df84586/scratchpad`,
@@ -1842,3 +1892,24 @@ Append one line per step taken: the item, what happened, the commit.
   `f7f6df8ce`); round 2 both APPROVE. Merged `daab741e2` (registries and
   RESYNC joined keep-both, three-way clean; watermark from the branch then
   `--bump-ids`), regen `f8b91907a`; smoke `4147 passed`. Slice 2 launched.
+- 2026-11-29 (eleventh session, from the projects root, after a
+  `/clear`): the tenth session's slice 2 builder was still running as this
+  session's sub-agent and finished slice 2 (`c1efa2fb8..6aace6fbb`). The
+  coordinator ruled its open items (a RESYNC entry, since the check counts
+  shipped paths; all 13 D7 proposals granted; section 16's undriven
+  clauses driven or cut, and six brought back ruled; SR-006 amended to
+  LLR-006; no close-out until slice 5) and confirmed that the 34 changed
+  scripts keep their syntax trees once docstrings are removed. Round 1:
+  Hydrogen APPROVE, Sol five MINORs (IF-036's comparison rule into
+  LLR-022; a socket-and-timeout test made deterministic; the skip line's
+  reason driven; IF-088's kind; IF-254's STALE line into LLR-281), fixed
+  `87a796315..7a4ea7c0a`; round 2: Hydrogen APPROVE, Sol one MINOR (the
+  RESYNC entry's help-text claim), fixed with the rulings on section 19.4
+  `53b174ddb..91f55d828`; round 3 both APPROVE (`080fc6aae`). Merged
+  `9a2f2ded7` (clean), regen `913b7a228`; smoke `4179 passed, 3 skipped`.
+  The seventeenth sitting, WI-1095 (filed `b90db706e`, 72 tokens, one
+  sitting at 191,847 characters, Neon 308 s): all 72 MEANING+BLESS.
+  Verdict `564a5d94f`, recorded `3f57842bc`, re-acceptance `627e0c287`
+  (seq 212), closed `919147e33`, regen `57a7cbd72`; smoke `4179 passed`.
+  No spine row drifts; LLR-581 to 584 and TC-691 to 694 stay `Drafted`.
+  Slice 3 launched at `57a7cbd72`.
