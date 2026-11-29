@@ -621,6 +621,21 @@ def test_a_crossing_call_form_off_the_grammar_warns_without_failing(scaffold):
     assert "call form" not in out
 
 
+def test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all(
+    scaffold,
+):
+    """Implements: TC-694"""
+    make_minimal_project(scaffold)
+    rows = "".join(
+        CLEAN_IF.replace("IF-001,", "IF-{:03d},".format(i), 1) for i in range(1, 13)
+    )
+    out = _warn_run(scaffold, rows)
+    shown = [ln for ln in out.splitlines() if "call form is not" in ln]
+    assert len(shown) == 10, shown
+    assert "... +2 more call-form advisory(ies) in the report (12 in all)" in out
+    assert _report(scaffold).count("call form is not a typed request") == 12
+
+
 def test_semicolon_joined_endpoint_is_several_endpoints(scaffold):
     # A far side is a LIST, and each entry is judged on its own: one entry
     # outside the two forms is one finding naming it, never the whole cell.

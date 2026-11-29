@@ -2764,9 +2764,10 @@ def if_data_advisories(ifs, root=None):
                 "sentence is a rationale; move the ARGUMENT to the Rationale "
                 "column, and any citation inside it to the log (process.md §8)."
             )
-    # The cell is the interface's form (WI-1025): a crossing `call` row's form
-    # is a typed request and answer naming no symbol, read through the reader.
-    return out + (contract_home.call_form_advisories(ifs, root) if root else [])
+    # The cell is the interface's form (WI-1025): it is the body's once a body
+    # exists, and a crossing `call` row's form is a typed request and answer
+    # naming no symbol, each read through the reader.
+    return out + (contract_home.interface_form_advisories(ifs, root) if root else [])
 
 
 # The IF tier's three REASON cells. `Notes` records why a crossing is shaped as
@@ -6528,7 +6529,7 @@ def render_console(reg, findings, args, out, html_out):
     # a fifth lint no longer costs this routine a branch.
     for a in (
         advisories
-        + interface_advisories
+        + contract_home.console_lines(interface_advisories)
         + knowledge_advisories
         + paraphrase
         + ears

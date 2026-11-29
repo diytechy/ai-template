@@ -14,7 +14,7 @@ none of its interfaces (IF-075, IF-271 to IF-275) is touched.
 | Done-when | Slice 1 |
 |---|---|
 | 1. One reader, one normalization | Met for the mechanism: `contract_home.effective_contracts(root)` (new module, CMP-006) returns `{IF id: Contract(form, home)}` for every live row through `kitlib.spine.effective_forms`, the one home selection; `kitlib.spine.normal_form` is the one normalization (LF, each line stripped, empty lines dropped, joined with single spaces). The body grammar keeps its line breaks (`gen_arch_map._contract_bodies`), and the generated cell keeps them (`trace.py --regen-forms`, through `arch_tags.write_cells`, the one cell writer the evidence column now shares; section 7, item 1). The interface reference gains "Forms on the row" (IF-179 at the tip) and renders each body as one paragraph, as before; the amendment brief's linked interface reads the reader (D3). No cell is regenerated yet: the migration slices write each cell as they shrink its body. |
-| 2. Transitions, commit against parent | Built, warn-first: `contract_home.judge_handover` over two trees (the four states), `handover_lines` over git trees (each side's own scan profile, one batch blob read), `staged_handover_lines` for the new `contract-handover` step in the pre-commit hook's batched floor (`check.py --contract-handover`), and `commit_handover_lines` on the merge slot's lane-commit walk (`text_then_act.LANE_COMMIT_RIDERS`), which refuses nothing until the strict switch (`contract_home.HANDOVER_STRICT`). The standing stale report (`stale_contract_rows`) rides `check_trajectory`'s warn-only loop. |
+| 2. Transitions, commit against parent | Built, warn-first: `contract_home.judge_handover` over two trees (the four states), `handover_lines` over git trees (each side's own scan profile, one batch blob read), `staged_handover_lines` for the new `contract-handover` step in the pre-commit hook's batched floor (`check.py --contract-handover`), and `commit_handover_lines` on the merge slot's lane-commit walk (`text_then_act.LANE_COMMIT_RIDERS`), which refuses nothing until the strict switch (`contract_home.HANDOVER_STRICT`). The standing stale report: the traceability check's report lists each stale cell (its console printing ten and a count of the rest), and `check_trajectory`'s warn-only loop prints one line counting them and naming that report (section 8). |
 | 3. Every body is its form | Not in this slice (slices 2 to 4). |
 | 4. The `call` form | Built, warn-first: `contract_home.call_form_findings` (the grammar and the no-symbol rule over the reader's forms), `trace.py`'s advisory; the name reader `gen_arch_map.defined_names` (WI-1028 reuses it). No form is rewritten yet. |
 | 5. The `external:` far-side check | Met by the existing definition gate (LLR-398, D12); the reader returns a far-side body as any other (TC-691's test). |
@@ -36,15 +36,15 @@ and CMP-008 among its requestors. No interface id was minted.
 
 | Module | Change |
 |---|---|
-| `contract_home.py` (new, CMP-006) | the reader, the generated cell (`forms_regen`, `write_forms`, `forms_regen_report`), the stale report, the hand-over (`judge_handover`, `handover_lines`, `staged_handover_lines`, `commit_lines`, `commit_handover_lines`), the call form (`call_form_findings`, `call_form_advisories`) |
+| `contract_home.py` (new, CMP-006) | the reader, the generated cell (`forms_regen`, `write_forms`, `forms_regen_report`), the stale report, the hand-over (`judge_handover`, `handover_lines`, `staged_handover_lines`, `commit_lines`, `commit_handover_lines`), the call form (`call_form_findings`); the traceability check's form advisories, the reader run once (`interface_form_advisories`: the stale cells, then the call forms); the console's cut for those two classes (`console_lines`) and the trajectory check's count line (`stale_summary`) |
 | `kitlib/spine.py` | `Contract`, `form_text`, `normal_form`, `same_form`, `effective_forms`; `toml_text` (a multi-line basic string for a value holding a line break) |
 | `gen_arch_map.py` | bodies keep line breaks; `header_text_lines`, `text_contracts`, `_declared_bodies` (path-free readers for a git blob); `defined_names`; the reference's row-home section and `rows` argument |
 | `arch_interfaces.py` | the declaration sites keep each body's text (the reader's surface) |
 | `arch_tags.py` | `write_cells`, the one TOML cell writer, extracted from `write_evidence` (which now calls it, behaviour unchanged) for any registry, key and column |
-| `trace.py` | `--regen-forms`; the call-form advisory, joined to the data-cell advisories (`if_data_advisories`) so `analyze` stays inside its composer budget; the length arm deleted; `contract_home` imported unguarded, as `check_trajectory` imports it |
+| `trace.py` | `--regen-forms`; the stale-cell and call-form advisories, joined to the data-cell advisories (`if_data_advisories`) so `analyze` stays inside its composer budget, and printed on the console through `contract_home.console_lines`; the length arm deleted; `contract_home` imported unguarded, as `check_trajectory` imports it |
 | `check.py`, `hooks/pre-commit` | the `contract-handover` step, its mode and flag, in the batched floor |
 | `text_then_act.py` | the lane-commit rider, importing `contract_home` only when the walk reaches it |
-| `check_trajectory.py` | the stale report in the warn-only connectivity loop |
+| `check_trajectory.py` | one line counting the stale form cells, in the warn-only connectivity loop |
 | `amendment_brief.py` | `_stated_contracts` reads the reader (its private home selection retired) |
 | `kitlib/bootstrap_manifest.py` | ships `contract_home.py` into a scaffold |
 
@@ -176,9 +176,9 @@ tags. `trace.py --root . --bump-ids` raised the watermark to LLR 584 and TC
   6, 0, 0); no length line; the call-form advisory names all 76 crossing
   `call` rows for the grammar and writes 457 code-name lines over 75 of them,
   the migration's worklist for slices 2 to 4.
-- `check_trajectory.py --root . --strict`: exit 0; 238 stale warnings, one per
-  bodied interface, since no cell equals its body at the base (plan section 0);
-  each migration slice clears its own.
+- `check_trajectory.py --root . --strict`: exit 0; 238 stale cells, since no
+  cell equals its body at the base (plan section 0), now one count line (section
+  8); each migration slice clears its own.
 
     interface coverage: 239 interface(s): 233 through a constraining design row, 0 through a constraining requirement, 6 through a naming test case, 0 by observation alone, 0 unreached
     Traceability: SN=31 SR=141 LLR=380 TC=457 orphans=0 integrity=0 verified-mechanized=134 verified-demonstrated=7 verified-vouched=0 drafts=9 budgets=4 budget-findings=0 components=4 component-findings=0 interfaces=239 interface-findings=0 ac-advisories=1 paraphrase-advisories=1. Report -> docs\test\report.md
@@ -187,8 +187,11 @@ tags. `trace.py --root . --bump-ids` raised the watermark to LLR 584 and TC
 
 ## 7. Found, not fixed, and for the coordinator
 
-1. **The one cell writer lives in `arch_tags`, not `spine_carrier` (a
-   deviation from D2's wording, for the coordinator to confirm).** Built first
+1. **The one cell writer lives in `arch_tags`, not `spine_carrier`
+   (confirmed by the coordinator, below).** The evidence column and the
+   generated forms both write registry cells generated from what the code
+   declares (test-file tags, contract bodies), which is the `arch_tags`
+   family's job, while the carrier only reads. Built first
    as `spine_carrier.write_cells`, it failed
    `tests/test_spine_carrier.py::test_the_reader_runs_no_git_reads_no_command_line_and_writes_nothing`
    (TC-160, pinning LLR-166, an accepted row: "the carrier's reader is pure
@@ -199,16 +202,15 @@ tags. `trace.py --root . --bump-ids` raised the watermark to LLR 584 and TC
    any registry, key and column; `arch_tags.write_evidence` and
    `contract_home.write_forms` both call it, which keeps D2's substance (one
    writer serving both) without amending an accepted row.
-2. **The warnings are loud until the migration.** 238 stale lines from the
-   trajectory check and 533 call-form lines from the traceability check, on
-   every run, until slices 2 to 4 regenerate the cells and rewrite the forms
-   (D5's design). A one-line count instead of a line per interface would be
-   quieter; the rows state a line per interface, so that is not changed here.
-3. **The internal-capital rule admits a PascalCase name.** The spec's rule
-   (shared with WI-1028) counts a token as code when it carries a capital after
-   its first letter, so a class name such as `Contract` or `Tree` written bare
-   is admitted while `RowLoader` is not. Built as ruled; worth knowing before
-   WI-1028 reuses the definition.
+2. **The warnings were loud; they are now cut** (the coordinator's ruling,
+   section 8).
+3. **A bare single-word class name passes the no-symbol rule** (confirmed as
+   the spec defines it; recorded for WI-1028 to weigh). The rule, which WI-1028
+   shares, counts a token as code when it is backticked, contains an underscore,
+   carries a capital after its first letter, or is followed by `(`; so a
+   one-word class name written bare, such as `Contract` or `Tree`, is admitted,
+   while `RowLoader` (an internal capital) and `` `Contract` `` (backticked) are
+   not.
 4. **The hand-over judges what a commit changes, not the standing debt.** A
    commit that edits a module without changing a body draws no hand-over line
    even though every bodied interface is stale at the base (the standing report
@@ -219,3 +221,84 @@ tags. `trace.py --root . --bump-ids` raised the watermark to LLR 584 and TC
    grammar change, the reference section, the name reader and the git-tree
    reader were written before their tests, each then shown red against the
    base or by a breakage.
+
+## 8. The coordinator's rulings on slice 1, and the change they asked for
+
+Given on 2026-11-29 over `15c923cd5`.
+
+1. **The cell writer: `arch_tags.write_cells` is confirmed.** The plan's
+   `spine_carrier` home missed LLR-166 (the carrier writes nothing, pinned by
+   the accepted TC-160); LLR-166 is not amended. Section 7, item 1, gives the
+   reason the writer lives in `arch_tags`.
+2. **The warning volume is cut with the machinery the console already has.**
+   The traceability check's console caps each gating class at ten lines and
+   one `... +N more <class> finding(s) in the report` line (`_print_gating`,
+   the cut WI-1083 touched), and its report lists every advisory whole. The two
+   new classes now print the same way: `contract_home.console_lines` filters
+   the interface advisories the console prints (one call in `render_console`),
+   each class keeping its first ten lines and one line counting the rest,
+   while the report keeps every line. The stale cells, which only the
+   trajectory check reported, are now computed beside the call forms in the
+   traceability check (`interface_form_advisories`, the reader run once), so
+   its report lists them; `check_trajectory` has no such cut, so it prints one
+   count line naming that report (`stale_summary`) instead of 238 lines. No new
+   machinery beyond the filter and the count line. LLR-582 and LLR-584, and
+   TC-692 and TC-694, are amended to match (all `Drafted`, out of sittings);
+   every clause they gained is driven by a test below.
+3. **PascalCase: confirmed as the spec defines it**, recorded in section 7,
+   item 3.
+4. **The re-stamps and the deferred-import window: confirmed**, each with its
+   reason (section 2).
+
+**The new console lines** (`trace.py --root . --strict`, exit 0):
+
+    WARNING (advisory): IF IF-028 call form is not a typed request and answer: a crossing call row's form reads `request: <what is passed>; answer: <what returns>`, in that order
+    WARNING (advisory): IF IF-028 call form names 'scan_inventory', a name the shipped scripts define, written as code (backticked); a crossing call row's form names no symbol
+    ...
+    WARNING (advisory): IF IF-046 call form names 'record_round', a name the shipped scripts define, written as code (backticked); a crossing call row's form names no symbol
+    WARNING (advisory): ... +523 more call-form advisory(ies) in the report (533 in all)
+    WARNING (advisory): IF IF-001's data cell is not the form its body in 'project-trajectory/scripts/trace.py' states; the cell is generated from the body: run `trace.py --regen-forms`
+    ...
+    WARNING (advisory): IF IF-011's data cell is not the form its body in 'project-trajectory/scripts/gen_trajectory.py' states; the cell is generated from the body: run `trace.py --regen-forms`
+    WARNING (advisory): ... +228 more stale form cell(s) in the report (238 in all)
+<!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict" rev="the worktree ahead of the rulings commit" -->
+
+Ten lines of each class print, then the count; `docs/test/report.md` holds all
+533 call-form lines and all 238 stale lines. `check_trajectory.py --root .
+--strict`, exit 0, prints one line for the stale cells:
+
+    check_trajectory: WARN - 238 interface data cell(s) are not the form the body one file states for each; `trace.py --strict` lists every one in docs/test/report.md, and `trace.py --regen-forms` writes them
+    check_trajectory: clean (1087 work item(s), 961 done (88%), 37 cancelled, graph acyclic).
+<!-- fig: cmd="python project-trajectory/scripts/check_trajectory.py --root . --strict" rev="the worktree ahead of the rulings commit" -->
+
+**The rows amended** (text only, `Drafted`, no act): LLR-582's last sentence
+("The traceability check's report lists each stale interface, naming it and
+the file stating its body, while its console prints the first ten such lines
+and one line counting the rest; the trajectory check prints one line counting
+the stale interfaces and naming that report; and none of these changes an exit
+code, nor appears under the process settings' interfaces-check opt-out");
+LLR-584's reporting sentence (listed in the report, the console printing ten
+and a count of the rest); TC-692's and TC-694's `method` and `expected`, for
+the new cases.
+
+**The tests added** (written after the code; each proved by a breakage):
+`test_the_trajectory_check_counts_the_stale_cells_and_names_the_report`
+(TC-692), `test_the_traceability_check_lists_each_stale_cell_and_call_form`
+(TC-692, TC-694) and
+`test_the_console_prints_ten_of_each_long_class_and_counts_the_rest` (TC-692,
+TC-694) in `tests/test_contract_home.py`;
+`test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all`
+(TC-694) in `tests/test_trace_interfaces.py`; and the trajectory check's
+assertion in `tests/test_contract_handover_git.py` now expects the count line
+and no per-interface line.
+
+| Breakage | Test that caught it | Result |
+|---|---|---|
+| the console prints every line of both classes | `test_the_console_prints_ten_of_each_long_class_and_counts_the_rest` | `1 failed` |
+| the traceability console bypasses the cut | `test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all` | `1 failed` |
+| the trajectory check prints a line per stale cell | `test_the_regeneration_command_and_the_trajectory_checks_stale_warning` | `1 failed` |
+| the traceability check's stale lines dropped | `test_the_traceability_check_lists_each_stale_cell_and_call_form` | `1 failed` |
+<!-- fig: cmd="breakage2.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the rulings commit" -->
+
+**The runs.** The tests touching the console and the advisory rows (every `tests/test_trace*.py` and `tests/test_trajectory*.py` module, the two contract modules, `test_constrains`, `test_if_owner_component`, `test_gen_arch_map`, `test_llr_trace_cells`) with the four ratchet and sync modules, `-n 6`: `840 passed, 2 skipped in 220.31s (0:03:40)`. `run_menu.py smoke`, once, after this change's commit: its lines are added in the commit after it.
+<!-- fig: cmd="python -m pytest -q -n 6 <the modules named>" rev="the worktree ahead of the rulings commit" -->

@@ -235,6 +235,61 @@ def test_a_stale_cell_is_reported_naming_the_interface_and_its_file(tmp_path):
     assert contract_home.stale_contract_rows(tmp_path) == []
 
 
+def test_the_trajectory_check_counts_the_stale_cells_and_names_the_report(tmp_path):
+    """Implements: TC-692"""
+    _repo(
+        tmp_path,
+        {"scripts/a.py": A_PY.replace("IF-005", "IF-007"), "scripts/c.py": C_PY},
+        STALE_ROWS,
+    )
+    (line,) = contract_home.stale_summary(tmp_path)
+    assert line.startswith("1 interface data cell(s) are not the form")
+    assert "docs/test/report.md" in line and "regen-forms" in line
+    contract_home.write_forms(tmp_path)
+    assert contract_home.stale_summary(tmp_path) == []
+
+
+def test_the_traceability_check_lists_each_stale_cell_and_call_form(tmp_path):
+    """Implements: TC-692, TC-694"""
+    _repo(
+        tmp_path,
+        {"scripts/a.py": A_PY.replace("IF-005", "IF-007"), "scripts/c.py": C_PY},
+        STALE_ROWS,
+    )
+    rows = spine_carrier.load(tmp_path / "docs/requirements/interfaces.toml", "IF-ID")
+    found = contract_home.interface_form_advisories(rows, tmp_path)
+    stale = [ln for ln in found if "data cell is not the form" in ln]
+    calls = [ln for ln in found if " call form " in ln]
+    assert len(stale) == 1 and "IF-003" in stale[0]
+    # IF-001 and IF-006 are crossing call rows whose forms break the grammar;
+    # IF-003's body is a typed request and answer.
+    assert sorted(ln.split()[1] for ln in calls) == ["IF-001", "IF-006"]
+    _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
+    found = contract_home.interface_form_advisories(rows, tmp_path)
+    assert not [ln for ln in found if "data cell is not the form" in ln]
+
+
+def test_the_console_prints_ten_of_each_long_class_and_counts_the_rest():
+    """Implements: TC-692, TC-694"""
+    calls = [
+        "IF IF-{} call form is not a typed request and answer".format(i)
+        for i in range(12)
+    ]
+    stale = [
+        "IF IF-{}'s data cell is not the form its body states".format(i)
+        for i in range(11)
+    ]
+    other = ["IF IF-900 Data argues ('since')"]
+    shown = contract_home.console_lines(other + calls + stale)
+    assert shown[0] == other[0]
+    assert [ln for ln in shown if " call form " in ln] == calls[:10]
+    assert [ln for ln in shown if "data cell is not the form" in ln] == stale[:10]
+    assert "... +2 more call-form advisory(ies) in the report (12 in all)" in shown
+    assert "... +1 more stale form cell(s) in the report (11 in all)" in shown
+    # Ten or fewer of a class print whole, with no count line.
+    assert contract_home.console_lines(other + calls[:10]) == other + calls[:10]
+
+
 # --- the hand-over over two trees (LLR-583) -------------------------------------
 
 

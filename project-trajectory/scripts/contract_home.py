@@ -172,13 +172,66 @@ def stale_contract_rows(root):
     """
     if not read_interfaces_check_enabled(Path(root)):
         return []
-    rows = {r["IF-ID"]: r for r in _rows(root)}
+    return _stale_lines(_rows(root), effective_contracts(root))
+
+
+def _stale_lines(rows, contracts):
+    """`stale_contract_rows` over rows and the reader's output in hand."""
+    rows = {r["IF-ID"]: r for r in rows}
     return [
         "IF {}'s data cell is not the form its body in {!r} states; the cell is "
         "generated from the body: run `{}`".format(iid, c.home, REGEN_COMMAND)
-        for iid, c in sorted(effective_contracts(root).items())
-        if c.home is not None and not _kitspine.same_form(rows[iid].get("Data"), c.form)
+        for iid, c in sorted(contracts.items())
+        if iid in rows
+        and c.home is not None
+        and not _kitspine.same_form(rows[iid].get("Data"), c.form)
     ]
+
+
+def stale_summary(root):
+    """The trajectory check's one line for the stale form cells, or none: how
+    many there are, and that the traceability check's report lists each.
+
+    Implements: SR-157, LLR-582
+    """
+    stale = stale_contract_rows(root)
+    if not stale:
+        return []
+    return [
+        "{} interface data cell(s) are not the form the body one file states for "
+        "each; `trace.py --strict` lists every one in docs/test/report.md, and "
+        "`{}` writes them".format(len(stale), REGEN_COMMAND)
+    ]
+
+
+# The console's cut for the two long advisory classes this module adds, the
+# traceability check's cap for a gating class (ten lines, then a count of the
+# rest the report holds).
+CONSOLE_CAP = 10
+_CONSOLE_CLASSES = (
+    (" call form ", "call-form advisory(ies)"),
+    ("data cell is not the form", "stale form cell(s)"),
+)
+
+
+def console_lines(advisories, cap=CONSOLE_CAP):
+    """The console's share of the interface advisories: every line but those
+    of the call-form and stale-cell classes, each of which prints its first
+    `cap` lines and one line counting the rest; the report keeps all of them.
+
+    Implements: SR-157, LLR-582, LLR-584
+    """
+    out = list(advisories)
+    for mark, label in _CONSOLE_CLASSES:
+        hits = [a for a in out if mark in a]
+        if len(hits) > cap:
+            out = [a for a in out if mark not in a] + hits[:cap]
+            out.append(
+                "... +{} more {} in the report ({} in all)".format(
+                    len(hits) - cap, label, len(hits)
+                )
+            )
+    return out
 
 
 # --- the hand-over (LLR-583) ----------------------------------------------------
@@ -573,17 +626,23 @@ def call_form_findings(rows, contracts, names):
     return out
 
 
-def call_form_advisories(rows, root):
-    """`call_form_findings` over the working tree: the reader's forms, and the
-    name reader over the declared source root, or none with no surface.
+def interface_form_advisories(rows, root):
+    """The traceability check's form advisories over the working tree, the
+    reader run once: each stale form cell (none under the interfaces-check
+    opt-out), then `call_form_findings` with the name reader over the declared
+    source root, or none with no surface.
 
-    Implements: SR-157, LLR-584
+    Implements: SR-157, LLR-582, LLR-584
     """
+    contracts = effective_contracts(root)
+    out = []
+    if read_interfaces_check_enabled(Path(root)):
+        out = _stale_lines(rows, contracts)
     if not any(_crossing_call(r) for r in rows):
-        return []
+        return out
     src, mode = _arch_scan_profile(Path(root))
     src_dir = Path(root) / src.strip().replace("\\", "/").rstrip("/")
     names = None
     if mode != "files" and src_dir.is_dir():
         names = gen_arch_map.defined_names([src_dir])
-    return call_form_findings(rows, effective_contracts(root), names)
+    return out + call_form_findings(rows, contracts, names)

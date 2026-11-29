@@ -196,10 +196,13 @@ def test_the_regeneration_command_and_the_trajectory_checks_stale_warning(tmp_pa
         [SCRIPTS / "check_trajectory.py", "--root", str(root), "--strict"], root
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+    # One line counting the stale cells and naming the report, not one a cell.
     assert (
-        "WARN - IF IF-001's data cell is not the form its body in 'scripts/a.py' states"
-        in proc.stderr
+        "WARN - 1 interface data cell(s) are not the form the body one file "
+        "states for each; `trace.py --strict` lists every one in "
+        "docs/test/report.md" in proc.stderr
     )
+    assert "IF IF-001's data cell" not in proc.stderr
     proc = run_py([SCRIPTS / "trace.py", "--root", str(root), "--regen-forms"], root)
     assert (
         proc.returncode == 0 and "trace: forms regenerated for IF-001" in proc.stdout
@@ -208,4 +211,4 @@ def test_the_regeneration_command_and_the_trajectory_checks_stale_warning(tmp_pa
     proc = run_py(
         [SCRIPTS / "check_trajectory.py", "--root", str(root), "--strict"], root
     )
-    assert "data cell is not the form" not in proc.stderr
+    assert "data cell(s) are not the form" not in proc.stderr

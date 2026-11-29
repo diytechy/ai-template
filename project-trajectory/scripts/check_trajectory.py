@@ -3347,11 +3347,12 @@ def main():
     # change has already landed, so it asks for an operator's look, never a failure.
     # ...and the count of IF rows the definition gate below passed unjudged
     # rides it too: it names a vacuous pass, and changes no verdict.
-    # ...and each stale generated form cell (WI-1025), warn-first.
+    # ...and one line counting the stale form cells (WI-1025), warn-first;
+    # the traceability check's report lists each.
     for w in (
         interface_findings(root)
         + unchecked_contract_rows(root)
-        + _contract_home.stale_contract_rows(root)
+        + _contract_home.stale_summary(root)
         + loop_held_status_findings(root)
         + observation_rubric_findings(
             spine_carrier.load(root / "docs/test/test-cases.toml", "TC-ID")
