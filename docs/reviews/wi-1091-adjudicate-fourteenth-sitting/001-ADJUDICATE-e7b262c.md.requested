@@ -1,4 +1,4 @@
 brief = combined
 kinds = amendment;first-acceptance
-outcome = pending
+outcome = recorded
 rows = LLR-165=sha256:a5574a0ab3d89b72;LLR-300=sha256:65205367c04805b6;TC-159=sha256:fa3873a9bc24ab64;TC-317=sha256:b2471276f3c90510
