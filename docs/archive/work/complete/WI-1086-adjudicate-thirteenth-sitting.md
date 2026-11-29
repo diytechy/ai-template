@@ -2,7 +2,7 @@
 id = "WI-1086"
 title = "adjudicate: the thirteenth sitting, F-4's slice 5 and four repair rows: 11 amended rows, 5 first acceptances"
 workstream = "process"
-specref = "docs/plans/WI-1024/slice-5.md"
+specref = ""
 sr_refs = ["SR-006", "SR-036", "SR-147", "SR-148", "SR-156", "SR-157", "SR-159", "SR-205"]
 needs = ["WI-1024", "WI-1081", "WI-1082", "WI-1084", "WI-1085"]
 buildtier = "medium"
@@ -11,6 +11,41 @@ brief = "combined"
 adjudicates = ["amendment:LLR-042", "amendment:LLR-145", "amendment:LLR-165", "amendment:LLR-242", "amendment:LLR-531", "amendment:TC-080", "amendment:TC-139", "amendment:TC-159", "amendment:TC-253", "amendment:TC-301", "amendment:TC-629", "first-acceptance:LLR-421", "first-acceptance:LLR-422", "first-acceptance:TC-531", "first-acceptance:TC-532", "first-acceptance:TC-639"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-28. The thirteenth
+combined adjudication sitting judged the 16 rows its `adjudicates` names
+(Gemini Neon, 380 seconds, one session, on a 220,378-character brief
+composed at `79a77f393`). Its verdict
+(`docs/reviews/wi-1086-adjudicate-thirteenth-sitting/001-ADJUDICATE-79a77f3.md`,
+`b160ab7ca`) was recorded by `record_outcome` (`c573155e1`), and the act
+it derives is taken whole. No operator ruling was needed: the act's first
+snapshot was tested read-only and read no refusal, and `trace.py --strict`
+passes after the flips.
+
+- **Re-accepted (`1642abda7`, act seq 205), 11 rows**, every amendment
+  blessed MEANING+BLESS: LLR-042 and TC-080 (F-4's slice 5 re-cut),
+  TC-253 and TC-301 (their repeated interface names stripped, routed
+  `verifies` changes blessed with them), LLR-242 (WI-1081), LLR-531,
+  TC-629, LLR-165 and TC-159 (WI-1082 and WI-1085), LLR-145 and TC-139
+  (WI-1084). Nothing left owed by this act.
+- **Accepted (`78ad79bf5`, act seq 206), 4 rows:** LLR-421 and LLR-422
+  (the interface coverage and repeat checks, now strict) with TC-531, and
+  TC-639 (WI-1081's answer to the eleventh sitting's RETURN).
+- **RETURN: TC-532** (the repeat check's test case). LLR-422 obliges a
+  report when a verified system requirement already constrains the named
+  interface, but TC-532's only system requirement constrains nothing, so an
+  implementation ignoring a requirement's constrains cell passes every case.
+  Follow-up filed with this close: WI-1087 (a positive requirement case for
+  TC-532), carrying the verdict's Dispositions draft. TC-532 stays
+  `Drafted`.
+- **MEANING, not blessed: none.**
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; IF-230
+  and the other interface rows `Drafted`).
+
+No spine row now differs from its recorded copy; TC-532 is the one
+`Drafted` spine row.
 
 ## Context
 
@@ -63,11 +98,11 @@ session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1086-adjudicate-thirteenth-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, each part in its own commit;
+- [x] The act `compose_act` derives is taken, each part in its own commit;
       a row the act leaves owed is listed. A refusal of any other kind goes
       to the operator.
-- [ ] Each MEANING amendment and RETURN row is listed in the Deliverable
+- [x] Each MEANING amendment and RETURN row is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
