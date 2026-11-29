@@ -3556,7 +3556,7 @@ status = "Accepted"
 phase = 6
 
 [test.TC-339]
-verifies = ["SR-229", "LLR-300", "IF-271", "IF-274", "IF-275", "SR-237"]
+verifies = ["SR-229", "LLR-300", "IF-271", "SR-237"]
 level = "Integration"
 method = "Exercise claims inside an armed blackout window with the context guard off, through the claim refusal and through the dispatcher's claim holding the dispatch lock, and the claim refusal again after the window."
 tier = "Smoke"

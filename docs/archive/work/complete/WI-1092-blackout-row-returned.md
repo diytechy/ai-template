@@ -20,7 +20,9 @@ was minted, no status moved and no snapshot was taken. There is no decisions
 record: LLR-564 and TC-665 state every choice.
 
 - `eb2c0469d`: the rows, the tags and the tests.
-- The commit after it: the close-out.
+- `b40de40d2`: the close-out.
+- The commit after it: TC-339 drops IF-274 and IF-275 from `verifies`, by
+  the coordinator's ruling.
 
 **1. LLR-564 (Done-when 1).** Two clauses change and nothing else does:
 
@@ -118,14 +120,30 @@ SR-237 (rule 3). LLR-300 says: "The blackout-window refusal runs before the
 dial on every claim route, including the dispatcher, naming the window's
 end in UTC; the dispatcher remains exempt only from the context guard.
 Outside a window, with the guard off, the claim refusal admits ...".
-`verifies`, `level` and `tier` are unchanged, because an accepted row's
-amendment changes its text only.
+`level` and `tier` are unchanged.
 
-**Left for the coordinator.** TC-339's `verifies` still names IF-274 and
-IF-275, the hook's input and answer, which its narrowed text no longer
-exercises. Dropping them is a routed link change on an accepted row, which
-this build may not make. Both stay reached through LLR-300's constrains
-cell, so coverage does not move.
+**TC-339's `verifies`, by the coordinator's ruling.** The narrowed row no
+longer exercised IF-274 or IF-275, the hook's input and answer, so naming
+them over-claimed (rule 3). The build first left the cell alone, since it is
+an accepted row's routed cell, and asked. The coordinator ruled on
+2026-11-29 to drop both. The link change goes to the same sitting as the
+text, as TC-317's SR-237 link did. `verifies` is now `SR-229, LLR-300,
+IF-271, SR-237`.
+
+- **IF-271 is kept.** Its contract is the claim refusal's answer:
+  - the refusal text naming the reason, or nothing when the claim may
+    proceed;
+  - inside the window, asked before the dial and naming the window's end;
+  - outside it with the guard off, nothing;
+  - the dispatcher's claim asks the window alone.
+
+  TC-339's two tests drive that answer. The first calls the claim refusal:
+  inside the window it names the window and its end, and after the window,
+  with the guard off, it answers nothing. The second shows the dispatcher's
+  claim refused without the context guard's claim refusal being consulted.
+- **Coverage does not move.** IF-274 and IF-275 stay reached through
+  LLR-300's constrains cell, and the coverage line still reads 237 through a
+  constraining design row and 2 through a naming test case.
 
 **4. The checks and the acts owed (Done-when 4).**
 
@@ -137,10 +155,20 @@ cell, so coverage does not move.
   0 by observation alone, 0 unreached`.
 
   <!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict" rev="eb2c0469d's tree" -->
+
+  The same line came back after the ruling's `verifies` change, with exit 0
+  and no repeated-name finding.
+
+  <!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict" rev="the ruling's tree (b40de40d2 plus TC-339's verifies), 2026-11-29" -->
 - `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
   (1089 work item(s), 963 done (88%), 37 cancelled, graph acyclic).`
 
   <!-- fig: cmd="python project-trajectory/scripts/check_trajectory.py --root . --strict" rev="eb2c0469d's tree" -->
+
+  After the close-out and the ruling: exit 0, `check_trajectory: clean
+  (1089 work item(s), 964 done (89%), 37 cancelled, graph acyclic).`
+
+  <!-- fig: cmd="python project-trajectory/scripts/check_trajectory.py --root . --strict" rev="the ruling's tree (b40de40d2 plus TC-339's verifies), 2026-11-29" -->
 
 The acts owed, for automated adjudication:
 
@@ -148,9 +176,9 @@ The acts owed, for automated adjudication:
 |---|---|---|
 | LLR-564 (`Drafted`) | `detail`: the window check's zero exit outside a window, and the denial reason's end in UTC | first acceptance |
 | TC-665 (`Drafted`) | `method`, `expected`; `evidence` regenerated | first acceptance |
-| TC-339 (`Accepted`) | `method`, `expected` (MEANING: narrowed to the claim refusal); `evidence` regenerated (2 tests, was 15) | re-acceptance of the text amendment |
+| TC-339 (`Accepted`) | `method`, `expected` (MEANING: narrowed to the claim refusal); `evidence` regenerated (2 tests, was 15); routed `verifies` drops IF-274 and IF-275 (the coordinator's ruling) | re-acceptance of the text amendment, and the link |
 
-No routed cell moved.
+TC-339's `verifies` is the only routed cell that moved.
 
 **Red first.** No shipped code changed, so each new assertion pins a
 behaviour the code already has. Each was shown green, then red against a
@@ -197,6 +225,29 @@ replace; the nodes were run; the file was then restored byte for byte, with
   re-stamp.
 
   <!-- fig: cmd="python -m pytest -q -m smoke --collect-only" rev="eb2c0469d's tree (4085)" -->
+- **After the ruling's `verifies` change**, run together with `-n 6`:
+  - the routed-link readers `tests/test_routed_link_owed.py` and
+    `tests/test_amendment_brief_links.py`;
+  - the link-rule checks `tests/test_parent_first.py`,
+    `tests/test_constrains.py` and `tests/test_trace_interfaces.py`;
+  - the modules that read the live tree's `verifies`:
+    `tests/test_trace_briefs.py`, `tests/test_spine_rules.py`,
+    `tests/test_traj_panels.py`, `tests/test_traj_views.py`,
+    `tests/test_trajectory_staged.py`, `tests/test_migrate_carrier.py`,
+    `tests/test_derive_stage.py`, `tests/test_evidence_join.py` and
+    `tests/test_llr_trace_cells.py`;
+  - TC-339's module, `tests/test_blackout_window.py`;
+  - the layers, ratchets and dogfood sync.
+
+  Result: `649 passed, 1 skipped, 16 warnings in 248.49s (0:04:08)`.
+
+  <!-- fig: cmd="python -m pytest -q -p no:cacheprovider -n 6 --basetemp D:/rt1092/bt-links <the nineteen modules above>" rev="the ruling's tree (b40de40d2 plus TC-339's verifies), 2026-11-29" -->
+
+  `run_menu.py smoke` on that tree: exit 0, the smoke tier `4082 passed, 3
+  skipped, 16 warnings in 140.33s (0:02:20)`. CPU 699.0 s is over 540 and
+  wall 140.9 s is under 600, both reported only.
+
+  <!-- fig: cmd="python project-trajectory/scripts/run_menu.py smoke" rev="the ruling's tree (b40de40d2 plus TC-339's verifies), 2026-11-29" -->
 
 **Byte deltas on budgeted files:** none (no budgeted file touched).
 

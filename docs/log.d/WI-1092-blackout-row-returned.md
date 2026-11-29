@@ -23,6 +23,9 @@ red-first lines and the acts owed.
   - It gains TC-339's matcher test.
 - **TC-339** (`Accepted`): narrowed to the claim refusal on both routes with
   the guard off, and after the window. Its other 13 tests are TC-665's.
+  - By the coordinator's ruling, its `verifies` drops IF-274 and IF-275,
+    which its narrowed tests no longer drive.
+  - It keeps IF-271, the claim refusal's answer, which its two tests drive.
 - **Tests:** each new assertion was red first against a one-line breakage.
   The denial test's old `"19:00 UTC"` also matched the declared window, and
   the case meant for the unclosed substitution stopped at its double quote.
@@ -31,20 +34,28 @@ red-first lines and the acts owed.
 - **Acts owed** (automated adjudication):
   - first acceptance of LLR-564 and TC-665;
   - re-acceptance of TC-339's text amendment (`method`, `expected`;
-    evidence regenerated).
-  No routed cell moved, no status moved, no snapshot was taken and no id
-  was minted.
-- **Left for the coordinator:** TC-339's `verifies` still names IF-274 and
-  IF-275, which its narrowed text no longer exercises. Dropping them is a
-  routed link change on an accepted row. Coverage does not move: both are
-  reached through LLR-300's constrains cell.
+    evidence regenerated);
+  - TC-339's `verifies` link (IF-274 and IF-275 dropped).
+  No status moved, no snapshot was taken and no id was minted.
+- **Coverage after the ruling:** unchanged at 237 through a constraining
+  design row and 2 through a naming test case. IF-274 and IF-275 are reached
+  through LLR-300's constrains cell.
 - **Tests run:** the nine modules gave `336 passed, 1 skipped, 16 warnings
   in 68.82s (0:01:08)`; smoke gave exit 0, `4082 passed, 3 skipped, 16
   warnings in 144.08s (0:02:24)` (CPU 714.2 s over 540, reported only).
+  - After the ruling, 19 modules gave `649 passed, 1 skipped, 16 warnings in
+    248.49s (0:04:08)`. They were the routed-link and link-rule modules, the
+    live-tree `verifies` readers, TC-339's module, and the layers, ratchets
+    and dogfood sync.
+  - Smoke gave exit 0, `4082 passed, 3 skipped, 16 warnings in 140.33s
+    (0:02:20)`.
+
+  <!-- fig: cmd="python -m pytest -q -p no:cacheprovider -n 6 --basetemp D:/rt1092/bt-links <the nineteen modules in the Deliverable>; python project-trajectory/scripts/run_menu.py smoke" rev="the ruling's tree (b40de40d2 plus TC-339's verifies), 2026-11-29" -->
 
   <!-- fig: cmd="python -m pytest -q -p no:cacheprovider -n 6 --basetemp D:/rt1092/bt-mods <the nine modules in the Deliverable>; python project-trajectory/scripts/run_menu.py smoke" rev="the close-out tree, 2026-11-29" -->
 - Deviations from spec: none. The four extra unreadable cases, the written-out
   cadence and the guard-on test drive clauses the rows already stated (rule 2).
-- Deferred open items: none. The operator owes no decision from this row;
-  the one open call (TC-339's `verifies`) is the coordinator's.
+- Deferred open items: none. The operator owes no decision from this row.
+  The one open call, TC-339's `verifies`, was the coordinator's, and the
+  coordinator has ruled on it.
 - **Byte deltas on budgeted files:** none.
