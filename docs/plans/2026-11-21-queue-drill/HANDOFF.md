@@ -37,26 +37,23 @@ that the old one is not still committing.
 
 Done in the tenth session: WI-1089, WI-1083 and WI-1088 merged; WI-1090
 (LLR-270's rewrite, split out of WI-1088) filed and critiqued; the
-fourteenth sitting (WI-1091) run and closed; WI-1092 filed for its RETURN
-and critiqued. No spine row differs from its recorded copy; LLR-564 and
-TC-665 are the two `Drafted` spine rows. Details in §10.
+fourteenth sitting (WI-1091) run and closed; WI-1092 built, merged and
+its fifteenth sitting (WI-1093) run and closed. No spine row differs from
+its recorded copy, and none is `Drafted`. Details in §10.
 
-1. **WI-1092** (`D:/ai-template-wt-wi1092`, `maint/wi-1092`, cut at
-   `87131a323`, `planmode = "none"`): the fourteenth sitting returned
-   LLR-564 (its window check states only the nonzero exit inside a window)
-   and TC-665 (no denial reasons, no subagent's call, LLR-300's claim
-   clauses). Building from the spec's settled choices (brief
-   `brief-1092.md`): LLR-564 gains the exit outside a window (the code and
-   its test already have it), TC-665 asserts the missing clauses and
-   sheds LLR-300's, TC-339 is narrowed to LLR-300's share. No ids. Next:
-   review (code: Sol; prose: Hydrogen), merge, then the fifteenth sitting
-   (LLR-564, TC-665 first acceptances; TC-339's amendment; any LLR-300
-   case a moved claim clause lands in).
+1. **WI-1092 merged** `88dae1f54` (Sol and Hydrogen APPROVE; TC-339's
+   `verifies` dropped IF-274 and IF-275 by the coordinator's ruling); the
+   fifteenth sitting WI-1093 blessed TC-339 and accepted LLR-564 and
+   TC-665 (acts `4840bfeb6`, `7937ec726`, closed `e6119cff3`); smoke on
+   trunk `4082 passed, 3 skipped`.
 2. **WI-1090** (`D:/ai-template-wt-wi1090`, `maint/wi-1090`, cut at
    `87131a323`): LLR-270 rewritten under the row rules to constrain IF-272
-   and IF-273. Plan phase (brief `brief-1090.md`), from WI-1088's plan
-   section 1. Ranges: LLR 571 to 580, TC 671 to 690. Its acts go to the
-   sitting after it merges.
+   and IF-273. Plan `efbb4037a` approved as proposed (D1 to D13: LLR-270
+   stays whole; five test cases' texts amended, not only re-tagged, since
+   the sittings judge coverage from case text; IF-247 and IF-248 stay
+   unlinked); building (brief `brief-1090.md`). No ids expected. Acts to
+   one sitting after it merges: LLR-270 (re-acceptance and its constrains
+   link) and TC-266, TC-267, TC-268, TC-329, TC-351.
 3. **F-5** (WI-1025, `D:/ai-template-wt-wi1025`, `maint/wi-1025`): plan
    `b66bdcb76` answered by the coordinator (D1 to D17 confirmed; D1 may
    mint IF 327 to 330 only if the connectivity check reports a crossing;
@@ -1796,3 +1793,12 @@ Append one line per step taken: the item, what happened, the commit.
   (seq 207), first acceptance `a467a0b10` (seq 208), closed `b1296a572`
   with WI-1092 filed; smoke `4081 passed`. WI-1092 critiqued `87131a323`
   (both APPROVE). Building: WI-1092, WI-1090 (plan), F-5 slice 1.
+- 2026-11-29 (tenth session, later still): WI-1090's plan `efbb4037a`
+  approved; building. WI-1092 built (TC-339's `verifies` drops IF-274 and
+  IF-275 by ruling, `f3a741313`), Sol and Hydrogen APPROVE, merged
+  `88dae1f54`, regen `55f333a24`; smoke `4082 passed`. The fifteenth
+  sitting, WI-1093 (filed `266487c40`, 3 tokens, 74,918 characters, Neon
+  296 s): TC-339 MEANING+BLESS, ACCEPT LLR-564 and TC-665. Verdict
+  `299ab8983`, recorded `b0762c1d8`, re-acceptance `4840bfeb6` (seq 209),
+  first acceptance `7937ec726` (seq 210), closed `e6119cff3`, regen
+  `eee537b89`; smoke `4082 passed`. No spine row drifts or is `Drafted`.
