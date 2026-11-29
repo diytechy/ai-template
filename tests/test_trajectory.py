@@ -563,6 +563,24 @@ def test_specref_anchor_that_names_no_heading_warns_plain_fails_strict(tmp_path)
     assert "R-E WI-001" in strict.stderr
 
 
+def test_specref_anchor_is_not_judged_without_the_link_check(tmp_path, monkeypatch):
+    """Implements: TC-077"""
+    # Where the documentation link check cannot be loaded, the anchor half is
+    # not judged while the path half still is (WI-1025: the parse body's
+    # clause, moved to LLR-077).
+    import sys
+
+    ct = load_script("check_trajectory")
+    write_spec(tmp_path, "docs/specs/effort.md", "S1 — first slice")
+    monkeypatch.setitem(sys.modules, "check_docs", None)
+    monkeypatch.setattr(ct, "_ANCHOR_CACHE", {})
+    anchored = {"id": "WI-001", "specref": "docs/specs/effort.md#s9--no-such"}
+    assert ct.specref_findings(tmp_path, anchored) == []
+    missing = {"id": "WI-002", "specref": "docs/specs/gone.md#s1"}
+    (finding,) = ct.specref_findings(tmp_path, missing)
+    assert "does not resolve to an in-repo file" in finding, finding
+
+
 def _need_registry(root):
     p = root / "docs" / "requirements" / "stakeholder-needs.toml"
     p.parent.mkdir(parents=True, exist_ok=True)

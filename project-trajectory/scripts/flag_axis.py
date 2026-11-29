@@ -42,25 +42,20 @@ Component: CMP-007
 Contracts: IF-239, IF-240 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-239: the flag-axis measure's own parts, which the per-change
-    readability report calls instead of copying. `reading(tree)` is one
-    module's `Reading`: `functions`, one `(name, flags)` per flag function in
-    census order, and `sites`, one `(line, callee)` per boolean-literal call
-    site. `compare(now, row)` is None unless a count rose above the stamped
-    `(functions, sites)` row (None reads as `(0, 0)`), and otherwise the delta
-    text naming each count that rose. `read_baseline(path)` reads the stamped
-    rows as `{path: (functions, sites)}`, empty when unstamped. `BASELINE` is
-    the carrier path.
+Contract IF-239: request: one parsed module, a reading with its stamped row, or
+    the baseline's location; answer: the module's flag functions as name and
+    flags and its boolean-literal call sites as line and callee, nothing or a
+    delta naming each count that rose, or the stamped rows by module path; with
+    the baseline carrier's location
 
-Contract IF-240: the flag-axis report's command line. `--root` (default the
-    working directory), `--include GLOB` (repeatable; default the complexity
-    census's surface), `--baseline PATH` (default `docs/flag-axis-baseline`)
-    and `--restamp`, which rewrites the baseline from the current reading.
-    It prints one SKIP line per included file it cannot read or parse and
-    goes on. Without `--restamp` it prints one line per counted module, then one total
-    line against the stamped rows, then one WARN line per module above its row
-    or one OK line. It exits 0 in every case; argparse's own exit 2 for a
-    malformed command line is the one other code.
+Contract IF-240: --root DIR · --include GLOB, repeatable · --baseline PATH ·
+    --restamp, taking no value; exit 0 always, 2 a malformed command line
+
+IF-239's parts, by name: `reading(tree)` returning a `Reading` of `functions`
+and `sites`, `compare(now, row)`, `read_baseline(path)` and `BASELINE`.
+IF-240's defaults: `--root` the working directory, `--include` the complexity
+census's surface, `--baseline` `docs/flag-axis-baseline`. What each answers
+when, and what the report prints, is LLR-261's.
 
 Implements: SR-216, LLR-261
 """

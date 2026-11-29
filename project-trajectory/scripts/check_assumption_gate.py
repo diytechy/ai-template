@@ -59,19 +59,15 @@ Component: CMP-007
 Contracts: IF-230 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-230: the assumption gate's steps, as a command.
-    `check_assumption_gate.py --step <STEPS member> [--root <dir>]` prints one
-    line per finding, `FAIL: <finding>` with the gate on (`[checks]
-    assumption_gate = true`) or `ADVISORY: <finding>` otherwise (the
-    `assumption-gate` step's reach-caused advisories become one `ADVISORY:`
-    count line while no stakeholder is agreed), then, when the tree lacks an
-    input the step reads (`READS`), one unlabelled line `<step>: absent, read
-    as empty: <name>, ...` naming each, in `INPUTS` order, which is no finding
-    and never sets the exit code, then a summary line naming the step, and
-    exits 1 when a finding FAILS, else 0. It reads
-    the registries under `<root>/docs`, and for `assumption-evidence` the
-    observation records and the acceptance acts accepting risks; it writes
-    nothing. `check.py` runs it as the built-in steps of the same names.
+Contract IF-230: --step
+    assumption-gate|crossing-allocation|interface-allocation|assumption-evidence
+    [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a
+    summary line; 1 when the gate is on and a finding stands, else 0
+
+Invoked as `check_assumption_gate.py --step <STEPS member> [--root <dir>]`; the
+absent line names `READS` in `INPUTS` order. What is printed and which code is
+returned when is LLR-242's (the other steps' gating LLR-243's and LLR-244's);
+`check.py` runs it as the built-in steps of the same names.
 
 Python 3.11+, stdlib only; Windows + POSIX.
 """

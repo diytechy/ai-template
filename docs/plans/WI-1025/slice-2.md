@@ -1595,6 +1595,394 @@ do, corrected to "ask asks").
   outside the policies table); it is recorded as a clause of IF-037 and is M
   in LLR-031.
 
+## 5. Group 4: the document parse, the readability report, the test-first order, the assumption gate and the flag axis
+
+### 5.1 The bodies
+
+#### IF-077 (call, CMP-007; LLR-077) in `project-trajectory/scripts/check_docs.py`
+
+Old body:
+
+    `parse_doc(path) -> {"links": ..., "anchors": ...}` — one
+    Markdown document's outbound links and the anchor set it exposes, the
+    anchors produced by THIS module's slugifier. A caller resolving the anchor
+    half of a `doc#anchor` reference joins on that set rather than writing a
+    second slugifier, so the same reference can never resolve here and dangle
+    there. The import is safely OPTIONAL: this module is absent from a partial
+    scaffold, and a caller that cannot import it is expected to degrade to the
+    path half alone rather than fail.
+
+New form (the generated cell, joined): request: one Markdown document's path; answer: its outbound links and the anchor set it exposes
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`parse_doc(path) -> {"links": ..., "anchors": ...}` —" | S | a binding name: docstring prose outside the body |
+| "one Markdown document's outbound links and the anchor set it exposes," | F | stays: the form |
+| "the anchors produced by THIS module's slugifier." | B | M, LLR-077: "read from the documentation link check's own parse of that document" |
+| "A caller resolving the anchor half of a `doc#anchor` reference joins on that set rather than writing a second slugifier," | B | M, LLR-077: "A SpecRef's anchor names a heading of its Markdown document, read from the documentation link check's own parse of that document" |
+| "so the same reference can never resolve here and dangle there." | C | leaves the body; rationale |
+| "The import is safely OPTIONAL: this module is absent from a partial scaffold," | C | leaves the body; where the module ships |
+| "and a caller that cannot import it is expected to degrade to the path half alone rather than fail." | B | A-N, LLR-077 gains "Where the documentation link check cannot be loaded, a SpecRef's anchor is not judged while its path still is."; driven by `tests/test_trajectory.py::test_specref_anchor_is_not_judged_without_the_link_check`; see the breakage table |
+
+#### IF-187 (exit-code, CMP-007; LLR-256) in `project-trajectory/scripts/check_readability.py`
+
+Old body:
+
+    the per-change readability verdict the harness reads back from
+    a `[step:readability]`. It reads `[readability]` from the stack profile:
+    `measures`, the names to run, and `gating`, the declared measures whose
+    worsening refuses. Each worsening is one stdout line naming the measure, the
+    part and the delta — WARN for a reporting-only measure, FAIL for a gating
+    one — and one summary line follows. A name no adapter measures, and a
+    gating name `measures` does not declare, and a gating name for a measure
+    that is report-only by its own contract, each print one WARN line naming
+    it; a change that cannot be read prints one SKIP line per declared measure
+    saying why it was not evaluated. Exit 1 only when a gating measure
+    worsened; exit 0 for everything else, those lines included. argparse's
+    own exit 2 for a malformed command line is the one other code.
+
+New form (the generated cell, joined): 1 a gating measure worsened · 0 otherwise · 2 a malformed command line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the per-change readability verdict" | F | stays: the form |
+| "the harness reads back from a `[step:readability]`." | C | leaves the body; who calls it |
+| "It reads `[readability]` from the stack profile: `measures`, the names to run," | B | M, LLR-256: "reads the declared measures from the stack profile's readability section, a list of measure names" |
+| "and `gating`, the declared measures whose worsening refuses." | B | M, LLR-256: "The exit is nonzero only for a worsening in a measure the profile declares gating." |
+| "Each worsening is one stdout line naming the measure, the part and the delta" | B | M, LLR-256: "Each worsening prints one line naming the measure, the part and the delta" |
+| "— WARN for a reporting-only measure, FAIL for a gating one —" | B | A-T, LLR-256 gains "on standard output, marked WARN for a reporting-only measure and FAIL for a gating one,"; driven by `tests/test_check_readability.py::test_a_worsening_in_a_reporting_only_measure_exits_zero`; `tests/test_check_readability.py::test_a_worsening_in_a_gating_measure_exits_nonzero` |
+| "and one summary line follows." | B | A-T, LLR-256 gains "and one summary line counting the worsenings follows."; driven by `tests/test_check_readability.py::test_an_injected_second_measure_reports_beside_complexity_in_one_report` |
+| "A name no adapter measures," | B | A-T, LLR-256 gains "A declared name no adapter measures, and a gating name the declared measures do not include, each print one line naming it."; driven by `tests/test_check_readability.py::test_an_unknown_measure_is_reported_by_name_and_exits_zero` |
+| "and a gating name `measures` does not declare," | B | A-T, LLR-256 (the naming clause, above); driven by `tests/test_check_readability.py::test_an_undeclared_gating_name_is_reported_by_name_and_exits_zero` |
+| "and a gating name for a measure that is report-only by its own contract, each print one WARN line naming it;" | B | E, LLR-261: "a profile naming it gating gets one WARN line and no refusal" |
+| "a change that cannot be read prints one SKIP line per declared measure saying why it was not evaluated." | B | A-T, LLR-256 gains "A change that cannot be read prints one SKIP line for each declared measure, naming it and saying the change could not be read"; driven by `tests/test_check_readability.py::test_an_unreadable_change_is_a_skip_that_exits_zero` |
+| "Exit 1 only when a gating measure worsened; exit 0 for everything else," | F | stays: the form |
+| "those lines included." | B | M, LLR-256: "The exit is nonzero only for a worsening in a measure the profile declares gating." |
+| "argparse's own exit 2 for a malformed command line is the one other code." | F | stays: the form |
+
+#### IF-188 (call, CMP-007; LLR-256) in `project-trajectory/scripts/check_complexity.py`
+
+Old body:
+
+    the complexity measure's own parts, which the per-change
+    readability report calls instead of copying. `census(root, includes)`
+    scores every function under `root`; `functions(tree)` is its naming rule,
+    one `(qualified name, node)` per census row; `read_baseline(path)` reads
+    the stamped debt; `compare(over, old)` returns `(grew, improved)`.
+    `BASELINE` and `DEFAULT_THRESHOLD` are the carrier path and the threshold a
+    baseline is stamped at. `source_paths(root, includes)` is the file walk
+    under both the census and the flag-axis count. The caller holds no copy of any of them, so a
+    function the report calls worse is one this census calls worse.
+
+New form (the generated cell, joined): request: a source root and include patterns, a parsed module, a baseline's location, or the rows over the threshold with the stamped rows; answer: every function's complexity score, one qualified name and node per census row, the stamped debt, the files under the root the patterns include, or the rows that grew and those that improved; with the baseline carrier's location and the threshold a baseline is stamped at
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the complexity measure's own parts," | F | stays: the form |
+| "which the per-change readability report calls instead of copying." | B | M, LLR-256: "the complexity adapter calls the complexity census's own census, baseline reader and comparison rather than copying them" |
+| "`census(root, includes)`" | S | a binding name: docstring prose outside the body |
+| "scores every function under `root`;" | F | stays: the form |
+| "`functions(tree)` is its naming rule, one `(qualified name, node)` per census row; `read_baseline(path)` reads the stamped debt; `compare(over, old)` returns `(grew, improved)`. `BASELINE` and `DEFAULT_THRESHOLD` are the carrier path and the threshold a baseline is stamped at." | F | stays: the form; the names are S, kept outside the body |
+| "`source_paths(root, includes)` is the file walk" | F | stays: the form |
+| "under both the census and the flag-axis count." | B | E, LLR-261: "It walks files through the complexity census's file walk" |
+| "The caller holds no copy of any of them (the census, the baseline reader, the comparison)," | B | M, LLR-256: "the complexity adapter calls the complexity census's own census, baseline reader and comparison rather than copying them" |
+| "(the naming rule and the file walk)" | B | E, LLR-261: "each function the complexity census names (module-level functions and a class's methods, named as the census names them)" |
+| "(the carrier path and the threshold)" | B | D7 proposed (docstring prose outside the body, pending the coordinator): that the two constants are read through the census module rather than copied: a design note no consumer observes, and no test drives it |
+| "so a function the report calls worse is one this census calls worse." | C | leaves the body; rationale |
+
+#### IF-198 (exit-code, CMP-007; LLR-257) in `project-trajectory/scripts/check_test_first.py`
+
+Old body:
+
+    the test-first verdict the harness reads back from the
+    `test-first` step. Each requirement with a test case accepted for it after
+    its implementation landed, or not accepted, prints one WARN line naming the
+    requirement, the implementation commit, every late acceptance commit and
+    every test case not accepted, with the warning that their results may not
+    reflect the intended behaviour, and one summary line follows; a history with none prints one OK line. An unreadable history, and
+    a declared start that cannot be read, each print one WARN line saying the
+    order was not judged and that this is not a pass. A requirement whose
+    order rests on an acceptance with no exact date is named on its WARN line as
+    one whose order cannot be read, and counts in the summary. The exit is 0
+    for every one of those. `--strict` prints FAIL instead of WARN and exits 1 for each
+    of them but the OK line; the shipped step never passes it. argparse's own
+    exit 2 for a malformed command line is the one other code.
+
+New form (the generated cell, joined): 0 every report: none, a finding, an unreadable history or an unreadable declared start · 1 any of them but none, under the strict flag · 2 a malformed command line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the test-first verdict the harness reads back from the `test-first` step." | C | leaves the body; who calls it |
+| "Each requirement with a test case accepted for it after its implementation landed, or not accepted, prints one" | B | M, LLR-257: "the check reports each one accepted for it after the landing, naming the requirement, the implementation commit and each such acceptance commit" |
+| "WARN" | B | A-T, LLR-257 gains "Each requirement it reports prints one line marked WARN, or FAIL in its strict mode,"; driven by `tests/test_check_test_first.py::test_the_printed_report_names_the_requirement_and_every_commit`; `tests/test_check_test_first.py::test_the_strict_report_marks_each_line_fail`; N for the strict half |
+| "line naming the requirement, the implementation commit, every late acceptance commit and every test case not accepted, with the warning that their results may not reflect the intended behaviour," | B | M, LLR-257: "by name, on one line carrying the warning that those test cases' results may not reflect the intended behaviour" |
+| "and one summary line follows; a history with none prints one OK line." | B | A-N, LLR-257 gains "and the report closes on one summary line counting the requirements it reported, or, with none to report, on one OK line."; driven by `tests/test_check_test_first.py::test_the_report_closes_on_its_count_or_on_one_ok_line`; see the breakage table |
+| "An unreadable history," | B | M, LLR-257: "are reported as unreadable, never as a pass" |
+| "and a declared start that cannot be read, each print one WARN line saying the order was not judged and that this is not a pass." | B | A-N, LLR-257 gains "A declared start that cannot be read, like a history that cannot be read, prints one line, marked WARN or in its strict mode FAIL, saying the order was not judged and that this is not a pass."; driven by `tests/test_check_test_first.py::test_an_unreadable_declared_start_is_not_judged_never_passing`; see the breakage table |
+| "A requirement whose order rests on an acceptance with no exact date is named" | B | M, LLR-257: "otherwise the requirement is reported as unread, never as a pass" |
+| "on its WARN line as one whose order cannot be read, and counts in the summary." | B | A-N, LLR-257 gains "a requirement whose order cannot be read saying so on its line and counting among those reported"; driven by `tests/test_check_test_first.py::test_the_report_closes_on_its_count_or_on_one_ok_line`; see the breakage table |
+| "The exit is 0 for every one of those." | F | stays: the form |
+| "`--strict` prints FAIL instead of WARN" | B | A-N, LLR-257 (the marking clause, above); driven by `tests/test_check_test_first.py::test_the_strict_report_marks_each_line_fail`; see the breakage table |
+| "and exits 1 for each of them but the OK line;" | F | stays: the form |
+| "the shipped step never passes it." | B | M, LLR-257: "in its strict mode, which that built-in step does not pass" |
+| "argparse's own exit 2 for a malformed command line is the one other code." | F | stays: the form |
+
+#### IF-199 (call, CMP-006; LLR-257) in `project-trajectory/scripts/gen_arch_map.py`
+
+Old body:
+
+    the back-link GRAMMAR, offered for reading history.
+    `backlink_ids(line)` returns the spine ids one line of text declares, and
+    `IMPLEMENTS_MARKER` and `BACKLINK_EXTS` name the declaration token and the
+    file types the reverse-coverage scan reads. A caller applying them to the
+    lines a commit adds counts exactly what the coverage scan and the map
+    count, so an implementation's landing read from history cannot disagree
+    with either about what a declaration is. The function is pure: text in,
+    ids out.
+
+New form (the generated cell, joined): request: one line of text; answer: the spine ids that line declares; with the declaration token and the file types the reverse-coverage scan reads
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the back-link GRAMMAR, offered for reading history." | C | leaves the body; what a caller uses it for |
+| "`backlink_ids(line)`" | S | a binding name: docstring prose outside the body |
+| "returns the spine ids one line of text declares," | F | stays: the form |
+| "and `IMPLEMENTS_MARKER` and `BACKLINK_EXTS`" | S | a binding name: docstring prose outside the body |
+| "name the declaration token and the file types the reverse-coverage scan reads." | F | stays: the form |
+| "A caller applying them to the lines a commit adds counts exactly what the coverage scan" | B | M, LLR-257: "in a file type the reverse back-link scan reads, a back-link line naming it or one of its design rows, read with the one back-link grammar that scan defines" |
+| "and the map count," | B | E, LLR-204: "backlink_ids is the ONE definition of a purpose declaration" |
+| "so an implementation's landing read from history cannot disagree with either about what a declaration is." | C | leaves the body; rationale |
+| "The function is pure:" | B | D7 proposed (docstring prose outside the body, pending the coordinator): that the grammar reads no file and keeps no state: an implementation property no consumer observes beyond the answer itself, and no test drives it (the plan's sample, IF-089, "or D7") |
+| "text in, ids out." | F | stays: the form |
+
+#### IF-230 (exit-code, CMP-007; LLR-242) in `project-trajectory/scripts/check_assumption_gate.py`
+
+Old body:
+
+    the assumption gate's steps, as a command.
+    `check_assumption_gate.py --step <STEPS member> [--root <dir>]` prints one
+    line per finding, `FAIL: <finding>` with the gate on (`[checks]
+    assumption_gate = true`) or `ADVISORY: <finding>` otherwise (the
+    `assumption-gate` step's reach-caused advisories become one `ADVISORY:`
+    count line while no stakeholder is agreed), then, when the tree lacks an
+    input the step reads (`READS`), one unlabelled line `<step>: absent, read
+    as empty: <name>, ...` naming each, in `INPUTS` order, which is no finding
+    and never sets the exit code, then a summary line naming the step, and
+    exits 1 when a finding FAILS, else 0. It reads
+    the registries under `<root>/docs`, and for `assumption-evidence` the
+    observation records and the acceptance acts accepting risks; it writes
+    nothing. `check.py` runs it as the built-in steps of the same names.
+
+New form (the generated cell, joined): --step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a summary line; 1 when the gate is on and a finding stands, else 0
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the assumption gate's steps, as a command." | F | stays: the form |
+| "`check_assumption_gate.py --step <STEPS member> [--root <dir>]`" | F | stays: the form; the script's name is dropped |
+| "prints one line per finding, `FAIL: <finding>` with the gate on (`[checks] assumption_gate = true`)" | B | M, LLR-242: "with the gate on, each finding prints as a failure line and the step exits 1" |
+| "or `ADVISORY: <finding>` otherwise" | B | M, LLR-242: "with it off the same findings print as advisories and the step passes" |
+| "(the `assumption-gate` step's reach-caused advisories become one `ADVISORY:` count line while no stakeholder is agreed)," | B | M, LLR-242: "only the reach-caused advisories (those absent when the same judgement runs with an empty reach) are folded into one advisory line counting them while no stakeholder is agreed" |
+| "then, when the tree lacks an input the step reads (`READS`), one unlabelled line `<step>: absent, read as empty: <name>, ...` naming each, in `INPUTS` order," | B | A-T, LLR-242 gains "Each of the gate's steps prints, before its summary line, one line naming each registry it reads that the project lacks, in a fixed order, and no such line when it lacks none;"; driven by `tests/test_assumption_gate_absent.py::test_each_step_names_every_registry_it_reads_on_a_tree_holding_none`; `tests/test_assumption_gate_absent.py::test_a_step_names_each_registry_it_reads_that_the_tree_lacks_and_no_other` |
+| "which is no finding and never sets the exit code," | B | A-T, LLR-242 gains "that line is no finding, carries no failure label and leaves the exit as the findings set it."; driven by `tests/test_assumption_gate_absent.py::test_each_step_names_every_registry_it_reads_on_a_tree_holding_none`; `tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict` |
+| "then a summary line naming the step," | B | M, LLR-242: "each run ending on a summary line naming the step" |
+| "and exits 1 when a finding FAILS, else 0." | F | stays: the form |
+| "It reads the registries under `<root>/docs`," | B | A-T, LLR-242 gains "A step reads the registries of the project root it is given and writes nothing."; driven by `tests/test_assumption_gate_absent.py::test_a_step_names_each_registry_it_reads_that_the_tree_lacks_and_no_other`; `tests/test_assumption_gate_absent.py::test_each_step_names_every_registry_it_reads_on_a_tree_holding_none` |
+| "and for `assumption-evidence` the observation records and the acceptance acts accepting risks;" | B | E, LLR-243: "the step reads the observation records and each accepted risk's acceptance act to compute those readings" |
+| "it writes nothing." | B | A-T, LLR-242 (the reading clause, above); driven by `tests/test_assumption_gate_absent.py::test_each_step_names_every_registry_it_reads_on_a_tree_holding_none` |
+| "`check.py` runs it as the built-in steps of the same names." | B | M, LLR-242: "The harness gains a built-in assumption-gate step at the DevStg-Boundary threshold, named among its built-in steps" |
+
+#### IF-239 (call, CMP-007; LLR-261) in `project-trajectory/scripts/flag_axis.py`
+
+Old body:
+
+    the flag-axis measure's own parts, which the per-change
+    readability report calls instead of copying. `reading(tree)` is one
+    module's `Reading`: `functions`, one `(name, flags)` per flag function in
+    census order, and `sites`, one `(line, callee)` per boolean-literal call
+    site. `compare(now, row)` is None unless a count rose above the stamped
+    `(functions, sites)` row (None reads as `(0, 0)`), and otherwise the delta
+    text naming each count that rose. `read_baseline(path)` reads the stamped
+    rows as `{path: (functions, sites)}`, empty when unstamped. `BASELINE` is
+    the carrier path.
+
+New form (the generated cell, joined): request: one parsed module, a reading with its stamped row, or the baseline's location; answer: the module's flag functions as name and flags and its boolean-literal call sites as line and callee, nothing or a delta naming each count that rose, or the stamped rows by module path; with the baseline carrier's location
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the flag-axis measure's own parts, which the per-change readability report calls instead of copying." | B | M, LLR-261: "The readability report's flag-axis adapter runs the reading and the comparison over each touched Python module" |
+| "`reading(tree)` is one module's `Reading`: `functions`, one `(name, flags)` per flag function" | F | stays: the form; the names are S, kept outside the body |
+| "in census order," | B | A-N, LLR-261 gains "A reading lists a module's flag functions in the order the census names them"; driven by `tests/test_flag_axis.py::test_a_reading_lists_flag_functions_in_census_order`; see the breakage table |
+| "and `sites`, one `(line, callee)` per boolean-literal call site." | F | stays: the form |
+| "`compare(now, row)` is None unless a count rose above the stamped `(functions, sites)` row" | B | M, LLR-261: "Its comparison returns nothing unless a count rose above the module's stamped row in the flag-axis baseline" |
+| "(None reads as `(0, 0)`)," | B | M, LLR-261: "an absent row reading as zero" |
+| "and otherwise the delta text naming each count that rose." | B | M, LLR-261: "and otherwise the delta naming each count that rose" |
+| "`read_baseline(path)` reads the stamped rows as `{path: (functions, sites)}`," | F | stays: the form |
+| "empty when unstamped." | B | A-N, LLR-261 gains "an unstamped baseline reads as no rows"; driven by `tests/test_flag_axis.py::test_an_unstamped_baseline_reads_as_no_rows`; see the breakage table |
+| "`BASELINE` is the carrier path." | F | stays: the form |
+
+#### IF-240 (cli, CMP-007; LLR-261) in `project-trajectory/scripts/flag_axis.py`
+
+Old body:
+
+    the flag-axis report's command line. `--root` (default the
+    working directory), `--include GLOB` (repeatable; default the complexity
+    census's surface), `--baseline PATH` (default `docs/flag-axis-baseline`)
+    and `--restamp`, which rewrites the baseline from the current reading.
+    It prints one SKIP line per included file it cannot read or parse and
+    goes on. Without `--restamp` it prints one line per counted module, then one total
+    line against the stamped rows, then one WARN line per module above its row
+    or one OK line. It exits 0 in every case; argparse's own exit 2 for a
+    malformed command line is the one other code.
+
+New form (the generated cell, joined): --root DIR · --include GLOB, repeatable · --baseline PATH · --restamp, taking no value; exit 0 always, 2 a malformed command line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the flag-axis report's command line. `--root`" | F | stays: the form |
+| "(default the working directory)," | B | A-N, LLR-261 gains "Run directly, it reads the project root it is given, else the working directory, and the files the include patterns it is given name, else the complexity census's surface,"; driven by `tests/test_flag_axis.py::test_with_no_root_or_include_it_reads_the_census_surface_of_the_working_directory`; see the breakage table |
+| "`--include GLOB` (repeatable;" | F | stays: the form |
+| "default the complexity census's surface)," | B | A-N, LLR-261 (the reading clause, above); driven by `tests/test_flag_axis.py::test_with_no_root_or_include_it_reads_the_census_surface_of_the_working_directory`; see the breakage table |
+| "`--baseline PATH`" | F | stays: the form |
+| "(default `docs/flag-axis-baseline`)" | B | A-T, LLR-261 gains "against the baseline it is given, else the kit's flag-axis baseline."; driven by `tests/test_flag_axis.py::test_a_restamp_records_each_counted_module_and_reads_back_level` |
+| "and `--restamp`," | F | stays: the form |
+| "which rewrites the baseline from the current reading." | B | M, LLR-261: "its re-stamp rewrites the baseline" |
+| "It prints one SKIP line per included file it cannot read or parse and goes on." | B | M, LLR-261: "Run directly, the flag-axis report prints one SKIP line per included file it cannot read or parse and goes on" |
+| "Without `--restamp`" | B | A-N, LLR-261 gains "A re-stamp prints one line saying how many rows it stamped, in place of the report."; driven by `tests/test_flag_axis.py::test_a_restamp_prints_its_count_in_place_of_the_report`; see the breakage table |
+| "it prints one line per counted module, then one total line against the stamped rows," | B | M, LLR-261: "one line per counted module and one total line against the stamped rows" |
+| "then one WARN line per module above its row" | B | A-T, LLR-261 gains "then one WARN line for each module above its stamped row, or one OK line when none is"; driven by `tests/test_flag_axis.py::test_a_reading_above_its_stamped_row_warns_and_still_exits_zero`; `tests/test_flag_axis.py::test_a_report_with_no_module_above_its_row_ends_on_one_ok_line`; N for the OK half |
+| "or one OK line." | B | A-N, LLR-261 (the WARN or OK clause, above); driven by `tests/test_flag_axis.py::test_a_report_with_no_module_above_its_row_ends_on_one_ok_line`; see the breakage table |
+| "It exits 0 in every case;" | B | M, LLR-261: "and exits 0 in every case" |
+| "argparse's own exit 2 for a malformed command line is the one other code." | F | stays: the form |
+
+### 5.2 Group 4's rows and cases
+
+**LLR-077** (CLARITY; 458 to 569). Gains "Where the documentation link check
+cannot be loaded, a SpecRef's anchor is not judged while its path still is."
+Clause to test (TC-077; per-test tags): the ten clauses the read-only pass
+tabled, each driven, and the new one by
+`tests/test_trajectory.py::test_specref_anchor_is_not_judged_without_the_link_check`
+(new). **Partly driven**: "names the nearest similar heading where there is
+one": no test drives a dangling anchor with no near heading (section 16).
+
+**LLR-256** (CLARITY; 898 to 1,292). Gains: each worsening line on standard
+output, marked WARN for a reporting-only measure and FAIL for a gating one, and
+a summary line counting the worsenings; a declared name no adapter measures,
+and a gating name the declared measures do not include, each print one line
+naming it; a change that cannot be read prints one SKIP line per declared
+measure. Clause to test (TC-249; `tests/test_check_readability.py`
+module-tagged): the 14 clauses the read-only pass tabled, and the new ones by
+`test_a_worsening_in_a_reporting_only_measure_exits_zero`,
+`test_a_worsening_in_a_gating_measure_exits_nonzero`,
+`test_an_injected_second_measure_reports_beside_complexity_in_one_report`,
+`test_an_unknown_measure_is_reported_by_name_and_exits_zero`,
+`test_an_undeclared_gating_name_is_reported_by_name_and_exits_zero` and
+`test_an_unreadable_change_is_a_skip_that_exits_zero` (one measure declared, so
+"for each declared measure" is driven for one). **Undriven**: "A measure
+cannot join until it can name the part it worsened." (section 16).
+
+**LLR-257** (CLARITY; 4,445 to 4,942: over 2,000, the slice's largest row).
+Gains: each reported requirement's line marked WARN, or FAIL in the strict
+mode, an unread one saying so and counted; the summary line, or one OK line; a
+declared start that cannot be read prints one line saying the order was not
+judged and that this is not a pass. Clause to test (TC-250 and its siblings;
+`tests/test_check_test_first.py` module-tagged TC-250): the 63 clauses the
+read-only pass tabled, and the new ones by
+`test_the_printed_report_names_the_requirement_and_every_commit`,
+`test_the_strict_report_marks_each_line_fail`,
+`test_the_report_closes_on_its_count_or_on_one_ok_line` and
+`test_an_unreadable_declared_start_is_not_judged_never_passing` (all three new).
+**Undriven existing clauses** (section 16; the row is the slice's heaviest
+exposure): "found by the act ledger's one history walk widened to those
+copies" and "through the shared row reader and acceptance-act rule" (how the
+code is built); "each commit's copies are read against every parent's" (no
+merge in the tests changes the record on both sides); "in this repository the
+cut is the vocabulary move, which reached trunk at the declared start" (a fact
+about this repository); a commit that adds a new pair with no ledger entry; a
+commit whose parent's ledger is malformed; a declaring line landing on a side
+branch (ordered at its merge); "a rewrite that keeps the start on trunk is read
+as the history it now is"; and the sameness of the back-link grammar with the
+scan's (only a two-id line is driven).
+
+**LLR-242** (CLARITY; 1,501 to 1,851). Gains: each step prints, before its
+summary line, one line naming each registry it reads that the project lacks,
+in a fixed order, and none when it lacks none; that line is no finding,
+carries no failure label and leaves the exit as the findings set it; a step
+reads the registries of the project root it is given and writes nothing.
+Clause to test (TC-237 and TC-639): the 22 clauses the read-only pass tabled,
+and the new ones by
+`tests/test_assumption_gate_absent.py::test_each_step_names_every_registry_it_reads_on_a_tree_holding_none`,
+`tests/test_assumption_gate_absent.py::test_a_step_names_each_registry_it_reads_that_the_tree_lacks_and_no_other`
+and
+`tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict`,
+all three already in TC-639's evidence. **Undriven at the gate**: "sharing one
+of its need references" and "the class the requirement classifier already
+gives it" (only the classifier's own tests, tagged to another case, drive the
+shared-need rule; section 16).
+
+**LLR-261** (CLARITY; 1,466 to 2,000). Gains: the WARN or OK line; run
+directly, the root, the include patterns and the baseline it is given, else
+the working directory, the census's surface and the kit's baseline; a
+re-stamp prints only its count line; a reading lists flag functions in the
+census's order; an unstamped baseline reads as no rows. Clause to test
+(TC-256; `tests/test_flag_axis.py` module-tagged): the 23 clauses the read-only
+pass tabled, and the new ones by
+`test_a_reading_above_its_stamped_row_warns_and_still_exits_zero`,
+`test_a_report_with_no_module_above_its_row_ends_on_one_ok_line`,
+`test_with_no_root_or_include_it_reads_the_census_surface_of_the_working_directory`,
+`test_a_restamp_records_each_counted_module_and_reads_back_level` (the
+default baseline), `test_a_restamp_prints_its_count_in_place_of_the_report`,
+`test_a_reading_lists_flag_functions_in_census_order` and
+`test_an_unstamped_baseline_reads_as_no_rows` (five new). **Not a testable
+clause**: "which is downward-only by convention" (section 16).
+
+**Cases amended** (text only): TC-077 (each SpecRef case; it said only "Run
+Deliverable/status coherence and strict open-SpecRef cases"); TC-249 (the
+marks, the summary, the named names, the SKIP line); TC-250 (the report's
+lines; "--strict" scrubbed twice); TC-639 (the fixed order of the registries
+named); TC-256 (the order, the unstamped baseline, the defaults, the
+re-stamp's line, the OK line; "subprocess", a module's name, scrubbed).
+
+**Two tests re-pinned to the form** (a deliberate change, as slice 1's body
+grammar change was): `tests/test_check_readability.py::test_the_stack_profile_contract_names_the_readability_section`
+asserted the stack profile's body named the section as `` `[readability]` ``,
+backticked; the form names it `[readability]`, so the assertion now reads the
+header without the backticks. `tests/test_expected_failure.py::test_the_contract_names_the_key_and_its_refusal`
+asserted the body stated "whitespace ignored" and "the marker refuses a
+record-checks run and a refresh alike", the behaviour this slice moves to
+LLR-368 and LLR-207 (E in IF-022's table); renamed
+`test_the_contract_names_the_marker_key`, it asserts the form names the key in
+its product section, and TC-421's generated evidence follows the rename. Both
+were broken by group 1's commit and are repaired in this group's commit: group
+1's run did not include either module (section 14).
+
+### 5.3 Group 4's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| an unloadable link check makes every anchor dangle | `test_specref_anchor_is_not_judged_without_the_link_check` | `assert ['WI-001: Spe...n rewritten)'] == []` | 1 failed in 0.33s |
+| the strict mode keeps the WARN mark | `test_the_strict_report_marks_each_line_fail` | `AssertionError: test-first: WARN - SR-001 landed at 25b8479506 (its first declaring line); 2 test case(s) were accepted after it: TC-001 at b206a85540` | 1 failed in 6.44s |
+| a reported history closes on no count | `test_the_report_closes_on_its_count_or_on_one_ok_line` | `AssertionError: ['test-first: WARN - SR-001 landed at 4df047752f (its first declaring line); the order against TC-001 (no act on recor...root (no [che` | 1 failed in 1.96s |
+| a clean history's line is not an OK line | `test_the_report_closes_on_its_count_or_on_one_ok_line` | `AssertionError: ['test-first: no requirement accepted since the root (no [checks] test_first_since declared) has a test case accepted after its implem` | 1 failed in 5.34s |
+| an unread order is not named on its line | `test_the_report_closes_on_its_count_or_on_one_ok_line` | `AssertionError: ['test-first: WARN - SR-001 landed at e37d6ecde3 (its first declaring line); the order against TC-001 (no act on recor...e declared) h` | 1 failed in 2.00s |
+| an unreadable start is judged as none | `test_an_unreadable_declared_start_is_not_judged_never_passing` | `AssertionError: ['test-first: WARN - SR-001 landed at 4cf3e987d2 (its first declaring line); 2 test case(s) were accepted after it: TC...e declared) h` | 1 failed in 6.16s |
+| a reading sorts its flag functions by name | `test_a_reading_lists_flag_functions_in_census_order` | `AssertionError: ['Job.run', 'alpha', 'zeta']` | 1 failed in 0.19s |
+| an unstamped baseline is an error | `test_an_unstamped_baseline_reads_as_no_rows` | `FileNotFoundError: [Errno 2] No such file or directory: '<tmp>\\brk7\\test_an_unstamped_baseline_rea0\\no-such-baseline'` | 1 failed in 0.20s |
+| with no include the walk reads every module | `test_with_no_root_or_include_it_reads_the_census_surface_of_the_working_directory` | `AssertionError: ['flag_axis: elsewhere/b.py - 1 flag function(s): export(strict, verbose); 0 boolean-literal call site(s)', 'flag_axis...WARN - projec` | 1 failed in 0.19s |
+| a re-stamp prints the report too | `test_a_restamp_prints_its_count_in_place_of_the_report` | `AssertionError: ['flag_axis: re-stamped 1 row(s) -> docs/flag-axis-baseline', 'flag_axis: src/a.py - 1 flag function(s): export(strict...(s) in 1 modu` | 1 failed in 0.20s |
+| a report with none above prints no OK line | `test_a_report_with_no_module_above_its_row_ends_on_one_ok_line` | `AssertionError: ['flag_axis: src/a.py - 1 flag function(s): export(strict, verbose); 0 boolean-literal call site(s)', 'flag_axis: total - 1 flag funct` | 1 failed in 0.19s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 4 commit" -->
+
+### 5.4 Group 4's items for the coordinator
+
+- **D7 proposals**: IF-188's "(the readability report holds no copy of) the
+  carrier path and the threshold"; IF-199's "The function is pure" (section 15).
+- **Undriven clauses in touched rows** (section 16): LLR-077's "where there is
+  one"; LLR-256's joining rule; LLR-257's nine; LLR-242's two classifier
+  clauses; LLR-261's convention. LLR-257 carries the most, and a sitting
+  reading it whole will see them; cutting the five that state how the code is
+  built or a fact about this repository, and testing the four that are
+  behaviour, is the builder's proposal.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the items for the coordinator and found-not-fixed) follow in the slice's later commits.

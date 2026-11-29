@@ -1058,3 +1058,53 @@ def test_the_start_reader_answers_text_none_or_refuses(tmp_path):
         toml.write_text(bad, encoding="utf-8")
         with pytest.raises(ValueError):
             config.process_check_text(tmp_path, "test_first_since")
+
+
+# --- WI-1025: the test-first body's report lines, moved to LLR-257 ------------
+
+
+def test_the_strict_report_marks_each_line_fail(tmp_path, ctf, capsys):
+    h, _landing, _one, _two = _two_late(tmp_path / "repo")
+    assert ctf.main(["--root", str(h.root), "--src", "src", "--strict"]) == 1
+    out = capsys.readouterr().out
+    line = [ln for ln in out.splitlines() if "SR-001" in ln]
+    assert len(line) == 1 and line[0].startswith("test-first: FAIL - "), out
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    out = capsys.readouterr().out
+    line = [ln for ln in out.splitlines() if "SR-001" in ln]
+    assert len(line) == 1 and line[0].startswith("test-first: WARN - "), out
+
+
+def test_the_report_closes_on_its_count_or_on_one_ok_line(tmp_path, ctf, capsys):
+    # A reported history closes on a line counting the requirements it reported,
+    # an unread one among them and named on its line as one whose order cannot
+    # be read; a history with nothing to report prints one OK line.
+    h, _start, _landing = _accepted_without_an_act(tmp_path / "unread", False)
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    (finding,) = [ln for ln in lines if "SR-001" in ln]
+    assert "cannot be read" in finding, lines
+    assert lines[-1].startswith("test-first: 1 requirement(s) accepted since"), lines
+    clean = History(tmp_path / "clean")
+    clean.seed()
+    clean.sr("SR-001", "Accepted").tc("TC-001", ["SR-001"], "Accepted")
+    clean.act("accepted before any code")
+    clean.write("src/app.py", implements("SR-001")).commit("SR-001 code")
+    assert ctf.main(["--root", str(clean.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 1 and lines[0].startswith("test-first: OK - "), lines
+
+
+def test_an_unreadable_declared_start_is_not_judged_never_passing(
+    tmp_path, ctf, capsys
+):
+    h, _landing, _one, _two = _two_late(tmp_path / "repo")
+    h.write("docs/process.toml", "[checks]\ntest_first_since = true\n")
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 1, lines
+    assert lines[0].startswith("test-first: WARN - the declared start cannot be read")
+    assert "not judged" in lines[0] and "not a pass" in lines[0], lines
+    assert ctf.main(["--root", str(h.root), "--src", "src", "--strict"]) == 1
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert lines[0].startswith("test-first: FAIL - the declared start cannot be read")

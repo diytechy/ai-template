@@ -106,19 +106,12 @@ Component: CMP-007
 Contracts: IF-198 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-198: the test-first verdict the harness reads back from the
-    `test-first` step. Each requirement with a test case accepted for it after
-    its implementation landed, or not accepted, prints one WARN line naming the
-    requirement, the implementation commit, every late acceptance commit and
-    every test case not accepted, with the warning that their results may not
-    reflect the intended behaviour, and one summary line follows; a history with none prints one OK line. An unreadable history, and
-    a declared start that cannot be read, each print one WARN line saying the
-    order was not judged and that this is not a pass. A requirement whose
-    order rests on an acceptance with no exact date is named on its WARN line as
-    one whose order cannot be read, and counts in the summary. The exit is 0
-    for every one of those. `--strict` prints FAIL instead of WARN and exits 1 for each
-    of them but the OK line; the shipped step never passes it. argparse's own
-    exit 2 for a malformed command line is the one other code.
+Contract IF-198: 0 every report: none, a finding, an unreadable history or an
+    unreadable declared start · 1 any of them but none, under the strict flag ·
+    2 a malformed command line
+
+The step is the harness's `test-first`; what each line says and which code is
+returned when is LLR-257's.
 """
 
 import argparse

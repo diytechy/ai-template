@@ -265,12 +265,12 @@ _The check harness — one command that runs every quality gate locally and in C
 ### `scripts/check_assumption_gate`
 _check_assumption_gate.py — the assumption gate's four check steps._
 
-**IF-230** — the assumption gate's steps, as a command. `check_assumption_gate.py --step <STEPS member> [--root <dir>]` prints one line per finding, `FAIL: <finding>` with the gate on (`[checks] assumption_gate = true`) or `ADVISORY: <finding>` otherwise (the `assumption-gate` step's reach-caused advisories become one `ADVISORY:` count line while no stakeholder is agreed), then, when the tree lacks an input the step reads (`READS`), one unlabelled line `<step>: absent, read as empty: <name>, ...` naming each, in `INPUTS` order, which is no finding and never sets the exit code, then a summary line naming the step, and exits 1 when a finding FAILS, else 0. It reads the registries under `<root>/docs`, and for `assumption-evidence` the observation records and the acceptance acts accepting risks; it writes nothing. `check.py` runs it as the built-in steps of the same names.
+**IF-230** — --step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a summary line; 1 when the gate is on and a finding stands, else 0
 
 ### `scripts/check_complexity`
 _check_complexity.py — the stdlib cognitive-complexity + SLOC census._
 
-**IF-188** — the complexity measure's own parts, which the per-change readability report calls instead of copying. `census(root, includes)` scores every function under `root`; `functions(tree)` is its naming rule, one `(qualified name, node)` per census row; `read_baseline(path)` reads the stamped debt; `compare(over, old)` returns `(grew, improved)`. `BASELINE` and `DEFAULT_THRESHOLD` are the carrier path and the threshold a baseline is stamped at. `source_paths(root, includes)` is the file walk under both the census and the flag-axis count. The caller holds no copy of any of them, so a function the report calls worse is one this census calls worse.
+**IF-188** — request: a source root and include patterns, a parsed module, a baseline's location, or the rows over the threshold with the stamped rows; answer: every function's complexity score, one qualified name and node per census row, the stamped debt, the files under the root the patterns include, or the rows that grew and those that improved; with the baseline carrier's location and the threshold a baseline is stamped at
 
 ### `scripts/check_coverage`
 _Per-module coverage floors: stop the global floor hiding weak high-risk modules._
@@ -287,7 +287,7 @@ _Doc navigability & staleness check: keep the hand-written doc set honest._
 
 **IF-002** — 0 pass · 1 a broken link, a root README finding, or an orphan under the strict-orphans flag
 
-**IF-077** — `parse_doc(path) -> {"links": ..., "anchors": ...}` — one Markdown document's outbound links and the anchor set it exposes, the anchors produced by THIS module's slugifier. A caller resolving the anchor half of a `doc#anchor` reference joins on that set rather than writing a second slugifier, so the same reference can never resolve here and dangle there. The import is safely OPTIONAL: this module is absent from a partial scaffold, and a caller that cannot import it is expected to degrade to the path half alone rather than fail.
+**IF-077** — request: one Markdown document's path; answer: its outbound links and the anchor set it exposes
 
 ### `scripts/check_figures`
 _Declared-figure provenance — a driven figure carries its command and revision_
@@ -329,7 +329,7 @@ _Secrets + privacy-leak lint — the deterministic floor (stdlib only)._
 ### `scripts/check_readability`
 _check_readability.py — the per-change readability report over declared measures._
 
-**IF-187** — the per-change readability verdict the harness reads back from a `[step:readability]`. It reads `[readability]` from the stack profile: `measures`, the names to run, and `gating`, the declared measures whose worsening refuses. Each worsening is one stdout line naming the measure, the part and the delta — WARN for a reporting-only measure, FAIL for a gating one — and one summary line follows. A name no adapter measures, and a gating name `measures` does not declare, and a gating name for a measure that is report-only by its own contract, each print one WARN line naming it; a change that cannot be read prints one SKIP line per declared measure saying why it was not evaluated. Exit 1 only when a gating measure worsened; exit 0 for everything else, those lines included. argparse's own exit 2 for a malformed command line is the one other code.
+**IF-187** — 1 a gating measure worsened · 0 otherwise · 2 a malformed command line
 
 ### `scripts/check_stubs`
 _No-stub / substance detector: flag implementations that only *exist* (process.md §4 DevStg-Impl)._
@@ -339,7 +339,7 @@ _No-stub / substance detector: flag implementations that only *exist* (process.m
 ### `scripts/check_test_first`
 _check_test_first.py — the test-first order, read from committed history._
 
-**IF-198** — the test-first verdict the harness reads back from the `test-first` step. Each requirement with a test case accepted for it after its implementation landed, or not accepted, prints one WARN line naming the requirement, the implementation commit, every late acceptance commit and every test case not accepted, with the warning that their results may not reflect the intended behaviour, and one summary line follows; a history with none prints one OK line. An unreadable history, and a declared start that cannot be read, each print one WARN line saying the order was not judged and that this is not a pass. A requirement whose order rests on an acceptance with no exact date is named on its WARN line as one whose order cannot be read, and counts in the summary. The exit is 0 for every one of those. `--strict` prints FAIL instead of WARN and exits 1 for each of them but the OK line; the shipped step never passes it. argparse's own exit 2 for a malformed command line is the one other code.
+**IF-198** — 0 every report: none, a finding, an unreadable history or an unreadable declared start · 1 any of them but none, under the strict flag · 2 a malformed command line
 
 ### `scripts/check_trajectory`
 _Validate the work-item registry — stdlib only._
@@ -410,9 +410,9 @@ _dev-setup (Linux/macOS) — provision the *developer workstation* rung of the_
 ### `scripts/flag_axis`
 _flag_axis.py — the flag-axis count: boolean switches that could be one state._
 
-**IF-239** — the flag-axis measure's own parts, which the per-change readability report calls instead of copying. `reading(tree)` is one module's `Reading`: `functions`, one `(name, flags)` per flag function in census order, and `sites`, one `(line, callee)` per boolean-literal call site. `compare(now, row)` is None unless a count rose above the stamped `(functions, sites)` row (None reads as `(0, 0)`), and otherwise the delta text naming each count that rose. `read_baseline(path)` reads the stamped rows as `{path: (functions, sites)}`, empty when unstamped. `BASELINE` is the carrier path.
+**IF-239** — request: one parsed module, a reading with its stamped row, or the baseline's location; answer: the module's flag functions as name and flags and its boolean-literal call sites as line and callee, nothing or a delta naming each count that rose, or the stamped rows by module path; with the baseline carrier's location
 
-**IF-240** — the flag-axis report's command line. `--root` (default the working directory), `--include GLOB` (repeatable; default the complexity census's surface), `--baseline PATH` (default `docs/flag-axis-baseline`) and `--restamp`, which rewrites the baseline from the current reading. It prints one SKIP line per included file it cannot read or parse and goes on. Without `--restamp` it prints one line per counted module, then one total line against the stamped rows, then one WARN line per module above its row or one OK line. It exits 0 in every case; argparse's own exit 2 for a malformed command line is the one other code.
+**IF-240** — --root DIR · --include GLOB, repeatable · --baseline PATH · --restamp, taking no value; exit 0 always, 2 a malformed command line
 
 ### `scripts/frame_rules`
 _THE FRAME AND NEED-TIER RULES — pure joins over the depth-0 frame's rows._
@@ -432,7 +432,7 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
 **IF-150** — the freshness and parse verdict the harness reads back. 0 says every named target is current; 1 is returned when a `--doc`, `--cli-doc` or `--contracts-doc` target is stale under `--check`, when a module in the scanned tree fails to parse under `--strict-parse`, and when reverse `Implements:` coverage reads below the declared `[checks] backlink_coverage_min` minimum under `--strict-backlinks`. An absent `--cli-doc` or `--contracts-doc` target is vacuous and exits 0, while an absent `--doc` target, a `--doc` file missing its MODULE MAP marker pair, and no `--doc` at all are hard refusals with a message on stderr.
 
-**IF-199** — the back-link GRAMMAR, offered for reading history. `backlink_ids(line)` returns the spine ids one line of text declares, and `IMPLEMENTS_MARKER` and `BACKLINK_EXTS` name the declaration token and the file types the reverse-coverage scan reads. A caller applying them to the lines a commit adds counts exactly what the coverage scan and the map count, so an implementation's landing read from history cannot disagree with either about what a declaration is. The function is pure: text in, ids out.
+**IF-199** — request: one line of text; answer: the spine ids that line declares; with the declaration token and the file types the reverse-coverage scan reads
 
 **IF-310** — `read_test_tags(root, tests_dir, live_tcs)` for `review_set`, which reads a row's tagged files from the lane checkout. The answer is `({TC id: sorted node ids}, [finding])`; the requestor refuses on any finding, passing its file, line and detail through unchanged.
 

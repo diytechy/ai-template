@@ -169,14 +169,14 @@ Contract IF-150: the freshness and parse verdict the harness reads back. 0 says
     `--cli-doc` or `--contracts-doc` target is vacuous and exits 0, while an
     absent `--doc` target, a `--doc` file missing its MODULE MAP marker pair,
     and no `--doc` at all are hard refusals with a message on stderr.
-Contract IF-199: the back-link GRAMMAR, offered for reading history.
-    `backlink_ids(line)` returns the spine ids one line of text declares, and
-    `IMPLEMENTS_MARKER` and `BACKLINK_EXTS` name the declaration token and the
-    file types the reverse-coverage scan reads. A caller applying them to the
-    lines a commit adds counts exactly what the coverage scan and the map
-    count, so an implementation's landing read from history cannot disagree
-    with either about what a declaration is. The function is pure: text in,
-    ids out.
+Contract IF-199: request: one line of text; answer: the spine ids that line
+    declares; with the declaration token and the file types the
+    reverse-coverage scan reads
+
+The bindings: `backlink_ids(line)`, `IMPLEMENTS_MARKER` and `BACKLINK_EXTS`,
+the one back-link grammar the coverage scan, the map and the test-first history
+read (LLR-204, LLR-257). One statement stays here as prose pending the
+coordinator's ruling (WI-1025 slice 2, D7): the function is pure.
 """
 
 import argparse

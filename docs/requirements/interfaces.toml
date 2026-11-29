@@ -1105,7 +1105,9 @@ rationale = """The import is lazy and degrades to path-only because this module 
 owner = "CMP-007"
 requestors = ["CMP-006"]
 channel = "call"
-data = "parse_doc: one document's outbound links and its anchor set"
+data = """
+request: one Markdown document's path; answer: its outbound
+links and the anchor set it exposes"""
 version = "v1"
 status = "Drafted"
 
@@ -1745,7 +1747,9 @@ rationale = """The report runs as a declared step, so the harness reads it back 
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "1 only when a gating measure worsened · 0 otherwise: no or only reporting worsenings, no or an unknown measure, an empty or unreadable change"
+data = """
+1 a gating measure worsened · 0 otherwise · 2 a malformed
+command line"""
 version = "v1"
 status = "Drafted"
 
@@ -1754,7 +1758,13 @@ rationale = """The readability report measures complexity through the census's o
 owner = "CMP-007"
 requestors = ["CMP-007"]
 channel = "call"
-data = "census, functions, source_paths, read_baseline, compare, BASELINE, DEFAULT_THRESHOLD"
+data = """
+request: a source root and include patterns, a parsed module,
+a baseline's location, or the rows over the threshold with the stamped
+rows; answer: every function's complexity score, one qualified name and
+node per census row, the stamped debt, the files under the root the
+patterns include, or the rows that grew and those that improved; with the
+baseline carrier's location and the threshold a baseline is stamped at"""
 version = "v1"
 status = "Drafted"
 notes = """source - check_complexity consumes no other module's surface: its inputs are the source trees it scores and the baseline file it writes itself."""
@@ -1838,7 +1848,10 @@ rationale = """The order runs as a built-in harness step, so the harness reads i
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 for every report: none, a finding, an unreadable history or an unreadable declared start · 1 only under --strict, for any of them but none"
+data = """
+0 every report: none, a finding, an unreadable history or an
+unreadable declared start · 1 any of them but none, under the strict flag ·
+2 a malformed command line"""
 version = "v1"
 status = "Drafted"
 
@@ -1847,7 +1860,10 @@ rationale = """An implementation lands where a commit adds a line declaring it, 
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "backlink_ids(line) -> the spine ids one line declares · IMPLEMENTS_MARKER · BACKLINK_EXTS"
+data = """
+request: one line of text; answer: the spine ids that line
+declares; with the declaration token and the file types the
+reverse-coverage scan reads"""
 version = "v1"
 status = "Drafted"
 notes = """cross-component crossing declared per the architecture rule: check_test_first is CMP-007 and gen_arch_map is CMP-006/CMP-009."""
@@ -1997,7 +2013,11 @@ rationale = """The assumption gate is four questions asked at four rungs, and th
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "--step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a summary line; 1 when the gate is on and a finding stands, else 0"
+data = """
+--step
+assumption-gate|crossing-allocation|interface-allocation|assumption-evidence
+[--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a
+summary line; 1 when the gate is on and a finding stands, else 0"""
 version = "v1"
 status = "Drafted"
 notes = """The gate's setting is read from `[checks] assumption_gate`, absent or unreadable reading off, so a project that never opts in sees advisories and never a failure. The line naming absent registries is printed only when the tree lacks a registry the step reads, and names each such registry; it is not a finding and never changes the exit code. It writes nothing."""
@@ -2017,7 +2037,12 @@ rationale = """The readability report measures the flag axis through the count's
 owner = "CMP-007"
 requestors = ["CMP-007"]
 channel = "call"
-data = "reading, compare, read_baseline, BASELINE"
+data = """
+request: one parsed module, a reading with its stamped row, or
+the baseline's location; answer: the module's flag functions as name and
+flags and its boolean-literal call sites as line and callee, nothing or a
+delta naming each count that rose, or the stamped rows by module path; with
+the baseline carrier's location"""
 version = "v1"
 status = "Drafted"
 
@@ -2026,7 +2051,9 @@ rationale = """The whole-tree reading, per module with totals, and its re-stamp 
 owner = "CMP-007"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "--root · --include GLOB · --baseline · --restamp; always exit 0"
+data = """
+--root DIR · --include GLOB, repeatable · --baseline PATH ·
+--restamp, taking no value; exit 0 always, 2 a malformed command line"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes IN from the adopter's own session, and the frame declares no IN crossing for an invocation. It reads the source tree and the baseline file, and writes only the baseline, under --restamp."""

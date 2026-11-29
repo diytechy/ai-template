@@ -363,6 +363,7 @@ def test_the_stack_profile_contract_names_the_readability_section():
         if not ln.startswith("#") or ln.strip() == "#":
             break
         contract.append(ln)
-    assert any("`[readability]`" in ln for ln in contract), contract
+    # The form names the section by its header (WI-1025: the body is the form).
+    assert any("[readability]" in ln for ln in contract), contract
     template = (SCRIPTS.parent / "stack.ini.template").read_text(encoding="utf-8")
     assert "\n[readability]\n" in template

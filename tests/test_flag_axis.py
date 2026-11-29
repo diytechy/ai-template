@@ -245,3 +245,55 @@ def test_a_flag_axis_worsening_never_refuses_the_change(
     out = capsys.readouterr().out
     assert code == 0, out
     assert "WARN - flag-axis worsened src/mod.py" in out, out
+
+
+# --- WI-1025: the flag-axis bodies' clauses, moved to LLR-261 -----------------
+
+
+def test_a_reading_lists_flag_functions_in_census_order(fa):
+    text = (
+        "def zeta(a=True, b=False):\n    return a\n\n"
+        "class Job:\n    def run(self, a=True, b=False):\n        return a\n\n"
+        "def alpha(a=True, b=False):\n    return a\n"
+    )
+    names = [name for name, _flags in _reading(fa, text).functions]
+    assert names == ["zeta", "Job.run", "alpha"], names
+
+
+def test_an_unstamped_baseline_reads_as_no_rows(fa, tmp_path):
+    assert fa.read_baseline(tmp_path / "no-such-baseline") == {}
+
+
+def test_with_no_root_or_include_it_reads_the_census_surface_of_the_working_directory(
+    fa, tmp_path, capsys, monkeypatch
+):
+    _write(tmp_path / "project-trajectory" / "scripts" / "a.py", TWO_FLAGS)
+    _write(tmp_path / "elsewhere" / "b.py", TWO_FLAGS)
+    monkeypatch.chdir(tmp_path)
+    assert fa.main([]) == 0
+    out = capsys.readouterr().out.splitlines()
+    module = "flag_axis: project-trajectory/scripts/a.py - "
+    counted = [line for line in out if line.startswith(module)]
+    assert len(counted) == 1 and "export(strict, verbose)" in counted[0], out
+    assert not [line for line in out if "elsewhere" in line], out
+
+
+def test_a_restamp_prints_its_count_in_place_of_the_report(fa, tmp_path, capsys):
+    _write(tmp_path / "src" / "a.py", TWO_FLAGS + LITERAL_SITE)
+    argv = ["--root", str(tmp_path), "--include", "src/**/*.py", "--restamp"]
+    assert fa.main(argv) == 0
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 1 and out[0].startswith("flag_axis: re-stamped 1 row(s)"), out
+
+
+def test_a_report_with_no_module_above_its_row_ends_on_one_ok_line(
+    fa, tmp_path, capsys
+):
+    _write(tmp_path / "src" / "a.py", TWO_FLAGS)
+    argv = ["--root", str(tmp_path), "--include", "src/**/*.py"]
+    fa.main(argv + ["--restamp"])
+    capsys.readouterr()
+    assert fa.main(argv) == 0
+    out = capsys.readouterr().out.strip().splitlines()
+    assert out[-1].startswith("flag_axis: OK - "), out
+    assert not [line for line in out if "WARN" in line], out
