@@ -65,6 +65,9 @@ TC-665 (`Drafted`) is its test case. The sitting returned both:
 `planmode` is `none`: the change is two test cases' text, one design row's
 text and test tags, over behaviour the code already has.
 
+Critiqued 2026-11-29 (Sol and Hydrogen, both APPROVE with no finding;
+`docs/reviews/2026-11-29-scope-critiques/WI-1092.md`).
+
 ## Done-when
 
 - [ ] LLR-564 states the window check's exit inside and outside an armed
