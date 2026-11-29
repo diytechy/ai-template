@@ -72,51 +72,32 @@ Component: CMP-007
 
 Contracts: IF-005, IF-032, IF-043, IF-148, IF-298 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-005: the harness runs this CLI (`--repo`, the tracked-file sweep)
-    and reads what it prints. Every leak is named on stdout as
-    `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a
-    `commit message:<n>`, or the scanned range — followed by one summary line
-    that states the finding count and which layers ran. A clean run prints one
-    line naming the scan and the layers, never silence: the always-on secrets
-    floor and the identity/PII classes each report whether they were armed
-    (`docs/process.toml` `[policies] secrets_scan` / `privacy_check`), so a
-    dark run cannot be mistaken for a clean one.
+Contract IF-005: one line per leak, <location>: [<label>] <excerpt>, the
+    location a file's path and line, commit message:<n>, or the commit it was
+    found in; then one summary line counting the findings and naming the scan
+    and the layers that ran; a clean run's one line naming the scan and the
+    layers
 
-Contract IF-043: the pre-push hook invokes this CLI with `--range` over the
-    outgoing commit range and blocks on the exit code alone: 0 clean, 1 one or
-    more findings, 2 the scan could not be performed (git refused the range, an
-    unreadable message file, an unresolvable author identity). Only 0 admits
-    the push. One Scanner compiles both leak classes for the run — the secrets
-    floor always, the identity/PII patterns when the privacy dial arms them —
-    and scan_diff_text walks the `git log -p` output for the single verdict
-    this exit code carries, so both hook branches read one engine.
-Contract IF-148: the gate verdict the harness reads back from the `--repo`
-    sweep. 0 is returned when both layers are disarmed and nothing is scanned,
-    and when the sweep over every tracked text file finds no leak; 1 when one
-    or more findings were printed. This arm cannot return 2: git is consulted
-    only to LIST the tracked files, and a tree that is not a checkout falls
-    back to a filesystem walk skipping the VCS and generated directories — the
-    file list changes, the verdict alphabet does not. Only 0 admits the gate
-    step.
+Contract IF-043: 0 clean · 1 findings · 2 scan not performed
+Contract IF-148: 0 clean, or both layers off · 1 one or more findings in the
+    tracked-file sweep
 
-Contract IF-032: our reading of git's surface, stated here because git's
-    own header is not ours to write. The tracked-file sweep needs no git; the
-    staged arm reads `git diff --cached --no-color --unified=0` as the diff to
-    scan, the commit-message arm reads the message file the hook hands it, and
-    the range arm reads `git log --no-color --unified=0 -p <range> --` as one
-    text of diffs and messages. A git call that fails — no repository, a
-    range it cannot resolve — is exit 2, the scan not performed, never a clean
-    verdict over nothing.
+Contract IF-032: our reading of git: the staged diff, read with no context
+    lines and no colour; the commit message file the hook passes; an outgoing
+    range's patches and messages as one text, read with no context lines and no
+    colour
 
-Contract IF-298: the three git hooks invoke this CLI with `--hook-policy`
-    and read one answer on stdout, written with no newline: `privacy=off`,
-    `privacy=on review=require`, `privacy=on review=warn-unwired`,
-    `refuse=mixed` (`[policies] privacy_check` and the legacy
-    `docs/privacy-check` both present) or `refuse=unreadable` (the policy
-    file is present but cannot be read or parsed; the cause goes to stderr).
-    The answer comes from one parse of `docs/process.toml`, the same parse
-    `read_privacy_enabled` reads, and the exit is 0 on every answer. A
-    nonzero exit or any other answer is refused by the hook.
+Contract IF-298: one answer on standard output with no newline: privacy=off ·
+    privacy=on review=require · privacy=on review=warn-unwired · refuse=mixed ·
+    refuse=unreadable, its cause on standard error; exit 0 with every answer
+
+IF-005 is the `--repo` sweep's lines and IF-148 its codes; IF-043 is
+`--range`'s codes, read by the pre-push hook; IF-298 is `--hook-policy`'s
+answer, from the parse `read_privacy_enabled` reads. One `Scanner` compiles
+both leak classes for a run and `scan_diff_text` walks the diff text, so both
+hook branches read one engine. What is printed, and which code is returned
+when, is LLR-493's; the answer's meaning is LLR-031's; the hook's reading of it
+is LLR-021's.
 """
 
 import argparse

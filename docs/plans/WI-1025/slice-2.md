@@ -1124,6 +1124,477 @@ records' paths scrubbed).
   slice): the reference check prints the untraced count only when there is one
   (found, not fixed).
 
+## 4. Group 3: the privacy scan, the declared policy, vendored copies and the subagent gate
+
+### 4.1 The bodies
+
+#### IF-005 (stdout, CMP-007; LLR-493) in `project-trajectory/scripts/check_privacy.py`
+
+Old body:
+
+    the harness runs this CLI (`--repo`, the tracked-file sweep)
+    and reads what it prints. Every leak is named on stdout as
+    `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a
+    `commit message:<n>`, or the scanned range — followed by one summary line
+    that states the finding count and which layers ran. A clean run prints one
+    line naming the scan and the layers, never silence: the always-on secrets
+    floor and the identity/PII classes each report whether they were armed
+    (`docs/process.toml` `[policies] secrets_scan` / `privacy_check`), so a
+    dark run cannot be mistaken for a clean one.
+
+New form (the generated cell, joined): one line per leak, <location>: [<label>] <excerpt>, the location a file's path and line, commit message:<n>, or the commit it was found in; then one summary line counting the findings and naming the scan and the layers that ran; a clean run's one line naming the scan and the layers
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the harness runs this CLI (`--repo`, the tracked-file sweep) and reads what it prints." | C | leaves the body; who calls it |
+| "Every leak is named on stdout as `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a `commit message:<n>`," | F | stays: the form |
+| "(every leak is named)" | B | M, LLR-493: "prints on its own line naming its location (a tracked file's path and line, or the commit) and its class label" |
+| "or the scanned range —" | B | dropped as false of the code: a leak found in an outgoing range is located at the commit it was found in, or as uncommitted; no line is located at the range |
+| "followed by one summary line that states the finding count and which layers ran." | B | M, LLR-493: "the run then prints one summary line counting the findings and naming the scan and the layers that ran" |
+| "A clean run prints one line naming the scan and the layers, never silence:" | B | M, LLR-493: "a clean run prints one clean line naming the scan and the layers" |
+| "the always-on secrets floor" | B | E, SR-017: "the floor runs with privacy-check off, and is disabled only by an explicit secrets_scan = false." |
+| "and the identity/PII classes" | B | E, LLR-018: "Adds the PII/identity classes when docs/process.toml [policies] privacy_check is on" |
+| "each report whether they were armed (`docs/process.toml` `[policies] secrets_scan` / `privacy_check`)," | B | M, LLR-493: "naming the scan and the layers that ran" |
+| "so a dark run cannot be mistaken for a clean one." | C | leaves the body; rationale |
+
+#### IF-043 (exit-code, CMP-007; LLR-493) in `project-trajectory/scripts/check_privacy.py`
+
+Old body:
+
+    the pre-push hook invokes this CLI with `--range` over the
+    outgoing commit range and blocks on the exit code alone: 0 clean, 1 one or
+    more findings, 2 the scan could not be performed (git refused the range, an
+    unreadable message file, an unresolvable author identity). Only 0 admits
+    the push. One Scanner compiles both leak classes for the run — the secrets
+    floor always, the identity/PII patterns when the privacy dial arms them —
+    and scan_diff_text walks the `git log -p` output for the single verdict
+    this exit code carries, so both hook branches read one engine.
+
+New form (the generated cell, joined): 0 clean · 1 findings · 2 scan not performed
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the pre-push hook invokes this CLI with `--range` over the outgoing commit range" | C | leaves the body; who calls it |
+| "and blocks on the exit code alone:" | B | E, LLR-020: "blocks a push that would publish a secret, or a private identity with the privacy check on" |
+| "0 clean, 1 one or more findings," | B | M, LLR-493: "A scan it runs exits 1 when it printed a finding and 0 when it found none." |
+| "2 the scan could not be performed (git refused the range," | B | A-N, LLR-493 gains "A scan it cannot perform exits 2, scanning nothing and naming what failed on the error stream: a git read that fails, outside a repository or over a range it cannot resolve;"; driven by `tests/test_check_privacy.py::test_a_range_git_cannot_resolve_is_not_scanned`; `tests/test_check_privacy.py::test_a_staged_scan_outside_a_repository_is_not_scanned`; see the breakage table |
+| "an unreadable message file," | B | A-N, LLR-493 gains "a commit message file it cannot read;"; driven by `tests/test_check_privacy.py::test_an_unreadable_message_file_is_not_scanned`; see the breakage table |
+| "an unresolvable author identity)." | B | A-N, LLR-493 gains "or, with the privacy layer on, an author identity it cannot resolve."; driven by `tests/test_check_privacy.py::test_an_author_identity_git_cannot_resolve_is_not_judged`; see the breakage table |
+| "Only 0 admits the push." | C | leaves the body; the hook's reading of the code |
+| "One Scanner compiles both leak classes for the run —" | S | a binding name: docstring prose outside the body |
+| "the secrets floor always," | B | E, LLR-017: "Always-on scan of staged diff/message/outgoing range for PEM/token/key patterns, independent of the privacy toggle." |
+| "the identity/PII patterns when the privacy dial arms them —" | B | E, LLR-018: "Adds the PII/identity classes when docs/process.toml [policies] privacy_check is on" |
+| "and scan_diff_text walks the `git log -p` output for the single verdict this exit code carries, so both hook branches read one engine." | C | leaves the body; how the code is shared; the git read is IF-032's form |
+
+#### IF-148 (exit-code, CMP-007; LLR-493) in `project-trajectory/scripts/check_privacy.py`
+
+Old body:
+
+    the gate verdict the harness reads back from the `--repo`
+    sweep. 0 is returned when both layers are disarmed and nothing is scanned,
+    and when the sweep over every tracked text file finds no leak; 1 when one
+    or more findings were printed. This arm cannot return 2: git is consulted
+    only to LIST the tracked files, and a tree that is not a checkout falls
+    back to a filesystem walk skipping the VCS and generated directories — the
+    file list changes, the verdict alphabet does not. Only 0 admits the gate
+    step.
+
+New form (the generated cell, joined): 0 clean, or both layers off · 1 one or more findings in the tracked-file sweep
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the gate verdict the harness reads back from the `--repo` sweep." | C | leaves the body; who calls it |
+| "0 is returned when both layers are disarmed and nothing is scanned," | B | M, LLR-493: "With both layers off it scans nothing, says so and exits 0." |
+| "and when the sweep over every tracked" | B | M, LLR-493: "A scan it runs exits 1 when it printed a finding and 0 when it found none." |
+| "text file" | B | A-N, LLR-493 gains "The sweep reads no binary file,"; driven by `tests/test_check_privacy.py::test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories`; see the breakage table |
+| "finds no leak; 1 when one or more findings were printed." | B | M, LLR-493: "A scan it runs exits 1 when it printed a finding and 0 when it found none." |
+| "This arm cannot return 2:" | F | stays: the form |
+| "git is consulted only to LIST the tracked files," | C | leaves the body; how the sweep finds its files |
+| "and a tree that is not a checkout falls back to a filesystem walk" | B | A-T, LLR-493 gains "and outside a git checkout it reads the files under the root in place of the tracked ones,"; driven by `tests/test_check_privacy.py::test_repo_sweep_fresh_scaffold_passes_then_seeded_leak_fails` |
+| "skipping the VCS and generated directories —" | B | A-N, LLR-493 gains "less the version-control, output-cache, dependency, virtual-environment and bytecode-cache directories."; driven by `tests/test_check_privacy.py::test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories`; see the breakage table |
+| "the file list changes, the verdict alphabet does not." | B | E, LLR-516: "while its repository sweep, the mode the harness runs, exits 0 there" |
+| "Only 0 admits the gate step." | C | leaves the body; the harness's reading of the code |
+
+#### IF-298 (stdout, CMP-007; LLR-031) in `project-trajectory/scripts/check_privacy.py`
+
+Old body:
+
+    the three git hooks invoke this CLI with `--hook-policy`
+    and read one answer on stdout, written with no newline: `privacy=off`,
+    `privacy=on review=require`, `privacy=on review=warn-unwired`,
+    `refuse=mixed` (`[policies] privacy_check` and the legacy
+    `docs/privacy-check` both present) or `refuse=unreadable` (the policy
+    file is present but cannot be read or parsed; the cause goes to stderr).
+    The answer comes from one parse of `docs/process.toml`, the same parse
+    `read_privacy_enabled` reads, and the exit is 0 on every answer. A
+    nonzero exit or any other answer is refused by the hook.
+
+New form (the generated cell, joined): one answer on standard output with no newline: privacy=off · privacy=on review=require · privacy=on review=warn-unwired · refuse=mixed · refuse=unreadable, its cause on standard error; exit 0 with every answer
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the three git hooks invoke this CLI with `--hook-policy`" | C | leaves the body; who calls it |
+| "and read one answer on stdout, written with no newline: `privacy=off`, `privacy=on review=require`, `privacy=on review=warn-unwired`, `refuse=mixed`" | F | stays: the form |
+| "(`[policies] privacy_check` and the legacy `docs/privacy-check` both present)" | B | E, SR-137: "A dial declared in both homes produces a refusal naming the key and both homes at every guarded entry point" |
+| "or `refuse=unreadable` (the policy file is present but cannot be read or parsed;" | B | M, LLR-031: "An unreadable or unparseable declaration is a distinct outcome, never a default." |
+| "the cause goes to stderr)." | B | A-T, LLR-031 gains "An unreadable declaration's answer carries its cause on the error stream."; driven by `tests/test_process_config.py::test_every_hook_refuses_an_unreadable_policy_file` |
+| "The answer comes from one parse of `docs/process.toml`," | B | M, LLR-031: "All policy enforcers, including the agent layer, obtain a declared policy answer from one parsed representation." |
+| "the same parse `read_privacy_enabled` reads," | S | a binding name: docstring prose outside the body |
+| "and the exit is 0 on every answer." | F | stays: the form |
+| "A nonzero exit or any other answer is refused by the hook." | B | E, LLR-021: "A hook acts only on an exact answer; a mixed or unreadable declaration, a failed read or any other answer refuses the commit or push, naming the cause." |
+
+#### IF-037 (file, CMP-008; LLR-031) in `docs/process.toml`
+
+Old body:
+
+    the one home for this repo's policy dials. `[authority]`
+    carries the operator-acceptance rung and the review holds, `[policies]` the
+    push, review-round, privacy and secrets dials, `[checks]` the
+    check-enablement toggles, `[required-checks]` the check suite a commit
+    must pass, by the name docs/stack.ini `[check-suites]` gives it, and
+    `[build]` the commit-check failure cap. Every reader, the git hooks included,
+    takes one TOML parse of the file, so a dotted key, an inline table or a
+    multi-line string reads as the parser reads it; a file that does not parse
+    is refused rather than defaulted. A dial
+    resolves to this file first, then to its legacy one-word file for the length
+    of the migration window, then to the built-in default — and a repo declaring
+    one dial in both homes is refused at preflight rather than silently
+    resolved. A value of the wrong type is refused at the same point.
+
+New form (the generated cell, joined): the process settings, TOML: [authority] the operator-acceptance rung and the review holds; [policies] the push, review-round, privacy and secrets dials; [checks] the check-enablement toggles; [required-checks] the check suite a commit must pass, by the name the stack profile's check suites give it; [build] the commit-check failure cap
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the one home for this repo's policy dials. `[authority]` carries the operator-acceptance rung and the review holds, `[policies]` the push, review-round, privacy and secrets dials, `[checks]` the check-enablement toggles, `[required-checks]` the check suite a commit must pass, by the name docs/stack.ini `[check-suites]` gives it, and `[build]` the commit-check failure cap." | F | stays: the form |
+| "Every reader, the git hooks included, takes one TOML parse of the file," | B | M, LLR-031: "All policy enforcers, including the agent layer, obtain a declared policy answer from one parsed representation." |
+| "so a dotted key, an inline table or a multi-line string reads as the parser reads it;" | B | E, LLR-155: "Valid TOML syntax, including dotted keys, inline tables and multi-line strings, is not a refusal condition." |
+| "a file that does not parse is refused rather than defaulted." | B | M, LLR-031: "An unreadable or unparseable declaration is a distinct outcome, never a default." |
+| "A dial resolves to this file first, then to its legacy one-word file" | B | E, LLR-155: "reads a dial from that parse with its legacy declaration as fallback" |
+| "for the length of the migration window," | B | E, LLR-040: "falling back to the legacy one-word declaration through the migration window" |
+| "then to the built-in default —" | B | A-T, LLR-031 gains "A dial declared in neither home reads as its built-in default."; driven by `tests/test_process_config.py::test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default`; untagged: the test gains TC-031's tag |
+| "and a repo declaring one dial in both homes is refused at preflight rather than silently resolved." | B | E, LLR-155: "returns refusal text rather than raising for a duplicate declaration, a wrong-typed value or an out-of-range value" |
+| "A value of the wrong type is refused at the same point." | B | E, LLR-155: "returns refusal text rather than raising for a duplicate declaration, a wrong-typed value or an out-of-range value" |
+| "(the old cell, not the body) a privacy gate key outside [policies] reads as gate on, and a reviewer key there as review required" | B | M, LLR-031: "A privacy gate declaration the parse holds outside the policies table reads as gate on, whatever its value or any direct or legacy gate declaration; a privacy reviewer declaration it holds there reads as reviewer required" |
+
+#### IF-016 (stdout, CMP-007; LLR-022) in `project-trajectory/scripts/check_vendored.py`
+
+Old body:
+
+    an adopting repo runs this CLI and reads what it prints. Each
+    vendored file that does not match its pinned upstream gets one line —
+    `check_vendored: WARN - vendored file missing: <path>`, or a drift line
+    naming the local path and the upstream it was compared against — and the
+    run closes on one summary line: OK when every copy matches, a finding count
+    when it does not, `FAIL` only under `--strict`. Warn-first is the default
+    posture: drift exits 0 unless `--strict` is passed. Nothing is fetched into
+    the workspace and nothing is auto-updated — the comparison is in memory,
+    and a fetch failure degrades to a clean per-file skip, so an offline run or
+    a CI without egress reports the same shape rather than blocking. An absent
+    manifest, or one declaring no files, prints its reason and exits 0.
+
+New form (the generated cell, joined): one line per missing or drifted copy, check_vendored: WARN - vendored file missing: <path> or a line naming the local path and the upstream it was compared with; one check_vendored: skipped <path> line per copy whose source could not be fetched, giving the reason; then one summary line, OK, a finding count, or FAIL under the strict flag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "an adopting repo runs this CLI and reads what it prints." | C | leaves the body; who calls it |
+| "Each vendored file that does not match its pinned upstream gets one line — `check_vendored: WARN - vendored file missing: <path>`, or a drift line naming the local path and the upstream it was compared against —" | B | M, LLR-022: "each copy missing or differing from its source prints one warning line naming it" |
+| "and the run closes on one summary line: OK when every copy matches, a finding count when it does not," | B | M, LLR-022: "OK when every copy matches and a count of the findings when one does not" |
+| "`FAIL` only under `--strict`." | B | M, LLR-022: "under its strict mode a missing or differing copy makes the summary a FAIL line and the exit 1" |
+| "Warn-first is the default posture: drift exits 0 unless `--strict` is passed." | B | M, LLR-022: "and exits 0; under its strict mode a missing or differing copy makes the summary a FAIL line and the exit 1" |
+| "Nothing is fetched into the workspace and nothing is auto-updated —" | B | A-N, LLR-022 gains "A run writes nothing to the project: a drifted copy is left as it is."; driven by `tests/test_check_vendored.py::test_a_drift_run_writes_nothing`; see the breakage table |
+| "the comparison is in memory," | C | leaves the body; how |
+| "and a fetch failure degrades to a clean per-file skip," | B | M, LLR-022: "A source it cannot fetch skips that copy rather than failing" |
+| "so an offline run or a CI without egress reports the same shape rather than blocking." | C | leaves the body; rationale |
+| "An absent manifest, or one declaring no files, prints its reason (an absent manifest)" | B | E, LLR-516: "each checker exits 0 and prints a line naming what it found absent" |
+| "(one declaring no files, prints its reason)" | B | A-N, LLR-022 gains "A manifest declaring no copy prints that there is nothing to check."; driven by `tests/test_check_vendored.py::test_a_manifest_declaring_no_copy_says_so`; see the breakage table |
+| "and exits 0." | B | M, LLR-022: "a project declaring no vendored copy exits 0" |
+
+#### IF-036 (bytes, external:upstream docs; LLR-022) in `project-trajectory/scripts/check_vendored.py`
+
+Old body:
+
+    our reading of the upstream sources, stated here because
+    the upstream's header is not ours to write. The manifest
+    (`docs/guardrails/UPSTREAM` by default) declares a raw URL base and one
+    `<local path> <upstream path>` pair per vendored file; each upstream is
+    fetched over HTTPS with a timeout and compared to the local copy by
+    content digest, line endings canonicalised for text so a checkout's CRLF
+    is not drift. A fetch that fails for any network reason is reported by
+    name as unverified, never counted as drift; an absent manifest, or one
+    declaring no files, prints its reason and exits 0.
+
+New form (the generated cell, joined): our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path, and compared with the local copy by content digest, a text file's line endings made canonical first, a binary file's bytes exact
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "our reading of the upstream sources," | F | stays: the form |
+| "stated here because the upstream's header is not ours to write." | C | leaves the body; rationale |
+| "The manifest (`docs/guardrails/UPSTREAM` by default)" | C | leaves the body; the path: becomes the class |
+| "declares a raw URL base and one `<local path> <upstream path>` pair per vendored file;" | F | stays: the form; written as the manifest's real line grammar |
+| "each upstream is fetched over HTTPS" | F | stays: the form |
+| "with a timeout" | B | D7 proposed (docstring prose outside the body, pending the coordinator): how long a fetch may take; no consumer relies on it and no test drives it (the plan's own example of a docstring exception) |
+| "and compared to the local copy by content digest, line endings canonicalised for text" | F | stays: the form |
+| "so a checkout's CRLF is not drift." | C | leaves the body; rationale |
+| "A fetch that fails for any network reason is reported by name as unverified," | B | A-N, LLR-022 gains "and names it on a skip line giving the reason,"; driven by `tests/test_check_vendored.py::test_an_unfetchable_copy_is_named_on_its_skip_line`; see the breakage table |
+| "never counted as drift;" | B | M, LLR-022: "A source it cannot fetch skips that copy rather than failing" |
+| "an absent manifest, or one declaring no files, prints its reason" | B | E, LLR-516: "each checker exits 0 and prints a line naming what it found absent" |
+| "and exits 0." | B | M, LLR-022: "a project declaring no vendored copy exits 0" |
+
+#### IF-032 (git, external:git; LLR-017) in `project-trajectory/scripts/check_privacy.py`
+
+Old body:
+
+    our reading of git's surface, stated here because git's
+    own header is not ours to write. The tracked-file sweep needs no git; the
+    staged arm reads `git diff --cached --no-color --unified=0` as the diff to
+    scan, the commit-message arm reads the message file the hook hands it, and
+    the range arm reads `git log --no-color --unified=0 -p <range> --` as one
+    text of diffs and messages. A git call that fails — no repository, a
+    range it cannot resolve — is exit 2, the scan not performed, never a clean
+    verdict over nothing.
+
+New form (the generated cell, joined): our reading of git: the staged diff, read with no context lines and no colour; the commit message file the hook passes; an outgoing range's patches and messages as one text, read with no context lines and no colour
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "our reading of git's surface," | F | stays: the form |
+| "stated here because git's own header is not ours to write." | C | leaves the body; rationale |
+| "The tracked-file sweep needs no git;" | B | E, LLR-516: "while its repository sweep, the mode the harness runs, exits 0 there" |
+| "the staged arm reads `git diff --cached --no-color --unified=0` as the diff to scan, the commit-message arm reads the message file the hook hands it, and the range arm reads `git log --no-color --unified=0 -p <range> --` as one text of diffs and messages." | F | stays: the form |
+| "A git call that fails — no repository, a range it cannot resolve — is exit 2, the scan not performed, never a clean verdict over nothing." | B | E, LLR-493: "A scan it cannot perform exits 2, scanning nothing and naming what failed on the error stream: a git read that fails, outside a repository or over a range it cannot resolve;" |
+
+#### IF-020 (exit-code, CMP-007; LLR-040) in `project-trajectory/scripts/subagent_gate.py`
+
+Old body:
+
+    the PreToolUse hook's verdict. It resolves the declared policy
+    for the call; `deny` exits 2 and every other decision exits 0. It FAILS
+    OPEN by design: any internal error resolves to `allow` and records why,
+    because a broken gate must never wedge the tools. Supervision, not
+    security — a model that can edit files can remove this.
+
+New form (the generated cell, joined): 0 allow, ask or defer · 2 deny
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the PreToolUse hook's verdict." | C | leaves the body; what the seam is |
+| "It resolves the declared policy for the call;" | B | M, LLR-040: "A pure decision maps a tool call's name, the declared gate policy and an allow override to allow, ask, deny or defer" |
+| "`deny` exits 2 and every other decision exits 0." | B | M, LLR-040: "a deny exiting 2 and every other decision 0" |
+| "It FAILS OPEN by design: any internal error resolves to `allow` and records why," | B | M, LLR-040: "Any error fails open, allowing the call and logging why" |
+| "because a broken gate must never wedge the tools." | C | leaves the body; rationale |
+| "Supervision, not security — a model that can edit files can remove this." | C | leaves the body; rationale |
+
+#### IF-151 (cli, CMP-007; LLR-040) in `project-trajectory/scripts/subagent_gate.py`
+
+Old body:
+
+    the invocation surface the agent CLI drives. The hook takes no
+    arguments; one PreToolUse tool-call JSON object arrives on stdin and only
+    `tool_name` (its `toolName` spelling accepted) is read out of it — an empty
+    stdin reads as `{}`, and a call naming no spawn tool is not this gate's
+    business. A malformed payload never reaches a decision: the read is wrapped,
+    so a JSON error allows the call and appends the reason to the log.
+
+New form (the generated cell, joined): no argument; one tool-call JSON object on standard input, of which only the tool name is read, under tool_name or toolName
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the invocation surface the agent CLI drives." | C | leaves the body; who calls it |
+| "The hook takes no arguments; one PreToolUse tool-call JSON object arrives on stdin and only `tool_name` (its `toolName` spelling accepted) is read out of it —" | F | stays: the form |
+| "an empty stdin reads as `{}`," | B | A-N, LLR-040 gains "An empty payload names no tool, so the call is deferred."; driven by `tests/test_subagent_gate.py::test_an_empty_payload_is_deferred`; see the breakage table |
+| "and a call naming no spawn tool is not this gate's business." | B | M, LLR-040: "deferring every call that names neither of the agent tool's two subagent-spawn tools" |
+| "A malformed payload never reaches a decision: the read is wrapped, so a JSON error allows the call and appends the reason to the log." | B | M, LLR-040: "Any error fails open, allowing the call and logging why" |
+
+#### IF-169 (stdout, CMP-007; LLR-040) in `project-trajectory/scripts/subagent_gate.py`
+
+Old body:
+
+    the verdict as a payload the agent CLI reads. One line of
+    JSON on stdout: a `hookSpecificOutput` object carrying `hookEventName`
+    fixed at `PreToolUse`, `permissionDecision` set to `allow`, `ask` or
+    `deny`, and `permissionDecisionReason` naming the dial and the value it
+    read. Nothing at all is printed for a call this gate defers — a tool
+    outside the spawn set is not its business — and nothing is printed on the
+    fail-open path: an internal error leaves its reason in the decision log
+    and emits no payload. The payload IS the decision, so a consumer that
+    reads it needs no second channel.
+
+New form (the generated cell, joined): one JSON line: a hookSpecificOutput object carrying hookEventName PreToolUse, permissionDecision allow · ask · deny, and permissionDecisionReason
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the verdict as a payload the agent CLI reads." | C | leaves the body; what the seam is |
+| "One line of JSON on stdout: a `hookSpecificOutput` object carrying `hookEventName` fixed at `PreToolUse`, `permissionDecision` set to `allow`, `ask` or `deny`, and `permissionDecisionReason`" | F | stays: the form |
+| "(printed for each allow, ask or deny)" | B | M, LLR-040: "It prints the decision as the agent tool's permission-decision payload" |
+| "naming the dial and the value it read." | B | D7 proposed (docstring prose outside the body, pending the coordinator): the reason's wording: a declared value's reason names the dial and its value, the override's names the override and an unparseable configuration's names the parse failure; the agent tool acts on the decision, not the reason, and no test reads it |
+| "Nothing at all is printed for a call this gate defers — a tool outside the spawn set is not its business —" | B | M, LLR-040: "and prints nothing for a deferred call" |
+| "and nothing is printed on the fail-open path: an internal error leaves its reason in the decision log and emits no payload." | B | A-N, LLR-040 gains "A failure is recorded in the decision log as naming no tool, with the decision allow and a reason saying the gate failed open, and prints nothing."; driven by `tests/test_subagent_gate.py::test_a_failure_is_logged_as_failing_open_and_prints_nothing`; see the breakage table |
+| "The payload IS the decision, so a consumer that reads it needs no second channel." | C | leaves the body; rationale |
+
+#### IF-170 (file, CMP-007; LLR-040) in `project-trajectory/scripts/subagent_gate.py`
+
+Old body:
+
+    the decision trail, one line per decision. Each decision
+    that is not a defer appends one TAB-SEPARATED line — the PreToolUse tool
+    name, the decision word, the reason — to `subagent-gate.log` under the
+    kit's `out/` cache, UTF-8 with a single newline per record, the directory
+    created on first write. The fail-open arm writes `?` for the tool and
+    `allow` for the decision, with a reason opening `gate error, failing
+    open`: that token is the only thing separating it from a routine allow,
+    and the line count is the decision count. The append is BEST-EFFORT — an
+    OSError is swallowed and can never change the verdict, the exit code or
+    the payload. A cache, never a tracked artifact: truncating it loses
+    history and nothing else.
+
+New form (the generated cell, joined): the gate's decision log under the kit's output cache, UTF-8, one record per line ending in a single newline: the tool name, the decision word and the reason, tab-separated; a cache, never tracked
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the decision trail, one line per decision. Each decision that is not a defer appends one TAB-SEPARATED line" | B | M, LLR-040: "each decision but a defer is appended to the gate's decision log as one tab-separated line naming the tool and the decision" |
+| "— the PreToolUse tool name, the decision word, the reason — to `subagent-gate.log` under the kit's `out/` cache, UTF-8 with a single newline per record," | F | stays: the form |
+| "the directory created on first write." | B | A-T, LLR-040 gains "The decision log is created, with its directory, when absent,"; driven by `tests/test_subagent_gate.py::test_hook_denies_and_exits_2` |
+| "The fail-open arm writes `?` for the tool and `allow` for the decision, with a reason opening `gate error, failing open`:" | B | A-N, LLR-040 (the failure record clause, above); driven by `tests/test_subagent_gate.py::test_a_failure_is_logged_as_failing_open_and_prints_nothing`; see the breakage table |
+| "that token is the only thing separating it from a routine allow, and the line count is the decision count." | B | M, LLR-040: "each decision but a defer is appended to the gate's decision log as one tab-separated line naming the tool and the decision" |
+| "The append is BEST-EFFORT — an OSError is swallowed and can never change the verdict, the exit code or the payload." | B | A-N, LLR-040 gains "and a log it cannot write leaves the decision, its exit code and its payload unchanged."; driven by `tests/test_subagent_gate.py::test_an_unwritable_log_changes_no_decision`; see the breakage table |
+| "A cache, never a tracked artifact:" | F | stays: the form |
+| "truncating it loses history and nothing else." | C | leaves the body; rationale |
+
+#### IF-038 (file, CMP-008; LLR-040) in `docs/process.toml`
+
+Old body:
+
+    the subagent-spawn policy, `[checks] subagent_gate`, over the
+    closed alphabet `off` allows every spawn, `ask` defers each spawn to
+    acceptance, `deny` refuses it. It ships visible at `off` — an opt-in dial
+    readable without being armed — and an undeclared key reads as `off`. A file
+    that is present but does not parse reads `ask`, resolved against any legacy
+    one-word declaration to whichever of the two is more restrictive; an absent
+    file allows. The `SUBAGENT_GATE=allow` launcher environment slot overrides
+    the declaration for a deliberately supervised run.
+
+New form (the generated cell, joined): [checks] subagent_gate: off · ask · deny
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the subagent-spawn policy, `[checks] subagent_gate`, over the closed alphabet" | F | stays: the form |
+| "`off` allows every spawn," | B | M, LLR-040: "The dial off, or no dial declared in either home, allows a spawn" |
+| "`ask` defers each spawn to acceptance," | B | M, LLR-040: "ask asks for acceptance" |
+| "`deny` refuses it." | B | M, LLR-040: "deny refuses it" |
+| "It ships visible at `off` —" | B | A-T, LLR-040 gains "The shipped process configuration declares the dial at off."; driven by `tests/test_rule_sync.py::test_the_shipped_template_declares_every_checks_dial_at_todays_default`; untagged: the test gains TC-043's tag |
+| "an opt-in dial readable without being armed —" | C | leaves the body; rationale |
+| "and an undeclared key reads as `off`." | B | M, LLR-040: "or no dial declared in either home, allows a spawn" |
+| "A file that is present but does not parse reads `ask`," | B | M, LLR-040: "a process configuration that is present but does not parse asks" |
+| "resolved against any legacy one-word declaration to whichever of the two is more restrictive;" | B | M, LLR-040: "or refuses where the legacy declaration denies" |
+| "an absent file allows." | B | M, LLR-040: "no dial declared in either home, allows a spawn" |
+| "The `SUBAGENT_GATE=allow` launcher environment slot overrides the declaration" | B | M, LLR-040: "applies the allow override set in its environment" |
+| "for a deliberately supervised run." | C | leaves the body; rationale |
+
+### 4.2 Group 3's rows and cases
+
+**LLR-493** (CLARITY; 554 to 1,062). Gains: a scan it cannot perform exits 2,
+scanning nothing and naming what failed on the error stream (a git read that
+fails, outside a repository or over a range it cannot resolve; a commit
+message file it cannot read; with the privacy layer on, an author identity it
+cannot resolve); the sweep reads no binary file and, outside a git checkout,
+reads the files under the root less the version-control, output-cache,
+dependency, virtual-environment and bytecode-cache directories. IF-032's
+exit-2 clause is E to this text. Clause to test (TC-586; per-test tags): each
+leak on its line with its location and label
+(`test_secrets_floor_runs_with_privacy_off`, `test_range_mode_catches_history_and_messages`,
+`test_secrets_floor_in_repo_and_range_modes_with_privacy_off`,
+`test_repo_sweep_fresh_scaffold_passes_then_seeded_leak_fails`, and
+`test_message_mode_scans_a_commit_message_file`, which gains TC-586's tag for
+the message's label); the summary and the clean line
+(`test_a_sweep_names_the_scan_and_the_layers_that_ran_clean_or_not`); both
+layers off (`test_secrets_scan_off_opts_out`); exit 1 or 0 (the same sweep
+test); exit 2 per cause (`test_a_range_git_cannot_resolve_is_not_scanned`,
+`test_a_staged_scan_outside_a_repository_is_not_scanned`,
+`test_an_unreadable_message_file_is_not_scanned`,
+`test_an_author_identity_git_cannot_resolve_is_not_judged`, all new); the
+sweep's files (`test_repo_sweep_fresh_scaffold_passes_then_seeded_leak_fails`;
+`test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories`, new).
+**Partly driven**: a commit message's leak location (`commit message:<n>`) is
+asserted by no test, only its label (section 16).
+
+**LLR-031** (CLARITY; 1,010 to 1,147). Gains: a dial declared in neither home
+reads as its built-in default; an unreadable declaration's answer carries its
+cause on the error stream. Clause to test (TC-031): the 22 clauses the
+read-only pass tabled, the new ones driven by
+`tests/test_process_config.py::test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default`
+(gains TC-031's tag) and `test_every_hook_refuses_an_unreadable_policy_file`;
+`test_the_hook_answer_and_the_checker_agree_in_process`, which drives the
+unreadable answer's token, gains TC-031's tag. **Undriven existing clauses**
+(section 16): a gate declaration outside the policies table beside a legacy
+gate declaration; a direct reviewer declaration beside a copy under another
+table; "an unreadable declaration requires the reviewer"; the "only when that
+key is absent" side of the legacy record; the mixed answer's token (only the
+hooks' refusal of it is asserted).
+
+**LLR-022** (CLARITY; 501 to 686). Gains: an unfetchable copy is named on a
+skip line giving the reason; a manifest declaring no copy says there is
+nothing to check; a run writes nothing to the project, a drifted copy left as
+it is. Clause to test (TC-022; `tests/test_check_vendored.py` module-tagged):
+drift (`test_drift_warns_and_strict_fails`); missing
+(`test_missing_vendored_file_warns`); OK (`test_matching_copy_is_ok`); the
+count and exit 0, the strict FAIL and exit 1 (`test_drift_warns_and_strict_fails`,
+`test_missing_vendored_file_warns`); the skip (`test_offline_degrades_to_skip`;
+`test_an_unfetchable_copy_is_named_on_its_skip_line`, new); no manifest
+(`test_no_manifest_is_a_noop`); an empty manifest
+(`test_a_manifest_declaring_no_copy_says_so`, new); nothing written
+(`test_a_drift_run_writes_nothing`, new). **Partly driven**: a missing copy's
+warning line is asserted to say "missing", not to name the copy (section 16).
+
+**LLR-040** (CLARITY; 1,136 to 1,550). Gains: an empty payload is deferred; a
+failure is logged as naming no tool, the decision allow and a reason saying
+the gate failed open, and prints nothing; the log is created with its
+directory; an unwritable log changes no decision, exit or payload; the shipped
+process configuration declares the dial at off. Clause to test (TC-043;
+`tests/test_subagent_gate.py` module-tagged): the 19 clauses the read-only
+pass tabled, each driven; the new ones by `test_an_empty_payload_is_deferred`,
+`test_a_failure_is_logged_as_failing_open_and_prints_nothing`,
+`test_an_unwritable_log_changes_no_decision` (all new), `test_hook_denies_and_exits_2`
+(the directory) and
+`tests/test_rule_sync.py::test_the_shipped_template_declares_every_checks_dial_at_todays_default`
+(gains TC-043's tag).
+
+**Cases amended** (text only): TC-586 (the exit 2 causes and the sweep's
+files); TC-031 (the default and the cause; its expected had been the bare
+"Satisfies SR-031 AcceptanceCriteria"); TC-022 (each clause, the suite's name
+gone); TC-043 (each clause; the code names `Task/Agent`, `permissionDecision`
+and `SUBAGENT_GATE` scrubbed, and "under ask defers", which the code does not
+do, corrected to "ask asks").
+
+### 4.3 Group 3's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a range git cannot resolve reads as no finding | `test_a_range_git_cannot_resolve_is_not_scanned` | `AssertionError: check_privacy: git log failed for range 'no-such-ref..HEAD' (is this a git repo with that range?)` | 1 failed in 5.26s |
+| a staged read that fails reads as no finding | `test_a_staged_scan_outside_a_repository_is_not_scanned` | `AssertionError: check_privacy: git diff --cached failed (not a git repo?)` | 1 failed in 4.12s |
+| an unreadable message file reads as empty | `test_an_unreadable_message_file_is_not_scanned` | `AssertionError: check_privacy: clean (commit message; secrets floor).` | 1 failed in 4.13s |
+| an unresolved author identity is judged clean | `test_an_author_identity_git_cannot_resolve_is_not_judged` | `AssertionError: assert 0 == 2` | 1 failed in 0.19s |
+| the sweep reads binary files | `test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories` | `AssertionError: blob.bin:1: [home-dir path] <a home-directory path>` | 1 failed in 5.84s |
+| the walk skips no tool directory | `test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories` | `AssertionError: .venv/x.txt:1: [home-dir path] <a home-directory path>` | 1 failed in 5.77s |
+| a drifted copy is rewritten from upstream | `test_a_drift_run_writes_nothing` | `AssertionError: check_vendored: OK - vendored copies match the pinned upstream.` | 1 failed in 0.43s |
+| an empty manifest prints no reason | `test_a_manifest_declaring_no_copy_says_so` | `AssertionError: assert 'nothing to check' in ''` | 1 failed in 0.39s |
+| the skip line drops the copy's name | `test_an_unfetchable_copy_is_named_on_its_skip_line` | `AssertionError: check_vendored: skipped a copy (network unavailable: timed out)` | 1 failed in 1.41s |
+| an empty payload is a parse failure | `test_an_empty_payload_is_deferred` | `AssertionError: assert not True` | 1 failed in 0.27s |
+| the failure path prints a payload | `test_a_failure_is_logged_as_failing_open_and_prints_nothing` | `AssertionError: {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "gate error"}}` | 1 failed in 0.27s |
+| the failure record names a tool | `test_a_failure_is_logged_as_failing_open_and_prints_nothing` | `AssertionError: Task	allow	gate error, failing open: Expecting value: line 1 column 1 (char 0)` | 1 failed in 0.28s |
+| a log write failure escapes | `test_an_unwritable_log_changes_no_decision` | `AssertionError: Traceback (most recent call last):` | 1 failed in 0.27s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 3 commit" -->
+
+### 4.4 Group 3's items for the coordinator
+
+- **D7 proposals**: IF-036's "with a timeout"; IF-169's "naming the dial and
+  the value it read" (section 15).
+- **A stale clause dropped**: IF-005's "or the scanned range" (section 17).
+- **Undriven or partly driven clauses in touched rows** (section 16): LLR-493's
+  commit-message location; LLR-031's five; LLR-022's missing-copy naming.
+- **IF-037's old cell** carried a behaviour its body did not (the privacy keys
+  outside the policies table); it is recorded as a clause of IF-037 and is M
+  in LLR-031.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the items for the coordinator and found-not-fixed) follow in the slice's later commits.

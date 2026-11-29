@@ -21,6 +21,7 @@ from pathlib import Path
 from conftest import (
     augment_env,
     env_gate_skipif,
+    load_script,
     pin_autocrlf,
     run_py,
     set_process_key,
@@ -424,6 +425,7 @@ def test_author_mode_blocks_private_and_passes_exempt(scaffold):
 
 @needs_git
 def test_message_mode_scans_a_commit_message_file(scaffold):
+    """Implements: TC-586"""
     # --message scans a commit-message file (the commit-msg hook's engine). The
     # secrets floor scans every repo's message; the privacy layer adds its
     # classes only when privacy-check is on.
@@ -470,3 +472,63 @@ def test_exempt_emails_default_admits_noreply_forms(scaffold):
     proc = run_lint(scaffold)
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "email not in exempt allowlist" in proc.stdout
+
+
+# --- WI-1025: a scan it cannot perform exits 2 (the privacy bodies' clauses,
+# moved to LLR-493) ------------------------------------------------------------
+
+
+@needs_git
+def test_a_range_git_cannot_resolve_is_not_scanned(scaffold):
+    """Implements: TC-586"""
+    init_repo(scaffold)
+    (scaffold / "seed.txt").write_text("clean\n", encoding="utf-8")
+    git(scaffold, "add", "seed.txt")
+    assert git(scaffold, "commit", "-m", "base").returncode == 0
+    proc = run_lint(scaffold, "--range", "no-such-ref..HEAD")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "git log failed" in proc.stderr
+    assert "clean" not in proc.stdout
+
+
+@needs_git
+def test_a_staged_scan_outside_a_repository_is_not_scanned(scaffold):
+    """Implements: TC-586"""
+    proc = run_lint(scaffold)  # the scaffold is not a git checkout
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "git diff --cached failed" in proc.stderr
+    assert "clean" not in proc.stdout
+
+
+def test_an_unreadable_message_file_is_not_scanned(scaffold):
+    """Implements: TC-586"""
+    proc = run_lint(scaffold, "--message", "no-such-message.txt")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "cannot read message file" in proc.stderr
+    assert "clean" not in proc.stdout
+
+
+def test_an_author_identity_git_cannot_resolve_is_not_judged(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-586"""
+    cp = load_script("check_privacy")
+    monkeypatch.setattr(cp, "git", lambda root, *argv: (1, ""))
+    assert cp.check_author(tmp_path) == 2
+    err = capsys.readouterr().err
+    assert "could not resolve the commit author identity" in err, err
+
+
+def test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories(scaffold):
+    """Implements: TC-586"""
+    set_privacy(scaffold)
+    leak = "worked from /Users/bobsmith/checkout\n"
+    for rel in (".venv/x.txt", "node_modules/x.md", "out/x.md", "__pycache__/x.txt"):
+        (scaffold / rel).parent.mkdir(parents=True, exist_ok=True)
+        (scaffold / rel).write_text(leak, encoding="utf-8")
+    (scaffold / "blob.bin").write_bytes(b"\0" + leak.encode("utf-8"))
+    (scaffold / "docs" / "control.md").write_text(leak, encoding="utf-8")
+    proc = run_lint(scaffold, "--repo")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    located = [ln.split(": [", 1)[0] for ln in proc.stdout.splitlines() if ": [" in ln]
+    assert located == ["docs/control.md:1"], proc.stdout

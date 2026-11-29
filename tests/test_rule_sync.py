@@ -1042,6 +1042,7 @@ def test_every_checks_dial_falls_back_to_its_legacy_file_and_toml_wins(tmp_path)
 
 
 def test_the_shipped_template_declares_every_checks_dial_at_todays_default():
+    """Implements: TC-043"""
     # The overturn's whole content: the six are VISIBLE. Absence used to be the
     # declaration, which is exactly what the operator called confusing — so the
     # anti-regression here is that a key is not quietly dropped again, and that

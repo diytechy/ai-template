@@ -53,9 +53,9 @@ _(process.md §8; rows of record in ../requirements/interfaces.toml)._
 ### `docs/process.toml`
 _docs/process.toml — HOW ITEMS ARE PROCESSED. Hand-edited, machine-read._
 
-**IF-037** — the one home for this repo's policy dials. `[authority]` carries the operator-acceptance rung and the review holds, `[policies]` the push, review-round, privacy and secrets dials, `[checks]` the check-enablement toggles, `[required-checks]` the check suite a commit must pass, by the name docs/stack.ini `[check-suites]` gives it, and `[build]` the commit-check failure cap. Every reader, the git hooks included, takes one TOML parse of the file, so a dotted key, an inline table or a multi-line string reads as the parser reads it; a file that does not parse is refused rather than defaulted. A dial resolves to this file first, then to its legacy one-word file for the length of the migration window, then to the built-in default — and a repo declaring one dial in both homes is refused at preflight rather than silently resolved. A value of the wrong type is refused at the same point.
+**IF-037** — the process settings, TOML: [authority] the operator-acceptance rung and the review holds; [policies] the push, review-round, privacy and secrets dials; [checks] the check-enablement toggles; [required-checks] the check suite a commit must pass, by the name the stack profile's check suites give it; [build] the commit-check failure cap
 
-**IF-038** — the subagent-spawn policy, `[checks] subagent_gate`, over the closed alphabet `off` allows every spawn, `ask` defers each spawn to acceptance, `deny` refuses it. It ships visible at `off` — an opt-in dial readable without being armed — and an undeclared key reads as `off`. A file that is present but does not parse reads `ask`, resolved against any legacy one-word declaration to whichever of the two is more restrictive; an absent file allows. The `SUBAGENT_GATE=allow` launcher environment slot overrides the declaration for a deliberately supervised run.
+**IF-038** — [checks] subagent_gate: off · ask · deny
 
 ### `docs/requirements/README.md`
 _directory declares (process.md §8; rows of record in interfaces.toml)._
@@ -316,15 +316,15 @@ _Performance budget & regression comparator: track the numbers, alert on drift._
 ### `scripts/check_privacy`
 _Secrets + privacy-leak lint — the deterministic floor (stdlib only)._
 
-**IF-005** — the harness runs this CLI (`--repo`, the tracked-file sweep) and reads what it prints. Every leak is named on stdout as `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a `commit message:<n>`, or the scanned range — followed by one summary line that states the finding count and which layers ran. A clean run prints one line naming the scan and the layers, never silence: the always-on secrets floor and the identity/PII classes each report whether they were armed (`docs/process.toml` `[policies] secrets_scan` / `privacy_check`), so a dark run cannot be mistaken for a clean one.
+**IF-005** — one line per leak, <location>: [<label>] <excerpt>, the location a file's path and line, commit message:<n>, or the commit it was found in; then one summary line counting the findings and naming the scan and the layers that ran; a clean run's one line naming the scan and the layers
 
-**IF-032** — our reading of git's surface, stated here because git's own header is not ours to write. The tracked-file sweep needs no git; the staged arm reads `git diff --cached --no-color --unified=0` as the diff to scan, the commit-message arm reads the message file the hook hands it, and the range arm reads `git log --no-color --unified=0 -p <range> --` as one text of diffs and messages. A git call that fails — no repository, a range it cannot resolve — is exit 2, the scan not performed, never a clean verdict over nothing.
+**IF-032** — our reading of git: the staged diff, read with no context lines and no colour; the commit message file the hook passes; an outgoing range's patches and messages as one text, read with no context lines and no colour
 
-**IF-043** — the pre-push hook invokes this CLI with `--range` over the outgoing commit range and blocks on the exit code alone: 0 clean, 1 one or more findings, 2 the scan could not be performed (git refused the range, an unreadable message file, an unresolvable author identity). Only 0 admits the push. One Scanner compiles both leak classes for the run — the secrets floor always, the identity/PII patterns when the privacy dial arms them — and scan_diff_text walks the `git log -p` output for the single verdict this exit code carries, so both hook branches read one engine.
+**IF-043** — 0 clean · 1 findings · 2 scan not performed
 
-**IF-148** — the gate verdict the harness reads back from the `--repo` sweep. 0 is returned when both layers are disarmed and nothing is scanned, and when the sweep over every tracked text file finds no leak; 1 when one or more findings were printed. This arm cannot return 2: git is consulted only to LIST the tracked files, and a tree that is not a checkout falls back to a filesystem walk skipping the VCS and generated directories — the file list changes, the verdict alphabet does not. Only 0 admits the gate step.
+**IF-148** — 0 clean, or both layers off · 1 one or more findings in the tracked-file sweep
 
-**IF-298** — the three git hooks invoke this CLI with `--hook-policy` and read one answer on stdout, written with no newline: `privacy=off`, `privacy=on review=require`, `privacy=on review=warn-unwired`, `refuse=mixed` (`[policies] privacy_check` and the legacy `docs/privacy-check` both present) or `refuse=unreadable` (the policy file is present but cannot be read or parsed; the cause goes to stderr). The answer comes from one parse of `docs/process.toml`, the same parse `read_privacy_enabled` reads, and the exit is 0 on every answer. A nonzero exit or any other answer is refused by the hook.
+**IF-298** — one answer on standard output with no newline: privacy=off · privacy=on review=require · privacy=on review=warn-unwired · refuse=mixed · refuse=unreadable, its cause on standard error; exit 0 with every answer
 
 ### `scripts/check_readability`
 _check_readability.py — the per-change readability report over declared measures._
@@ -359,9 +359,9 @@ _Validate the work-item registry — stdlib only._
 ### `scripts/check_vendored`
 _Drift check for vendored third-party docs (stdlib only, network-gated, warn-first)._
 
-**IF-016** — an adopting repo runs this CLI and reads what it prints. Each vendored file that does not match its pinned upstream gets one line — `check_vendored: WARN - vendored file missing: <path>`, or a drift line naming the local path and the upstream it was compared against — and the run closes on one summary line: OK when every copy matches, a finding count when it does not, `FAIL` only under `--strict`. Warn-first is the default posture: drift exits 0 unless `--strict` is passed. Nothing is fetched into the workspace and nothing is auto-updated — the comparison is in memory, and a fetch failure degrades to a clean per-file skip, so an offline run or a CI without egress reports the same shape rather than blocking. An absent manifest, or one declaring no files, prints its reason and exits 0.
+**IF-016** — one line per missing or drifted copy, check_vendored: WARN - vendored file missing: <path> or a line naming the local path and the upstream it was compared with; one check_vendored: skipped <path> line per copy whose source could not be fetched, giving the reason; then one summary line, OK, a finding count, or FAIL under the strict flag
 
-**IF-036** — our reading of the upstream sources, stated here because the upstream's header is not ours to write. The manifest (`docs/guardrails/UPSTREAM` by default) declares a raw URL base and one `<local path> <upstream path>` pair per vendored file; each upstream is fetched over HTTPS with a timeout and compared to the local copy by content digest, line endings canonicalised for text so a checkout's CRLF is not drift. A fetch that fails for any network reason is reported by name as unverified, never counted as drift; an absent manifest, or one declaring no files, prints its reason and exits 0.
+**IF-036** — our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path, and compared with the local copy by content digest, a text file's line endings made canonical first, a binary file's bytes exact
 
 ### `scripts/coordinator_adjudicate`
 _The coordinator's adjudication entry point: one retained session, the loop's._
@@ -752,13 +752,13 @@ _THE SPINE RULES: what a registry row means, and which stage rung a row set_
 ### `scripts/subagent_gate`
 _Subagent spawn gate — OPT-IN, FAIL-OPEN fan-out supervision for unattended runs._
 
-**IF-020** — the PreToolUse hook's verdict. It resolves the declared policy for the call; `deny` exits 2 and every other decision exits 0. It FAILS OPEN by design: any internal error resolves to `allow` and records why, because a broken gate must never wedge the tools. Supervision, not security — a model that can edit files can remove this.
+**IF-020** — 0 allow, ask or defer · 2 deny
 
-**IF-151** — the invocation surface the agent CLI drives. The hook takes no arguments; one PreToolUse tool-call JSON object arrives on stdin and only `tool_name` (its `toolName` spelling accepted) is read out of it — an empty stdin reads as `{}`, and a call naming no spawn tool is not this gate's business. A malformed payload never reaches a decision: the read is wrapped, so a JSON error allows the call and appends the reason to the log.
+**IF-151** — no argument; one tool-call JSON object on standard input, of which only the tool name is read, under tool_name or toolName
 
-**IF-169** — the verdict as a payload the agent CLI reads. One line of JSON on stdout: a `hookSpecificOutput` object carrying `hookEventName` fixed at `PreToolUse`, `permissionDecision` set to `allow`, `ask` or `deny`, and `permissionDecisionReason` naming the dial and the value it read. Nothing at all is printed for a call this gate defers — a tool outside the spawn set is not its business — and nothing is printed on the fail-open path: an internal error leaves its reason in the decision log and emits no payload. The payload IS the decision, so a consumer that reads it needs no second channel.
+**IF-169** — one JSON line: a hookSpecificOutput object carrying hookEventName PreToolUse, permissionDecision allow · ask · deny, and permissionDecisionReason
 
-**IF-170** — the decision trail, one line per decision. Each decision that is not a defer appends one TAB-SEPARATED line — the PreToolUse tool name, the decision word, the reason — to `subagent-gate.log` under the kit's `out/` cache, UTF-8 with a single newline per record, the directory created on first write. The fail-open arm writes `?` for the tool and `allow` for the decision, with a reason opening `gate error, failing open`: that token is the only thing separating it from a routine allow, and the line count is the decision count. The append is BEST-EFFORT — an OSError is swallowed and can never change the verdict, the exit code or the payload. A cache, never a tracked artifact: truncating it loses history and nothing else.
+**IF-170** — the gate's decision log under the kit's output cache, UTF-8, one record per line ending in a single newline: the tool name, the decision word and the reason, tab-separated; a cache, never tracked
 
 ### `scripts/trace`
 _Traceability join + orphan report for the SN->SR->LLR->TC registries._

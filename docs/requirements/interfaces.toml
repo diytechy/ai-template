@@ -329,7 +329,12 @@ coincident = """The report states each in-tier budget's measured value against i
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "stdout"
-data = "one line per leak: <location>: [<label>] <excerpt>, then one summary line naming the scan and the armed layers"
+data = """
+one line per leak, <location>: [<label>] <excerpt>, the
+location a file's path and line, commit message:<n>, or the commit it was
+found in; then one summary line counting the findings and naming the scan
+and the layers that ran; a clean run's one line naming the scan and the
+layers"""
 version = "v1"
 status = "Drafted"
 
@@ -337,7 +342,9 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 clean or both layers off · 1 one or more findings in the tracked-file sweep"
+data = """
+0 clean, or both layers off · 1 one or more findings in the
+tracked-file sweep"""
 version = "v1"
 status = "Drafted"
 
@@ -447,7 +454,12 @@ bridged_by = ["DA-006", "DA-013"]
 owner = "CMP-007"
 consumers = ["external:downstream adopter"]
 channel = "stdout"
-data = "one WARN line per drifted or missing vendored file, then an OK, finding-count, or FAIL summary line"
+data = """
+one line per missing or drifted copy, check_vendored: WARN -
+vendored file missing: <path> or a line naming the local path and the
+upstream it was compared with; one check_vendored: skipped <path> line per
+copy whose source could not be fetched, giving the reason; then one summary
+line, OK, a finding count, or FAIL under the strict flag"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -498,7 +510,10 @@ coincident = """The exit code is the spawn decision itself: the agent CLI admits
 owner = "CMP-007"
 consumers = ["external:agent CLI"]
 channel = "stdout"
-data = "one JSON line: hookSpecificOutput with permissionDecision allow | ask | deny and its reason; a defer and the fail-open arm print nothing"
+data = """
+one JSON line: a hookSpecificOutput object carrying
+hookEventName PreToolUse, permissionDecision allow · ask · deny, and
+permissionDecisionReason"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-04"
@@ -508,7 +523,10 @@ coincident = """The decision line is what the agent CLI acts on, allow, ask or d
 owner = "CMP-007"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = "one tab-separated line per non-deferred decision - tool, decision, reason - appended best-effort to the gate log under out/"
+data = """
+the gate's decision log under the kit's output cache, UTF-8,
+one record per line ending in a single newline: the tool name, the decision
+word and the reason, tab-separated; a cache, never tracked"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -518,7 +536,9 @@ coincident = """The log line records each decision where the loop and a person r
 owner = "CMP-007"
 requestors = ["external:agent CLI"]
 channel = "cli"
-data = "the PreToolUse tool-call JSON on stdin; only tool_name (or toolName) is read"
+data = """
+no argument; one tool-call JSON object on standard input, of
+which only the tool name is read, under tool_name or toolName"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: the frame declares the verdict OUT (B-04, on IF-020) and no crossing for the tool call IN — invoking our hook is the session's own act, the reasoning IF-041 records."
@@ -711,7 +731,11 @@ status = "Drafted"
 owner = "external:git"
 consumers = ["CMP-007"]
 channel = "git"
-data = "staged diff, commit message, outgoing range"
+data = """
+our reading of git: the staged diff, read with no context
+lines and no colour; the commit message file the hook passes; an outgoing
+range's patches and messages as one text, read with no context lines and no
+colour"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back, and the absence is the statement. `git` is not a party of its own in the boundary frame - the entity that holds the checkout absorbs it - so reading a staged range through git is this system reading the session's own working copy, not an exchange with a fourth party. What crosses at the hook floor is the admission verdict, and the hook-facing rows carry that tie-back; this row states the scanner's INPUT to that floor, which is machinery behind the crossing rather than the crossing."""
@@ -749,7 +773,12 @@ notes = """Low fan-out: two direct walkers of a skill directory - bootstrap (sel
 owner = "external:upstream docs"
 consumers = ["CMP-007"]
 channel = "bytes"
-data = "the declared upstream sources, compared byte for byte"
+data = """
+our reading of the upstream sources: the manifest's base =
+<raw URL base> line and one <local path> = <upstream path> line per
+vendored copy; each upstream fetched over HTTPS from the base and its path,
+and compared with the local copy by content digest, a text file's line
+endings made canonical first, a binary file's bytes exact"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back, and the gap is in the FRAME rather than in this row: the far side is a network source the locked boundary table names no entity for, so there is no crossing id this row could honestly point at. The `external:` marker therefore records only that the endpoint is outside this tree. Whether a vendored-source upstream is a party the frame should carry is a live question for the operator; until it is answered this row must not manufacture a tie-back to a crossing that describes something else."""
@@ -758,7 +787,13 @@ notes = """No tie-back, and the gap is in the FRAME rather than in this row: the
 owner = "CMP-008"
 consumers = ["CMP-008", "CMP-009", "CMP-007", "CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "TOML tables: authority, policies, checks, build; a privacy gate key outside [policies] reads as gate on, and a reviewer key there as review required"
+data = """
+the process settings, TOML: [authority] the
+operator-acceptance rung and the review holds; [policies] the push,
+review-round, privacy and secrets dials; [checks] the check-enablement
+toggles; [required-checks] the check suite a commit must pass, by the
+name the stack profile's check suites give it; [build] the commit-check
+failure cap"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -786,7 +821,7 @@ coincident = """The generated status block shows the derived stage, the counts a
 owner = "CMP-008"
 consumers = ["CMP-007", "external:downstream adopter"]
 channel = "file"
-data = "off | ask | deny"
+data = "[checks] subagent_gate: off · ask · deny"
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -831,7 +866,7 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 clean | 1 findings | 2 scan not performed"
+data = "0 clean · 1 findings · 2 scan not performed"
 version = "v1"
 status = "Drafted"
 
@@ -949,7 +984,10 @@ rationale = "The three hook gates need one parse's answer rather than their own 
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "stdout"
-data = "one answer, no newline: privacy=off | privacy=on review=require | privacy=on review=warn-unwired | refuse=mixed | refuse=unreadable (cause on stderr); a nonzero exit or any other answer is refused by the hook"
+data = """
+one answer on standard output with no newline: privacy=off ·
+privacy=on review=require · privacy=on review=warn-unwired · refuse=mixed ·
+refuse=unreadable, its cause on standard error; exit 0 with every answer"""
 version = "v1"
 status = "Drafted"
 notes = "intra-component"

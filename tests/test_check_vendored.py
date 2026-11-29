@@ -228,3 +228,50 @@ def test_text_is_identified_positively_not_by_absence_of_nul():
     assert cv.looks_text(bytes([0xFF, 0xFE])) is False  # invalid UTF-8
     assert cv.looks_text(b"text\x07bell") is False  # a non-whitespace control
     assert cv.looks_text(b"has\x00nul") is False  # the original case
+
+
+# --- WI-1025: the vendored bodies' clauses, moved to LLR-022 ------------------
+
+
+def _tree(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_a_drift_run_writes_nothing(tmp_path):
+    repo, local = _vendor(tmp_path, "core content\n", "core content\n")
+    local.write_text("locally tampered\n", encoding="utf-8")
+    before = _tree(repo)
+    proc = run_py([SCRIPTS / "check_vendored.py", "--root", repo], cwd=repo)
+    assert proc.returncode == 0 and "differs" in proc.stdout, proc.stdout
+    assert _tree(repo) == before, "the drift run wrote to the project"
+
+
+def test_a_manifest_declaring_no_copy_says_so(tmp_path):
+    g = tmp_path / "docs" / "guardrails"
+    g.mkdir(parents=True)
+    (g / "UPSTREAM").write_text(
+        "# a manifest that declares nothing\n", encoding="utf-8"
+    )
+    proc = run_py([SCRIPTS / "check_vendored.py", "--root", tmp_path], cwd=tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "nothing to check" in proc.stdout
+
+
+def test_an_unfetchable_copy_is_named_on_its_skip_line(tmp_path):
+    repo = tmp_path / "repo"
+    g = repo / "docs" / "guardrails"
+    g.mkdir(parents=True)
+    (g / "core.md").write_text("x\n", encoding="utf-8")
+    (g / "UPSTREAM").write_text(
+        "base = http://127.0.0.1:9/nope\ndocs/guardrails/core.md = CLAUDE.md\n",
+        encoding="utf-8",
+    )
+    argv = [SCRIPTS / "check_vendored.py", "--root", repo, "--timeout", "1"]
+    proc = run_py(argv, cwd=repo)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    skip = [ln for ln in proc.stdout.splitlines() if "skipped" in ln]
+    assert len(skip) == 1 and "docs/guardrails/core.md" in skip[0], proc.stdout

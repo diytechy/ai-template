@@ -235,3 +235,46 @@ def test_garbled_policy_value_asks_and_is_never_a_quiet_off(tmp_path):
     assert proc.returncode == 0
     out = json.loads(proc.stdout)
     assert out["hookSpecificOutput"]["permissionDecision"] == "ask"
+
+
+# --- WI-1025: the gate bodies' clauses, moved to LLR-040 ----------------------
+
+
+def _raw_hook(raw, cwd):
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "subagent_gate.py")],
+        input=raw,
+        capture_output=True,
+        text=True,
+        cwd=str(cwd),
+        env={**_env_with_root(cwd)},
+    )
+
+
+def test_an_empty_payload_is_deferred(tmp_path):
+    _write_policy(tmp_path, "deny")
+    proc = _raw_hook("", tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert proc.stdout.strip() == ""
+    assert not (tmp_path / "out" / "subagent-gate.log").exists()
+
+
+def test_a_failure_is_logged_as_failing_open_and_prints_nothing(tmp_path):
+    _write_policy(tmp_path, "deny")
+    proc = _raw_hook("this is not json", tmp_path)
+    assert proc.returncode == 0
+    assert proc.stdout == "", proc.stdout
+    log = (tmp_path / "out" / "subagent-gate.log").read_text(encoding="utf-8")
+    (record,) = log.splitlines()
+    tool, decision, reason = record.split("\t", 2)
+    assert (tool, decision) == ("?", "allow"), record
+    assert reason.startswith("gate error, failing open"), record
+
+
+def test_an_unwritable_log_changes_no_decision(tmp_path):
+    _write_policy(tmp_path, "deny")
+    (tmp_path / "out").write_text("a file where the log directory would be\n")
+    proc = run_hook({"tool_name": "Task"}, tmp_path)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    out = json.loads(proc.stdout)
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"

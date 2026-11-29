@@ -223,9 +223,9 @@ phase = 1
 [test.TC-022]
 verifies = ["SR-022", "LLR-022"]
 level = "Integration"
-method = "Run the check-vendored suite; a drifted vendored copy is a finding."
+method = "Run the vendored-copy check, against a local upstream, over a matching copy; a drifted copy, plain and in its strict mode, reading the project's files before and after the plain run; a missing copy, plain and strict; an unreachable source; a project with no manifest; and one whose manifest declares no copy."
 tier = "Full"
-expected = "Satisfies SR-022 AcceptanceCriteria"
+expected = "Satisfies SR-022 AcceptanceCriteria: the matching copy ends on an OK summary; the drifted and missing copies each print a warning line, the drifted one naming the copy, and the summary counts them with exit 0, or is a FAIL line with exit 1 in the strict mode; the drifted run leaves every file as it was; the unreachable source is skipped on one line naming the copy, with exit 0; no manifest, and a manifest declaring no copy, each exit 0 saying there is nothing to check."
 automated = "Yes"
 evidence = "tests/test_check_vendored.py"
 status = "Accepted"
@@ -322,11 +322,11 @@ phase = 1
 [test.TC-031]
 verifies = ["SR-031", "LLR-031", "IF-037"]
 level = "Integration"
-method = """Drive each shipped commit and push hook and the checker with a policy file containing a dotted key, an inline table, and a multi-line string. For each form, compare every policy answer with the TOML parser's answer and assert no hook or checker refuses the file for its shape. Separately drive a privacy gate declaration under another table and assert every reader, including the agent layer, reads gate on; drive a privacy reviewer declaration there and assert every reader reads reviewer required. Drive an unreadable declaration and a mixed declaration through each hook; run the policy suites to confirm every enforcer reads one value per dial. Exercise the unwired-reviewer posture: only the exact opt-down value under the policies table warns, a copied value requires review, and the legacy record answers only when that key is absent. Inspect that no hook reads a declared line itself."""
+method = """Drive each shipped commit and push hook and the checker with a policy file containing a dotted key, an inline table, and a multi-line string. For each form, compare every policy answer with the TOML parser's answer and assert no hook or checker refuses the file for its shape. Separately drive a privacy gate declaration under another table and assert every reader, including the agent layer, reads gate on; drive a privacy reviewer declaration there and assert every reader reads reviewer required. Drive an unreadable declaration and a mixed declaration through each hook; run the policy suites to confirm every enforcer reads one value per dial. Exercise the unwired-reviewer posture: only the exact opt-down value under the policies table warns, a copied value requires review, and the legacy record answers only when that key is absent. Inspect that no hook reads a declared line itself. Resolve a dial declared in neither home, and read the error stream of an unreadable declaration's answer."""
 tier = "Full"
-expected = "Satisfies SR-031 AcceptanceCriteria"
+expected = "Satisfies SR-031 AcceptanceCriteria: every enforcer reads one value per dial; a dial declared in neither home reads its built-in default; and an unreadable declaration's answer carries its cause on the error stream."
 automated = "Yes"
-evidence = "tests/test_process_config.py::test_valid_toml_policy_shapes_reach_every_reader; tests/test_process_config.py::test_a_privacy_key_under_another_table_fails_closed_in_every_reader; tests/test_process_config.py::test_an_unreadable_policy_file_is_refused; tests/test_process_config.py::test_every_hook_refuses_an_unreadable_policy_file; tests/test_process_config.py::test_a_mixed_config_is_refused_by_name; tests/test_process_config.py::test_every_hook_refuses_a_mixed_config_with_one_text; tests/test_gate_policy.py; tests/test_push_policy.py; tests/test_pre_push_hook.py::test_the_review_posture_follows_the_one_parse; tests/test_shell_portability.py::test_no_hook_reads_the_policy_as_text"
+evidence = "tests/test_process_config.py::test_valid_toml_policy_shapes_reach_every_reader; tests/test_process_config.py::test_a_privacy_key_under_another_table_fails_closed_in_every_reader; tests/test_process_config.py::test_an_unreadable_policy_file_is_refused; tests/test_process_config.py::test_every_hook_refuses_an_unreadable_policy_file; tests/test_process_config.py::test_a_mixed_config_is_refused_by_name; tests/test_process_config.py::test_every_hook_refuses_a_mixed_config_with_one_text; tests/test_gate_policy.py; tests/test_push_policy.py; tests/test_pre_push_hook.py::test_the_review_posture_follows_the_one_parse; tests/test_shell_portability.py::test_no_hook_reads_the_policy_as_text; tests/test_process_config.py::test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default; tests/test_process_config.py::test_the_hook_answer_and_the_checker_agree_in_process"
 status = "Accepted"
 phase = 1
 
@@ -449,11 +449,11 @@ phase = 1
 [test.TC-043]
 verifies = ["SR-043", "LLR-040"]
 level = "Integration"
-method = """Run the subagent-gate suite; a Task/Agent spawn under deny is refused (permissionDecision=deny, exit 2), under ask defers, off/absent and the SUBAGENT_GATE=allow override allow it, a non-spawn tool is not gated, and a malformed payload fails open (allow) with a log line."""
+method = """Drive the gate's decision and its hook: a spawn under the deny dial, the ask dial, the off dial and no dial; under deny with the allow override set; under an unrecognized value, and under an unparseable configuration with and without a legacy deny; a tool that spawns nothing; an empty payload; a payload that is not JSON; and a deny whose decision log cannot be written. Read the shipped process configuration's checks table."""
 tier = "Full"
-expected = "Satisfies SR-043 AcceptanceCriteria"
+expected = "Satisfies SR-043 AcceptanceCriteria: deny refuses the spawn with exit 2 and a deny payload, recorded in the decision log, its directory created; ask asks; off and no dial allow, and so does the override; an unrecognized value or an unparseable configuration asks, and a legacy deny then refuses; the tool that spawns nothing and the empty payload are deferred, printing and logging nothing; the payload that is not JSON is allowed, prints nothing and logs one record naming no tool, the decision allow and a reason saying the gate failed open; the unwritable log changes no decision, exit code or payload; and the shipped configuration declares the dial off."
 automated = "Yes"
-evidence = "tests/test_subagent_gate.py"
+evidence = "tests/test_subagent_gate.py; tests/test_rule_sync.py::test_the_shipped_template_declares_every_checks_dial_at_todays_default"
 status = "Accepted"
 phase = 1
 
@@ -4970,13 +4970,13 @@ evidence = "tests/test_routed_link_owed.py::test_a_link_moved_alone_puts_its_cha
 [test.TC-586]
 verifies = ["SR-017", "SR-018", "LLR-493"]
 level = "Integration"
-method = "Stage a private key and scan the staged diff; seed it in a tracked file and sweep the tracked files; seed it in an outgoing commit and scan the range; seed a home directory path in a commit message with the privacy layer on and scan the range; sweep a clean scaffold with the privacy layer on, then seed a leak and sweep again; and scan with both layers off."
+method = "Stage a private key and scan the staged diff; seed it in a tracked file and sweep the tracked files; seed it in an outgoing commit and scan the range; seed a home directory path in a commit message with the privacy layer on and scan the range; sweep a clean scaffold with the privacy layer on, then seed a leak and sweep again; scan with both layers off; run a staged scan outside a repository, a range scan over a ref git cannot resolve, a scan of a commit message file that does not exist and an author check whose identity git cannot resolve; and sweep a tree that is not a checkout holding the same leak in a document, in a binary file and under each tool directory."
 tier = "Full"
-expected = "Each leak prints on its own line naming its location, the file's path and line or the commit, and its class label, and the run exits 1; the clean sweep prints one clean line naming the scan and both layers and exits 0, and the seeded sweep's summary counts its finding and names the same layers; with both layers off nothing is scanned, the run says so and exits 0."
+expected = "Each leak prints on its own line naming its location, the file's path and line or the commit, and its class label, and the run exits 1; the clean sweep prints one clean line naming the scan and both layers and exits 0, and the seeded sweep's summary counts its finding and names the same layers; with both layers off nothing is scanned, the run says so and exits 0; each scan it cannot perform exits 2, naming what failed on the error stream and printing no clean line; and the sweep off a checkout reports the document's leak alone."
 automated = "Yes"
 status = "Accepted"
 phase = 6
-evidence = "tests/test_check_privacy.py::test_a_sweep_names_the_scan_and_the_layers_that_ran_clean_or_not; tests/test_check_privacy.py::test_range_mode_catches_history_and_messages; tests/test_check_privacy.py::test_repo_sweep_fresh_scaffold_passes_then_seeded_leak_fails; tests/test_check_privacy.py::test_secrets_floor_in_repo_and_range_modes_with_privacy_off; tests/test_check_privacy.py::test_secrets_floor_runs_with_privacy_off; tests/test_check_privacy.py::test_secrets_scan_off_opts_out"
+evidence = "tests/test_check_privacy.py::test_a_sweep_names_the_scan_and_the_layers_that_ran_clean_or_not; tests/test_check_privacy.py::test_range_mode_catches_history_and_messages; tests/test_check_privacy.py::test_repo_sweep_fresh_scaffold_passes_then_seeded_leak_fails; tests/test_check_privacy.py::test_secrets_floor_in_repo_and_range_modes_with_privacy_off; tests/test_check_privacy.py::test_secrets_floor_runs_with_privacy_off; tests/test_check_privacy.py::test_secrets_scan_off_opts_out; tests/test_check_privacy.py::test_a_range_git_cannot_resolve_is_not_scanned; tests/test_check_privacy.py::test_a_staged_scan_outside_a_repository_is_not_scanned; tests/test_check_privacy.py::test_an_author_identity_git_cannot_resolve_is_not_judged; tests/test_check_privacy.py::test_an_unreadable_message_file_is_not_scanned; tests/test_check_privacy.py::test_message_mode_scans_a_commit_message_file; tests/test_check_privacy.py::test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories"
 
 [test.TC-587]
 verifies = ["SR-150", "LLR-494"]

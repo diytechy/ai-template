@@ -462,7 +462,9 @@ def test_the_hook_answer_and_the_checker_agree_in_process(
     """TC-031: the in-process pin of the D4 table. The checker's hook answer
     is `privacy=on review=require` exactly where `read_privacy_enabled` reads
     ON (no row wires the review opt-down), `privacy=off` where it reads OFF,
-    and `refuse=unreadable` for every unreadable case."""
+    and `refuse=unreadable` for every unreadable case.
+
+    Implements: TC-031"""
     if label in dict(UNREADABLE):
         write_unreadable(tmp_path, content)
         want = "refuse=unreadable"
@@ -886,6 +888,7 @@ def test_valid_toml_policy_shapes_cause_no_configuration_refusal(
 def test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default(
     tmp_path,
 ):
+    """Implements: TC-031"""
     docs = _docs(tmp_path)
     assert ac.declared_policy(docs, "push-policy", "operator") == "operator"
 
