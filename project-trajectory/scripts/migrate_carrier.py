@@ -55,7 +55,9 @@ Contract IF-103: this CLI rewrites the registries under
     `migrate_carrier: LOSSY - ...` line on stderr and the run exits 1, so a
     dropped cell is named at the conversion rather than in a gate three commits
     later. `--check` performs that same conversion and comparison in memory and
-    writes nothing. Carrier only: a Status word the converter does not
+    writes nothing. A writing run of the default arm converts and compares
+    every registry before it writes any, and writes none of them when a cell
+    does not survive. Carrier only: a Status word the converter does not
     recognize is COPIED, never mapped, so a conversion can never launder a
     re-blessing an operator still owes.
 
@@ -746,15 +748,14 @@ def sn_to_toml(needs):
     return out.getvalue()
 
 
-def _emit(root, src, text, count, noun, write, written):
-    """Write one converted registry beside its source and report it.
+def _emit(root, src, text, count, noun, pending):
+    """Report one converted registry and queue its write beside its source;
+    `convert` writes the queue only once every registry has converted clean.
 
     Shared by both carriers rather than repeated per branch: the tail is
     identical, so a change to the report line cannot land in one branch only."""
     dest = src.with_suffix(".toml")
-    if write:
-        dest.write_text(text, encoding="utf-8", newline="\n")
-        written.append(dest)
+    pending.append((dest, text))
     print(
         "migrate_carrier: {} -> {} ({} {}, {} bytes)".format(
             src.relative_to(root).as_posix(),
@@ -768,8 +769,15 @@ def _emit(root, src, text, count, noun, write, written):
 
 
 def convert(root, write):
-    """Convert every spine registry. Returns (findings, written_paths)."""
-    findings, written = [], []
+    """Convert every spine registry. Returns (findings, written_paths).
+
+    ALL OR NOTHING. Every registry is converted and compared in memory first,
+    the off-spine ones included, and the converted files are written only when
+    `write` is set and no finding was raised. Writing each as it went left a
+    run that found a loss with the lossy file, and every other, already on disk
+    beside its source: exit 1, but a half-migrated repository an adopter could
+    keep."""
+    findings, pending = [], []
     sn_src = root / SN_REL
     if sn_src.is_file():
         raw = sn_src.read_text(encoding="utf-8")
@@ -784,7 +792,7 @@ def convert(root, write):
         }
         findings += raw_need_findings(SN_REL, raw, text)
         findings += compare(SN_REL, "need", expected, text)
-        _emit(root, sn_src, text, len(needs), "needs", write, written)
+        _emit(root, sn_src, text, len(needs), "needs", pending)
     for rel, (table, id_col) in sorted(SPINE.items()):
         src = root / rel
         if not src.is_file():
@@ -809,13 +817,25 @@ def convert(root, write):
             for r in rows
         }
         findings += compare(rel, table, expected, text)
-        _emit(root, src, text, len(rows), "rows", write, written)
-    findings += _convert_offspine(root, write, written)
-    return findings, written
+        _emit(root, src, text, len(rows), "rows", pending)
+    findings += _convert_offspine(root, pending)
+    return findings, _write_if_clean(pending, write, findings)
 
 
-def _convert_offspine(root, write, written):
-    """The batch-2 registries (repo-lock §8.1). Findings; appends to `written`.
+def _write_if_clean(pending, write, findings):
+    """The paths written: each queued `(dest, text)` conversion, in the order
+    it was converted, when `write` is set and the run raised no finding; none
+    otherwise, so one lossy registry leaves every one of them unwritten."""
+    if not write or findings:
+        return []
+    for dest, text in pending:
+        dest.write_text(text, encoding="utf-8", newline="\n")
+    return [dest for dest, _text in pending]
+
+
+def _convert_offspine(root, pending):
+    """The batch-2 registries (repo-lock §8.1). Findings; appends each
+    conversion to `pending`, which `convert` writes or not.
 
     Its own function rather than a third arm of the spine loop, because it
     carries a record split the spine does not need (comments) and two extra
@@ -850,7 +870,7 @@ def _convert_offspine(root, write, written):
         findings += compare(rel, table, expected, text)
         findings += raw_comment_findings(rel, comments, text)
         findings += raw_id_findings(rel, table, raw, text)
-        _emit(root, src, text, len(rows), "rows", write, written)
+        _emit(root, src, text, len(rows), "rows", pending)
     return findings
 
 
@@ -941,8 +961,9 @@ def _fold_owner(raw, rid, llr_modules, report):
 
 def _rewrite_if_lines(lines, cells, new_owner, channel):
     """The block's lines with the retired cells dropped, the owner replaced
-    and `channel` inserted after the far side (or after the owner when the
-    row names none)."""
+    and, when `channel` is given, a channel line inserted after the far side
+    (or after the owner when the row names none). `channel` is None for a row
+    that keeps its own, whose line stays where it is."""
     skip = set()
     for key in IF_RETIRED:
         if key in cells:
@@ -960,13 +981,20 @@ def _rewrite_if_lines(lines, cells, new_owner, channel):
             if new_owner and idx == owner_at
             else line
         )
-        if idx == far_at or (far_at < 0 and idx == owner_at):
+        if channel and (idx == far_at or (far_at < 0 and idx == owner_at)):
             out.append(channel_line)
     return out
 
 
 def _convert_if_block(blk, rid, llr_modules, report):
-    """One row's rewrite, or the block unchanged when it already has the shape."""
+    """One row's rewrite, or the block unchanged when it already has the shape.
+
+    Three kinds of row: one with no `channel` (the earlier shape) is rewritten
+    and gains a channel seeded from its owner; one carrying a `channel` beside
+    a retired cell (half-migrated by hand) is rewritten the same way but KEEPS
+    its own channel and gains none, since a seeded line beside it would declare
+    the key twice and the whole registry's re-read would refuse it; one with a
+    `channel` and no retired cell is the current shape, returned as it is."""
     raw = tomllib.loads(blk)["interface"][rid]
     if raw.get("contract"):
         # Not dropped: its content has no mechanical home. Reported, and the
@@ -985,12 +1013,20 @@ def _convert_if_block(blk, rid, llr_modules, report):
             "{}: req_refs {} dropped — the requirement is reached through the "
             "owner, never stated on the row".format(rid, list(raw["req_refs"]))
         )
-    channel = _seed_channel(new_owner or (raw.get("owner") or "").strip())
-    report.append(
-        "{}: channel seeded {!r} from the owner's kind — confirm it, and move "
-        "`consumers` to `requestors` where the far side puts information INTO "
-        "the owner".format(rid, channel)
-    )
+    if "channel" in raw:
+        channel = None
+        report.append(
+            "{}: channel {!r} kept from the row, none seeded — move `consumers` "
+            "to `requestors` where the far side puts information INTO the "
+            "owner".format(rid, raw["channel"])
+        )
+    else:
+        channel = _seed_channel(new_owner or (raw.get("owner") or "").strip())
+        report.append(
+            "{}: channel seeded {!r} from the owner's kind — confirm it, and move "
+            "`consumers` to `requestors` where the far side puts information INTO "
+            "the owner".format(rid, channel)
+        )
     return "".join(_rewrite_if_lines(lines, _if_block_cells(lines), new_owner, channel))
 
 

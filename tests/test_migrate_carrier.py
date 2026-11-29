@@ -887,6 +887,137 @@ def test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_
     )
 
 
+MIXED_KIND_IFS = """# rows of all three kinds, beside an example row
+[interface.IF-000]
+owner = "CMP-000"
+provider = "scripts/example.py"
+consumers = ["CMP-000"]
+channel = "call"
+signal = "discrete"
+
+[interface.IF-020]
+owner = "CMP-001"
+provider = "scripts/a"
+consumers = ["CMP-002"]
+data = "rows"
+
+[interface.IF-021]
+owner = "CMP-001"
+provider = "scripts/b.py"
+consumers = ["CMP-002"]
+channel = "call"
+signal = "discrete"
+data = "rows"
+
+[interface.IF-022]
+owner = "LLR-001"
+consumers = ["CMP-002"]
+channel = "stdout"
+req_refs = ["SR-003"]
+signal_note = \"\"\"the exit code is the
+bounded part\"\"\"
+
+[interface.IF-023]
+owner = "SR-004"
+consumers = ["CMP-002"]
+channel = "env"
+signal = "variable"
+
+[interface.IF-024]
+owner = "scripts/c"
+consumers = ["CMP-002"]
+channel = "file"
+data = "rows"
+"""
+
+MIXED_KIND_IFS_MIGRATED = """# rows of all three kinds, beside an example row
+[interface.IF-000]
+owner = "CMP-000"
+provider = "scripts/example.py"
+consumers = ["CMP-000"]
+channel = "call"
+signal = "discrete"
+
+[interface.IF-020]
+owner = "scripts/a"
+consumers = ["CMP-002"]
+channel = "call"
+data = "rows"
+
+[interface.IF-021]
+owner = "scripts/b.py"
+consumers = ["CMP-002"]
+channel = "call"
+data = "rows"
+
+[interface.IF-022]
+owner = "scripts/check_perf"
+consumers = ["CMP-002"]
+channel = "stdout"
+
+[interface.IF-023]
+owner = "SR-004"
+consumers = ["CMP-002"]
+channel = "env"
+
+[interface.IF-024]
+owner = "scripts/c"
+consumers = ["CMP-002"]
+channel = "file"
+data = "rows"
+"""
+
+
+def test_the_if_shape_converter_keeps_a_rows_own_channel_and_migrates_a_registry_mixing_the_three_kinds(
+    tmp_path,
+):
+    """A row carrying a channel beside retired cells keeps its own channel and
+    gains no seeded one: its retired cells go, its owner is derived as for a
+    row with no channel (the provider, the design row's one module, or left
+    as written and named), and the report names the channel it kept. Each
+    kept channel is one no seed would give the row, so a doubled or a
+    replaced channel cannot pass. Beside it, a row with no channel is
+    rewritten as before, and the current-shape row and the example row are
+    left as written.
+
+    Implements: TC-629"""
+    root = _if_shape_repo(tmp_path, ifs=MIXED_KIND_IFS)
+    report, written = mc.convert_if_shape(root, write=True)
+    assert [p.name for p in written] == ["interfaces.toml"]
+    text = (root / "docs/requirements/interfaces.toml").read_text(encoding="utf-8")
+    assert text == MIXED_KIND_IFS_MIGRATED
+    rows = tomllib.loads(text)["interface"]
+    assert {rid: row["channel"] for rid, row in rows.items()} == {
+        "IF-000": "call",
+        "IF-020": "call",
+        "IF-021": "call",
+        "IF-022": "stdout",
+        "IF-023": "env",
+        "IF-024": "file",
+    }
+    far = "move `consumers` to `requestors` where the far side puts information INTO the owner"
+    assert report == [
+        "docs/requirements/interfaces.toml: 4 row(s) rewritten to the owner / "
+        "far side / channel shape",
+        "IF-020: channel seeded 'call' from the owner's kind — confirm it, and " + far,
+        "IF-021: channel 'call' kept from the row, none seeded — " + far,
+        "IF-022: req_refs ['SR-003'] dropped — the requirement is reached through "
+        "the owner, never stated on the row",
+        "IF-022: channel 'stdout' kept from the row, none seeded — " + far,
+        "IF-023: owner 'SR-004' could not be derived (no provider, no "
+        "single-module design row) — name the medium this seam plugs into by hand",
+        "IF-023: channel 'env' kept from the row, none seeded — " + far,
+    ]
+    # Converted once, every row is in the current shape: a second run rewrites
+    # nothing.
+    report2, written2 = mc.convert_if_shape(root, write=True)
+    assert written2 == []
+    assert report2 == [
+        "docs/requirements/interfaces.toml: 0 row(s) rewritten to the owner / "
+        "far side / channel shape"
+    ]
+
+
 def test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing(
     tmp_path,
 ):
@@ -953,8 +1084,7 @@ def test_the_command_names_each_lost_cell_exits_1_and_its_check_mode_writes_noth
     converts and copies a status word it does not recognise rather than mapping
     it; a cell that does not survive the round trip prints a LOSSY line naming
     the registry, the row and the cell on the error stream, the run says it
-    refused, counting the lost cells, and exits 1, the converted file already
-    written beside its source."""
+    refused, counting the lost cells, and exits 1, writing nothing."""
     req = tmp_path / "docs" / "requirements"
     req.mkdir(parents=True)
     (req / "system-requirements.csv").write_text(
@@ -990,4 +1120,127 @@ def test_the_command_names_each_lost_cell_exits_1_and_its_check_mode_writes_noth
     assert len(lossy) == 1, err
     assert "system-requirements.csv SR-001.title" in lossy[0], lossy
     assert "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip" in err
-    assert dest.exists(), "a writing run that finds a loss has written its file"
+    assert not dest.exists(), "a writing run that finds a loss wrote its file"
+
+
+# A registry that loses a cell beside one that converts clean, on the spine and
+# off it in turn. Each loss is a duplicated id: the conversion emits the table
+# twice, and the comparison finds the emitted text does not parse.
+LOSSY_TREES = {
+    "a spine registry losing a cell beside a clean off-spine one": {
+        "docs/requirements/system-requirements.csv": (
+            "SR-ID,Title,Status\nSR-001,Adder,Accepted\nSR-001,Adder again,Accepted\n"
+        ),
+        "docs/requirements/open-items.csv": "OI-ID,Title,Status\nOI-1,t,pending\n",
+    },
+    "a clean spine registry beside an off-spine one losing a cell": {
+        "docs/requirements/system-requirements.csv": (
+            "SR-ID,Title,Status\nSR-001,Adder,Accepted\n"
+        ),
+        "docs/requirements/open-items.csv": (
+            "OI-ID,Title,Status\nOI-1,t,pending\nOI-1,t again,pending\n"
+        ),
+    },
+}
+
+
+def test_a_writing_run_that_finds_a_loss_writes_no_registry_it_converts(
+    tmp_path, capsys
+):
+    """A writing run converts and compares every registry, on the spine and
+    off it, before it writes any, and writes none when one loses a cell: the
+    clean registry beside the lossy one is left unconverted too, so a refused
+    run never leaves some registries converted and others not. What it prints
+    and its exit code are the check mode's."""
+    for index, (case, files) in enumerate(LOSSY_TREES.items()):
+        root = tmp_path / str(index)
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8", newline="")
+        sources = {rel: (root / rel).read_bytes() for rel in files}
+
+        assert mc.main(["--root", str(root), "--check"]) == 1, case
+        checked = capsys.readouterr()
+        assert mc.main(["--root", str(root)]) == 1, case
+        wrote = capsys.readouterr()
+
+        assert "emitted TOML does not parse" in wrote.err, case
+        assert (wrote.out, wrote.err) == (checked.out, checked.err), case
+        assert sorted(p.name for p in root.rglob("*.toml")) == [], case
+        assert {rel: (root / rel).read_bytes() for rel in files} == sources, case
+
+
+CLEAN_TREE = {
+    "docs/requirements/stakeholder-needs.md": (
+        "## Core needs\n\n"
+        "| SN-ID | Need | Why | Priority | Acceptance |\n"
+        "|---|---|---|---|---|\n"
+        "| SN-001 | a need | matters | M | works |\n"
+    ),
+    "docs/requirements/system-requirements.csv": (
+        "SR-ID,Title,SN-Refs,Status\nSR-001,Adder,SN-001,Accepted\n"
+    ),
+    "docs/requirements/low-level-requirements.csv": (
+        "LLR-ID,SR-Refs,Title,Status\nLLR-001,SR-001,Core,Accepted\n"
+    ),
+    "docs/test/test-cases.csv": (
+        "TC-ID,Verifies,Method,Status\nTC-001,SR-001;LLR-001,run,Accepted\n"
+    ),
+    "docs/requirements/open-items.csv": (
+        "OI-ID,Title,Status,WI-Refs\nOI-1,t,pending,WI-1;WI-2\n"
+    ),
+    "docs/agents.csv": (
+        "Id,Family,Model,Version,Tier,CmdTemplate,Env,Notes\n"
+        "# tag-rank: ga>preview>beta>exp\n"
+        "ANTHROPIC-OPUS-4.8,ANTHROPIC,opus,4.8,strong,c -p {model},,note\n"
+    ),
+}
+
+# Each converted registry, in the order the conversion writes them: the needs,
+# the spine CSVs in path order, then the off-spine CSVs in path order.
+CLEAN_TREE_CONVERTED = {
+    "docs/requirements/stakeholder-needs.toml": (
+        '[need.SN-001]\nstatus = "Accepted"\nneed = "a need"\nwhy = "matters"\n'
+        'priority = "M"\nacceptance = "works"\n\n'
+    ),
+    "docs/requirements/low-level-requirements.toml": (
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "Core"\nstatus = "Accepted"\n\n'
+    ),
+    "docs/requirements/system-requirements.toml": (
+        '[requirement.SR-001]\ntitle = "Adder"\nsn_refs = ["SN-001"]\n'
+        'status = "Accepted"\n\n'
+    ),
+    "docs/test/test-cases.toml": (
+        '[test.TC-001]\nverifies = ["SR-001", "LLR-001"]\nmethod = "run"\n'
+        'status = "Accepted"\n\n'
+    ),
+    "docs/agents.toml": (
+        "# tag-rank: ga>preview>beta>exp\n\n"
+        '[agent."ANTHROPIC-OPUS-4.8"]\nfamily = "ANTHROPIC"\nmodel = "opus"\n'
+        'version = "4.8"\ntier = "strong"\ncmd_template = "c -p {model}"\n'
+        'notes = "note"\n\n'
+    ),
+    "docs/requirements/open-items.toml": (
+        '[open_item.OI-1]\ntitle = "t"\nstatus = "pending"\nwi_refs = ["WI-1", "WI-2"]\n\n'
+    ),
+}
+
+
+def test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts(
+    tmp_path,
+):
+    """A tree whose need, spine and off-spine registries all convert clean:
+    the writing run reports no finding and writes every converted registry
+    beside its source, in the order it converts them, each holding the text
+    its conversion emits and each re-read by the standard TOML reader."""
+    for rel, text in CLEAN_TREE.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8", newline="")
+    findings, written = mc.convert(tmp_path, write=True)
+    assert findings == [], findings
+    assert [p.relative_to(tmp_path).as_posix() for p in written] == list(
+        CLEAN_TREE_CONVERTED
+    )
+    for rel, text in CLEAN_TREE_CONVERTED.items():
+        assert (tmp_path / rel).read_bytes() == text.encode("utf-8"), rel
+        assert tomllib.loads(text), rel
