@@ -7,13 +7,13 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-11-16 (db12d3857)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-11-24 (86cb4f806)._
 _Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-29 (a467a0b10)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-11-29 (a467a0b10)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-11-29 (4840bfeb6)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 209, dated 2026-11-29; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 210, dated 2026-11-29; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -22,39 +22,4 @@ _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies
 - `docs/requirements/interfaces.toml` — 237 changed, 2 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
 - `docs/requirements/components.toml` — 1 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022.
 
-
-_No chain on a rung the operator-acceptance dial holds owes an act; every chain in this brief waits for automated adjudication._
-
-## Waiting for automated adjudication
-
-_Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
-
-<details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-237</summary>
-
-## SR-237 — Blackout pauses new model work and resumes it after the window
-
-> **Requirement.** When a declared blackout window is armed, the delivered coordination and unattended operation shall pause new model work until the window ends, preserving each claimed lane at its committed pause point and starting no model work inside the window except an adjudication needed to bring an active lane to that point, then resume eligible work after the window without retaining a session whose prior use predates that window's end.
-
-> **Rationale.** A DERIVED requirement, and labelled so. SN-027 requires a declared pause to stop claiming and drain work already in flight without double assignment. The unattended-operations lens identifies a high-usage interval as a pause that must not discard lane state, while the integrity lens identifies a stale retained transcript as an unsafe substitute for a fresh resume. Keeping the active claim and committed evidence was chosen over a second held state because it preserves the recovery model.
-
-
-### LLR LLR-564, Drafted — never accepted
-- **Detail**
-  - before: While a blackout window is armed, the guard's hooks act at every context-guard dial. They deny the closed list of the main session's subagent-launch call, subagent-message call, Bash or PowerShell model-CLI command word, and a Bash or PowerShell line unreadable only because of an unclosed single quote, unclosed double quote, unclosed POSIX dollar quote, unclosed POSIX backtick substitution, unclosed dollar-parenthesis substitution, or unclosed PowerShell here-string; a subagent's call is never denied, and a denial's reason names the window's end, and for an unreadable line that the line cannot be read. The model-CLI command words are the executables the routing registry's launch templates start with, every row's, enabled or not. One quote-aware shell reading per dialect reads quoted values as the shell does, and treats quoted separators, comments and here-document and here-string bodies as data. It finds the model-CLI command word after leading variable assignments, the timeout and env prefixes, the shell's reserved words, the chain operators and the call operator, and in substitutions written in the line or inside double quotes. It reads a PowerShell assignment to a variable as running its right-hand command, while a quoted or variable right-hand value stays data. A form outside this list gets no dedicated recognition: it may incidentally match this reading, and carries no guarantee either way. The guard's window check exits nonzero inside an armed window. At every session start inside a window, hooks inject the blackout close-down instruction; each main session's monitored events inject it at that session's first monitored event in the window and every twentieth thereafter, counted per session per window: bring each open lane to its pause point, using a wrap-up adjudication for an active claim where needed; write the handoff naming each lane and its next obligation; request no relaunch; and end the session.
-  - after: While a blackout window is armed, the guard's hooks act at every context-guard dial. They deny the closed list of the main session's subagent-launch call, subagent-message call, Bash or PowerShell model-CLI command word, and a Bash or PowerShell line unreadable only because of an unclosed single quote, unclosed double quote, unclosed POSIX dollar quote, unclosed POSIX backtick substitution, unclosed dollar-parenthesis substitution, or unclosed PowerShell here-string; a subagent's call is never denied, and a denial's reason names the window's end in UTC, and for an unreadable line that the line cannot be read. The model-CLI command words are the executables the routing registry's launch templates start with, every row's, enabled or not. One quote-aware shell reading per dialect reads quoted values as the shell does, and treats quoted separators, comments and here-document and here-string bodies as data. It finds the model-CLI command word after leading variable assignments, the timeout and env prefixes, the shell's reserved words, the chain operators and the call operator, and in substitutions written in the line or inside double quotes. It reads a PowerShell assignment to a variable as running its right-hand command, while a quoted or variable right-hand value stays data. A form outside this list gets no dedicated recognition: it may incidentally match this reading, and carries no guarantee either way. The guard's window check exits nonzero inside an armed window and zero outside it. At every session start inside a window, hooks inject the blackout close-down instruction; each main session's monitored events inject it at that session's first monitored event in the window and every twentieth thereafter, counted per session per window: bring each open lane to its pause point, using a wrap-up adjudication for an active claim where needed; write the handoff naming each lane and its next obligation; request no relaunch; and end the session.
-
-### TC TC-665 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-665
-- **Verifies**: SR-237;LLR-564
-- **Level**: Integration
-- **Method**: Exercise the hooks inside an armed blackout window with the context guard off, and with it on for the lease holder's own calls. Drive each launch form the main session is denied, the same forms and an unreadable line as a subagent's calls with the guard off and on, quote-aware shell reading, PowerShell assignments to a variable (plain, typed, scoped, comma list, compound operator) with command, quoted and variable right-hand sides, here-document and here-string bodies, and an unreadable line for each cause in each shell that has it; check that the shipped hook configuration sends each denied tool through the guard before its call. Assert each denial's reason. Assert every session start inside a window provides the close-down instruction and, for each main session, its first monitored event in that window and every twentieth thereafter provide it, a second session and a later window each counted afresh. Assert that the route registry supplies model-CLI names, a disabled route's included, and run the window check inside a window and after it.
-- **Tier**: Smoke
-- **Expected**: Hooks deny only the declared main-session launch forms and never a subagent's call, with the guard off or on; with the guard on, the holder's own launch is still denied and its session start still told the close-down. Each denial's reason names the window's end in UTC, and an unreadable line's reason also says the line cannot be read. Quote-aware words and PowerShell assignments to a variable whose right-hand side runs a model are denied; here-document and here-string bodies and quoted or variable right-hand values are allowed; unreadable shell input is denied; each denied tool reaches the guard before its call. The close-down instruction appears at every session start inside a window and, for each main session, at its first monitored event in that window and every twentieth thereafter, counted per session and per window; it names each lane's pause point, the wrap-up adjudication an active claim may need and each lane's handoff obligation, and says that no relaunch is requested and the session ends. Model-CLI names follow the route registry, a disabled route's included. The window check exits nonzero inside the window and zero after it.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_blackout_window.py::test_a_json_array_template_names_its_cli; tests/test_blackout_window.py::test_a_quoted_launch_form_is_denied; tests/test_blackout_window.py::test_a_quoted_operator_is_not_a_command_boundary; tests/test_blackout_window.py::test_a_subagents_call_is_never_denied; tests/test_blackout_window.py::test_a_tool_outside_the_matcher_hears_the_close_down_after_the_call; tests/test_blackout_window.py::test_an_unreadable_command_line_is_denied_inside_the_window; tests/test_blackout_window.py::test_session_start_and_the_monitored_events_tell_the_close_down; tests/test_blackout_window.py::test_the_cli_names_come_from_the_route_registry; tests/test_blackout_window.py::test_the_close_down_count_is_kept_per_session_and_per_window; tests/test_blackout_window.py::test_the_hooks_allow_everything_else; tests/test_blackout_window.py::test_the_hooks_deny_each_launch_form_with_the_guard_off; tests/test_blackout_window.py::test_the_one_reading_keeps_quoted_text_in_its_word; tests/test_blackout_window.py::test_the_window_check_subcommand_exits_nonzero_inside; tests/test_blackout_window.py::test_a_disabled_routes_cli_is_still_denied_inside_the_window; tests/test_blackout_window.py::test_every_denied_launch_reaches_the_pre_tool_use_matcher; tests/test_blackout_window.py::test_with_the_guard_on_the_hooks_still_deny_and_tell_the_close_down
-
-</details>
+_No spine row differs from its `docs/archive/last_accepted` copy, and no row awaits a first acceptance._
