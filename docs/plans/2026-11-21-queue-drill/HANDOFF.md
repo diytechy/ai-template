@@ -1006,6 +1006,11 @@ stops and asks.
   Sol critiques as two background commands, not `( ... &)` and `wait` in
   one; the second's output file reads empty while it still runs.
 
+- **File a row with its `planmode` set.** Every row the ninth session filed
+  without one (WI-1082 to WI-1085) drew the same critique finding from both
+  critics; a row whose Done-when promises behaviour over an input space
+  takes `planmode = "single"` at filing.
+
 ## 10. Progress log
 
 Append one line per step taken: the item, what happened, the commit.
@@ -1630,3 +1635,22 @@ Append one line per step taken: the item, what happened, the commit.
   `674816165` (seq 204), closed with this hand-off. No spine row differs
   from its recorded copy. Trunk's marks: SR 251, LLR 534, TC 639, IF 326,
   WI 1081.
+
+- 2026-11-28 (ninth session, from the projects root): WI-1081 critiqued
+  (`38c34ddcb`: Hydrogen APPROVE, Sol's `planmode` MINOR adopted as
+  "single"), planned (D4's alternative taken: LLR-242's first sentence
+  "reports no finding" with no frame), built; round 1 Hydrogen APPROVE, Sol
+  one MINOR (the three unverified step descriptions, cut), round 2 both
+  APPROVE. Merged `66091a5c3`, regen `4c8de47d2`; smoke `4050 passed, 3
+  skipped`. TC-639 now verifies LLR-242, LLR-516 and IF-230. Filed WI-1082
+  to WI-1084 (`8fb4d999e`), critiqued (`11b29c30f`; all three `planmode =
+  "single"`, coverage bounds, WI-1082 kept one row with its order). WI-1082
+  planned (D7's alternative: TC-159 narrowed to the driven corruption
+  classes, a MEANING change), built; round 1 Hydrogen APPROVE, Sol one
+  MAJOR (the lossy-write recovery now keeps and reconciles every registry
+  the rerun rewrites), round 2 both APPROVE. Merged `1fa492683` (registries
+  three-way clean), regen `c28a745c3`; smoke `4053 passed, 3 skipped`
+  (membership 4,056 of 4,060). Filed WI-1085 from WI-1082's F1 and F2
+  (`0d2fe90c6`), critiqued (`274dd611e`). Building: F-4's slice 5, WI-1084,
+  WI-1085 (plan). WI-1083 waits for slice 5 (both change the traceability
+  check's script).
