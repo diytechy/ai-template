@@ -8,6 +8,7 @@ needs = ["WI-1082"]
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -46,11 +47,23 @@ The spine branch reports a cell past its header as the off-spine branch
 does, as a `LOSSY` finding, so the run refuses and writes nothing. No other
 behaviour of the converter changes.
 
+**One row, two fixes, in this order** (critique, 2026-11-28): (1) the
+spine branch's past-header finding, first, since it is a silent loss a
+writing run still writes; (2) the typed comparison, with the tests for
+SR-147's four classes and the amendments to LLR-165 and TC-159. Both land
+on one branch. They stay one row because both are the converter's loss
+detection, in one module with one test module, and both amend the same
+two rows.
+
 **Coverage bound** (PROCESS.md §6, "Review threat model"): registries a
 supported workflow or an earlier kit version wrote, and those an adopter
 wrote by hand in a shape the kit's templates describe, as an adoption or
 re-sync run meets them. A converter defect that corrupts a cell in a way
 none of SR-147's four classes names is outside it.
+
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1085.md`): `planmode` is
+`single`.
 
 ## Done-when
 
