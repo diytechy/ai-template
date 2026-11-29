@@ -8,6 +8,7 @@ needs = ["WI-1079"]
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 3
+planmode = "single"
 +++
 
 ## Context
