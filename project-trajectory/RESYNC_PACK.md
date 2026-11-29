@@ -13009,12 +13009,14 @@ counts these findings among them.
 
 **Project-owned files — edit:** none.
 
-### The interface-shape migration keeps a row's own channel beside retired cells [since 11b29c30f]
+### The carrier migration keeps a row's own channel beside retired cells, and a converting run that finds a loss writes nothing [since 11b29c30f]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
-**What changed.** `scripts/migrate_carrier.py --if-shape` rewrote a row of
-`interfaces.toml` that carries a `channel` cell beside one or more retired
+**What changed.** Two modes of `scripts/migrate_carrier.py`.
+
+`--if-shape` rewrote a row of `interfaces.toml` that carries a `channel`
+cell beside one or more retired
 cells (`provider`, `req_refs`, `signal`, `signal_note`) as it rewrites a row
 with no channel. It added a seeded `channel` beside the row's own, the
 re-read of the rewrite refused the duplicate key (`TOMLDecodeError: Cannot
@@ -13028,11 +13030,41 @@ from the row, none seeded — ...`. A row with no channel and a row already in
 the current shape are rewritten exactly as before, and the `-000` example row
 is still left as written.
 
+The default converting mode (no flag) wrote each converted `.toml` beside its
+source as it went. So a run that printed `LOSSY` lines and exited 1 had
+already written every registry it converted, the lossy ones included. (The
+entry "The spine's four registries become ONE TOML CARRIER" says the write
+path refuses a lossy conversion; until now it refused only in its exit code.)
+A writing run now converts and compares every registry it converts in memory
+first, the four spine registries and the off-spine ones alike. It writes none
+of them when it prints any `LOSSY` line. A clean run writes every converted
+registry as before, in the same order and with the same bytes. Its output and
+exit code are unchanged. On a refused run the per-registry `<source> -> <file>
+(N rows, B bytes)` lines still print, as they always have under `--check`,
+naming the file a clean run would write.
+
 **What to do.** If an `--if-shape` run stopped on the duplicate-key error,
 overwrite the script and run it again, `python
 <kit>/scripts/migrate_carrier.py --if-shape --check` and then without
 `--check`. Confirm each kept channel the report names as you confirm each
 seeded one.
+
+If you kept the `.toml` files from a converting run that printed `LOSSY`
+lines, each registry those lines named lost the cells they named; the others
+converted clean. For each registry named:
+
+1. Bring back its `.md` or `.csv` source. It is still beside the file unless
+   you removed it; if you did, `git show <commit before the conversion>:<source
+   path> > <source path>`.
+2. Move the kept `.toml` aside.
+3. Fix the source rows the findings name.
+4. Run `python <kit>/scripts/migrate_carrier.py --root . --check` until it
+   reports `round-trip clean.`, then run it without `--check`.
+5. Diff the new `.toml` against the one you kept (`git diff --no-index`). The
+   diff shows what the lossy write lost and what you have edited since. Carry
+   your later edits across before you remove the source again.
+
+Nothing to do if every converting run you kept ended `round-trip clean.`
 
 **Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
 

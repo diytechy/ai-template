@@ -1084,8 +1084,7 @@ def test_the_command_names_each_lost_cell_exits_1_and_its_check_mode_writes_noth
     converts and copies a status word it does not recognise rather than mapping
     it; a cell that does not survive the round trip prints a LOSSY line naming
     the registry, the row and the cell on the error stream, the run says it
-    refused, counting the lost cells, and exits 1, the converted file already
-    written beside its source."""
+    refused, counting the lost cells, and exits 1, writing nothing."""
     req = tmp_path / "docs" / "requirements"
     req.mkdir(parents=True)
     (req / "system-requirements.csv").write_text(
@@ -1121,4 +1120,127 @@ def test_the_command_names_each_lost_cell_exits_1_and_its_check_mode_writes_noth
     assert len(lossy) == 1, err
     assert "system-requirements.csv SR-001.title" in lossy[0], lossy
     assert "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip" in err
-    assert dest.exists(), "a writing run that finds a loss has written its file"
+    assert not dest.exists(), "a writing run that finds a loss wrote its file"
+
+
+# A registry that loses a cell beside one that converts clean, on the spine and
+# off it in turn. Each loss is a duplicated id: the conversion emits the table
+# twice, and the comparison finds the emitted text does not parse.
+LOSSY_TREES = {
+    "a spine registry losing a cell beside a clean off-spine one": {
+        "docs/requirements/system-requirements.csv": (
+            "SR-ID,Title,Status\nSR-001,Adder,Accepted\nSR-001,Adder again,Accepted\n"
+        ),
+        "docs/requirements/open-items.csv": "OI-ID,Title,Status\nOI-1,t,pending\n",
+    },
+    "a clean spine registry beside an off-spine one losing a cell": {
+        "docs/requirements/system-requirements.csv": (
+            "SR-ID,Title,Status\nSR-001,Adder,Accepted\n"
+        ),
+        "docs/requirements/open-items.csv": (
+            "OI-ID,Title,Status\nOI-1,t,pending\nOI-1,t again,pending\n"
+        ),
+    },
+}
+
+
+def test_a_writing_run_that_finds_a_loss_writes_no_registry_it_converts(
+    tmp_path, capsys
+):
+    """A writing run converts and compares every registry, on the spine and
+    off it, before it writes any, and writes none when one loses a cell: the
+    clean registry beside the lossy one is left unconverted too, so a refused
+    run never leaves some registries converted and others not. What it prints
+    and its exit code are the check mode's."""
+    for index, (case, files) in enumerate(LOSSY_TREES.items()):
+        root = tmp_path / str(index)
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8", newline="")
+        sources = {rel: (root / rel).read_bytes() for rel in files}
+
+        assert mc.main(["--root", str(root), "--check"]) == 1, case
+        checked = capsys.readouterr()
+        assert mc.main(["--root", str(root)]) == 1, case
+        wrote = capsys.readouterr()
+
+        assert "emitted TOML does not parse" in wrote.err, case
+        assert (wrote.out, wrote.err) == (checked.out, checked.err), case
+        assert sorted(p.name for p in root.rglob("*.toml")) == [], case
+        assert {rel: (root / rel).read_bytes() for rel in files} == sources, case
+
+
+CLEAN_TREE = {
+    "docs/requirements/stakeholder-needs.md": (
+        "## Core needs\n\n"
+        "| SN-ID | Need | Why | Priority | Acceptance |\n"
+        "|---|---|---|---|---|\n"
+        "| SN-001 | a need | matters | M | works |\n"
+    ),
+    "docs/requirements/system-requirements.csv": (
+        "SR-ID,Title,SN-Refs,Status\nSR-001,Adder,SN-001,Accepted\n"
+    ),
+    "docs/requirements/low-level-requirements.csv": (
+        "LLR-ID,SR-Refs,Title,Status\nLLR-001,SR-001,Core,Accepted\n"
+    ),
+    "docs/test/test-cases.csv": (
+        "TC-ID,Verifies,Method,Status\nTC-001,SR-001;LLR-001,run,Accepted\n"
+    ),
+    "docs/requirements/open-items.csv": (
+        "OI-ID,Title,Status,WI-Refs\nOI-1,t,pending,WI-1;WI-2\n"
+    ),
+    "docs/agents.csv": (
+        "Id,Family,Model,Version,Tier,CmdTemplate,Env,Notes\n"
+        "# tag-rank: ga>preview>beta>exp\n"
+        "ANTHROPIC-OPUS-4.8,ANTHROPIC,opus,4.8,strong,c -p {model},,note\n"
+    ),
+}
+
+# Each converted registry, in the order the conversion writes them: the needs,
+# the spine CSVs in path order, then the off-spine CSVs in path order.
+CLEAN_TREE_CONVERTED = {
+    "docs/requirements/stakeholder-needs.toml": (
+        '[need.SN-001]\nstatus = "Accepted"\nneed = "a need"\nwhy = "matters"\n'
+        'priority = "M"\nacceptance = "works"\n\n'
+    ),
+    "docs/requirements/low-level-requirements.toml": (
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "Core"\nstatus = "Accepted"\n\n'
+    ),
+    "docs/requirements/system-requirements.toml": (
+        '[requirement.SR-001]\ntitle = "Adder"\nsn_refs = ["SN-001"]\n'
+        'status = "Accepted"\n\n'
+    ),
+    "docs/test/test-cases.toml": (
+        '[test.TC-001]\nverifies = ["SR-001", "LLR-001"]\nmethod = "run"\n'
+        'status = "Accepted"\n\n'
+    ),
+    "docs/agents.toml": (
+        "# tag-rank: ga>preview>beta>exp\n\n"
+        '[agent."ANTHROPIC-OPUS-4.8"]\nfamily = "ANTHROPIC"\nmodel = "opus"\n'
+        'version = "4.8"\ntier = "strong"\ncmd_template = "c -p {model}"\n'
+        'notes = "note"\n\n'
+    ),
+    "docs/requirements/open-items.toml": (
+        '[open_item.OI-1]\ntitle = "t"\nstatus = "pending"\nwi_refs = ["WI-1", "WI-2"]\n\n'
+    ),
+}
+
+
+def test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts(
+    tmp_path,
+):
+    """A tree whose need, spine and off-spine registries all convert clean:
+    the writing run reports no finding and writes every converted registry
+    beside its source, in the order it converts them, each holding the text
+    its conversion emits and each re-read by the standard TOML reader."""
+    for rel, text in CLEAN_TREE.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8", newline="")
+    findings, written = mc.convert(tmp_path, write=True)
+    assert findings == [], findings
+    assert [p.relative_to(tmp_path).as_posix() for p in written] == list(
+        CLEAN_TREE_CONVERTED
+    )
+    for rel, text in CLEAN_TREE_CONVERTED.items():
+        assert (tmp_path / rel).read_bytes() == text.encode("utf-8"), rel
+        assert tomllib.loads(text), rel

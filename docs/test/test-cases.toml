@@ -1711,9 +1711,9 @@ phase = 6
 [test.TC-159]
 verifies = ["SR-147", "LLR-165"]
 level = "Integration"
-method = """Run the carrier-converter suite: it converts the live spine, re-parses the emitted TOML with tomllib and asserts the round-trip is cell-for-cell identical to the source for every row of every tier, then DRIVES the loss detector against corruption classes (a dropped row, a dropped field, a truncated value, a re-typed value, a mangled ref list) and asserts each is REFUSED with a finding naming the row and field, so the clean result is evidence rather than a check that cannot fail."""
+method = "Convert, writing, a tree holding the need, spine and off-spine registries, and assert the run reports no finding and writes each converted registry, which the standard TOML reader re-parses, so the round trip is cell-for-cell identical to the source for every row of every tier; run the check mode over the live repository, whose registries are already converted, and assert it reports no finding. Then DRIVE the loss detector against corruption classes (a dropped row, a dropped field, a changed prose value, a changed integer value, a reference lost from a ref list) and assert each is REFUSED with a finding naming the dropped row or the changed field, so the clean result is evidence rather than a check that cannot fail. Run the conversion writing over a tree holding a spine registry that loses a cell beside an off-spine registry that converts clean, and over a tree holding the reverse."
 tier = "Smoke"
-expected = "Satisfies SR-147 AcceptanceCriteria"
+expected = "The tree's conversion reports no finding and writes every converted registry beside its source, each holding the text its conversion emits and each re-parsing; the check mode over the live repository reports no finding. Each corruption class is refused with a finding naming the dropped row or the changed field. Each writing run over a registry that loses a cell beside one that converts clean reports the loss, exits 1 and writes neither converted registry."
 automated = "Yes"
 evidence = "tests/test_migrate_carrier.py"
 status = "Accepted"
