@@ -2,7 +2,7 @@
 id = "WI-1093"
 title = "adjudicate: the fifteenth sitting, WI-1092's answer to the fourteenth's RETURN: 1 amended row, 2 first acceptances"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1092-blackout-row-returned.md"
+specref = ""
 sr_refs = ["SR-229", "SR-237"]
 needs = ["WI-1092"]
 buildtier = "medium"
@@ -11,6 +11,33 @@ brief = "combined"
 adjudicates = ["amendment:TC-339", "first-acceptance:LLR-564", "first-acceptance:TC-665"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-29. The fifteenth
+combined adjudication sitting judged the 3 rows its `adjudicates` names
+(Gemini Neon, 296 seconds, one session, on a 74,918-character brief
+composed at `266487c40`). Its verdict
+(`docs/reviews/wi-1093-adjudicate-fifteenth-sitting/001-ADJUDICATE-266487c.md`,
+`299ab8983`) was recorded by `record_outcome` (`b0762c1d8`), and the act
+it derives is taken whole. No operator ruling was needed: the act's first
+snapshot was tested read-only and read no refusal, and `trace.py --strict`
+passes after the flips.
+
+- **Re-accepted (`4840bfeb6`, act seq 209), 1 row:** TC-339, blessed
+  MEANING+BLESS (narrowed to the claim refusal during a blackout, its
+  verifies dropping IF-274 and IF-275; the sitting found the moved hook
+  obligations preserved in LLR-564 and TC-665). Nothing left owed by this
+  act.
+- **Accepted (`7937ec726`, act seq 210), 2 rows:** LLR-564 (the blackout
+  pause) and TC-665 (its test case), WI-1092's answer to the fourteenth
+  sitting's RETURN.
+- **RETURN: none. MEANING, not blessed: none.**
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
+  `Drafted` interface rows).
+
+No spine row now differs from its recorded copy, and no spine row is
+`Drafted`.
 
 ## Context
 
@@ -53,11 +80,11 @@ session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1093-adjudicate-fifteenth-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, each part in its own commit;
+- [x] The act `compose_act` derives is taken, each part in its own commit;
       a row the act leaves owed is listed. A refusal of any other kind goes
       to the operator.
-- [ ] Each MEANING amendment and RETURN row is listed in the Deliverable
+- [x] Each MEANING amendment and RETURN row is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
