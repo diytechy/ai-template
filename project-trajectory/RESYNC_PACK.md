@@ -13395,15 +13395,16 @@ side effect) is stated in the kit's design rows and, for each interface, in
 the kit's interface reference. No exit code, output or command line changed:
 each changed script's code is the same with its docstring set aside, and the
 hooks and the dev-setup template differ only in comment lines. Twenty-five of
-the changed scripts build their `--help` text from their docstring, so their
-`--help` now prints the form alone and no longer the behaviour sentences.
+the changed scripts build their `--help` text from their docstring: the
+contract paragraphs in that help text now state forms alone, no longer the
+behaviour sentences, and the help prose around them is unchanged.
 Thirteen statements the kit's coordinator granted as docstring exceptions stay
 as plain prose beside the bodies, claimed by no design row.
 
 **What to do.** Nothing is required. A project that copied a kit body's text
 into its own registry's `data` cell regenerates that cell (the entry above,
-step 1). Read a kit script's behaviour in the kit's design rows or its
-interface reference, not in its `--help` text.
+step 1). Read the behaviour a kit script's contract paragraphs used to state
+in the kit's design rows or its interface reference.
 
 **Kit-owned files — overwrite:** the changed files under `scripts/` (their
 docstrings only), `hooks/pre-commit` and `hooks/pre-push` (comments only),
