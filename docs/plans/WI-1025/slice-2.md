@@ -3282,6 +3282,13 @@ slice did **not** amend (every clause of their bodies M, E, F, S, C, X or D7,
 or A in another row): LLR-010, LLR-017, LLR-019, LLR-025, LLR-038, LLR-171,
 LLR-198, LLR-291, LLR-424, LLR-494, LLR-495, LLR-516.
 
+**Hat-Refs.** The trajectory check warns, for each of the 36 rows, that its
+`detail` moved while its `Hat-Refs` stayed put. Each is left deliberately:
+every amendment states behaviour of a surface the row already constrained,
+drawn from the body of an interface it already constrained (or, for the three
+E rows, stated already), so no perspective is gained or lost; the sitting
+reads the hats with the row.
+
 ## 12. Test cases amended
 
 All `Accepted`, text only (`method`, `expected`), each owed to the sitting with
@@ -3337,11 +3344,58 @@ modules holding the tests tagged with each touched case (builder rule 5),
   TC-289 test, the readability and marker modules, the contract modules).
 <!-- fig: cmd="python -m pytest -q -n 6 <each group's modules, named in its section>" rev="the worktree ahead of each group's commit" -->
 
-**The closing run** (builder rule 5's set over the whole slice): recorded in the record's closing commit, at the slice's tip.
+**The closing run** (builder rule 5's set over the whole slice, at the groups 6
+and 7 commit): 190 modules (every module importing a changed module, by
+import, by the suite's script loader or by file name; every module holding a
+test tagged with a touched case; the layer, size, complexity and sync
+modules), `-n 6`: `1 failed, 6447 passed, 22 skipped, 16 warnings in
+5290.50s (1:28:10)`. The one failure,
+`tests/test_generated_newlines.py::test_the_one_non_literal_site_in_the_kit_is_lf`,
+pins the line of one write site in the open-items generator, which group 6's
+body change moved (1656 to 1638, docstring lines only above it); the closing
+commit re-pins it, recording the move in the test's history comment as its
+convention asks: the module then `10 passed in 1.85s`. Group 6's run had not
+included the module, which reads every kit script and loads none by name
+(section 17, item 9).
 
-**The traceability and trajectory checks at the tip**: recorded in the record's closing commit, at the slice's tip.
+**The traceability and trajectory checks at the tip** (after the groups 6 and
+7 commit):
 
-**The smoke tier**: recorded in the record's closing commit, at the slice's tip.
+- `trace.py --root . --strict`: exit 0. The coverage line: `interface
+  coverage: 239 interface(s): 239 through a constraining design row, 0 through
+  a constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`. The two cut lines: `... +492 more call-form
+  advisory(ies) in the report (502 in all)` (533 at the base: 31 fewer) and
+  `... +153 more stale form cell(s) in the report (163 in all)` (238 at the
+  base: 75 fewer, one per slice 2 body). Of the 502 and the 163, none is on a
+  slice 2 interface (the same readers, run over every row and filtered to the
+  75). `Traceability: SN=31 SR=141 LLR=382 TC=459 orphans=0 integrity=0
+  verified-mechanized=134 verified-demonstrated=7 verified-vouched=0 drafts=8
+  budgets=4 budget-findings=0 components=4 component-findings=0
+  interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.`
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1091 work item(s), 967 done (89%), 37 cancelled, graph acyclic).`; its one
+  stale line now `check_trajectory: WARN - 163 interface data cell(s) are not
+  the form the body one file states for each; ...` (238 at the base). At each
+  group's commit the hook's run of the same check warned once for each amended
+  accepted row and case (36 and 35: the amendment owes a fresh read, section
+  13) and again for each amended row (`Hat-Refs`, section 11).
+- `scripts/check_resync.py --root .`: **exit 1**, each of the 36 shipped paths
+  the slice changed refused with `no RESYNC_PACK.md entry added for this
+  change` (section 17, item 8).
+
+**The smoke run**: `run_menu.py smoke`, once, at the tip with the closing
+commit's re-pin in the tree: **exit 1**, stopped at the RESYNC entry check
+(section 17, item 8), before the tier. Ahead of it both strict checks passed
+with the lines quoted above, then `check_docs: OK - 3801 doc(s), 3881
+intra-repo link(s), 0 broken.`, then the 36 `check_resync: REFUSED ...` lines.
+The tier step the chain did not reach was run once by itself
+(`scripts/check_smoke_budget.py --mode warn`): `4170 passed, 3 skipped, 16
+warnings in 107.57s (0:01:47)` (membership 4173, under `max-tests = 4235`, so
+no re-stamp), and the report-only line `smoke budget: CPU 671.4 s vs 540 s
+cpu-seconds; wall 108.2 s vs 600 s wall-seconds; meter windows-job; 24
+logical CPUs -> OVER` (slice 1 measured 641.2 s and 650.5 s).
 
 ## 15. D7 proposals, for the coordinator's ruling
 
@@ -3431,9 +3485,36 @@ column.
    outside the policies table); it is a clause of IF-037's table, M in LLR-031.
 7. **The regeneration command rewrites every stale cell**, not a slice's: the
    slice wrote its cells through the same writer for its interfaces alone (the
-   command would have regenerated slices 3 and 4's 163 stale cells too, and
-   IF-312's, which is `Accepted`). A scoped form of the command (interfaces
-   named, or a component) would serve slices 3 and 4; it is not built here.
+   command would have rewritten the other 163 stale cells too, the later
+   slices' and the out-of-scope interfaces', IF-312's among them, which is
+   `Accepted`). A scoped form of the command (interfaces named, or a
+   component) would serve slices 3 and 4; it is not built here.
+8. **The RESYNC entry check refuses the slice** (exit 1, 36 shipped paths). The
+   plan (section 8) gives WI-1025 two entries, slice 1's and slice 5's, and the
+   brief owes one only for a change an adopter sees. The slice changes no
+   behaviour an adopter sees: each changed shipped Python module's syntax tree,
+   docstrings removed, is identical at the base and the tip; the two hooks and
+   the dev-setup template differ only in comment lines; the other three are
+   directory READMEs. (Twenty-five of the scripts build their help text from
+   their docstring, so an adopter's `--help` prints the shorter body and the
+   behaviour sentences no longer; that is text a person reads, not a form a
+   tool parses.) The check counts shipped paths,
+   not behaviour, so it cannot pass without an entry. For the coordinator: add
+   an entry at the merge, or rule the check's refusal accepted for slices 2 to
+   4. Should an entry be wanted, the builder proposes: "The kit's checks',
+   generators' and run menu's contract bodies are their forms [since
+   `f8b91907a`]": *What changed.* The `Contract IF-###:` bodies in the kit's
+   check, generator, run-menu, session and guard scripts, its two hooks, its
+   dev-setup template and three READMEs now state each interface's form alone;
+   the behaviour they described is stated in the kit's design rows. *What to
+   do.* Nothing: no exit code, output or command line changed; a project that
+   copied a kit body into its own registry's cell regenerates the cell (slice
+   1's entry, step 1). The builder did not write it, since the plan and the
+   brief owe none.
+9. **Group 6's commit broke one test** that pins a source line number
+   (section 14, the closing run). `fa41639dd` carries it red; the closing
+   commit re-pins it. Builder rule 5's importer search cannot find such a
+   test: it reads every kit script by walking the directory.
 
 ## 18. The sitting's size
 
