@@ -3466,10 +3466,11 @@ column.
    located at its commit); IF-074's baseline revision on every section;
    IF-018's and IF-034's "no section for it" (three sections say they have
    none); IF-011's pending projection spliced into the status page.
-2. **Three accepted rows corrected to the code** (MEANING, section 11): LLR-006
+2. **Five accepted rows corrected to the code** (MEANING, section 11): LLR-006
    (an absent tool fails its step, not `SKIP(missing)`), LLR-012 (the staleness
    mode's hint, not generated-document freshness), LLR-014 (no stack-profile
-   gate for the budget step), LLR-146 (only the revision is held wordful).
+   gate for the budget step), LLR-146 (only the revision is held wordful) and
+   LLR-121 (a kit that is not a git checkout is stamped unknown).
    SR-006's text still says `SKIP(missing)`; its acceptance criteria say what
    the code does. Not amended.
 3. **LLR-038's "the untraced count is printed on every run"** (not touched): the
