@@ -21,8 +21,10 @@ spec-boundary rule. Inputs are a repository root, the spine/config files
 beneath it and, for `tc_tag_findings`, the test files under the declared tests
 root, whose tags it holds equal to the TC rows' `Evidence` cells and requires
 of each accepted automated TC; outputs are normalized inventories or finding
-strings. One function writes, `write_evidence`, the generated evidence column
-into the test-case registry (`trace.py --regen-evidence` calls it); no module
+strings. Two functions write: `write_evidence`, the generated evidence column
+into the test-case registry (`trace.py --regen-evidence` calls it), and
+`write_cells`, the one TOML cell writer it and the generated form cell
+(`contract_home.write_forms`, WI-1025) share; no module
 of the surface exposes a command-line entry point.
 """
 
@@ -79,6 +81,7 @@ from arch_tags import (
     evidence_regen_report,
     generated_evidence,
     tc_tag_findings,
+    write_cells,
     write_evidence,
 )
 from arch_seams import (
@@ -241,6 +244,7 @@ __all__ = (
     "evidence_regen",
     "evidence_regen_report",
     "write_evidence",
+    "write_cells",
     "implements_index",
     "load_cmps",
     "_cmp_roots",

@@ -201,6 +201,14 @@ kit_policy pre-commit commit || exit 1
 #                        judged. The merge slot asks the same of each lane
 #                        commit, and `trace.py --strict-integrity` reports a
 #                        standing case.
+#      - contract-handover  reads the index too (WI-1025): each interface whose
+#                        contract the commit moves between its row's data cell
+#                        and its code body is judged against the transition
+#                        rules (a stale generated cell, a body introduced
+#                        unlike the cell or beside a cell change, a body
+#                        removed with no move or retirement). Warn-first: each
+#                        line prints as a WARN and admits the commit. The merge
+#                        slot asks the same of each lane commit.
 #      - done-when-blessed  reads the index too (WI-841, WI-921, WI-925): it
 #                        refuses a staged close whose changed Done-when no
 #                        recorded verdict or operator ruling in the index binds,
@@ -289,7 +297,7 @@ kit_policy pre-commit commit || exit 1
 #    The two kit-only index/catalogue steps stand alone: each regenerates with
 #    its own single command and feeds nothing else.
 "$PY" "$SCRIPTS_DIR/check.py" --path-triggered
-"$PY" "$SCRIPTS_DIR/check.py" --run-steps okf,trajectory-map,status-map,open-items,component-view,cli-reference,interface-reference,trajectory,registry-integrity,derived-stage,skills-sync,skills-index,prompt-catalog,verdict-rollup,acceptance-fresh,acceptance-immutable,staged-divergence,held-status,reserved-ids,ruling-sync,text-then-act,parent-first,done-when-blessed,plan-gate,adoption-record
+"$PY" "$SCRIPTS_DIR/check.py" --run-steps okf,trajectory-map,status-map,open-items,component-view,cli-reference,interface-reference,trajectory,registry-integrity,derived-stage,skills-sync,skills-index,prompt-catalog,verdict-rollup,acceptance-fresh,acceptance-immutable,staged-divergence,held-status,reserved-ids,ruling-sync,text-then-act,parent-first,contract-handover,done-when-blessed,plan-gate,adoption-record
 
 # 2. No-validation-delta warn (warn-first, never blocks): when this commit
 #    closes a WI that is a follow-up on an SR a previously-done WI already

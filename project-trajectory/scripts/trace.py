@@ -397,6 +397,11 @@ except ImportError:  # pragma: no cover - in-process fallback
         import gen_arch_map
     except ImportError:
         gen_arch_map = None
+# Sibling: an interface's contract's one home (WI-1025) — the effective-contract
+# reader, the generated form cell and the crossing `call` form rule. Imported
+# unguarded, as `check_trajectory` (imported below) imports it: a scaffold
+# ships it beside this script.
+import contract_home  # noqa: E402
 
 
 # --- THE ROW VOCABULARY, RE-EXPORTED FROM ITS ONE HOME (WI-448 slice 3) --------
@@ -723,15 +728,17 @@ ENUM_FIELDS = {
 
 # --- the IF `Contract` negative rules (WI-443, warn-first) --------------------
 # Whether a sentence is a specification or a story CANNOT be mechanized — no
-# check reads intent. These four read FORM instead, and between them they make
+# check reads intent. These three read FORM instead, and between them they make
 # it impossible for a `Contract` cell to be a CHANGELOG, which is the failure the
 # census actually measured (requirement voice 1% -> 7.1%, cross-registry
 # citations 14% -> 24%, median cell 260 -> 325 characters, all in three days
 # while the rule existed only as prose).
 #
 # The first two are REFUSE-CLASS — they name what may never appear, and they
-# read as errors that have not been promoted yet. The last two are genuinely
-# advisory: a long cell may be honest, and `since` has a temporal sense.
+# read as errors that have not been promoted yet. The last is genuinely
+# advisory: `since` has a temporal sense. A fourth, a 160-character ceiling,
+# retired with the generated form cell (WI-1025): once code states a body the
+# cell is the whole form, as long as the form needs.
 _IF_WI_RE = re.compile(r"\bWI-\d+\b")
 #
 # The decision pattern is `D-<n>` EXACTLY, not a general `<LETTER>-<n>`: the
@@ -742,7 +749,6 @@ _IF_DECISION_RE = re.compile(r"\bD-\d+\b")
 # `(?<!-)`: a FLAG spelled `--since` is an argv token, not an argument — a cli
 # row's `Data` cell legitimately lists it, and the form rule reads form only.
 _IF_CONNECTIVE_RE = re.compile(r"(?<!-)\b(because|rather than|so that|since)\b", re.I)
-IF_DATA_MAX = 160
 
 # --- the FIFTH rule: does the surviving prose name anything that is GONE? ------
 # The four rules above read FORM only, which is why a contract can name a
@@ -2758,13 +2764,10 @@ def if_data_advisories(ifs, root=None):
                 "sentence is a rationale; move the ARGUMENT to the Rationale "
                 "column, and any citation inside it to the log (process.md §8)."
             )
-        if len(cell) > IF_DATA_MAX:
-            out.append(
-                f"IF {iid} Data is {len(cell)} characters (ceiling "
-                f"{IF_DATA_MAX}) — the alphabet or the schema pointer, typed; "
-                "the definition belongs in the owner's `Contract IF-###:` body."
-            )
-    return out
+    # The cell is the interface's form (WI-1025): it is the body's once a body
+    # exists, and a crossing `call` row's form is a typed request and answer
+    # naming no symbol, each read through the reader.
+    return out + (contract_home.interface_form_advisories(ifs, root) if root else [])
 
 
 # The IF tier's three REASON cells. `Notes` records why a crossing is shaped as
@@ -6526,7 +6529,7 @@ def render_console(reg, findings, args, out, html_out):
     # a fifth lint no longer costs this routine a branch.
     for a in (
         advisories
-        + interface_advisories
+        + contract_home.console_lines(interface_advisories)
         + knowledge_advisories
         + paraphrase
         + ears
@@ -6659,6 +6662,17 @@ def _cmd_tests_for(docs, wanted):
     test_root = declared.strip() or "tests"
     for path in _spine.module_tests(index, tcs, matched[0], test_root):
         print(path)
+    return 0
+
+
+def _cmd_regen_forms(root):
+    """`--regen-forms`: write each interface's `Data` cell as the one file
+    stating its body generates it (`contract_home.forms_regen_report`), line
+    breaks kept, and print its one report line.
+
+    Implements: SR-157, LLR-582
+    """
+    print("trace: " + contract_home.forms_regen_report(Path(root)))
     return 0
 
 
@@ -6832,6 +6846,8 @@ def _writer_mode(args, docs):
         return _cmd_tests_for(docs, args.tests_for)
     if args.regen_evidence:
         return _cmd_regen_evidence(args.root)
+    if args.regen_forms:
+        return _cmd_regen_forms(args.root)
     return None
 
 
@@ -6974,6 +6990,12 @@ def main():
         action="store_true",
         help="write each test case's evidence cell as the test files' tags "
         "generate it (other parts kept) and exit; runs no checks",
+    )
+    ap.add_argument(
+        "--regen-forms",
+        action="store_true",
+        help="write each interface's data cell as the one file stating its "
+        "contract body generates it, line breaks kept, and exit; runs no checks",
     )
     # --root/--docs path flags: here and in check_perf.py an explicit --docs is
     # a PATH used as-is (--root ignored); check_docs.py instead treats --docs as

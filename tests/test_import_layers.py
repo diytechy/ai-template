@@ -457,9 +457,17 @@ def test_the_graph_sees_imports_inside_function_bodies():
     # interface, and every other brief, pays nothing for the scan (the
     # approved plan's D9). Neither module reaches amendment_brief, so no
     # cycle or layer edge grew. Reason in the WI-1070 spec's Deliverable.
-    assert 14 <= deferred <= 46, (
+    # RE-STAMPED 46 -> 47 (2026-11-29, WI-1025 slice 1): amendment_brief's two
+    # deferred edges become one, amendment_brief -> contract_home, the
+    # effective-contract reader that replaced its private copy of the home
+    # selection; check -> contract_home (the `contract-handover` step) and
+    # text_then_act -> contract_home (the merge slot's rider) join deferred,
+    # so a check.py step and a lane-commit walk that never reach the hand-over
+    # load none of the contract scan. contract_home imports none of the three,
+    # so no cycle or layer edge grew. Reason in docs/plans/WI-1025/slice-1.md.
+    assert 14 <= deferred <= 47, (
         "deferred function-body imports read {}, outside the stamped window "
-        "14..46 (measured 20 at 2026-08-21). A COLLAPSE means the walker "
+        "14..47 (measured 20 at 2026-08-21). A COLLAPSE means the walker "
         "stopped descending into function bodies and every cycle measured in "
         "this file is understated — fix the walker, do not re-stamp. A rise "
         "means the deferred-import population grew, which is the coupling "

@@ -1344,8 +1344,9 @@ def test_a_non_python_owner_declares_through_its_comment_header(tmp_path):
     ini.write_text(TOML_HEADER, encoding="utf-8")
     ids, bodies = gen_arch_map.file_contracts(ini)
     assert ids == ["IF-950"]
+    # The body keeps its line breaks, each line stripped (WI-1025).
     assert bodies == {
-        "IF-950": "the [paths]/[gate-*] sections, one key per line; a missing "
+        "IF-950": "the [paths]/[gate-*] sections, one key per line;\na missing "
         "section reads as the shipped default."
     }
     # A shebang on line 1 is skipped, so a git hook declares the same way.
@@ -1393,7 +1394,7 @@ def test_a_slash_line_comment_header_declares(tmp_path):
     cs = "// Log.\n// Contracts: IF-971\n//\n// Contract IF-971: one line per event,\n//     UTC first.\nusing System;\n"
     assert _declared(tmp_path, "AppLog.cs", cs) == (
         ["IF-971"],
-        {"IF-971": "one line per event, UTC first."},
+        {"IF-971": "one line per event,\nUTC first."},
     )
 
 

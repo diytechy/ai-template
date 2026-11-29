@@ -304,6 +304,7 @@ BUILTIN_STEP_NAMES = frozenset(
         "ruling-sync",
         "text-then-act",
         "parent-first",
+        "contract-handover",
         "done-when-blessed",
         "plan-gate",
         "adoption-record",
@@ -1262,6 +1263,17 @@ def steps(coverage, tier, stage, phase=None, profile=None):
             _kitladder.STAGE_NEEDS,
             "process",
         ),
+        # The contract hand-over (WI-1025): a commit moves an interface's
+        # contract between its row and its body only as the transition states
+        # allow; the slot asks it of each lane commit. Warn-first: each line is
+        # printed as a warning until the rules turn strict.
+        (
+            "contract-handover",
+            (),
+            [sys.executable, str(_SCRIPTS / "check.py"), "--contract-handover"],
+            _kitladder.STAGE_NEEDS,
+            "process",
+        ),
         # A hand close's Done-when blessing (WI-841): a commit that moves a
         # spec out of `active/<branch>/` into a closed folder while its
         # Done-when differs from the claimed one is refused unless a verdict or
@@ -2085,6 +2097,32 @@ def _parent_first_refusal(root="."):
     return "; ".join(lines) if lines else None
 
 
+def _contract_handover_mode(args):
+    """The `--contract-handover` entry point: the index against its parents
+    (`contract_home.staged_handover_lines`). Warn-first: each line prints as a
+    WARN and the step exits 0; once the rules are strict it is a FAIL and exit
+    1. Off git there is no commit to judge.
+
+    Implements: SR-157, LLR-583
+    """
+    if not args.contract_handover:
+        return
+    import contract_home  # the contract's one home, a sibling of this one
+
+    lines = []
+    if _git_out(".", ["rev-parse", "--is-inside-work-tree"]) is not None:
+        lines = contract_home.staged_handover_lines(".")
+    word = "FAIL" if lines and contract_home.HANDOVER_STRICT else "WARN"
+    for line in lines:
+        print("  {:5} contract-handover  {}".format(word, line))
+    if not lines:
+        print(
+            "  {:5} contract-handover  no interface's contract changes home "
+            "unlike its transition rule".format("ok")
+        )
+    sys.exit(1 if lines and contract_home.HANDOVER_STRICT else 0)
+
+
 def _parent_first_mode(args):
     """The `--parent-first` entry point, `_text_then_act_mode`'s shape: EXIT 1
     printing the refusal, or 0.
@@ -2614,6 +2652,13 @@ def main():
         "a cited parent that is not accepted",
     )
     ap.add_argument(
+        "--contract-handover",
+        action="store_true",
+        help="run ONLY the 'contract-handover' step's body and exit (WI-1025): "
+        "judge each interface whose contract the staged tree moves between its "
+        "row and its body against the transition rules, warn-first",
+    )
+    ap.add_argument(
         "--loop-trailer",
         metavar="MSGFILE",
         help="the commit-msg hook's loop floor (SR-209): under the loop marker, "
@@ -2652,6 +2697,7 @@ def main():
     _ruling_sync_mode(args)  # exits when --ruling-sync selects it
     _text_then_act_mode(args)  # exits when --text-then-act selects it
     _parent_first_mode(args)  # exits when --parent-first selects it
+    _contract_handover_mode(args)  # exits when --contract-handover selects it
     profile = load_profile()
 
     # --coverage wins; else the profile's declared threshold; else the built-in.

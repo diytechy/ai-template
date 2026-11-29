@@ -92,13 +92,14 @@
 #                    from a per-row read on 2026-08-29 and is confirmed row by
 #                    row as the definitions move (below).
 #
-#   data             OPTIONAL — the finite alphabet when there is one
-#                    (`0 pass · 1 fail · 2 usage`, `off | ask | deny`) or a
-#                    one-clause schema pointer. Ceiling 160 characters; no
-#                    work-item id, no decision citation, no rationale
-#                    connective; a named symbol or path must resolve
-#                    (warn-first, `trace.py`). It is the row's typed summary,
-#                    not the definition.
+#   data             OPTIONAL — the interface's FORM: what both sides must
+#                    agree on to connect (`0 pass · 1 fail · 2 usage`, a
+#                    schema; a crossing `call` row's `request: ...; answer:
+#                    ...`, naming no symbol); the behaviour is the
+#                    constraining rows'. No work-item id, no decision
+#                    citation, no rationale connective; a named symbol or
+#                    path must resolve (warn-first, `trace.py`). Authored
+#                    until a file states the body, then generated from it.
 #
 #   THE DEFINITION LIVES BESIDE THE CODE. What the owner promises — the flags,
 #   the schema, the guarantees — is the `Contract IF-###:` body under a
@@ -106,7 +107,12 @@
 #   registry, config or hook file), harvested into
 #   `docs/interface-reference.md` under a freshness gate. It is stated ONCE,
 #   in one file whose `Component:` header names the owner; until code states
-#   it, the row's `data` cell is the contract's home.
+#   it, the row's `data` cell is the contract's home. ONE HOME AT A TIME:
+#   once a body exists it is the whole form, and `trace.py --regen-forms`
+#   writes this cell from it, line breaks kept; the commit hook's
+#   `contract-handover` step and the merge slot report a stale cell, a body
+#   introduced unlike the cell or beside a cell change, and a body removed
+#   with no move or retirement (warn-first).
 #
 #   THE GATE IS ARMED, AND IT IS UNIQUENESS. At most one file on the scan
 #                    surface states each `Contract IF-###:` body: the shipped

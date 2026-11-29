@@ -133,6 +133,12 @@ __all__ = [
     "toml_string",
     "toml_value",
     "toml_fields",
+    "toml_text",
+    "Contract",
+    "form_text",
+    "normal_form",
+    "same_form",
+    "effective_forms",
 ]
 
 # SR verification methods with no code to decompose, so they need a TC but no
@@ -2126,3 +2132,87 @@ def toml_fields(pairs):
       Outputs: str — the block, every line newline-terminated
     """
     return "".join("{} = {}\n".format(k, toml_value(v)) for k, v in pairs)
+
+
+def toml_text(value):
+    """`value` as TOML: a multi-line basic string when it holds a line break,
+    one escape per character `tomllib` would otherwise read differently, so a
+    generated cell keeps its line breaks readably; else `toml_string`.
+
+    Contract:
+      Inputs:  value: str
+      Outputs: str — the quoted literal, opening on its own line when multi-line
+    """
+    if "\n" not in value:
+        return toml_string(value)
+    out = ['"""\n']
+    for ch in value:
+        if ch == "\n":
+            out.append(ch)
+        elif ch == '"':
+            out.append('\\"')
+        else:
+            out.append(toml_string(ch)[1:-1])
+    out.append('"""')
+    return "".join(out)
+
+
+# --- WHERE AN INTERFACE'S CONTRACT LIVES (WI-1025) ------------------------------
+# One home at a time: the row's `Data` cell until exactly one file states the
+# interface's `Contract IF-###:` body, then the body. The home selection and
+# the one normalization live here, below the grammar's module and the reader,
+# so the interface reference and the reader choose the same home.
+Contract = namedtuple("Contract", "form home")
+
+
+def form_text(text):
+    """A form as kept: line endings as LF, each line stripped, empty lines
+    dropped, the line breaks between the rest kept; "" for no text.
+
+    Implements: SR-159, LLR-581
+    """
+    lines = (text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return "\n".join(line.strip() for line in lines if line.strip())
+
+
+def normal_form(text):
+    """The one normalization two forms are compared under: line endings as
+    LF, each line stripped, empty lines dropped, the rest joined with single
+    spaces.
+
+    Implements: SR-159, LLR-581
+    """
+    return form_text(text).replace("\n", " ")
+
+
+def same_form(a, b):
+    """Whether two texts state the same form under `normal_form`.
+
+    Implements: SR-159, LLR-581
+    """
+    return normal_form(a) == normal_form(b)
+
+
+def effective_forms(rows, bodies):
+    """`{IF id: Contract(form, home)}` for each live interface row: the home is
+    the repository path of the ONE file stating its body, with the body's form;
+    with no body, the row (`home` None) and its `Data` cell's form, or None
+    when the row has none; a body two or more files state gives no form and no
+    home. `bodies` is `{IF id: [(path, text), ...]}`, or None for no scan
+    surface, where every interface's home is its row.
+
+    Implements: SR-159, LLR-581
+    """
+    out = {}
+    for row in rows:
+        iid = (row.get("IF-ID") or "").strip()
+        if not iid or is_example(iid):
+            continue
+        stated = (bodies or {}).get(iid, [])
+        if len(stated) == 1:
+            out[iid] = Contract(form_text(stated[0][1]), stated[0][0])
+        elif stated:
+            out[iid] = Contract(None, None)
+        else:
+            out[iid] = Contract(form_text(row.get("Data")) or None, None)
+    return out

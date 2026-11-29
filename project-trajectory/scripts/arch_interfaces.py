@@ -278,7 +278,7 @@ def _declaration_sites(root):
     for label, _summary, ids, bodies in records:
         path = headers.get(label) or src_dir.parent / (label + ".py")
         rel = _rel_to(root, path)
-        sites[rel] = (label, set(ids), set(bodies), declared.get(rel))
+        sites[rel] = (label, set(ids), dict(bodies), declared.get(rel))
     return sites, refused
 
 
@@ -360,7 +360,7 @@ def contract_body_findings(root):
     ]
     stating = {}
     for rel, (_label, ids, bodies, _cid) in sorted(sites.items()):
-        for iid in sorted(ids - bodies):
+        for iid in sorted(ids - set(bodies)):
             out.append(
                 "IF {} is declared by {!r} but states no `Contract {}:` body "
                 "there — a declaration with no definition".format(iid, rel, iid)

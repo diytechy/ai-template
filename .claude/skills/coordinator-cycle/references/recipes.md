@@ -1116,10 +1116,11 @@ lane commit being replayed.
   the verdict and no other cell moved.
 - A TC citing an LLR also cites that LLR's SR, or `registry-integrity`
   refuses the commit.
-- Keep an IF Data cell short, with the definition in the owner's contract
-  body. `trace.py`'s 160-character data rule is a warn-first advisory that
-  14 rows exceed: never fold names into brace or other shorthand to fit it,
-  which hides them from a search (wi-918 D-008).
+- An IF Data cell is the interface's form, authored until a file states its
+  contract body and then generated from that body (`trace.py
+  --regen-forms`); the 160-character data rule retired with the generated
+  cell (WI-1025). Never fold names into brace or other shorthand, which hides
+  them from a search (wi-918 D-008).
 - A TC states only what the rows it verifies state. A method sentence on
   this repository's unshipped tooling (the overnight launcher) was returned
   at the sitting: its evidence absent, and no verified row stating it. A

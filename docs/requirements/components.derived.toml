@@ -23,7 +23,7 @@
 [derived]
 components = 4
 design_rows = 210
-design_rows_unplaced = 199
+design_rows_unplaced = 203
 seam_rows = 239
 requirements_placed = 95
 requirements_unplaced = 46
@@ -227,6 +227,7 @@ modules = [
   "project-trajectory/scripts/baseline_snapshot.py",
   "project-trajectory/scripts/check_trajectory.py",
   "project-trajectory/scripts/coherence.py",
+  "project-trajectory/scripts/contract_home.py",
   "project-trajectory/scripts/derive_stage.py",
   "project-trajectory/scripts/frame_rules.py",
   "project-trajectory/scripts/gen_arch_map.py",
@@ -1357,5 +1358,9 @@ llr_refs = [
   "LLR-482",
   "LLR-483",
   "LLR-484",
+  "LLR-581",
+  "LLR-582",
+  "LLR-583",
+  "LLR-584",
 ]
 seam_refs = []
