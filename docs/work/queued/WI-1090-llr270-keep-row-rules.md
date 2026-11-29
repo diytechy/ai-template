@@ -70,6 +70,10 @@ driven by a test its test case names or cut; a child neither exceeds nor
 contradicts its parent, and a rewrite keeps every clause the code still
 enforces.
 
+Critiqued 2026-11-29 (Sol and Hydrogen, both APPROVE with no finding;
+`docs/reviews/2026-11-29-scope-critiques/WI-1090.md`): `planmode` is
+`single`.
+
 ## Done-when
 
 - [ ] IF-272 and IF-273 are each named by the constrains cell of a design
