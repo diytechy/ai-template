@@ -10,16 +10,17 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
 (WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
 are merged, with the rows beside them (through WI-1085). The interface
-coverage and repeat checks fail `trace.py --strict` on trunk. Fourteen
-adjudication sittings have run; the fourteenth (WI-1091, tenth session)
-blessed all 4 amendments, accepted 3 rows and returned LLR-564 and TC-665
-(WI-1092 answers them), and no spine row differs from its recorded copy.
-Tenth session: WI-1089, WI-1083 and WI-1088 merged; WI-1090 (split out of
-WI-1088) filed; the fourteenth sitting (WI-1091) run, its RETURN answered
-by WI-1092; F-5's plan answered and its slice 1 building. Next: WI-1092,
-WI-1090 and F-5's slices, with a sitting after each lands. **Start at §0.**
+coverage and repeat checks fail `trace.py --strict` on trunk. Sixteen
+adjudication sittings have run; the sixteenth (WI-1094, tenth session)
+blessed all 6 of WI-1090's amendments. Every interface is reached through
+a constraining design row, no spine row differs from its recorded copy,
+and none is `Drafted`.
+Tenth session: WI-1089, WI-1083, WI-1088, WI-1092 and WI-1090 merged; the
+fourteenth to sixteenth sittings (WI-1091, WI-1093, WI-1094) run and
+closed; F-5's plan answered and its slice 1 building. Next: F-5's slices,
+each merged and adjudicated in turn. **Start at §0.**
 
-## 0. Resume here (2026-11-29, tenth session, second checkpoint)
+## 0. Resume here (2026-11-29, tenth session, third checkpoint)
 
 Trunk `refactor_again` is clean at this hand-off's commit. Drill
 worktrees are open on D:; their builder sub-agents belong to the tenth
@@ -38,7 +39,8 @@ that the old one is not still committing.
 Done in the tenth session: WI-1089, WI-1083 and WI-1088 merged; WI-1090
 (LLR-270's rewrite, split out of WI-1088) filed and critiqued; the
 fourteenth sitting (WI-1091) run and closed; WI-1092 built, merged and
-its fifteenth sitting (WI-1093) run and closed. No spine row differs from
+its fifteenth sitting (WI-1093) run and closed; WI-1090 built, merged and
+its sixteenth sitting (WI-1094) run and closed. No spine row differs from
 its recorded copy, and none is `Drafted`. Details in §10.
 
 1. **WI-1092 merged** `88dae1f54` (Sol and Hydrogen APPROVE; TC-339's
@@ -46,14 +48,11 @@ its recorded copy, and none is `Drafted`. Details in §10.
    fifteenth sitting WI-1093 blessed TC-339 and accepted LLR-564 and
    TC-665 (acts `4840bfeb6`, `7937ec726`, closed `e6119cff3`); smoke on
    trunk `4082 passed, 3 skipped`.
-2. **WI-1090** (`D:/ai-template-wt-wi1090`, `maint/wi-1090`, cut at
-   `87131a323`): LLR-270 rewritten under the row rules to constrain IF-272
-   and IF-273. Plan `efbb4037a` approved as proposed (D1 to D13: LLR-270
-   stays whole; five test cases' texts amended, not only re-tagged, since
-   the sittings judge coverage from case text; IF-247 and IF-248 stay
-   unlinked); building (brief `brief-1090.md`). No ids expected. Acts to
-   one sitting after it merges: LLR-270 (re-acceptance and its constrains
-   link) and TC-266, TC-267, TC-268, TC-329, TC-351.
+2. **WI-1090 merged** `3b215054b` (round 1 Hydrogen APPROVE, Sol two
+   test-determinism MINORs; round 2 one more on N39; round 3 APPROVE); the
+   coverage line reads all 239 interfaces through a constraining design
+   row. The sixteenth sitting WI-1094 blessed LLR-270 and TC-266, TC-267,
+   TC-268, TC-329, TC-351 (act `d9b9558fa`, closed `f2601e7c1`).
 3. **F-5** (WI-1025, `D:/ai-template-wt-wi1025`, `maint/wi-1025`): plan
    `b66bdcb76` answered by the coordinator (D1 to D17 confirmed; D1 may
    mint IF 327 to 330 only if the connectivity check reports a crossing;
@@ -109,6 +108,13 @@ Not filed from the tenth session, for WI-1018's list or a later row
 - LLR-271's eight undriven or partly driven clauses (WI-1088's D8 left
   LLR-271 unlinked).
 - SR-146 now has 9 direct design rows against an advisory bound of 7.
+- From WI-1090: TC-322 names test functions in its text, and its
+  "configuration" clause is asserted by no test it names; the module-level
+  tag on the keep operation's test module makes TC-266, TC-268 and TC-303
+  name all 123 of its tests; IF-248's contract body is stale (for F-5's
+  migration) and IF-247 could be linked to LLR-270 in a later row; TC-341
+  drives its "tick inside the window" through the keep-warm lease, not the
+  dispatcher's tick.
 
 Scratch tools, the tenth session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/658c04ff-b152-4805-95c2-acd04df84586/scratchpad`,
@@ -1802,3 +1808,15 @@ Append one line per step taken: the item, what happened, the commit.
   `299ab8983`, recorded `b0762c1d8`, re-acceptance `4840bfeb6` (seq 209),
   first acceptance `7937ec726` (seq 210), closed `e6119cff3`, regen
   `eee537b89`; smoke `4082 passed`. No spine row drifts or is `Drafted`.
+- 2026-11-29 (tenth session, WI-1090): built from plan `efbb4037a`
+  (LLR-270 whole, 81 clauses kept, 7 narrowed; five test cases' texts
+  amended; 40 new tests, each red first); round 1 Hydrogen APPROVE, Sol two
+  test-determinism MINORs (N24's bounded hash search, N39's timer; fixed
+  `a97941c15`); round 2 Sol one MINOR (N39's red not deterministic; fixed
+  `753417174`, 20 red of 20 under the breakage); round 3 Sol APPROVE.
+  Merged `3b215054b`, regen `fe6c01d2a`; smoke `4130 passed`. Coverage:
+  all 239 interfaces through a constraining design row. The sixteenth
+  sitting, WI-1094 (filed `8334293d9`, 6 tokens, 71,883 characters, Neon
+  262 s): all 6 MEANING+BLESS. Verdict `54e09d0e5`, recorded `2ef8630fa`,
+  re-acceptance `d9b9558fa` (seq 211), closed `f2601e7c1`, regen
+  `5b742b56e`. No spine row drifts or is `Drafted`.
