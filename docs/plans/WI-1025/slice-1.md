@@ -147,7 +147,16 @@ sync modules among them; `-n 6`, `--basetemp` outside the repository).
   `arch_tags`, with the four ratchet and sync modules: `1671 passed, 1 skipped in 1109.75s (0:18:29)`.
 - The new modules alone, after the last change: `tests/test_contract_home.py`
   and `tests/test_contract_handover_git.py`, `19 passed`.
-- `run_menu.py smoke`, once, after the slice's commit: its lines are added in the commit after it.
+- `run_menu.py smoke`, once, after the slice's commit (`4bf383e55`): exit 0;
+  `trace.py --strict` `orphans=0 integrity=0 ... interfaces=239
+  interface-findings=0`; `check_trajectory: clean (1087 work item(s), 961 done
+  (88%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3784 doc(s), 3879
+  intra-repo link(s), 0 broken.`; `check_resync: OK, 15 shipped path(s)
+  changed; entry anchored at a07e7ffac...`; the tier `4088 passed, 3 skipped,
+  16 warnings in 107.57s (0:01:47)` (membership 4091, under `max-tests =
+  4235`, so no re-stamp), and the report-only CPU line (`CPU 650.8 s vs 540
+  s`), which the checks do not fail on.
+<!-- fig: cmd="python project-trajectory/scripts/run_menu.py smoke" rev="4bf383e55" -->
 <!-- fig: cmd="python -m pytest -q -n 6 <the 205 importer modules, then the 39 of the composer, check_trajectory and arch_tags>" rev="the worktree ahead of the slice-1 commit" -->
 
 ## 5. Rows added and amended; acts owed
