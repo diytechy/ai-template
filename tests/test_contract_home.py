@@ -355,6 +355,22 @@ def test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone():
     assert _judge(stale, twice, {"s/b.py"}) == []
 
 
+def test_a_row_edit_to_a_cell_other_than_data_is_judged():
+    """Implements: TC-693"""
+    # The row differs between the trees in its requestors alone: the interface
+    # is one the commit changes, so its standing stale cell is judged.
+    base = _tree({"IF-1": "old"}, {"IF-1": [("s/a.py", "new")]})
+    head = _tree({"IF-1": "old"}, {"IF-1": [("s/a.py", "new")]})
+    head.rows["IF-1"]["Requestors"] = "CMP-003"
+    reg = "docs/requirements/interfaces.toml"
+    assert _judge(base, head, {reg}) == [("IF-1", "stale")]
+    # The same edit on a fresh interface passes.
+    fresh = _tree({"IF-1": "new"}, {"IF-1": [("s/a.py", "new")]})
+    edited = _tree({"IF-1": "new"}, {"IF-1": [("s/a.py", "new")]})
+    edited.rows["IF-1"]["Requestors"] = "CMP-003"
+    assert _judge(fresh, edited, {reg}) == []
+
+
 def test_each_hand_over_line_names_its_tree_interface_state_and_remedy():
     """Implements: TC-693"""
     for state, remedy in (

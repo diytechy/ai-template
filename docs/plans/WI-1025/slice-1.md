@@ -14,7 +14,7 @@ none of its interfaces (IF-075, IF-271 to IF-275) is touched.
 | Done-when | Slice 1 |
 |---|---|
 | 1. One reader, one normalization | Met for the mechanism: `contract_home.effective_contracts(root)` (new module, CMP-006) returns `{IF id: Contract(form, home)}` for every live row through `kitlib.spine.effective_forms`, the one home selection; `kitlib.spine.normal_form` is the one normalization (LF, each line stripped, empty lines dropped, joined with single spaces). The body grammar keeps its line breaks (`gen_arch_map._contract_bodies`), and the generated cell keeps them (`trace.py --regen-forms`, through `arch_tags.write_cells`, the one cell writer the evidence column now shares; section 7, item 1). The interface reference gains "Forms on the row" (IF-179 at the tip) and renders each body as one paragraph, as before; the amendment brief's linked interface reads the reader (D3). No cell is regenerated yet: the migration slices write each cell as they shrink its body. |
-| 2. Transitions, commit against parent | Built, warn-first: `contract_home.judge_handover` over two trees (the four states), `handover_lines` over git trees (each side's own scan profile, one batch blob read), `staged_handover_lines` for the new `contract-handover` step in the pre-commit hook's batched floor (`check.py --contract-handover`), and `commit_handover_lines` on the merge slot's lane-commit walk (`text_then_act.LANE_COMMIT_RIDERS`), which refuses nothing until the strict switch (`contract_home.HANDOVER_STRICT`). The standing stale report: the traceability check's report lists each stale cell (its console printing ten and a count of the rest), and `check_trajectory`'s warn-only loop prints one line counting them and naming that report (section 8). |
+| 2. Transitions, commit against parent | Built, warn-first: `contract_home.judge_handover` over two trees (the four states), `handover_lines` over git trees (each side's own scan profile, one batch blob read), `staged_handover_lines` for the new `contract-handover` step in the pre-commit hook's batched floor (`check.py --contract-handover`), and `commit_handover_lines` on the merge slot's lane-commit walk (`text_then_act.LANE_COMMIT_RIDERS`), which judges each lane commit, prints its lines as warnings and refuses nothing until the strict switch (`contract_home.HANDOVER_STRICT`; review round 1, finding 2). The standing stale report: the traceability check's report lists each stale cell (its console printing ten and a count of the rest), and `check_trajectory`'s warn-only loop prints one line counting them and naming that report (section 8). |
 | 3. Every body is its form | Not in this slice (slices 2 to 4). |
 | 4. The `call` form | Built, warn-first: `contract_home.call_form_findings` (the grammar and the no-symbol rule over the reader's forms), `trace.py`'s advisory; the name reader `gen_arch_map.defined_names` (WI-1028 reuses it). No form is rewritten yet. |
 | 5. The `external:` far-side check | Met by the existing definition gate (LLR-398, D12); the reader returns a far-side body as any other (TC-691's test). |
@@ -302,3 +302,68 @@ and no per-interface line.
 
 **The runs.** The tests touching the console and the advisory rows (every `tests/test_trace*.py` and `tests/test_trajectory*.py` module, the two contract modules, `test_constrains`, `test_if_owner_component`, `test_gen_arch_map`, `test_llr_trace_cells`) with the four ratchet and sync modules, `-n 6`: `840 passed, 2 skipped in 220.31s (0:03:40)`. `run_menu.py smoke`, once, after this change's commit (`05e3bf2a1`): exit 0; the console's two count lines (`... +523 more call-form advisory(ies) in the report (533 in all)`, `... +228 more stale form cell(s) in the report (238 in all)`) and the trajectory check's one stale line; `check_trajectory: clean (1087 work item(s), 961 done (88%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3784 doc(s), 3879 intra-repo link(s), 0 broken.`; `check_resync: OK, 15 shipped path(s) changed; entry anchored at a07e7ffac...`; the tier `4091 passed, 3 skipped, 16 warnings in 100.82s (0:01:40)` (membership 4094, under `max-tests = 4235`), and the report-only CPU line (`CPU 641.2 s vs 540 s`).
 <!-- fig: cmd="python -m pytest -q -n 6 <the modules named>" rev="the worktree ahead of the rulings commit" -->
+
+## 9. Review round 1
+
+Over `a07e7ffac..6ac33ab45`, Sol in two halves (code, documents) and Hydrogen.
+Hydrogen: `VERDICT: APPROVE findings=0`. Sol, code half: `CHANGES-REQUESTED
+findings=3`; document half: `CHANGES-REQUESTED findings=2`. The coordinator's
+rulings, and the fix in the commit carrying this section:
+
+1. **Duplicate bodies** (both halves: `kitlib.spine.effective_forms` returns no
+   form for an interface two files state, where a fallback to the row's cell
+   was expected). **Dismissed.** The fallback was the review brief's paraphrase,
+   not the spec: two bodies is the error state WI-1022's uniqueness scan
+   already reports; a body exists, so the cell is not the contract's home, and
+   showing the cell would hide the conflict. The row (LLR-581), TC-691 and the
+   code agree and are kept. The prose was checked against the code: the
+   interface reference's "Forms on the row" section lists only interfaces no
+   file states (an interface two files state is left out); this record says
+   "has no form" (sections 1 and 7.2's row); the machinery reference said "else
+   its `Data` cell" and now says the cell where no file states the body and no
+   form where two or more do; the RESYNC entry now says the same. The builder's
+   own report of slice 1 said "otherwise the row's data cell", which was wrong
+   for this case.
+2. **The merge rider** (code half: `commit_handover_lines` returned nothing
+   without judging while the rules are warn-first, though LLR-583 and the
+   shipped prose promise warn-first reporting; document half: the RESYNC
+   entry, `PROCESS.md`, the registry header and the machinery reference say
+   the rider judges). **Adopted, the code half's way.** The rider now judges
+   every lane commit and, while warn-first, prints each line as a warning
+   (`  WARN  contract-handover  commit <sha10>: ...`, the commit step's shape)
+   and returns none, so the landing goes on; once strict it returns the lines
+   and the walk refuses the lane. Every shipped sentence about the rider was
+   reread and is now true: `PROCESS.md` section 8 and the live registry header
+   ("the merge slot report ..."), the hook's step comment and `check.py`'s
+   ("the merge slot asks the same of each lane commit"), the enforcement audit
+   and the README row, the machinery reference and the RESYNC entry (each now
+   saying the rider prints its lines as warnings and refuses nothing), and
+   LLR-583 ("Each refusal is printed as a warning and admits the commit and
+   the lane"). TC-693's `expected` states the rider's warning.
+3. **Affected interfaces** (code half: `_affected` compared an existing row on
+   its data cell alone, so an edit to its requestors or another cell left the
+   interface unjudged, against LLR-583's "row differs"). **Adopted.** An
+   interface is selected when any cell of its row differs between the parent
+   and the commit (a row added or retired included). LLR-583's opening now
+   reads "whose body, body presence or any cell of its row differs ... a row
+   added or retired included", and TC-693's `method` and `expected` state the
+   requestors-only edit.
+
+**Red first.** Two tests, written before the fix:
+`tests/test_contract_home.py::test_a_row_edit_to_a_cell_other_than_data_is_judged`
+(a requestors-only edit over a stale cell is judged; over a fresh one it
+passes) and, in `tests/test_contract_handover_git.py`,
+`test_each_lane_commit_is_judged_and_the_rider_warns_until_the_strict_switch`
+(renamed from `..._waits_...`: a lane commit carrying a stale hand-over, run
+through `kitlib.git.lane_commit_walk` with the rider, yields no refusal and
+prints the warning). Against the round's base code:
+
+    E       AssertionError: assert [] == [('IF-1', 'stale')]
+    E       AssertionError: assert 'WARN  contract-handover  commit 3769d32936: IF-001 (stale)' in ''
+    2 failed in 2.18s
+
+With the fix: `2 passed in 2.89s`.
+<!-- fig: cmd="python -m pytest -q <the two tests named>" rev="6ac33ab45 with the tests added, then with the fix" -->
+
+**The runs.** The contract modules, the merge-slot and hook tests covering the rider (`test_adoption_record`, `test_held_status`, `test_held_status_git`, `test_kitlib_lane_walk`, `test_parent_first`, `test_parent_first_git`, `test_plan_gate`, `test_text_then_act`, `test_pre_commit_hook`, `test_commit_floor_census`, `test_integrate_admission`), `test_trace_interfaces` and the four ratchet and sync modules, `-n 6`: `458 passed, 1 skipped in 640.94s (0:10:40)`. `trace.py --root . --strict`: exit 0, the two count lines unchanged (`... +523 more call-form advisory(ies) in the report (533 in all)`, `... +228 more stale form cell(s) in the report (238 in all)`), `orphans=0 integrity=0 ... interfaces=239 interface-findings=0`. `check_trajectory.py --root . --strict`: exit 0, the one stale count line, `check_trajectory: clean (1087 work item(s), 961 done (88%), 37 cancelled, graph acyclic).` `run_menu.py smoke`, once, before the commit: exit 0; `check_docs: OK - 3784 doc(s), 3879 intra-repo link(s), 0 broken.`; `check_resync: OK, 15 shipped path(s) changed; entry anchored at a07e7ffac...`; the tier `4092 passed, 3 skipped, 16 warnings in 107.30s (0:01:47)` (membership 4095, under `max-tests = 4235`), and the report-only CPU line (`CPU 650.5 s vs 540 s`). No size baseline moved.
+<!-- fig: cmd="python -m pytest -q -n 6 <the modules named>; trace.py --strict; check_trajectory.py --strict; run_menu.py smoke" rev="6ac33ab45 with the round's fix" -->

@@ -13310,22 +13310,25 @@ crossing `call` form strict.)*
 **What changed.** An interface's contract lives in one place at a time. Until
 a file on the declared scan surface states its `Contract IF-###:` body, the
 row's `data` cell is the contract; once exactly one file states it, the whole
-body is the form. A body now keeps its line breaks (each line stripped), and
+body is the form (two files stating it is the one-body rule's finding, and no
+form is read until one is removed). A body now keeps its line breaks (each line stripped), and
 the new `scripts/contract_home.py` is the one reader of where a contract
 lives (`effective_contracts`): the interface reference gains a "Forms on the
 row" section for each interface no file states, and the amendment brief's
 linked interface reads through it. `python scripts/trace.py --regen-forms`
 writes each `data` cell as its body's form, line breaks kept, into the TOML
 carrier only. Every finding below is a warning, never an exit code:
-`check_trajectory.py` warns on each stale cell (a body whose cell is not its
-form, compared after line endings become LF, each line is stripped, empty
-lines are dropped and the rest joined with single spaces); the commit hook
-runs a new `contract-handover` step (`check.py --contract-handover`) and the
-merge slot rides the same judgement over each lane commit, naming a stale
-cell, a body introduced unlike the parent's cell or while the cell changes,
+a stale cell (a body whose cell is not its form, compared after line endings
+become LF, each line is stripped, empty lines are dropped and the rest joined
+with single spaces) is listed in `trace.py`'s report, its console printing ten
+and one line counting the rest, and `check_trajectory.py` prints one line
+counting them; the commit hook runs a new `contract-handover` step (`check.py
+--contract-handover`) and the merge slot rides the same judgement over each
+lane commit, each printing its lines as warnings and refusing nothing, naming
+a stale cell, a body introduced unlike the parent's cell or while the cell changes,
 and a body removed with no move to another file or retirement of the row;
-and `trace.py` warns on a crossing `call` row (its far side another component
-or an external party) whose form is not `request: <what is passed>; answer:
+and `trace.py` lists, its console cut the same way, each crossing `call` row
+(its far side another component or an external party) whose form is not `request: <what is passed>; answer:
 <what returns>`, or writes as code (backticked, with an underscore, an
 internal capital, or followed by `(`) a name the shipped scripts define. The
 160-character `data` ceiling is retired: a form cell is as long as the form.

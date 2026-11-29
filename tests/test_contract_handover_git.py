@@ -8,6 +8,7 @@ pin is `test_contract_home.py`.
 """
 
 from conftest import SCRIPTS, fixture_commit, fixture_git, load_script, run_py
+from kitlib.git import lane_commit_walk
 
 contract_home = load_script("contract_home")
 text_then_act = load_script("text_then_act")
@@ -126,7 +127,9 @@ def test_each_state_is_judged_over_the_index(tmp_path):
     assert contract_home.staged_handover_lines(root) == []
 
 
-def test_each_lane_commit_is_judged_and_the_rider_waits_for_the_strict_switch(tmp_path):
+def test_each_lane_commit_is_judged_and_the_rider_warns_until_the_strict_switch(
+    tmp_path, capsys
+):
     """Implements: TC-693"""
     root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
     first = fixture_git(root, "rev-parse", "HEAD")
@@ -138,8 +141,14 @@ def test_each_lane_commit_is_judged_and_the_rider_waits_for_the_strict_switch(tm
     assert lines and lines[0].startswith(
         "commit {}: IF-001 (stale)".format(sha[:10])
     ), lines
-    # Warn-first: the merge slot's rider refuses no lane.
-    assert text_then_act.commit_handover_lines(root, sha) == []
+    # Warn-first: on the merge slot's walk the rider judges the lane commit,
+    # prints each line as a warning, and refuses nothing, so the landing goes on.
+    walk = lane_commit_walk(root, [sha], (text_then_act.commit_handover_lines,))
+    assert next(walk, None) is None
+    printed = capsys.readouterr().out
+    assert (
+        "WARN  contract-handover  commit {}: IF-001 (stale)".format(sha[:10]) in printed
+    )
     # A later commit regenerating the cell passes, and the stale commit is
     # still judged on its own trees, not on the checkout's.
     _write(root, {REG: _row("IF-001", "x z")})

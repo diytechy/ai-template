@@ -33,8 +33,8 @@ is the one home of that rule:
 
 WARN-FIRST. Until the strict switch (`HANDOVER_STRICT`, one constant flipped
 in the slice that makes the rules strict) every finding here is a warning: the
-commit step prints them and exits 0, the merge slot's rider refuses no lane,
-and the stale and call-form lines change no exit code.
+commit step prints them and exits 0, the merge slot's rider prints them and
+refuses no lane, and the stale and call-form lines change no exit code.
 
 Component: CMP-006
 
@@ -274,19 +274,18 @@ def _stated(side, iid):
 
 def _affected(base, head):
     """The interfaces a commit changes: a body whose presence, file or form
-    differs between the two trees, or a row added, removed or whose cell's
-    form moved."""
+    differs between the two trees, or a row added, removed, or differing in
+    any cell."""
     out = {
         iid
         for iid in set(base.bodies) | set(head.bodies)
         if _stated(base, iid) != _stated(head, iid)
     }
-    for iid in set(base.rows) | set(head.rows):
-        r0, r1 = base.rows.get(iid), head.rows.get(iid)
-        if (r0 is None) != (r1 is None) or not _kitspine.same_form(
-            (r0 or {}).get("Data"), (r1 or {}).get("Data")
-        ):
-            out.add(iid)
+    out.update(
+        iid
+        for iid in set(base.rows) | set(head.rows)
+        if base.rows.get(iid) != head.rows.get(iid)
+    )
     return out
 
 
@@ -554,12 +553,20 @@ def commit_lines(root, rev):
 
 
 def commit_handover_lines(root, rev):
-    """The merge slot's rider on the lane-commit walk: `commit_lines` once the
-    rules are strict, and no refusal while they are warn-first.
+    """The merge slot's rider on the lane-commit walk: it judges the lane
+    commit (`commit_lines`) and, once the rules are strict, returns the lines
+    so the walk refuses the lane; while they are warn-first it prints each
+    line as a warning, the commit step's way, and returns none, so the landing
+    goes on.
 
     Implements: SR-157, LLR-583
     """
-    return commit_lines(root, rev) if HANDOVER_STRICT else []
+    lines = commit_lines(root, rev)
+    if HANDOVER_STRICT:
+        return lines
+    for line in lines:
+        print("  WARN  contract-handover  {}".format(line))
+    return []
 
 
 # --- the call form (LLR-584) ----------------------------------------------------
