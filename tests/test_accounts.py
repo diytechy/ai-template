@@ -698,7 +698,7 @@ def test_another_accounts_record_is_never_resumed(tmp_path):
 
 
 def test_a_marker_names_its_account_and_another_accounts_read_ignores_it(tmp_path):
-    """Implements: TC-364"""
+    """Implements: TC-267, TC-364"""
     with keep.store_lock(tmp_path):
         keep.store_save(tmp_path, _full_record(tmp_path, "WORK"))
     kept = _keep_for(tmp_path, "WORK")

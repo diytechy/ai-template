@@ -405,6 +405,7 @@ def test_the_loop_retains_nothing_at_the_shipped_dial(tmp_path):
 def test_a_first_adjudication_mints_and_the_next_resumes(
     tmp_path, family, session_id, used
 ):
+    """Implements: TC-267"""
     seen = []
     stream = _fixture(STREAMS[family])
     first = svc.act(
@@ -419,6 +420,7 @@ def test_a_first_adjudication_mints_and_the_next_resumes(
     else:
         assert record["session_id"] == session_id
     assert record["occupancy"] == used
+    assert record["window"] == first.metrics.get("context-window", "")
     assert first.metrics["session-gen"] == 1
     assert record["judged"] == ["WI-1"]
     assert "lease" not in record  # released when the call was bookkept
@@ -438,6 +440,7 @@ def test_a_first_adjudication_mints_and_the_next_resumes(
 
 
 def test_codex_resume_drops_a_working_directory_and_ephemeral_flag():
+    """Implements: TC-267"""
     argv = adapters.adapter_for(["codex"]).resume(
         ["codex", "exec", "-C", "/elsewhere", "--ephemeral", "--json"], "T1"
     )
@@ -586,20 +589,27 @@ def _rows(**statuses):
 
 
 def test_a_session_under_the_dial_stays_active(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(20))
     assert _state(tmp_path)["state"] == "active"
     assert _state(tmp_path)["pct"] == 20
 
 
 def test_cresting_the_dial_drains_and_does_not_retire(tmp_path):
+    """Implements: TC-267"""
     out = _adjudicate(tmp_path, ON, _claude_stream(60))
     assert _state(tmp_path)["state"] == "draining"
     assert out.metrics["reset-reason"] == "crest 60% >= 50%"
+    at = tmp_path / "at-the-dial"  # an occupancy exactly at the dial drains too
+    out = _adjudicate(at, ON, _claude_stream(50))
+    assert _state(at)["state"] == "draining"
+    assert out.metrics["reset-reason"] == "crest 50% >= 50%"
 
 
 def test_a_draining_session_resumes_while_its_chain_has_a_queued_adjudication(
     tmp_path,
 ):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     minted = _state(tmp_path)["session_id"]
     rows = _rows(WI_1="done", WI_2="queued:adjudication:pred=WI-1", WI_9="queued")
@@ -609,18 +619,21 @@ def test_a_draining_session_resumes_while_its_chain_has_a_queued_adjudication(
 
 
 def test_a_draining_session_resumes_while_a_lane_is_out_on_its_chain(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     rows = _rows(WI_1="done", WI_3="active:pred=WI-1", WI_9="queued")
     assert _keep(tmp_path, ON, wi="WI-9", rows=rows).session_id != ""
 
 
 def test_a_draining_session_resumes_for_an_item_that_continues_its_chain(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     rows = _rows(WI_1="done", WI_4="queued:adjudication:pred=WI-1")
     assert _keep(tmp_path, ON, wi="WI-4", rows=rows).session_id != ""
 
 
 def test_a_draining_session_retires_at_a_clear_point(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     rows = _rows(WI_1="done", WI_2="done:pred=WI-1", WI_9="queued")
     kept = _keep(tmp_path, ON, wi="WI-9", rows=rows)
@@ -632,11 +645,26 @@ def test_a_draining_session_retires_at_a_clear_point(tmp_path):
     assert _state(tmp_path)["generation"] == 2
 
 
+def test_a_queued_non_adjudication_row_never_holds_a_draining_session(tmp_path):
+    """Only a queued adjudication, or a lane out on work, keeps a draining
+    session's chain open: a queued row of its chain that is no adjudication
+    does not, so the session retires at this clear point.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
+    rows = _rows(WI_1="done", WI_2="queued:pred=WI-1", WI_9="queued")
+    kept = _keep(tmp_path, ON, wi="WI-9", rows=rows)
+    assert kept.session_id == ""
+    assert _state(tmp_path)["state"] == "retired"
+
+
 @pytest.mark.parametrize(
     "stream_kw,code,timed_out",
     [({"is_error": True}, 0, False), ({}, 1, False), ({}, -1, "idle")],
 )
 def test_an_errored_session_retires_at_once(tmp_path, stream_kw, code, timed_out):
+    """Implements: TC-267"""
     out = _adjudicate(
         tmp_path, ON, _claude_stream(10, **stream_kw), code=code, timed_out=timed_out
     )
@@ -644,7 +672,18 @@ def test_an_errored_session_retires_at_once(tmp_path, stream_kw, code, timed_out
     assert out.metrics["reset-reason"] == "session unusable"
 
 
+def test_a_timed_out_call_retires_its_session_at_exit_zero(tmp_path):
+    """A timeout retires the session even when the runner exited 0.
+
+    Implements: TC-267
+    """
+    out = _adjudicate(tmp_path, ON, _claude_stream(10), code=0, timed_out="wall")
+    assert _state(tmp_path)["state"] == "retired"
+    assert out.metrics["reset-reason"] == "session unusable"
+
+
 def test_a_raising_retained_launch_retires_the_session(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10))
     kept = _keep(tmp_path, ON)
     assert kept.session_id
@@ -659,15 +698,34 @@ def test_a_raising_retained_launch_retires_the_session(tmp_path):
     assert "lease" not in _state(tmp_path)
 
 
-def test_changed_governing_inputs_drain_the_session(tmp_path):
+@pytest.mark.parametrize(
+    "name",
+    [
+        "CLAUDE.md",
+        "AGENTS.md",
+        "GEMINI.md",
+        "docs/process.toml",
+        ".agents/skills/review/SKILL.md",
+    ],
+)
+def test_changed_governing_inputs_drain_the_session(tmp_path, name):
+    """Each agent guide, the process configuration and a skill in either
+    agent tool's skill directory is a governing input.
+
+    Implements: TC-267
+    """
+    path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# v1\n", encoding="utf-8")
     _adjudicate(tmp_path, ON, _claude_stream(10))
-    (tmp_path / "CLAUDE.md").write_text("a new rule", encoding="utf-8")
+    path.write_text("# a new rule\n", encoding="utf-8")
     _keep(tmp_path, ON, wi="WI-1")
     assert _state(tmp_path)["state"] == "draining"
     assert _state(tmp_path)["reset_reason"] == "governing-inputs changed"
 
 
 def test_a_changed_loaded_skill_drains_the_session(tmp_path):
+    """Implements: TC-267"""
     skill = tmp_path / ".claude" / "skills" / "review" / "SKILL.md"
     skill.parent.mkdir(parents=True)
     skill.write_text("v1", encoding="utf-8")
@@ -678,6 +736,7 @@ def test_a_changed_loaded_skill_drains_the_session(tmp_path):
 
 
 def test_cli_version_drift_drains_the_session(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10), cli_version="2.1.266")
     assert _state(tmp_path)["cli_version"] == "2.1.266"
     _keep(tmp_path, ON, wi="WI-1", cli_version="2.1.300")
@@ -685,7 +744,22 @@ def test_cli_version_drift_drains_the_session(tmp_path):
     assert _state(tmp_path)["reset_reason"] == "cli version 2.1.266 -> 2.1.300"
 
 
+@pytest.mark.parametrize(
+    "minted,now", [("2.1.266", ""), ("", "2.1.300")], ids=["now", "at-the-mint"]
+)
+def test_an_unknown_runner_version_drains_nothing(tmp_path, minted, now):
+    """A runner version that could not be read, now or when the session was
+    minted, is no change of version: the session stays active.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10), cli_version=minted)
+    _keep(tmp_path, ON, wi="WI-1", cli_version=now)
+    assert _state(tmp_path)["state"] == "active"
+
+
 def test_the_runner_version_is_read_for_a_retained_launch(tmp_path, monkeypatch):
+    """Implements: TC-267"""
     from types import SimpleNamespace
 
     calls = []
@@ -711,6 +785,7 @@ def test_the_runner_version_is_read_for_a_retained_launch(tmp_path, monkeypatch)
 
 
 def test_the_same_artifact_guard_retires_before_rejudging(tmp_path):
+    """Implements: TC-267"""
     cfg = keep.KeepConfig(context_reset_pct=50, reset_on_same_artifact=True)
     _adjudicate(tmp_path, cfg, _claude_stream(10), wi="WI-1")
     kept = _keep(tmp_path, cfg, wi="WI-1")
@@ -719,6 +794,7 @@ def test_the_same_artifact_guard_retires_before_rejudging(tmp_path):
 
 
 def test_the_codex_dial_is_clamped_to_its_own_compaction_limit():
+    """Implements: TC-267"""
     cfg = keep.KeepConfig(context_reset_pct=95)
     assert keep.reset_pct(cfg, "OPENAI") == 85
     assert keep.reset_pct(cfg, "ANTHROPIC") == 95
@@ -727,6 +803,7 @@ def test_the_codex_dial_is_clamped_to_its_own_compaction_limit():
 def test_the_loop_folds_the_adjudication_template_into_the_governing_inputs(
     tmp_path, monkeypatch
 ):
+    """Implements: TC-267"""
     al = load_script("agent_loop")
     monkeypatch.setattr(svc, "cli_version", lambda *a, **k: "")
     monkeypatch.setattr(
@@ -996,6 +1073,7 @@ def test_outside_a_repository_the_output_directory_is_the_roots(
 def test_an_adjudication_waits_out_a_keep_warm_lease_then_runs_unretained(
     tmp_path, capsys
 ):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10))
     ping, reason = keep.take_warm_lease(
         tmp_path,
@@ -1008,6 +1086,51 @@ def test_an_adjudication_waits_out_a_keep_warm_lease_then_runs_unretained(
     assert ping is not None and reason is None
     assert _keep(tmp_path, ON, lease_wait=0) is None  # never races the ping
     assert "held by keep-warm:x" in capsys.readouterr().err
+
+
+def test_a_keep_warm_lease_meeting_a_held_store_lock_writes_nothing(tmp_path):
+    """Every record write holds the store lock: a keep-warm lease that
+    cannot have it takes no lease and writes nothing, saying why.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    before = _state(tmp_path)
+    with keep.store_lock(tmp_path):
+        ping, reason = keep.take_warm_lease(
+            tmp_path,
+            ON,
+            now=10**10,
+            work_pending=True,
+            holder="keep-warm:x",
+            prepare=_warm_prepare(tmp_path),
+        )
+        assert ping is None and reason == "the store lock is held"
+        assert _state(tmp_path) == before
+
+
+def test_a_keep_warm_lease_retires_an_expired_unreleased_lease(tmp_path, monkeypatch):
+    """A lease that expired unreleased is retired by the keep-warm's locked
+    read as by a keep's: the session is never pinged, and the stale lease is
+    dropped.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    _keep(tmp_path, ON, lease_seconds=5)  # taken, never bookkept
+    _later(monkeypatch)
+    ping, reason = keep.take_warm_lease(
+        tmp_path,
+        ON,
+        now=10**10,
+        work_pending=True,
+        holder="keep-warm:x",
+        prepare=_warm_prepare(tmp_path),
+    )
+    assert ping is None and reason is None
+    record = _state(tmp_path)
+    assert record["state"] == "retired" and "lease" not in record
+    assert record["reset_reason"] == "lease expired unreleased"
 
 
 # --- a route's first mint takes the lease (TC-329) --------------------------------
@@ -1042,6 +1165,12 @@ def test_two_concurrent_first_calls_mint_one_session_and_run_one_unretained(
     lease_only = _state(tmp_path)
     assert lease_only["lease"]["holder"] == minting[0].holder
     assert "session_id" not in lease_only and "state" not in lease_only
+    assert set(lease_only) == {"family", "route_id", "account", "lease"}
+    assert (lease_only["family"], lease_only["route_id"], lease_only["account"]) == (
+        "ANTHROPIC",
+        "ANTHROPIC-ROUTE",
+        "",
+    )
     assert "runs unretained" in capsys.readouterr().err
     seen = []
     svc.act(_call(tmp_path, "ANTHROPIC", None, _launch(_claude_stream(10))))
@@ -1380,7 +1509,10 @@ def test_the_dispatcher_builds_its_warmer_from_the_routing_registry(tmp_path):
 def test_a_re_adjudication_naming_only_the_worker_keeps_the_chain_open(tmp_path):
     """adjudication WI-1 -> worker WI-2 (pred WI-1) -> re-adjudication WI-3
     (pred WI-2 only): WI-3 still belongs to WI-1's chain through the worker,
-    so a draining session is not at a clear point while WI-3 is queued."""
+    so a draining session is not at a clear point while WI-3 is queued.
+
+    Implements: TC-267
+    """
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     rows = _rows(
         WI_1="done",
@@ -1394,6 +1526,7 @@ def test_a_re_adjudication_naming_only_the_worker_keeps_the_chain_open(tmp_path)
 
 
 def test_the_lineage_is_followed_through_supersession_and_survives_a_cycle():
+    """Implements: TC-267"""
     rows = _rows(WI_1="done", WI_2="done", WI_3="active", WI_4="done:pred=WI-3")
     rows["WI-2"]["Supersedes"] = "WI-1"
     rows["WI-3"]["Predecessors"] = "WI-2;WI-4"  # a cycle back through WI-4
@@ -1401,6 +1534,7 @@ def test_the_lineage_is_followed_through_supersession_and_survives_a_cycle():
 
 
 def test_launching_the_re_adjudication_itself_continues_the_chain(tmp_path):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(60), wi="WI-1")
     rows = _rows(
         WI_1="done", WI_2="done:pred=WI-1", WI_3="queued:adjudication:pred=WI-2"
@@ -1525,6 +1659,7 @@ def test_an_ordinary_ping_failure_is_still_recorded_and_swallowed(
 def test_a_raising_launch_under_a_held_store_lock_still_retires_its_session(
     tmp_path,
 ):
+    """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10))
     kept = _keep(tmp_path, ON)
     sid = kept.session_id
@@ -1574,7 +1709,10 @@ def test_an_expired_unreleased_lease_retires_the_session_rather_than_reusing_it(
     running when its lease expires (a retained launch has no wall of its own
     beyond the lease). The next keep_for must not resume that session: an
     expired lease that was never released means its holder is still running
-    or crashed, so the session is retired and the launch mints fresh."""
+    or crashed, so the session is retired and the launch mints fresh.
+
+    Implements: TC-267
+    """
     _adjudicate(tmp_path, ON, _claude_stream(10))
     held = _keep(tmp_path, ON, lease_seconds=5)  # the long-running holder
     assert held.session_id
@@ -2777,7 +2915,7 @@ def _marker_path(tmp_path, tag):
 
 
 def test_a_bookkept_call_under_contention_keeps_its_observation_and_resumes(
-    tmp_path, short_apply
+    tmp_path, short_apply, monkeypatch
 ):
     """Implements: TC-267"""
     _adjudicate(tmp_path, ON, _claude_stream(10))
@@ -2790,6 +2928,13 @@ def test_a_bookkept_call_under_contention_keeps_its_observation_and_resumes(
         assert out.metrics["reset-reason"] == "pending"
         assert out.metrics["session-gen"] == held.generation
         assert len(_markers(tmp_path)) == 1
+    # A deferred first mint reports its own next generation.
+    fresh = tmp_path / "fresh"
+    minting = _keep(fresh, ON)
+    with keep.store_lock(fresh):
+        out = svc.act(_call(fresh, "ANTHROPIC", minting, _launch(_claude_stream(20))))
+    assert (out.metrics["session-gen"], out.metrics["reset-reason"]) == (1, "pending")
+    _later(monkeypatch, 10**5)  # the call's lease has expired by the next read
     record = _locked_read(tmp_path).record
     assert "lease" not in record and record["state"] == "active"
     assert record["pct"] == 20 and "WI-2" in record["judged"]
@@ -3161,3 +3306,158 @@ def test_an_overrun_calls_late_bookkeep_never_frees_its_successors_lease(
     record = _locked_read(tmp_path).record
     assert record == taken  # still retired, still call 3's lease
     assert _keep(tmp_path, ON, wi="WI-4") is None
+
+
+# --- WI-1090: the rest of the marker and landing rules LLR-270 states ---------------
+
+
+def test_each_scope_retirement_publishes_its_own_whole_marker(tmp_path, short_apply):
+    """Each scope retirement publishes under a fresh publisher id: its marker
+    is filed under its record and a hash of that publisher, and names the
+    record's identity, its publisher, the session, the generation, when it
+    was published and its kind.
+
+    Implements: TC-267
+    """
+    _review(tmp_path, REVIEW_ON, LANE_A)
+    _review(tmp_path, REVIEW_ON, LANE_B)
+    with keep.store_lock(tmp_path):
+        keep.retire_scope(tmp_path, LANE_A, "gating round drawn")
+        keep.retire_scope(tmp_path, LANE_B, "gating round drawn")
+        paths = _markers(tmp_path)
+        bodies = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    assert len(bodies) == 2 and bodies[0]["publisher"] != bodies[1]["publisher"]
+    for path, body in zip(paths, bodies):
+        identity = ("ANTHROPIC", "ANTHROPIC-ROUTE", body["scope"], "")
+        assert path.name == keep._marker_name(identity, body["publisher"])
+        assert set(body) == {
+            "family",
+            "route_id",
+            "account",
+            "scope",
+            "publisher",
+            "session_id",
+            "generation",
+            "published",
+            "kind",
+            "reason",
+        }
+        assert body["kind"] == "retire" and isinstance(body["published"], float)
+
+
+def test_a_resumed_calls_observation_never_lands_on_another_generation(tmp_path):
+    """A resumed call's observation lands only on the session and generation
+    it resumed: on another generation it lands nothing, the store having
+    moved on.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    held = _keep(tmp_path, ON, wi="WI-2")
+    with keep.store_lock(tmp_path):
+        moved = dict(_state(tmp_path), generation=held.generation + 1)
+        keep.store_save(tmp_path, moved)  # the call's lease is still on it
+    late = _launch(_claude_stream(30, sid=held.session_id))
+    out = svc.act(_call(tmp_path, "ANTHROPIC", held, late))
+    assert out.metrics["reset-reason"] == "store moved on"
+    after = _state(tmp_path)
+    assert after["generation"] == held.generation + 1 and after["pct"] == 10
+    assert "WI-2" not in after["judged"]
+
+
+def test_a_bookkeeping_that_no_longer_lands_releases_its_own_lease(tmp_path):
+    """A call whose observation no longer lands, its record retired under
+    its lease, still releases that lease and changes nothing else.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    held = _keep(tmp_path, ON, wi="WI-2")
+    with keep.store_lock(tmp_path):
+        retired = dict(_state(tmp_path), state="retired", reset_reason="elsewhere")
+        keep.store_save(tmp_path, retired)  # the call's lease is still on it
+    late = _launch(_claude_stream(30, sid=held.session_id))
+    out = svc.act(_call(tmp_path, "ANTHROPIC", held, late))
+    assert out.metrics["reset-reason"] == "store moved on"
+    after = _state(tmp_path)
+    assert "lease" not in after
+    assert {k: v for k, v in retired.items() if k != "lease"} == after
+
+
+def test_markers_fold_in_publication_order(tmp_path, short_apply, monkeypatch):
+    """A locked read folds a record's markers in the order they were
+    published, whatever their names: the call's bookkeeping, published first,
+    lands before a retirement published after it.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    held = _keep(tmp_path, ON, wi="WI-2")
+    identity = ("ANTHROPIC", "ANTHROPIC-ROUTE", "", "")
+    own = keep._marker_name(identity, held.holder)
+    publisher = next(  # a retirement whose marker's name sorts first
+        name
+        for name in ("scope-retire:{}".format(i) for i in range(1000))
+        if keep._marker_name(identity, name) < own
+    )
+    with keep.store_lock(tmp_path):
+        late = _launch(_claude_stream(30, sid=held.session_id))
+        out = svc.act(_call(tmp_path, "ANTHROPIC", held, late))
+        assert out.metrics["reset-reason"] == "pending"
+        _later(monkeypatch, 1)  # published after the bookkeeping
+        keep.publish_marker(
+            tmp_path,
+            {
+                "family": "ANTHROPIC",
+                "route_id": "ANTHROPIC-ROUTE",
+                "account": "",
+                "scope": "",
+                "publisher": publisher,
+                "session_id": held.session_id,
+                "generation": held.generation,
+                "kind": keep.RETIRE,
+                "reason": "retired after the call",
+            },
+        )
+    record = _locked_read(tmp_path).record
+    assert record["pct"] == 30 and "WI-2" in record["judged"]  # landed first
+    assert record["state"] == "retired"
+    assert record["reset_reason"] == "retired after the call"
+
+
+def test_a_replayed_marker_is_inert_on_a_lockless_read(tmp_path, stuck_markers):
+    """A marker a failed delete left behind changes nothing on a lockless
+    read either: a replayed release keeps the newer holder's lease, and a
+    replayed retirement spares the newer session.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    second = _keep(tmp_path, ON, wi="WI-2")
+    keep.keep_release(tmp_path, second)  # applied; its marker stays on disk
+    third = _keep(tmp_path, ON, wi="WI-3")
+    raw = _state(tmp_path)
+    assert _markers(tmp_path) and raw["lease"]["holder"] == third.holder
+    assert keep._folded(tmp_path, raw) == raw
+    keep.keep_abandon(tmp_path, third, "launch raised")  # retired; marker stays
+    _adjudicate(tmp_path, ON, _claude_stream(10), wi="WI-4")  # mints anew
+    raw = _state(tmp_path)
+    assert raw["state"] == "active" and raw["session_id"] != third.session_id
+    assert keep._folded(tmp_path, raw) == raw
+
+
+def test_a_pending_bookkeeping_leaves_the_record_due_for_keep_warm(
+    tmp_path, short_apply
+):
+    """A bookkeeping published under contention and not yet applied leaves
+    the record due a keep-warm ping, as a pending release does.
+
+    Implements: TC-267
+    """
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    held = _keep(tmp_path, ON, wi="WI-2")
+    with keep.store_lock(tmp_path):
+        late = _launch(_claude_stream(20, sid=held.session_id))
+        svc.act(_call(tmp_path, "ANTHROPIC", held, late))
+    assert len(_markers(tmp_path)) == 1  # pending
+    assert keep.due_routes(tmp_path, ON, 10**10, True) == [("ANTHROPIC-ROUTE", "")]
