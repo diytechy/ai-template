@@ -80,13 +80,14 @@ Component: CMP-007
 Contracts: IF-008 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-008: LLR-038's obligation delivered as a CLI here. Prints the
-    dangling findings it can defend, the untraced count it cannot, and the
-    per-tier totals, naming every finding by `file:line` and the token at
-    fault. WARN-FIRST: the run exits 0 with findings printed unless `--strict`,
-    which gates on DANGLING alone — an untraced path is counted and reported and
-    never gates. A tier with no scannable input skips cleanly rather than
-    failing, so a non-Python stack and a scaffold with no registries both pass.
+Contract IF-008: on standard error, one check_doc_refs: WARN - line per
+    dangling finding, naming its file and line and the token at fault; on
+    standard output, a line saying the symbol tier is skipped when there is no
+    symbol inventory, then one summary line, check_doc_refs: OK - ... or
+    check_doc_refs: <n> dangling reference(s), each giving the untraced count
+    when there is one
+
+What is printed when is LLR-038's.
 
 The scanned-surface pair, offered so a sibling doc lint agrees
 with this one instead of declaring its own. `doc_files(root)` is the root

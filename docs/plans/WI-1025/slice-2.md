@@ -479,6 +479,651 @@ one test by node id, the source restored in the same process):
   required tool; the code reports `FAIL` outside the lenient mode, as SR-006's
   own acceptance criteria say. SR-006 is not amended here (found, not fixed).
 
+## 3. Group 2: the documentation, budget, stub, reference, coverage, figure and need-form checks
+
+### 3.1 The bodies
+
+#### IF-002 (exit-code, CMP-007; LLR-012) in `project-trajectory/scripts/check_docs.py`
+
+Old body:
+
+    LLR-012's obligation delivered as a CLI here. Exits 1 on a
+    broken intra-repo link, a root-README finding, or — under
+    `--strict-orphans` — a genuine orphan, and 0 otherwise; every other class
+    this scan reports (orphan warnings, the staleness hint, the status-surface
+    structure warnings) prints and never touches the exit code. An absent
+    optional input is a clean skip, not a failure, so a fresh scaffold passes.
+
+New form (the generated cell, joined): 0 pass · 1 a broken link, a root README finding, or an orphan under the strict-orphans flag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "LLR-012's obligation delivered as a CLI here." | C | leaves the body; a requirement citation |
+| "Exits 1 on a broken intra-repo link," | B | M, LLR-012: "A dead intra-repository link or an absent project-vision tag fails" |
+| "a root-README finding (the vision tag absent)" | B | M, LLR-012: "A dead intra-repository link or an absent project-vision tag fails" |
+| "a root-README finding (the vision tag repeated)" | B | E, SR-158: "an absent or repeated vision declaration" |
+| "a root-README finding (a need citation)" | B | A-T, LLR-012 gains "a root README citing a need the needs registry lacks, or leaving one of its Must or Should needs uncited"; driven by `tests/test_check_docs.py::test_inventory_uncovered_must_fails_by_default`; `tests/test_check_docs.py::test_inventory_bad_citation_fails` |
+| "or — under `--strict-orphans` — a genuine orphan," | B | E, SR-158: "orphans gating only under their declared strict flag" |
+| "(genuine: outside the declared orphan classes)" | B | M, LLR-012: "with the declared orphan allowlist as the reviewed carve-out" |
+| "and 0 otherwise;" | B | M, LLR-012: "a clean document set passes" |
+| "every other class this scan reports (orphan warnings," | B | M, LLR-012: "A document no link path reaches from an entry document is an orphan, which warns unless orphans are made strict" |
+| "the staleness hint," | B | M, LLR-012: "In its staleness mode it hints at each document that links a file other than a document committed more recently than itself, and only warns" |
+| "the status-surface structure warnings) prints and never touches the exit code." | B | A-T, LLR-012 gains "its warnings on the status page's structure never fail the run"; driven by `tests/test_check_docs.py::test_status_budget_warns_but_never_fails` |
+| "An absent optional input is a clean skip, not a failure," | B | E, LLR-516: "each checker exits 0 and prints a line naming what it found absent" |
+| "so a fresh scaffold passes." | C | leaves the body; rationale |
+
+#### IF-030 (file, CMP-009; LLR-012) in `docs/README.md`
+
+Old body:
+
+    the hand-written documentation tree, offered as one navigable
+    set — the repo's root-level `*.md` files plus everything under `docs/`.
+    Every intra-repo link and same-file anchor in it must resolve; a doc no path
+    reaches from an entry root is an orphan unless a declared orphan class
+    covers it; the root README carries the singleton `PROJECT-VISION:` tag
+    exactly once and cites every Must/Should stakeholder need; and a doc linking
+    a non-doc file committed more recently than the doc itself is reported as a
+    staleness hint. A broken link and a missing or duplicated vision tag are
+    hard findings; an orphan warns; the staleness hint never reaches an exit
+    code. History under `docs/archive/` is exempt from the orphan and staleness
+    rules and link-checked like everything else.
+
+New form (the generated cell, joined): the hand-written documentation set: the root Markdown files and everything under the documentation directory, offered as one navigable set, the root README carrying the singleton PROJECT-VISION: tag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the hand-written documentation tree, offered as one navigable set — the repo's root-level `*.md` files plus everything under `docs/`." | F | stays: the form |
+| "Every intra-repo link" | B | M, LLR-012: "Resolves intra-repository links" |
+| "and same-file anchor in it must resolve;" | B | A-T, LLR-012 gains "a link's anchor must name a heading of the document it points into"; driven by `tests/test_check_docs.py::test_broken_anchor_fails` |
+| "a doc no path reaches from an entry root is an orphan" | B | A-T, LLR-012 gains "A document no link path reaches from an entry document is an orphan"; driven by `tests/test_check_docs.py::test_orphan_warns_by_default_and_fails_when_strict`; `tests/test_check_docs.py::test_reachable_doc_is_not_orphan` |
+| "unless a declared orphan class covers it;" | B | M, LLR-012: "with the declared orphan allowlist as the reviewed carve-out" |
+| "the root README carries the singleton `PROJECT-VISION:` tag" | B | M, LLR-012: "requires the project-vision tag" |
+| "exactly once" | B | E, SR-158: "an absent or repeated vision declaration" |
+| "and cites every Must/Should stakeholder need;" | B | A-T, LLR-012 (the README need clause, above); driven by `tests/test_check_docs.py::test_inventory_uncovered_must_fails_by_default` |
+| "and a doc linking a non-doc file committed more recently than the doc itself is reported as a staleness hint." | B | A-T, LLR-012 gains "In its staleness mode it hints at each document that links a file other than a document committed more recently than itself, and only warns"; driven by `tests/test_check_docs.py::test_staleness_prints_hint_not_warn` |
+| "A broken link and a missing" | B | M, LLR-012: "A dead intra-repository link or an absent project-vision tag fails" |
+| "or duplicated vision tag are hard findings;" | B | E, SR-158: "an absent or repeated vision declaration" |
+| "an orphan warns;" | B | M, LLR-012: "A document no link path reaches from an entry document is an orphan, which warns unless orphans are made strict" |
+| "the staleness hint never reaches an exit code." | B | M, LLR-012: "In its staleness mode it hints at each document that links a file other than a document committed more recently than itself, and only warns" |
+| "History under `docs/archive/` is exempt from the orphan and staleness rules" | B | A-T, LLR-012 gains "A document under the archive directory is never an orphan and draws no staleness hint, while its links are checked like any other."; driven by `tests/test_check_docs.py::test_archive_doc_not_orphaned_but_live_doc_is`; `tests/test_check_docs.py::test_archive_stale_hint_suppressed_but_live_still_hinted` |
+| "and link-checked like everything else." | B | A-T, LLR-012 (the archive clause, above); driven by `tests/test_check_docs.py::test_archive_broken_link_still_fails` |
+
+#### IF-003 (exit-code, CMP-007; LLR-013) in `project-trajectory/scripts/check_flows.py`
+
+Old body:
+
+    the harness runs this CLI as one gate step and reads its exit
+    code: 0 the Runtime flows section is present, carries at least `--require`
+    mermaid diagrams, every diagram cites an SR or LLR id, and every cited
+    SR/LLR/SN/TC id exists in the registries; 1 any of those fails, with one
+    `check_flows: FAIL - ...` line per problem naming it; 2 a usage error. A
+    missing doc and a doc whose section heading was deleted both fail — the
+    document TITLE does not satisfy the heading — so the step cannot pass by
+    finding nothing to check. `-000` placeholder ids satisfy the cites-an-id
+    rule and are never validated, until `--no-placeholders` flags them instead.
+
+New form (the generated cell, joined): 0 pass · 1 findings · 2 usage
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the harness runs this CLI as one gate step and reads its exit code:" | C | leaves the body; who calls it |
+| "0 the Runtime flows section is present, carries at least `--require` mermaid diagrams, every diagram cites an SR or LLR id, and every cited SR/LLR/SN/TC id exists in the registries; 1 any of those fails" | B | M, LLR-013: "a malformed flow fails and a conformant document passes" |
+| "(the section is present)" | B | A-T, LLR-013 gains "The document must hold a section headed Runtime flows inside it, the document's own title not counting;"; driven by `tests/test_check_flows.py::test_missing_section_fails`; `tests/test_check_flows.py::test_titled_runtime_flows_with_deleted_section_fails` |
+| "(carries at least `--require` mermaid diagrams)" | B | A-N, LLR-013 gains "that section must hold at least the required number of mermaid diagrams, one unless more are required;"; driven by `tests/test_check_flows.py::test_fewer_diagrams_than_required_fails`; see the breakage table |
+| "(every diagram cites an SR or LLR id)" | B | A-T, LLR-013 gains "each diagram must cite a requirement or design-row id;"; driven by `tests/test_check_flows.py::test_diagram_without_ids_fails` |
+| "(every cited SR/LLR/SN/TC id exists in the registries)" | B | A-T, LLR-013 gains "and every id it cites must exist in the registries."; driven by `tests/test_check_flows.py::test_unknown_id_fails` |
+| "with one `check_flows: FAIL - ...` line per problem naming it;" | B | A-T, LLR-013 gains "Each problem fails the run on a line of its own naming it."; driven by `tests/test_check_flows.py::test_unknown_id_fails` |
+| "2 a usage error." | F | stays: the form |
+| "A missing doc" | B | E, LLR-516: "the runtime-flows check's document is what it checks, so its absence fails the run naming the document rather than passing over nothing" |
+| "and a doc whose section heading was deleted both fail — the document TITLE does not satisfy the heading —" | B | A-T, LLR-013 (the section clause, above); driven by `tests/test_check_flows.py::test_titled_runtime_flows_with_deleted_section_fails` |
+| "so the step cannot pass by finding nothing to check." | C | leaves the body; rationale |
+| "`-000` placeholder ids satisfy the cites-an-id rule and are never validated," | B | A-T, LLR-013 gains "A placeholder id satisfies the citing rule and is not looked up, unless the no-placeholders mode is set, which reports each one as a finding."; driven by `tests/test_check_flows.py::test_fresh_scaffold_template_section_passes` |
+| "until `--no-placeholders` flags them instead." | B | A-T, LLR-013 (the placeholder clause, above); driven by `tests/test_registry_checks.py::test_check_flows_no_placeholders_flags_cited_000`; untagged: the test gains TC-013's tag |
+
+#### IF-029 (file, CMP-009; LLR-013) in `docs/runtime-flows.md`
+
+Old body:
+
+    the authored runtime-flow narrative, read as a checked
+    structure. A heading named "Runtime flows" INSIDE the document opens the
+    section (the document title does not count), the section holds at least one
+    fenced mermaid diagram, and every diagram cites at least one SR or LLR id
+    that exists in the registries. A cited `-000` placeholder id satisfies the
+    citation rule and is never resolved, so a fresh scaffold passes from the start; the
+    no-placeholders mode instead flags every such cite. Each heading owning a
+    mermaid fence is one titled flow, which is the unit the dashboard embeds
+    and the export summarizes.
+
+New form (the generated cell, joined): the authored runtime-flow document, read as a checked structure: a heading named Runtime flows inside the document opens the section; the section holds fenced mermaid diagrams, each citing requirement or design-row ids; each heading owning a mermaid fence is one titled flow
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the authored runtime-flow narrative, read as a checked structure." | F | stays: the form |
+| "A heading named "Runtime flows" INSIDE the document opens the section" | F | stays: the form |
+| "(the document title does not count)," | B | A-T, LLR-013 (the section clause); driven by `tests/test_check_flows.py::test_titled_runtime_flows_with_deleted_section_fails` |
+| "the section holds at least one fenced mermaid diagram," | B | A-T, LLR-013 (the required-diagrams clause: one by default); driven by `tests/test_check_flows.py::test_missing_section_fails`; `tests/test_check_flows.py::test_fewer_diagrams_than_required_fails` |
+| "and every diagram cites at least one SR or LLR id" | B | A-T, LLR-013 (the citing clause); driven by `tests/test_check_flows.py::test_diagram_without_ids_fails` |
+| "that exists in the registries." | B | A-T, LLR-013 (the existence clause); driven by `tests/test_check_flows.py::test_unknown_id_fails` |
+| "A cited `-000` placeholder id satisfies the citation rule and is never resolved," | B | A-T, LLR-013 (the placeholder clause); driven by `tests/test_check_flows.py::test_fresh_scaffold_template_section_passes` |
+| "so a fresh scaffold passes from the start;" | C | leaves the body; rationale |
+| "the no-placeholders mode instead flags every such cite." | B | A-T, LLR-013 (the placeholder clause); driven by `tests/test_registry_checks.py::test_check_flows_no_placeholders_flags_cited_000` |
+| "Each heading owning a mermaid fence is one titled flow," | F | stays: the form |
+| "which is the unit the dashboard embeds and the export summarizes." | C | leaves the body; who reads it |
+
+#### IF-004 (stdout, CMP-007; LLR-014) in `project-trajectory/scripts/check_perf.py`
+
+Old body:
+
+    the harness runs this CLI as one gate step and reads what it
+    prints. Every budget that is not clean gets one line — `check_perf:
+    <status> - <PB-ID> <metric>: <reason>` — naming its absolute or regression
+    verdict and the measured number against the budget or the baseline band; a
+    `Gate=fail` budget with no measurement this run is reported WARN rather
+    than passing over in silence. The run then closes on exactly one summary
+    line, `check_perf: OK - <summary>` or `check_perf: FAIL - <summary>`. The
+    vacuous cases speak in the same voice rather than printing nothing: no
+    budget rows is `OK - no performance budgets to compare`, and budgets with
+    no metrics file is `SKIP -` naming the path the product measurement step
+    owes.
+
+New form (the generated cell, joined): one line per budget that fails or warns, check_perf: <status> - <PB-ID> <metric>: <reason>; then one summary line, check_perf: OK - <summary> or check_perf: FAIL - <summary>; with no budget rows the one line check_perf: OK - no performance budgets to compare, and with no metrics file one check_perf: SKIP - line naming where the metrics were expected
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the harness runs this CLI as one gate step and reads what it prints." | C | leaves the body; who calls it |
+| "Every budget that is not clean gets one line — `check_perf: <status> - <PB-ID> <metric>: <reason>` —" | B | M, LLR-014: "Each in-tier budget that fails or warns prints a line naming its status, its budget id, its metric and the reason" |
+| "naming its absolute or regression verdict" | B | M, LLR-014: "its metric and the reason" |
+| "and the measured number against the budget or the baseline band;" | B | dropped as false of the code: the reason names the budget or the baseline it was compared with, never the measured value (the comparator's reason text; the report's table carries the measured value) |
+| "a `Gate=fail` budget with no measurement this run is reported WARN" | B | M, LLR-014: "A fail-level budget with no measurement this run prints a WARN line naming it and marked as a skip" |
+| "rather than passing over in silence." | C | leaves the body; rationale |
+| "The run then closes on exactly one summary line, `check_perf: OK - <summary>` or `check_perf: FAIL - <summary>`." | B | M, LLR-014: "The run closes on an OK or FAIL summary line counting the in-tier budgets, the failures, the warnings and the skips" |
+| "The vacuous cases speak in the same voice rather than printing nothing:" | C | leaves the body; rationale |
+| "no budget rows is `OK - no performance budgets to compare`," | B | M, LLR-014: "a project with no budget rows prints one OK line saying so" |
+| "and budgets with no metrics file is `SKIP -` naming the path the product measurement step owes." | B | M, LLR-014: "budgets with no metrics file print one SKIP line naming where the metrics were expected" |
+
+#### IF-147 (exit-code, CMP-007; LLR-014) in `project-trajectory/scripts/check_perf.py`
+
+Old body:
+
+    the gate verdict the harness reads back from this CLI. 0
+    covers every non-breaching outcome — no budget rows at all, budgets with no
+    metrics file, a clean comparison, and any number of WARN or SKIP results,
+    including a `Gate=fail` budget this run did not measure. 1 is returned only
+    when at least one in-tier result is FAIL: a `Gate=fail` budget past its
+    absolute budget for its `Direction`, or regressed beyond its `Tolerance`
+    band against the committed baseline. The `--update-baseline` writer arm
+    compares nothing and returns 1 when there are no metrics to write from.
+
+New form (the generated cell, joined): 0 OK, SKIP or WARN · 1 a fail-level budget breached in the run tier, or the baseline update with no metrics
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the gate verdict the harness reads back from this CLI." | C | leaves the body; who calls it |
+| "0 covers every non-breaching outcome — no budget rows at all, budgets with no metrics file," | B | A-T, LLR-014 gains "A run with no budget rows, or with budgets and no metrics file, exits 0."; driven by `tests/test_check_perf.py::test_no_real_budgets_passes`; `tests/test_check_perf.py::test_budgets_present_but_no_metrics_skips` |
+| "a clean comparison, and any number of WARN or SKIP results, including a `Gate=fail` budget this run did not measure." | B | M, LLR-014: "A comparison exits 1 only when an in-tier budget fails, and 0 for every other outcome, warnings and skips included" |
+| "1 is returned only when at least one in-tier result is FAIL:" | B | M, LLR-014: "A comparison exits 1 only when an in-tier budget fails" |
+| "a `Gate=fail` budget past its absolute budget for its `Direction`," | B | A-T, LLR-014 gains "A measured value breaches its absolute budget when it is above it for a lower-better budget and below it for a higher-better one."; driven by `tests/test_check_perf.py::test_evaluate_covers_absolute_regression_tier_and_skip` |
+| "or regressed beyond its `Tolerance` band against the committed baseline." | B | M, LLR-014: "the committed baseline and fails beyond tolerance at the row's block or warn level" |
+| "The `--update-baseline` writer arm compares nothing" | B | M, LLR-014: "The baseline update compares nothing" |
+| "and returns 1 when there are no metrics to write from." | B | M, LLR-014: "with no metrics to write from it prints that it cannot update the baseline, naming where the metrics were expected, and exits 1" |
+
+#### IF-167 (file, CMP-007; LLR-014) in `project-trajectory/scripts/check_perf.py`
+
+Old body:
+
+    `docs/test/perf-report.md`, rewritten whole by every run that
+    reaches a comparison and written by no other — the no-budgets, no-metrics
+    and `--update-baseline` arms return before it. `--report` moves the path
+    and changes nothing else. It carries one table row per in-tier budget —
+    status, PB id, metric, measured, baseline, delta against baseline, budget,
+    direction, gate — then a findings list naming the reason for each FAIL and
+    WARN. A regenerated composite; the reviewed truth is the budgets registry
+    and the baseline diff.
+
+New form (the generated cell, joined): the performance report, Markdown: one table row per in-tier budget giving its status, budget id, metric, measured value, baseline, delta against the baseline, budget, direction and gate; then a findings list naming the reason for each failing and each warning budget
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`docs/test/perf-report.md`," | C | leaves the body; the path: becomes the class |
+| "rewritten whole" | B | A-N, LLR-014 gains "The report is written whole, replacing any earlier one,"; driven by `tests/test_check_perf.py::test_the_report_is_rewritten_whole_at_the_location_given`; see the breakage table |
+| "by every run that reaches a comparison" | B | M, LLR-014: "A run that reaches a comparison writes the performance report" |
+| "and written by no other — the no-budgets, no-metrics and `--update-baseline` arms return before it." | B | M, LLR-014: "the no-budgets, no-metrics and baseline-update runs write no report" |
+| "`--report` moves the path and changes nothing else." | B | A-N, LLR-014 gains "at the location the run is given, else at its default location."; driven by `tests/test_check_perf.py::test_the_report_is_rewritten_whole_at_the_location_given`; see the breakage table |
+| "It carries one table row per in-tier budget — status, PB id, metric, measured, baseline, delta against baseline, budget, direction, gate — then a findings list naming the reason for each FAIL and WARN." | F | stays: the form |
+| "A regenerated composite;" | F | stays: the form |
+| "the reviewed truth is the budgets registry and the baseline diff." | C | leaves the body; rationale |
+
+#### IF-031 (file, CMP-006; LLR-014) in `docs/requirements/performance-budgets.csv`
+
+Old body:
+
+    the performance-budget registry as a CSV medium. One row
+    per budget under the header `PB-ID, Metric, Refs, Budget, Unit,
+    Tolerance, Direction, Tier, Gate, Owner, Notes`; `Refs` back-links the
+    SR, LLR or module path the budget bounds and an unknown ref is a
+    finding; `Direction` is `lower-better` or `higher-better`; `Gate` is
+    `warn` or `fail`; `Tier` names the run tier the budget is compared in
+    (Smoke, Full or Release). The comparator reads each in-tier row
+    against the measured-metrics JSON and the committed baseline; a
+    `-000` id is the shipped example and inert; an absent file is no
+    budgets. This leading `#` block is a comment header every kit reader
+    strips before the header row, never data.
+
+New form (the generated cell, joined): the performance-budget registry, comma-separated: a leading # comment block, then the header PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes and one row per budget; Refs names the requirement or design rows the budget bounds; Direction is lower-better or higher-better; Gate is warn or fail; Tier is the run tier it is compared in, Smoke, Full or Release
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the performance-budget registry as a CSV medium. One row per budget under the header `PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes`;" | F | stays: the form |
+| "`Refs` back-links the SR, LLR" | F | stays: the form |
+| "or module path the budget bounds" | B | dropped as false of the code: a module path no longer resolves: each Refs entry must be a real requirement or design-row id (LLR-005) |
+| "and an unknown ref is a finding;" | B | E, LLR-005: "an unresolvable or empty Refs is a finding" |
+| "`Direction` is `lower-better` or `higher-better`; `Gate` is `warn` or `fail`; `Tier` names the run tier the budget is compared in (Smoke, Full or Release)." | F | stays: the form |
+| "The comparator reads each in-tier row against the measured-metrics JSON and the committed baseline;" | B | M, LLR-014: "Compares the measured metrics to the declared budgets and the committed baseline" |
+| "a `-000` id is the shipped example and inert;" | B | M, LLR-014: "the example row being no budget" |
+| "an absent file is no budgets." | B | M, LLR-014: "an absent registry holding none" |
+| "This leading `#` block is a comment header" | F | stays: the form |
+| "every kit reader strips before the header row, never data (the comparator)" | B | M, LLR-014: "It reads the budget registry's rows past the registry's leading comment block" |
+| "every kit reader strips before the header row, never data (the owner's own readers)" | C | leaves the body; the owner's readers are not across this seam, whose far side is the comparator alone |
+
+#### IF-006 (exit-code, CMP-007; LLR-016) in `project-trajectory/scripts/check_stubs.py`
+
+Old body:
+
+    LLR-016's obligation delivered as a CLI here. It lists the
+    public symbols whose bodies do nothing, writes a composite report, and
+    prints one WARN line per finding. WARN-FIRST: findings exit 0, and only
+    `--strict` turns the same findings into exit 1, because the real call is the
+    human inspection the criterion names and a legitimately tiny pure function
+    must not be mistaken for an unfinished one. A stub's shape is
+    language-specific, so this ships product-layer, outside the required floor —
+    a repo that does not wire it pays nothing.
+
+New form (the generated cell, joined): 0 pass or warn · 1 a stub found under the strict flag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "LLR-016's obligation delivered as a CLI here." | C | leaves the body; a requirement citation |
+| "It lists the public symbols whose bodies do nothing," | B | M, LLR-016: "for public functions, and the public methods of public classes, whose body after an optional docstring is only a pass statement, only raises the not-implemented error, is only an ellipsis or only a return of nothing, or holds the docstring alone" |
+| "writes a composite report," | B | A-T, LLR-016 gains "Each run writes a report listing each stub it found and the shape of its body."; driven by `tests/test_check_stubs.py::test_stub_flagged_but_warn_first` |
+| "and prints one WARN line per finding." | B | M, LLR-016: "without it each stub prints a warning line" |
+| "WARN-FIRST: findings exit 0," | B | M, LLR-016: "without it each stub prints a warning line and the run exits 0" |
+| "and only `--strict` turns the same findings into exit 1," | B | M, LLR-016: "Under its strict mode a detected stub fails the run with exit 1" |
+| "because the real call is the human inspection the criterion names and a legitimately tiny pure function must not be mistaken for an unfinished one." | C | leaves the body; rationale |
+| "A stub's shape is language-specific, so this ships product-layer, outside the required floor — a repo that does not wire it pays nothing." | C | leaves the body; where it is wired, and why |
+
+#### IF-026 (file, CMP-006; LLR-016) in `project-trajectory/scripts/README.md`
+
+Old body:
+
+    the same root read as the STUB-DETECTION surface, by an
+    independent walk. Each `*.py` offers its public functions and methods, and
+    one whose body after an optional docstring does nothing at all is listed.
+    Warn-first: found stubs exit zero, and only the strict flag makes them fail,
+    so a legitimately tiny function is never mistaken for an unfinished one.
+
+New form (the generated cell, joined): the source root read as the stub-detection surface: each Python file offers its public functions and methods
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same root read as the STUB-DETECTION surface," | F | stays: the form |
+| "by an independent walk." | C | leaves the body; how it is read |
+| "Each `*.py` offers its public functions and methods," | F | stays: the form |
+| "and one whose body after an optional docstring does nothing at all is listed." | B | M, LLR-016: "whose body after an optional docstring is only a pass statement, only raises the not-implemented error, is only an ellipsis or only a return of nothing, or holds the docstring alone" |
+| "Warn-first: found stubs exit zero," | B | M, LLR-016: "without it each stub prints a warning line and the run exits 0" |
+| "and only the strict flag makes them fail," | B | M, LLR-016: "Under its strict mode a detected stub fails the run with exit 1" |
+| "so a legitimately tiny function is never mistaken for an unfinished one." | C | leaves the body; rationale |
+
+#### IF-008 (stdout, CMP-007; LLR-038) in `project-trajectory/scripts/check_doc_refs.py`
+
+Old body:
+
+    LLR-038's obligation delivered as a CLI here. Prints the
+    dangling findings it can defend, the untraced count it cannot, and the
+    per-tier totals, naming every finding by `file:line` and the token at
+    fault. WARN-FIRST: the run exits 0 with findings printed unless `--strict`,
+    which gates on DANGLING alone — an untraced path is counted and reported and
+    never gates. A tier with no scannable input skips cleanly rather than
+    failing, so a non-Python stack and a scaffold with no registries both pass.
+
+New form (the generated cell, joined): on standard error, one check_doc_refs: WARN - line per dangling finding, naming its file and line and the token at fault; on standard output, a line saying the symbol tier is skipped when there is no symbol inventory, then one summary line, check_doc_refs: OK - ... or check_doc_refs: <n> dangling reference(s), each giving the untraced count when there is one
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "LLR-038's obligation delivered as a CLI here." | C | leaves the body; a requirement citation |
+| "Prints the dangling findings it can defend," | B | M, LLR-038: "Each dangling finding is printed naming the token at fault" |
+| "the untraced count it cannot," | B | M, LLR-038: "the untraced count is printed on every run" |
+| "and the per-tier totals," | B | dropped as false of the code: the run prints one dangling count across the tiers, never a total per tier |
+| "naming every finding by `file:line` and the token at fault." | F | stays: the form |
+| "WARN-FIRST: the run exits 0 with findings printed unless `--strict`," | B | M, LLR-038: "It is warn-first, exiting 0 with its findings printed" |
+| "which gates on DANGLING alone — an untraced path is counted and reported and never gates." | B | M, LLR-038: "its strict mode exits 1 on a dangling finding, an untraced path never gating" |
+| "A tier with no scannable input skips cleanly rather than failing (the symbol tier)" | B | M, LLR-038: "With no scanned inventory (the files mode) the symbol tier skips cleanly while the path tier still runs" |
+| "(a scaffold with no registries)" | B | E, LLR-516: "run on a project tree holding none of its optional inputs, each checker exits 0 and prints a line naming what it found absent" |
+| "so a non-Python stack and a scaffold with no registries both pass." | C | leaves the body; rationale |
+
+#### IF-028 (call, CMP-006; LLR-038) in `project-trajectory/scripts/gen_arch_map.py`
+
+Old body:
+
+    the `sym:` ORACLE. `scan_inventory(src_roots, strict=False)`
+    yields one `(rel, summary, imports, contracts, rows)` record per module of
+    the declared src tree; its public FUNCTION rows are the inventory a
+    `sym:<module>.<name>` reference is held to. A module that cannot be read or
+    parsed is recorded as a parse error instead of ending the walk, so one
+    broken file costs its own rows rather than the run.
+
+New form (the generated cell, joined): request: the declared source roots, and whether a module that cannot be read ends the walk; answer: one record per module of the source tree, its path, summary, imports, contract declarations and public function rows, a module that will not parse recorded with a parse-error summary
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the `sym:` ORACLE." | C | leaves the body; what a caller uses it for |
+| "`scan_inventory(src_roots, strict=False)`" | S | a binding name: docstring prose outside the body |
+| "yields one `(rel, summary, imports, contracts, rows)` record per module of the declared src tree;" | F | stays: the form |
+| "its public FUNCTION rows are the inventory a `sym:<module>.<name>` reference is held to." | B | M, LLR-038: "A symbol reference, naming a module and a public name, is resolved against the public-symbol inventory scanned from the source's syntax tree, a module's tail name mapping to its public top-level functions" |
+| "A module that cannot be ... parsed is recorded as a parse error" | F | stays: the form |
+| "instead of ending the walk, so one broken file costs its own rows rather than the run." | B | M, LLR-038: "a module that does not parse contributes no name, costing only the references into it while the rest of the scan still answers" |
+| "A module that cannot be read ... instead of ending the walk" | B | E, LLR-023: "a module that cannot be decoded fails the regeneration, while a reader taking the same walk as data drops it" |
+| "(a module that cannot be read) is recorded as a parse error" | B | dropped as false of the code: a module that cannot be read is dropped from the data walk, or ends the strict walk; only a module that will not parse is recorded, with a parse-error summary |
+
+#### IF-072 (file, CMP-007; LLR-038) in `docs/declared-absences`
+
+Old body:
+
+    the paths this repo deliberately does not carry, one
+    `<path> — <reason>` entry per line, with blank lines and `#` comments
+    ignored. A reference in prose to a listed path is reclassified as untraced
+    with the declared reason quoted back, in place of dangling. Fail-soft in the
+    safe direction: an absent file, and a line carrying no separator, declare
+    nothing and leave the path dangling, so a malformed entry can never silence
+    real rot. A reason opening `LIFECYCLE:` declares a path whose presence is a
+    legal state and is exempt from the materialize guard; any other listed path
+    that exists on disk is a finding.
+
+New form (the generated cell, joined): the declared absences: one <path> — <reason> entry per line, blank lines and # comments ignored
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the paths this repo deliberately does not carry, one `<path> — <reason>` entry per line, with blank lines and `#` comments ignored." | F | stays: the form |
+| "A reference in prose to a listed path is reclassified as untraced with the declared reason quoted back, in place of dangling." | B | M, LLR-038: "a reference to a path it lists, one path and its reason per line, is reported untraced with that reason quoted rather than dangling" |
+| "Fail-soft in the safe direction:" | C | leaves the body; rationale |
+| "an absent file" | B | E, LLR-387: "An absent file yields nothing." |
+| "and a line carrying no separator, declare nothing and leave the path dangling," | B | M, LLR-038: "a line carrying no reason separator declares nothing" |
+| "so a malformed entry can never silence real rot." | C | leaves the body; rationale |
+| "A reason opening `LIFECYCLE:` declares a path whose presence is a legal state and is exempt from the materialize guard;" | B | E, LLR-276: "A declared absence whose destination is present is stale_entry unless its reason opens with the LIFECYCLE: marker, which declares that presence a legal state" |
+| "any other listed path that exists on disk is a finding." | B | E, LLR-203: "its honesty half reports a declared exclusion whose destination has since materialized" |
+
+#### IF-069 (exit-code, CMP-007; LLR-098) in `project-trajectory/scripts/check_coverage.py`
+
+Old body:
+
+    LLR-098's obligation delivered as a CLI here — the gate verdict
+    the harness reads back. FAIL-CLOSED in four directions, each exiting 1: a
+    declared module measured below its floor, a DECLARED floor whose module is
+    absent from the report, a malformed floors file, and a corrupt report — a
+    declaration whose subject vanished from measurement must never quietly
+    pass. 0 is returned when every floor holds, when none is declared, when the
+    report is absent because the run measured nothing, and when `--tier` names
+    one of `--skip-tiers` — that tier skip taken WITHOUT reading the report, so
+    a stale one an earlier covered run left behind cannot be graded as a current
+    pass. Every module judged is named on stdout, but the verdict is the code.
+
+New form (the generated cell, joined): 0 every floor holds, or nothing was measured · 1 below floor, absent module, or corrupt input
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "LLR-098's obligation delivered as a CLI here — the gate verdict the harness reads back." | C | leaves the body; a requirement citation; who calls it |
+| "FAIL-CLOSED in four directions, each exiting 1: a declared module measured below its floor," | B | M, LLR-098: "fails on any module below its floor" |
+| "a DECLARED floor whose module is absent from the report," | B | M, LLR-098: "fails on any module below its floor or absent from the report" |
+| "a malformed floors file," | B | M, LLR-098: "fails loudly on a malformed floor line" |
+| "and a corrupt report" | B | A-T, LLR-098 gains "A coverage report it cannot read fails the run too."; driven by `tests/test_check_coverage.py::test_cli_fails_loudly_on_corrupt_report_percent` |
+| "— a declaration whose subject vanished from measurement must never quietly pass." | C | leaves the body; rationale |
+| "0 is returned when every floor holds," | B | M, LLR-098: "all floors holding exits 0" |
+| "when none is declared," | B | M, LLR-098: "is a no-op with an empty census" |
+| "when the report is absent because the run measured nothing," | B | A-T, LLR-098 gains "A skip exits 0"; driven by `tests/test_check_coverage.py::test_cli_skips_when_report_absent` |
+| "and when `--tier` names one of `--skip-tiers` — that tier skip taken WITHOUT reading the report," | B | A-T, LLR-098 gains "a run at a tier declared as measuring no coverage skips without reading the report"; driven by `tests/test_check_coverage.py::test_cli_skips_when_tier_does_not_measure_coverage` |
+| "so a stale one an earlier covered run left behind cannot be graded as a current pass." | C | leaves the body; rationale |
+| "Every module judged is named on stdout," | B | A-N, LLR-098 gains "Every module it judges is named on its own line, a held floor as well as a failed one."; driven by `tests/test_check_coverage.py::test_cli_names_each_module_it_judges`; see the breakage table |
+| "but the verdict is the code." | C | leaves the body; rationale |
+
+#### IF-070 (file, CMP-007; LLR-098) in `docs/coverage-floors`
+
+Old body:
+
+    the per-module line-coverage census. One non-comment line is a
+    repo-relative module path, whitespace, and the minimum line-coverage
+    percent; blank lines and `#` comments, whole-line or trailing, are ignored,
+    so a floor can carry its why-note. A declared module measured below its
+    floor fails the comparator, and so does a declared module absent from the
+    coverage report — a floor whose module vanished from measurement is never a
+    quiet pass. A malformed line fails it too. No declared floor at all, an
+    absent report, or a run at a tier that measures no coverage exits zero.
+
+New form (the generated cell, joined): the per-module line-coverage census: one line per module, a repository-relative module path, whitespace and the minimum line-coverage percent; blank lines and # comments, whole-line or trailing, ignored
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the per-module line-coverage census. One non-comment line is a repo-relative module path, whitespace, and the minimum line-coverage percent; blank lines and `#` comments, whole-line or trailing, are ignored," | F | stays: the form |
+| "so a floor can carry its why-note." | C | leaves the body; rationale |
+| "A declared module measured below its floor fails the comparator," | B | M, LLR-098: "fails on any module below its floor" |
+| "and so does a declared module absent from the coverage report" | B | M, LLR-098: "fails on any module below its floor or absent from the report" |
+| "— a floor whose module vanished from measurement is never a quiet pass." | C | leaves the body; rationale |
+| "A malformed line fails it too." | B | M, LLR-098: "fails loudly on a malformed floor line" |
+| "No declared floor at all," | B | M, LLR-098: "is a no-op with an empty census" |
+| "an absent report," | B | A-T, LLR-098 (the skip clause); driven by `tests/test_check_coverage.py::test_cli_skips_when_report_absent` |
+| "or a run at a tier that measures no coverage exits zero." | B | A-T, LLR-098 (the tier clause); driven by `tests/test_check_coverage.py::test_cli_skips_when_tier_does_not_measure_coverage` |
+
+#### IF-086 (exit-code, CMP-007; LLR-146) in `project-trajectory/scripts/check_figures.py`
+
+Old body:
+
+    the declared-figure provenance verdict, delivered as a CLI. It
+    reports every `fig:` marker that does not name its provenance — a measured
+    figure missing `cmd=` or `rev=`, a derived figure missing `derived=` — over
+    the root and `docs/**` Markdown surface plus `docs/stack.ini`, naming the
+    file and line of each. It ships WARN-FIRST: exit 0 with the findings
+    printed, exit 1 only under `--strict`. The claim it makes is DECLARED
+    figures carry provenance, never that all figures do: detection is opt-in by
+    marker, an unmarked figure is out of scope, a `fig-ok` line is prose about
+    the convention, and a marker whose values are wholly placeholder tokens
+    declares nothing. It never runs a recorded command and never re-derives a
+    number — presence, never truth.
+
+New form (the generated cell, joined): 0 findings printed, warn-first · 1 findings under the strict flag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the declared-figure provenance verdict, delivered as a CLI." | C | leaves the body; what the seam is |
+| "It reports every `fig:` marker that does not name its provenance — a measured figure missing `cmd=` or `rev=`, a derived figure missing `derived=` —" | B | M, LLR-146: "must carry a non-empty command and a non-empty, wordful revision (the revision bare or quoted), or a non-empty derivation" |
+| "over the root and `docs/**` Markdown surface plus `docs/stack.ini`," | B | M, LLR-146: "Scans the root Markdown files and every Markdown file under the documentation directory" |
+| "naming the file and line of each." | B | A-T, LLR-146 gains "Each finding names its file and line"; driven by `tests/test_check_figures.py::test_docs_tree_is_scanned_beside_the_root` |
+| "It ships WARN-FIRST: exit 0 with the findings printed," | B | M, LLR-146: "It is warn-first, exiting 0 with its findings printed" |
+| "exit 1 only under `--strict`." | B | M, LLR-146: "and its strict mode exits 1" |
+| "The claim it makes is DECLARED figures carry provenance, never that all figures do:" | C | leaves the body; rationale |
+| "detection is opt-in by marker, an unmarked figure is out of scope," | B | M, LLR-146: "Each opt-in figure marker is judged on its own attributes" |
+| "a `fig-ok` line is prose about the convention," | B | M, LLR-146: "lines carrying the figure exemption marker are exempt" |
+| "and a marker whose values are wholly placeholder tokens declares nothing." | B | M, LLR-146: "a marker is grammar prose that declares nothing only when every attribute value is wholly a placeholder token" |
+| "It never runs a recorded command and never re-derives a number — presence, never truth." | B | M, LLR-146: "Presence only, never truth: re-derivation is rung 2, deliberately not built." |
+
+#### IF-121 (exit-code, CMP-007; LLR-494) in `project-trajectory/scripts/check_need_form.py`
+
+Old body:
+
+    the need-form verdict, delivered as a CLI. It scans SN `need`
+    cells only — never `why`, never `acceptance`, never a `-000` example — and
+    reports the row and the offending phrase for each of three token classes:
+    an internal repo path, an implementation-only identifier, and a process
+    citation. A token listed in `docs/need-form-allow` with a reason is
+    silenced; a malformed allow line declares nothing, so a broken entry can
+    only fail to silence a finding and never silence one by accident. An absent
+    registry is a clean skip; a registry that is present but yields zero
+    scannable `need` cells is reported VACUOUS, never clean, because zero rows
+    reading as a clean tier on exactly the registry this guards is the false
+    pass the harness exists to prevent. Severity is WARN-FIRST at every stage
+    in the shipped wiring — exit 0 with findings printed; `--strict` is a
+    per-repo choice and exits 1.
+
+New form (the generated cell, joined): 0 warn-first · 1 under the strict flag
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the need-form verdict, delivered as a CLI." | C | leaves the body; what the seam is |
+| "It scans SN `need` cells only — never `why`, never `acceptance`," | B | E, SR-150: "reporting nothing for acceptance or engineering-requirement cells" |
+| "never a `-000` example —" | B | E, LLR-166: "with every example row unless the caller asks for them left out" |
+| "and reports the row and the offending phrase for each of three token classes: an internal repo path, an implementation-only identifier, and a process citation." | B | E, SR-150: "contains an internal path, an implementation-only identifier or a process citation, naming the row and the offending phrase" |
+| "A token listed in `docs/need-form-allow` with a reason is silenced;" | B | E, SR-150: "exempting a name declared on a reviewed exception list that ships empty" |
+| "a malformed allow line declares nothing," | B | E, LLR-170: "a line authored with a plain hyphen, or with no separator at all, declares nothing" |
+| "so a broken entry can only fail to silence a finding and never silence one by accident." | C | leaves the body; rationale |
+| "An absent registry is a clean skip;" | B | E, LLR-170: "an absent registry stays the pre-scaffold clean skip" |
+| "a registry that is present but yields zero scannable `need` cells is reported VACUOUS, never clean," | B | E, LLR-170: "is reported VACUOUS rather than clean" |
+| "because zero rows reading as a clean tier on exactly the registry this guards is the false pass the harness exists to prevent." | C | leaves the body; rationale |
+| "Severity is WARN-FIRST at every stage in the shipped wiring —" | B | E, LLR-170: "Wired as check.py's need-form step at every stage with NO --strict promotion" |
+| "exit 0 with findings printed;" | B | M, LLR-494: "The need-form check exits 0 at its default severity, whatever it reports" |
+| "`--strict` is a per-repo choice" | C | leaves the body; rationale |
+| "and exits 1." | B | M, LLR-494: "In its strict mode it exits 1 when it reports a finding, an exception-list line its grammar cannot read, or a present registry with no need cell to scan" |
+
+### 3.2 Group 2's rows and cases
+
+**LLR-012** (MEANING; 466 to 954). Gains: a link's anchor must name a heading
+of the document it points into; a root README citing a need the needs registry
+lacks, or leaving one of its Must or Should needs uncited, fails; what an
+orphan is (no link path from an entry document); the status page's structure
+warnings never fail the run; an archived document is never an orphan and
+draws no staleness hint, while its links are checked. One clause is corrected
+to the code: "in its staleness mode checks generated-document freshness"
+becomes "In its staleness mode it hints at each document that links a file
+other than a document committed more recently than itself, and only warns":
+the staleness mode compares a hand-written document's commit with the
+non-document files it links, and prints a hint, never a finding. Clause to
+test (TC-012; `tests/test_check_docs.py` module-tagged): links
+(`test_broken_file_link_fails`, `test_reachable_doc_is_not_orphan`); anchors
+(`test_broken_anchor_fails`); the vision tag (`test_missing_vision_tag_fails`);
+the README needs (`test_inventory_uncovered_must_fails_by_default`,
+`test_inventory_bad_citation_fails`); a clean set (`test_clean_scaffold_passes`);
+the DevStg-Reqs step (`test_harness_runs_doc_navigability_at_g1`); orphans and
+their strict mode (`test_orphan_warns_by_default_and_fails_when_strict`,
+`test_reachable_doc_is_not_orphan`); the allowlist
+(`test_expected_orphan_never_fails_even_under_strict`); the staleness hint
+(`test_staleness_prints_hint_not_warn`); the status structure
+(`test_status_budget_warns_but_never_fails`); the archive
+(`test_archive_doc_not_orphaned_but_live_doc_is`,
+`test_archive_stale_hint_suppressed_but_live_still_hinted`,
+`test_archive_broken_link_still_fails`). Complete.
+
+**LLR-013** (CLARITY; 201 to 716). Its "structural contract" is stated: the
+section headed Runtime flows inside the document (the title not counting), the
+required number of mermaid diagrams (one by default), each diagram citing a
+requirement or design-row id, every cited id existing, one line per problem,
+the placeholder rule and the no-placeholders mode. Clause to test (TC-013;
+`tests/test_check_flows.py` module-tagged): a malformed flow fails, a
+conformant one passes (`test_diagram_without_ids_fails`,
+`test_real_flow_with_known_ids_passes`); the default input
+(`test_real_flow_with_known_ids_passes`); the section and the title
+(`test_missing_section_fails`, `test_titled_runtime_flows_with_deleted_section_fails`);
+the diagram count (`test_fewer_diagrams_than_required_fails`, new); a citing id
+(`test_diagram_without_ids_fails`); an existing id and its named line
+(`test_unknown_id_fails`); placeholders (`test_fresh_scaffold_template_section_passes`;
+`tests/test_registry_checks.py::test_check_flows_no_placeholders_flags_cited_000`,
+which gains TC-013's tag). Complete.
+
+**LLR-014** (MEANING; 1,854 to 2,132: over 2,000). Gains: a run with no budget
+rows, or with no metrics file, exits 0; a measured value breaches its absolute
+budget above it when lower-better and below it when higher-better; the report
+is written whole, replacing any earlier one, at the location given, else its
+default. One clause is corrected to the code: "The step is wired into the
+harness at DevStg-Impl, per its declared gates in the stack profile" loses
+"per its declared gates in the stack profile": the step's rung is fixed in the
+harness at DevStg-Impl, and no stack profile declares it. Clause to test
+(TC-014; `tests/test_check_perf.py` module-tagged), the 30 existing clauses as
+the read-only pass tabled them (each driven, the exceptions below), and the new
+ones: the no-rows and no-metrics exits (`test_no_real_budgets_passes`,
+`test_budgets_present_but_no_metrics_skips`); the direction
+(`test_evaluate_covers_absolute_regression_tier_and_skip`); the report whole and
+its location (`test_the_report_is_rewritten_whole_at_the_location_given`, new).
+**Undriven existing clauses** (section 16): a warn-level budget regressed
+beyond its tolerance (only the absolute warn breach is driven); the FAIL
+summary line (only its counts are pinned); the summary's count of in-tier
+budgets; and "the baseline update is the reviewed acceptance path for an
+intended regression", a statement of purpose.
+
+**LLR-016** (CLARITY; 491 to 570). Gains "Each run writes a report listing each
+stub it found and the shape of its body." Clause to test (TC-016;
+`tests/test_check_stubs.py` module-tagged): each stub shape
+(`test_stub_kind_recognizes_every_shape`); public functions and public
+classes' methods, private names skipped (`test_find_stubs_scope_and_skips`,
+`test_skips_private_and_abstract_and_overload`); the optional docstring
+(`test_stub_kind_recognizes_every_shape`;
+`tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs`);
+abstract and overloaded skipped (`test_skips_private_and_abstract_and_overload`);
+strict exit 1 (`test_strict_gates_when_stubs_present`); a warning line and exit
+0 (`test_stub_flagged_but_warn_first`); clean source
+(`test_substantive_only_passes`); the report (`test_stub_flagged_but_warn_first`).
+**Undriven**: "at the declared gate" (no test runs the detector as a harness
+step at a gate; section 16).
+
+**LLR-098** (CLARITY; 567 to 810). Gains: a report it cannot read fails the
+run; a skip exits 0; a run at a tier declared as measuring no coverage skips
+without reading the report; every judged module is named on its own line.
+Clause to test (TC-101; `tests/test_check_coverage.py` module-tagged): the
+census and its comments (`test_load_floors_parses_and_ignores_comments`); the
+report's percentages (`test_load_report_absent_is_none_and_parses_percent`);
+a breach (`test_cli_fails_on_a_breach`); an absent module
+(`test_cli_fails_when_declared_module_absent_from_report`); an absent report
+(`test_cli_skips_when_report_absent`); an empty census
+(`test_cli_noop_when_no_floors_declared`); a malformed line
+(`test_cli_fails_loudly_on_malformed_floors`); all holding
+(`test_cli_passes_when_all_floors_hold`); a corrupt report
+(`test_cli_fails_loudly_on_corrupt_report_percent`); the tier skip
+(`test_cli_skips_when_tier_does_not_measure_coverage`); each module named
+(`test_cli_names_each_module_it_judges`, new). **Partly driven**: "its path
+normalized" (`test_module_percent_matches_exact_suffix_and_backslash` builds
+the normalized map itself, so the report reader's separator normalization is
+not run; section 16).
+
+**LLR-146** (MEANING; 1,242 to 1,275). Gains "Each finding names its file and
+line". One clause is corrected to the code: "a non-empty, wordful command and
+revision pair" becomes "a non-empty command and a non-empty, wordful
+revision": only the revision is held to carry a word character. Clause to test
+(TC-140; `tests/test_check_figures.py` module-tagged): the 28 clauses the
+read-only pass tabled, each driven, and the file and line
+(`test_docs_tree_is_scanned_beside_the_root`); the generated trees skipped
+through the reference check's walk (`test_the_surface_is_walked_by_the_reference_checks_own_walk`;
+`tests/test_check_doc_refs.py::test_generated_linguist_tree_is_not_linted`,
+which gains TC-140's tag). **Not a testable clause**: "Presence only, never
+truth: re-derivation is rung 2, deliberately not built" states what the check
+does not do (section 16).
+
+**Cases amended** (text only): TC-012 (it said only "a broken link or missing
+vision tag fails --stale"; now each clause, and the flag's name is gone);
+TC-013 (each structural rule); TC-014 (the direction, the report's location
+and wholeness); TC-016 (each shape, the scope, the modes, the report; "at the
+declared gate" dropped, no test driving it); TC-101 (the corrupt report, the
+tier skip, the named modules; the script's name scrubbed); TC-140 (the file
+and line, the generated tree; "--strict", the stack profile's and the review
+records' paths scrubbed).
+
+### 3.3 Group 2's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the diagram count is not compared with the requirement | `test_fewer_diagrams_than_required_fails` | `AssertionError: check_flows: OK - 1 flow diagram(s), 2 requirement id(s) cited, all known.` | 1 failed in 4.94s |
+| the report is appended to, not rewritten | `test_the_report_is_rewritten_whole_at_the_location_given` | `AssertionError: A LINE AN EARLIER RUN LEFT` | 1 failed in 4.36s |
+| the given report location is ignored | `test_the_report_is_rewritten_whole_at_the_location_given` | `AssertionError: A LINE AN EARLIER RUN LEFT` | 1 failed in 4.01s |
+| a held floor is not named | `test_cli_names_each_module_it_judges` | `AssertionError: ['  FAIL   30.00 <   40.0  project-trajectory/scripts/subagent_gate.py', 'check_coverage: FAIL - 1/2 module floor(s) breached (the glo` | 1 failed in 0.37s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 2 commit" -->
+
+### 3.4 Group 2's items for the coordinator
+
+- **Stale clauses dropped** (X, section 17): IF-004's "the measured number
+  against the budget or the baseline band"; IF-008's "per-tier totals"; IF-028's
+  "a module that cannot be read ... is recorded as a parse error"; IF-031's
+  "or module path".
+- **Undriven or partly driven clauses in touched rows** (section 16): LLR-014's
+  warn-level regression, FAIL summary line, in-tier count and statement of
+  purpose; LLR-016's "at the declared gate"; LLR-098's path normalization;
+  LLR-146's "Presence only, never truth" sentence.
+- **LLR-038's "the untraced count is printed on every run"** (not touched by this
+  slice): the reference check prints the untraced count only when there is one
+  (found, not fixed).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the items for the coordinator and found-not-fixed) follow in the slice's later commits.

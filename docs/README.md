@@ -4,17 +4,11 @@ Component: CMP-009
 Contracts: IF-030 — the interface seam this directory declares (process.md §8;
 row of record in requirements/interfaces.toml).
 
-Contract IF-030: the hand-written documentation tree, offered as one navigable
-    set — the repo's root-level `*.md` files plus everything under `docs/`.
-    Every intra-repo link and same-file anchor in it must resolve; a doc no path
-    reaches from an entry root is an orphan unless a declared orphan class
-    covers it; the root README carries the singleton `PROJECT-VISION:` tag
-    exactly once and cites every Must/Should stakeholder need; and a doc linking
-    a non-doc file committed more recently than the doc itself is reported as a
-    staleness hint. A broken link and a missing or duplicated vision tag are
-    hard findings; an orphan warns; the staleness hint never reaches an exit
-    code. History under `docs/archive/` is exempt from the orphan and staleness
-    rules and link-checked like everything else.
+Contract IF-030: the hand-written documentation set: the root Markdown files
+    and everything under the documentation directory, offered as one navigable
+    set, the root README carrying the singleton PROJECT-VISION: tag
+
+What the documentation check asks of this set is LLR-012's.
 -->
 
 # `docs/` — this repo's documentation tree

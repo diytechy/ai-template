@@ -122,12 +122,15 @@ Contract IF-010: this generator's own invocation surface. `--doc`, `--cli-doc` a
     reverse `Implements:` coverage against the declared `[checks]
     backlink_coverage_min` minimum, with `--strict-backlinks` promoting a
     below-minimum reading from a warning.
-Contract IF-028: the `sym:` ORACLE. `scan_inventory(src_roots, strict=False)`
-    yields one `(rel, summary, imports, contracts, rows)` record per module of
-    the declared src tree; its public FUNCTION rows are the inventory a
-    `sym:<module>.<name>` reference is held to. A module that cannot be read or
-    parsed is recorded as a parse error instead of ending the walk, so one
-    broken file costs its own rows rather than the run.
+Contract IF-028: request: the declared source roots, and whether a module that
+    cannot be read ends the walk; answer: one record per module of the source
+    tree, its path, summary, imports, contract declarations and public function
+    rows, a module that will not parse recorded with a parse-error summary
+
+IF-028 is `scan_inventory(src_roots, strict=True)`, the `sym:` oracle; a module
+that will not parse costs only its own rows (LLR-038), and an unreadable one is
+dropped from the data walk (LLR-023).
+
 Contract IF-131: the ARCH-INVENTORY and seam-declaration grammar the spine checks
     read. `scan_inventory(src_roots)` hands the coverage, containment and
     cross-component rules the live source AST, and

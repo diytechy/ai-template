@@ -124,9 +124,9 @@ phase = 1
 [test.TC-012]
 verifies = ["SR-158", "LLR-012"]
 level = "Integration"
-method = "Run the check-docs suite; a broken link or missing vision tag fails --stale."
+method = "Run the documentation check over a clean scaffold; a broken file link and a broken anchor; a root README missing the vision tag and one repeating it; a README citing an unregistered need and one leaving a Must need uncited; an unreachable document plain, in the strict-orphans mode and under a declared orphan class, and a reachable one; the status page over its line budget; in the staleness mode, a document older than a non-document file it links; and archive documents that are unreachable, older than a file they link, and carrying a broken link. Run the harness at DevStg-Reqs over a broken link."
 tier = "Full"
-expected = "Satisfies the acceptance folded into LLR-012 (parent SR-158)"
+expected = "Satisfies the acceptance folded into LLR-012 (parent SR-158): the clean set passes; the broken link, the broken anchor, the missing or repeated tag and each README need finding fail; the unreachable document warns, fails only in the strict-orphans mode and never under a declared class, and the reachable one is no orphan; the status page's structure warns without failing; the stale document draws a hint, not a warning, and the run passes; the archive documents are neither orphans nor hinted, while their broken link fails; and the harness's documentation step fails at DevStg-Reqs."
 automated = "Yes"
 evidence = "tests/test_check_docs.py"
 status = "Accepted"
@@ -135,20 +135,20 @@ phase = 1
 [test.TC-013]
 verifies = ["SR-158", "LLR-013"]
 level = "Integration"
-method = "Run the check-flows suite; a conformant flow passes and a malformed one fails."
+method = "Run the flow check over a conformant document; a document with no Runtime flows section; one titled Runtime flows whose section was deleted; one diagram under the default requirement and under a requirement of two; a diagram citing no id; a diagram citing an unknown id; and the scaffold's flow, which cites placeholder ids, plain and in the no-placeholders mode."
 tier = "Full"
-expected = "Satisfies the acceptance folded into LLR-013 (parent SR-158)"
+expected = "Satisfies the acceptance folded into LLR-013 (parent SR-158): the conformant document and the one diagram under the default requirement pass; the missing section, the deleted section under the title, the diagram count under two, the uncited diagram and the unknown id each fail, the count and the unknown id named on their lines; the placeholder ids pass, and fail only in the no-placeholders mode."
 automated = "Yes"
-evidence = "tests/test_check_flows.py"
+evidence = "tests/test_check_flows.py; tests/test_registry_checks.py::test_check_flows_no_placeholders_flags_cited_000"
 status = "Accepted"
 phase = 1
 
 [test.TC-014]
 verifies = ["SR-006", "SR-167", "LLR-014"]
 level = "Integration"
-method = "Run the performance-budget comparator over a fresh scaffold: with no budget rows; with budgets and no metrics file; a fail-level and a warn-level budget past their absolute budget; a regression within and beyond its tolerance against the baseline; a fail-level budget outside the run tier, at the run tier and at its own; a non-numeric metric on a fail-level and on a warn-level budget; a fail-level and a warn-level budget with no measurement; a fail-level breach with a baseline, a warn-level breach and an out-of-tier budget, reading the report; and the baseline update with metrics and with none, reading the report after each run that compares nothing. Run the harness at DevStg-Impl over a fail-level breach, and list its steps."
+method = "Run the performance-budget comparator over a fresh scaffold: with no budget rows; with budgets and no metrics file; a fail-level and a warn-level budget past their absolute budget, a lower-better one measured above its budget and a higher-better one measured below it; a regression within and beyond its tolerance against the baseline; a fail-level budget outside the run tier, at the run tier and at its own; a non-numeric metric on a fail-level and on a warn-level budget; a fail-level and a warn-level budget with no measurement; a fail-level breach with a baseline, a warn-level breach and an out-of-tier budget, reading the report; and the baseline update with metrics and with none, reading the report after each run that compares nothing; and a comparison given a report location that holds an earlier report, then one given none. Run the harness at DevStg-Impl over a fail-level breach, and list its steps."
 tier = "Full"
-expected = "With no budget rows one OK line, and with no metrics file one SKIP line naming where the metrics were expected, each exiting 0. A fail-level breach prints a FAIL line naming the budget, its metric and the reason and exits 1; a warn-level breach prints a WARN line and exits 0; a regression within tolerance passes and one beyond fails; the out-of-tier budget fails only at its own tier; a non-numeric metric fails at fail level and warns at warn level, naming the value. The unmeasured fail-level budget prints a WARN line marked as a skip and the warn-level one no line, and the summary, the last line, counts both as skips and no warning. The report holds one row per in-tier budget giving its status, id, metric, measured value, baseline, delta, budget, direction and gate, and a finding naming the reason for the failing and the warning budget, and the out-of-tier budget has no row. The baseline update merges the metrics into the baseline and exits 0; with no metrics it prints that it cannot update the baseline, naming where the metrics were expected, and exits 1, writing no baseline. The no-budgets, no-metrics and baseline-update runs write no report. The harness's DevStg-Impl run over the fail-level breach fails at the budget comparator's step, which the harness lists as a process-layer step. This satisfies SR-167's breach verdict and SR-006's step plan through LLR-014."
+expected = "With no budget rows one OK line, and with no metrics file one SKIP line naming where the metrics were expected, each exiting 0. A fail-level breach prints a FAIL line naming the budget, its metric and the reason and exits 1; a warn-level breach prints a WARN line and exits 0; a regression within tolerance passes and one beyond fails; the out-of-tier budget fails only at its own tier; a non-numeric metric fails at fail level and warns at warn level, naming the value. The unmeasured fail-level budget prints a WARN line marked as a skip and the warn-level one no line, and the summary, the last line, counts both as skips and no warning. The report holds one row per in-tier budget giving its status, id, metric, measured value, baseline, delta, budget, direction and gate, and a finding naming the reason for the failing and the warning budget, and the out-of-tier budget has no row. The baseline update merges the metrics into the baseline and exits 0; with no metrics it prints that it cannot update the baseline, naming where the metrics were expected, and exits 1, writing no baseline. The no-budgets, no-metrics and baseline-update runs write no report. Each measured value past its budget in its direction breaches it. The report is written whole at the location given, the earlier report's lines gone, and at the default location when none is given. The harness's DevStg-Impl run over the fail-level breach fails at the budget comparator's step, which the harness lists as a process-layer step. This satisfies SR-167's breach verdict and SR-006's step plan through LLR-014."
 automated = "Yes"
 evidence = "tests/test_check_perf.py; tests/test_check_perf.py::test_harness_runs_perf_at_g3; tests/test_csv_header.py::test_check_perf_reads_a_header_carrying_registry_end_to_end"
 status = "Accepted"
@@ -157,9 +157,9 @@ phase = 1
 [test.TC-016]
 verifies = ["SR-006", "LLR-016"]
 level = "Integration"
-method = "Run the check-stubs suite; a stub at the declared gate fails and clean source passes."
+method = "Run the stub detector over clean source and over modules holding each stub shape, a private function, a private class, abstract and overloaded declarations and a public class's methods, without and with its strict mode, and read its report; and test the leading-docstring rule against the standard library's."
 tier = "Full"
-expected = "Satisfies the acceptance folded into LLR-016 (parent SR-006)"
+expected = "Satisfies the acceptance folded into LLR-016 (parent SR-006): clean source passes; each stub shape is found in a public function or a public class's method, after an optional docstring, and the private, abstract and overloaded ones are not; without the strict mode each stub prints a warning line and the run exits 0, with it the run exits 1; the report lists each stub and its body's shape."
 automated = "Yes"
 evidence = "tests/test_check_stubs.py; tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs"
 status = "Accepted"
@@ -952,7 +952,7 @@ phase = 4
 [test.TC-101]
 verifies = ["SR-006", "LLR-098"]
 level = "Integration"
-method = """Run the check_coverage suite; a module below its floor exits 1 naming it, a declared module absent from the report exits 1, all floors holding exits 0, an absent report SKIPs, an empty census is a no-op, and a malformed floor line fails loudly."""
+method = """Run the coverage-floor comparator: a module below its floor exits 1 naming it, a declared module absent from the report exits 1, all floors holding exits 0, an absent report SKIPs, an empty census is a no-op, and a malformed floor line fails loudly; a report it cannot read exits 1; a run at a tier declared as measuring no coverage exits 0 without reading a stale report that would fail; and a run over a held and a failed floor names each module on its own line."""
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-098 (parent SR-006)"
 automated = "Yes"
@@ -1370,11 +1370,11 @@ phase = 4
 [test.TC-140]
 verifies = ["SR-158", "LLR-146"]
 level = "Integration"
-method = """Run the figure-provenance suite: three false-figure fixtures (a stale mutation ledger, an unreproducible link count, a digitless two-false-positives claim) each flag under a bare fig: marker, warn-first then gating under --strict; a cmd= plus rev= marker and a non-empty derived= marker pass; a half-carrying or empty-valued marker names its missing half; unmarked figure prose stays out of scope with the claim stated; fig-ok lines and GENERATED blocks are exempt; config:-shaped words never match; docs/stack.ini is scanned beside the markdown surfaces; a fresh bootstrap scaffold passes the docstring opt-in end-to-end. Also: placeholder-grammar examples and a docs/reviews/ record quoting defective markers declare nothing; a wordless rev= counts as missing; two half-carrying markers on one line are two findings; a quoted rev= is accepted; a defective marker whose cmd= embeds shell metacharacters still flags its missing rev=; a declaration whose command legitimately redirects is counted and passes; a mixed marker - one real value beside a wholly-placeholder one - is judged as a real marker whose placeholder value counts as missing, flagging the missing half both ways (a real cmd= with a placeholder rev=, a placeholder cmd= with a real rev=)."""
+method = """Run the figure-provenance suite: three false-figure fixtures (a stale mutation ledger, an unreproducible link count, a digitless two-false-positives claim) each flag under a bare fig: marker, warn-first then gating in the strict mode; a cmd= plus rev= marker and a non-empty derived= marker pass; a half-carrying or empty-valued marker names its missing half; unmarked figure prose stays out of scope with the claim stated; fig-ok lines and GENERATED blocks are exempt; config:-shaped words never match; the stack profile is scanned beside the markdown surfaces, and a finding in a document under the documentation directory names its file and line; a generated tree is not walked; a fresh scaffold passes the docstring opt-in end-to-end. Also: placeholder-grammar examples and a review record quoting defective markers declare nothing; a wordless rev= counts as missing; two half-carrying markers on one line are two findings; a quoted rev= is accepted; a defective marker whose cmd= embeds shell metacharacters still flags its missing rev=; a declaration whose command legitimately redirects is counted and passes; a mixed marker - one real value beside a wholly-placeholder one - is judged as a real marker whose placeholder value counts as missing, flagging the missing half both ways (a real cmd= with a placeholder rev=, a placeholder cmd= with a real rev=)."""
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-146 (parent SR-158)"
 automated = "Yes"
-evidence = "tests/test_check_figures.py"
+evidence = "tests/test_check_figures.py; tests/test_check_doc_refs.py::test_generated_linguist_tree_is_not_linted"
 status = "Accepted"
 phase = 1
 

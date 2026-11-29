@@ -238,6 +238,28 @@ def test_the_report_rows_each_in_tier_budget_and_names_each_fail_and_warn_reason
     assert "- **WARN** PB-002 — exceeds budget 500MiB" in report, report
 
 
+def test_the_report_is_rewritten_whole_at_the_location_given(scaffold):
+    # The report replaces whatever the location held, at the location the run
+    # is given and otherwise at its default (WI-1025: the report body's clauses,
+    # moved to LLR-014).
+    write_budgets(scaffold, pb_row("PB-001", 500, gate="warn", tier="Full"))
+    write_metrics(scaffold, {"PB-001": 520})
+    default = scaffold / "docs" / "test" / "perf-report.md"
+    given = scaffold / "elsewhere-report.md"
+    given.write_text("A LINE AN EARLIER RUN LEFT\n", encoding="utf-8")
+    argv = ["scripts/check_perf.py", "--tier", "full", "--report", str(given)]
+    proc = run_py(argv, cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    text = given.read_text(encoding="utf-8")
+    assert "A LINE AN EARLIER RUN LEFT" not in text and "| WARN | PB-001 |" in text, (
+        text
+    )
+    assert not default.exists()
+    proc = run_py(["scripts/check_perf.py", "--tier", "full"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "| WARN | PB-001 |" in default.read_text(encoding="utf-8")
+
+
 def test_the_no_budgets_no_metrics_and_baseline_update_runs_write_no_report(
     scaffold,
 ):

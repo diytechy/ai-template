@@ -274,7 +274,9 @@ bridged_by = ["DA-001"]
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 pass · 1 broken link, README finding, or strict-mode orphan"
+data = """
+0 pass · 1 a broken link, a root README finding, or an orphan
+under the strict-orphans flag"""
 version = "v1"
 status = "Drafted"
 
@@ -282,7 +284,7 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 pass | 1 findings | 2 usage"
+data = "0 pass · 1 findings · 2 usage"
 version = "v1"
 status = "Drafted"
 
@@ -290,7 +292,12 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "stdout"
-data = "check_perf: OK - <summary> or FAIL - <summary>, plus one <status> - <PB-ID> <metric> line per non-clean budget"
+data = """
+one line per budget that fails or warns, check_perf: <status>
+- <PB-ID> <metric>: <reason>; then one summary line, check_perf: OK -
+<summary> or check_perf: FAIL - <summary>; with no budget rows the one line
+check_perf: OK - no performance budgets to compare, and with no metrics
+file one check_perf: SKIP - line naming where the metrics were expected"""
 version = "v1"
 status = "Drafted"
 
@@ -298,7 +305,9 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 OK, SKIP or WARN · 1 a Gate=fail budget breached in the run tier, or --update-baseline with no metrics"
+data = """
+0 OK, SKIP or WARN · 1 a fail-level budget breached in the run
+tier, or the baseline update with no metrics"""
 version = "v1"
 status = "Drafted"
 
@@ -306,7 +315,11 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "docs/test/perf-report.md — one row per in-tier budget: status, PB id, metric, measured, baseline, delta, budget, direction, gate, plus a findings list"
+data = """
+the performance report, Markdown: one table row per in-tier
+budget giving its status, budget id, metric, measured value, baseline,
+delta against the baseline, budget, direction and gate; then a findings
+list naming the reason for each failing and each warning budget"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -332,7 +345,7 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 pass or warn · 1 stub found under --strict"
+data = "0 pass or warn · 1 a stub found under the strict flag"
 version = "v1"
 status = "Drafted"
 
@@ -340,7 +353,13 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "stdout"
-data = "dangling and untraced findings by file:line, with per-tier counts"
+data = """
+on standard error, one check_doc_refs: WARN - line per
+dangling finding, naming its file and line and the token at fault; on
+standard output, a line saying the symbol tier is skipped when there is no
+symbol inventory, then one summary line, check_doc_refs: OK - ... or
+check_doc_refs: <n> dangling reference(s), each giving the untraced count
+when there is one"""
 version = "v1"
 status = "Drafted"
 
@@ -630,13 +649,20 @@ channel = "file"
 version = "v1"
 status = "Drafted"
 notes = """check_stubs runs its own independent AST walk of it, distinct from gen_arch_map's inventory (IF-025): two separate walkers of the same tree for two different questions, and nothing else reads the raw directory this way."""
+data = """
+the source root read as the stub-detection surface: each
+Python file offers its public functions and methods"""
 
 [interface.IF-028]
 rationale = """Successor to the retired docs/architecture.md MODULE MAP parse, read AST-side."""
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "scan_inventory(src_roots, strict=False) -> (rel, summary, imports, contracts, rows) per module"
+data = """
+request: the declared source roots, and whether a module that
+cannot be read ends the walk; answer: one record per module of the source
+tree, its path, summary, imports, contract declarations and public function
+rows, a module that will not parse recorded with a parse-error summary"""
 version = "v1"
 status = "Drafted"
 
@@ -644,7 +670,11 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["CMP-007", "CMP-009"]
 channel = "file"
-data = "mermaid sequence blocks under a Runtime flows heading, each citing SR/LLR ids"
+data = """
+the authored runtime-flow document, read as a checked
+structure: a heading named Runtime flows inside the document opens the
+section; the section holds fenced mermaid diagrams, each citing requirement
+or design-row ids; each heading owning a mermaid fence is one titled flow"""
 version = "v1"
 status = "Drafted"
 notes = """Low fan-out: exactly three direct readers of the moved doc - check_flows (this row, --strict structural validation), gen_okf (title/summary extraction into the okf bundle) and traj_parse (dashboard render). A closed, nameable set, not a published contract."""
@@ -653,7 +683,10 @@ notes = """Low fan-out: exactly three direct readers of the moved doc - check_fl
 owner = "CMP-009"
 consumers = ["CMP-007", "external:downstream adopter"]
 channel = "file"
-data = "root-level Markdown plus everything under docs"
+data = """
+the hand-written documentation set: the root Markdown files
+and everything under the documentation directory, offered as one navigable
+set, the root README carrying the singleton PROJECT-VISION: tag"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -664,7 +697,13 @@ notes = """Published contract, not a single consumer: this row and check_doc_ref
 owner = "CMP-006"
 consumers = ["CMP-007"]
 channel = "file"
-data = "Gate: warn | fail; Direction: lower-better | higher-better"
+data = """
+the performance-budget registry, comma-separated: a leading
+# comment block, then the header PB-ID, Metric, Refs, Budget, Unit,
+Tolerance, Direction, Tier, Gate, Owner, Notes and one row per budget;
+Refs names the requirement or design rows the budget bounds; Direction is
+lower-better or higher-better; Gate is warn or fail; Tier is the run tier
+it is compared in, Smoke, Full or Release"""
 version = "v1"
 status = "Drafted"
 
@@ -953,7 +992,9 @@ notes = "built and consumed together; same population as IF-022/049 - this row's
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 every floor holds or unmeasured · 1 below floor, absent module, or corrupt input"
+data = """
+0 every floor holds, or nothing was measured · 1 below floor,
+absent module, or corrupt input"""
 version = "v1"
 status = "Drafted"
 
@@ -961,7 +1002,10 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "file"
-data = "one line: module path then minimum percent"
+data = """
+the per-module line-coverage census: one line per module, a
+repository-relative module path, whitespace and the minimum line-coverage
+percent; blank lines and # comments, whole-line or trailing, ignored"""
 version = "v1"
 status = "Drafted"
 notes = """The far side is the declared census file; the pytest-cov JSON is the run artifact the contract also names, and it is transient (check.py clears it before a covered run). check_coverage is the SOLE parser of the JSON content. check.py is deliberately NOT an endpoint here: it touches the report only as a constant and an unlink - lifecycle ownership, not content consumption - and a dependency analysis that sent a coverage-format change to check.py on the strength of this row would send it to a module that never parses the format."""
@@ -981,7 +1025,9 @@ rationale = """The seam exists because a second reader needs the same facts: tes
 owner = "CMP-007"
 consumers = ["CMP-007", "CMP-006"]
 channel = "file"
-data = "one line: path then em dash then reason"
+data = """
+the declared absences: one <path> — <reason> entry per line,
+blank lines and # comments ignored"""
 version = "v1"
 status = "Drafted"
 notes = """Built and consumed together. Every reader parses the file through kitlib.config.declared_absences, its one reading: check_doc_refs (read_declared_absences, which gen_arch_map also calls), trace (_declared_absences) and tests/test_dogfood_sync.py, which loads the file as its SCAFFOLD_OMISSIONS declaration through check_doc_refs' loader. check_vocab is NOT one: it carries the filename in a byte-scan inclusion set (TEXT_NAMES) and never parses the `<path> — <reason>` grammar this contract defines. check_need_form.py compares prose only, not a read."""
@@ -1160,7 +1206,9 @@ notes = """The guarded import lives in traj_parse, its one home, so the seam is 
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 warn-first · 1 under --strict"
+data = """
+0 findings printed, warn-first · 1 findings under the strict
+flag"""
 version = "v1"
 status = "Drafted"
 
@@ -1425,7 +1473,7 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 warn-first · 1 under --strict"
+data = "0 warn-first · 1 under the strict flag"
 version = "v1"
 status = "Drafted"
 

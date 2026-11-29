@@ -21,7 +21,7 @@ _108 source(s) declare 238 seam(s); 238 carry a stated contract._
 ### `docs/README.md`
 _row of record in requirements/interfaces.toml)._
 
-**IF-030** — the hand-written documentation tree, offered as one navigable set — the repo's root-level `*.md` files plus everything under `docs/`. Every intra-repo link and same-file anchor in it must resolve; a doc no path reaches from an entry root is an orphan unless a declared orphan class covers it; the root README carries the singleton `PROJECT-VISION:` tag exactly once and cites every Must/Should stakeholder need; and a doc linking a non-doc file committed more recently than the doc itself is reported as a staleness hint. A broken link and a missing or duplicated vision tag are hard findings; an orphan warns; the staleness hint never reaches an exit code. History under `docs/archive/` is exempt from the orphan and staleness rules and link-checked like everything else.
+**IF-030** — the hand-written documentation set: the root Markdown files and everything under the documentation directory, offered as one navigable set, the root README carrying the singleton PROJECT-VISION: tag
 
 ### `docs/agents-enabled`
 _Enabled agent routing (WI-107) — the CONSENT surface: this file's PRESENCE_
@@ -36,12 +36,12 @@ _The ai-template META-repo's own routing registry (WI-107; cross-provider WI-109
 ### `docs/coverage-floors`
 _docs/coverage-floors — per-module line-coverage floors (WI-279)._
 
-**IF-070** — the per-module line-coverage census. One non-comment line is a repo-relative module path, whitespace, and the minimum line-coverage percent; blank lines and `#` comments, whole-line or trailing, are ignored, so a floor can carry its why-note. A declared module measured below its floor fails the comparator, and so does a declared module absent from the coverage report — a floor whose module vanished from measurement is never a quiet pass. A malformed line fails it too. No declared floor at all, an absent report, or a run at a tier that measures no coverage exits zero.
+**IF-070** — the per-module line-coverage census: one line per module, a repository-relative module path, whitespace and the minimum line-coverage percent; blank lines and # comments, whole-line or trailing, ignored
 
 ### `docs/declared-absences`
 _Paths this repo deliberately does NOT carry, each with the reason (WI-308)._
 
-**IF-072** — the paths this repo deliberately does not carry, one `<path> — <reason>` entry per line, with blank lines and `#` comments ignored. A reference in prose to a listed path is reclassified as untraced with the declared reason quoted back, in place of dangling. Fail-soft in the safe direction: an absent file, and a line carrying no separator, declare nothing and leave the path dangling, so a malformed entry can never silence real rot. A reason opening `LIFECYCLE:` declares a path whose presence is a legal state and is exempt from the materialize guard; any other listed path that exists on disk is a finding.
+**IF-072** — the declared absences: one <path> — <reason> entry per line, blank lines and # comments ignored
 
 ### `docs/log.d/README.md`
 _(process.md §8; rows of record in ../requirements/interfaces.toml)._
@@ -83,12 +83,12 @@ _docs/requirements/open-items.toml — the owner decision registry._
 ### `docs/requirements/performance-budgets.csv`
 _docs/requirements/performance-budgets.csv — the PB-### budget registry._
 
-**IF-031** — the performance-budget registry as a CSV medium. One row per budget under the header `PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes`; `Refs` back-links the SR, LLR or module path the budget bounds and an unknown ref is a finding; `Direction` is `lower-better` or `higher-better`; `Gate` is `warn` or `fail`; `Tier` names the run tier the budget is compared in (Smoke, Full or Release). The comparator reads each in-tier row against the measured-metrics JSON and the committed baseline; a `-000` id is the shipped example and inert; an absent file is no budgets. This leading `#` block is a comment header every kit reader strips before the header row, never data.
+**IF-031** — the performance-budget registry, comma-separated: a leading # comment block, then the header PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes and one row per budget; Refs names the requirement or design rows the budget bounds; Direction is lower-better or higher-better; Gate is warn or fail; Tier is the run tier it is compared in, Smoke, Full or Release
 
 ### `docs/runtime-flows.md`
 _row of record in requirements/interfaces.toml)._
 
-**IF-029** — the authored runtime-flow narrative, read as a checked structure. A heading named "Runtime flows" INSIDE the document opens the section (the document title does not count), the section holds at least one fenced mermaid diagram, and every diagram cites at least one SR or LLR id that exists in the registries. A cited `-000` placeholder id satisfies the citation rule and is never resolved, so a fresh scaffold passes from the start; the no-placeholders mode instead flags every such cite. Each heading owning a mermaid fence is one titled flow, which is the unit the dashboard embeds and the export summarizes.
+**IF-029** — the authored runtime-flow document, read as a checked structure: a heading named Runtime flows inside the document opens the section; the section holds fenced mermaid diagrams, each citing requirement or design-row ids; each heading owning a mermaid fence is one titled flow
 
 ### `docs/stack.ini`
 _docs/stack.ini — the kit meta-repo's own product toolchain, declared once._
@@ -142,7 +142,7 @@ _(process.md §8; rows of record in the adopting repo's interfaces registry)._
 
 **IF-025** — the declared source root read as the AST-INVENTORY surface. Every `*.py` beneath it offers, from its own syntax tree, a module summary, its public symbols with their signatures, the in-tree modules it imports and the seam ids its `Contracts:` marker declares — the material for the symbol map and the internal-import diagram. A file that cannot be decoded fails the generating pass loudly and is dropped from the advisory readers rather than silently mis-reported; a module contributing no summary, import, contract or symbol is skipped instead of rendered empty.
 
-**IF-026** — the same root read as the STUB-DETECTION surface, by an independent walk. Each `*.py` offers its public functions and methods, and one whose body after an optional docstring does nothing at all is listed. Warn-first: found stubs exit zero, and only the strict flag makes them fail, so a legitimately tiny function is never mistaken for an unfinished one.
+**IF-026** — the source root read as the stub-detection surface: each Python file offers its public functions and methods
 
 ### `project-trajectory/skills/README.md`
 _row of record in the adopting repo's interfaces registry)._
@@ -275,43 +275,43 @@ _check_complexity.py — the stdlib cognitive-complexity + SLOC census._
 ### `scripts/check_coverage`
 _Per-module coverage floors: stop the global floor hiding weak high-risk modules._
 
-**IF-069** — LLR-098's obligation delivered as a CLI here — the gate verdict the harness reads back. FAIL-CLOSED in four directions, each exiting 1: a declared module measured below its floor, a DECLARED floor whose module is absent from the report, a malformed floors file, and a corrupt report — a declaration whose subject vanished from measurement must never quietly pass. 0 is returned when every floor holds, when none is declared, when the report is absent because the run measured nothing, and when `--tier` names one of `--skip-tiers` — that tier skip taken WITHOUT reading the report, so a stale one an earlier covered run left behind cannot be graded as a current pass. Every module judged is named on stdout, but the verdict is the code.
+**IF-069** — 0 every floor holds, or nothing was measured · 1 below floor, absent module, or corrupt input
 
 ### `scripts/check_doc_refs`
 _Doc reference validation — prose that names dead files or symbols (Thread 49)._
 
-**IF-008** — LLR-038's obligation delivered as a CLI here. Prints the dangling findings it can defend, the untraced count it cannot, and the per-tier totals, naming every finding by `file:line` and the token at fault. WARN-FIRST: the run exits 0 with findings printed unless `--strict`, which gates on DANGLING alone — an untraced path is counted and reported and never gates. A tier with no scannable input skips cleanly rather than failing, so a non-Python stack and a scaffold with no registries both pass.
+**IF-008** — on standard error, one check_doc_refs: WARN - line per dangling finding, naming its file and line and the token at fault; on standard output, a line saying the symbol tier is skipped when there is no symbol inventory, then one summary line, check_doc_refs: OK - ... or check_doc_refs: <n> dangling reference(s), each giving the untraced count when there is one
 
 ### `scripts/check_docs`
 _Doc navigability & staleness check: keep the hand-written doc set honest._
 
-**IF-002** — LLR-012's obligation delivered as a CLI here. Exits 1 on a broken intra-repo link, a root-README finding, or — under `--strict-orphans` — a genuine orphan, and 0 otherwise; every other class this scan reports (orphan warnings, the staleness hint, the status-surface structure warnings) prints and never touches the exit code. An absent optional input is a clean skip, not a failure, so a fresh scaffold passes.
+**IF-002** — 0 pass · 1 a broken link, a root README finding, or an orphan under the strict-orphans flag
 
 **IF-077** — `parse_doc(path) -> {"links": ..., "anchors": ...}` — one Markdown document's outbound links and the anchor set it exposes, the anchors produced by THIS module's slugifier. A caller resolving the anchor half of a `doc#anchor` reference joins on that set rather than writing a second slugifier, so the same reference can never resolve here and dangle there. The import is safely OPTIONAL: this module is absent from a partial scaffold, and a caller that cannot import it is expected to degrade to the path half alone rather than fail.
 
 ### `scripts/check_figures`
 _Declared-figure provenance — a driven figure carries its command and revision_
 
-**IF-086** — the declared-figure provenance verdict, delivered as a CLI. It reports every `fig:` marker that does not name its provenance — a measured figure missing `cmd=` or `rev=`, a derived figure missing `derived=` — over the root and `docs/**` Markdown surface plus `docs/stack.ini`, naming the file and line of each. It ships WARN-FIRST: exit 0 with the findings printed, exit 1 only under `--strict`. The claim it makes is DECLARED figures carry provenance, never that all figures do: detection is opt-in by marker, an unmarked figure is out of scope, a `fig-ok` line is prose about the convention, and a marker whose values are wholly placeholder tokens declares nothing. It never runs a recorded command and never re-derives a number — presence, never truth.
+**IF-086** — 0 findings printed, warn-first · 1 findings under the strict flag
 
 ### `scripts/check_flows`
 _Design-time runtime-flow check: the DevStg-Tests reviewer reads diagrams, not CSV rows._
 
-**IF-003** — the harness runs this CLI as one gate step and reads its exit code: 0 the Runtime flows section is present, carries at least `--require` mermaid diagrams, every diagram cites an SR or LLR id, and every cited SR/LLR/SN/TC id exists in the registries; 1 any of those fails, with one `check_flows: FAIL - ...` line per problem naming it; 2 a usage error. A missing doc and a doc whose section heading was deleted both fail — the document TITLE does not satisfy the heading — so the step cannot pass by finding nothing to check. `-000` placeholder ids satisfy the cites-an-id rule and are never validated, until `--no-placeholders` flags them instead.
+**IF-003** — 0 pass · 1 findings · 2 usage
 
 ### `scripts/check_need_form`
 _Need-form check: stakeholder-need cells stay in stakeholder language._
 
-**IF-121** — the need-form verdict, delivered as a CLI. It scans SN `need` cells only — never `why`, never `acceptance`, never a `-000` example — and reports the row and the offending phrase for each of three token classes: an internal repo path, an implementation-only identifier, and a process citation. A token listed in `docs/need-form-allow` with a reason is silenced; a malformed allow line declares nothing, so a broken entry can only fail to silence a finding and never silence one by accident. An absent registry is a clean skip; a registry that is present but yields zero scannable `need` cells is reported VACUOUS, never clean, because zero rows reading as a clean tier on exactly the registry this guards is the false pass the harness exists to prevent. Severity is WARN-FIRST at every stage in the shipped wiring — exit 0 with findings printed; `--strict` is a per-repo choice and exits 1.
+**IF-121** — 0 warn-first · 1 under the strict flag
 
 ### `scripts/check_perf`
 _Performance budget & regression comparator: track the numbers, alert on drift._
 
-**IF-004** — the harness runs this CLI as one gate step and reads what it prints. Every budget that is not clean gets one line — `check_perf: <status> - <PB-ID> <metric>: <reason>` — naming its absolute or regression verdict and the measured number against the budget or the baseline band; a `Gate=fail` budget with no measurement this run is reported WARN rather than passing over in silence. The run then closes on exactly one summary line, `check_perf: OK - <summary>` or `check_perf: FAIL - <summary>`. The vacuous cases speak in the same voice rather than printing nothing: no budget rows is `OK - no performance budgets to compare`, and budgets with no metrics file is `SKIP -` naming the path the product measurement step owes.
+**IF-004** — one line per budget that fails or warns, check_perf: <status> - <PB-ID> <metric>: <reason>; then one summary line, check_perf: OK - <summary> or check_perf: FAIL - <summary>; with no budget rows the one line check_perf: OK - no performance budgets to compare, and with no metrics file one check_perf: SKIP - line naming where the metrics were expected
 
-**IF-147** — the gate verdict the harness reads back from this CLI. 0 covers every non-breaching outcome — no budget rows at all, budgets with no metrics file, a clean comparison, and any number of WARN or SKIP results, including a `Gate=fail` budget this run did not measure. 1 is returned only when at least one in-tier result is FAIL: a `Gate=fail` budget past its absolute budget for its `Direction`, or regressed beyond its `Tolerance` band against the committed baseline. The `--update-baseline` writer arm compares nothing and returns 1 when there are no metrics to write from.
+**IF-147** — 0 OK, SKIP or WARN · 1 a fail-level budget breached in the run tier, or the baseline update with no metrics
 
-**IF-167** — `docs/test/perf-report.md`, rewritten whole by every run that reaches a comparison and written by no other — the no-budgets, no-metrics and `--update-baseline` arms return before it. `--report` moves the path and changes nothing else. It carries one table row per in-tier budget — status, PB id, metric, measured, baseline, delta against baseline, budget, direction, gate — then a findings list naming the reason for each FAIL and WARN. A regenerated composite; the reviewed truth is the budgets registry and the baseline diff.
+**IF-167** — the performance report, Markdown: one table row per in-tier budget giving its status, budget id, metric, measured value, baseline, delta against the baseline, budget, direction and gate; then a findings list naming the reason for each failing and each warning budget
 
 ### `scripts/check_privacy`
 _Secrets + privacy-leak lint — the deterministic floor (stdlib only)._
@@ -334,7 +334,7 @@ _check_readability.py — the per-change readability report over declared measur
 ### `scripts/check_stubs`
 _No-stub / substance detector: flag implementations that only *exist* (process.md §4 DevStg-Impl)._
 
-**IF-006** — LLR-016's obligation delivered as a CLI here. It lists the public symbols whose bodies do nothing, writes a composite report, and prints one WARN line per finding. WARN-FIRST: findings exit 0, and only `--strict` turns the same findings into exit 1, because the real call is the human inspection the criterion names and a legitimately tiny pure function must not be mistaken for an unfinished one. A stub's shape is language-specific, so this ships product-layer, outside the required floor — a repo that does not wire it pays nothing.
+**IF-006** — 0 pass or warn · 1 a stub found under the strict flag
 
 ### `scripts/check_test_first`
 _check_test_first.py — the test-first order, read from committed history._
@@ -424,7 +424,7 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
 **IF-010** — this generator's own invocation surface. `--doc`, `--cli-doc` and `--contracts-doc` are repeatable targets, each spliced in place between its marker pair; `--src` is repeatable and defaults to `src`; `--mode files` fills the same MODULE MAP block from file rows when no parser is handy. `--check` writes nothing and only reports; `--strict-parse` grades the scanned tree for parseability independently of staleness; `--backlink-coverage` is a report mode needing no `--doc`, measuring reverse `Implements:` coverage against the declared `[checks] backlink_coverage_min` minimum, with `--strict-backlinks` promoting a below-minimum reading from a warning.
 
-**IF-028** — the `sym:` ORACLE. `scan_inventory(src_roots, strict=False)` yields one `(rel, summary, imports, contracts, rows)` record per module of the declared src tree; its public FUNCTION rows are the inventory a `sym:<module>.<name>` reference is held to. A module that cannot be read or parsed is recorded as a parse error instead of ending the walk, so one broken file costs its own rows rather than the run.
+**IF-028** — request: the declared source roots, and whether a module that cannot be read ends the walk; answer: one record per module of the source tree, its path, summary, imports, contract declarations and public function rows, a module that will not parse recorded with a parse-error summary
 
 **IF-131** — the ARCH-INVENTORY and seam-declaration grammar the spine checks read. `scan_inventory(src_roots)` hands the coverage, containment and cross-component rules the live source AST, and `contracts_grammar_findings`, `file_contracts`, `file_grammar_findings`, `header_files`, `source_files` and `ContractsGrammarError` hand them the `Contracts:` marker, the `Contract IF-###:` body grammar and the scan surface they read. `resolve_import(token, importer, modules, packages)` names the one module an inventory import token reaches from its importer, or None for a token that names no module, names several, or climbs past the top; `package_paths(src_roots)` gives the `packages` it reads, the module paths whose file is an `__init__.py`. Every entry point is optional at the call site: an absent or older copy of this module degrades those rules to silence rather than breaking a run that also serves the pre-commit hook. `read_test_tags(root, tests_dir, live_tcs)` is the one exception. It hands the test-file tag rule `({TC id: sorted node ids}, [finding])`, each finding carrying `file`, `line`, `shape` (`misplaced`, `malformed`, `unknown` or `unreadable`) and `detail`, and its caller keeps no guard for an older copy, so a stale module fails loudly and never reads as a tree with no tags.
 

@@ -149,6 +149,20 @@ def test_cli_passes_when_all_floors_hold(tmp_path):
     assert "all 2 module floor(s) hold" in proc.stdout
 
 
+def test_cli_names_each_module_it_judges(tmp_path):
+    # Each judged module gets its own line, a held floor as well as a failed
+    # one (WI-1025: the comparator body's clause, moved to LLR-098).
+    report = _report(tmp_path / "c.json", {MOD: 80.0, GATE: 30.0})
+    floors = _floors(tmp_path / "f", MOD + " 74\n" + GATE + " 40\n")
+    proc = _run(tmp_path, report, floors)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    assert any(ln.lstrip().startswith("OK") and ln.endswith(MOD) for ln in lines), lines
+    assert any(ln.lstrip().startswith("FAIL") and ln.endswith(GATE) for ln in lines), (
+        lines
+    )
+
+
 def test_cli_fails_on_a_breach(tmp_path):
     report = _report(tmp_path / "c.json", {MOD: 73.9, GATE: 45.0})
     floors = _floors(tmp_path / "f", MOD + " 74\n" + GATE + " 40\n")
