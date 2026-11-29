@@ -5,6 +5,26 @@ from `refactor_again` at `38c34ddcb`. `planmode = "single"`: this commit
 carries the plan alone, and nothing else changes until the coordinator's
 go-ahead.
 
+## Coordinator's rulings (2026-11-28, on this revision)
+
+Approved for the build, with D4 changed:
+
+- **D1, D2, D3, D5, D6, D7, D8, D9: confirmed as proposed.** `verifies =
+  ["LLR-242", "LLR-516", "IF-230"]`. A `Drafted` interface blocks nothing
+  here: the parent-first rule reads only the four spine tiers, and 195
+  accepted test cases already name a `Drafted` interface.
+- **D4: the alternative is taken.** LLR-242's `detail`, first sentence only,
+  becomes "The boundary half of the assumption gate reports no finding when
+  the project declares no frame." Every other sentence of LLR-242, and its
+  status, stay as they are; TC-237 is not touched. The eleventh sitting named
+  the tension explicitly, and a one-word clarification at the source, stating
+  what the code does, costs one re-acceptance and avoids a second return.
+  Committed as text only; no act is taken on the branch.
+- **D10: moot.**
+
+Acts owed after the build: TC-639's first acceptance, and LLR-242's
+re-acceptance (an amendment to an `Accepted` row's `detail`).
+
 Read in full: the spec `docs/work/queued/WI-1081-tc639-gate-steps.md`; its
 scope critique `docs/reviews/2026-11-28-scope-critiques/WI-1081.md`; the
 eleventh sitting's verdict (the specref), TC-639's line, the LLR-516 and
