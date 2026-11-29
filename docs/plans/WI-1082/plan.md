@@ -1,9 +1,35 @@
-# WI-1082 plan, revision 1: the carrier migration keeps a row's own channel beside retired cells, and a converting run that finds a loss writes nothing
+# WI-1082 plan, revision 2: the carrier migration keeps a row's own channel beside retired cells, and a converting run that finds a loss writes nothing
 
 Written in the worktree `D:/ai-template-wt-wi1082`, branch `maint/wi-1082`,
-cut from `refactor_again` at `11b29c30f`. `planmode = "single"`: this commit
-carries the plan alone, and nothing else changes until the coordinator's
-go-ahead.
+cut from `refactor_again` at `11b29c30f`. `planmode = "single"`: revision 1
+(`a551fd5b4`) carried the plan alone. Revision 2 records the coordinator's
+rulings, and the build follows it.
+
+## Coordinator's rulings (2026-11-28, on revision 1)
+
+- **Approved**, with D7 changed. D1 to D6 and D8 to D13 are confirmed as
+  proposed.
+- **D7: the alternative.** TC-159 is amended here, so its next sitting reads
+  it whole, and a known-false clause must not go into a re-acceptance (row
+  rule 2). Its corruption list is narrowed to the classes a test TC-159 names
+  drives and the detector refuses, each confirmed by test name in section 4's
+  clause accounting. The Deliverable's acts owed record it as a MEANING
+  change, with one line saying SR-147's re-typed and truncated clauses are
+  left to a follow-up row the coordinator files from F1 and F2. LLR-165 is
+  kept as planned: it does not claim the re-typed class.
+- **The same rule, applied by the builder to two more of TC-159's clauses**
+  (section 4, for the coordinator to confirm at review). Today's "converts
+  the live spine ... for every row of every tier" converts nothing: the live
+  repository holds no legacy source. The round trip is now driven on a tree
+  holding every tier. Its `expected`, "Satisfies SR-147 AcceptanceCriteria",
+  claims the criterion's re-typed half, which F2 shows unmet. It is restated
+  as the driven observables. A re-ordered cell is also undriven, so it joins
+  the follow-up row's list.
+- **F1 and F2** are filed by the coordinator on trunk as one row (the
+  comparison refuses a re-typed value and a spine cell past its header, with
+  tests for the re-typed and truncated classes, restoring TC-159's list).
+  **F3** is recorded only. All three stay in the Deliverable's "Found, not
+  fixed", F1 and F2 named as filed by the coordinator.
 
 Read in full: the spec `docs/work/queued/WI-1082-carrier-channel-and-loss.md`;
 its scope critique `docs/reviews/2026-11-28-scope-critiques/WI-1082.md`; F-4's
@@ -319,7 +345,8 @@ each source's bytes unchanged.
 the three spine CSVs, `open-items.csv` and `agents.csv` (with a comment
 line). `convert(root, write=True)` returns `findings == []` and `written` in
 the conversion order (the six paths of M4). Each file's bytes equal literal
-expected text. The test passes today, because "as today" is its claim. It
+expected text, and each reads back with `tomllib` (revision 2: this test now
+carries TC-159's every-tier round trip, section 4). The test passes today, because "as today" is its claim. It
 would fail on a dropped, reordered or re-encoded write. The build records it
 failing against a deliberate breakage (the pending list reversed) and passing
 restored, as slice 4's round 1 did for its new assertions.
@@ -578,37 +605,97 @@ Row rules:
 > REFUSED with a finding naming the row and field, so the clean result is
 > evidence rather than a check that cannot fail.
 
-Amended. The two code names are scrubbed: "tomllib" (a module) and "the
-carrier-converter suite" (the test module, by description). One sentence is
-appended:
+**Revision 2 (the coordinator's D7 ruling, below).** Revision 1 kept the
+inherited corruption list. The ruling narrows it to the classes a test TC-159
+names drives and the detector refuses, and the same rule reaches two more
+clauses of today's text, so they are corrected too.
 
-> Convert the live spine, re-parse the emitted TOML with the standard TOML
-> reader and assert the round-trip is cell-for-cell identical to the source
-> for every row of every tier, then DRIVE the loss detector against
-> corruption classes (a dropped row, a dropped field, a truncated value, a
-> re-typed value, a mangled ref list) and assert each is REFUSED with a
-> finding naming the row and field, so the clean result is evidence rather
-> than a check that cannot fail. Run the conversion writing over a tree
-> holding a spine registry that loses a cell beside an off-spine registry
-> that converts clean, over a tree holding the reverse, and over a tree whose
-> need, spine and off-spine registries all convert clean.
+Amended `method`:
 
-`expected` today: "Satisfies SR-147 AcceptanceCriteria". Amended:
+> Convert, writing, a tree holding the need, spine and off-spine registries,
+> and assert the run reports no finding and writes each converted registry,
+> which the standard TOML reader re-parses, so the round trip is
+> cell-for-cell identical to the source for every row of every tier; run the
+> check mode over the live repository, whose registries are already
+> converted, and assert it reports no finding. Then DRIVE the loss detector
+> against corruption classes (a dropped row, a dropped field, a changed prose
+> value, a changed integer value, a reference lost from a ref list) and
+> assert each is REFUSED with a finding naming the dropped row or the changed
+> field, so the clean result is evidence rather than a check that cannot
+> fail. Run the conversion writing over a tree holding a spine registry that
+> loses a cell beside an off-spine registry that converts clean, and over a
+> tree holding the reverse.
 
-> Satisfies SR-147 AcceptanceCriteria. Each writing run over a registry that
-> loses a cell beside one that converts clean reports the loss, exits 1 and
-> writes neither converted registry; the writing run over registries that all
-> convert clean reports no finding and writes every converted registry beside
-> its source, each holding the text its conversion emits.
+Amended `expected`:
 
-Every clause of the method is kept. The inherited corruption list is kept as
-written (decision D7; see F2 for what it overstates). TC-159's `evidence`
-stays `tests/test_migrate_carrier.py`: the module's `Implements: TC-159`
-covers the new tests, as it covered slice 4's command test (decision D9).
+> The tree's conversion reports no finding and writes every converted
+> registry beside its source, each holding the text its conversion emits and
+> each re-parsing; the check mode over the live repository reports no
+> finding. Each corruption class is refused with a finding naming the dropped
+> row or the changed field. Each writing run over a registry that loses a
+> cell beside one that converts clean reports the loss, exits 1 and writes
+> neither converted registry.
 
-Row rules. (1) Scrubbed as above. (2) Each new observable is an assertion of
-the lossy or clean-run test. (3) Nothing it states goes beyond LLR-165
-amended.
+Clause accounting, each driven clause confirmed by the test that drives it
+(all in `tests/test_migrate_carrier.py`, which the module's `Implements:
+TC-159` names). The corruption classes were measured against the detector at
+`11b29c30f` (`D:/rt1082/probe.py` and a follow-up probe):
+
+- "Run the carrier-converter suite" and "tomllib": code names, scrubbed.
+- "it converts the live spine ... the round-trip is cell-for-cell identical
+  to the source for every row of every tier": **MEANING change.** The live
+  repository holds no legacy source (measured: none of the twelve paths the
+  converter reads exists), so a run over it converts nothing. Both of its
+  tests say so (`test_the_meta_repos_own_registries_convert_losslessly`,
+  `test_the_meta_repos_own_off_spine_registries_are_already_converted`).
+  The cell-for-cell round trip over every tier is now driven on a tree
+  holding every tier, by
+  `test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts`
+  (no finding, every file's bytes, each re-parsed). The live run is kept as
+  what it is: a check-mode run reporting no finding.
+- "re-parses the emitted TOML": the same new test reads each written file
+  back with the standard reader.
+- A dropped row: `test_a_missing_row_is_reported` (refused: `SR-999 missing
+  after conversion`).
+- A dropped field: `test_the_loss_detector_actually_bites[dropped-cell]`
+  (refused, names `title`).
+- **A changed prose value** (new name for what `[mangled-prose]` drives:
+  "add two numbers" becomes "add three numbers"): refused, names
+  `requirement`.
+- **A changed integer value** (`[changed-int]`: `phase = 3` becomes `phase =
+  4`): refused, names `phase`.
+- **A reference lost from a ref list**, narrowed from "a mangled ref list"
+  (`[lost-ref]`: `["SN-001", "SN-002"]` becomes `["SN-001"]`): refused, names
+  `sn_refs`. A ref list mangled into a joined string
+  (`"SN-001;SN-002"`) compares clean (F2), so the wider name is not true.
+- **"A truncated value" and "a re-typed value": cut.** No test drives
+  either. A truncated value is refused when planted (measured), but nothing
+  plants one. A re-typed value compares clean (F2). Both are left to the
+  coordinator's follow-up row.
+- "Naming the row and field" becomes "naming the dropped row or the changed
+  field": the missing-row test asserts the row id, and the detector test
+  asserts the field.
+- "So the clean result is evidence rather than a check that cannot fail":
+  kept.
+- `expected`'s "Satisfies SR-147 AcceptanceCriteria": **MEANING change,
+  restated as the observables the tests drive.** SR-147's criterion says a
+  dropped, truncated, re-typed or re-ordered cell is refused. A re-typed cell
+  is not refused (F2), and no test drives a truncated or a re-ordered cell (a
+  re-ordered ref list is refused when planted, measured). Claiming the whole
+  criterion would put the known-false clause back. SR-147's re-typed,
+  truncated and re-ordered clauses are left to the coordinator's follow-up
+  row from F1 and F2.
+- New: the two lossy writing runs and the clean writing run.
+
+TC-159's `evidence` stays `tests/test_migrate_carrier.py`: the module's
+`Implements: TC-159` covers the new tests, as it covered slice 4's command
+test (decision D9).
+
+Row rules. (1) Scrubbed as above. (2) Every observable is an assertion of a
+test named above. (3) Nothing it states goes beyond LLR-165 amended (the
+converter's comparison and LOSSY refusal, its write rule) or SR-147 (the
+round trip proven before the conversion is written). It now states less of
+SR-147's criterion than before, which a test case may.
 
 ## 5. The RESYNC entry (Done-when 4)
 
@@ -720,7 +807,11 @@ record is needed: the rows state every choice made here.
 - TC-629 `method` and `expected` (its `evidence` is regenerated, a traced
   cell);
 - LLR-165 `detail` and `rationale`;
-- TC-159 `method` and `expected`.
+- TC-159 `method` and `expected`, a MEANING change (revision 2): the
+  corruption list narrowed to the driven classes, the live-spine clause
+  corrected, and the SR-147 pointer restated as the driven observables.
+  SR-147's re-typed, truncated and re-ordered clauses are left to the
+  coordinator's follow-up row from F1 and F2.
 
 ## 7. Found, not fixed (for the coordinator to file or dismiss)
 
@@ -773,7 +864,8 @@ record is needed: the rows state every choice made here.
   drive (a dropped row, a dropped field, a changed prose value, a changed
   integer, a reference lost from a list). That would be a meaning change owed
   to TC-159's sitting, and it would leave "Satisfies SR-147
-  AcceptanceCriteria" claiming the re-typed half F2 shows unmet.
+  AcceptanceCriteria" claiming the re-typed half F2 shows unmet. *(Ruled:
+  the alternative. See "Coordinator's rulings" and section 4, revision 2.)*
 - **D8. IF-103's contract body gains the one write-order sentence**
   (section 2). IF-103 is `Drafted`, and the generated interface reference
   regenerates. The alternative is to leave the contract silent on the write
