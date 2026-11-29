@@ -13051,18 +13051,26 @@ seeded one.
 
 If you kept the `.toml` files from a converting run that printed `LOSSY`
 lines, each registry those lines named lost the cells they named; the others
-converted clean. For each registry named:
+converted clean. The rerun below rewrites every registry whose `.md` or `.csv`
+source is beside its `.toml`, not only the named ones, so keep and reconcile
+each of those:
 
-1. Bring back its `.md` or `.csv` source. It is still beside the file unless
-   you removed it; if you did, `git show <commit before the conversion>:<source
-   path> > <source path>`.
-2. Move the kept `.toml` aside.
-3. Fix the source rows the findings name.
+1. Bring back the `.md` or `.csv` source of each registry the `LOSSY` lines
+   named. It is still beside the file unless you removed it; if you did, `git
+   show <commit before the conversion>:<source path> > <source path>`.
+2. Fix the source rows the findings name.
+3. List the registries the rerun will rewrite. The converter converts exactly
+   the registries whose source file exists, and `python
+   <kit>/scripts/migrate_carrier.py --root . --check` prints one `<source> ->
+   <file>` line for each, whether or not it reports the round trip clean.
+   Move every listed `<file>` aside: the named ones, and any clean one whose
+   source is still beside it.
 4. Run `python <kit>/scripts/migrate_carrier.py --root . --check` until it
    reports `round-trip clean.`, then run it without `--check`.
-5. Diff the new `.toml` against the one you kept (`git diff --no-index`). The
-   diff shows what the lossy write lost and what you have edited since. Carry
-   your later edits across before you remove the source again.
+5. Diff each new `.toml` against the copy you moved aside (`git diff
+   --no-index`). For a named registry the diff shows what the lossy write lost
+   and what you have edited since; for any other, what you have edited since.
+   Carry your later edits across before you remove the sources again.
 
 Nothing to do if every converting run you kept ended `round-trip clean.`
 
