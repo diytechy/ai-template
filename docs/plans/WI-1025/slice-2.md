@@ -3976,3 +3976,24 @@ set went red, and it did not.
   exit 0, `check_resync: OK, 36 shipped path(s) changed; entry anchored at
   f8b91907ad577ae2c81f2997298fcf333007cd59`.
 <!-- fig: cmd="python -m pytest -q -n 6 <the 35 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root ." rev="the worktree at 7a4ea7c0a with these commits' changes, before they were committed" -->
+
+## 20. The review
+
+Three rounds, each read by OpenAI Sol (`gpt-6.1-sol`, low, via `codex exec`)
+and Gemini Hydrogen (prose, through the Antigravity CLI), as the queue drill's
+coordinator ran them on 2026-11-29.
+
+- **Round 1**, over `f8b91907a..6aace6fbb`, Sol in two halves (code; registries
+  and documents). Hydrogen: `VERDICT: APPROVE findings=0`. Sol, code half:
+  `CHANGES-REQUESTED findings=3`. Sol, registry and document half:
+  `CHANGES-REQUESTED findings=2`. All five were adopted and fixed (19.2). The
+  coordinator also confirmed that each of the 34 changed scripts has the same
+  syntax tree at base and tip once docstrings are removed, and that the two
+  hooks and the dev-setup template differ only in comment lines.
+- **Round 2**, narrow, over `6aace6fbb..7a4ea7c0a`. Hydrogen:
+  `VERDICT: APPROVE findings=0`. Sol: `CHANGES-REQUESTED findings=1` (the
+  RESYNC entry overclaimed the help text). Adopted and fixed (19.6).
+- **Round 3**, narrow, over `7a4ea7c0a..91f55d828`. Sol:
+  `VERDICT: APPROVE findings=0`. Hydrogen: `VERDICT: APPROVE findings=0`.
+
+Slice 2 is ready to merge. Its rows and cases go to two sittings (section 18).
