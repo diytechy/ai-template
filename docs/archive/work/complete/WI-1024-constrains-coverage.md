@@ -192,6 +192,11 @@ fix is `d40bccd97` (slice 5 §7).
    work-item reference or the example item, which LLR-288 does not state.
 3. and 4. The plan's §12 documents no slice had carried are carried (above).
 
+**Slice 5's review round 2** (narrow, over `71a5ca311..0c94a8db4`, round
+1's findings and the coordinator's rulings prepended): OpenAI GPT-6 Luna
+(code, standing in for Sol) `VERDICT: APPROVE findings=0`; Gemini Hydrogen
+(prose) `VERDICT: APPROVE findings=0`.
+
 **Found, not fixed.**
 
 - The six interfaces above have no constraining row (the coordinator files

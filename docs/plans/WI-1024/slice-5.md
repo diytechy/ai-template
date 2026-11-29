@@ -517,3 +517,8 @@ doc(s), 3866 intra-repo link(s), 0 broken.` `scripts/check_resync.py`:
 38c34ddcb...` (slice 5's entry names the spine questions and the two skills).
 Every `evidence` cell already current; the views were regenerated before the
 fix commit, which the hook passed. No watched file changed.
+
+**Round 2** (narrow, over `71a5ca311..0c94a8db4`, round 1's findings and the
+coordinator's rulings prepended): OpenAI GPT-6 Luna (code, standing in for
+Sol) `VERDICT: APPROVE findings=0`; Gemini Hydrogen (prose) `VERDICT:
+APPROVE findings=0`.

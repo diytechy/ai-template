@@ -60,3 +60,5 @@ records under `../plans/WI-1024/`.
 - **Byte deltas**: `PROCESS.md` 102,865 -> 103,059 (+194);
   `PROCESS_OPTIONS.md` 202,580 -> 202,221 (-359); the byte-budget skill
   4,644 -> 4,668 (cap 5,000).
+- **Review round 2** (narrow, over the fix): GPT-6 Luna and Hydrogen
+  APPROVE, findings=0.
