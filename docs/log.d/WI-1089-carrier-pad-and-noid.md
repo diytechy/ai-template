@@ -45,3 +45,4 @@ lines, the breakage runs and the acts owed.
   past-header line names an id-less row `''` (N-d).
 - Deferred open items: none — the operator owes no decision from this row;
   the amended rows go to the next sitting as owed acts.
+- **Review round 1:** Sol and Hydrogen APPROVE, findings=0.

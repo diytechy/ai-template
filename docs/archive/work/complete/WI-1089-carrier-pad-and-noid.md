@@ -241,6 +241,10 @@ re-accepted at the thirteenth sitting:
 No routed traced change was made to an `Accepted` row. TC-159's `evidence`
 stays the module.
 
+**Review round 1** (over `5c89676de..c94d83611`): OpenAI Sol
+(`gpt-6.1-sol`, low, via `codex exec`) `VERDICT: APPROVE findings=0`;
+Gemini Hydrogen (prose) `VERDICT: APPROVE findings=0`.
+
 ## Context
 
 Filed on trunk on 2026-11-28 by the queue drill's coordinator, from
