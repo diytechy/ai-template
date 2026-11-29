@@ -1324,6 +1324,37 @@ def test_keep_warm_skips_a_session_an_adjudication_holds(tmp_path):
     assert ping is None and reason.startswith("the session is leased to adjudicate:")
 
 
+def test_the_keep_warm_prepares_under_the_lock_and_carries_the_prepared_family(
+    tmp_path,
+):
+    """The keep-warm prepares the selected route while it holds the store
+    lock and before it takes any lease, and the ping it leases carries the
+    prepared launch's family and home."""
+    from types import SimpleNamespace
+
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    prepared = SimpleNamespace(family="ANTHROPIC", home={"CLAUDE_CONFIG_DIR": "h"})
+    asked = []
+
+    def prepare(route_id, account):
+        held = (keep.store_dir(tmp_path) / ".lock").exists()
+        asked.append((held, "lease" in _state(tmp_path)))
+        return prepared, ""
+
+    ping, reason = keep.take_warm_lease(
+        tmp_path,
+        ON,
+        now=10**10,
+        work_pending=True,
+        holder="keep-warm:x",
+        prepare=prepare,
+    )
+    assert reason is None and asked == [(True, False)]  # locked, nothing leased
+    assert ping.family == "ANTHROPIC" and ping.prepared is prepared
+    assert ping.home_env == {"CLAUDE_CONFIG_DIR": "h"}
+    assert _state(tmp_path)["lease"]["holder"] == "keep-warm:x"
+
+
 def test_keep_warm_pings_only_a_route_whose_adapter_bounds_one_turn(tmp_path):
     _adjudicate(tmp_path, ON, _claude_stream(10))
     seen = []
@@ -1382,10 +1413,11 @@ def test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it(
     )
     _adjudicate(root, ON, _claude_stream(10))
     minted = _state(root)["session_id"]
-    release, seen = threading.Event(), []
+    release, seen, asked = threading.Event(), [], []
 
     def slow(argv, root, timeout, **kw):
         seen.append(list(argv))
+        asked.append((timeout, kw.get("stdin_input")))
         release.wait(10)
         return 0, _claude_stream(11, sid=minted), False
 
@@ -1404,6 +1436,7 @@ def test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it(
     argv = seen[0]
     assert argv[argv.index("--resume") + 1] == minted
     assert argv[argv.index("--max-turns") + 1] == "1"
+    assert asked == [(300, "ack")]  # a 300-second wall, a one-word prompt
     (log,) = (root / "docs" / "iteration").glob("call_*.log")
     row = common.read_log_meta(log)
     assert row["role"] == "KEEP-WARM" and row["source-event"] == "keep-warm"
@@ -1454,6 +1487,31 @@ def test_the_run_end_records_a_ping_still_in_flight(tmp_path, monkeypatch):
     warmer.tick(work_pending=True)
     warmer.finish()
     assert committed == [1]
+
+
+def test_the_run_end_waits_out_a_ping_still_in_flight(tmp_path, monkeypatch):
+    """A ping still running when the run ends is waited out, then recorded
+    over a clean trunk."""
+    root = claimed_lane(tmp_path)  # a claimed lane commits its log (WI-960)
+    committed = []
+    monkeypatch.setattr(
+        svc.agent_common, "commit_telemetry", lambda *a, **k: committed.append(1)
+    )
+    _adjudicate(root, ON, _claude_stream(10))
+    minted = _state(root)["session_id"]
+    started, release = threading.Event(), threading.Event()
+
+    def slow(argv, root, timeout, **kw):
+        started.set()
+        release.wait(10)
+        return 0, _claude_stream(11, sid=minted), False
+
+    warmer = _warmer(root, slow)
+    warmer.tick(work_pending=True)
+    assert started.wait(10) and warmer.thread.is_alive()  # in flight
+    threading.Timer(0.3, release.set).start()
+    warmer.finish()
+    assert committed == [1] and not warmer.thread.is_alive()
 
 
 def test_a_keep_warm_ping_from_the_primary_checkout_spools_its_log(
@@ -1558,6 +1616,7 @@ def test_the_run_end_records_a_finished_ping_only_over_a_clean_trunk(
     assert lines == ["keep-warm: session log not recorded (the trunk is dirty)"]
     assert "the trunk is dirty" in capsys.readouterr().err
     assert not (tmp_path / "docs" / "iteration").exists()
+    assert not list(svc.spool_dir(tmp_path).glob("*.log"))  # nor spooled
 
 
 # --- WI-895: a ping whose session tree cannot be ended stops the run ------------
@@ -1621,6 +1680,7 @@ def test_over_a_dirty_trunk_the_unended_tree_is_raised_unrecorded(
     assert raised.value is exc
     assert committed == []
     assert not (tmp_path / "docs" / "iteration").exists()
+    assert not list(svc.spool_dir(tmp_path).glob("*.log"))  # nor spooled
     if end == "finish":
         assert "session log not recorded (the trunk is dirty)" in (
             capsys.readouterr().err

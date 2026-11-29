@@ -446,6 +446,37 @@ def test_drive_resumes_a_parked_branch_and_stalls_on_no_progress(tmp_path, capfd
     assert worker.calls == [("wi-401", "WI-401"), ("wi-401", "WI-401")]
 
 
+def test_a_dispatcher_poll_ticks_its_keep_warm_with_lanes_out(
+    tmp_path, capfd, monkeypatch
+):
+    """The dispatcher builds its keep-warm once per run and ticks it on its
+    polls, telling it whether lanes are out, and says each line it returns.
+
+    Implements: TC-268
+    """
+
+    class Warmer:
+        def __init__(self):
+            self.ticks = []
+
+        def tick(self, work_pending):
+            self.ticks.append(work_pending)
+            return ["keep-warm: a test line"]
+
+    warmer, built = Warmer(), []
+    monkeypatch.setattr(
+        drv.session_service,
+        "keep_warmer",
+        lambda root, cfg: built.append(cfg) or warmer,
+    )
+    root = parked_repo(tmp_path)
+    rc = drv.run(root, drive_args(stall_limit=2), worker=Recorder(outcomes=(0, 0)))
+    assert rc == 4
+    assert len(built) == 1 and len(warmer.ticks) >= 2 and True in warmer.ticks
+    captured = capfd.readouterr()
+    assert "keep-warm: a test line" in captured.out + captured.err
+
+
 def test_a_crashed_worker_stays_parked_and_the_next_cycle_resumes_it(tmp_path, capfd):
     # §A3 draws the line at DECIDED vs CRASHED. A crash (an exit code the
     # worker's own vocabulary does not contain) is deliberately NOT a hang: the

@@ -482,7 +482,7 @@ def test_a_keep_warm_ping_launches_one_route_snapshot(tmp_path, monkeypatch):
     the row the warmer SELECTED, whole: its model with its endpoint, never a
     mix with the changed row.
 
-    Implements: TC-330
+    Implements: TC-268, TC-330
     """
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     _registry(tmp_path, env="ANTHROPIC_BASE_URL=https://old.invalid")
@@ -628,7 +628,7 @@ def test_the_version_probe_runs_under_the_prepared_environment(tmp_path, monkeyp
 
 
 def test_keep_warm_never_warms_a_record_of_another_family(tmp_path, monkeypatch):
-    """Implements: TC-330"""
+    """Implements: TC-268, TC-330"""
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     sk._adjudicate(tmp_path, sk.ON, sk._claude_stream(10), account=TOK)  # ANTHROPIC
     _registry(tmp_path)
