@@ -28,7 +28,8 @@ conducting the run.
   and the plan's rulings section.
 - `ddd2b22b4`: the close-out.
 - `2ec3650f2`: review round 1's fix (below).
-- The commit after it: round 1's record.
+- `db504b0f1`: round 1's record.
+- The commit after it: round 2's record.
 
 **Done-when 1: the four steps named, and `verifies`.** The spec's mapping
 was confirmed from the code with no correction: the assumption-gate step is
@@ -149,7 +150,10 @@ After the fix:
 - `check_trajectory.py --root . --strict`: exit 0, "check_trajectory: clean
   (1078 work item(s), 953 done (88%), 37 cancelled, graph acyclic)."
 
-The coordinator runs a narrow round 2 over the fix.
+**Review round 2** (narrow, over `ddd2b22b4..2ec3650f2`, round 1's finding
+and the coordinator's ruling prepended, the rows TC-639 verifies given
+whole): OpenAI Sol `VERDICT: APPROVE findings=0`; Gemini Hydrogen
+`VERDICT: APPROVE findings=0`.
 
 ## Context
 

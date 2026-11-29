@@ -26,7 +26,9 @@ owed.
   ruling, all four steps are now named by their design-row terms alone
   (fix `2ec3650f2`), and `verifies` is unchanged. After the fix, TC-639's
   modules gave `42 passed in 22.66s`, and `trace.py --strict` and
-  `check_trajectory.py --strict` exited 0. A narrow round 2 follows.
+  `check_trajectory.py --strict` exited 0.
+- **Review round 2** (narrow, over the fix): Sol and Hydrogen APPROVE,
+  findings=0.
 - **Deviations from the spec:** none in scope. Done-when 1's parenthetical
   listed LLR-243 and LLR-244 "as the code confirms". Read strictly, no test
   drives either, so neither is named; IF-230, whose clauses the tests drive,
