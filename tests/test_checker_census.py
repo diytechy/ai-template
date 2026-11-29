@@ -229,13 +229,13 @@ def requirement_tree(title, requirement):
 class Promoted(NamedTuple):
     """One class the traceability check's strict flags promote: its planted
     tree, a fragment of its finding's line, the flags that promote it (the
-    composition its exit code reads), and the labels its finding's lines
-    carry when one of them is passed (otherwise the advisory label alone)."""
+    composition its exit code reads), and the label its finding's one line
+    carries when one of them is passed (otherwise the advisory label)."""
 
     files: dict
     fragment: str
     flags: frozenset
-    gated: frozenset
+    gated: str
 
 
 TRACE_PROMOTED = {
@@ -243,16 +243,16 @@ TRACE_PROMOTED = {
         requirement_tree("Adds and subtracts", TWO_SHALLS),
         "Requirement carries 2 'shall'",
         frozenset({"--strict"}),
-        frozenset({"FINDING (requirement form)"}),
+        "FINDING (requirement form)",
     ),
     "spine stand-alone": Promoted(
         requirement_tree("Adds (WI-001)", "The system shall add."),
         "Title cites 'WI-001'",
         frozenset({"--strict"}),
-        frozenset({"FINDING (spine stand-alone)"}),
+        "FINDING (spine stand-alone)",
     ),
-    # An acceptance-record finding is an integrity finding too, so under its
-    # flags the integrity class prints it again under its own name.
+    # An acceptance-record finding counts in the integrity class too, so both
+    # strict flags promote it; it still prints once, under its own class.
     "acceptance record": Promoted(
         {
             "docs/id-watermark": WATERMARK,
@@ -260,7 +260,7 @@ TRACE_PROMOTED = {
         },
         "act entry 1",
         frozenset({"--strict", "--strict-integrity"}),
-        frozenset({"FINDING (acceptance record)", "FINDING (integrity)"}),
+        "FINDING (acceptance record)",
     ),
 }
 # The three together: the advisory case's tree.
@@ -270,9 +270,10 @@ ALL_PROMOTED = requirement_tree("Adds and subtracts (WI-001)", TWO_SHALLS) | {
 
 
 def labels_on(out, fragment):
-    """The labels (each line's text before its first `: `) on the lines of
-    `out` that carry `fragment`."""
-    return {line.split(": ", 1)[0] for line in out.splitlines() if fragment in line}
+    """The label (the line's text before its first `: `) of each line of
+    `out` that carries `fragment`, in order: one entry per line, so a finding
+    printed twice shows twice."""
+    return [line.split(": ", 1)[0] for line in out.splitlines() if fragment in line]
 
 
 # Part 4: the tree with no optional input, and each run the harness makes (its
@@ -642,6 +643,6 @@ def test_the_traceability_check_labels_by_flag_in_process(
         got = _exit_of(trace.main)
         out = capsys.readouterr().out
         for name, case in TRACE_PROMOTED.items():
-            want = case.gated if case.flags & set(argv) else {"WARNING (advisory)"}
+            want = [case.gated if case.flags & set(argv) else "WARNING (advisory)"]
             assert labels_on(out, case.fragment) == want, (argv, name, out)
         assert got == code, (argv, out)

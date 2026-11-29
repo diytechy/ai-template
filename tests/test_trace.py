@@ -11,6 +11,10 @@ tests/test_trace_briefs.py.
 Implements: TC-001
 """
 
+import os
+import re
+import sys
+
 import pytest
 from conftest import (
     KIT,
@@ -19,6 +23,7 @@ from conftest import (
     record_ids,
     run_py,
 )
+from test_checker_census import BAD_ACT, WATERMARK, plant
 
 # SR-002 is a genuine (accepted, non-Drafted) orphan: Status=Accepted, so the
 # derived-gate Drafted exemption (WI-089) does NOT apply and the decomposition
@@ -1525,3 +1530,83 @@ def test_an_unresolved_allow_entry_reds_the_integrity_floor(scaffold):
     )
     proc = run_py(["scripts/trace.py", "--strict-integrity"], cwd=scaffold)
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+# --- WI-1083: an acceptance-record finding prints once, under its own class ---
+# The record's findings count in the integrity class (they gate the strict
+# check and the integrity floor, and the summary counts them), but the console
+# prints each one line, under the record's own label: the integrity lines
+# leave it out, and their ten-line cut counts only what they leave unprinted.
+# The trees reuse the census's one-fault act ledger and kit watermark.
+
+RECORD_FINDING = "act entry 1: `seq` must be a positive integer, got 0"
+
+
+def _trace_gated(tmp_path, monkeypatch, capsys, files, argv):
+    """`(exit code, stdout lines)` of the check run in process on a tree of
+    `files`, with git discovery fenced at the tree."""
+    trace = load_script("trace")
+    root = tmp_path / "tree"
+    plant(root, files)
+    for name in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["trace.py", "--root", str(root), *argv])
+    try:
+        trace.main()
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    return code, capsys.readouterr().out.splitlines()
+
+
+def _labels(lines, fragment):
+    return [line.split(": ", 1)[0] for line in lines if fragment in line]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["--strict-integrity"], ["--strict"], ["--strict", "--strict-integrity"]],
+    ids=["strict-integrity", "strict", "both"],
+)
+def test_an_acceptance_record_finding_prints_once_under_its_own_class(
+    argv, tmp_path, monkeypatch, capsys
+):
+    # No watermark: its absence is an ordinary integrity finding beside the
+    # record's, which must keep its own label.
+    files = {"docs/archive/last_accepted/acts.toml": BAD_ACT}
+    code, lines = _trace_gated(tmp_path, monkeypatch, capsys, files, argv)
+    assert (
+        code,
+        _labels(lines, RECORD_FINDING),
+        _labels(lines, "docs/id-watermark is missing"),
+    ) == (1, ["FINDING (acceptance record)"], ["FINDING (integrity)"]), lines
+    summary = lines[-1]
+    assert summary.startswith("Traceability: "), lines
+    assert "integrity=2" in summary and "acceptance-record=1" in summary, summary
+
+
+def test_the_integrity_cut_counts_only_what_it_leaves_unprinted(
+    tmp_path, monkeypatch, capsys
+):
+    # Eleven of the watermark's marks dropped: eleven ordinary integrity
+    # findings, one more than the cut prints, beside the record's one.
+    marks = re.findall(r"(?m)^[A-Z]+ = \d+\n", WATERMARK)
+    kept = "".join(
+        line for line in WATERMARK.splitlines(keepends=True) if line not in marks[9:]
+    )
+    assert len(marks[9:]) == 11
+    files = {
+        "docs/id-watermark": kept,
+        "docs/archive/last_accepted/acts.toml": BAD_ACT,
+    }
+    code, lines = _trace_gated(
+        tmp_path, monkeypatch, capsys, files, ["--strict-integrity"]
+    )
+    integrity = [line for line in lines if line.startswith("FINDING (integrity): ")]
+    assert code == 1, lines
+    assert len(integrity) == 10, lines
+    assert not any(RECORD_FINDING in line for line in integrity), lines
+    assert "... +1 more integrity finding(s) in the report" in lines, lines
+    assert _labels(lines, RECORD_FINDING) == ["FINDING (acceptance record)"], lines
+    assert "integrity=12" in lines[-1], lines
