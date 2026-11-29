@@ -4,14 +4,9 @@ Component: CMP-006
 Contracts: IF-021, IF-033, IF-034, IF-051, IF-059 — the interface seams this
 directory declares (process.md §8; rows of record in interfaces.toml).
 
-Contract IF-021: the requirement spine as one joinable registry set. One
-    id-keyed TOML file per tier, one table per row (`[requirement.SR-137]` and
-    its siblings), where the id is the TABLE KEY — so a duplicate id is a decode
-    error, a refs cell is a typed array rather than a split string, and an unset
-    cell is an absent key rather than an empty one. Rows are handed back under
-    the registries' own column names, and a `-000` example row is inert. The
-    tiers join by id into the traceability graph, together with the off-spine
-    registries kept beside them.
+Contract IF-021: the requirement spine: one id-keyed TOML file per tier, one
+    table per row inside the tier's table, the row's id its table key; a
+    reference cell a typed array; an unset cell an absent key
 Contract IF-033: the spine registries read as the source of a typed-concept
     export
 Contract IF-034: the registries read as the release checklist's source

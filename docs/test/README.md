@@ -4,17 +4,13 @@ Component: CMP-006
 Contracts: IF-161 — the interface seam this directory declares (process.md §8;
 row of record in ../requirements/interfaces.toml).
 
-Contract IF-161: the test-case tier's own medium. `test-cases.toml` is id-keyed
-    TOML — one `[test.TC-###]` table per case, the id carried by the table key
-    alone — and each table states `verifies` (the requirement and design ids the
-    case covers), `level`, `method`, `expected`, `tier`, `automated`, `evidence`
-    (the test path or command that produces the result), `status`, and `phase`
-    where the repo is phased. A row whose id ends `-000` is the shipped example
-    and is skipped by every reader. Readers reach the file through the shared
-    spine carrier, which resolves the legacy row-per-line `test-cases.csv` when
-    no TOML file is present and REFUSES a repo carrying both. `report.md` beside
-    it is the trace run's generated output, rewritten whole on every run, and is
-    never part of the registry.
+Contract IF-161: the test-case registry: id-keyed TOML, one table per case
+    inside the test table, the case's id its table key alone; each case's cells
+    the requirement and design ids it verifies, its level, method, expected
+    result, tier, whether it is automated, its evidence (the test path or
+    command that produces the result), its status and, where the repository is
+    phased, its phase, beside the further keys the tier's schema declares; a
+    row whose id ends -000 is the shipped example
 -->
 
 # `docs/test/` — the test-case registry

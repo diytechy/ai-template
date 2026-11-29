@@ -568,7 +568,10 @@ notes = "No tie-back: the frame declares the verdict OUT (B-04, on IF-020) and n
 owner = "CMP-006"
 consumers = ["CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "id-keyed TOML, one file per spine tier; ids are the table keys"
+data = """
+the requirement spine: one id-keyed TOML file per tier, one
+table per row inside the tier's table, the row's id its table key; a
+reference cell a typed array; an unset cell an absent key"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -579,7 +582,14 @@ notes = """Published contract, not a single consumer: 14+ kit scripts independen
 owner = "CMP-006"
 consumers = ["CMP-006", "CMP-008", "CMP-007", "CMP-009", "external:downstream adopter"]
 channel = "file"
-data = "test-cases.toml: id-keyed TOML, one [test.TC-###] table per case; ids are the table keys"
+data = """
+the test-case registry: id-keyed TOML, one table per case
+inside the test table, the case's id its table key alone; each case's cells
+the requirement and design ids it verifies, its level, method, expected
+result, tier, whether it is automated, its evidence (the test path or
+command that produces the result), its status and, where the repository is
+phased, its phase, beside the further keys the tier's schema declares; a
+row whose id ends -000 is the shipped example"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1417,7 +1427,22 @@ status = "Drafted"
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-008", "CMP-009", "CMP-007"]
 channel = "call"
-data = "spine_carrier readers: load, resolve, tier_carriers, tier_rows_from_text, rows_from_text, status_cells; rows or None on TOML decode error"
+data = """
+request: a registry's path under either carrier suffix with
+its tier's id column, or a registry's text with its id column and the
+carrier it was read under, or a TOML text and the tables to read, or a
+registry's path alone, or an id column or a carrier key; answer: the live
+registry's rows in file order under today's column names, its example rows
+kept unless asked to leave them out, none when it is absent, refused naming
+the file when it will not parse, a cell breaks the carrier's rules, or a
+requirement tier's row sets a key the tier does not declare unless asked to
+read without that rule; the text's rows keyed by id, example rows kept, or
+none when TOML text does not parse; each row's id with its status across
+every table or the tables named, or none when the text does not parse; the
+live carrier file, or none when neither carrier exists, refused when both
+do; the path less its carrier suffix and both carrier paths it can appear
+under; the tier table an id column is read from and the column name a
+carrier key is presented under"""
 version = "v1"
 status = "Drafted"
 notes = """source - spine_carrier consumes nothing by design, the trace_text pattern: text in, rows out, with resolve()'s existence check the single deliberate exception because the dual-home refusal must have one home. ONE module rather than twelve copies, which is the one admitted exception to the rejection of a shared _kitcommon: F5 buys cross-script copy-ability and was written for small stable plumbing, but a duplicated VOCABULARY fails silently rather than visibly."""
@@ -1435,7 +1460,13 @@ notes = """source - reads the registries and writes beside them; consumes no kit
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "spine_carrier.resolve then load over the TC and LLR tiers; cells under today's column names (Evidence, TestRefs)"
+data = """
+request: a spine registry's path under either carrier suffix
+and its tier's id column; answer: the live carrier file, or none when
+neither carrier exists, refused when both do; then the registry's rows in
+file order under today's column names, none when it is absent, refused
+naming the file when it will not parse or a cell breaks the carrier's
+rules, example rows included"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1445,7 +1476,13 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "spine_carrier.load for the SR, LLR, SN and TC id sets; resolve with NEED_CARRIERS for the live need carrier"
+data = """
+request: a spine registry's path under either carrier suffix
+and its tier's id column, or the needs registry's path with the need
+carriers; answer: the registry's rows in file order under today's column
+names, none when it is absent, refused naming the file when it will not
+parse or a cell breaks the carrier's rules, example rows included; or the
+live need carrier file, or none when neither exists, refused when both do"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1456,7 +1493,16 @@ rationale = """The bundle is generated and --check-gated, so a cell this seam fa
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "spine_carrier.load for SR, LLR, TC and IF rows; needs_for_root for the need tier; resolve, stem, CARRIERS, NEED_CARRIERS for the live suffix"
+data = """
+request: a registry's path under either carrier suffix and its
+tier's id column, a registry's path with the row or the need carriers, or
+the repository root; answer: the registry's rows in file order under
+today's column names, none when it is absent, refused naming the file when
+it will not parse or a cell breaks the carrier's rules, example rows
+included; the live carrier file, or none when neither carrier exists,
+refused when both do; the path less its carrier suffix; every need folded
+onto its id and four core cells, the example need left out, markdown
+emphasis stripped, in id order"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1466,7 +1512,14 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "spine_carrier.load for SR, TC, LLR and IF rows by phase; folded_needs for the need tier; an int phase renders to its CSV cell text"
+data = """
+request: a registry's path under either carrier suffix and its
+tier's id column, or the needs registry's path; answer: the registry's rows
+in file order under today's column names, none when it is absent, refused
+naming the file when it will not parse or a cell breaks the carrier's
+rules, example rows included, each cell the text the legacy carrier held,
+an integer phase among them; every need folded onto its id and four core
+cells, the example need left out, markdown emphasis stripped, in id order"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1477,7 +1530,12 @@ rationale = """This seam feeds a MODEL, not a check: a cell the reader failed to
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.load over system-requirements and interfaces; rows in file order under today's column names"
+data = """
+request: the system-requirement or interface registry's path
+under either carrier suffix, its tier's id column, and whether its example
+rows are kept; answer: the registry's rows in file order under today's
+column names, none when it is absent, refused naming the file when it will
+not parse or a cell breaks the carrier's rules"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1488,7 +1546,12 @@ rationale = """A cell lost in translation would either skip a required round or 
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.load over the SR and TC tiers; SR VerificationMethod gates the critique round, SR and TC prose rides verbatim into the brief"
+data = """
+request: the system-requirement or test-case registry's path
+under either carrier suffix and its tier's id column; answer: the
+registry's rows in file order under today's column names, none when it is
+absent, refused naming the file when it will not parse or a cell breaks the
+carrier's rules, example rows included"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1498,7 +1561,14 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.load over LLR, TC, IF, CMP and open-item rows; resolve, stem, CARRIERS, NEED_CARRIERS, SPINE_TABLE for the live carrier and its tier"
+data = """
+request: a registry's path under either carrier suffix and its
+tier's id column, a registry's path with the row or the need carriers, or a
+tier's id column; answer: the registry's rows in file order under today's
+column names, none when it is absent, refused naming the file when it will
+not parse or a cell breaks the carrier's rules, example rows included; the
+live carrier file, or none when neither carrier exists, refused when both
+do; the path less its carrier suffix; the table the tier is read from"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1509,7 +1579,14 @@ rationale = """This module held one of the three copies that drifted and rendere
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "spine_carrier.needs_for_root for the folded need tier; load for the row and off-spine tiers"
+data = """
+request: the repository root, or a registry's path under
+either carrier suffix, its tier's id column and whether its example rows
+are kept; answer: every need folded onto its id and four core cells, the
+example need left out, markdown emphasis stripped, in id order; the
+registry's rows in file order under today's column names, none when it is
+absent, refused naming the file when it will not parse or a cell breaks the
+carrier's rules"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1520,7 +1597,17 @@ rationale = """Replaces a markdown table walk that discovered its `Priority` col
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "spine_carrier.needs_or_refuse, the carrier taken from the file's suffix and an unparseable TOML file refused by name, with is_draft_need for the Must/Should floor; resolve with NEED_CARRIERS as the presence test; load for open-items"
+data = """
+request: a needs registry's path with the need carriers, its
+text with the path that names its carrier, one need, or the open-items
+registry's path under either carrier suffix; answer: the live carrier file,
+or none when neither carrier exists, refused when both do; every need of
+the text read under the carrier its path's suffix names, refused naming the
+file when that carrier is TOML and will not parse or is no need carrier;
+whether the need is drafted; the open-items registry's rows in file order
+under today's column names, example rows included, none when it is absent,
+refused naming the file when it will not parse or a cell breaks the
+carrier's rules"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1531,7 +1618,12 @@ rationale = """Read through the carrier rather than a path with a suffix because
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.load over the TC, SR and LLR tiers; every listed cell required, read-only"
+data = """
+request: a test-case, system-requirement or design-row
+registry's path under either carrier suffix and its tier's id column;
+answer: the registry's rows in file order under today's column names, none
+when it is absent, refused naming the file when it will not parse or a cell
+breaks the carrier's rules, example rows included"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1551,7 +1643,12 @@ rationale = """The fail-closed half is what this seam is FOR: read directly, a r
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "spine_carrier.resolve and load over docs/requirements/open-items; [] only when absent, SystemExit when present and unparseable"
+data = """
+request: the open-items registry's path under either carrier
+suffix; answer: the live carrier file, or none when neither carrier exists,
+refused when both do; then the registry's rows in file order under today's
+column names, none when it is absent, refused naming the file when it will
+not parse or a cell breaks the carrier's rules, example rows included"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1562,7 +1659,13 @@ rationale = """The CSV branch keeps its own header check because a declared-head
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.resolve and rows_seq_from_text over docs/agents; an unparseable registry is an error, never an empty pool"
+data = """
+request: the model registry's path under either carrier
+suffix, then its text with its id column and the carrier it was read under;
+answer: the live carrier file, or none when neither carrier exists, refused
+when both do; then the text's rows in file order under today's column
+names, duplicates and example rows kept, or none when TOML text does not
+parse"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1573,7 +1676,10 @@ rationale = """Naming a suffix inline instead would make the step SKIP silently 
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.resolve as the applicability predicate; None when absent, raises on a stem live under both carriers"
+data = """
+request: a registry's path under either carrier suffix;
+answer: the live carrier file, or none when neither carrier exists, refused
+when both do"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1591,7 +1697,12 @@ status = "Drafted"
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "spine_carrier.load_needs with resolve over NEED_CARRIERS; absent clean, present-but-empty VACUOUS, unreadable SystemExit"
+data = """
+request: the needs registry's path under either need carrier
+suffix; answer: every need with its fields, read through whichever need
+carrier is live, none when the registry is absent, refused naming the file
+when a TOML carrier will not parse; the live need carrier file, or none
+when neither exists, refused when both do"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1668,7 +1779,13 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "spine_carrier.load_needs, resolve, stem, folded, NEED_CARRIERS; absent registry [] and VACUOUS, unreadable carrier SystemExit"
+data = """
+request: the needs registry's path under either need carrier
+suffix, or one need; answer: the live need carrier file, or none when
+neither exists, refused when both do; the path less its carrier suffix;
+every need with its fields, read through whichever need carrier is live,
+none when the registry is absent, refused naming the file when a TOML
+carrier will not parse; one need folded onto its id and four core cells"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -1785,7 +1902,10 @@ notes = """The consolidation census (scripts/consolidate, CMP-008) seeds its clu
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "resolve(root) -> the spine carrier (TOML or CSV) the repo declares; the consolidation digests hash the spine through it"
+data = """
+request: a spine registry's path under either carrier suffix;
+answer: the live carrier file, or none when neither carrier exists, refused
+when both do"""
 version = "v1"
 status = "Drafted"
 notes = """The consolidation's spine digest (§1.3 of the 2026-09-02 restructure plan) must hash the SAME registry bytes every other spine reader sees, so it resolves the carrier through spine_carrier rather than guessing a path — the F5 rule against a second copy of the carrier decision. Declared 2026-09-05 by the supervising session after the DevStg-Impl gate's cross-component ERROR; the seam existed since WI-583's merge (f395907b)."""
@@ -2371,7 +2491,9 @@ rationale = "One cadence decision hides history and trigger interpretation from 
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "SPINE_COLUMN: TOML registry key -> legacy column name; used with kitlib.spine.REGISTRY_KEYS to construct the ordered TC CSV header."
+data = """
+request: a key of a spine tier's declared schema; answer: the
+column name its cell is presented under, every declared key mapped"""
 version = "v1"
 status = "Drafted"
 rationale = "The generated legacy case header must use the registry vocabulary instead of copying it, so new observation cells stay paste-ready without a second schema."
