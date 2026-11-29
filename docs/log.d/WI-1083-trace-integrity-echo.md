@@ -41,3 +41,4 @@ acts owed.
 <!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1083/pt/red|green <the two census modules and the two new tests>; python -m pytest -q -n 6 -p no:cacheprovider --basetemp D:/rt1083/pt/set71 <the 71 modules>; python project-trajectory/scripts/run_menu.py smoke" rev="b3d09366b plus the uncommitted test edits (red) and ff0fa3dcb's tree (after, modules), 2026-11-28 to 2026-11-29; the close-out tree (smoke), 2026-11-29" -->
 - Deferred open items: none — the operator owes no decision from this row,
   and no act is owed.
+- **Review round 1:** Sol and Hydrogen APPROVE, findings=0.

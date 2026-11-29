@@ -160,6 +160,10 @@ gave them.
 **Acts owed to automated adjudication: none.** No row is amended (D4), no row
 is minted, and no routed traced change is made to an `Accepted` row.
 
+**Review round 1** (over `b912c3250..86d539f89`): OpenAI Sol
+(`gpt-6.1-sol`, low, via `codex exec`) `VERDICT: APPROVE findings=0`;
+Gemini Hydrogen (prose) `VERDICT: APPROVE findings=0`.
+
 ## Context
 
 Filed on trunk on 2026-11-28 by the queue drill's coordinator, from
