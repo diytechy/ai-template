@@ -132,7 +132,7 @@ def test_the_page_renders_the_briefs_model_and_counts_it(tmp_path):
     the same rows, and the header counts them. With only assumptions owing,
     section 2 does not say that nothing is owed.
 
-    Implements: TC-448
+    Implements: TC-448, TC-664
     """
     _assumption_tree(tmp_path)
     assert hasattr(TRACE, "assumption_owing_model"), "no shared owing model"

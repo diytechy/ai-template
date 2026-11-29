@@ -13300,6 +13300,31 @@ too, or read the summary line's `integrity=` counter.
 
 **Project-owned files — edit:** none.
 
+### The blackout code's implementing tags name the blackout pause's own design row [since 5c89676de]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed, only `Implements:` tags. The kit's
+own design row for the coordinator's context guard, LLR-300, was re-cut, and
+the blackout pause moved to its own row, LLR-564. The code realizing the
+pause now names LLR-564 (and SR-237) in place of LLR-300:
+
+- the coordinator guard's reading of a main session's launch;
+- its model-CLI names;
+- its window check;
+- the quote-aware command-line reader in `scripts/kitlib/shell_line.py`.
+
+The hook entry point and the blackout handler carry both rows. These ids
+belong to the kit's own traceability spine, so they name nothing in your
+registries.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/coordinator_guard.py`,
+`scripts/kitlib/shell_line.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

@@ -1151,6 +1151,7 @@ def test_an_amendment_row_with_no_declared_scope_is_REFUSED_not_widened(tmp_path
 
 
 def test_an_amendment_scope_that_no_longer_differs_REFUSES_by_naming_it(tmp_path):
+    """Implements: TC-664"""
     # The scope BOUNDS the question and the live model ANSWERS it. The case that
     # matters is a scoped row that STILL EXISTS, accepted, and has been settled
     # since the mint (re-anchored, or its amendment reverted) while ANOTHER row,
@@ -1509,6 +1510,7 @@ def _fa_row(**over):
 
 
 def test_the_first_acceptance_brief_carries_the_WHOLE_CHAIN(tmp_path):
+    """Implements: TC-664"""
     # The operator's CONTEXT reason, mechanized: accepting a row means holding its
     # whole chain — the parent SR, the sibling LLRs, the tests — which is the
     # thing one work item does not hold and is therefore why the act is the
@@ -1611,6 +1613,7 @@ def test_no_judging_brief_orders_an_act(tmp_path, case):
 
 
 def test_the_first_acceptance_brief_REFUSES_once_the_rows_are_ruled(tmp_path):
+    """Implements: TC-664"""
     # Rule 2, and `evidence_gap_values`' live-recompute rule applied to this arm: the
     # row is minted at a merge and claimed later, so by composition time another
     # act may have accepted or withdrawn every row it was minted for. A brief
@@ -1626,6 +1629,7 @@ def test_the_first_acceptance_brief_REFUSES_once_the_rows_are_ruled(tmp_path):
     values, why = ab.first_acceptance_values(repo, _fa_row())
     assert values is None
     assert "still awaiting a first acceptance" in why, why
+    assert "(LLR-001)" in why, why  # the refusal names the scope
 
 
 def test_the_first_acceptance_brief_never_hands_the_judge_a_HELD_row(tmp_path):

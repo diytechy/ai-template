@@ -63,7 +63,7 @@ class Word(str):
     offset where its first quoted piece (a quote, a `$'...'` or a
     here-string) starts, or None when it has none.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
 
     quote_start = None
@@ -79,7 +79,7 @@ class Unreadable(ValueError):
     """A shell command line that cannot be read: an unclosed quote,
     substitution or here-string. Its text names which.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
 
 
@@ -89,7 +89,7 @@ def segments(command, dialect="posix"):
     those of the command lines nested in its substitutions. Empty commands
     are dropped. Raises `Unreadable`.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     scanner = _Scanner(command, dialect)
     found = [[]]

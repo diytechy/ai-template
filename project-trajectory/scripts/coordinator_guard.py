@@ -789,7 +789,7 @@ def hook(payload, root, env=None, launch=None):
     guard is off and no blackout window is open; inside an open window the
     blackout close-down runs whatever the guard's dial says (`on_blackout`).
 
-    Implements: SR-229, LLR-300
+    Implements: SR-229, SR-237, LLR-300, LLR-564
     """
     cfg = guard_config(root)
     if not isinstance(payload, dict):
@@ -833,7 +833,7 @@ def on_blackout(root, cfg, payload, blackout, env=None):
     event, while its latch stays recorded (round 035 F2). Nothing is latched
     for the window: its drain is the clock's, so nothing is cleared after it.
 
-    Implements: SR-229, SR-230, LLR-300, LLR-301
+    Implements: SR-229, SR-230, SR-237, LLR-300, LLR-301, LLR-564
     """
     if payload.get("hook_event_name") == "SessionEnd":
         blackout_session_end(root, payload)
@@ -976,7 +976,7 @@ def launch_reason(root, payload):
     `docs/agents.toml`'s `cmd_template` cells (`model_clis`), never a
     hand-kept list.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     tool = payload.get("tool_name")
     if tool in LAUNCH_TOOLS:
@@ -1002,7 +1002,7 @@ def model_clis(root):
     form). A template that reader refuses launches nothing through the kit
     and names nothing here.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     # Imported here, not at module level: only a shell tool inside an open
     # window reaches this, and a hook call with nothing to do pays for neither.
@@ -1026,7 +1026,7 @@ def command_name(word):
     """An unquoted command word as a name: its directory and an executable
     suffix dropped, lowercased (`C:/bin/codex.exe` reads `codex`).
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     base = re.split(r"[\\/]", word)[-1].lower()
     for suffix in _EXECUTABLE_SUFFIXES:
@@ -1043,7 +1043,7 @@ def command_words(command, dialect="posix"):
     `shell_line.Unreadable`. Scripts are not read into. What the hook reads,
     and what it does not, is stated once in `launch_reason`.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     found = shell_line.segments(command, dialect)
     if dialect == "powershell":
@@ -1061,7 +1061,7 @@ def _assigned(words):
     quoted piece of its word; any other statement's words are returned
     unchanged.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     first = words[0] if words else ""
     if first[:1] not in ("$", "[") or first.opens_quoted:
@@ -1158,7 +1158,7 @@ def window_check(root):
     blackout window (exit 1), else None (exit 0). A service-backed entry
     point does not call it; the service's admission governs it.
 
-    Implements: SR-229, LLR-300
+    Implements: SR-237, LLR-564
     """
     blackout = agent_policy.blackout_at(Path(root) / "docs")
     if not blackout.inside:
