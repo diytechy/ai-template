@@ -13009,6 +13009,35 @@ counts these findings among them.
 
 **Project-owned files — edit:** none.
 
+### The interface-shape migration keeps a row's own channel beside retired cells [since 11b29c30f]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** `scripts/migrate_carrier.py --if-shape` rewrote a row of
+`interfaces.toml` that carries a `channel` cell beside one or more retired
+cells (`provider`, `req_refs`, `signal`, `signal_note`) as it rewrites a row
+with no channel. It added a seeded `channel` beside the row's own, the
+re-read of the rewrite refused the duplicate key (`TOMLDecodeError: Cannot
+overwrite a value`), and the run stopped with a traceback, writing nothing.
+So one such row stopped the migration of every other row, `--check`
+included. Such a row now keeps its own channel and gains no seeded one. Its
+retired cells go, and its owner is derived as for a row with no channel: the
+stated `provider`, else the owner design row's one module, else left as
+written and reported. The report names it: `IF-###: channel '<value>' kept
+from the row, none seeded — ...`. A row with no channel and a row already in
+the current shape are rewritten exactly as before, and the `-000` example row
+is still left as written.
+
+**What to do.** If an `--if-shape` run stopped on the duplicate-key error,
+overwrite the script and run it again, `python
+<kit>/scripts/migrate_carrier.py --if-shape --check` and then without
+`--check`. Confirm each kept channel the report names as you confirm each
+seeded one.
+
+**Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

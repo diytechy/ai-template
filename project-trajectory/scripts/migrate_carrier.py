@@ -941,8 +941,9 @@ def _fold_owner(raw, rid, llr_modules, report):
 
 def _rewrite_if_lines(lines, cells, new_owner, channel):
     """The block's lines with the retired cells dropped, the owner replaced
-    and `channel` inserted after the far side (or after the owner when the
-    row names none)."""
+    and, when `channel` is given, a channel line inserted after the far side
+    (or after the owner when the row names none). `channel` is None for a row
+    that keeps its own, whose line stays where it is."""
     skip = set()
     for key in IF_RETIRED:
         if key in cells:
@@ -960,13 +961,20 @@ def _rewrite_if_lines(lines, cells, new_owner, channel):
             if new_owner and idx == owner_at
             else line
         )
-        if idx == far_at or (far_at < 0 and idx == owner_at):
+        if channel and (idx == far_at or (far_at < 0 and idx == owner_at)):
             out.append(channel_line)
     return out
 
 
 def _convert_if_block(blk, rid, llr_modules, report):
-    """One row's rewrite, or the block unchanged when it already has the shape."""
+    """One row's rewrite, or the block unchanged when it already has the shape.
+
+    Three kinds of row: one with no `channel` (the earlier shape) is rewritten
+    and gains a channel seeded from its owner; one carrying a `channel` beside
+    a retired cell (half-migrated by hand) is rewritten the same way but KEEPS
+    its own channel and gains none, since a seeded line beside it would declare
+    the key twice and the whole registry's re-read would refuse it; one with a
+    `channel` and no retired cell is the current shape, returned as it is."""
     raw = tomllib.loads(blk)["interface"][rid]
     if raw.get("contract"):
         # Not dropped: its content has no mechanical home. Reported, and the
@@ -985,12 +993,20 @@ def _convert_if_block(blk, rid, llr_modules, report):
             "{}: req_refs {} dropped — the requirement is reached through the "
             "owner, never stated on the row".format(rid, list(raw["req_refs"]))
         )
-    channel = _seed_channel(new_owner or (raw.get("owner") or "").strip())
-    report.append(
-        "{}: channel seeded {!r} from the owner's kind — confirm it, and move "
-        "`consumers` to `requestors` where the far side puts information INTO "
-        "the owner".format(rid, channel)
-    )
+    if "channel" in raw:
+        channel = None
+        report.append(
+            "{}: channel {!r} kept from the row, none seeded — move `consumers` "
+            "to `requestors` where the far side puts information INTO the "
+            "owner".format(rid, raw["channel"])
+        )
+    else:
+        channel = _seed_channel(new_owner or (raw.get("owner") or "").strip())
+        report.append(
+            "{}: channel seeded {!r} from the owner's kind — confirm it, and move "
+            "`consumers` to `requestors` where the far side puts information INTO "
+            "the owner".format(rid, channel)
+        )
     return "".join(_rewrite_if_lines(lines, _if_block_cells(lines), new_owner, channel))
 
 

@@ -887,6 +887,137 @@ def test_the_if_shape_converter_seeds_each_channel_from_the_owner_and_skips_the_
     )
 
 
+MIXED_KIND_IFS = """# rows of all three kinds, beside an example row
+[interface.IF-000]
+owner = "CMP-000"
+provider = "scripts/example.py"
+consumers = ["CMP-000"]
+channel = "call"
+signal = "discrete"
+
+[interface.IF-020]
+owner = "CMP-001"
+provider = "scripts/a"
+consumers = ["CMP-002"]
+data = "rows"
+
+[interface.IF-021]
+owner = "CMP-001"
+provider = "scripts/b.py"
+consumers = ["CMP-002"]
+channel = "call"
+signal = "discrete"
+data = "rows"
+
+[interface.IF-022]
+owner = "LLR-001"
+consumers = ["CMP-002"]
+channel = "stdout"
+req_refs = ["SR-003"]
+signal_note = \"\"\"the exit code is the
+bounded part\"\"\"
+
+[interface.IF-023]
+owner = "SR-004"
+consumers = ["CMP-002"]
+channel = "env"
+signal = "variable"
+
+[interface.IF-024]
+owner = "scripts/c"
+consumers = ["CMP-002"]
+channel = "file"
+data = "rows"
+"""
+
+MIXED_KIND_IFS_MIGRATED = """# rows of all three kinds, beside an example row
+[interface.IF-000]
+owner = "CMP-000"
+provider = "scripts/example.py"
+consumers = ["CMP-000"]
+channel = "call"
+signal = "discrete"
+
+[interface.IF-020]
+owner = "scripts/a"
+consumers = ["CMP-002"]
+channel = "call"
+data = "rows"
+
+[interface.IF-021]
+owner = "scripts/b.py"
+consumers = ["CMP-002"]
+channel = "call"
+data = "rows"
+
+[interface.IF-022]
+owner = "scripts/check_perf"
+consumers = ["CMP-002"]
+channel = "stdout"
+
+[interface.IF-023]
+owner = "SR-004"
+consumers = ["CMP-002"]
+channel = "env"
+
+[interface.IF-024]
+owner = "scripts/c"
+consumers = ["CMP-002"]
+channel = "file"
+data = "rows"
+"""
+
+
+def test_the_if_shape_converter_keeps_a_rows_own_channel_and_migrates_a_registry_mixing_the_three_kinds(
+    tmp_path,
+):
+    """A row carrying a channel beside retired cells keeps its own channel and
+    gains no seeded one: its retired cells go, its owner is derived as for a
+    row with no channel (the provider, the design row's one module, or left
+    as written and named), and the report names the channel it kept. Each
+    kept channel is one no seed would give the row, so a doubled or a
+    replaced channel cannot pass. Beside it, a row with no channel is
+    rewritten as before, and the current-shape row and the example row are
+    left as written.
+
+    Implements: TC-629"""
+    root = _if_shape_repo(tmp_path, ifs=MIXED_KIND_IFS)
+    report, written = mc.convert_if_shape(root, write=True)
+    assert [p.name for p in written] == ["interfaces.toml"]
+    text = (root / "docs/requirements/interfaces.toml").read_text(encoding="utf-8")
+    assert text == MIXED_KIND_IFS_MIGRATED
+    rows = tomllib.loads(text)["interface"]
+    assert {rid: row["channel"] for rid, row in rows.items()} == {
+        "IF-000": "call",
+        "IF-020": "call",
+        "IF-021": "call",
+        "IF-022": "stdout",
+        "IF-023": "env",
+        "IF-024": "file",
+    }
+    far = "move `consumers` to `requestors` where the far side puts information INTO the owner"
+    assert report == [
+        "docs/requirements/interfaces.toml: 4 row(s) rewritten to the owner / "
+        "far side / channel shape",
+        "IF-020: channel seeded 'call' from the owner's kind — confirm it, and " + far,
+        "IF-021: channel 'call' kept from the row, none seeded — " + far,
+        "IF-022: req_refs ['SR-003'] dropped — the requirement is reached through "
+        "the owner, never stated on the row",
+        "IF-022: channel 'stdout' kept from the row, none seeded — " + far,
+        "IF-023: owner 'SR-004' could not be derived (no provider, no "
+        "single-module design row) — name the medium this seam plugs into by hand",
+        "IF-023: channel 'env' kept from the row, none seeded — " + far,
+    ]
+    # Converted once, every row is in the current shape: a second run rewrites
+    # nothing.
+    report2, written2 = mc.convert_if_shape(root, write=True)
+    assert written2 == []
+    assert report2 == [
+        "docs/requirements/interfaces.toml: 0 row(s) rewritten to the owner / "
+        "far side / channel shape"
+    ]
+
+
 def test_the_if_shape_converter_is_a_no_op_on_the_new_shape_and_check_writes_nothing(
     tmp_path,
 ):
