@@ -352,7 +352,7 @@ def test_the_loop_composes_the_same_keep_request_as_before(
     default: amendment, disposition, evidence-gap), each by its override text when
     one is loaded, else its shipped path.
 
-    Implements: TC-322
+    Implements: TC-267, TC-322, TC-351
     """
     al = load_script("agent_loop")
     prompts = load_script("prompts")
@@ -399,7 +399,7 @@ def test_the_identity_covers_each_class_and_nothing_for_a_class_without_a_templa
     neither a path nor a text; each other class adds its override text when
     one is wired, else its shipped path.
 
-    Implements: TC-322
+    Implements: TC-267, TC-322
     """
     ab = cli.adjudicate_brief
     assert ab.governing_templates(["no-such-class"]) == ([], [])
@@ -427,7 +427,7 @@ def test_the_identity_covers_the_act_brief_for_an_actable_retained_class():
     and an edit to it drains a retained session as any retained template's
     does; an operator override under its key counts by its text.
 
-    Implements: TC-322
+    Implements: TC-267, TC-322
     """
     ab = cli.adjudicate_brief
     act_path = ab.prompts.template_path(ab.prompts.ADJUDICATE_ACT)
@@ -438,6 +438,23 @@ def test_the_identity_covers_the_act_brief_for_an_actable_retained_class():
         ["amendment"], {ab.prompts.ADJUDICATE_ACT: "an act override"}
     )
     assert act_path not in paths and "an act override" in texts
+
+
+@pytest.mark.parametrize("cls", ["first-acceptance", "combined"])
+def test_the_questions_home_joins_the_first_acceptance_and_combined_identities(cls):
+    """The tier questions' home fills the first-acceptance and combined
+    briefs' questions slot as it does the amendment brief's, so it governs
+    each of them, the class's template overridden or not, and governs no
+    class that does not compose it.
+
+    Implements: TC-267
+    """
+    ab = cli.adjudicate_brief
+    home = ab.amendment_brief.QUESTIONS_HOME
+    assert home in ab.governing_templates([cls])[0]
+    override = {ab.BRIEF_PROMPTS[cls]: "an override"}
+    assert home in ab.governing_templates([cls], override)[0]
+    assert home not in ab.governing_templates(["evidence-gap", "disposition"])[0]
 
 
 # --- the sign-in probe (TC-323) ----------------------------------------------------
@@ -940,7 +957,7 @@ def _retaining(tmp_path):
 def test_switching_retained_classes_with_nothing_edited_keeps_the_session(
     tmp_path, monkeypatch, launched
 ):
-    """Implements: TC-322"""
+    """Implements: TC-267, TC-322"""
     root = _retaining(tmp_path)
     _signed_in(monkeypatch)
     _adjudicate(root, "WI-1", brief="amendment")
@@ -956,7 +973,7 @@ def test_editing_another_retained_class_template_drains_the_session(
     """The governing identity covers every retained class's template, so an
     edit to one the call does not use still drains the session.
 
-    Implements: TC-322
+    Implements: TC-267, TC-322
     """
     root = _retaining(tmp_path)
     _signed_in(monkeypatch)
@@ -983,7 +1000,7 @@ def test_an_operator_override_still_drains_the_session(tmp_path, monkeypatch, la
     """The coordinator's call mints under the shipped templates; the loop's
     next call of the same class under an operator override drains it.
 
-    Implements: TC-322
+    Implements: TC-267, TC-322
     """
     al = load_script("agent_loop")
     root = _retaining(tmp_path)

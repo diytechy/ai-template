@@ -1109,6 +1109,25 @@ def test_a_draining_sessions_chain_does_not_survive_the_window(root, clock, reta
     assert kept.session_id == "" and state(root)["reset_reason"] == "blackout"
 
 
+def test_the_blackout_retirement_comes_before_the_same_artifact_and_drain_rules(
+    root, clock, retained
+):
+    """At the first keep after a window, a session last used before its end
+    retires for the blackout, before the same-artifact guard or a changed
+    governing input could retire or drain it.
+
+    Implements: TC-267
+    """
+    import dataclasses
+
+    cfg, prepared = retained
+    guarded = dataclasses.replace(cfg, reset_on_same_artifact=True)
+    seed(root, MON.replace(hour=18, minute=30), judged=["WI-7"], governing_hash="old")
+    clock(AFTER)
+    kept = first_keep(root, guarded, prepared)
+    assert kept.session_id == "" and state(root)["reset_reason"] == "blackout"
+
+
 def test_a_wrap_up_inside_the_window_resumes_the_retained_session(
     root, clock, retained
 ):

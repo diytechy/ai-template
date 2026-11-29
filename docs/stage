@@ -38,5 +38,5 @@ phase = 6
 per-phase = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Impl
 per-phase-live = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Impl
 drafted = 0
-fingerprint = sha256:847191eeaa38cb3b6a623b46ac4f4ba0ab687ee63bf60dfe1efa50bbfac1048d
-# computed 2026-11-29 (as-of e6119cff3)
+fingerprint = sha256:e66f2a590f272a317e64addc180a3fd9b2fe7a92ecc83be4d0365828c4f81122
+# computed 2026-11-29 (as-of 006a0b896)

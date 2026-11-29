@@ -131,7 +131,7 @@ def test_the_token_is_read_at_launch_and_never_logged(tmp_path, monkeypatch, cap
 def test_a_token_that_cannot_be_read_refuses_before_launch(
     tmp_path, monkeypatch, capsys, problem
 ):
-    """Implements: TC-324"""
+    """Implements: TC-267, TC-324"""
     launched = []
     monkeypatch.setattr(coord.svc, "run_session", lambda *a, **k: launched.append(a))
     monkeypatch.setattr(coord.svc, "cli_version", lambda *a, **k: "")
@@ -317,7 +317,7 @@ def test_competing_ambient_credentials_never_reach_the_retained_launch(
 def test_a_route_declaring_a_competing_credential_is_refused_before_launch(
     tmp_path, monkeypatch, declared
 ):
-    """Implements: TC-330"""
+    """Implements: TC-267, TC-330"""
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     if declared == "--bare":  # the route's own registry row carries it
         _registry(tmp_path, template=sk.TEMPLATES["ANTHROPIC"] + " --bare")
@@ -482,7 +482,7 @@ def test_a_keep_warm_ping_launches_one_route_snapshot(tmp_path, monkeypatch):
     the row the warmer SELECTED, whole: its model with its endpoint, never a
     mix with the changed row.
 
-    Implements: TC-330
+    Implements: TC-268, TC-330
     """
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     _registry(tmp_path, env="ANTHROPIC_BASE_URL=https://old.invalid")
@@ -514,7 +514,7 @@ def test_a_keep_warm_ping_launches_one_route_snapshot(tmp_path, monkeypatch):
 def test_a_retained_call_launches_its_prepared_route_not_the_callers(
     tmp_path, monkeypatch
 ):
-    """Implements: TC-330"""
+    """Implements: TC-267, TC-330"""
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     _registry(tmp_path)
     kept = sk._keep(tmp_path, sk.ON, account=TOK)
@@ -524,10 +524,16 @@ def test_a_retained_call_launches_its_prepared_route_not_the_callers(
     )
     call.template = "claude -p --model {model} --stale-template"
     call.model = "stale-model"
+    call.provider, call.tier = "STALE-FAMILY", "stale-tier"
     outcome = sk.svc.act(call)
     assert "--stale-template" not in seen[0]
     assert seen[0][seen[0].index("--model") + 1] == "m"
     assert outcome.metrics["gen_ai.request.model"] == "m"
+    # The family and tier are the prepared launch's too, not the caller's.
+    assert (outcome.metrics["provider"], outcome.metrics["tier"]) == (
+        "ANTHROPIC",
+        "strong",
+    )
 
 
 # --- round 5 (Sol r4): the SELECTED row is the one snapshot -----------------------
@@ -574,7 +580,7 @@ def _row_text(model="m", env="", family="ANTHROPIC"):
 
 
 def test_a_row_changed_after_selection_launches_the_selected_row(tmp_path, monkeypatch):
-    """Implements: TC-330"""
+    """Implements: TC-267, TC-330"""
     al = load_agent_loop()
     monkeypatch.setattr(al.session_service, "cli_version", lambda *a, **k: "")
     ctx, plan = _selected(tmp_path, monkeypatch, _row_text(model="selected"))
@@ -622,7 +628,7 @@ def test_the_version_probe_runs_under_the_prepared_environment(tmp_path, monkeyp
 
 
 def test_keep_warm_never_warms_a_record_of_another_family(tmp_path, monkeypatch):
-    """Implements: TC-330"""
+    """Implements: TC-268, TC-330"""
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     sk._adjudicate(tmp_path, sk.ON, sk._claude_stream(10), account=TOK)  # ANTHROPIC
     _registry(tmp_path)
@@ -707,7 +713,7 @@ def _plan_real(tmp_path, wi="WI-1", account=TOK):
 def test_the_probe_and_the_launch_run_the_one_prepared_executable(
     tmp_path, monkeypatch
 ):
-    """Implements: TC-330"""
+    """Implements: TC-267, TC-330"""
     _token_file(tmp_path, monkeypatch, text=PLAIN)
     ambient = os.environ.get("PATH", "")
     _shim(tmp_path / "old", "old")
