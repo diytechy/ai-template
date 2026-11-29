@@ -1200,6 +1200,41 @@ rule once and points at `PROCESS.md`.
     slice 4: its cell rewritten to the call grammar in one commit, its body
     introduced equal to that cell in the next.
 
+## Revision 2: the coordinator's rulings
+
+Given on 2026-11-29 over `b66bdcb76`, before slice 1 builds.
+
+- **D1 confirmed, with a condition.** If the strict connectivity check reports
+  an undeclared crossing for the reader's or the hand-over's callers, the
+  check is not bent: interface rows are minted from IF-327 to IF-330 (granted
+  for that case only), each owned and constrained like any other, and the
+  slice record says so.
+- **D2 confirmed.** `trace.py --regen-forms` follows `--regen-evidence`'s
+  precedent, one `spine_carrier.write_cells` serving both; `trace.py`'s size
+  stamp is re-stamped with its reason if it must move.
+- **D3 confirmed.**
+- **D4: option (a).** LLR-080 stays unchanged: nothing today renders a form,
+  and the operator wants care against over-design. S5's LLR-080 is recorded
+  as answered "no change needed".
+- **D5 and D6 confirmed.**
+- **D7 confirmed.** The default is to add the clause with a new test; any
+  docstring exception goes to the coordinator per clause, batched in a slice
+  record, never decided by the builder.
+- **D8 confirmed.** One slice at a time, each merged and adjudicated before the
+  next builds; LLR-581 to LLR-584 and TC-691 to TC-694 stay `Drafted` and out
+  of sittings until slice 5.
+- **D9 confirmed.** The 160-character advisory retires for form cells in
+  slice 1.
+- **D10 to D13 confirmed.**
+- **D14 confirmed.** The discharge clause goes in LLR-408, with SR-248 amended
+  as text only and owed to a sitting, landing strict in slice 5.
+- **D15 to D17 confirmed.** Ids past LLR-584 and TC-694 only with the
+  coordinator's agreement.
+
+Trunk is brought in before slice 1 (WI-1083 and WI-1089, merged at
+`6ca20f7ed`, merge base `a07e7ffac`); WI-1088 merges later, and slice 1
+touches none of its rows or its interfaces (IF-075, IF-271 to IF-275).
+
 ## Appendix A: each interface's body and destination at the base
 
 "Body in" is a path under `project-trajectory/scripts/` when it shows a bare
