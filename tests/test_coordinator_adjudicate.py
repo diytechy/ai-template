@@ -352,7 +352,7 @@ def test_the_loop_composes_the_same_keep_request_as_before(
     default: amendment, disposition, evidence-gap), each by its override text when
     one is loaded, else its shipped path.
 
-    Implements: TC-267, TC-322
+    Implements: TC-267, TC-322, TC-351
     """
     al = load_script("agent_loop")
     prompts = load_script("prompts")

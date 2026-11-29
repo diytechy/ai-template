@@ -2147,6 +2147,56 @@ def test_two_iteration_rounds_resume_one_review_session(tmp_path):
     assert first.metrics["keep-scope"] == second.metrics["keep-scope"] == LANE_A
 
 
+@pytest.mark.parametrize(
+    "worker,phase",
+    [
+        ({"train": "wi-1", "claim": CLAIM_B}, "REVIEW-A"),
+        ({"train": "wi-1", "claim": CLAIM_A}, "REVIEW-B"),
+    ],
+    ids=["another-claim", "another-phase"],
+)
+def test_another_claim_or_phase_keeps_its_own_review_session(tmp_path, worker, phase):
+    """A review session is keyed by its lane, claim and phase: a round for
+    another claim of the lane, or for its other phase, pins nothing of the
+    first's and mints its own.
+
+    Implements: TC-351
+    """
+    _reviewer_toml(tmp_path, "[reviewer]\ncontext_reset_pct = 50\n")
+    first = keep.review_retention(tmp_path, _final_worker(), "REVIEW-A", True)
+    assert first.scope == LANE_A
+    _review(tmp_path, REVIEW_ON, first.scope)
+    other = keep.review_retention(tmp_path, worker, phase, True)
+    assert other.scope not in ("", first.scope) and other.pin == ()
+    assert _review_keep(tmp_path, REVIEW_ON, other.scope).session_id == ""
+
+
+def test_a_scoped_record_skips_the_same_artifact_reset(tmp_path):
+    """The same-artifact guard is the adjudicator's: a review session that
+    judged the work item still resumes for it.
+
+    Implements: TC-351
+    """
+    guarded = keep.KeepConfig(review_reset_pct=50, reset_on_same_artifact=True)
+    _review(tmp_path, guarded, LANE_A)  # judges WI-1
+    kept = _review_keep(tmp_path, guarded, LANE_A)  # WI-1 again
+    record = keep.store_load(tmp_path, "ANTHROPIC", "ANTHROPIC-ROUTE", LANE_A)
+    assert kept.session_id and kept.session_id == record["session_id"]
+    assert record["state"] == "active"
+
+
+def test_a_scoped_record_drains_at_the_reviewer_percent(tmp_path):
+    """A scoped record drains at the reviewer percent, not the adjudicator's.
+
+    Implements: TC-351
+    """
+    cfg = keep.KeepConfig(context_reset_pct=90, review_reset_pct=15)
+    out = _review(tmp_path, cfg, LANE_A)  # 20% occupancy
+    record = keep.store_load(tmp_path, "ANTHROPIC", "ANTHROPIC-ROUTE", LANE_A)
+    assert record["state"] == "draining"
+    assert out.metrics["reset-reason"] == "crest 20% >= 15%"
+
+
 def test_a_second_lane_on_the_same_route_does_not_resume_the_first(tmp_path):
     """Implements: TC-351"""
     seen = []
@@ -2379,6 +2429,7 @@ def test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope(
         al.draw_session_route(ctx, st, "REVIEW-A", "strong", set(), 1, ["X"], 0)
         kept = al.adjudication_keep(ctx, plan, "WI-1")
         assert st.keep_scope == kept.scope == LANE_A
+        assert st.keep_stage == keep.ITERATION  # the stage it settled is kept too
         runner = _launch(_claude_stream(20))
         svc.act(_call(tmp_path, "ANTHROPIC", kept, runner, role="REVIEW-A"))
     # The first draw had nothing to pin; the second pins the lane's retained
@@ -2389,6 +2440,7 @@ def test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope(
     # takes one.
     al.draw_session_route(ctx, st, "ADJUDICATE", "strong", set(), 1, [], 0)
     assert st.keep_scope == "" and al.review_keep_scope(ctx, PLAN) == ""
+    assert st.keep_stage == ""
 
 
 # --- WI-887 round 1 (review 001 F1, F2, F4) ------------------------------------
@@ -2485,6 +2537,22 @@ def test_a_record_of_the_wrong_shape_is_no_record_at_its_own_name(tmp_path, reco
     assert keep.scoped_route(tmp_path, LANE_A) is None
     assert keep.store_load(tmp_path, "ANTHROPIC", "ANTHROPIC-ROUTE", LANE_A) is None
     assert _review_keep(tmp_path, REVIEW_ON, LANE_A).session_id == ""
+
+
+def test_an_unreadable_record_file_is_no_record_and_the_call_mints(tmp_path):
+    """A record file that cannot be read as text is no record to a load and
+    a scan alike, and the next round mints.
+
+    Implements: TC-351
+    """
+    name = keep._record_name("ANTHROPIC", "ANTHROPIC-ROUTE", LANE_A)
+    path = keep.store_dir(tmp_path) / name
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"\xff\xfe not text {")
+    assert keep.store_load(tmp_path, "ANTHROPIC", "ANTHROPIC-ROUTE", LANE_A) is None
+    assert keep.scoped_route(tmp_path, LANE_A) is None
+    kept = _review_keep(tmp_path, REVIEW_ON, LANE_A)
+    assert kept is not None and kept.session_id == ""
 
 
 def test_a_misfiled_or_non_object_record_is_no_record_for_every_scan(tmp_path):
@@ -3145,7 +3213,7 @@ def test_a_reader_never_deletes_a_marker_it_did_not_apply(tmp_path, monkeypatch)
 
 
 def test_retire_scope_under_contention_retires_on_the_next_read(tmp_path, short_apply):
-    """Implements: TC-267"""
+    """Implements: TC-267, TC-351"""
     _review(tmp_path, REVIEW_ON, LANE_A)
     assert keep.scoped_route(tmp_path, LANE_A) == "ANTHROPIC-ROUTE"
     with keep.store_lock(tmp_path):
