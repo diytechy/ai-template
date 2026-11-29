@@ -29,7 +29,8 @@ decisions record: LLR-165 and TC-159 state every choice.
   and the RESYNC entry's first half.
 - `8f4d6ff7a`: Done-when 1 and 3, the typed comparison and the class tests,
   the rows and the RESYNC entry completed, the smoke re-stamp.
-- The commit after it: this close-out.
+- `5c819581b`: this close-out.
+- The commit after it: review round 1's record.
 
 **1. The past-header finding (Done-when 2).** The default converting mode
 read each spine CSV through `csv.DictReader`, which files a record's cells
@@ -221,6 +222,15 @@ already owed from WI-1082:
 
 No routed traced change was made to an `Accepted` row. TC-159's `evidence`
 stays the module.
+
+**Review round 1** (over `274dd611e..5c819581b`): Gemini Hydrogen (prose)
+`VERDICT: APPROVE findings=0`. OpenAI GPT-6 Luna (code, standing in for Sol
+while Sol's usage was exhausted; operator, 2026-11-28) `VERDICT:
+CHANGES-REQUESTED findings=1`: a padded integer cell (` 3 `, and ` later `)
+is refused although no cell is lost. Dismissed by the coordinator: it is
+N1 above, measured at this branch's base before any change, a false
+refusal that fails closed, and outside this row by the coordinator's
+ruling at the plan. No change, so no further round.
 
 ## Context
 

@@ -48,3 +48,6 @@ breakage runs and the acts owed.
   no finding (N3).
 - Deferred open items: none — the operator owes no decision from this row;
   the amended rows go to the next sitting as owed acts.
+- **Review round 1:** Hydrogen APPROVE; GPT-6 Luna (code, standing in for
+  Sol) one MINOR, the padded integer cell, dismissed as N1 (pre-existing,
+  fails closed, outside this row).
