@@ -41,25 +41,16 @@ Component: CMP-006
 Contracts: IF-103 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-103: this CLI rewrites the registries under
-    `docs/requirements` in place, and the bytes it writes are the whole seam —
-    it reads them and writes beside them, consuming no other kit module. The
-    default arm converts each `.md`/`.csv` registry to its `.toml` carrier;
-    `--if-shape` rewrites an old-shape `interfaces.toml` to the owner /
-    requestors-or-consumers / channel / data shape; `--llr-trace-cells`
-    removes `module`, `code_symbol` and `component` from every design row of
-    `low-level-requirements.toml`, refusing unless the rewrite re-reads as
-    the same rows less exactly those cells. EVERY conversion is
-    round-tripped against an oracle built from the RAW source, never from the
-    converter's own parse: each cell that does not survive is printed as a
-    `migrate_carrier: LOSSY - ...` line on stderr and the run exits 1, so a
-    dropped cell is named at the conversion rather than in a gate three commits
-    later. `--check` performs that same conversion and comparison in memory and
-    writes nothing. A writing run of the default arm converts and compares
-    every registry before it writes any, and writes none of them when a cell
-    does not survive. Carrier only: a Status word the converter does not
-    recognize is COPIED, never mapped, so a conversion can never launder a
-    re-blessing an operator still owes.
+Contract IF-103: the requirement registries' bytes: each markdown or
+    comma-separated spine and off-spine registry, read, and its TOML carrier,
+    written beside it and identical to it cell for cell; the interface registry
+    in its earlier shape, rewritten in place to the owner, far side, channel
+    and data shape; the design-row registry, rewritten in place as the same
+    rows less their file, symbol and component cells
+
+The three arms are the default carrier conversion, `--if-shape` and
+`--llr-trace-cells`, each taking `--check`; what each writes, when it refuses
+and what it prints are LLR-165's, LLR-531's and LLR-407's.
 
 Requirements: SR-147 (one machine-parseable carrier for the spine).
 """

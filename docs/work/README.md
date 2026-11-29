@@ -5,16 +5,16 @@ Contracts: IF-023, IF-024, IF-054, IF-079, IF-159 — the interface seams this
 directory declares (process.md §8; rows of record in
 ../requirements/interfaces.toml).
 
-Contract IF-023: the work-item registry as the validated registry. One row is
-    one Markdown spec file whose `+++` frontmatter carries `id`, `title`,
-    `workstream`, `sr_refs`, `needs` and the optional scheduling keys, and whose
-    `## Deliverable` body is the backward-only record; the filename repeats the
-    id. STATUS IS THE DIRECTORY, so a spec under a directory outside the
-    declared set RAISES rather than being skipped — inventing a folder takes
-    rows out of the registry instead of adding a state to it. This directory
-    holds the rows still in flight and `../archive/work/` the four terminal
-    states; both are read as ONE registry, so a closed row is still a
-    predecessor, a trace link and a counted row.
+Contract IF-023: the work-item registry: one Markdown spec file per row, named
+    for its id, opening with TOML front matter between two fence lines that
+    carries id, title, workstream, sr_refs, needs and the optional scheduling
+    keys, then a body that is empty or one Deliverable section; a row's status
+    is the directory holding it, the work folder holding the rows in flight and
+    its archive the four terminal states
+
+What the one spec parse refuses, and how the registry's readers report a
+refused spec, is LLR-388's.
+
 Contract IF-024: the same registry read as the roadmap DAG — each row's id,
     title and `needs` edges, with status taken from the directory — so a
     rendered roadmap shows what is queued, claimed, deferred and closed without

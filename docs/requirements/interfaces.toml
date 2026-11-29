@@ -621,7 +621,13 @@ notes = """Published contract, not a single consumer: 9 kit scripts read docs/st
 owner = "CMP-006"
 consumers = ["CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "one Markdown spec per row; status is the directory"
+data = """
+the work-item registry: one Markdown spec file per row, named
+for its id, opening with TOML front matter between two fence lines that
+carries id, title, workstream, sr_refs, needs and the optional scheduling
+keys, then a body that is empty or one Deliverable section; a row's status
+is the directory holding it, the work folder holding the rows in flight and
+its archive the four terminal states"""
 version = "v3"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -632,7 +638,10 @@ notes = """Published contract, not a single consumer: at least 9 kit scripts wal
 owner = "CMP-006"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = "SR id, title, requirement; IF id, owner, far side, channel, data"
+data = """
+the two registries a planning brief embeds: each system
+requirement's id, title and requirement text; each interface row's id,
+owner, far side (its requestors and consumers), channel and data"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1041,7 +1050,10 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "row Status: Drafted | Accepted | Founded"
+data = """
+the requirement registries read as maturity evidence: each
+system-requirement, design-row and test-case row's status, and each need's
+status, or under the markdown carrier the section holding it"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1451,7 +1463,13 @@ notes = """source - spine_carrier consumes nothing by design, the trace_text pat
 owner = "CMP-006"
 consumers = ["CMP-006"]
 channel = "bytes"
-data = "docs/requirements registries rewritten in place; LOSSY - lines and exit 1 on a cell that does not round-trip"
+data = """
+the requirement registries' bytes: each markdown or
+comma-separated spine and off-spine registry, read, and its TOML carrier,
+written beside it and identical to it cell for cell; the interface registry
+in its earlier shape, rewritten in place to the owner, far side, channel
+and data shape; the design-row registry, rewritten in place as the same
+rows less their file, symbol and component cells"""
 version = "v1"
 status = "Drafted"
 notes = """source - reads the registries and writes beside them; consumes no kit module. It ships to adopters because every adopting repo migrates too and the round-trip proof is the migration's evidence (SR-129's 140-cell lesson). NOT one-shot, and NOT awaiting retirement: a downstream repo re-syncing onto a newer kit AFTER the carrier cutover still holds its registries on a legacy carrier, so this converter is the standing path for that conversion and has no terminus to wait for. The CSV fallback in spine_carrier does expire - once no supported baseline predates the migration - and this module does not expire with it, which is why its maturity is its own affair rather than the conversion programme's."""
@@ -2825,7 +2843,11 @@ rationale = "The vocabulary check names each value a repository still stores in 
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "spellings_owed(root) -> one line per value stored in an earlier spelling and per file that cannot be rewritten safely, the record's copies left out; writes nothing"
+data = """
+request: a repository root; answer: one line per value the
+repository still stores in an earlier spelling and one per file that cannot
+be rewritten safely, the acceptance record's copies left out; or, over an
+acceptance record that refuses the rewrite, the refusal's lines alone"""
 version = "v1"
 status = "Accepted"
 notes = "The requestor reports each line unchanged as a finding at its own severity and adds the fix, running the migrator."
@@ -2886,7 +2908,15 @@ rationale = """The lifecycle panel shows which tiers hold each rung and how many
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "RUNG_TIERS: rung -> ((tier, spine_stage keyword), ...) · load_spine(docs): those rows, keyed by keyword"
+data = """
+request: nothing for the rung table, or a documentation root
+for the rows; answer: the rung table, mapping each rung of the stage ladder
+to the tiers that hold it, each tier named by its id prefix, or by its name
+for the evidence record, beside the input name that carries its rows; or,
+under those input names, the rows each tier holds, the need tier as its set
+of ids, with the need tier's drafted set and whether the boundary frame's
+registry and the component registry exist, the evidence record never among
+them"""
 version = "v1"
 status = "Drafted"
 

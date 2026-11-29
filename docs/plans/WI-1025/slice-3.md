@@ -687,6 +687,262 @@ None: no clause of this group needed a new test.
   README's header text, the carrier builds no help text, and it has no write
   site the newline pin counts; the interface reference regenerates.
 
+## 3. Group 2: the carrier and vocabulary migrations and the spine's authoring rules
+
+### 3.1 The bodies
+
+#### IF-103 (bytes, CMP-006; LLR-165, LLR-407, LLR-531) in `project-trajectory/scripts/migrate_carrier.py`
+
+Old body:
+
+    this CLI rewrites the registries under
+    `docs/requirements` in place, and the bytes it writes are the whole seam —
+    it reads them and writes beside them, consuming no other kit module. The
+    default arm converts each `.md`/`.csv` registry to its `.toml` carrier;
+    `--if-shape` rewrites an old-shape `interfaces.toml` to the owner /
+    requestors-or-consumers / channel / data shape; `--llr-trace-cells`
+    removes `module`, `code_symbol` and `component` from every design row of
+    `low-level-requirements.toml`, refusing unless the rewrite re-reads as
+    the same rows less exactly those cells. EVERY conversion is
+    round-tripped against an oracle built from the RAW source, never from the
+    converter's own parse: each cell that does not survive is printed as a
+    `migrate_carrier: LOSSY - ...` line on stderr and the run exits 1, so a
+    dropped cell is named at the conversion rather than in a gate three commits
+    later. `--check` performs that same conversion and comparison in memory and
+    writes nothing. A writing run of the default arm converts and compares
+    every registry before it writes any, and writes none of them when a cell
+    does not survive. Carrier only: a Status word the converter does not
+    recognize is COPIED, never mapped, so a conversion can never launder a
+    re-blessing an operator still owes.
+
+New form (the generated cell, joined): the requirement registries' bytes: each markdown or comma-separated spine and off-spine registry, read, and its TOML carrier, written beside it and identical to it cell for cell; the interface registry in its earlier shape, rewritten in place to the owner, far side, channel and data shape; the design-row registry, rewritten in place as the same rows less their file, symbol and component cells
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "this CLI rewrites the registries under `docs/requirements` in place," | F | stays: the form; the content's class; the directory becomes the class, and "in place" is stated of the two arms that rewrite in place, the conversion writing beside its source |
+| "and the bytes it writes are the whole seam — it reads them and writes beside them," | C | leaves the body; what the seam is |
+| "consuming no other kit module." | C | leaves the body; a design note, and not so: the module imports the kit's shared spine package; dropped |
+| "The default arm converts each `.md`/`.csv` registry to its `.toml` carrier;" | F | stays: the form; the content's class: the markdown and comma-separated registries read, their TOML carrier written |
+| "`--if-shape` rewrites an old-shape `interfaces.toml` to the owner / requestors-or-consumers / channel / data shape;" | F | stays: the form; the content's class: the interface registry in its earlier shape and the shape it is rewritten to |
+| "`--llr-trace-cells` removes `module`, `code_symbol` and `component` from every design row of `low-level-requirements.toml`," | B | M, LLR-407: "the migration removes the file, symbol and component cells from every design row in place" |
+| "refusing unless the rewrite re-reads as the same rows less exactly those cells." | B | M, LLR-407: "It re-reads the result and refuses, writing nothing, unless it parses to the same rows less exactly those cells." |
+| "EVERY conversion is round-tripped against an oracle built from the RAW source, never from the converter's own parse:" | B | M, LLR-165: "The comparison re-reads what was emitted and compares it with a projection of each row's cells built from the raw source under either carrier" |
+| "each cell that does not survive is printed as a `migrate_carrier: LOSSY - ...` line on stderr" | B | M, LLR-165: "each cell that does not survive the round trip is printed on the error stream as a LOSSY line naming the registry, the row and the cell" |
+| "and the run exits 1," | B | M, LLR-165: "and exits 1, having written nothing" |
+| "so a dropped cell is named at the conversion rather than in a gate three commits later." | C | leaves the body; rationale |
+| "`--check` performs that same conversion and comparison in memory and writes nothing." | B | M, LLR-165: "its check mode converts and compares in memory and writes nothing" |
+| "A writing run of the default arm converts and compares every registry before it writes any, and writes none of them when a cell does not survive." | B | M, LLR-165: "A writing run, too, converts and compares in memory every registry it converts, the spine tiers and the off-spine registries alike, before it writes any: when any cell of any of them does not survive the round trip it writes none of them" |
+| "Carrier only:" | C | leaves the body; what the arm is not |
+| "a Status word the converter does not recognize is COPIED, never mapped," | B | M, LLR-165: "A status word the converter does not recognise is copied, never mapped." |
+| "so a conversion can never launder a re-blessing an operator still owes." | C | leaves the body; rationale |
+
+#### IF-312 (call, CMP-006; LLR-369) in `project-trajectory/scripts/migrate_vocabulary.py`
+
+Old body:
+
+    `spellings_owed(root)` for `check_vocab`, which reports what
+    a repository still stores in an earlier spelling. The answer is a list of
+    lines, one per value owed and one per file that cannot be rewritten
+    safely, worded as `--check` words them, with the record's copies left
+    out; over a row-by-row record that still stores an earlier spelling,
+    the refusal's lines alone. It writes nothing. The requestor reports each
+    line unchanged as a finding and adds the fix.
+
+New form (the generated cell, joined): request: a repository root; answer: one line per value the repository still stores in an earlier spelling and one per file that cannot be rewritten safely, the acceptance record's copies left out; or, over an acceptance record that refuses the rewrite, the refusal's lines alone
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`spellings_owed(root)`" | S | a binding name: docstring prose outside the body |
+| "for `check_vocab`," | C | leaves the body; who calls it (the row's requestors cell) |
+| "which reports what a repository still stores in an earlier spelling." | C | leaves the body; what the requestor does with the answer |
+| "The answer is a list of lines, one per value owed and one per file that cannot be rewritten safely," | F | stays: the form |
+| "worded as `--check` words them," | B | M, LLR-369: "returns one line per owed item and per problem, worded as check mode words them" |
+| "with the record's copies left out;" | F | stays: the form; the answer's extent |
+| "over a row-by-row record that still stores an earlier spelling," | B | M, LLR-369: "Finding one, it runs no step and writes no file" |
+| "the refusal's lines alone." | F | stays: the form; the refusal, part of the answer's alphabet |
+| "It writes nothing." | B | E, SR-247: "In check mode nothing is written" |
+| "The requestor reports each line unchanged as a finding" | B | E, LLR-369: "the vocabulary check reports the lines as findings at its own severity" |
+| "and adds the fix." | B | E, SR-247: "naming the migrator as the fix" |
+
+#### IF-051 (file, CMP-006; LLR-393) in `docs/requirements/README.md`
+
+Old body:
+
+    the registries read as MATURITY evidence. Each SR, LLR and TC
+    row offers its `status`, and the stakeholder needs offer their section
+    state, and those together decide which ladder rung a row set stands at.
+    `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are
+    deliberately different answers, so the applies-when flag travels with the
+    rows it qualifies.
+
+New form (the generated cell, joined): the requirement registries read as maturity evidence: each system-requirement, design-row and test-case row's status, and each need's status, or under the markdown carrier the section holding it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the registries read as MATURITY evidence." | F | stays: the form; the artifact's class |
+| "Each SR, LLR and TC row offers its `status`," | F | stays: the form; the cell read |
+| "and the stakeholder needs offer their section state," | F | stays: the form; the form states it as the code reads it: the need's status cell under the TOML carrier, the section holding it under the markdown carrier |
+| "and those together decide which ladder rung a row set stands at." | B | M, LLR-393: "A row reading Drafted puts its tier in work and one reading Accepted settles it" |
+| "`-000` example rows are dropped," | B | M, LLR-393: "every example row is left out" |
+| "and an ABSENT registry and an EMPTY one are deliberately different answers, so the applies-when flag travels with the rows it qualifies." | B | M, LLR-393: "with them come the need tier's drafted set and whether the boundary frame's registry and the component registry exist" |
+
+#### IF-325 (call, CMP-006; LLR-393) in `project-trajectory/scripts/spine_rules.py`
+
+Old body:
+
+    the dashboard's source module reads which tiers hold each
+    rung, and the rows those tiers hold, from here rather than restating them.
+    `RUNG_TIERS` maps every rung of the stage ladder, and only those, to a
+    tuple of `(tier, keyword)` pairs: the tier's id prefix (or, for the one
+    input that is not a row set, its name) and the `spine_stage` keyword that
+    carries its rows. A tier is named at one rung only; `DevStg-Release` maps
+    to an empty tuple. `load_spine(docs)` returns, under those keywords, the
+    rows the derivation reads, example rows dropped; `evidence_passed` is the
+    one keyword it does not return, because `derive_stage` supplies the
+    harness verdict itself. Neither call writes anything.
+
+New form (the generated cell, joined): request: nothing for the rung table, or a documentation root for the rows; answer: the rung table, mapping each rung of the stage ladder to the tiers that hold it, each tier named by its id prefix, or by its name for the evidence record, beside the input name that carries its rows; or, under those input names, the rows each tier holds, the need tier as its set of ids, with the need tier's drafted set and whether the boundary frame's registry and the component registry exist, the evidence record never among them
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the dashboard's source module reads which tiers hold each rung, and the rows those tiers hold, from here rather than restating them." | C | leaves the body; who calls it, and why the seam is drawn here |
+| "`RUNG_TIERS`" | S | a binding name: docstring prose outside the body |
+| "maps every rung of the stage ladder, and only those," | B | M, LLR-393: "maps every rung of the stage ladder, and only those" |
+| "to a tuple of `(tier, keyword)` pairs:" | F | stays: the form |
+| "the tier's id prefix (or, for the one input that is not a row set, its name)" | F | stays: the form |
+| "and the `spine_stage` keyword that carries its rows." | F | stays: the form; the input name, in plain words |
+| "A tier is named at one rung only;" | B | M, LLR-393: "A tier is named at one rung only." |
+| "`DevStg-Release` maps to an empty tuple." | B | M, LLR-393: "DevStg-Release to none" |
+| "`load_spine(docs)`" | S | a binding name: docstring prose outside the body |
+| "returns, under those keywords, the rows the derivation reads," | F | stays: the form; the answer, stated as the loader gives it: with the rows come the need tier's drafted set and the two registries' existence, which the old body left out |
+| "example rows dropped;" | B | M, LLR-393: "every example row is left out" |
+| "`evidence_passed` is the one keyword it does not return, because `derive_stage` supplies the harness verdict itself." | B | M, LLR-393: "except the evidence record, which the stage derivation supplies itself" |
+| "Neither call writes anything." | B | M, LLR-393: "Neither the table nor the loader writes anything." |
+
+#### IF-059 (file, CMP-006; LLR-071) in `docs/requirements/README.md`
+
+Old body:
+
+    the two registries a planning brief may embed, and nothing
+    else. The system requirements offer id, title and requirement text; the
+    interface rows offer id, owner, far side, channel and data. Both are handed
+    to a planner VERBATIM as authority, so each cell is written as a link list
+    and never as narrative. The two-file read IS the redaction boundary: the
+    status blackboard, the log and every self-assessment are unreachable from it
+    by construction.
+
+New form (the generated cell, joined): the two registries a planning brief embeds: each system requirement's id, title and requirement text; each interface row's id, owner, far side (its requestors and consumers), channel and data
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the two registries a planning brief may embed," | F | stays: the form; the artifact's class |
+| "and nothing else." | B | M, LLR-071: "Builds planner, critic and arbiter briefs only from the system-requirement and interface registries" |
+| "The system requirements offer id, title and requirement text;" | F | stays: the form |
+| "the interface rows offer id, owner, far side, channel and data." | F | stays: the form |
+| "Both are handed to a planner VERBATIM" | B | M, LLR-071: "The system-requirement surface gives each real row's id, title and requirement text, and the interface surface gives each real row's id, owner, requestors, consumers, channel and data and no other cell" |
+| "as authority," | C | leaves the body; how the planner is to take them |
+| "so each cell is written as a link list and never as narrative." | C | leaves the body; an authoring convention for whoever writes the cells; no code reads it; kept as prose |
+| "The two-file read IS the redaction boundary:" | C | leaves the body; why the seam is drawn here |
+| "the status blackboard, the log and every self-assessment are unreachable from it by construction." | B | M, LLR-071: "Status, log and self-assessment data are excluded by construction" |
+
+#### IF-023 (file, CMP-006; LLR-388) in `docs/work/README.md`
+
+Old body:
+
+    the work-item registry as the validated registry. One row is
+    one Markdown spec file whose `+++` frontmatter carries `id`, `title`,
+    `workstream`, `sr_refs`, `needs` and the optional scheduling keys, and whose
+    `## Deliverable` body is the backward-only record; the filename repeats the
+    id. STATUS IS THE DIRECTORY, so a spec under a directory outside the
+    declared set RAISES rather than being skipped — inventing a folder takes
+    rows out of the registry instead of adding a state to it. This directory
+    holds the rows still in flight and `../archive/work/` the four terminal
+    states; both are read as ONE registry, so a closed row is still a
+    predecessor, a trace link and a counted row.
+
+New form (the generated cell, joined): the work-item registry: one Markdown spec file per row, named for its id, opening with TOML front matter between two fence lines that carries id, title, workstream, sr_refs, needs and the optional scheduling keys, then a body that is empty or one Deliverable section; a row's status is the directory holding it, the work folder holding the rows in flight and its archive the four terminal states
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the work-item registry as the validated registry." | F | stays: the form; the artifact's class |
+| "One row is one Markdown spec file whose `+++` frontmatter carries `id`, `title`, `workstream`, `sr_refs`, `needs` and the optional scheduling keys," | F | stays: the form; the layout; member names inside it |
+| "and whose `## Deliverable` body is the backward-only record;" | F | stays: the form; the section; "backward-only record" is commentary and leaves |
+| "the filename repeats the id." | F | stays: the form; the layout |
+| "STATUS IS THE DIRECTORY," | F | stays: the form; the layout |
+| "so a spec under a directory outside the declared set RAISES" | B | M, LLR-388: "a spec under any other directory is refused naming that directory" |
+| "rather than being skipped" | B | dropped as false of the code: the one parse refuses such a spec, and the registry's row reader then reports it to its caller's error sink, where one is given, and skips it (silently with none), as LLR-388 states: "reports a spec the parse refuses to the error sink its caller gives, if any, and skips it"; tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed asserts the report and the empty row list |
+| "— inventing a folder takes rows out of the registry instead of adding a state to it." | C | leaves the body; rationale |
+| "This directory holds the rows still in flight and `../archive/work/` the four terminal states;" | F | stays: the form; the layout; the archive's path becomes its class |
+| "both are read as ONE registry," | B | M, LLR-388: "The registry's row reader reads the work folder and its archive as one registry" |
+| "so a closed row is still a predecessor, a trace link and a counted row." | C | leaves the body; a consequence for the registry's readers, each stated by its own row |
+
+### 3.2 Group 2's rows and cases
+
+**No row and no case is amended.** Every behavioural clause of the six bodies is
+M or E, or X (one clause, false of the code), so none of the seven constraining
+rows gains text and none is owed to a sitting by this group: LLR-165 (3,953
+characters), LLR-407, LLR-531, LLR-369 (8,172), LLR-393, LLR-071 and LLR-388
+stand as they were. No clause-to-test table is owed, since a sitting reads only
+a touched row. The E clauses land in rows that already state them: IF-312's
+"It writes nothing" in SR-247's acceptance criteria ("In check mode nothing is
+written", IF-312's answer being the steps run in check mode, as LLR-369 says),
+its requestor's reporting in LLR-369's last sentence and SR-247's acceptance
+criteria.
+
+Two forms state the answer the code gives where the old body said less or
+other: IF-325's loader returns, beside the rows, the need tier's drafted set
+and whether the boundary frame's registry and the component registry exist
+(the old body: "the rows the derivation reads"); IF-051's need tier offers its
+status cell under the TOML carrier and the section holding it under the
+markdown carrier (the old body: "their section state", the markdown carrier's
+reading alone).
+
+### 2.3 Group 2's new tests, red first
+
+None: the group adds no clause to a row and so owes no test.
+
+### 3.3 Group 2's new tests, red first
+
+None: no clause of this group needed a new test.
+
+### 3.4 Group 2's items for the coordinator
+
+- **IF-312 is `Accepted`.** Its `data` cell becomes the generated form
+  ("request: a repository root; answer: one line per value the repository still
+  stores in an earlier spelling and one per file that cannot be rewritten
+  safely, the acceptance record's copies left out; or, over an acceptance record
+  that refuses the rewrite, the refusal's lines alone"), a change to an accepted
+  interface row's cell, owed to the acceptance record (its `data` cell) like
+  any amendment.
+- **X (dropped as false of the code): IF-023's "rather than being skipped".**
+  A spec under a directory outside the declared set is refused by the one spec
+  parse, naming the directory (M, LLR-388); the registry's row reader then
+  reports the refusal to its caller's error sink, where one is given, and skips
+  the spec, silently with none. LLR-388 already states the true behaviour ("reports
+  a spec the parse refuses to the error sink its caller gives, if any, and skips
+  it"), and `tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed`
+  asserts both the report and the empty row list. No row changes.
+- For information, not for a ruling:
+  - IF-103's "consuming no other kit module" is a design note (C) and is not so:
+    the converter imports the kit's shared spine package. Dropped with the rest
+    of the commentary.
+  - IF-051's "an ABSENT registry and an EMPTY one are deliberately different
+    answers" holds for the boundary frame's registry and the component registry
+    alone, whose existence the loader returns beside their rows (M, LLR-393);
+    every other tier reads an absent registry as an empty one. The clause is
+    recorded M against the two existence flags LLR-393 states; the broader
+    reading leaves with the body.
+- **D7 proposals**: none. **CLARITY cuts**: none. **Obligations brought back**:
+  none. **E rows touched**: none (each E row already states its clause).
+- **Pins**: none found. No test pins a phrase of the six bodies. No body has a
+  twin: the two README headers (the requirements directory's and the work
+  directory's) have no template copy, and the interface reference that renders
+  them is generated (the trunk step's regeneration). The vocabulary migrator
+  builds its help from its docstring's first paragraph only, which the change
+  leaves alone; the carrier converter's help is fixed text; the spine rules have
+  no command line. None of the three modules holds a source-line pin
+  (`tests/test_generated_newlines.py` pins a site in the open-items generator).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

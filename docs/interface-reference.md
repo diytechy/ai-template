@@ -66,9 +66,9 @@ _directory declares (process.md §8; rows of record in interfaces.toml)._
 
 **IF-034** — the registries read as the release checklist's source
 
-**IF-051** — the registries read as MATURITY evidence. Each SR, LLR and TC row offers its `status`, and the stakeholder needs offer their section state, and those together decide which ladder rung a row set stands at. `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are deliberately different answers, so the applies-when flag travels with the rows it qualifies.
+**IF-051** — the requirement registries read as maturity evidence: each system-requirement, design-row and test-case row's status, and each need's status, or under the markdown carrier the section holding it
 
-**IF-059** — the two registries a planning brief may embed, and nothing else. The system requirements offer id, title and requirement text; the interface rows offer id, owner, far side, channel and data. Both are handed to a planner VERBATIM as authority, so each cell is written as a link list and never as narrative. The two-file read IS the redaction boundary: the status blackboard, the log and every self-assessment are unreachable from it by construction.
+**IF-059** — the two registries a planning brief embeds: each system requirement's id, title and requirement text; each interface row's id, owner, far side (its requestors and consumers), channel and data
 
 ### `docs/requirements/interfaces.toml`
 _docs/requirements/interfaces.toml — INTERFACE DEFINITIONS, the kit's own._
@@ -112,7 +112,7 @@ _row of record in ../requirements/interfaces.toml)._
 ### `docs/work/README.md`
 _directory declares (process.md §8; rows of record in_
 
-**IF-023** — the work-item registry as the validated registry. One row is one Markdown spec file whose `+++` frontmatter carries `id`, `title`, `workstream`, `sr_refs`, `needs` and the optional scheduling keys, and whose `## Deliverable` body is the backward-only record; the filename repeats the id. STATUS IS THE DIRECTORY, so a spec under a directory outside the declared set RAISES rather than being skipped — inventing a folder takes rows out of the registry instead of adding a state to it. This directory holds the rows still in flight and `../archive/work/` the four terminal states; both are read as ONE registry, so a closed row is still a predecessor, a trace link and a counted row.
+**IF-023** — the work-item registry: one Markdown spec file per row, named for its id, opening with TOML front matter between two fence lines that carries id, title, workstream, sr_refs, needs and the optional scheduling keys, then a body that is empty or one Deliverable section; a row's status is the directory holding it, the work folder holding the rows in flight and its archive the four terminal states
 
 **IF-024** — the same registry read as the roadmap DAG — each row's id, title and `needs` edges, with status taken from the directory — so a rendered roadmap shows what is queued, claimed, deferred and closed without a second statement of state anywhere.
 
@@ -576,12 +576,12 @@ _THE LANDING RULES — what the coordinator's landing runs on top of the_
 ### `scripts/migrate_carrier`
 _Convert the requirement registries from their `.md` + `.csv` carriers to one_
 
-**IF-103** — this CLI rewrites the registries under `docs/requirements` in place, and the bytes it writes are the whole seam — it reads them and writes beside them, consuming no other kit module. The default arm converts each `.md`/`.csv` registry to its `.toml` carrier; `--if-shape` rewrites an old-shape `interfaces.toml` to the owner / requestors-or-consumers / channel / data shape; `--llr-trace-cells` removes `module`, `code_symbol` and `component` from every design row of `low-level-requirements.toml`, refusing unless the rewrite re-reads as the same rows less exactly those cells. EVERY conversion is round-tripped against an oracle built from the RAW source, never from the converter's own parse: each cell that does not survive is printed as a `migrate_carrier: LOSSY - ...` line on stderr and the run exits 1, so a dropped cell is named at the conversion rather than in a gate three commits later. `--check` performs that same conversion and comparison in memory and writes nothing. A writing run of the default arm converts and compares every registry before it writes any, and writes none of them when a cell does not survive. Carrier only: a Status word the converter does not recognize is COPIED, never mapped, so a conversion can never launder a re-blessing an operator still owes.
+**IF-103** — the requirement registries' bytes: each markdown or comma-separated spine and off-spine registry, read, and its TOML carrier, written beside it and identical to it cell for cell; the interface registry in its earlier shape, rewritten in place to the owner, far side, channel and data shape; the design-row registry, rewritten in place as the same rows less their file, symbol and component cells
 
 ### `scripts/migrate_vocabulary`
 _Rewrite a repository's stored values from the kit's earlier vocabulary to_
 
-**IF-312** — `spellings_owed(root)` for `check_vocab`, which reports what a repository still stores in an earlier spelling. The answer is a list of lines, one per value owed and one per file that cannot be rewritten safely, worded as `--check` words them, with the record's copies left out; over a row-by-row record that still stores an earlier spelling, the refusal's lines alone. It writes nothing. The requestor reports each line unchanged as a finding and adds the fix.
+**IF-312** — request: a repository root; answer: one line per value the repository still stores in an earlier spelling and one per file that cannot be rewritten safely, the acceptance record's copies left out; or, over an acceptance record that refuses the rewrite, the refusal's lines alone
 
 ### `scripts/observation_cadence`
 _Observation cadence: closed-work history and declared checkpoint triggers._
@@ -747,7 +747,7 @@ _The requirement spine's registry CARRIER (OI-12 / docs/repo-lock.md D-5)._
 ### `scripts/spine_rules`
 _THE SPINE RULES: what a registry row means, and which stage rung a row set_
 
-**IF-325** — the dashboard's source module reads which tiers hold each rung, and the rows those tiers hold, from here rather than restating them. `RUNG_TIERS` maps every rung of the stage ladder, and only those, to a tuple of `(tier, keyword)` pairs: the tier's id prefix (or, for the one input that is not a row set, its name) and the `spine_stage` keyword that carries its rows. A tier is named at one rung only; `DevStg-Release` maps to an empty tuple. `load_spine(docs)` returns, under those keywords, the rows the derivation reads, example rows dropped; `evidence_passed` is the one keyword it does not return, because `derive_stage` supplies the harness verdict itself. Neither call writes anything.
+**IF-325** — request: nothing for the rung table, or a documentation root for the rows; answer: the rung table, mapping each rung of the stage ladder to the tiers that hold it, each tier named by its id prefix, or by its name for the evidence record, beside the input name that carries its rows; or, under those input names, the rows each tier holds, the need tier as its set of ids, with the need tier's drafted set and whether the boundary frame's registry and the component registry exist, the evidence record never among them
 
 ### `scripts/subagent_gate`
 _Subagent spawn gate — OPT-IN, FAIL-OPEN fan-out supervision for unattended runs._

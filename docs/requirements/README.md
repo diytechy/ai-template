@@ -10,19 +10,20 @@ Contract IF-021: the requirement spine: one id-keyed TOML file per tier, one
 Contract IF-033: the spine registries read as the source of a typed-concept
     export
 Contract IF-034: the registries read as the release checklist's source
-Contract IF-051: the registries read as MATURITY evidence. Each SR, LLR and TC
-    row offers its `status`, and the stakeholder needs offer their section
-    state, and those together decide which ladder rung a row set stands at.
-    `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are
-    deliberately different answers, so the applies-when flag travels with the
-    rows it qualifies.
-Contract IF-059: the two registries a planning brief may embed, and nothing
-    else. The system requirements offer id, title and requirement text; the
-    interface rows offer id, owner, far side, channel and data. Both are handed
-    to a planner VERBATIM as authority, so each cell is written as a link list
-    and never as narrative. The two-file read IS the redaction boundary: the
-    status blackboard, the log and every self-assessment are unreachable from it
-    by construction.
+Contract IF-051: the requirement registries read as maturity evidence: each
+    system-requirement, design-row and test-case row's status, and each need's
+    status, or under the markdown carrier the section holding it
+
+Which rung the statuses decide, and what an absent registry answers, is
+LLR-393's.
+
+Contract IF-059: the two registries a planning brief embeds: each system
+    requirement's id, title and requirement text; each interface row's id,
+    owner, far side (its requestors and consumers), channel and data
+
+What the briefs embed, and what they never reach, is LLR-071's. Each cell is
+written as a link list, never as narrative, because a planner takes it as
+authority.
 -->
 
 # `docs/requirements/` — the requirement spine and its off-spine registries
