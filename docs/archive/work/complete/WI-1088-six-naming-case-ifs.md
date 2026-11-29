@@ -316,6 +316,10 @@ findings=0.
 
 **Byte deltas on budgeted files:** none (no budgeted file touched).
 
+**Review round 2** (narrow, over `8d66458f9..3c742f616`, the fix and its
+record): OpenAI Sol `VERDICT: APPROVE findings=0`; Gemini Hydrogen (prose)
+`VERDICT: APPROVE findings=0`.
+
 ## Context
 
 Filed on trunk on 2026-11-28 by the queue drill's coordinator, from

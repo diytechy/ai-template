@@ -79,3 +79,4 @@ the acts owed.
   six, and the optional LLR-564 links on TC-317 and TC-339.
 - Deferred open items: none. The operator owes no decision from this row;
   the rows go to the next sitting as owed acts.
+- **Review round 2** (narrow, over 8d66458f9..3c742f616): Sol and Hydrogen APPROVE, findings=0.
