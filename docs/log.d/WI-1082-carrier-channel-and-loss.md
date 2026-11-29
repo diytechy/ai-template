@@ -46,5 +46,16 @@ record, the red-first lines, the breakage runs and the acts owed.
   and F2, a re-typed value compared clean. The coordinator files both as one
   row on trunk. F3, an earlier-shape row with a provider and no owner losing
   its provider, is recorded only, outside the coverage bound.
+- **Review round 1** (`11b29c30f..465ae411f`): Hydrogen APPROVE,
+  findings=0. Sol CHANGES-REQUESTED, one MAJOR, adopted as worded: the
+  RESYNC entry's lossy-write recovery backed up only the registries the
+  LOSSY lines named, yet the converting rerun rewrites every registry whose
+  legacy source exists, so later edits in a clean one could be overwritten
+  unreconciled. The coordinator ruled that the recovery keeps and reconciles
+  every `.toml` the rerun will rewrite. Fixed in `2bcc840da`: steps 1 to 5
+  list those files from a `--check` run's `<source> -> <file>` lines, move
+  each aside, rerun clean, and diff each against its kept copy. Nothing
+  else changed. `check_resync` OK; the pack-reading modules `96 passed in
+  56.84s`. A narrow round 2 is the coordinator's.
 - Deferred open items: none — the operator owes no decision from this row;
   the four amended rows go to the next sitting as owed acts.

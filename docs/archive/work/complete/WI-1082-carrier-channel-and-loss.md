@@ -170,11 +170,13 @@ full texts and the clause accounting are in the plan's section 4.
 converting run that finds a loss writes nothing [since 11b29c30f]". An
 adopter who stopped on the duplicate-key error re-runs `--if-shape --check`,
 then the write, and confirms each kept channel. An adopter who kept a lossy
-write restores each named registry's source, moves the kept `.toml` aside,
-fixes the rows the findings name, converts again until `round-trip clean.`,
-and diffs the result against the kept file to carry later edits across. The
-entry notes that the earlier carrier entry's "the write path refuses a lossy
-conversion" was true only of the exit code until now.
+write restores each named registry's source and fixes the rows the findings
+name. They then move aside every `.toml` the rerun will rewrite, listed by
+the per-registry lines a `--check` run prints (round 1's fix, below),
+convert again until `round-trip clean.`, and diff each new file against its
+kept copy to carry later edits across. The entry notes that the earlier
+carrier entry's "the write path refuses a lossy conversion" was true only of
+the exit code until now.
 
 **Deviations from the plan.**
 
@@ -232,6 +234,40 @@ the close-out tree: exit 0, the smoke tier `4053 passed, 3 skipped, 17 warnings 
 SR-147's re-typed and truncated clauses (and its re-ordered clause, also
 undriven) are left to the follow-up row the coordinator files from F1 and
 F2. No routed traced change was made to an `Accepted` row.
+
+**Review round 1** (`11b29c30f..465ae411f`): Gemini Hydrogen APPROVE,
+findings=0. OpenAI Sol CHANGES-REQUESTED, one MAJOR, which the coordinator
+adopted as worded, at its severity: "project-trajectory/RESYNC_PACK.md:13054–13063
+-> Recovery backs up only registries named by LOSSY findings, but the
+prescribed global conversion overwrites every destination whose legacy
+source remains. Later edits in clean registries are therefore overwritten
+without the backup or reconciliation these steps provide for lossy ones. ->
+Before rerunning, preserve every existing destination the converter will
+rewrite, then reconcile later edits for each."
+
+The coordinator's ruling: the recovery must keep and reconcile every `.toml`
+the converting rerun will rewrite, that is, each registry whose `.md` or
+`.csv` source is beside it or is brought back. Fixed in `2bcc840da`, which
+reworked the entry's steps 1 to 5 and changed nothing else:
+
+1. The named registries' sources come back.
+2. Their named rows are fixed.
+3. Every registry the rerun will rewrite is listed from the `<source> ->
+   <file>` lines a `--check` run prints, and each listed file is moved
+   aside. The converter converts exactly the registries whose source file
+   exists: each of its three walks skips an absent source, and each
+   conversion prints its line in both modes.
+4. The rerun is taken clean.
+5. Each new file is diffed against its kept copy, and later edits are
+   carried across before the sources are removed again.
+
+After the fix, `check_resync.py` reported "OK, 1 shipped path(s) changed;
+entry anchored at 11b29c30f...", `check_docs.py` reported no broken link,
+and the six modules reading the pack (`tests/test_resync_pack.py`,
+`tests/test_check_resync.py`, `tests/test_kit_path_invariant.py`,
+`tests/test_generated_newlines.py`, `tests/test_held_rung_doctrine.py`,
+`tests/test_migrate_carrier.py`) ran `96 passed in 56.84s`. A narrow round 2
+over the fix is the coordinator's.
 
 ## Context
 
