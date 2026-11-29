@@ -64,10 +64,23 @@ its recorded copy, and none is `Drafted`. Details in §10.
    CMP-009 and the `external:` rows; (3) CMP-006, two sittings; (4)
    CMP-008, two sittings; (5) strict, LLR-408's discharge clause with
    SR-248 amended, the close. Estimated about 140 amended rows and 85 new
-   tests. Slice 1 building after a merge of trunk into the branch (its
-   RESYNC entry, if any, anchored at the trunk tip it merged). Ranges: LLR
-   581 to 595, TC 691 to 710 (D16: LLR-581 to 584 and TC-691 to 694 for
-   the mechanism; more only by agreement).
+   tests. Ranges: LLR 581 to 595, TC 691 to 710 (D16: LLR-581 to 584 and
+   TC-691 to 694 for the mechanism; more only by agreement).
+   **Slice 1 merged** `daab741e2` (regen `f8b91907a`; smoke `4147 passed`):
+   the reader (`contract_home.py`, normalization in `kitlib/spine.py`), the
+   cell writer in `arch_tags` (not `spine_carrier`: LLR-166 and TC-160 pin
+   that the carrier writes nothing), `trace.py --regen-forms`, the
+   hand-over step and merge rider (both warn during warn-first), the
+   `call`-form advisory; the console cuts each new class to ten lines and a
+   count (533 call-form, 238 stale at the merge), `check_trajectory` prints
+   one count line. Reviews: Sol (two halves) five MINORs, one dismissed
+   (duplicate bodies return no form, by design), round 2 APPROVE. New
+   `Drafted` LLR-581 to 584 and TC-691 to 694 held until slice 5; no act
+   owed. **Slice 2 building** (fresh builder, brief `brief-1025-s2.md`,
+   branch fast-forwarded to `f8b91907a`): CMP-007, CMP-009, the four
+   `external:` rows and ten brought-forward bodies, about 75 bodies and 35
+   rows, record `slice-2.md`; its sitting may need splitting by component
+   if it composes well over 400K.
 4. **Then:** WI-1039 on a quiet box; the remaining variant F rows after
    F-5 (WI-1026, WI-1028 to WI-1030; check §2 and their specs).
 5. **Reviewers** (§6): Sol answers (every tenth-session review and
@@ -1820,3 +1833,12 @@ Append one line per step taken: the item, what happened, the commit.
   262 s): all 6 MEANING+BLESS. Verdict `54e09d0e5`, recorded `2ef8630fa`,
   re-acceptance `d9b9558fa` (seq 211), closed `f2601e7c1`, regen
   `5b742b56e`. No spine row drifts or is `Drafted`.
+- 2026-11-29 (tenth session, F-5 slice 1): built (`4bf383e55`), the
+  coordinator's four rulings applied (`05e3bf2a1`: the writer stays in
+  `arch_tags`; the console cuts the two new classes; PascalCase as the spec
+  defines; re-stamps confirmed); round 1 Hydrogen APPROVE, Sol (code and
+  document halves) five MINORs: duplicate bodies dismissed, the merge rider
+  now warns during warn-first, any row change selects an interface (fixed
+  `f7f6df8ce`); round 2 both APPROVE. Merged `daab741e2` (registries and
+  RESYNC joined keep-both, three-way clean; watermark from the branch then
+  `--bump-ids`), regen `f8b91907a`; smoke `4147 passed`. Slice 2 launched.
