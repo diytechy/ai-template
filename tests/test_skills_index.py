@@ -210,3 +210,57 @@ def test_architecture_decomposition_skill_walks_four_steps_and_cites_the_rubric(
         for name, _path in load_script("bootstrap").select_skills(None, None, False)
     ]
     assert "architecture-decomposition" in names
+
+
+# --- WI-1025: the index check's body, moved to LLR-281 ------------------------
+
+
+def _one_skill(tmp_path, description):
+    skills = tmp_path / "skills"
+    (skills / "one").mkdir(parents=True)
+    (skills / "one" / "SKILL.md").write_text(
+        "---\nname: one\ndescription: {}\n---\nbody\n".format(description),
+        encoding="utf-8",
+    )
+    return skills
+
+
+def _main(gen, monkeypatch, *argv):
+    monkeypatch.setattr("sys.argv", ["gen_skills_index.py", *argv])
+    try:
+        gen.main()
+    except SystemExit as exit_:
+        return exit_.code
+    return 0
+
+
+def test_the_check_compares_the_index_line_endings_aside(tmp_path, monkeypatch, capsys):
+    """Implements: TC-291"""
+    gen = load_script("gen_skills_index")
+    skills = _one_skill(tmp_path, "x" * gen.DESCRIPTION_FLOOR)
+    assert _main(gen, monkeypatch, "--skills", str(skills)) == 0
+    index = skills / "INDEX.csv"
+    index.write_bytes(index.read_bytes().replace(b"\n", b"\r\n"))
+    assert _main(gen, monkeypatch, "--skills", str(skills), "--check") == 0
+    assert "index fresh" in capsys.readouterr().out
+
+
+def test_a_project_with_no_skills_directory_passes_the_check_saying_so(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-291"""
+    gen = load_script("gen_skills_index")
+    absent = tmp_path / "skills"
+    assert _main(gen, monkeypatch, "--skills", str(absent), "--check") == 0
+    assert "no skills dir" in capsys.readouterr().out
+
+
+def test_the_floor_is_one_hundred_characters(tmp_path, monkeypatch, capsys):
+    """Implements: TC-291"""
+    gen = load_script("gen_skills_index")
+    short = _one_skill(tmp_path / "short", "x" * 99)
+    assert _main(gen, monkeypatch, "--skills", str(short), "--check") == 1
+    assert "SHORT - one:" in capsys.readouterr().err
+    level = _one_skill(tmp_path / "level", "x" * 100)
+    _main(gen, monkeypatch, "--skills", str(level))
+    assert _main(gen, monkeypatch, "--skills", str(level), "--check") == 0

@@ -64,7 +64,7 @@ _directory declares (process.md §8; rows of record in interfaces.toml)._
 
 **IF-033** — the spine registries read as the source of a typed-concept export
 
-**IF-034** — the registries read as the release checklist's source — the stakeholder needs and their acceptance intent, the system requirements whose verification is a human method, the release-tier and manual test cases, the declared interface seams, and the performance budgets whose warn tier never fails a gate. Each optional registry is absent-tolerant and simply contributes no section.
+**IF-034** — the registries read as the release checklist's source
 
 **IF-051** — the registries read as MATURITY evidence. Each SR, LLR and TC row offers its `status`, and the stakeholder needs offer their section state, and those together decide which ladder rung a row set stands at. `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are deliberately different answers, so the applies-when flag travels with the rows it qualifies.
 
@@ -95,7 +95,7 @@ _docs/stack.ini — the kit meta-repo's own product toolchain, declared once._
 
 **IF-022** — the stack profile, INI: [paths] the source and test roots; [product] the format, lint and test commands and expected_failure_marker, the expected-failure marker's text; [coverage] the global floor and the coverage arguments; [tiers] one test selector per tier; [arch-map] mode, symbols or files, and headers, the whitespace-separated files outside the source root; [readability] measures, the measure names to run, and gating, the declared ones that gate; [check-suites] one <name> = <shell line> per named set of checks; and one [step:<name>] section per project step, with its command, its from-stage rung and an optional layer and lane; a command may carry the placeholders {py}, {src}, {tests}, {coverage} and {tier}
 
-**IF-049** — the `[run]` section declares the launch capabilities the run launchers present — one `<name> = <command>` line per capability, in declaration order, each value a full shell line, plus an optional `<name>.desc` one-line description. An absent or empty section is the declared no-capability state: the listing mode prints nothing and exits 0, while the interactive and direct paths print guidance and exit 1.
+**IF-049** — [run]: one <name> = <command> line per capability, each value a full shell line, and an optional <name>.desc line, its one-line description
 
 **IF-068** — [agent-loop]: model, a model tier, and model-map, a per-phase map written PLAN=...,BUILD=...
 
@@ -147,7 +147,7 @@ _(process.md §8; rows of record in the adopting repo's interfaces registry)._
 ### `project-trajectory/skills/README.md`
 _row of record in the adopting repo's interfaces registry)._
 
-**IF-035** — one skill is one directory holding a `SKILL.md` whose leading `---` frontmatter block carries the agent-facing `name` (lowercase-hyphen, equal to the directory name) and `description`, plus this kit's applicability axes `scope`, `stacks`, `domains`, `phases` and `tags`. A list value is written `[a, b, c]` and a scalar is bare; only that shape is parsed, so a skill needing richer YAML is out of scope for both readers. The set is walked at scaffold time to select which skills a repo receives, and scanned again to regenerate the flat `INDEX.csv`, one row per skill, so applicability can be read without opening every `SKILL.md`. Every other file in the directory belongs to the skill (a reference it cites) and materializes with it, byte for byte, to the same relative path.
+**IF-035** — one skill, a directory holding its entry document, whose leading --- front matter carries name (lowercase and hyphenated, the directory's name), description, and the applicability axes scope, stacks, domains, phases and tags, a list written [a, b, c] and a scalar bare; every other file in the directory belongs to the skill, at its relative path
 
 ### `scripts/absolute_terms`
 _THE ABSOLUTE-TERM RULE — an absolute in a spine row's obligation that names_
@@ -200,7 +200,7 @@ _Declared process policy, acceptance authority, and coordinator dials._
 ### `scripts/agent_session`
 _One headless agent session: argv/stdin construction, launch, and capture._
 
-**IF-041** — our reading of the configured agent CLI, stated here because the CLI's own header is not ours to write. The registry row's command template is substituted per token: `{model}` with the routed model and, where the template carries `{prompt}`, the prompt on the command line; with no `{prompt}` the prompt is piped to the child's stdin, which is the path every shipped template takes. A Windows `.cmd`/`.bat` shim with a prompt in argv is refused before launch, because cmd.exe may reparse it. The session is one headless child: its exit code, captured output and a timed-out flag come back, and the typed result is read from the CLI's JSON output (a stream-json result line, or the last-message file) — a child that emits none is a session with no typed outcome, reported as such rather than guessed.
+**IF-041** — our reading of the agent command line: the route's command template, its model slot replaced by the routed model and its prompt slot, where it has one, by the prompt; the prompt on standard input otherwise; answered by one headless child's exit code, captured output and timed-out flag, and the typed result the tool writes as JSON, a stream result line or a last-message file
 
 ### `scripts/arch_inputs`
 _The inputs the architecture rules read: registries, dials, scan profile and inventory._
@@ -383,7 +383,7 @@ _The coordinator context guard: stop new lanes at a context threshold, close_
 
 **IF-275** — a hook response is one line of JSON on stdout, `hookSpecificOutput` with `hookEventName` and `additionalContext`, printed only when the guard has context to add; otherwise nothing is printed. Inside the blackout window a main session's PreToolUse for a new `Agent`, a `SendMessage`, or a `Bash` or `PowerShell` command naming a model CLI as a command word (the line read with that shell's quoting) is refused: `permissionDecision` `deny` with its `permissionDecisionReason`. So is a shell command line that cannot be read (an unclosed quote, substitution or here-string), naming why. The hook refuses nothing else and always exits 0.
 
-**IF-277** — our reading of the agent CLI's process environment, stated here because the CLI's documentation is not ours. A Bash child of a Claude Code session sees that session's id in `CLAUDE_CODE_SESSION_ID`, and a hook process sees the project root in `CLAUDE_PROJECT_DIR`. The guard takes the caller's session from the first (an explicit `--session` wins) and its default `--root` from the second (else `.`). An absent session id is an unnamed caller, which a guarded claim refuses.
+**IF-277** — our reading of the agent tool's environment: the session identity variable its tool child processes see and the project-root variable its hook processes see, each a string, named as the tool names them
 
 **IF-278** — `PT_COORDINATOR_TAKE` carries the successor token. A launcher sets it for the session it starts; at that session's `SessionStart` the guard takes the lease only when the token matches the successor token the lease recorded at the relaunch. An absent token takes nothing; a mismatched one takes nothing and is recorded as a refused take.
 
@@ -458,24 +458,24 @@ _OKF export — the traceability graph as a portable knowledge bundle (Thread 48
 ### `scripts/gen_open_items`
 _The operator decision surface, generated (WI-322, OI-10 ruled option (b))._
 
-**IF-074** — the generated operator decision surface at `docs/open-items.html` — the one document the operator reads to rule. It carries, in this order: a card per `Status=pending` open-item row a queued or claimed work item's `needs` cites (the one-line, the blast radius, the options, the recommendation and the queued or claimed rows it holds), with an integrity notice naming each pending row no queued or claimed row cites, linked to its registry record, in place of any empty-queue claim; an acceptance and re-acceptance section listing every SR that owes a first acceptance or whose chain has drifted from the accepted snapshot, and every stakeholder need and stakeholder owing an acceptance or a re-accept, and every assumption and surrogate owing one — the rows the brief's assumption section renders, each closed by the requirements relying on it, or for a surrogate the assumptions naming it — with the whole chain's (or the need's or assumption's moved cells') per-cell before/after, a first-acceptance row's cells whole, unchanged runs collapsible, additions and deletions marked, and THE BASELINE REVISION PRINTED ON EVERY SECTION so an empty section reads as *check the baseline* and never as *nothing changed*, closed by the audit list of every act-ledger entry that names a verdict (newest first, its rows and its verdict file; "None recorded." when there is none); and, last, the pending-operator-actions pointer projection, closed by a notice naming each format finding of a delegated-decisions record by its file and entry when a record carries one. It lists no delegated-decisions entry: the operator reads those in their records. It renders and owns no second opinion: the queue comes from `pending.open_item_queue`, the record findings from `pending.decision_records`, the archaeology and cell comparison from `trace.reaccept_model`, the owing needs from `baseline_snapshot.needs_owing`, the owing assumptions and surrogates from `trace.assumption_owing_model` and the pointers from `pending.pending_block`, so where this view and the `trace.py --accept` brief disagree the brief is authoritative and this is the bug. `--check` byte-compares the regenerated document against the committed one — a pure function of the committed tree, deterministic and LF, so the compare holds in any clone.
+**IF-074** — the operator decision surface, HTML with LF line ends: in order, a card per cited pending open item (its one-line, blast radius, options, recommendation and the queued or claimed rows it holds) with an integrity notice naming each uncited pending item; the acceptance and re-acceptance section, each row with its cells' before and after; the audit list of act-ledger entries naming a verdict, each with its rows and verdict file; and, last, the pending operator actions with any delegated-decisions record findings
 
 ### `scripts/gen_release_checklist`
 _Generate the human release checklist from the registries._
 
-**IF-018** — the human release checklist, written as a Markdown document whose ordinary items are `- [ ] <ID> — <what to confirm> (refs)`. It collects exactly the rows a machine cannot honestly close: stakeholder needs and their acceptance intent, system specifications whose verification method is Demonstration, Manual or Inspection, release-tier and manual test cases, the declared interface seams, and the performance budgets whose runtime tier never fails a gate. Its assumptions section lists each active Accepted assumption and any assumption with no falsifier, once each, marked `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`. Checking an assumption asserts only that it has not been falsified; this generator sets nothing, and a person sets standing. Its release-hygiene section always carries one required item naming `intake.py rejudge --checkpoint release` and the number of observation test cases due at HEAD, or why that number could not be read. `--phase` narrows to the listed phases while the foundation phase is never deferred; `--version` files the output under `docs/releases/checklist-<X>.md`, `--out` overrides the path, and the default is `docs/release-checklist.md`. Every optional registry is absent-tolerant, so a repo without one simply has no section for it. The output is a generated RECORD: regenerate it per release and keep the ticked copy as the sign-off artifact.
+**IF-018** — the release checklist, Markdown: items - [ ] <ID> — <what to confirm> (refs); assumption items - [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)
 
 ### `scripts/gen_skills_index`
 _Generate the skills applicability index from the SKILL.md frontmatter._
 
-**IF-019** — this module is the sole writer of `skills/INDEX.csv`, and the file's shape is the contract: a one-line GENERATED banner comment, then a header row and one data row per skill under the fixed COLUMNS order — name, scope, stacks, domains, phases, tags, description — list values rendered space-joined. Rows come from the `SKILL.md` frontmatter alone, so the index is a pure function of the source tree and never a second place to author applicability. It is written as bytes with LF endings on every platform, keeping the committed file diff-free across checkouts.
+**IF-019** — the skills index, comma-separated, UTF-8 with LF line ends: a one-line generated banner comment, a header row, then one row per skill under the columns name, scope, stacks, domains, phases, tags, description, list values joined by spaces
 
-**IF-254** — `--check`'s exit code, the whole of it. It exits 1 when a skill's description is under DESCRIPTION_FLOOR characters, printing one SHORT line per such skill that names it, its length and the floor, before comparing anything. It then re-renders the index in memory, compares with line endings normalized — row content, not the checkout's newline convention — and exits 1 with a STALE line naming the path when they differ. It exits 0 when the index is fresh and every description clears the floor, and 0 when the skills directory is absent, which is reported, so a repo that vendors no skills pays nothing.
+**IF-254** — 0 the index is fresh and every description is at or over the floor, or there is no skills directory · 1 a stale index or a description under the floor, under the check
 
 ### `scripts/gen_trajectory`
 _Generate the offline project-state dashboard (root `PROJECT_STATE.html`)._
 
-**IF-011** — the dashboard generator's verdict, delivered as a CLI. A plain run regenerates the root `PROJECT_STATE.html` from the work-item registry, the spine registries and the live source tree. `--check` writes nothing and exits 1 when the registry is invalid or the committed HTML is stale. `--status` splices the derived-facts snapshot and the pending-operator-actions projection into the marked blocks of `docs/status.md`, byte-comparing both under `--check` and passing vacuously per file when the file is absent or has no marker pair. The freshness compare EXCLUDES the git-derived as-of stamp, so re-rendering at a later commit is not a change; everything else is deterministic (sorted inputs, fixed layout passes, no clock). An absent or placeholder-only registry renders nothing and exits 0.
+**IF-011** — 0 clean or vacuous · 1 an invalid registry, or a stale dashboard or status snapshot under the freshness check
 
 ### `scripts/held_status`
 _THE HELD STATUS — which status cells a delta moves, and whether the dial_
@@ -591,7 +591,7 @@ _Observation cadence: closed-work history and declared checkpoint triggers._
 ### `scripts/pending`
 _pending.py — the pending-operator-action read model: what the OPERATOR still owes._
 
-**IF-088** — the dispatcher's exit banner calls `operator_cards(root)` — the same `pending_items(root)` read model the dashboard and the generated open-items surface render, minus the tracked-pause kind, whose pause has its own earlier exit. Each item is a `PendingItem(kind, line)`: a `kind` of `spine` or `pause`, and the rendered markdown bullet a human reads. The kind is a FIELD, so the one caller that discriminates never parses prose to make a control-flow decision. The derivation is a pure function of the committed tree — sorted, no clocks — so the banner and the operator surfaces can never disagree about what is blocking, and the import is deferred: this seam costs nothing until an exit banner asks for it.
+**IF-088** — request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine or pause, and its rendered line
 
 ### `scripts/plan_coverage`
 _The plan gate: make a plan's coverage of what it must deliver a checkable_
@@ -644,11 +644,11 @@ _review_set.py - a lane's review test set, derived from its row (WI-995)._
 ### `scripts/run_menu`
 _The run capability menu — one launcher that presents every major capability._
 
-**IF-048** — the text this surface emits. `--list` prints one capability per line as name, TAB, description (the description empty when none is declared) in declaration order — parse-stable, and empty output rather than prose when nothing is declared, so an agent reads zero lines instead of guidance. The menu path instead prints a numbered list, one capability per line with its description after an em dash, and re-prompts on an invalid pick; a launch echoes the composed shell line as `Running: <line>` before handing it to the shell. The "no run capability wired yet" guidance and an unknown-name report go to stderr, never to the listing.
+**IF-048** — the list form's lines: one capability per line, its name, a tab and its description, empty when none is declared; the menu's lines: a numbered list, one capability per line with its description after an em dash; a launch's line: Running: <line>
 
-**IF-157** — the argv the platform launchers forward verbatim. No argument opens the interactive menu; `--list` selects the machine listing; a bare `<capability>` name launches that capability, and everything after it is trailing DATA — appended to the declared shell line quoted for the platform shell, so a value carrying spaces, quotes or a shell operator arrives as one literal argument instead of splitting or executing. `--file` overrides which stack.ini the `[run]` section is read from (default docs/stack.ini).
+**IF-157** — no argument, the interactive menu · --list, the machine listing · <capability> [args...], a launch, the arguments after the name appended as data · --file <path>, the stack profile read
 
-**IF-158** — the exit code the launchers hand back as their own. A launched capability's own code passes straight through, unexamined. `--list` exits 0, and so does quitting the menu with `q`/`quit`/an empty pick. 1 means nothing could be launched: no `[run]` section, an empty one, a malformed stack.ini, or a menu whose input closed before a pick. 2 means the named capability is not declared, and the declared names are reported. Nothing here maps a child's failure onto a code of its own.
+**IF-158** — the launched capability's own code, passed through · 0 the listing, or a quit from the menu · 1 nothing could be launched · 2 an unknown name
 
 ### `scripts/schedule`
 _Derive the dependency-ready WI frontier and its deterministic schedule._
@@ -788,12 +788,12 @@ _Traceability join + orphan report for the SN->SR->LLR->TC registries._
 ### `scripts/traj_parse`
 _Parse/sources for the project-state dashboard — registries, docs, git._
 
-**IF-227** — the per-need assumption view's data, which the gen_trajectory facade reads and hands to `traj_views.need_assumption_block`. `need_assumptions(root)` returns `{need id: {"assumptions", "joint", "coincident", "unclassified"}}` for every need, each assumption a dict of `id`, `text`, `status`, `standing`, `falsifier`, `cases` (the test case ids naming it in `Assumption-Refs`, which can falsify it) and `citing` (the need's requirement ids citing it), listed once in first-cited order; `joint` lists each joint requirement and its siblings, `coincident` is a bool and `unclassified` a list of requirement ids. It returns `{}` when the assumptions registry is absent or holds only the template's `-000` rows, which is the view's omit condition, so a project without the tier renders byte-identically. No evidence level is read: an assumption carries none.
+**IF-227** — request: a repository root; answer: for every need, its assumptions (each with id, text, status, standing, falsifier, the cases naming it and the requirements citing it), its joint requirements with their siblings, whether it is coincident and its unclassified requirements; none where the project holds no assumption
 
 ### `scripts/traj_status`
 _The --status snapshot (WI-280 split of gen_trajectory.py)._
 
-**IF-164** — the generated region of `docs/status.md` — the block between the GENERATED STATUS markers, and nothing outside them. It carries derived facts only: a banner naming the command that regenerates it, the derived stage line with its per-phase detail, one spine line (SN/SR/LLR/TC counts, drafts, seams, components), the open items a queued or claimed work item cites (one line each, naming the rows they hold) with any uncited pending item named beside them and the count of delegated decisions left to review, then the dependency-ready frontier in build order and the Blocked list (each row an open item holds, beside each pending item that holds it), so a closed row drops out of the file on the next run. Deterministic — sorted inputs, no clock — and written LF on every platform, so `--check` byte-compares it and reports STALE rather than writing. A status.md that is absent or carries no marker pair is left untouched and passes vacuously; a duplicated marker is refused rather than spliced ambiguously.
+**IF-164** — the status page's generated region, Markdown with LF line ends, between its one pair of GENERATED STATUS markers: a banner naming its regeneration command; the derived stage line with its per-phase detail; one spine line counting needs, requirements, design rows and test cases, drafts, seams and components; the open items a queued or claimed work item cites, one line each naming the rows it holds, with any uncited pending item and the count of delegated decisions left to review; the dependency-ready frontier in build order; and the Blocked list, each held row beside the item holding it
 
 ### `scripts/trunk_step`
 _The serial trunk step — compile the log fragments, regenerate the trunk artifacts._

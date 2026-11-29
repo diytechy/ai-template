@@ -1429,6 +1429,7 @@ def test_explicit_agents_none_matches_default(tmp_path):
 
 
 def test_agents_claude_materializes_kit_skills_and_inert_hook(tmp_path):
+    """Implements: TC-289"""
     dest = _bootstrap(tmp_path, "--agents", "claude")
     skills = dest / ".claude" / "skills"
     assert skills.is_dir(), "claude selection must materialize .claude/skills"

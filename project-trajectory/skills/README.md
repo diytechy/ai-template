@@ -4,17 +4,17 @@ Component: CMP-009
 Contracts: IF-035 — the interface seam this directory declares (process.md §8;
 row of record in the adopting repo's interfaces registry).
 
-Contract IF-035: one skill is one directory holding a `SKILL.md` whose leading
-    `---` frontmatter block carries the agent-facing `name` (lowercase-hyphen,
-    equal to the directory name) and `description`, plus this kit's
-    applicability axes `scope`, `stacks`, `domains`, `phases` and `tags`. A list
-    value is written `[a, b, c]` and a scalar is bare; only that shape is
-    parsed, so a skill needing richer YAML is out of scope for both readers. The
-    set is walked at scaffold time to select which skills a repo receives, and
-    scanned again to regenerate the flat `INDEX.csv`, one row per skill, so
-    applicability can be read without opening every `SKILL.md`. Every other file
-    in the directory belongs to the skill (a reference it cites) and
-    materializes with it, byte for byte, to the same relative path.
+Contract IF-035: one skill, a directory holding its entry document, whose
+    leading --- front matter carries name (lowercase and hyphenated, the
+    directory's name), description, and the applicability axes scope, stacks,
+    domains, phases and tags, a list written [a, b, c] and a scalar bare; every
+    other file in the directory belongs to the skill, at its relative path
+
+The entry document is `SKILL.md`; the flat index is `INDEX.csv`. Selecting and
+indexing skills is LLR-009's and LLR-025's, materializing them LLR-279's. One
+statement stays here as prose pending the coordinator's ruling (WI-1025 slice
+2, D7): only that front-matter shape is parsed, so a skill needing richer YAML
+is out of scope for both readers.
 -->
 
 # Skills — portable accelerators (opt-in, per-agent materialized)

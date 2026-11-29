@@ -22,18 +22,14 @@ fresh derivation: this module is a source for a generated artifact whose
 freshness is gated elsewhere, so the page and the file it cites always
 describe one commit.
 
-Contract IF-227: the per-need assumption view's data, which the gen_trajectory
-    facade reads and hands to `traj_views.need_assumption_block`.
-    `need_assumptions(root)` returns `{need id: {"assumptions", "joint",
-    "coincident", "unclassified"}}` for every need, each assumption a dict of `id`, `text`,
-    `status`, `standing`, `falsifier`, `cases` (the test case ids naming it in
-    `Assumption-Refs`, which can falsify it) and `citing` (the need's
-    requirement ids citing it), listed once in first-cited order; `joint`
-    lists each joint requirement and its siblings, `coincident` is a bool and
-    `unclassified` a list of requirement ids. It returns `{}` when the
-    assumptions registry is absent or holds only the template's `-000` rows,
-    which is the view's omit condition, so a project without the tier renders
-    byte-identically. No evidence level is read: an assumption carries none.
+Contract IF-227: request: a repository root; answer: for every need, its
+    assumptions (each with id, text, status, standing, falsifier, the cases
+    naming it and the requirements citing it), its joint requirements with
+    their siblings, whether it is coincident and its unclassified requirements;
+    none where the project holds no assumption
+
+IF-227 is `need_assumptions(root)`, read by the gen_trajectory facade and
+handed to `traj_views.need_assumption_block`. What it derives is LLR-258's.
 """
 
 import json

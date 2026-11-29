@@ -168,7 +168,7 @@ def block_of(root):
 
 
 def test_status_splices_derived_facts(tmp_path):
-    """Implements: TC-038"""
+    """Implements: TC-038, TC-060"""
     make_status_repo(tmp_path)
     proc = run_status(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -216,6 +216,7 @@ def test_the_status_block_counts_the_interface_rows_the_check_reads(tmp_path):
 
 
 def test_stage_facts_reads_only_the_recorded_stage(tmp_path):
+    """Implements: TC-060"""
     write_stage(tmp_path, "DevStg-Reqs")
     registry = tmp_path / "docs" / "requirements" / "system-requirements.toml"
     registry.parent.mkdir(parents=True, exist_ok=True)
@@ -288,6 +289,7 @@ def test_status_cli_and_display_readers_run_without_rendering_package(tmp_path):
 
 
 def test_status_open_items_projection_and_ordering(tmp_path):
+    """Implements: TC-060"""
     make_status_repo(tmp_path)
     assert run_status(tmp_path).returncode == 0
     block = block_of(tmp_path)
@@ -312,6 +314,7 @@ def test_status_does_not_bake_volatile_git_state(tmp_path):
 
 
 def test_status_check_fresh_and_stale(tmp_path):
+    """Implements: TC-060"""
     make_status_repo(tmp_path)
     assert run_status(tmp_path).returncode == 0
     fresh = run_status(tmp_path, "--check")
@@ -335,6 +338,7 @@ def test_status_check_fresh_and_stale(tmp_path):
 def test_status_vacuous_without_markers_or_file(tmp_path):
     # Opt-in posture: a status.md without the marker pair is left untouched and
     # --check passes vacuously; an absent status.md is likewise a clean no-op.
+    """Implements: TC-060"""
     make_status_repo(tmp_path, status="# Status\n\n## Scope\n\n- Goal\n")
     before = status_text(tmp_path)
     proc = run_status(tmp_path)
@@ -432,3 +436,18 @@ def test_status_forward_only_guard_is_scoped_to_the_generated_block(tmp_path):
         [SCRIPTS / "check_trajectory.py", "--root", tmp_path, "--strict"], cwd=tmp_path
     )
     assert rearmed.returncode == 1 and "forward-only" in rearmed.stderr
+
+
+def test_a_duplicated_status_marker_is_refused(tmp_path):
+    """Implements: TC-060"""
+    # WI-1025: the status block's body clause, moved to LLR-124. Two begin
+    # markers make the splice ambiguous, so the run refuses and writes nothing.
+    doubled = (
+        "# Status\n\n<!-- BEGIN GENERATED STATUS -->\n<!-- END GENERATED STATUS -->\n"
+        "<!-- BEGIN GENERATED STATUS -->\n<!-- END GENERATED STATUS -->\n"
+    )
+    make_status_repo(tmp_path, status=doubled)
+    proc = run_status(tmp_path)
+    assert proc.returncode != 0, proc.stdout + proc.stderr
+    assert "duplicated STATUS marker" in proc.stdout + proc.stderr
+    assert status_text(tmp_path) == doubled

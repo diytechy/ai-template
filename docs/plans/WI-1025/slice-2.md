@@ -40,8 +40,10 @@ written through the same writer (`arch_tags.write_cells` over
 the slice amends is amended in exactly one commit with every body it
 constrains: the brief's grouping (CMP-007's files, CMP-009's, the `external:`
 rows, the brought-forward ten) would have amended a shared row in two
-commits, each owing a complete clause-to-test table. Each group's section
-below lists its bodies, its rows and cases, its tests and its breakage runs.
+commits, each owing a complete clause-to-test table. Groups 6 and 7 share
+one commit (they amend no row in common, but were built together in the same
+three registries). Each group's section below lists its bodies, its rows and
+cases, its tests and its breakage runs.
 
 | Group | Bodies | Constraining rows amended |
 |---|---|---|
@@ -2415,6 +2417,1034 @@ spec grammar expands to the expected case set"); TC-195 (the runs); TC-042
 - **Undriven clauses in touched rows** (section 16): LLR-320's two; LLR-039's
   three.
 
-## The rest of this record
+## 7. Group 6: the operator surfaces, the release checklist, the skills index and the status views
 
-The remaining groups' sections and the closing sections (the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the items for the coordinator and found-not-fixed) follow in the slice's later commits.
+### 7.1 The bodies
+
+#### IF-074 (file, CMP-009; LLR-118) in `project-trajectory/scripts/gen_open_items.py`
+
+Old body:
+
+    the generated operator decision surface at `docs/open-items.html` —
+    the one document the operator reads to rule. It carries, in this order: a card
+    per `Status=pending` open-item row a queued or claimed work item's `needs`
+    cites (the one-line, the blast radius, the options, the recommendation and
+    the queued or claimed rows it holds), with an integrity notice naming each
+    pending row no queued or claimed row cites, linked to its registry record,
+    in place of any empty-queue claim; an acceptance
+    and re-acceptance section listing every SR that owes a first acceptance or
+    whose chain has drifted from the accepted snapshot, and every stakeholder
+    need and stakeholder owing an acceptance or a re-accept, and every
+    assumption and surrogate owing one — the rows the brief's assumption
+    section renders, each closed by the requirements relying on it, or for a
+    surrogate the assumptions naming it — with the whole chain's
+    (or the need's or assumption's moved cells') per-cell before/after, a
+    first-acceptance row's cells whole, unchanged runs collapsible, additions and deletions
+    marked, and THE BASELINE REVISION PRINTED ON EVERY SECTION so an empty
+    section reads as *check the baseline* and never as *nothing changed*,
+    closed by the audit list of every act-ledger entry that names a verdict
+    (newest first, its rows and its verdict file; "None recorded." when there
+    is none); and, last, the pending-operator-actions pointer projection,
+    closed by a notice naming each format finding of a delegated-decisions
+    record by its file and entry when a record carries one. It lists no
+    delegated-decisions entry: the operator reads those in their records.
+    It renders and owns no second
+    opinion: the queue comes from `pending.open_item_queue`, the record
+    findings from `pending.decision_records`, the archaeology and cell comparison from
+    `trace.reaccept_model`, the owing needs from
+    `baseline_snapshot.needs_owing`, the owing assumptions and surrogates from
+    `trace.assumption_owing_model` and the pointers from `pending.pending_block`, so
+    where this view and the
+    `trace.py --accept` brief disagree the brief is authoritative and this is
+    the bug. `--check` byte-compares the regenerated document against the
+    committed one — a pure function of the committed tree, deterministic and
+    LF, so the compare holds in any clone.
+
+New form (the generated cell, joined): the operator decision surface, HTML with LF line ends: in order, a card per cited pending open item (its one-line, blast radius, options, recommendation and the queued or claimed rows it holds) with an integrity notice naming each uncited pending item; the acceptance and re-acceptance section, each row with its cells' before and after; the audit list of act-ledger entries naming a verdict, each with its rows and verdict file; and, last, the pending operator actions with any delegated-decisions record findings
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the generated operator decision surface at `docs/open-items.html` — the one document the operator reads to rule." | C | leaves the body; the path: becomes the class; who reads it |
+| "It carries, in this order:" | B | M, LLR-118: "The page renders, in this order" |
+| "a card per `Status=pending` open-item row a queued or claimed work item's `needs` cites" | B | M, LLR-118: "the pending open items that queued or claimed work items cite in their needs, as decision briefs beside the queued or claimed rows citing them" |
+| "(the one-line, the blast radius, the options, the recommendation and the queued or claimed rows it holds)," | F | stays: the form |
+| "with an integrity notice naming each pending row no queued or claimed row cites, linked to its registry record," | B | M, LLR-118: "preceded by an integrity notice naming and linking the pending items that no queued or claimed row cites" |
+| "in place of any empty-queue claim;" | B | M, LLR-118: "the page claiming an empty queue only when there is neither" |
+| "an acceptance and re-acceptance section listing every SR that owes a first acceptance or whose chain has drifted from the accepted snapshot," | B | M, LLR-118: "every SR whose chain holds a row owing a first acceptance or drifted from the accepted snapshot" |
+| "and every stakeholder need and stakeholder owing an acceptance or a re-accept," | B | M, LLR-118: "every stakeholder need and stakeholder owing an act" |
+| "and every assumption and surrogate owing one — the rows the brief's assumption section renders," | B | M, LLR-118: "every assumption and surrogate owing a first acceptance or drifted from the accepted snapshot, the rows the acceptance brief's assumption section renders" |
+| "each closed by the requirements relying on it, or for a surrogate the assumptions naming it —" | B | M, LLR-118: "followed by the requirements relying on it with their title and text, or for a surrogate the assumptions naming it" |
+| "with the whole chain's (or the need's or assumption's moved cells') per-cell before/after, a first-acceptance row's cells whole," | B | M, LLR-118: "each with its cells whole or its moved cells before and after" |
+| "unchanged runs collapsible, additions and deletions marked," | B | A-T, LLR-118 gains "Within a row's cells, unchanged runs collapse and additions and deletions are marked."; driven by `tests/test_gen_open_items.py::test_collapse_toggle_is_wired_to_the_unchanged_runs`; `tests/test_gen_open_items.py::test_sr_text_renders_when_only_a_child_row_was_amended` |
+| "and THE BASELINE REVISION PRINTED ON EVERY SECTION so an empty section reads as *check the baseline*" | B | dropped as false of the code: the baseline revision is no longer printed on each section, and an empty section says that no cell differs from the accepted snapshot (LLR-118); the page's tests assert the old wording absent |
+| "and never as *nothing changed*," | B | M, LLR-118: "never reading as nothing changed" |
+| "closed by the audit list of every act-ledger entry that names a verdict (newest first, its rows and its verdict file; "None recorded." when there is none);" | B | M, LLR-118: "the audit list of every act-ledger entry naming a verdict, newest first, or None recorded" |
+| "and, last, the pending-operator-actions pointer projection," | B | M, LLR-118: "and, last, the pending owner actions" |
+| "closed by a notice naming each format finding of a delegated-decisions record by its file and entry when a record carries one." | B | E, LLR-283: "The operator page renders those findings, by file and entry, as a notice closing the pending operator actions" |
+| "It lists no delegated-decisions entry: the operator reads those in their records." | B | M, LLR-118: "the page listing no delegated-decisions entry" |
+| "It renders and owns no second opinion: the queue comes from `pending.open_item_queue`, the record findings from `pending.decision_records`, the archaeology and cell comparison from `trace.reaccept_model`, the owing needs from `baseline_snapshot.needs_owing`, the owing assumptions and surrogates from `trace.assumption_owing_model` and the pointers from `pending.pending_block`," | B | M, LLR-118: "are read from the derivations the acceptance brief and the pending-action read model use, never re-derived" |
+| "so where this view and the `trace.py --accept` brief disagree the brief is authoritative and this is the bug." | B | M, LLR-118: "so where this view and the acceptance brief disagree, this view is the defect" |
+| "`--check` byte-compares the regenerated document against the committed one —" | B | A-T, LLR-118 gains "Its freshness check regenerates the page and compares it with the committed page, line endings aside, failing when they differ."; driven by `tests/test_gen_open_items.py::test_check_bites_on_drift_and_reproduces_the_stamped_baseline`; `tests/test_gen_open_items.py::test_check_is_agnostic_to_the_checkouts_line_endings` |
+| "a pure function of the committed tree, deterministic and LF," | F | stays: the form |
+| "so the compare holds in any clone." | C | leaves the body; rationale |
+
+#### IF-018 (file, CMP-009; LLR-033) in `project-trajectory/scripts/gen_release_checklist.py`
+
+Old body:
+
+    the human release checklist, written as a Markdown document
+    whose ordinary items are `- [ ] <ID> — <what to confirm> (refs)`. It collects
+    exactly the rows a machine cannot honestly close: stakeholder needs and
+    their acceptance intent, system specifications whose verification method is
+    Demonstration, Manual or Inspection, release-tier and manual test cases,
+    the declared interface seams, and the performance budgets whose runtime
+    tier never fails a gate. Its assumptions section lists each active Accepted
+    assumption and any assumption with no falsifier, once each, marked
+    `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`.
+    Checking an assumption asserts only that it has not been falsified; this
+    generator sets nothing, and a person sets standing. Its release-hygiene
+    section always carries one required item naming
+    `intake.py rejudge --checkpoint release` and the
+    number of observation test cases due at HEAD, or why that number could not
+    be read. `--phase` narrows to the listed phases while the
+    foundation phase is never deferred; `--version` files the output under
+    `docs/releases/checklist-<X>.md`, `--out` overrides the path, and the
+    default is `docs/release-checklist.md`. Every optional registry is
+    absent-tolerant, so a repo without one simply has no section for it. The
+    output is a generated RECORD: regenerate it per release and keep the ticked
+    copy as the sign-off artifact.
+
+New form (the generated cell, joined): the release checklist, Markdown: items - [ ] <ID> — <what to confirm> (refs); assumption items - [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the human release checklist, written as a Markdown document whose ordinary items are `- [ ] <ID> — <what to confirm> (refs)`." | F | stays: the form |
+| "It collects exactly the rows a machine cannot honestly close:" | C | leaves the body; rationale |
+| "stakeholder needs and their acceptance intent," | B | M, LLR-033: "a section of the stakeholder needs, each with its acceptance intent" |
+| "system specifications whose verification method is Demonstration, Manual or Inspection," | B | M, LLR-033: "one of the system requirements whose verification method is Demonstration, Manual or Inspection" |
+| "release-tier and manual test cases," | B | M, LLR-033: "one of the release-tier test cases and the test cases not automated" |
+| "the declared interface seams," | B | M, LLR-033: "one of the interface rows whose owner is not an external party and which an external party requests or consumes" |
+| "and the performance budgets whose runtime tier never fails a gate." | B | M, LLR-033: "a performance-budgets section listing each warn-tier budget's id and allocation" |
+| "Its assumptions section lists each active Accepted assumption and any assumption with no falsifier, once each," | B | E, LLR-296: "emit a separate assumptions section with one ASSUMPTION DA-id item per active Accepted row or row with no falsifier" |
+| "marked `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`." | F | stays: the form |
+| "Checking an assumption asserts only that it has not been falsified;" | B | E, LLR-296: "checking a box asserts only not falsified" |
+| "this generator sets nothing," | B | E, LLR-296: "Checklist generation writes no registry" |
+| "and a person sets standing." | B | E, LLR-296: "a person sets standing" |
+| "Its release-hygiene section always carries one required item naming `intake.py rejudge --checkpoint release` and the number of observation test cases due at HEAD," | B | E, LLR-255: "The release checklist, a view that may not import the intake, carries a required item naming the release command and the count of observation cases due at the release checkpoint" |
+| "or why that number could not be read." | B | D7 proposed (docstring prose outside the body, pending the coordinator): what the item says when the count cannot be read: an error path's wording no consumer acts on and no test drives |
+| "`--phase` narrows to the listed phases" | B | A-T, LLR-033 gains "A phase filter keeps only the listed phases' items, always keeping the foundation phase's."; driven by `tests/test_gen_release_checklist.py::test_phase_filter_drops_deferred_and_keeps_foundation` |
+| "while the foundation phase is never deferred;" | B | A-T, LLR-033 (the phase clause, above); driven by `tests/test_gen_release_checklist.py::test_phase_filter_drops_deferred_and_keeps_foundation` |
+| "`--version` files the output under `docs/releases/checklist-<X>.md`," | B | A-T, LLR-033 gains "The checklist is written to its default location, to a copy stamped with the release when a version is given, or to the location the run is given."; driven by `tests/test_gen_release_checklist.py::test_version_writes_the_release_stamped_copy`; untagged: the test gains TC-033's tag |
+| "`--out` overrides the path," | B | A-T, LLR-033 (the location clause, above); driven by `tests/test_rejudge.py::test_the_release_checklist_carries_the_required_rejudge_item`; untagged: the test gains TC-033's tag |
+| "and the default is `docs/release-checklist.md`." | B | A-T, LLR-033 (the location clause, above); driven by `tests/test_gen_release_checklist.py::test_absent_registries_still_produce_a_sane_checklist` |
+| "Every optional registry is absent-tolerant," | B | M, LLR-033: "A registry the repository does not carry contributes no item" |
+| "so a repo without one simply has no section for it." | B | dropped as false of the code: only the interface and budget sections are left out; the needs, requirement and test-case sections each say they have none (LLR-033), and the tests assert that line |
+| "The output is a generated RECORD:" | F | stays: the form |
+| "regenerate it per release and keep the ticked copy as the sign-off artifact." | C | leaves the body; how to use it |
+
+#### IF-034 (file, CMP-006; LLR-033) in `docs/requirements/README.md`
+
+Old body:
+
+    the registries read as the release checklist's source — the
+    stakeholder needs and their acceptance intent, the system requirements whose
+    verification is a human method, the release-tier and manual test cases, the
+    declared interface seams, and the performance budgets whose warn tier never
+    fails a gate. Each optional registry is absent-tolerant and simply
+    contributes no section.
+
+New form (the generated cell, joined): the registries read as the release checklist's source
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the registries read as the release checklist's source —" | F | stays: the form |
+| "the stakeholder needs and their acceptance intent," | B | M, LLR-033: "a section of the stakeholder needs, each with its acceptance intent" |
+| "the system requirements whose verification is a human method," | B | M, LLR-033: "one of the system requirements whose verification method is Demonstration, Manual or Inspection" |
+| "the release-tier and manual test cases," | B | M, LLR-033: "one of the release-tier test cases and the test cases not automated" |
+| "the declared interface seams," | B | M, LLR-033: "one of the interface rows whose owner is not an external party and which an external party requests or consumes" |
+| "and the performance budgets whose warn tier" | B | M, LLR-033: "a performance-budgets section listing each warn-tier budget's id and allocation" |
+| "never fails a gate." | B | E, LLR-014: "A comparison exits 1 only when an in-tier budget fails, and 0 for every other outcome, warnings and skips included" |
+| "Each optional registry is absent-tolerant" | B | M, LLR-033: "A registry the repository does not carry contributes no item" |
+| "and simply contributes no section." | B | dropped as false of the code: the needs, requirement and test-case sections stay and say they have none; only the interface and budget sections are left out (LLR-033) |
+
+#### IF-019 (file, CMP-009; LLR-025) in `project-trajectory/scripts/gen_skills_index.py`
+
+Old body:
+
+    this module is the sole writer of `skills/INDEX.csv`, and the
+    file's shape is the contract: a one-line GENERATED banner comment, then a
+    header row and one data row per skill under the fixed COLUMNS order —
+    name, scope, stacks, domains, phases, tags, description — list values
+    rendered space-joined. Rows come from the `SKILL.md` frontmatter alone, so
+    the index is a pure function of the source tree and never a second place to
+    author applicability. It is written as bytes with LF endings on every
+    platform, keeping the committed file diff-free across checkouts.
+
+New form (the generated cell, joined): the skills index, comma-separated, UTF-8 with LF line ends: a one-line generated banner comment, a header row, then one row per skill under the columns name, scope, stacks, domains, phases, tags, description, list values joined by spaces
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "this module is the sole writer of `skills/INDEX.csv`," | C | leaves the body; the path: becomes the class; who writes it |
+| "and the file's shape is the contract:" | C | leaves the body; what the seam is |
+| "a one-line GENERATED banner comment, then a header row and one data row per skill" | F | stays: the form |
+| "under the fixed COLUMNS order —" | S | a binding name: docstring prose outside the body |
+| "name, scope, stacks, domains, phases, tags, description — list values rendered space-joined." | F | stays: the form |
+| "Rows come from the `SKILL.md` frontmatter alone," | B | M, LLR-025: "Reads each skill's applicability front matter from its entry document and regenerates the skills index from it" |
+| "so the index is a pure function of the source tree" | B | M, LLR-025: "The regenerated index reflects the current front matter" |
+| "and never a second place to author applicability." | C | leaves the body; rationale |
+| "It is written as bytes with LF endings on every platform," | F | stays: the form |
+| "keeping the committed file diff-free across checkouts." | C | leaves the body; rationale |
+
+#### IF-254 (exit-code, CMP-009; LLR-281) in `project-trajectory/scripts/gen_skills_index.py`
+
+Old body:
+
+    `--check`'s exit code, the whole of it. It exits 1 when a
+    skill's description is under DESCRIPTION_FLOOR characters, printing one
+    SHORT line per such skill that names it, its length and the floor, before
+    comparing anything. It then re-renders the index in memory, compares with
+    line endings normalized — row content, not the checkout's newline
+    convention — and exits 1 with a STALE line naming the path when they
+    differ. It exits 0 when the index is fresh and every description clears
+    the floor, and 0 when the skills directory is absent, which is reported,
+    so a repo that vendors no skills pays nothing.
+
+New form (the generated cell, joined): 0 the index is fresh and every description is at or over the floor, or there is no skills directory · 1 a stale index or a description under the floor, under the check
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`--check`'s exit code, the whole of it." | C | leaves the body; what the seam is |
+| "It exits 1 when a skill's description is under DESCRIPTION_FLOOR characters, printing one SHORT line per such skill that names it, its length and the floor," | B | M, LLR-281: "it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index" |
+| "before comparing anything." | B | M, LLR-281: "The check applies the floor before it compares the index" |
+| "It then re-renders the index in memory," | C | leaves the body; how the check compares |
+| "compares with line endings normalized — row content, not the checkout's newline convention —" | B | A-N, LLR-281 gains "The index is compared row by row, line endings aside,"; driven by `tests/test_skills_index.py::test_the_check_compares_the_index_line_endings_aside`; see the breakage table |
+| "and exits 1 with a STALE line naming the path when they differ." | B | E, LLR-025: "a drifted index is detectable" |
+| "It exits 0 when the index is fresh and every description clears the floor," | B | M, LLR-281: "a description at the floor passes" |
+| "and 0 when the skills directory is absent, which is reported," | B | A-N, LLR-281 gains "and a project with no skills directory passes the check, saying so."; driven by `tests/test_skills_index.py::test_a_project_with_no_skills_directory_passes_the_check_saying_so`; see the breakage table |
+| "so a repo that vendors no skills pays nothing." | C | leaves the body; rationale |
+
+#### IF-011 (exit-code, CMP-009; LLR-130) in `project-trajectory/scripts/gen_trajectory.py`
+
+Old body:
+
+    the dashboard generator's verdict, delivered as a CLI. A plain
+    run regenerates the root `PROJECT_STATE.html` from the work-item registry,
+    the spine registries and the live source tree. `--check` writes nothing and
+    exits 1 when the registry is invalid or the committed HTML is stale.
+    `--status` splices the derived-facts snapshot and the pending-operator-actions
+    projection into the marked blocks of `docs/status.md`, byte-comparing both
+    under `--check` and passing vacuously per file when the file is absent or
+    has no marker pair. The freshness compare EXCLUDES the git-derived as-of
+    stamp, so re-rendering at a later commit is not a change; everything else is
+    deterministic (sorted inputs, fixed layout passes, no clock). An absent or
+    placeholder-only registry renders nothing and exits 0.
+
+New form (the generated cell, joined): 0 clean or vacuous · 1 an invalid registry, or a stale dashboard or status snapshot under the freshness check
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the dashboard generator's verdict, delivered as a CLI." | C | leaves the body; what the seam is |
+| "A plain run regenerates the root `PROJECT_STATE.html` from the work-item registry, the spine registries and the live source tree." | B | E, LLR-035: "Renders one self-contained root HTML file, the root project-state view" |
+| "`--check` writes nothing" | B | A-N, LLR-130 gains "The freshness check writes nothing."; driven by `tests/test_gen_trajectory.py::test_the_freshness_check_writes_nothing`; see the breakage table |
+| "and exits 1 when the registry is invalid" | B | E, LLR-035: "when the check's loader or graph validation reports a finding it prints each on its own error line and exits 1, writing no view" |
+| "or the committed HTML is stale." | B | M, LLR-130: "The dashboard's freshness check fails when the committed dashboard is stale or missing" |
+| "`--status` splices the derived-facts snapshot" | B | E, LLR-035: "through its status mode the status page's generated block" |
+| "and the pending-operator-actions projection into the marked blocks of `docs/status.md`," | B | dropped as false of the code: the status mode splices the status snapshot alone, into the status page's one marker pair; the pending block is the operator surface's region (LLR-198) |
+| "byte-comparing both under `--check`" | B | E, LLR-124: "the status freshness gate byte-compares it on the trunk" |
+| "and passing vacuously per file when the file is absent or has no marker pair." | B | E, LLR-124: "A status page that is absent, or carries no marker pair, is left untouched and passes" |
+| "The freshness compare EXCLUDES the git-derived as-of stamp, so re-rendering at a later commit is not a change;" | B | M, LLR-130: "with the git-derived as-of stamp left out of the comparison, so a difference in the stamp alone is not stale" |
+| "everything else is deterministic" | B | E, LLR-079: "Repeated generation is byte-identical" |
+| "(sorted inputs, fixed layout passes, no clock)." | C | leaves the body; how |
+| "An absent or placeholder-only registry renders nothing and exits 0." | B | E, LLR-035: "with no work item it renders nothing and says the registry is vacuously clean" |
+
+#### IF-088 (call, CMP-009; LLR-198) in `project-trajectory/scripts/pending.py`
+
+Old body:
+
+    the dispatcher's exit banner calls `operator_cards(root)` — the
+    same `pending_items(root)` read model the dashboard and the generated
+    open-items surface render, minus the tracked-pause kind, whose pause has
+    its own earlier exit. Each item is a `PendingItem(kind, line)`: a `kind` of
+    `spine` or `pause`, and the rendered markdown bullet a human reads. The
+    kind is a FIELD, so the one caller that discriminates never parses prose to
+    make a control-flow decision. The derivation is a pure function of the
+    committed tree — sorted, no clocks — so the banner and the operator surfaces
+    can never disagree about what is blocking, and the import is deferred: this
+    seam costs nothing until an exit banner asks for it.
+
+New form (the generated cell, joined): request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine or pause, and its rendered line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the dispatcher's exit banner calls" | C | leaves the body; who calls it |
+| "`operator_cards(root)` — the same `pending_items(root)`" | S | a binding name: docstring prose outside the body |
+| "read model the dashboard and the generated open-items surface render," | B | M, LLR-198: "The dashboard status snapshot, the generated operator surface and the dispatcher's exit banner all read this derivation" |
+| "minus the tracked-pause kind," | B | M, LLR-198: "the operator cards are the model less the pause" |
+| "whose pause has its own earlier exit." | C | leaves the body; the caller's own flow |
+| "Each item is a `PendingItem(kind, line)`: a `kind` of `spine` or `pause`, and the rendered markdown bullet a human reads. The kind is a FIELD," | F | stays: the form; the names are S, kept outside the body |
+| "so the one caller that discriminates never parses prose to make a control-flow decision." | C | leaves the body; rationale |
+| "The derivation is a pure function of the committed tree —" | B | M, LLR-198: "Its two committed-tree-pure, clock-free sources" |
+| "sorted," | B | D7 proposed (docstring prose outside the body, pending the coordinator): the order of the items: the banner counts the cards and no consumer acts on their order; no test drives it |
+| "no clocks —" | B | M, LLR-198: "Its two committed-tree-pure, clock-free sources" |
+| "so the banner and the operator surfaces can never disagree about what is blocking," | C | leaves the body; rationale |
+| "and the import is deferred: this seam costs nothing until an exit banner asks for it." | C | leaves the body; the caller's import |
+
+#### IF-227 (call, CMP-009; LLR-258) in `project-trajectory/scripts/traj_parse.py`
+
+Old body:
+
+    the per-need assumption view's data, which the gen_trajectory
+    facade reads and hands to `traj_views.need_assumption_block`.
+    `need_assumptions(root)` returns `{need id: {"assumptions", "joint",
+    "coincident", "unclassified"}}` for every need, each assumption a dict of `id`, `text`,
+    `status`, `standing`, `falsifier`, `cases` (the test case ids naming it in
+    `Assumption-Refs`, which can falsify it) and `citing` (the need's
+    requirement ids citing it), listed once in first-cited order; `joint`
+    lists each joint requirement and its siblings, `coincident` is a bool and
+    `unclassified` a list of requirement ids. It returns `{}` when the
+    assumptions registry is absent or holds only the template's `-000` rows,
+    which is the view's omit condition, so a project without the tier renders
+    byte-identically. No evidence level is read: an assumption carries none.
+
+New form (the generated cell, joined): request: a repository root; answer: for every need, its assumptions (each with id, text, status, standing, falsifier, the cases naming it and the requirements citing it), its joint requirements with their siblings, whether it is coincident and its unclassified requirements; none where the project holds no assumption
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the per-need assumption view's data, which the gen_trajectory facade reads and hands to `traj_views.need_assumption_block`." | C | leaves the body; who calls it |
+| "`need_assumptions(root)`" | S | a binding name: docstring prose outside the body |
+| "returns `{need id: {"assumptions", "joint", "coincident", "unclassified"}}` for every need," | F | stays: the form |
+| "(for every need)" | B | M, LLR-258: "gives, for each need, the assumptions cited by its requirements, each once" |
+| "each assumption a dict of `id`, `text`, `status`, `standing`, `falsifier`, `cases` (the test case ids naming it in `Assumption-Refs`, which can falsify it) and `citing` (the need's requirement ids citing it)," | B | M, LLR-258: "with its status, its standing, its falsifier, the test cases naming it in Assumption-Refs and the requirements citing it" |
+| "listed once" | B | M, LLR-258: "the assumptions cited by its requirements, each once" |
+| "in first-cited order;" | B | A-N, LLR-258 gains "listed in the order the need's requirements first cite them,"; driven by `tests/test_traj_views.py::test_a_needs_assumptions_come_in_the_order_its_requirements_first_cite_them`; see the breakage table |
+| "`joint` lists each joint requirement and its siblings," | B | A-T, LLR-258 gains "with each joint requirement and its siblings,"; driven by `tests/test_traj_views.py::test_need_assumptions_derives_each_need_s_premises_once` |
+| "`coincident` is a bool and `unclassified` a list of requirement ids." | F | stays: the form |
+| "It returns `{}` when the assumptions registry is absent" | B | M, LLR-258: "With no assumptions registry the block is empty" |
+| "or holds only the template's `-000` rows," | B | A-T, LLR-258 gains "and a registry holding only example rows reads as none."; driven by `tests/test_traj_views.py::test_with_no_assumptions_registry_the_page_is_byte_identical_to_the_golden` |
+| "which is the view's omit condition, so a project without the tier renders byte-identically." | B | M, LLR-258: "the generated page is byte-identical to the stored page without it" |
+| "No evidence level is read:" | B | M, LLR-258: "no evidence level is shown" |
+| "an assumption carries none." | C | leaves the body; rationale |
+
+#### IF-164 (file, CMP-009; LLR-124) in `project-trajectory/scripts/traj_status.py`
+
+Old body:
+
+    the generated region of `docs/status.md` — the block between
+    the GENERATED STATUS markers, and nothing outside them. It carries derived
+    facts only: a banner naming the command that regenerates it, the derived
+    stage line with its per-phase detail, one spine line (SN/SR/LLR/TC counts,
+    drafts, seams, components), the open items a queued or claimed work item
+    cites (one line each, naming the rows they hold) with any uncited pending
+    item named beside them and the count of delegated decisions left to
+    review, then the dependency-ready frontier in build order and the Blocked
+    list (each row an
+    open item holds, beside each pending item that holds it), so a closed row
+    drops out of the file on the next run. Deterministic — sorted inputs, no clock — and written
+    LF on every platform, so `--check` byte-compares it and reports STALE rather
+    than writing. A status.md that is absent or carries no marker pair is left
+    untouched and passes vacuously; a duplicated marker is refused rather than
+    spliced ambiguously.
+
+New form (the generated cell, joined): the status page's generated region, Markdown with LF line ends, between its one pair of GENERATED STATUS markers: a banner naming its regeneration command; the derived stage line with its per-phase detail; one spine line counting needs, requirements, design rows and test cases, drafts, seams and components; the open items a queued or claimed work item cites, one line each naming the rows it holds, with any uncited pending item and the count of delegated decisions left to review; the dependency-ready frontier in build order; and the Blocked list, each held row beside the item holding it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the generated region of `docs/status.md` — the block between the GENERATED STATUS markers," | F | stays: the form; the path: becomes the class |
+| "and nothing outside them." | B | A-T, LLR-124 gains "The block holds only derived facts, sorted and read from no clock, and the hand-written text around its markers is left as it is;"; driven by `tests/test_traj_status.py::test_status_splices_derived_facts`; untagged: the test gains TC-060's tag |
+| "It carries derived facts only:" | B | A-T, LLR-124 (the derived clause, above); driven by `tests/test_traj_status.py::test_status_splices_derived_facts` |
+| "a banner naming the command that regenerates it, the derived stage line with its per-phase detail, one spine line (SN/SR/LLR/TC counts, drafts, seams, components), the open items a queued or claimed work item cites (one line each, naming the rows they hold) with any uncited pending item named beside them and the count of delegated decisions left to review, then the dependency-ready frontier in build order and the Blocked list (each row an open item holds, beside each pending item that holds it)," | F | stays: the form |
+| "so a closed row drops out of the file on the next run." | C | leaves the body; a consequence of the derivation |
+| "Deterministic — sorted inputs, no clock —" | B | A-T, LLR-124 (the derived clause, above); driven by `tests/test_traj_status.py::test_status_open_items_projection_and_ordering`; untagged: the test gains TC-060's tag |
+| "and written LF on every platform," | F | stays: the form |
+| "so `--check` byte-compares it" | B | M, LLR-124: "the status freshness gate byte-compares it on the trunk" |
+| "and reports STALE rather than writing." | B | A-T, LLR-124 gains "the freshness gate reports a stale block rather than writing it."; driven by `tests/test_traj_status.py::test_status_check_fresh_and_stale`; untagged: the test gains TC-060's tag |
+| "A status.md that is absent or carries no marker pair is left untouched and passes vacuously;" | B | A-T, LLR-124 gains "A status page that is absent, or carries no marker pair, is left untouched and passes,"; driven by `tests/test_traj_status.py::test_status_vacuous_without_markers_or_file`; untagged: the test gains TC-060's tag |
+| "a duplicated marker is refused rather than spliced ambiguously." | B | A-N, LLR-124 gains "and one whose marker is duplicated is refused."; driven by `tests/test_traj_status.py::test_a_duplicated_status_marker_is_refused`; see the breakage table |
+
+#### IF-035 (file, CMP-009; LLR-279) in `project-trajectory/skills/README.md`
+
+Old body:
+
+    one skill is one directory holding a `SKILL.md` whose leading
+    `---` frontmatter block carries the agent-facing `name` (lowercase-hyphen,
+    equal to the directory name) and `description`, plus this kit's
+    applicability axes `scope`, `stacks`, `domains`, `phases` and `tags`. A list
+    value is written `[a, b, c]` and a scalar is bare; only that shape is
+    parsed, so a skill needing richer YAML is out of scope for both readers. The
+    set is walked at scaffold time to select which skills a repo receives, and
+    scanned again to regenerate the flat `INDEX.csv`, one row per skill, so
+    applicability can be read without opening every `SKILL.md`. Every other file
+    in the directory belongs to the skill (a reference it cites) and
+    materializes with it, byte for byte, to the same relative path.
+
+New form (the generated cell, joined): one skill, a directory holding its entry document, whose leading --- front matter carries name (lowercase and hyphenated, the directory's name), description, and the applicability axes scope, stacks, domains, phases and tags, a list written [a, b, c] and a scalar bare; every other file in the directory belongs to the skill, at its relative path
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "one skill is one directory holding a `SKILL.md` whose leading `---` frontmatter block carries the agent-facing `name` (lowercase-hyphen, equal to the directory name) and `description`, plus this kit's applicability axes `scope`, `stacks`, `domains`, `phases` and `tags`. A list value is written `[a, b, c]` and a scalar is bare;" | F | stays: the form |
+| "only that shape is parsed," | B | D7 proposed (docstring prose outside the body, pending the coordinator): what the front-matter reader does not read: a limit no consumer relies on beyond the shape the form states, and no test drives richer YAML |
+| "so a skill needing richer YAML is out of scope for both readers." | C | leaves the body; rationale |
+| "The set is walked at scaffold time to select which skills a repo receives," | B | E, LLR-009: "Selects the file and skill set per stack and domain scope" |
+| "and scanned again to regenerate the flat `INDEX.csv`, one row per skill," | B | E, LLR-025: "Reads each skill's applicability front matter from its entry document and regenerates the skills index from it" |
+| "so applicability can be read without opening every `SKILL.md`." | C | leaves the body; rationale |
+| "Every other file in the directory belongs to the skill" | B | M, LLR-279: "A skill's copy names every file under its directory" |
+| "(a reference it cites)" | C | leaves the body; an example |
+| "and materializes with it," | B | M, LLR-279: "each paired with its destination at the same relative path under the agent's skills directory" |
+| "byte for byte," | B | A-T, LLR-279 gains "byte for byte,"; driven by `tests/test_skill_materialization.py::test_a_multi_file_skill_materializes_whole_and_passes_the_drift_check` |
+| "to the same relative path." | B | M, LLR-279: "each paired with its destination at the same relative path under the agent's skills directory" |
+
+### 7.2 Group 6's rows and cases
+
+**LLR-118** (CLARITY; 1,793 to 2,007: over 2,000). Gains: within a row's
+cells, unchanged runs collapse and additions and deletions are marked; the
+freshness check regenerates the page and compares it with the committed one,
+line endings aside. Clause to test (TC-123, TC-448): the clauses the read-only
+pass tabled; seven tests it found untagged gain TC-123's tag
+(`tests/test_snapshot_readers.py::test_a_drifted_need_has_its_card_on_the_open_items_page`,
+`::test_a_first_acceptance_need_and_stakeholder_show_their_cells_in_full`;
+`tests/test_decisions_to_review.py::test_the_findings_notice_closes_section_three`,
+`::test_sound_records_and_no_records_put_no_notice_on_the_page`,
+`::test_the_page_lists_no_entry_and_has_no_decisions_section`,
+`::test_an_unrecognized_value_reads_as_not_yet_seen_and_is_reported`;
+`tests/test_gen_trajectory_pending.py::test_the_operator_surface_reads_the_model_not_the_render_facade`);
+the new clauses by `test_collapse_toggle_is_wired_to_the_unchanged_runs`,
+`test_sr_text_renders_when_only_a_child_row_was_amended`,
+`test_check_bites_on_drift_and_reproduces_the_stamped_baseline` and
+`test_check_is_agnostic_to_the_checkouts_line_endings`. **Undriven existing
+clauses** (section 16): the order of the blocks inside the acceptance band; the
+integrity notice "preceded by" the briefs (no position asserted); the page's
+SR cards compared with the acceptance model's rows.
+
+**LLR-033** (CLARITY; 778 to 1,016). Gains: a phase filter keeps the listed
+phases, always the foundation phase; the checklist's three locations. Clause to
+test (TC-033): the 11 clauses the read-only pass tabled, the untagged
+not-automated case
+(`tests/test_gen_release_checklist.py::test_tc_citing_only_an_llr_follows_the_parent_sr_phase`)
+gaining TC-033's tag, the two undriven interface halves (an external consumer;
+an external owner) now driven by
+`test_an_interface_an_external_party_consumes_is_listed_and_one_it_owns_is_not`
+(new); the new clauses by `test_phase_filter_drops_deferred_and_keeps_foundation`,
+`test_version_writes_the_release_stamped_copy` and
+`tests/test_rejudge.py::test_the_release_checklist_carries_the_required_rejudge_item`
+(both gaining TC-033's tag), and `test_absent_registries_still_produce_a_sane_checklist`
+(the default location). Complete.
+
+**LLR-281** (CLARITY; 576 to 698). Gains: the index compared row by row, line
+endings aside; no skills directory passes, saying so. Clause to test (TC-291;
+per-test tags): the floor's value (`test_the_floor_is_one_hundred_characters`,
+new: the read-only pass found the 100 undriven); the rule's rationale ("room for
+a trigger and an effect") is a reason, not a clause; the floor before the
+comparison (`test_the_floor_is_checked_before_the_index_is_compared`); the SHORT
+line (`test_check_refuses_a_description_under_the_floor`); exit 1 without
+comparing (`test_the_floor_is_checked_before_the_index_is_compared`); at the
+floor passes (`test_check_refuses_a_description_under_the_floor`); regeneration
+applies no floor (the same); the new clauses by
+`test_the_check_compares_the_index_line_endings_aside` and
+`test_a_project_with_no_skills_directory_passes_the_check_saying_so` (both new).
+
+**LLR-130** (CLARITY; 297 to 333). Gains "The freshness check writes nothing."
+Clause to test (TC-079; per-test tags): the five clauses the read-only pass
+tabled, each driven, and `tests/test_gen_trajectory.py::test_the_freshness_check_writes_nothing`
+(new).
+
+**LLR-258** (CLARITY; 667 to 830). Gains: the first-cited order; each joint
+requirement with its siblings; a registry of example rows reads as none.
+Clause to test (TC-251; `tests/test_traj_views.py` module-tagged): the 13
+clauses the read-only pass tabled; the new ones by
+`test_a_needs_assumptions_come_in_the_order_its_requirements_first_cite_them`
+(new), `test_need_assumptions_derives_each_need_s_premises_once` and
+`test_with_no_assumptions_registry_the_page_is_byte_identical_to_the_golden`.
+**Undriven**: "as well as its colour" (section 16).
+
+**LLR-124** (CLARITY; 402 to 731). Gains: derived facts only, sorted and
+clock-free, the hand-written text kept; a stale block reported, not written;
+an absent page or one with no marker pair untouched and passing; a duplicated
+marker refused. Clause to test (TC-060): the read-only pass found most of the
+existing clauses driven only by tests outside TC-060; each gains TC-060's tag:
+the trunk step's regeneration writes it
+(`tests/test_bookkeeping.py::test_an_operator_edit_while_the_regeneration_is_blocked_survives_and_refuses`),
+after the stage derivation (`tests/test_trunk_step_plan.py::test_regen_runs_in_declared_dependency_order`),
+from the recorded stage (`tests/test_traj_status.py::test_stage_facts_reads_only_the_recorded_stage`),
+the byte compare (`tests/test_traj_status.py::test_status_check_fresh_and_stale`),
+on the trunk and skipped on a work branch
+(`tests/test_check_lane.py::test_freshness_step_runs_when_not_on_a_work_branch`,
+`::test_freshness_step_is_skipped_with_notice_on_a_work_branch`); the new
+clauses by `test_status_splices_derived_facts`,
+`test_status_open_items_projection_and_ordering`,
+`test_status_check_fresh_and_stale`, `test_status_vacuous_without_markers_or_file`
+(each gaining TC-060's tag) and `test_a_duplicated_status_marker_is_refused`
+(new). **Undriven or not a clause** (section 16): "read by the person (EXT-006)
+across B-09", a statement of whom the snapshot serves; "a work branch never
+commits the artifact".
+
+**LLR-279** (CLARITY; 485 to 499). Gains "byte for byte". Clause to test
+(TC-289): every file named, its destination (`test_a_multi_file_skill_materializes_whole_and_passes_the_drift_check`,
+`test_the_delivery_inventory_lists_a_skills_companion_file`); the chosen agents
+only (`tests/test_bootstrap.py::test_agents_claude_materializes_kit_skills_and_inert_hook`,
+gaining TC-289's tag); byte for byte (the first). **Undriven** (section 16):
+"write-once" for a skill's copy; "so the scaffold copy and the inventory read
+one statement of what a skill ships", a statement of design.
+
+**Cases amended** (text only): TC-123 (the collapse and marks, the line
+endings, the needs' cards, the records' notice, the pointers; the generator's
+and a function's names scrubbed, "--check" too); TC-033 (each clause; it
+named the generator's file and stated one budget case); TC-291 (the value, the
+comparison, the absent directory); TC-079 (the check writes nothing;
+"--check" scrubbed); TC-251 (the order, the joint requirement, example rows);
+TC-060 (each clause; four code names scrubbed); TC-289 (the chosen agent; four
+code names and the entry document's file name scrubbed).
+
+### 7.3 Group 6's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the index comparison keeps the line endings | `test_the_check_compares_the_index_line_endings_aside` | `AssertionError: assert 1 == 0` | 1 failed in 0.20s |
+| no skills directory passes silently | `test_a_project_with_no_skills_directory_passes_the_check_saying_so` | `AssertionError: assert 'no skills dir' in ''` | 1 failed in 0.21s |
+| the floor is 99 characters | `test_the_floor_is_one_hundred_characters` | `AssertionError: assert 'SHORT - one:' in 'gen_skills_index: STALE - <tmp>\\brk2\\test_the_floor_is_one_hundred_0\\short\\skills\\INDEX.csv do` | 1 failed in 0.21s |
+| the status splice accepts a duplicated marker | `test_a_duplicated_status_marker_is_refused` | `AssertionError: gen_trajectory: status snapshot regenerated -> docs/status.md` | 1 failed in 0.56s |
+| an assumption list is sorted by id | `test_a_needs_assumptions_come_in_the_order_its_requirements_first_cite_them` | `AssertionError: assert ['DA-001', 'DA-002'] == ['DA-002', 'DA-001']` | 1 failed in 0.31s |
+| the checklist drops externally consumed interfaces | `test_an_interface_an_external_party_consumes_is_listed_and_one_it_owns_is_not` | `AssertionError: # Release Checklist — (unreleased)` | 1 failed in 4.68s |
+| the checklist lists an externally owned interface | `test_an_interface_an_external_party_consumes_is_listed_and_one_it_owns_is_not` | `AssertionError: # Release Checklist — (unreleased)` | 1 failed in 4.86s |
+| the check writes the stale dashboard | `test_the_freshness_check_writes_nothing` | `AssertionError: the check wrote the missing dashboard` | 1 failed in 0.72s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 6 commit" -->
+
+### 7.4 Group 6's items for the coordinator
+
+- **D7 proposals**: IF-018's "or why that number could not be read"; IF-088's
+  "sorted"; IF-035's "only that shape is parsed" (section 15).
+- **Stale clauses dropped** (X, section 17): IF-074's baseline revision on
+  every section; IF-018's and IF-034's "no section for it"; IF-011's pending
+  projection spliced into the status page.
+- **Undriven clauses in touched rows** (section 16): LLR-118's three; LLR-258's
+  colour; LLR-124's two; LLR-279's two.
+
+## 8. Group 7: the run menu and the agent tool's surfaces
+
+### 8.1 The bodies
+
+#### IF-048 (stdout, CMP-009; LLR-047) in `project-trajectory/scripts/run_menu.py`
+
+Old body:
+
+    the text this surface emits. `--list` prints one capability
+    per line as name, TAB, description (the description empty when none is
+    declared) in declaration order — parse-stable, and empty output rather
+    than prose when nothing is declared, so an agent reads zero lines instead
+    of guidance. The menu path instead prints a numbered list, one capability
+    per line with its description after an em dash, and re-prompts on an
+    invalid pick; a launch echoes the composed shell line as `Running: <line>`
+    before handing it to the shell. The "no run capability wired yet" guidance
+    and an unknown-name report go to stderr, never to the listing.
+
+New form (the generated cell, joined): the list form's lines: one capability per line, its name, a tab and its description, empty when none is declared; the menu's lines: a numbered list, one capability per line with its description after an em dash; a launch's line: Running: <line>
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the text this surface emits." | C | leaves the body; what the seam is |
+| "`--list` prints one capability per line as name, TAB, description (the description empty when none is declared)" | F | stays: the form |
+| "in declaration order —" | B | M, LLR-047: "in declaration order" |
+| "parse-stable," | C | leaves the body; rationale |
+| "and empty output rather than prose when nothing is declared," | B | A-T, LLR-047 gains "The list form prints nothing and exits 0 over an absent or empty run section,"; driven by `tests/test_run_menu.py::test_list_on_empty_run_is_empty_and_exit_0`; untagged: the test gains TC-047's tag |
+| "so an agent reads zero lines instead of guidance." | C | leaves the body; rationale |
+| "The menu path instead prints a numbered list," | B | M, LLR-047: "With no argument it prints the numbered menu" |
+| "one capability per line with its description after an em dash," | F | stays: the form |
+| "and re-prompts on an invalid pick;" | B | A-N, LLR-047 gains "The menu asks again after a pick naming no capability,"; driven by `tests/test_run_menu.py::test_the_menu_asks_again_after_a_pick_naming_no_capability`; see the breakage table |
+| "a launch echoes the composed shell line as `Running: <line>`" | F | stays: the form |
+| "before handing it to the shell." | B | A-T, LLR-047 gains "and a launch prints the line it composed before running it."; driven by `tests/test_run_menu.py::test_direct_launch_runs_command_and_passes_args` |
+| "The "no run capability wired yet" guidance" | B | A-T, LLR-047 gains "while the menu and a named launch print guidance on the error stream and exit 1,"; driven by `tests/test_run_menu.py::test_absent_run_section_prints_guidance_and_exits_1` |
+| "and an unknown-name report go to stderr, never to the listing." | B | A-T, LLR-047 gains "An unknown name is reported on the error stream with the declared names,"; driven by `tests/test_run_menu.py::test_unknown_name_exits_2` |
+
+#### IF-049 (file, CMP-007; LLR-047) in `docs/stack.ini`
+
+Old body:
+
+    the `[run]` section declares the launch capabilities the
+    run launchers present — one `<name> = <command>` line per capability, in
+    declaration order, each value a full shell line, plus an optional
+    `<name>.desc` one-line description. An absent or empty section is the
+    declared no-capability state: the listing mode prints nothing and exits 0,
+    while the interactive and direct paths print guidance and exit 1.
+
+New form (the generated cell, joined): [run]: one <name> = <command> line per capability, each value a full shell line, and an optional <name>.desc line, its one-line description
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the `[run]` section declares the launch capabilities" | F | stays: the form |
+| "the run launchers present —" | C | leaves the body; who reads it |
+| "one `<name> = <command>` line per capability," | F | stays: the form |
+| "in declaration order," | B | M, LLR-047: "in declaration order" |
+| "each value a full shell line, plus an optional `<name>.desc` one-line description." | F | stays: the form |
+| "An absent or empty section is the declared no-capability state: the listing mode prints nothing and exits 0," | B | A-T, LLR-047 (the list-form clause); driven by `tests/test_run_menu.py::test_list_on_empty_run_is_empty_and_exit_0`; untagged: the test gains TC-047's tag |
+| "while the interactive" | B | M, LLR-047: "an absent or empty run section prints guidance and exits 1" |
+| "and direct paths print guidance and exit 1." | B | A-T, LLR-047 (the guidance clause); driven by `tests/test_run_menu.py::test_absent_stack_ini_prints_guidance_and_exits_1`; untagged: the test gains TC-047's tag |
+
+#### IF-157 (cli, CMP-009; LLR-047) in `project-trajectory/scripts/run_menu.py`
+
+Old body:
+
+    the argv the platform launchers forward verbatim. No argument
+    opens the interactive menu; `--list` selects the machine listing; a bare
+    `<capability>` name launches that capability, and everything after it is
+    trailing DATA — appended to the declared shell line quoted for the platform
+    shell, so a value carrying spaces, quotes or a shell operator arrives as
+    one literal argument instead of splitting or executing. `--file` overrides
+    which stack.ini the `[run]` section is read from (default docs/stack.ini).
+
+New form (the generated cell, joined): no argument, the interactive menu · --list, the machine listing · <capability> [args...], a launch, the arguments after the name appended as data · --file <path>, the stack profile read
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the argv the platform launchers forward verbatim." | C | leaves the body; who calls it |
+| "No argument opens the interactive menu; `--list` selects the machine listing; a bare `<capability>` name launches that capability, and everything after it is trailing DATA —" | F | stays: the form |
+| "appended to the declared shell line" | B | M, LLR-047: "the launch runs the declared line through the shell" |
+| "quoted for the platform shell, so a value carrying spaces, quotes or a shell operator arrives as one literal argument instead of splitting or executing." | B | A-T, LLR-047 gains "The arguments after a capability's name are appended to its line quoted for the platform's shell, each arriving as one literal argument."; driven by `tests/test_run_menu.py::test_trailing_data_arg_reaches_program_as_one_literal_token`; untagged: the test gains TC-047's tag |
+| "`--file` overrides which stack.ini the `[run]` section is read from" | F | stays: the form |
+| "(default docs/stack.ini)." | B | A-T, LLR-047 gains "The run section is read from the project's stack profile, or from the one the run is given."; driven by `tests/test_run_menu.py::test_list_is_stable_name_tab_desc`; `tests/test_run_menu.py::test_a_named_stack_profile_is_the_one_read`; N for the given-profile half |
+
+#### IF-158 (exit-code, CMP-009; LLR-047) in `project-trajectory/scripts/run_menu.py`
+
+Old body:
+
+    the exit code the launchers hand back as their own. A launched
+    capability's own code passes straight through, unexamined. `--list` exits
+    0, and so does quitting the menu with `q`/`quit`/an empty pick. 1 means
+    nothing could be launched: no `[run]` section, an empty one, a malformed
+    stack.ini, or a menu whose input closed before a pick. 2 means the named
+    capability is not declared, and the declared names are reported. Nothing
+    here maps a child's failure onto a code of its own.
+
+New form (the generated cell, joined): the launched capability's own code, passed through · 0 the listing, or a quit from the menu · 1 nothing could be launched · 2 an unknown name
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the exit code the launchers hand back as their own." | C | leaves the body; who reads it |
+| "A launched capability's own code passes straight through, unexamined." | B | M, LLR-047: "passes the child's exit code straight through" |
+| "`--list` exits 0," | B | A-T, LLR-047 gains "the list form exits 0,"; driven by `tests/test_run_menu.py::test_list_is_stable_name_tab_desc` |
+| "and so does quitting the menu with `q`/`quit`/an empty pick." | B | A-T, LLR-047 gains "exits 0 on a quit or an empty pick"; driven by `tests/test_run_menu.py::test_menu_quit_is_clean`; `tests/test_run_menu.py::test_the_menu_quits_on_quit_and_on_an_empty_pick`; the first is untagged and gains TC-047's tag; N for quit and the empty pick |
+| "1 means nothing could be launched:" | F | stays: the form |
+| "no `[run]` section, an empty one," | B | M, LLR-047: "an absent or empty run section prints guidance and exits 1" |
+| "a malformed stack.ini," | B | A-N, LLR-047 gains "as does a stack profile that will not parse"; driven by `tests/test_run_menu.py::test_a_stack_profile_that_will_not_parse_exits_1`; see the breakage table |
+| "or a menu whose input closed before a pick." | B | A-T, LLR-047 gains "and exits 1 when its input closes before a pick"; driven by `tests/test_run_menu.py::test_menu_does_not_hang_on_closed_stdin` |
+| "2 means the named capability is not declared," | B | M, LLR-047: "an unknown name exiting 2" |
+| "and the declared names are reported." | B | A-N, LLR-047 (the unknown-name clause); driven by `tests/test_run_menu.py::test_an_unknown_name_is_reported_with_the_declared_names`; see the breakage table |
+| "Nothing here maps a child's failure onto a code of its own." | B | M, LLR-047: "passes the child's exit code straight through" |
+
+#### IF-041 (cli, external:agent CLI; LLR-026) in `project-trajectory/scripts/agent_session.py`
+
+Old body:
+
+    our reading of the configured agent CLI, stated here because
+    the CLI's own header is not ours to write. The registry row's command
+    template is substituted per token: `{model}` with the routed model and,
+    where the template carries `{prompt}`, the prompt on the command line;
+    with no `{prompt}` the prompt is piped to the child's stdin, which is the
+    path every shipped template takes. A Windows `.cmd`/`.bat` shim with a
+    prompt in argv is refused before launch, because cmd.exe may reparse it.
+    The session is one headless child: its exit code, captured output and a
+    timed-out flag come back, and the typed result is read from the CLI's
+    JSON output (a stream-json result line, or the last-message file) — a
+    child that emits none is a session with no typed outcome, reported as
+    such rather than guessed.
+
+New form (the generated cell, joined): our reading of the agent command line: the route's command template, its model slot replaced by the routed model and its prompt slot, where it has one, by the prompt; the prompt on standard input otherwise; answered by one headless child's exit code, captured output and timed-out flag, and the typed result the tool writes as JSON, a stream result line or a last-message file
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "our reading of the configured agent CLI," | F | stays: the form |
+| "stated here because the CLI's own header is not ours to write." | C | leaves the body; rationale |
+| "The registry row's command template is substituted per token: `{model}` with the routed model and, where the template carries `{prompt}`, the prompt on the command line; with no `{prompt}` the prompt is piped to the child's stdin," | F | stays: the form |
+| "which is the path every shipped template takes." | B | M, LLR-026: "when the command template carries no prompt slot (the default for both provider tools)" |
+| "A Windows `.cmd`/`.bat` shim with a prompt in argv is refused before launch," | B | A-T, LLR-026 gains "A Windows batch shim whose command line would carry the prompt is refused before launch."; driven by `tests/test_session_stdin.py::test_build_argv_refuses_prompt_placeholder_for_windows_batch_shim`; untagged: the test gains TC-026's tag |
+| "because cmd.exe may reparse it." | C | leaves the body; a fact about another party's tool |
+| "The session is one headless child:" | B | M, LLR-026: "Runs the agent command-line tool headless" |
+| "its exit code, captured output" | F | stays: the form |
+| "and a timed-out flag come back," | B | A-T, LLR-026 gains "A session a deadline ends reports which deadline ended it."; driven by `tests/test_session_stdin.py::test_run_session_idle_deadline_kills_a_silent_child` |
+| "and the typed result is read from the CLI's JSON output (a stream-json result line, or the last-message file) —" | F | stays: the form |
+| "a child that emits none is a session with no typed outcome, reported as such rather than guessed." | B | E, LLR-028: "the outcome ladder that resolves every session end state to one typed code" |
+
+#### IF-277 (env, external:agent CLI; LLR-423, LLR-424) in `project-trajectory/scripts/coordinator_guard.py`
+
+Old body:
+
+    our reading of the agent CLI's process environment, stated
+    here because the CLI's documentation is not ours. A Bash child of a
+    Claude Code session sees that session's id in `CLAUDE_CODE_SESSION_ID`,
+    and a hook process sees the project root in `CLAUDE_PROJECT_DIR`. The
+    guard takes the caller's session from the first (an explicit `--session`
+    wins) and its default `--root` from the second (else `.`). An absent
+    session id is an unnamed caller, which a guarded claim refuses.
+
+New form (the generated cell, joined): our reading of the agent tool's environment: the session identity variable its tool child processes see and the project-root variable its hook processes see, each a string, named as the tool names them
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "our reading of the agent CLI's process environment," | F | stays: the form |
+| "stated here because the CLI's documentation is not ours." | C | leaves the body; rationale |
+| "A Bash child of a Claude Code session sees that session's id in `CLAUDE_CODE_SESSION_ID`, and a hook process sees the project root in `CLAUDE_PROJECT_DIR`." | F | stays: the form; written as the tool's variables by their role, the names left to the tool |
+| "The guard takes the caller's session from the first" | B | M, LLR-423: "The coordinator guard identifies a claim's caller by the session-identity variable the agent command-line tool exports to its tool processes" |
+| "(an explicit `--session` wins)" | B | A-N, LLR-423 gains "A guard command given a session on its command line takes that session as its caller's in place of the variable's."; driven by `tests/test_coordinator_guard.py::test_a_session_the_command_is_given_wins_over_the_variable`; see the breakage table |
+| "and its default `--root` from the second" | B | M, LLR-424: "acts on the repository root it is given, else on the project-root variable the agent command-line tool sets for its hook processes" |
+| "(else `.`)." | B | M, LLR-424: "else on the working directory" |
+| "An absent session id is an unnamed caller," | B | M, LLR-423: "a variable under any other name identifies no one" |
+| "which a guarded claim refuses." | B | E, LLR-300: "for a claimant that is not the holder, an unnamed one included, naming the holder and the operator's release" |
+
+### 8.2 Group 7's rows and cases
+
+**LLR-047** (CLARITY; 2,429 to 3,169: over 2,000, the slice's second-largest
+row). Gains: the list form over an absent or empty section prints nothing and
+exits 0, while the menu and a named launch print guidance on the error stream
+and exit 1, as does a profile that will not parse; an unknown name is reported
+with the declared names, exiting 2; the menu asks again after a pick naming no
+capability, exits 0 on a quit or an empty pick and 1 when its input closes; the
+list form exits 0; a launch prints its composed line; the trailing arguments
+arrive each as one literal argument; the run section is read from the
+project's profile or the one given. Clause to test (TC-047, TC-342; per-test
+tags): the 37 clauses the read-only pass tabled; four tests it found untagged
+gain TC-047's tag (`test_list_on_empty_run_is_empty_and_exit_0`,
+`test_absent_stack_ini_prints_guidance_and_exits_1`,
+`test_trailing_data_arg_reaches_program_as_one_literal_token`,
+`test_menu_quit_is_clean`); the "empty run section prints guidance and exits
+1" clause it found undriven is now driven by
+`test_an_empty_run_section_prints_guidance_for_the_menu_and_a_named_launch`
+(new); the new clauses by
+`test_the_menu_asks_again_after_a_pick_naming_no_capability`,
+`test_the_menu_quits_on_quit_and_on_an_empty_pick`,
+`test_an_unknown_name_is_reported_with_the_declared_names`,
+`test_a_named_stack_profile_is_the_one_read`,
+`test_a_stack_profile_that_will_not_parse_exits_1` (five new),
+`test_menu_does_not_hang_on_closed_stdin`, `test_list_is_stable_name_tab_desc`,
+`test_direct_launch_runs_command_and_passes_args` (the composed line) and
+`test_unknown_name_exits_2`. **Undriven existing clauses** (section 16): the
+Windows construction of the prepended directory (the interpreter's own
+directory); the POSIX directory being per-launch and temporary; the Windows
+command processor searching the line's working directory first (stated as
+outside the guarantee); a Windows line declaring python; the launchers'
+virtual-environment candidates; the no-argument launchers changing to the
+repository root.
+
+**LLR-026** (CLARITY; 1,560 to 1,708). Gains: a Windows batch shim whose
+command line would carry the prompt is refused before launch; a session a
+deadline ends reports which deadline ended it. Clause to test (TC-026, TC-374):
+the 27 clauses the read-only pass tabled; five tests it found untagged gain
+TC-026's tag (`tests/test_session_stdin.py::test_run_session_delivers_stdin_input`,
+`::test_build_argv_no_placeholder_routes_to_stdin`,
+`::test_run_session_without_stdin_input_gives_eof_not_hang`,
+`::test_codex_session_reads_last_message_not_transcript`,
+`::test_run_session_wall_timeout_keeps_its_historical_shape`); the new clauses
+by `::test_build_argv_refuses_prompt_placeholder_for_windows_batch_shim`
+(gains TC-026's tag) and `::test_run_session_idle_deadline_kills_a_silent_child`.
+**Undriven existing clauses** (section 16): "the default for both provider
+tools"; "written from a background thread"; the dispatcher's sessions in scope
+(only the worker path is driven); the retired status-file read (driven only
+indirectly); an interruption during the launch being outside the kill; a wall
+deadline ending the session's process tree; the 10 s bound (tests patch it to
+0.3 s).
+
+**LLR-423** (CLARITY; 192 to 307; its title too). Gains "A guard command given
+a session on its command line takes that session as its caller's in place of
+the variable's", the title now "The coordinator guard identifies its caller by
+the agent tool's session variable, or by the session a command is given".
+Clause to test (TC-533): the variable (`test_the_guard_reads_its_caller_from_the_agent_tools_session_variable`,
+`test_a_claim_names_its_caller_by_claude_code_session_id`); another name
+identifies no one (the same); the given session
+(`test_a_session_the_command_is_given_wins_over_the_variable`, new). Complete.
+
+**Cases amended** (text only): TC-047 (the new clauses' scenarios and
+outcomes); TC-026 (the new clauses, and its method rewritten: it named eight
+test functions and three code names, `CmdTemplate`, `build_argv` and
+`run_session`, each scrubbed); TC-533 (the hand-back with and without the
+given session).
+
+### 8.3 Group 7's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the menu ends on a pick naming no capability | `test_the_menu_asks_again_after_a_pick_naming_no_capability` | `AssertionError:` | 1 failed in 0.45s |
+| only q quits | `test_the_menu_quits_on_quit_and_on_an_empty_pick` | `AssertionError: ('quit` | 1 failed in 0.44s |
+| the unknown-name report drops the declared names | `test_an_unknown_name_is_reported_with_the_declared_names` | `AssertionError: run_menu: no capability named 'nope'.serve, build` | 1 failed in 0.42s |
+| the named profile is ignored | `test_a_named_stack_profile_is_the_one_read` | `AssertionError: serve	start the app` | 1 failed in 0.42s |
+| a profile that will not parse reads as no capability | `test_a_stack_profile_that_will_not_parse_exits_1` | `AssertionError:` | 1 failed in 0.44s |
+| the variable wins over the given session | `test_a_session_the_command_is_given_wins_over_the_variable` | `AssertionError: assert 1 == 0` | 1 failed in 0.61s |
+| an empty section exits 0 under the menu and a launch | `test_an_empty_run_section_prints_guidance_for_the_menu_and_a_named_launch` | `AssertionError: ([], "run_menu: no run capabilities declared yet.` | 1 failed in 0.51s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 7 commit" -->
+
+### 8.4 Group 7's items for the coordinator
+
+- **Undriven clauses in touched rows** (section 16): LLR-047's six (Windows and
+  POSIX launch mechanics and the launchers' search); LLR-026's seven.
+- **IF-277's "an explicit --session wins"** names the guard's lease commands,
+  which take `--session`; a claim reads the environment only. It is A in
+  LLR-423 with a new test, as the plan's sample (entry 13) proposed, and
+  LLR-423's title widens to match; the alternative home, LLR-301 (WI-1088's
+  row), was not touched.
+
+## 9. The counts
+
+| What | Count |
+|---|---:|
+| bodies migrated | 75 |
+| clauses classed | 783 |
+| F (form, stays) | 121 |
+| S (a binding name, docstring prose) | 21 |
+| C (commentary, leaves) | 134 |
+| B (behaviour) | 507 |
+| B: M (the constraining row states it) | 250 |
+| B: E (another row states it) | 91 |
+| B: A-T (added; an existing test drives it) | 96 |
+| B: A-N (added; a new test, red first) | 47 |
+| B: X (false of the code; dropped, section 17) | 10 |
+| B: D7 (proposed docstring exceptions, section 15) | 13 |
+| design rows amended (all `Accepted`, text only) | 36 |
+| of those, rows constraining a slice 2 body | 33 |
+| of those, rows a body's clause reached as E (LLR-009, LLR-011, LLR-121) | 3 |
+| test cases with text amended (all `Accepted`) | 35 |
+| test cases whose generated evidence alone moved (TC-421, a renamed node) | 1 |
+| new tests | 52 |
+| existing tests gaining a case's tag | 42 |
+| tests re-pinned to a form (section 5.2; one renamed) | 2 |
+<!-- fig: derived="stats.py (a scratch driver) over the seven data modules this record's tables are rendered from, and git diff f8b91907a over tests/ and the registries" -->
+
+The plan's sample (section 3.3) found 60% M, 16% E and 24% A among behavioural
+clauses; slice 2 finds 49% M, 18% E, 28% A (19% A-T, 9% A-N), 2% X and 3% D7.
+The plan's extrapolation for the whole migration (about 950 behavioural
+clauses, about 230 A, about 85 new tests) is consistent with slice 2's share
+(507 B over 75 bodies, 143 A, 52 new tests, a few of them driving clauses
+the touched rows already held undriven).
+
+## 10. The mechanical checks (plan 3.6)
+
+Run before each group's commit and over the whole slice at its tip
+(`check2.py`, a scratch driver outside the repository, reading the tree
+through `contract_home.effective_contracts`, `contract_home.call_form_findings`,
+`gen_arch_map.defined_names` and `tomllib`):
+
+| Check | Result at the tip |
+|---|---|
+| no file path and no requirement, design, test, interface, work-item or open-item id or date in any of the 75 forms | 0 findings |
+| every crossing `call` form (IF-028, IF-077, IF-088, IF-142, IF-194, IF-199) passes the grammar and names no defined name written as code | 0 findings |
+| every slice 2 cell is the generated form (byte-equal to the reader's form) | 75 of 75 current |
+| every touched row's and case's text passes the code-name scan | 0 findings (one platform name, `macOS`, in LLR-047, is the scan's false positive) |
+| every M and E quote is a substring of its row's current text | 341 quotes, 0 missing |
+| every A clause's text is in its row | 113 texts, 0 missing (the other 30 A clauses point to a sentence another clause added) |
+| every touched row's clause-to-test table | complete but for the clauses section 16 lists |
+<!-- fig: cmd="check2.py C1 C2 C3 C4 C5 C6 C7 (a scratch driver outside the repository)" rev="the worktree at the slice's tip" -->
+
+## 11. Rows amended
+
+Each is `Accepted`, amended in its `detail` (LLR-423 in its `title` too), text
+only; each drifts and is owed to a sitting. MEANING marks a row whose existing
+text was corrected to the code as well as extended; CLARITY a row extended with
+clauses its tests already held or now hold. Sizes are the `detail` cell's
+characters, base to tip.
+
+| Row | Bodies (group) | Kind | Size |
+|---|---|---|---:|
+| LLR-006 | IF-013, IF-040 (1) | MEANING (the absent tool fails its step) | 695 to 828 |
+| LLR-007 | IF-022 (1) | CLARITY | 377 to 503 |
+| LLR-020 | IF-135 (1) | CLARITY | 273 to 371 |
+| LLR-247 | IF-197, IF-194 (1) | CLARITY | 858 to 1,216 |
+| LLR-012 | IF-002, IF-030 (2) | MEANING (the staleness mode's hint) | 466 to 954 |
+| LLR-013 | IF-003, IF-029 (2) | CLARITY | 201 to 716 |
+| LLR-014 | IF-004, IF-147, IF-167, IF-031 (2) | MEANING (the stack-profile gate clause) | 1,854 to 2,132 |
+| LLR-016 | IF-006, IF-026 (2) | CLARITY | 491 to 570 |
+| LLR-098 | IF-069, IF-070 (2) | CLARITY | 567 to 810 |
+| LLR-146 | IF-086 (2) | MEANING (only the revision is wordful) | 1,242 to 1,275 |
+| LLR-493 | IF-005, IF-043, IF-148, IF-032 (3) | CLARITY | 554 to 1,062 |
+| LLR-031 | IF-298, IF-037 (3) | CLARITY | 1,010 to 1,147 |
+| LLR-022 | IF-016, IF-036 (3) | CLARITY | 501 to 686 |
+| LLR-040 | IF-020, IF-151, IF-169, IF-170, IF-038 (3) | CLARITY | 1,136 to 1,550 |
+| LLR-077 | IF-077 (4) | CLARITY | 458 to 569 |
+| LLR-256 | IF-187, IF-188 (4) | CLARITY | 898 to 1,292 |
+| LLR-257 | IF-198, IF-199 (4) | CLARITY | 4,445 to 4,942 |
+| LLR-242 | IF-230 (4) | CLARITY | 1,501 to 1,851 |
+| LLR-261 | IF-239, IF-240 (4) | CLARITY | 1,466 to 2,000 |
+| LLR-011 | IF-039, IF-014 (5, E row) | CLARITY | 38 to 108 |
+| LLR-121 | IF-014 (5, E row) | MEANING (unknown off a checkout; names scrubbed) | 115 to 208 |
+| LLR-009 | IF-014 (5, E row) | CLARITY | 132 to 281 |
+| LLR-320 | IF-293 (5) | CLARITY | 692 to 737 |
+| LLR-024 | IF-017 (5) | CLARITY | 114 to 369 |
+| LLR-199 | IF-139, IF-140, IF-142 (5) | CLARITY | 1,836 to 2,310 |
+| LLR-039 | IF-012, IF-149, IF-033 (5) | CLARITY | 1,404 to 1,576 |
+| LLR-118 | IF-074 (6) | CLARITY | 1,793 to 2,007 |
+| LLR-033 | IF-018, IF-034 (6) | CLARITY | 778 to 1,016 |
+| LLR-281 | IF-254 (6) | CLARITY | 576 to 698 |
+| LLR-130 | IF-011 (6) | CLARITY | 297 to 333 |
+| LLR-258 | IF-227 (6) | CLARITY | 667 to 830 |
+| LLR-124 | IF-164, IF-011 (6) | CLARITY | 402 to 731 |
+| LLR-279 | IF-035 (6) | CLARITY | 485 to 499 |
+| LLR-047 | IF-048, IF-049, IF-157, IF-158, IF-292, IF-293 (7) | CLARITY | 2,429 to 3,169 |
+| LLR-026 | IF-041 (7) | CLARITY | 1,560 to 1,708 |
+| LLR-423 | IF-277 (7) | CLARITY (title widened) | 192 to 307 |
+
+**Over 2,000 characters**: LLR-257 (4,942), LLR-047 (3,169), LLR-199 (2,310),
+LLR-014 (2,132), LLR-118 (2,007) and LLR-261 (2,000). The constraining rows the
+slice did **not** amend (every clause of their bodies M, E, F, S, C, X or D7,
+or A in another row): LLR-010, LLR-017, LLR-019, LLR-025, LLR-038, LLR-171,
+LLR-198, LLR-291, LLR-424, LLR-494, LLR-495, LLR-516.
+
+## 12. Test cases amended
+
+All `Accepted`, text only (`method`, `expected`), each owed to the sitting with
+its rows: TC-006, TC-007, TC-020, TC-242 (group 1); TC-012, TC-013, TC-014,
+TC-016, TC-101, TC-140 (2); TC-586, TC-031, TC-022, TC-043 (3); TC-077, TC-249,
+TC-250, TC-639, TC-256 (4); TC-011, TC-009, TC-343, TC-024, TC-195, TC-042
+(5); TC-123, TC-033, TC-291, TC-079, TC-251, TC-060, TC-289 (6); TC-047,
+TC-026, TC-533 (7). Each now states every clause its row gained that its tests
+drive; where a case named code (a file, a flag, a function, a test name, an
+environment variable), the name is scrubbed. The generated `evidence` cells of
+these and of TC-421 (a renamed node) follow the test tags (no act
+owed for a generated cell). No case states a clause another row owns.
+
+## 13. Acts owed
+
+For automated adjudication, each amended accepted row, by id and cell:
+
+- **design rows, `detail`**: LLR-006, LLR-007, LLR-009, LLR-011, LLR-012,
+  LLR-013, LLR-014, LLR-016, LLR-020, LLR-022, LLR-024, LLR-026, LLR-031,
+  LLR-033, LLR-039, LLR-040, LLR-047, LLR-077, LLR-098, LLR-118, LLR-121,
+  LLR-124, LLR-130, LLR-146, LLR-199, LLR-242, LLR-247, LLR-256, LLR-257,
+  LLR-258, LLR-261, LLR-279, LLR-281, LLR-320, LLR-423 (and its `title`),
+  LLR-493 (36 rows).
+- **test cases, `method` and `expected`**: the 35 of section 12.
+- **interface rows, `data`**: none owed; all 75 are `Drafted` (IF-312, the one
+  `Accepted` interface, is slice 3's and untouched).
+
+No status was moved, no id minted, no snapshot taken.
+
+## 14. The tests run
+
+Per group, before its commit, the modules importing a changed module and the
+modules holding the tests tagged with each touched case (builder rule 5),
+`-n 6`, `--basetemp` outside the repository:
+
+- group 1: `377 passed, 1 skipped in 254.01s (0:04:14)` (the harness, the
+  profile, both hooks, the provenance, the contract and interface modules);
+- group 2: `516 passed in 172.26s (0:02:52)`;
+- group 3: `500 passed, 1 skipped in 235.33s (0:03:55)`;
+- group 4: `1 failed, 599 passed in 323.66s (0:05:23)`, the one failure
+  `tests/test_check_readability.py::test_the_stack_profile_contract_names_the_readability_section`,
+  a test group 1's body change broke and group 1's run did not include (it and
+  its twin in `tests/test_expected_failure.py` are re-pinned in section 5.2);
+  both modules then `65 passed` and `1 passed`;
+- group 5: `565 passed, 16 skipped in 239.12s (0:03:59)`;
+- group 6: `558 passed, 1 skipped in 1123.57s (0:18:43)` (24 modules: the
+  operator surfaces, the release checklist, the skills index, the trajectory
+  generator, the status views, the trunk step, the bookkeeping and lane
+  checks, the contract and interface modules);
+- group 7: `1497 passed, 19 skipped in 339.33s (0:05:39)` (26 modules: the run
+  menu, the guard and its end-to-end module, the session modules, the
+  stack profile, the scaffold, whose module holds group 6's newly tagged
+  TC-289 test, the readability and marker modules, the contract modules).
+<!-- fig: cmd="python -m pytest -q -n 6 <each group's modules, named in its section>" rev="the worktree ahead of each group's commit" -->
+
+**The closing run** (builder rule 5's set over the whole slice): recorded in the record's closing commit, at the slice's tip.
+
+**The traceability and trajectory checks at the tip**: recorded in the record's closing commit, at the slice's tip.
+
+**The smoke tier**: recorded in the record's closing commit, at the slice's tip.
+
+## 15. D7 proposals, for the coordinator's ruling
+
+Each clause below is kept as plain docstring prose outside its body, claimed by
+no row, pending a per-clause ruling; refused, it becomes A with a new test.
+
+| Interface | Clause | Why it is proposed |
+|---|---|---|
+| IF-040 | the named steps run "concurrently" | scheduling; no consumer of the exit code observes it |
+| IF-144 | a finding names its location unless population-level | LLR-516's rationale leaves the location part of the protocol to review; each checker's own row states what its findings name |
+| IF-068 | `model` is the tier used "when managed routing is off" | which selection mechanism consults the dial; the managed-on side has no test, and the dial's own resolution is LLR-495's |
+| IF-068 | "a declared worker-count dial is ignored" | a retired key nothing reads |
+| IF-036 | each upstream is fetched "with a timeout" | the plan's own example of a docstring exception |
+| IF-169 | the payload's reason "naming the dial and the value it read" | the reason's wording, which is not uniform (an override's names the override, a parse failure's the failure); the agent tool acts on the decision |
+| IF-188 | the readability report holds no copy of the two constants | a design note no consumer observes |
+| IF-199 | "The function is pure" | the plan's own sample (IF-089) proposes purity as a D7 candidate |
+| IF-017 | "nothing is written" | the plan's own example: "writes nothing" where nothing could be written |
+| IF-012 | the check names "the first twenty" stale files | the plan's own example: how many names an error prints |
+| IF-018 | the hygiene item says "why that number could not be read" | an error path's wording no consumer acts on |
+| IF-088 | the items are "sorted" | the order of the banner's cards; the banner counts them |
+| IF-035 | "only that shape is parsed" | a limit no consumer relies on beyond the shape the form states |
+
+## 16. Undriven clauses in touched rows, for the coordinator
+
+A sitting reads each touched row whole. Each clause below was in the row
+before slice 2 and has no test its case names that drives it (the read-only
+passes' tables, each checked against the tests). Each is brought here to be
+cut or tested; none is left silent. The builder's proposal is in the last
+column.
+
+| Row | Clause | Proposal |
+|---|---|---|
+| LLR-247 | the marker is set "outside interactive mode" | test (an interactive run and its marker) |
+| LLR-014 | a warn-level budget regressed beyond tolerance | test |
+| LLR-014 | the FAIL summary line; the summary's in-tier count | test |
+| LLR-014 | "the baseline update is the reviewed acceptance path for an intended regression" | cut (a statement of purpose) |
+| LLR-016 | the detector runs "at the declared gate" | cut, or test the declared step |
+| LLR-098 | the report's paths normalized | test (a backslash report through the reader) |
+| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built" | cut (states what is not built) |
+| LLR-493 | a commit message's leak location | test |
+| LLR-031 | a gate declaration outside the policies table beside a legacy one; a direct reviewer declaration beside a copy; "an unreadable declaration requires the reviewer"; the legacy record "only when that key is absent"; the mixed answer's token | test each |
+| LLR-022 | a missing copy's warning line names it | test |
+| LLR-077 | the nearest heading "where there is one" (no suggestion with none near) | test |
+| LLR-256 | "A measure cannot join until it can name the part it worsened." | test the refusal |
+| LLR-257 | the history walk's construction; the shared reader; this repository's cut; a rewrite keeping the start | cut (how the code is built, a fact about this repository) |
+| LLR-257 | copies read against every parent; a new pair with no act; a malformed parent ledger; a declaring line landing on a side branch | test each |
+| LLR-242 | the joint class's shared need and the classifier's class, at the gate | test at the gate |
+| LLR-261 | "which is downward-only by convention" | cut (a convention) |
+| LLR-320 | a workstation tool queried only once found present; a handed interpreter below the floor exits 1 | test each |
+| LLR-039 | "which YAML reads as scalars"; the body the row's prose; inline links stripped | cut the first (a fact about YAML); test the others |
+| LLR-118 | the blocks' order inside the acceptance band; the notice "preceded by" the briefs; the SR cards compared with the acceptance model | test each |
+| LLR-258 | "as well as its colour" | test |
+| LLR-124 | "read by the person (EXT-006) across B-09"; "a work branch never commits the artifact" | cut the first (whom it serves); test the second |
+| LLR-279 | the copy is "write-once"; "so the scaffold copy and the inventory read one statement" | test the first; cut the second |
+| LLR-047 | the Windows prepended directory; the POSIX directory per launch; the Windows working-directory search; a Windows line declaring python; the launchers' virtual-environment candidates; changing to the repository root | test where a test can run on the platform; the working-directory sentence states a limit, cut or keep as stated-outside |
+| LLR-026 | "the default for both provider tools"; "written from a background thread"; the dispatcher's sessions; the retired status-file read; an interruption during the launch; a wall deadline ending the tree; the 10 s bound | test each the platform allows; the retired read cut |
+
+## 17. Found, not fixed
+
+1. **Stale body clauses dropped (X).** Ten clauses were false of the code and
+   are dropped rather than given to a row: IF-134's "on stderr" (the floor's
+   step lines are the harness's report on standard output); IF-004's "the
+   measured number" (the reason names the budget or baseline, not the measured
+   value); IF-008's "per-tier totals" (one dangling count); IF-028's "a module
+   that cannot be read ... is recorded as a parse error" (it is dropped, or ends
+   the strict walk); IF-031's "or module path" (a reference must be a
+   requirement or design-row id); IF-005's "or the scanned range" (a leak is
+   located at its commit); IF-074's baseline revision on every section;
+   IF-018's and IF-034's "no section for it" (three sections say they have
+   none); IF-011's pending projection spliced into the status page.
+2. **Three accepted rows corrected to the code** (MEANING, section 11): LLR-006
+   (an absent tool fails its step, not `SKIP(missing)`), LLR-012 (the staleness
+   mode's hint, not generated-document freshness), LLR-014 (no stack-profile
+   gate for the budget step), LLR-146 (only the revision is held wordful).
+   SR-006's text still says `SKIP(missing)`; its acceptance criteria say what
+   the code does. Not amended.
+3. **LLR-038's "the untraced count is printed on every run"** (not touched): the
+   reference check prints the count only when there is one.
+4. **Group 1's commit broke two tests** that pinned the stack profile's body
+   prose (section 5.2); they are re-pinned to the form in group 4's commit, so
+   group 1's to group 3's commits (`c1efa2fb8`, `12c783d67`, `f71f8fd3c`) carry
+   them red. The coordinator may prefer the two re-pins squashed into group 1
+   at the merge.
+5. **`tests/test_migrate_vocabulary_record.py`** carries an unused import
+   (`pytest`, F401) on trunk; the strict lint reports it. Not this slice's.
+6. **The IF-037 cell** carried a behaviour its body did not (the privacy keys
+   outside the policies table); it is a clause of IF-037's table, M in LLR-031.
+7. **The regeneration command rewrites every stale cell**, not a slice's: the
+   slice wrote its cells through the same writer for its interfaces alone (the
+   command would have regenerated slices 3 and 4's 163 stale cells too, and
+   IF-312's, which is `Accepted`). A scoped form of the command (interfaces
+   named, or a component) would serve slices 3 and 4; it is not built here.
+
+## 18. The sitting's size
+
+The plan's measure (about 7K characters a row and 2K a migrated interface)
+gives 36 rows and 75 interfaces at about 400K characters, the brief's
+estimate; the slice's row and case text alone is 94K characters, and LLR-257
+and LLR-047 are the heaviest. **A cut into two sittings, by component, is
+proposed**: (a) CMP-007's checks, groups 1 to 4: 19 rows, 48 interfaces, about
+230K; (b) CMP-009's generators, the run menu and the `external:` rows, groups
+5 to 7: 17 rows, 27 interfaces, about 175K. LLR-047 (shared by CMP-007's
+`[run]` section and CMP-009's run menu) sits in (b) with the bodies it
+constrains. The undriven clauses of section 16 should be ruled before the
+sitting, since a sitting reading those rows whole will return them otherwise.
+<!-- fig: derived="7K x 36 rows + 2K x 75 interfaces, per the plan's section 4 measure; the row and case text from stats.py" -->

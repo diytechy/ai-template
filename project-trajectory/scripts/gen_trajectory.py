@@ -73,17 +73,12 @@ Component: CMP-009
 Contracts: IF-011 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-011: the dashboard generator's verdict, delivered as a CLI. A plain
-    run regenerates the root `PROJECT_STATE.html` from the work-item registry,
-    the spine registries and the live source tree. `--check` writes nothing and
-    exits 1 when the registry is invalid or the committed HTML is stale.
-    `--status` splices the derived-facts snapshot and the pending-operator-actions
-    projection into the marked blocks of `docs/status.md`, byte-comparing both
-    under `--check` and passing vacuously per file when the file is absent or
-    has no marker pair. The freshness compare EXCLUDES the git-derived as-of
-    stamp, so re-rendering at a later commit is not a change; everything else is
-    deterministic (sorted inputs, fixed layout passes, no clock). An absent or
-    placeholder-only registry renders nothing and exits 0.
+Contract IF-011: 0 clean or vacuous · 1 an invalid registry, or a stale
+    dashboard or status snapshot under the freshness check
+
+A plain run writes the root `PROJECT_STATE.html`; `--status` splices the status
+snapshot into `docs/status.md`. What each mode does when is LLR-130's,
+LLR-035's and LLR-124's.
 """
 
 import argparse

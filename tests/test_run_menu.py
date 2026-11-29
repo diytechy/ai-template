@@ -125,6 +125,7 @@ def test_menu_does_not_hang_on_closed_stdin(repo):
 
 
 def test_menu_quit_is_clean(repo):
+    """Implements: TC-047"""
     proc = _run([], repo, stdin="q\n")
     assert proc.returncode == 0
     assert not (repo / "args.txt").exists()  # nothing launched
@@ -142,6 +143,7 @@ def test_absent_run_section_prints_guidance_and_exits_1(tmp_path):
 
 
 def test_absent_stack_ini_prints_guidance_and_exits_1(tmp_path):
+    """Implements: TC-047"""
     proc = _run(["serve"], tmp_path)  # no docs/stack.ini at all
     assert proc.returncode == 1
     assert "no run capabilities declared" in proc.stderr
@@ -149,6 +151,7 @@ def test_absent_stack_ini_prints_guidance_and_exits_1(tmp_path):
 
 def test_list_on_empty_run_is_empty_and_exit_0(tmp_path):
     # The agent surface degrades to zero lines (not guidance prose on stdout).
+    """Implements: TC-047"""
     _write_stack(tmp_path, "")
     proc = _run(["--list"], tmp_path)
     assert proc.returncode == 0
@@ -232,6 +235,7 @@ def test_shell_quoting_sanity(tmp_path):
     ],
 )
 def test_trailing_data_arg_reaches_program_as_one_literal_token(repo, arg):
+    """Implements: TC-047"""
     proc = _run(["serve", arg], repo)
     assert proc.returncode == 0, proc.stderr
     args = (repo / "args.txt").read_text(encoding="utf-8").splitlines()
@@ -357,3 +361,61 @@ def test_the_posix_shim_runs_exactly_the_interpreter_it_names(tmp_path, name):
     executable, prefix = proc.stdout.splitlines()
     assert os.path.samefile(executable, exe), (executable, exe)
     assert os.path.samefile(prefix, venv), (prefix, venv)
+
+
+# --- WI-1025: the run menu's bodies, moved to LLR-047 -------------------------
+
+
+def test_the_menu_asks_again_after_a_pick_naming_no_capability(repo):
+    """Implements: TC-047"""
+    proc = _run([], repo, stdin="9\nnope\n1\n")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.count("not a valid choice") == 2, proc.stdout
+    assert (repo / "args.txt").read_text(encoding="utf-8").splitlines() == ["served"]
+
+
+def test_the_menu_quits_on_quit_and_on_an_empty_pick(repo):
+    """Implements: TC-047"""
+    for pick in ("quit\n", "\n"):
+        proc = _run([], repo, stdin=pick)
+        assert proc.returncode == 0, (pick, proc.stdout + proc.stderr)
+        assert not (repo / "args.txt").exists(), pick
+
+
+def test_an_unknown_name_is_reported_with_the_declared_names(repo):
+    """Implements: TC-047"""
+    proc = _run(["nope"], repo)
+    assert proc.returncode == 2
+    assert "Declared: serve, build" in proc.stderr, proc.stderr
+    assert proc.stdout == ""
+
+
+def test_a_named_stack_profile_is_the_one_read(repo, tmp_path):
+    """Implements: TC-047"""
+    other = tmp_path / "other.ini"
+    other.write_text(
+        "[run]\nship = {py} echo_args.py shipped\n".format(py=PY), encoding="utf-8"
+    )
+    proc = _run(["--file", str(other), "--list"], repo)
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == "ship\t\n", proc.stdout
+
+
+def test_a_stack_profile_that_will_not_parse_exits_1(tmp_path):
+    """Implements: TC-047"""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "stack.ini").write_text(
+        "this is not a section header\n", encoding="utf-8"
+    )
+    proc = _run(["--list"], tmp_path)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "malformed" in proc.stderr
+
+
+def test_an_empty_run_section_prints_guidance_for_the_menu_and_a_named_launch(tmp_path):
+    """Implements: TC-047"""
+    _write_stack(tmp_path, "")
+    for argv in ([], ["serve"]):
+        proc = _run(argv, tmp_path)
+        assert proc.returncode == 1, (argv, proc.stdout + proc.stderr)
+        assert "no run capabilities declared" in proc.stderr, argv

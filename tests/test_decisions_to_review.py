@@ -62,6 +62,7 @@ def _actions(root):
 
 
 def test_the_page_lists_no_entry_and_has_no_decisions_section(tmp_path):
+    """Implements: TC-123"""
     _record(
         tmp_path,
         "run.toml",
@@ -108,6 +109,7 @@ def test_confirmed_and_overruled_are_not_counted_and_are_sound(tmp_path):
     "value", ['"Confirmed"', '"maybe"', "true", '"reviewed"', "1", '""']
 )
 def test_an_unrecognized_value_reads_as_not_yet_seen_and_is_reported(tmp_path, value):
+    """Implements: TC-123"""
     _record(tmp_path, "run.toml", [_entry("D-001", value)])
     assert _unseen(tmp_path) == 1
     (finding,) = decisions.record_findings(_text(tmp_path))
@@ -187,6 +189,7 @@ def test_a_malformed_hoist_is_shown_as_a_finding_not_a_crash(tmp_path):
 
 
 def test_the_findings_notice_closes_section_three(tmp_path):
+    """Implements: TC-123"""
     _record(tmp_path, "run.toml", [_entry("D-001", '"maybe"')])
     actions = _actions(tmp_path)
     notice = actions.index("docs/decisions/run.toml: D-001")
@@ -194,6 +197,7 @@ def test_the_findings_notice_closes_section_three(tmp_path):
 
 
 def test_sound_records_and_no_records_put_no_notice_on_the_page(tmp_path):
+    """Implements: TC-123"""
     assert "docs/decisions" not in gen.render(tmp_path)
     _record(tmp_path, "run.toml", [_entry("D-001"), _entry("D-002", '"confirmed"')])
     assert "docs/decisions" not in gen.render(tmp_path)

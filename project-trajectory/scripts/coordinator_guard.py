@@ -85,13 +85,15 @@ Contract IF-275: a hook response is one line of JSON on stdout,
     or here-string), naming why. The hook refuses nothing else and always
     exits 0.
 
-Contract IF-277: our reading of the agent CLI's process environment, stated
-    here because the CLI's documentation is not ours. A Bash child of a
-    Claude Code session sees that session's id in `CLAUDE_CODE_SESSION_ID`,
-    and a hook process sees the project root in `CLAUDE_PROJECT_DIR`. The
-    guard takes the caller's session from the first (an explicit `--session`
-    wins) and its default `--root` from the second (else `.`). An absent
-    session id is an unnamed caller, which a guarded claim refuses.
+Contract IF-277: our reading of the agent tool's environment: the session
+    identity variable its tool child processes see and the project-root
+    variable its hook processes see, each a string, named as the tool names
+    them
+
+The variables are `CLAUDE_CODE_SESSION_ID` and `CLAUDE_PROJECT_DIR`;
+`--session` and `--root` override them. Which caller and which root the guard
+takes is LLR-423's and LLR-424's; the claim's refusal of an unnamed caller is
+LLR-300's.
 
 Contract IF-278: `PT_COORDINATOR_TAKE` carries the successor token. A
     launcher sets it for the session it starts; at that session's

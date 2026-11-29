@@ -51,6 +51,7 @@ def test_build_argv_prompt_placeholder_rides_argv():
 
 
 def test_build_argv_no_placeholder_routes_to_stdin():
+    """Implements: TC-026"""
     argv, stdin_input = al.build_argv(
         "codex exec --model {model} --yolo", "m5", "THE-PROMPT"
     )
@@ -84,6 +85,7 @@ def test_windows_batch_detector_uses_launch_environment_path(monkeypatch):
 
 
 def test_build_argv_refuses_prompt_placeholder_for_windows_batch_shim(monkeypatch):
+    """Implements: TC-026"""
     monkeypatch.setattr(
         al.agent_session,
         "_windows_batch_executable",
@@ -131,6 +133,7 @@ def test_windows_batch_shim_is_allowed_when_prompt_uses_stdin(monkeypatch, tmp_p
 
 
 def test_run_session_delivers_stdin_input(tmp_path):
+    """Implements: TC-026"""
     code, output, timed_out = agent_session.run_session(
         ECHO_STDIN, tmp_path, 30, stdin_input="prompt-via-stdin"
     )
@@ -141,6 +144,7 @@ def test_run_session_delivers_stdin_input(tmp_path):
 def test_run_session_without_stdin_input_gives_eof_not_hang(tmp_path):
     # No stdin_input -> DEVNULL -> the child's read() returns '' immediately. If
     # stdin were left open interactively, this would hang until the timeout.
+    """Implements: TC-026"""
     code, output, timed_out = agent_session.run_session(ECHO_STDIN, tmp_path, 30)
     assert code == 0 and not timed_out, output
     assert "STDIN[]" in output
@@ -195,6 +199,7 @@ def test_codex_session_reads_last_message_not_transcript(tmp_path):
     # but writes the CLEAN result to its --output-last-message file. The session
     # boundary must return the file content, not the transcript: the codex
     # adapter adds the flag, and run_session itself captures the whole stream.
+    """Implements: TC-026"""
     impl = tmp_path / "impl.py"
     impl.write_text(
         "import sys\n"
@@ -643,6 +648,7 @@ def test_run_session_idle_deadline_kills_a_silent_child(tmp_path):
 def test_run_session_wall_timeout_keeps_its_historical_shape(tmp_path):
     # The wall kill still reports timed_out is True (the historical value) so
     # every existing truthiness read holds; only the idle kill says "idle".
+    """Implements: TC-026"""
     code, output, timed_out = agent_session.run_session(
         SLEEPY_AFTER_ONE_LINE, tmp_path, 2, idle_timeout=None
     )

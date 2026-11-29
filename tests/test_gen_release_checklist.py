@@ -109,6 +109,7 @@ def test_blank_phase_rows_are_in_scope_under_any_phase(scaffold):
 
 
 def test_tc_citing_only_an_llr_follows_the_parent_sr_phase(scaffold):
+    """Implements: TC-033"""
     write_srs(
         scaffold,
         sr_row("SR-001", "In scope", phase="1", verification="Test"),
@@ -163,6 +164,7 @@ def test_blank_automated_lands_on_the_human_checklist(scaffold):
 
 
 def test_version_writes_the_release_stamped_copy(scaffold):
+    """Implements: TC-033"""
     proc = gen(scaffold, "--version", "1.2.3")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     out = scaffold / "docs" / "releases" / "checklist-1.2.3.md"
@@ -238,3 +240,22 @@ def test_fresh_scaffold_example_rows_do_not_count(scaffold):
     proc = gen(scaffold)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "SN=0 human-SR=0 manual-TC=0 IF=0 PB=0" in proc.stdout
+
+
+def test_an_interface_an_external_party_consumes_is_listed_and_one_it_owns_is_not(
+    scaffold,
+):
+    """Implements: TC-033"""
+    # WI-1025: LLR-033's interface clause, both of its other halves driven (the
+    # consumed side, and an owner that is itself an external party).
+    (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
+        '[interface.IF-003]\nowner = "CMP-001"\nconsumers = ["external:adopter"]\n'
+        'channel = "file"\nstatus = "Accepted"\nversion = "v1"\n\n'
+        '[interface.IF-004]\nowner = "external:git"\nconsumers = ["external:adopter"]\n'
+        'channel = "git"\nstatus = "Accepted"\nversion = "v1"\n',
+        encoding="utf-8",
+    )
+    proc = gen(scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    text = checklist(scaffold)
+    assert "**IF-003**" in text and "IF-004" not in text, text

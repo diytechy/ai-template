@@ -1992,3 +1992,22 @@ def test_with_no_assumptions_registry_the_page_is_byte_identical_to_the_golden(
         if os.environ.get("UPDATE_PAGE_GOLDEN") and label == "none":
             _GOLDEN_PAGE.write_bytes(page)
         assert page == _GOLDEN_PAGE.read_bytes(), label
+
+
+def test_a_needs_assumptions_come_in_the_order_its_requirements_first_cite_them(
+    tmp_path,
+):
+    """Implements: TC-251"""
+    # WI-1025: the per-need view body's clause, moved to LLR-258. SR-001 cites
+    # DA-002 before DA-001, so the first-cited order is not the ids' order.
+    root = _view_repo(tmp_path)
+    srs = _VIEW_SRS.replace(
+        _view_sr("SR-001", "SN-001", ("DA-001", "DA-002")),
+        _view_sr("SR-001", "SN-001", ("DA-002", "DA-001")),
+    )
+    assert srs != _VIEW_SRS
+    (root / "docs" / "requirements" / "system-requirements.toml").write_text(
+        srs, encoding="utf-8", newline="\n"
+    )
+    view = load_script("traj_parse").need_assumptions(root)
+    assert [a["id"] for a in view["SN-001"]["assumptions"]] == ["DA-002", "DA-001"]

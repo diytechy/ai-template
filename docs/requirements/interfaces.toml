@@ -398,7 +398,9 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 clean or vacuous · 1 invalid registry, stale HTML, or stale status snapshot under --check"
+data = """
+0 clean or vacuous · 1 an invalid registry, or a stale
+dashboard or status snapshot under the freshness check"""
 version = "v1"
 status = "Drafted"
 
@@ -492,7 +494,10 @@ notes = "source"
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "docs/release-checklist.md — human-verified rows use `- [ ] <ID> — <what to confirm> (refs)`; assumption confirmations use `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`"
+data = """
+the release checklist, Markdown: items - [ ] <ID> — <what to
+confirm> (refs); assumption items - [ ] ASSUMPTION <DA-ID> — <falsifier
+question> (method: <TC IDs>)"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -502,7 +507,11 @@ coincident = """The file lists each item a person must confirm before release; l
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "skills/INDEX.csv: banner comment, header, one row per skill (name, scope, stacks, domains, phases, tags, description)"
+data = """
+the skills index, comma-separated, UTF-8 with LF line ends: a
+one-line generated banner comment, a header row, then one row per skill
+under the columns name, scope, stacks, domains, phases, tags, description,
+list values joined by spaces"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -774,12 +783,18 @@ status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
 notes = """Published contract, not a single consumer: 11 kit scripts read the SN registry directly (baseline_snapshot, check_docs, check_flows, check_need_form, spine_rules, gen_okf, hats, migrate_carrier, trace, traj_parse, plus this row), and every downstream adopter authors their own stakeholder-needs. Ties to B-05 as the template's own delivered spine-registry format."""
+data = "the registries read as the release checklist's source"
 
 [interface.IF-035]
 owner = "CMP-009"
 consumers = ["CMP-009"]
 channel = "file"
-data = "SKILL.md frontmatter: name, scope, stacks, domains, phases, tags; each other file in the skill directory, materialized with it at the same relative path"
+data = """
+one skill, a directory holding its entry document, whose
+leading --- front matter carries name (lowercase and hyphenated, the
+directory's name), description, and the applicability axes scope, stacks,
+domains, phases and tags, a list written [a, b, c] and a scalar bare; every
+other file in the directory belongs to the skill, at its relative path"""
 version = "v1"
 status = "Drafted"
 notes = """Low fan-out: two direct walkers of a skill directory - bootstrap (select_skills filtering on the SKILL.md frontmatter at scaffold time, then skill_copies materializing and inventorying the whole directory) and gen_skills_index (the INDEX.csv generator, and the fan-out drift check comparing the whole file set). A closed, nameable set."""
@@ -826,7 +841,16 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = """docs/status.md generated block: stage, spine counts, ready frontier, cited items and held rows, uncited items, unseen-decisions count, Blocked list"""
+data = """
+the status page's generated region, Markdown with LF line
+ends, between its one pair of GENERATED STATUS markers: a banner naming its
+regeneration command; the derived stage line with its per-phase detail; one
+spine line counting needs, requirements, design rows and test cases,
+drafts, seams and components; the open items a queued or claimed work item
+cites, one line each naming the rows it holds, with any uncited pending
+item and the count of delegated decisions left to review; the
+dependency-ready frontier in build order; and the Blocked list, each held
+row beside the item holding it"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -867,7 +891,13 @@ rationale = """The Windows refusal is there because the OS may reparse a prompt 
 owner = "external:agent CLI"
 requestors = ["CMP-008"]
 channel = "cli"
-data = "headless invocation; the prompt on stdin"
+data = """
+our reading of the agent command line: the route's command
+template, its model slot replaced by the routed model and its prompt slot,
+where it has one, by the prompt; the prompt on standard input otherwise;
+answered by one headless child's exit code, captured output and timed-out
+flag, and the typed result the tool writes as JSON, a stream result line or
+a last-message file"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back yet, though one is owed: invoking a configured agent CLI is the loop invoking a model runner, which crosses the operation frame at B-10, and tying this row to that crossing is interface-allocation work. Contrast the subagent-gate row, which faces the same CLI across a different crossing - what crosses there is a guardrail verdict this system emits, and that is a system output whoever consumes it. Consuming an external tool and emitting a verdict to one are not the same act."""
@@ -934,7 +964,11 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["external:run.* launchers"]
 channel = "stdout"
-data = "one capability per line as name, tab, description, in declaration order"
+data = """
+the list form's lines: one capability per line, its name, a
+tab and its description, empty when none is declared; the menu's lines: a
+numbered list, one capability per line with its description after an em
+dash; a launch's line: Running: <line>"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -944,7 +978,10 @@ coincident = """The listing names each declared capability for the launcher to o
 owner = "CMP-009"
 requestors = ["external:run.* launchers"]
 channel = "cli"
-data = "no argument (the menu) · --list · <capability> [args...] appended as quoted data values · --file docs/stack.ini"
+data = """
+no argument, the interactive menu · --list, the machine
+listing · <capability> [args...], a launch, the arguments after the name
+appended as data · --file <path>, the stack profile read"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the launchers hand argv IN to the menu and the frame declares no IN crossing for an invocation — running the launcher is the session's own act; the delivered contract ties on the exit-code row."""
@@ -953,7 +990,10 @@ notes = """No tie-back: the launchers hand argv IN to the menu and the frame dec
 owner = "CMP-009"
 consumers = ["external:run.* launchers"]
 channel = "exit-code"
-data = "the launched capability's code passed through · 0 --list or a menu quit · 1 nothing declared or input closed · 2 unknown name"
+data = """
+the launched capability's own code, passed through · 0 the
+listing, or a quit from the menu · 1 nothing could be launched · 2 an
+unknown name"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -963,7 +1003,10 @@ coincident = """The exit code passes the launched capability's own result throug
 owner = "CMP-007"
 consumers = ["CMP-009", "external:downstream adopter"]
 channel = "file"
-data = "[run] section: one name = command line per capability, plus a desc line"
+data = """
+[run]: one <name> = <command> line per capability, each
+value a full shell line, and an optional <name>.desc line, its one-line
+description"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1103,7 +1146,15 @@ notes = """A pending item has at least one queued or claimed work-item citer. A 
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = """docs/open-items.html — pending and uncited items, rows owing an act (SR chains, needs, stakeholders, DA, SUR), verdict audit, operator actions, record findings"""
+data = """
+the operator decision surface, HTML with LF line ends: in
+order, a card per cited pending open item (its one-line, blast radius,
+options, recommendation and the queued or claimed rows it holds) with an
+integrity notice naming each uncited pending item; the acceptance and
+re-acceptance section, each row with its cells' before and after; the audit
+list of act-ledger entries naming a verdict, each with its rows and verdict
+file; and, last, the pending operator actions with any delegated-decisions
+record findings"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1275,7 +1326,10 @@ rationale = """The import is deferred, paid only at an exit banner."""
 owner = "CMP-009"
 requestors = ["CMP-008"]
 channel = "call"
-data = "pending.operator_cards -> PendingItem(kind, line) with kind blocked or spine; the pause kind excluded"
+data = """
+request: a repository root; answer: the operator cards, the
+pending items less the pause, each with its kind, spine or pause, and its
+rendered line"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the banner renders what the read model derives; a scheduling composer reaching through a render family for two private functions is a crossing a seam registry can only record, never make sound, so the derivation sits below all three of its readers. The crossing, the CMP-008 to CMP-009 pair and the never-disagree contract are unchanged by that siting"""
@@ -1998,7 +2052,12 @@ rationale = """A reviewer starting from an outcome needs to see what it relies o
 owner = "CMP-009"
 requestors = ["CMP-009"]
 channel = "call"
-data = "need_assumptions(root) -> {need id: {assumptions: [{id, text, status, standing, falsifier, cases, citing}], coincident, unclassified}}, or {} (no assumption)"
+data = """
+request: a repository root; answer: for every need, its
+assumptions (each with id, text, status, standing, falsifier, the cases
+naming it and the requirements citing it), its joint requirements with
+their siblings, whether it is coincident and its unclassified requirements;
+none where the project holds no assumption"""
 version = "v1"
 status = "Drafted"
 notes = """The facade hands each need's entry to traj_views.need_assumption_block, which renders it into the need's detail panel. An empty map is the view's omit condition, so a project without the tier renders byte-identically. No evidence level is read or shown, so no clock moves the page."""
@@ -2138,7 +2197,10 @@ notes = """Published contract, as the declared toolchain file is: the loop reads
 owner = "CMP-009"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "--check: 0 index fresh and descriptions at or over the floor, or no skills dir · 1 stale index or a description under the floor"
+data = """
+0 the index is fresh and every description is at or over the
+floor, or there is no skills directory · 1 a stale index or a description
+under the floor, under the check"""
 version = "v1"
 status = "Drafted"
 
@@ -2370,7 +2432,11 @@ notes = """Tied to B-04: a hook response that denies a tool call or injects the 
 owner = "external:agent CLI"
 consumers = ["CMP-008"]
 channel = "env"
-data = "CLAUDE_CODE_SESSION_ID: session id; CLAUDE_PROJECT_DIR: default repository root for guard processes"
+data = """
+our reading of the agent tool's environment: the session
+identity variable its tool child processes see and the project-root
+variable its hook processes see, each a string, named as the tool names
+them"""
 version = "v1"
 status = "Drafted"
 rationale = "The guard reads session identity and its default root through one declared agent-CLI environment surface, so claim and hook paths cannot disagree."

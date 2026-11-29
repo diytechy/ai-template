@@ -449,3 +449,18 @@ def test_gen_trajectory_self_heals_sibling_import(monkeypatch):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # exercises the except-branch; must not raise
     assert mod.ct is not None
+
+
+def test_the_freshness_check_writes_nothing(tmp_path):
+    """Implements: TC-079"""
+    # WI-1025: the dashboard body's clause, moved to LLR-130. Missing, the check
+    # does not create the page; stale, it leaves the committed page as it is.
+    make_repo(tmp_path)
+    page = tmp_path / "PROJECT_STATE.html"
+    assert gen(tmp_path, "--check").returncode == 1
+    assert not page.exists(), "the check wrote the missing dashboard"
+    assert gen(tmp_path).returncode == 0
+    write_wis(tmp_path, GOOD_WIS + "WI-005,More,scripts,SR-001,WI-004,queued,d\n")
+    before = page.read_bytes()
+    assert gen(tmp_path, "--check").returncode == 1
+    assert page.read_bytes() == before, "the check rewrote the stale dashboard"
