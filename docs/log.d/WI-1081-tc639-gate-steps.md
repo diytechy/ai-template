@@ -10,8 +10,8 @@ owed.
 - **What changed.** TC-639 (`Drafted`) now verifies LLR-242, LLR-516 and
   IF-230, the rows whose clauses its tests drive; LLR-243 and LLR-244 are
   not named, since no test drives a clause of either. Its method names the
-  gate's four steps by their design rows' terms and what each checks, not by
-  their printed names. Every clause of its method and expected is stated by a
+  gate's four steps by their design rows' terms alone, not by their printed
+  names. Every clause of its method and expected is stated by a
   verified row: the summary line's count, the root's default and "the summary
   line alone" were cut, and the tests still assert them. LLR-242
   (`Accepted`), first sentence of its `detail`, text only: "reports nothing"

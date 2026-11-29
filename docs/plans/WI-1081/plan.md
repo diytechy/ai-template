@@ -21,6 +21,12 @@ Approved for the build, with D4 changed:
   what the code does, costs one re-acceptance and avoids a second return.
   Committed as text only; no act is taken on the branch.
 - **D10: moot.**
+- **Review round 1 (Sol's one MINOR, adopted):** D8 narrowed. The four steps
+  are named by their design rows' terms alone. The "checking ..." description
+  each carried is cut: the boundary arm's, architecture arm's and release
+  half's describe obligations of LLR-244 and LLR-243, which TC-639 does not
+  verify. The boundary half's, though LLR-242 states it, goes too, so the four
+  names read alike. Sections 3.1 and 4 and D8 below are corrected to match.
 
 Acts owed after the build: TC-639's first acceptance, and LLR-242's
 re-acceptance (an amendment to an `Accepted` row's `detail`).
@@ -187,7 +193,7 @@ Per candidate row:
 
 | TC-639 clause | Stated by |
 |---|---|
-| M1 the gate's four steps, each named by what it checks | IF-230's data (the command takes the step's name, one of four); what each checks is identification drawn from LLR-242, LLR-244 and LLR-243's own terms, promising no verdict (D8) |
+| M1 the gate's four steps, each named by its design row's term (boundary half, boundary arm, architecture arm, release half) | IF-230's data (the command takes the step's name, one of four). The terms are LLR-242, LLR-244 and LLR-243's own names and state no behaviour. Revision 1 also described what each step checks; that was cut at review round 1, because LLR-244 and LLR-243 state those descriptions and TC-639 verifies neither (D8) |
 | M2 run in process on an empty project tree | LLR-516: "run on a project tree holding none of its optional inputs" |
 | M3 and on a tree holding only the policy file, which turns the gate on | IF-230: "1 when the gate is on and a finding stands, else 0" and the line "never changes the exit code"; the setting is LLR-242's "the policy file's checks table sets its assumption-gate dial", and IF-230's notes for every step |
 | M4 for each registry a step reads, a tree holding every other it reads and none it does not | IF-230: "names each such registry" |
@@ -264,13 +270,9 @@ command that has it.
 > **verifies**: `["LLR-242", "LLR-516", "IF-230"]`
 >
 > **method**: Run each of the assumption gate's four steps in process: the
-> boundary half's step, checking each requirement against the assumptions it
-> cites; the boundary arm's step, checking each requirement of interface form
-> at the frame's crossings it names; the architecture arm's step, checking
-> each such requirement at the boundary interfaces reaching it; and the
-> release half's step, checking the standing of each assumption a requirement
-> cites. Run each on an empty project tree, and on a tree holding only the
-> policy file, which turns the gate on; then, for each registry a step reads,
+> boundary half's step, the boundary arm's step, the architecture arm's step
+> and the release half's step. Run each on an empty project tree, and on a
+> tree holding only the policy file, which turns the gate on; then, for each registry a step reads,
 > on a tree holding every other registry that step reads and none it does not
 > read; then on a tree holding every registry the step reads and none it does
 > not read, each present but holding no row, the needs file under its markdown
@@ -291,7 +293,8 @@ command that has it.
 > prints, between the finding and the summary line naming the step that ends
 > it, one line naming the assumptions registry alone, and no other line.
 
-1,172 and 730 characters; the prototype raised no length or text advisory.
+899 and 730 characters as built after review round 1 (1,172 for the method
+before the cut); the prototype raised no length or text advisory.
 
 **The three row rules.** Rule 1: no file, module, function, symbol,
 command-line flag or test name, and none of the four printed step names. "The
@@ -301,9 +304,10 @@ driven by a test the case names (section 5). Rule 3: section 3.1.
 
 **The step names (D8).** Each step is named by its design row's own term
 (LLR-242 and LLR-243's "boundary half" and "release half", LLR-244's "boundary
-arm" and "architecture arm"), so a reader maps it to its row at sight, and by
-what it checks, drawn from that row and stated as a subject, never as a
-verdict, since TC-639 drives no step's verdict but the boundary half's.
+arm" and "architecture arm"), so a reader maps it to its row at sight. The
+term alone is used, with no description of what the step checks. Each
+description would be a clause of a design row, and TC-639 verifies only one of
+them (cut at review round 1).
 **The printed step names (the console's output markers) are not used.** No
 clause of TC-639 states a line's prefix: IF-230 says only that the summary
 line names the step, and no verified row states the absent-registry line's
@@ -381,8 +385,10 @@ conducting the run.
 - **D7. The carriers kept in the method** (the needs file as markdown, the
   requirements comma-separated): a registry kept under a supported carrier is
   not one "the tree lacks" (IF-230). The alternative drops the carrier detail.
-- **D8. The step names:** each step named by its design row's term and what it
-  checks, as a subject, not a verdict. The printed names (output markers) are
+- **D8. The step names:** each step is named by its design row's term alone.
+  Revision 1 also said what each step checks; review round 1 cut that, since
+  three of the descriptions are clauses of rows TC-639 does not verify. The
+  printed names (output markers) are
   not used: no clause states a prefix, and each is also the step's
   command-line value.
 - **D9. No split and no new id; no test changes;** the evidence cell

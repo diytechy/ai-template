@@ -35,9 +35,9 @@ interface allocation LLR-244's architecture arm, assumption evidence LLR-243's
 release half (each step's branch, its rule's `Implements:` line and its rung
 in `check.py`). The absent-registry line is none of them: the code ties it to
 LLR-516 (`absent_inputs`), and IF-230 states it as the command's output.
-TC-639's method now names each step by its design row's term and what it
-checks: the boundary half's step, the boundary arm's step, the architecture
-arm's step and the release half's step. The printed step names are not used,
+TC-639's method now names each step by its design row's term alone: the
+boundary half's step, the boundary arm's step, the architecture arm's step and
+the release half's step. The printed step names are not used,
 because no clause states a line's prefix and each name is also the step's
 command-line value. `verifies` is now `LLR-242, LLR-516, IF-230`, the rows
 whose clauses its tests drive:
@@ -60,10 +60,17 @@ advisory.
 **Done-when 2: nothing beyond the verified rows.** Each clause of TC-639's
 method and expected is stated by a verified row (the plan's section 3.1). The
 absent-registry line on a tree holding none is LLR-516's, and on a partly
-populated tree IF-230's. The kept failure is LLR-242's. Four clauses no
-verified row states were cut: the summary line's count (twice), the project
-root's default, and "prints its summary line alone", narrowed to "prints no
-such line". The tests still assert them.
+populated tree IF-230's. The kept failure is LLR-242's. Five clauses no
+verified row states were cut. Four were cut at the build: the summary line's
+count (twice), the project root's default, and "prints its summary line
+alone", narrowed to "prints no such line". The tests still assert them. The
+fifth was cut at review round 1. The build's method had described what each
+step checks. For the boundary arm, the architecture arm and the release half,
+those descriptions were obligations of LLR-244 and LLR-243, which TC-639 does
+not verify. That was a clause no verified row stated, so the Deliverable's
+first account of this item was wrong. The descriptions are cut, the boundary
+half's with them so the four names read alike, and each step is now named by
+its design row's term alone.
 
 The sitting found TC-639 in tension with LLR-242's "reports nothing when the
 project declares no frame". The plan stopped on it, and the coordinator ruled
