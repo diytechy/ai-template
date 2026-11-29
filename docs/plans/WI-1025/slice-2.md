@@ -6,6 +6,10 @@ rows and the ten interfaces their shared design rows bring forward. Built on
 `maint/wi-1025` from trunk at `f8b91907a` (slice 1 merged, with WI-1088's and
 WI-1090's rows). The spec stays in `docs/work/queued/` until slice 5 (D8);
 this file stands in for the Deliverable until then, as slice 1's record did.
+The coordinator ruled so on 2026-11-29 (ruling 2): D8 stands, and the
+Deliverable, the spec's move and the log fragment wait for slice 5.
+Section 19 records the coordinator's rulings on this record's open items
+and round 1's review findings, and the fix range that applies them.
 Slice 1's record ([slice-1.md](slice-1.md)) describes the mechanism this slice
 runs on: the reader, the generated cell, the hand-over check and the
 `call`-form advisory.
@@ -943,7 +947,7 @@ New form (the generated cell, joined): 0 findings printed, warn-first · 1 findi
 | "detection is opt-in by marker, an unmarked figure is out of scope," | B | M, LLR-146: "Each opt-in figure marker is judged on its own attributes" |
 | "a `fig-ok` line is prose about the convention," | B | M, LLR-146: "lines carrying the figure exemption marker are exempt" |
 | "and a marker whose values are wholly placeholder tokens declares nothing." | B | M, LLR-146: "a marker is grammar prose that declares nothing only when every attribute value is wholly a placeholder token" |
-| "It never runs a recorded command and never re-derives a number — presence, never truth." | B | M, LLR-146: "Presence only, never truth: re-derivation is rung 2, deliberately not built." |
+| "It never runs a recorded command and never re-derives a number — presence, never truth." | C | leaves the body; first M in LLR-146's "Presence only, never truth: re-derivation is rung 2, deliberately not built.", which ruling 4 cut; no row states the clause now, brought to the coordinator (section 17) |
 
 #### IF-121 (exit-code, CMP-007; LLR-494) in `project-trajectory/scripts/check_need_form.py`
 
@@ -1325,7 +1329,7 @@ Old body:
     name as unverified, never counted as drift; an absent manifest, or one
     declaring no files, prints its reason and exits 0.
 
-New form (the generated cell, joined): our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path, and compared with the local copy by content digest, a text file's line endings made canonical first, a binary file's bytes exact
+New form (the generated cell, joined): our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path
 
 | Clause | Class | Disposition |
 |---|---|---|
@@ -1335,9 +1339,9 @@ New form (the generated cell, joined): our reading of the upstream sources: the 
 | "declares a raw URL base and one `<local path> <upstream path>` pair per vendored file;" | F | stays: the form; written as the manifest's real line grammar |
 | "each upstream is fetched over HTTPS" | F | stays: the form |
 | "with a timeout" | B | D7 proposed (docstring prose outside the body, pending the coordinator): how long a fetch may take; no consumer relies on it and no test drives it (the plan's own example of a docstring exception) |
-| "and compared to the local copy by content digest, line endings canonicalised for text" | F | stays: the form |
+| "and compared to the local copy by content digest, line endings canonicalised for text" | B | A-T, LLR-022 gains "A copy differs from its source when their contents differ, a text file's line endings made canonical on both sides first and any other file compared byte for byte."; driven by `tests/test_check_vendored.py::test_the_same_content_matches_across_line_endings`; `tests/test_check_vendored.py::test_genuinely_different_content_still_differs`; `tests/test_check_vendored.py::test_a_binary_vendored_file_is_hashed_exactly`; `tests/test_check_vendored.py::test_a_no_nul_binary_is_not_normalized`; round 1, finding 1: first recorded F; the rule decides what counts as drift, so it is behaviour |
 | "so a checkout's CRLF is not drift." | C | leaves the body; rationale |
-| "A fetch that fails for any network reason is reported by name as unverified," | B | A-N, LLR-022 gains "and names it on a skip line giving the reason,"; driven by `tests/test_check_vendored.py::test_an_unfetchable_copy_is_named_on_its_skip_line`; see the breakage table |
+| "A fetch that fails for any network reason is reported by name as unverified," | B | A-N, LLR-022 gains "and names it on a skip line giving the reason,"; driven by `tests/test_check_vendored.py::test_an_unfetchable_copy_is_named_on_its_skip_line_giving_the_reason`; round 1, findings 2 and 3: the test now injects the failure (no socket, no timeout) and asserts the reason; its breakage is in section 19 |
 | "never counted as drift;" | B | M, LLR-022: "A source it cannot fetch skips that copy rather than failing" |
 | "an absent manifest, or one declaring no files, prints its reason" | B | E, LLR-516: "each checker exits 0 and prints a line naming what it found absent" |
 | "and exits 0." | B | M, LLR-022: "a project declaring no vendored copy exits 0" |
@@ -1541,11 +1545,16 @@ drift (`test_drift_warns_and_strict_fails`); missing
 (`test_missing_vendored_file_warns`); OK (`test_matching_copy_is_ok`); the
 count and exit 0, the strict FAIL and exit 1 (`test_drift_warns_and_strict_fails`,
 `test_missing_vendored_file_warns`); the skip (`test_offline_degrades_to_skip`;
-`test_an_unfetchable_copy_is_named_on_its_skip_line`, new); no manifest
+`test_an_unfetchable_copy_is_named_on_its_skip_line`, new, which round 1
+found depending on a socket and a timeout and replaced by
+`test_an_unfetchable_copy_is_named_on_its_skip_line_giving_the_reason`, the
+failure injected and the reason asserted: section 19); no manifest
 (`test_no_manifest_is_a_noop`); an empty manifest
 (`test_a_manifest_declaring_no_copy_says_so`, new); nothing written
 (`test_a_drift_run_writes_nothing`, new). **Partly driven**: a missing copy's
-warning line is asserted to say "missing", not to name the copy (section 16).
+warning line is asserted to say "missing", not to name the copy (section 16;
+driven in the fix range). Round 1 moved IF-036's comparison rule into this
+row (section 19).
 
 **LLR-040** (CLARITY; 1,136 to 1,550). Gains: an empty payload is deferred; a
 failure is logged as naming no tool, the decision allow and a reason saying
@@ -2617,10 +2626,10 @@ New form (the generated cell, joined): 0 the index is fresh and every descriptio
 | "It exits 1 when a skill's description is under DESCRIPTION_FLOOR characters, printing one SHORT line per such skill that names it, its length and the floor," | B | M, LLR-281: "it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index" |
 | "before comparing anything." | B | M, LLR-281: "The check applies the floor before it compares the index" |
 | "It then re-renders the index in memory," | C | leaves the body; how the check compares |
-| "compares with line endings normalized — row content, not the checkout's newline convention —" | B | A-N, LLR-281 gains "The index is compared row by row, line endings aside,"; driven by `tests/test_skills_index.py::test_the_check_compares_the_index_line_endings_aside`; see the breakage table |
-| "and exits 1 with a STALE line naming the path when they differ." | B | E, LLR-025: "a drifted index is detectable" |
+| "compares with line endings normalized — row content, not the checkout's newline convention —" | B | A-N, LLR-281 gains "The index is compared row by row, line endings aside:"; driven by `tests/test_skills_index.py::test_the_check_compares_the_index_line_endings_aside`; see the breakage table |
+| "and exits 1 with a STALE line naming the path when they differ." | B | A-N, LLR-281 gains "a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0;"; driven by `tests/test_skills_index.py::test_a_stale_index_fails_the_check_naming_its_path_and_a_fresh_one_passes`; round 1, finding 5: first recorded E to LLR-025, which states no reporting obligation; its breakage is in section 19 |
 | "It exits 0 when the index is fresh and every description clears the floor," | B | M, LLR-281: "a description at the floor passes" |
-| "and 0 when the skills directory is absent, which is reported," | B | A-N, LLR-281 gains "and a project with no skills directory passes the check, saying so."; driven by `tests/test_skills_index.py::test_a_project_with_no_skills_directory_passes_the_check_saying_so`; see the breakage table |
+| "and 0 when the skills directory is absent, which is reported," | B | A-N, LLR-281 gains "a project with no skills directory passes the check, saying so."; driven by `tests/test_skills_index.py::test_a_project_with_no_skills_directory_passes_the_check_saying_so`; see the breakage table |
 | "so a repo that vendors no skills pays nothing." | C | leaves the body; rationale |
 
 #### IF-011 (exit-code, CMP-009; LLR-130) in `project-trajectory/scripts/gen_trajectory.py`
@@ -2672,7 +2681,7 @@ Old body:
     can never disagree about what is blocking, and the import is deferred: this
     seam costs nothing until an exit banner asks for it.
 
-New form (the generated cell, joined): request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine or pause, and its rendered line
+New form (the generated cell, joined): request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine, and its rendered line
 
 | Clause | Class | Disposition |
 |---|---|---|
@@ -2681,7 +2690,7 @@ New form (the generated cell, joined): request: a repository root; answer: the o
 | "read model the dashboard and the generated open-items surface render," | B | M, LLR-198: "The dashboard status snapshot, the generated operator surface and the dispatcher's exit banner all read this derivation" |
 | "minus the tracked-pause kind," | B | M, LLR-198: "the operator cards are the model less the pause" |
 | "whose pause has its own earlier exit." | C | leaves the body; the caller's own flow |
-| "Each item is a `PendingItem(kind, line)`: a `kind` of `spine` or `pause`, and the rendered markdown bullet a human reads. The kind is a FIELD," | F | stays: the form; the names are S, kept outside the body |
+| "Each item is a `PendingItem(kind, line)`: a `kind` of `spine` or `pause`, and the rendered markdown bullet a human reads. The kind is a FIELD," | F | stays: the form; the names are S, kept outside the body; round 1, finding 4: the form states the cards' kind as spine alone, since the pause is excluded |
 | "so the one caller that discriminates never parses prose to make a control-flow decision." | C | leaves the body; rationale |
 | "The derivation is a pure function of the committed tree —" | B | M, LLR-198: "Its two committed-tree-pure, clock-free sources" |
 | "sorted," | B | D7 proposed (docstring prose outside the body, pending the coordinator): the order of the items: the banner counts the cards and no consumer acts on their order; no test drives it |
@@ -3184,25 +3193,32 @@ given session).
 |---|---:|
 | bodies migrated | 75 |
 | clauses classed | 783 |
-| F (form, stays) | 121 |
+| F (form, stays) | 120 |
 | S (a binding name, docstring prose) | 21 |
-| C (commentary, leaves) | 134 |
+| C (commentary, leaves) | 135 |
 | B (behaviour) | 507 |
-| B: M (the constraining row states it) | 250 |
-| B: E (another row states it) | 91 |
-| B: A-T (added; an existing test drives it) | 96 |
-| B: A-N (added; a new test, red first) | 47 |
+| B: M (the constraining row states it) | 249 |
+| B: E (another row states it) | 90 |
+| B: A-T (added; an existing test drives it) | 97 |
+| B: A-N (added; a new test, red first) | 48 |
 | B: X (false of the code; dropped, section 17) | 10 |
-| B: D7 (proposed docstring exceptions, section 15) | 13 |
+| B: D7 (docstring exceptions, granted, section 15) | 13 |
 | design rows amended (all `Accepted`, text only) | 36 |
 | of those, rows constraining a slice 2 body | 33 |
 | of those, rows a body's clause reached as E (LLR-009, LLR-011, LLR-121) | 3 |
+| system requirements amended (`Accepted`, text only: SR-006, ruling 5) | 1 |
 | test cases with text amended (all `Accepted`) | 35 |
 | test cases whose generated evidence alone moved (TC-421, a renamed node) | 1 |
-| new tests | 52 |
+| new tests | 92 (52 in groups 1 to 7, 40 in the fix range) |
+| tests replaced (round 1, finding 2) | 1 |
 | existing tests gaining a case's tag | 42 |
 | tests re-pinned to a form (section 5.2; one renamed) | 2 |
 <!-- fig: derived="stats.py (a scratch driver) over the seven data modules this record's tables are rendered from, and git diff f8b91907a over tests/ and the registries" -->
+
+Round 1 moved three clauses (section 19.2): IF-036's comparison rule from F to
+A-T in LLR-022, IF-254's stale line from E (LLR-025) to A-N in LLR-281, and,
+with ruling 4's cut of LLR-146's last sentence, IF-086's "presence, never
+truth" clause from M to C (brought back, section 19.4).
 
 The plan's sample (section 3.3) found 60% M, 16% E and 24% A among behavioural
 clauses; slice 2 finds 49% M, 18% E, 28% A (19% A-T, 9% A-N), 2% X and 3% D7.
@@ -3224,8 +3240,8 @@ through `contract_home.effective_contracts`, `contract_home.call_form_findings`,
 | every crossing `call` form (IF-028, IF-077, IF-088, IF-142, IF-194, IF-199) passes the grammar and names no defined name written as code | 0 findings |
 | every slice 2 cell is the generated form (byte-equal to the reader's form) | 75 of 75 current |
 | every touched row's and case's text passes the code-name scan | 0 findings (one platform name, `macOS`, in LLR-047, is the scan's false positive) |
-| every M and E quote is a substring of its row's current text | 341 quotes, 0 missing |
-| every A clause's text is in its row | 113 texts, 0 missing (the other 30 A clauses point to a sentence another clause added) |
+| every M and E quote is a substring of its row's current text | 340 quotes, 0 missing |
+| every A clause's text is in its row | 115 texts, 0 missing (the other 30 A clauses point to a sentence another clause added) |
 | every touched row's clause-to-test table | complete but for the clauses section 16 lists |
 <!-- fig: cmd="check2.py C1 C2 C3 C4 C5 C6 C7 (a scratch driver outside the repository)" rev="the worktree at the slice's tip" -->
 
@@ -3289,6 +3305,29 @@ drawn from the body of an interface it already constrained (or, for the three
 E rows, stated already), so no perspective is gained or lost; the sitting
 reads the hats with the row.
 
+**The fix range's changes** (rulings 4 and 5, and round 1). Each is text only,
+and each is owed to the sitting with the rest. Sizes run from the base to the
+fix range's tip; the table above gives the slice's first tip.
+
+| Row | Change | Kind | Size |
+|---|---|---|---:|
+| LLR-014 | cut "the baseline update is the reviewed acceptance path for an intended regression" | CLARITY (a statement of purpose) | 1,854 to 2,052 |
+| LLR-022 | gains the comparison rule (round 1, finding 1): "A copy differs from its source when their contents differ, a text file's line endings made canonical on both sides first and any other file compared byte for byte." | CLARITY (A-T) | 501 to 850 |
+| LLR-026 | cut "and the former status-file resume read is retired rather than coexisting with them" | MEANING: it removes the obligation that no session resumes from the former status file | 1,560 to 1,624 |
+| LLR-039 | cut "which YAML reads as scalars" | CLARITY (a fact about YAML) | 1,404 to 1,547 |
+| LLR-047 | cut the Windows working-directory sentence ("On Windows the command processor searches the line's working directory before the search path, ... the prepended directory governs the search.") | CLARITY (a fact about the Windows command processor and a limit of the guarantee; no kit code guards it) | 2,429 to 2,871 |
+| LLR-124 | cut "The snapshot is an output of the kit in operation, read by the person (EXT-006) across B-09" | CLARITY (whom the snapshot serves) | 402 to 638 |
+| LLR-146 | cut "Presence only, never truth: re-derivation is rung 2, deliberately not built." | MEANING: it removes the obligation that the check runs no recorded command and re-derives no figure | 1,242 to 1,198 |
+| LLR-257 | cut "found by the act ledger's one history walk widened to those copies"; "through the shared row reader and acceptance-act rule"; "in this repository the cut is the vocabulary move, which reached trunk at the declared start"; "a rewrite that keeps the start on trunk is read as the history it now is" | CLARITY, each (how the code finds its commits; the reader it shares; a fact about this repository; a sentence stating nothing beyond reading the history there is) | 4,445 to 4,652 |
+| LLR-261 | cut "which is downward-only by convention" | CLARITY (a convention) | 1,466 to 1,962 |
+| LLR-279 | cut "so the scaffold copy and the inventory read one statement of what a skill ships" | CLARITY (a purpose) | 485 to 418 |
+| LLR-281 | gains the stale index (round 1, finding 5): "a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0" | CLARITY (A-N) | 576 to 809 |
+| SR-006 | `requirement`: a missing tool fails the gate naming the tool, reported as a skip only under the explicit lenient mode, where it said "reporting SKIP(missing)"; so it agrees with LLR-006 and its own acceptance criteria. Its two inherited paths (the strictness selector's file and the claim directory) are scrubbed (ruling 5) | MEANING (corrected to the code) | 491 to 546 |
+
+Over 2,000 characters at the fix range's tip: LLR-257 (4,652), LLR-047 (2,871),
+LLR-199 (2,310), LLR-014 (2,052) and LLR-118 (2,007); LLR-261 falls to 1,962.
+
+
 ## 12. Test cases amended
 
 All `Accepted`, text only (`method`, `expected`), each owed to the sitting with
@@ -3302,6 +3341,11 @@ environment variable), the name is scrubbed. The generated `evidence` cells of
 these and of TC-421 (a renamed node) follow the test tags (no act
 owed for a generated cell). No case states a clause another row owns.
 
+The fix range amended eighteen of them again, text only, so that each states
+the clauses its new tests drive (section 16 and round 1): TC-014, TC-022,
+TC-026, TC-031, TC-042, TC-047, TC-077, TC-101, TC-123, TC-242, TC-249,
+TC-250, TC-251, TC-289, TC-291, TC-343, TC-586, TC-639. No other case moved.
+
 ## 13. Acts owed
 
 For automated adjudication, each amended accepted row, by id and cell:
@@ -3312,6 +3356,7 @@ For automated adjudication, each amended accepted row, by id and cell:
   LLR-124, LLR-130, LLR-146, LLR-199, LLR-242, LLR-247, LLR-256, LLR-257,
   LLR-258, LLR-261, LLR-279, LLR-281, LLR-320, LLR-423 (and its `title`),
   LLR-493 (36 rows).
+- **system requirement, `requirement`**: SR-006 (ruling 5).
 - **test cases, `method` and `expected`**: the 35 of section 12.
 - **interface rows, `data`**: none owed; all 75 are `Drafted` (IF-312, the one
   `Accepted` interface, is slice 3's and untouched).
@@ -3343,6 +3388,8 @@ modules holding the tests tagged with each touched case (builder rule 5),
   stack profile, the scaffold, whose module holds group 6's newly tagged
   TC-289 test, the readability and marker modules, the contract modules).
 <!-- fig: cmd="python -m pytest -q -n 6 <each group's modules, named in its section>" rev="the worktree ahead of each group's commit" -->
+
+**The fix range's runs** are in section 19.5.
 
 **The closing run** (builder rule 5's set over the whole slice, at the groups 6
 and 7 commit): 190 modules (every module importing a changed module, by
@@ -3397,61 +3444,94 @@ no re-stamp), and the report-only line `smoke budget: CPU 671.4 s vs 540 s
 cpu-seconds; wall 108.2 s vs 600 s wall-seconds; meter windows-job; 24
 logical CPUs -> OVER` (slice 1 measured 641.2 s and 650.5 s).
 
-## 15. D7 proposals, for the coordinator's ruling
+## 15. D7 proposals, granted
 
 Each clause below is kept as plain docstring prose outside its body, claimed by
-no row, pending a per-clause ruling; refused, it becomes A with a new test.
+no row. The coordinator granted all thirteen on 2026-11-29 (ruling 3), and the
+fix range rewords each script's prose from "pending the coordinator's ruling"
+to "granted by the coordinator".
 
-| Interface | Clause | Why it is proposed |
-|---|---|---|
-| IF-040 | the named steps run "concurrently" | scheduling; no consumer of the exit code observes it |
-| IF-144 | a finding names its location unless population-level | LLR-516's rationale leaves the location part of the protocol to review; each checker's own row states what its findings name |
-| IF-068 | `model` is the tier used "when managed routing is off" | which selection mechanism consults the dial; the managed-on side has no test, and the dial's own resolution is LLR-495's |
-| IF-068 | "a declared worker-count dial is ignored" | a retired key nothing reads |
-| IF-036 | each upstream is fetched "with a timeout" | the plan's own example of a docstring exception |
-| IF-169 | the payload's reason "naming the dial and the value it read" | the reason's wording, which is not uniform (an override's names the override, a parse failure's the failure); the agent tool acts on the decision |
-| IF-188 | the readability report holds no copy of the two constants | a design note no consumer observes |
-| IF-199 | "The function is pure" | the plan's own sample (IF-089) proposes purity as a D7 candidate |
-| IF-017 | "nothing is written" | the plan's own example: "writes nothing" where nothing could be written |
-| IF-012 | the check names "the first twenty" stale files | the plan's own example: how many names an error prints |
-| IF-018 | the hygiene item says "why that number could not be read" | an error path's wording no consumer acts on |
-| IF-088 | the items are "sorted" | the order of the banner's cards; the banner counts them |
-| IF-035 | "only that shape is parsed" | a limit no consumer relies on beyond the shape the form states |
+| Interface | Clause | Why it is proposed | Ruling |
+|---|---|---|---|
+| IF-040 | the named steps run "concurrently" | scheduling; no consumer of the exit code observes it | granted (coordinator, 2026-11-29) |
+| IF-144 | a finding names its location unless population-level | LLR-516's rationale leaves the location part of the protocol to review; each checker's own row states what its findings name | granted (coordinator, 2026-11-29) |
+| IF-068 | `model` is the tier used "when managed routing is off" | which selection mechanism consults the dial; the managed-on side has no test, and the dial's own resolution is LLR-495's | granted (coordinator, 2026-11-29) |
+| IF-068 | "a declared worker-count dial is ignored" | a retired key nothing reads | granted (coordinator, 2026-11-29) |
+| IF-036 | each upstream is fetched "with a timeout" | the plan's own example of a docstring exception | granted (coordinator, 2026-11-29) |
+| IF-169 | the payload's reason "naming the dial and the value it read" | the reason's wording, which is not uniform (an override's names the override, a parse failure's the failure); the agent tool acts on the decision | granted (coordinator, 2026-11-29) |
+| IF-188 | the readability report holds no copy of the two constants | a design note no consumer observes | granted (coordinator, 2026-11-29) |
+| IF-199 | "The function is pure" | the plan's own sample (IF-089) proposes purity as a D7 candidate | granted (coordinator, 2026-11-29) |
+| IF-017 | "nothing is written" | the plan's own example: "writes nothing" where nothing could be written | granted (coordinator, 2026-11-29) |
+| IF-012 | the check names "the first twenty" stale files | the plan's own example: how many names an error prints | granted (coordinator, 2026-11-29) |
+| IF-018 | the hygiene item says "why that number could not be read" | an error path's wording no consumer acts on | granted (coordinator, 2026-11-29) |
+| IF-088 | the items are "sorted" | the order of the banner's cards; the banner counts them | granted (coordinator, 2026-11-29) |
+| IF-035 | "only that shape is parsed" | a limit no consumer relies on beyond the shape the form states | granted (coordinator, 2026-11-29) |
 
 ## 16. Undriven clauses in touched rows, for the coordinator
 
 A sitting reads each touched row whole. Each clause below was in the row
 before slice 2 and has no test its case names that drives it (the read-only
-passes' tables, each checked against the tests). Each is brought here to be
-cut or tested; none is left silent. The builder's proposal is in the last
-column.
+passes' tables, each checked against the tests). Each was brought here to be
+cut or tested; none is left silent. The coordinator ruled on 2026-11-29
+(ruling 4): each proposal stands (LLR-016 tested, not cut; LLR-047's
+platform branches driven by simulating the platform; LLR-026 driven with
+injected clocks or fakes, the retired read cut). The last column gives what
+the fix range did. Every test named there is new unless it says otherwise,
+is tagged with the row's case, and is shown red first in section 19.3. Each cut
+is in section 11. A clause found false of the code was brought back to the
+coordinator unchanged (section 19.4).
 
-| Row | Clause | Proposal |
-|---|---|---|
-| LLR-247 | the marker is set "outside interactive mode" | test (an interactive run and its marker) |
-| LLR-014 | a warn-level budget regressed beyond tolerance | test |
-| LLR-014 | the FAIL summary line; the summary's in-tier count | test |
-| LLR-014 | "the baseline update is the reviewed acceptance path for an intended regression" | cut (a statement of purpose) |
-| LLR-016 | the detector runs "at the declared gate" | cut, or test the declared step |
-| LLR-098 | the report's paths normalized | test (a backslash report through the reader) |
-| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built" | cut (states what is not built) |
-| LLR-493 | a commit message's leak location | test |
-| LLR-031 | a gate declaration outside the policies table beside a legacy one; a direct reviewer declaration beside a copy; "an unreadable declaration requires the reviewer"; the legacy record "only when that key is absent"; the mixed answer's token | test each |
-| LLR-022 | a missing copy's warning line names it | test |
-| LLR-077 | the nearest heading "where there is one" (no suggestion with none near) | test |
-| LLR-256 | "A measure cannot join until it can name the part it worsened." | test the refusal |
-| LLR-257 | the history walk's construction; the shared reader; this repository's cut; a rewrite keeping the start | cut (how the code is built, a fact about this repository) |
-| LLR-257 | copies read against every parent; a new pair with no act; a malformed parent ledger; a declaring line landing on a side branch | test each |
-| LLR-242 | the joint class's shared need and the classifier's class, at the gate | test at the gate |
-| LLR-261 | "which is downward-only by convention" | cut (a convention) |
-| LLR-320 | a workstation tool queried only once found present; a handed interpreter below the floor exits 1 | test each |
-| LLR-039 | "which YAML reads as scalars"; the body the row's prose; inline links stripped | cut the first (a fact about YAML); test the others |
-| LLR-118 | the blocks' order inside the acceptance band; the notice "preceded by" the briefs; the SR cards compared with the acceptance model | test each |
-| LLR-258 | "as well as its colour" | test |
-| LLR-124 | "read by the person (EXT-006) across B-09"; "a work branch never commits the artifact" | cut the first (whom it serves); test the second |
-| LLR-279 | the copy is "write-once"; "so the scaffold copy and the inventory read one statement" | test the first; cut the second |
-| LLR-047 | the Windows prepended directory; the POSIX directory per launch; the Windows working-directory search; a Windows line declaring python; the launchers' virtual-environment candidates; changing to the repository root | test where a test can run on the platform; the working-directory sentence states a limit, cut or keep as stated-outside |
-| LLR-026 | "the default for both provider tools"; "written from a background thread"; the dispatcher's sessions; the retired status-file read; an interruption during the launch; a wall deadline ending the tree; the 10 s bound | test each the platform allows; the retired read cut |
+| Row | Clause | Proposal | Outcome (fix range) |
+|---|---|---|---|
+| LLR-247 | the marker is set "outside interactive mode" | test | driven: `tests/test_loop_provenance.py::test_the_loops_main_entry_marks_its_process_only_outside_interactive_mode` (an interactive run sets no marker; the non-interactive run does) |
+| LLR-014 | a warn-level budget regressed beyond tolerance | test | driven: `tests/test_check_perf.py::test_a_warn_level_regression_beyond_tolerance_warns_and_does_not_fail` |
+| LLR-014 | the FAIL summary line; the summary's in-tier count | test | driven: `tests/test_check_perf.py::test_a_failing_run_closes_on_a_fail_summary_counting_only_in_tier_budgets` |
+| LLR-014 | "the baseline update is the reviewed acceptance path for an intended regression" | cut | cut (CLARITY: a statement of purpose) |
+| LLR-016 | the detector runs "at the declared gate" | test the declared step (ruling) | **false of the code, brought back** (19.4): no gate declares the stub detector as a step; it runs only where a project declares its own step |
+| LLR-098 | the report's paths normalized | test | driven: `tests/test_check_coverage.py::test_report_keys_with_backslashes_or_a_leading_dot_match_the_census` |
+| LLR-146 | "Presence only, never truth: re-derivation is rung 2, deliberately not built" | cut | cut (MEANING: it removes the obligation that the check runs no recorded command and re-derives no figure); IF-086's clause that it stated is now stated by no row, brought back (19.4) |
+| LLR-493 | a commit message's leak location | test | driven for an outgoing range: `tests/test_check_privacy.py::test_a_leak_in_an_outgoing_commit_message_names_that_commit`; a commit message file's leak is named by its message line, which the row's "(a tracked file's path and line, or the commit)" does not state, so brought back (19.4), its test held untagged |
+| LLR-031 | a gate declaration outside the policies table beside a legacy one | test | driven: `tests/test_process_config.py::test_a_misplaced_gate_reads_on_whatever_the_legacy_gate_file_says` (the parse reads gate on and no hook answers gate off; the hook answers the mixed declaration, 19.4) |
+| LLR-031 | a direct reviewer declaration beside a copy | test | driven: `tests/test_process_config.py::test_a_reviewer_copy_elsewhere_requires_the_reviewer_over_a_direct_opt_down` |
+| LLR-031 | "an unreadable declaration requires the reviewer" | test | driven: `tests/test_process_config.py::test_an_unreadable_policy_file_requires_the_reviewer_over_a_legacy_opt_down` |
+| LLR-031 | the legacy record "only when that key is absent" | test | driven: `tests/test_process_config.py::test_the_legacy_review_record_answers_only_when_the_key_is_absent` |
+| LLR-031 | the mixed answer's token | test | driven: `tests/test_process_config.py::test_a_mixed_declaration_answers_the_one_mixed_token` |
+| LLR-022 | a missing copy's warning line names it | test | driven: `tests/test_check_vendored.py::test_a_missing_copy_is_named_on_its_warning_line` |
+| LLR-077 | the nearest heading "where there is one" | test | driven: `tests/test_trajectory.py::test_specref_anchor_with_no_similar_heading_gets_no_suggestion` (the other side by `test_specref_anchor_report_names_the_nearest_heading`, already tagged) |
+| LLR-256 | "A measure cannot join until it can name the part it worsened." | test the refusal | driven: `tests/test_check_readability.py::test_a_measure_that_cannot_name_the_part_it_worsened_cannot_join_the_report` (the refusal is a raised error) |
+| LLR-257 | the history walk's construction; the shared reader; this repository's cut; a rewrite keeping the start | cut | cut, each CLARITY: how the code finds its commits, which reader it shares, a fact about this repository, and a rewrite "read as the history it now is", which states nothing beyond reading the history there is |
+| LLR-257 | copies read against every parent | test | driven: `tests/test_check_test_first.py::test_a_merge_is_read_against_each_parent_and_dates_nothing_a_branch_dated` |
+| LLR-257 | a new pair with no act | test | driven: `tests/test_check_test_first.py::test_a_record_change_adding_a_new_pair_with_no_act_is_a_gap` |
+| LLR-257 | a malformed parent ledger | test | driven: `tests/test_check_test_first.py::test_a_commit_whose_parents_ledger_is_malformed_is_a_gap` |
+| LLR-257 | a declaring line landing on a side branch | test | driven: `tests/test_check_test_first.py::test_a_declaring_line_added_on_a_side_branch_lands_at_its_merge` |
+| LLR-242 | the joint class's shared need and the classifier's class, at the gate | test at the gate | driven: `tests/test_assumption_gate.py::test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate` |
+| LLR-261 | "which is downward-only by convention" | cut | cut (CLARITY: a convention) |
+| LLR-320 | a workstation tool queried only once found present | test | driven for the PowerShell form by `tests/test_run_devsetup.py::test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu` (existing, already tagged) and for the POSIX form by `tests/test_run_devsetup.py::test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result` (its version query); but the POSIX form reads git's hooks-path setting without first finding git, so the clause is not wholly true of that form: brought back (19.4) |
+| LLR-320 | a handed interpreter below the floor exits 1 | test | driven, both forms: `tests/test_run_devsetup.py::test_the_check_for_run_refuses_a_handed_interpreter_below_the_floor` |
+| LLR-039 | "which YAML reads as scalars" | cut | cut (CLARITY: a fact about YAML) |
+| LLR-039 | the body the row's prose | test | driven: `tests/test_gen_okf.py::test_each_bundle_files_body_is_its_rows_prose` |
+| LLR-039 | inline links stripped | test | driven: `tests/test_gen_okf.py::test_a_guides_summary_and_title_strip_inline_links` |
+| LLR-118 | the blocks' order inside the acceptance band | test | driven: `tests/test_gen_open_items_render.py::test_the_operator_page_renders_its_blocks_in_the_stated_order` |
+| LLR-118 | the notice "preceded by" the briefs | test | driven: `tests/test_gen_open_items_render.py::test_the_integrity_notice_comes_before_the_briefs` |
+| LLR-118 | the SR cards compared with the acceptance model | test | driven: `tests/test_gen_open_items_render.py::test_the_pages_sr_cards_are_the_acceptance_models_owing_rows` |
+| LLR-258 | "as well as its colour" | test | driven: `tests/test_traj_views.py::test_a_falsified_assumption_keeps_its_colour_beside_its_label` |
+| LLR-124 | "read by the person (EXT-006) across B-09" | cut | cut (CLARITY: whom the snapshot serves) |
+| LLR-124 | "a work branch never commits the artifact" | test | **unenforced, brought back** (19.4): no kit code refuses a work branch's commit of the status block; the row keeps the sentence unchanged pending the ruling |
+| LLR-279 | the copy is "write-once" | test | driven: `tests/test_skill_materialization.py::test_the_agent_layer_copy_is_write_once` |
+| LLR-279 | "so the scaffold copy and the inventory read one statement" | cut | cut (CLARITY: a purpose) |
+| LLR-047 | the Windows prepended directory | test, simulating the platform | driven: `tests/test_run_menu.py::test_on_windows_a_launch_puts_the_interpreters_own_directory_first` |
+| LLR-047 | the POSIX directory per launch (and its shims) | test, simulating the platform | driven: `tests/test_run_menu.py::test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` |
+| LLR-047 | the Windows working-directory search | cut unless a guard | cut (CLARITY: a fact about the Windows command processor and a limit of the guarantee; no kit code guards it) |
+| LLR-047 | a Windows line declaring python | test | **not a behaviour of any code, brought back** (19.4): an instruction to whoever writes a run line; no kit code reads a run line's interpreter name |
+| LLR-047 | the launchers' virtual-environment candidates | test | driven: `tests/test_run_devsetup.py::test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search`, over the three launchers and their kit templates (the POSIX launchers run through Git's shell on this machine and branch on no platform) |
+| LLR-047 | changing to the repository root | test | driven: `tests/test_run_devsetup.py::test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root`, over the same six |
+| LLR-026 | "the default for both provider tools" | test | driven: `tests/test_session_stdin.py::test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin` |
+| LLR-026 | "written from a background thread" | test, with fakes | driven: `tests/test_session_stdin.py::test_the_prompt_is_written_from_a_background_thread_then_stdin_closes` |
+| LLR-026 | the dispatcher's sessions | test | driven: `tests/test_session_keep.py::test_the_dispatchers_keep_warm_session_takes_its_prompt_on_stdin` and `tests/test_session_stdin.py::test_the_dispatcher_launches_each_worker_with_stdin_closed` |
+| LLR-026 | the retired status-file read | cut (ruling) | cut (MEANING: it removes the obligation that no session resumes from the former status file) |
+| LLR-026 | an interruption during the launch | test, with fakes | driven: `tests/test_session_stdin.py::test_an_interruption_ends_the_tree_only_once_the_session_is_supervised` |
+| LLR-026 | a wall deadline ending the session's process tree | test, on a virtual clock | driven: `tests/test_session_stdin.py::test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock` (wall and idle, each platform simulated) |
+| LLR-026 | the 10 s bound | test, on a virtual clock | driven: `tests/test_session_stdin.py::test_the_kill_waits_out_a_survivor_for_ten_seconds_then_raises_naming_it`; no clause needed real timing |
 
 ## 17. Found, not fixed
 
@@ -3471,17 +3551,18 @@ column.
    mode's hint, not generated-document freshness), LLR-014 (no stack-profile
    gate for the budget step), LLR-146 (only the revision is held wordful) and
    LLR-121 (a kit that is not a git checkout is stamped unknown).
-   SR-006's text still says `SKIP(missing)`; its acceptance criteria say what
-   the code does. Not amended.
+   SR-006's text said `SKIP(missing)` while its acceptance criteria said what
+   the code does. **Ruling 5:** SR-006 amended to agree (section 11).
 3. **LLR-038's "the untraced count is printed on every run"** (not touched): the
-   reference check prints the count only when there is one.
+   reference check prints the count only when there is one. **Ruling 7:** no
+   change in this slice.
 4. **Group 1's commit broke two tests** that pinned the stack profile's body
    prose (section 5.2); they are re-pinned to the form in group 4's commit, so
    group 1's to group 3's commits (`c1efa2fb8`, `12c783d67`, `f71f8fd3c`) carry
-   them red. The coordinator may prefer the two re-pins squashed into group 1
-   at the merge.
+   them red. **Ruling 6:** no squash; this item records them.
 5. **`tests/test_migrate_vocabulary_record.py`** carries an unused import
    (`pytest`, F401) on trunk; the strict lint reports it. Not this slice's.
+   **Ruling 7:** no change in this slice.
 6. **The IF-037 cell** carried a behaviour its body did not (the privacy keys
    outside the policies table); it is a clause of IF-037's table, M in LLR-031.
 7. **The regeneration command rewrites every stale cell**, not a slice's: the
@@ -3489,7 +3570,9 @@ column.
    command would have rewritten the other 163 stale cells too, the later
    slices' and the out-of-scope interfaces', IF-312's among them, which is
    `Accepted`). A scoped form of the command (interfaces named, or a
-   component) would serve slices 3 and 4; it is not built here.
+   component) would serve slices 3 and 4; it is not built here. **Ruling 7:**
+   no change; slices 3 and 4 write their cells through the writer for their
+   own interfaces, as this slice did.
 8. **The RESYNC entry check refuses the slice** (exit 1, 36 shipped paths). The
    plan (section 8) gives WI-1025 two entries, slice 1's and slice 5's, and the
    brief owes one only for a change an adopter sees. The slice changes no
@@ -3511,22 +3594,287 @@ column.
    do.* Nothing: no exit code, output or command line changed; a project that
    copied a kit body into its own registry's cell regenerates the cell (slice
    1's entry, step 1). The builder did not write it, since the plan and the
-   brief owe none.
+   brief owe none. **Ruling 1:** the entry is added, anchored at `f8b91907a`,
+   from this draft, saying also that the twenty-five scripts' `--help` now
+   prints the form alone and that the behaviour is stated in the design rows
+   and the interface reference; `scripts/check_resync.py --root .` passes
+   (section 19.5).
 9. **Group 6's commit broke one test** that pins a source line number
    (section 14, the closing run). `fa41639dd` carries it red; the closing
    commit re-pins it. Builder rule 5's importer search cannot find such a
-   test: it reads every kit script by walking the directory.
+   test: it reads every kit script by walking the directory. **Ruling 6:** no
+   squash; this item records it.
 
 ## 18. The sitting's size
 
-The plan's measure (about 7K characters a row and 2K a migrated interface)
-gives 36 rows and 75 interfaces at about 400K characters, the brief's
-estimate; the slice's row and case text alone is 94K characters, and LLR-257
-and LLR-047 are the heaviest. **A cut into two sittings, by component, is
-proposed**: (a) CMP-007's checks, groups 1 to 4: 19 rows, 48 interfaces, about
-230K; (b) CMP-009's generators, the run menu and the `external:` rows, groups
-5 to 7: 17 rows, 27 interfaces, about 175K. LLR-047 (shared by CMP-007's
-`[run]` section and CMP-009's run menu) sits in (b) with the bodies it
-constrains. The undriven clauses of section 16 should be ruled before the
-sitting, since a sitting reading those rows whole will return them otherwise.
-<!-- fig: derived="7K x 36 rows + 2K x 75 interfaces, per the plan's section 4 measure; the row and case text from stats.py" -->
+Re-measured after rulings 4 and 5 and round 1. 37 accepted rows are owed (36
+design rows and SR-006), with 35 cases. Their text now comes to about 99K
+characters, up from 94K before the fix range: the cases grew with the clauses
+their new tests drive, and the cuts shrank some rows. By the plan's measure
+(about 7K a row and 2K a migrated interface) that is about 410K. **Ruling 8:**
+two sittings, by component, as proposed:
+
+- (a) CMP-007's checks, groups 1 to 4, with SR-006 beside LLR-006: 20 rows (19
+  design rows and SR-006) and 48 interfaces, about 235K;
+- (b) CMP-009's generators, the run menu and the `external:` rows, groups 5 to
+  7: 17 rows and 27 interfaces, about 175K. LLR-047 sits in (b) with the
+  bodies it constrains.
+
+The heaviest rows are still LLR-257 (4,652) and LLR-047 (2,871). The clauses
+brought back in section 19.4 should be ruled before the sitting, since a
+sitting that reads those rows whole would return them otherwise.
+<!-- fig: derived="7K x 20 + 2K x 48 and 7K x 17 + 2K x 27, per the plan's section 4 measure; the row, requirement and case text from stats.py and the requirement registry at the fix range's tip" -->
+
+## 19. The coordinator's rulings and round 1 (2026-11-29)
+
+The coordinator ruled on this record's open items. Round 1 of the review, over
+`f8b91907a..6aace6fbb`, returned five minor findings, and the coordinator
+adopted all five. The fix range applies both. It is the commits after
+`6aace6fbb`, up to and including the one that carries this section. Each
+change is text, tests or docstrings only. No status moved, no id was minted
+and no snapshot was taken.
+
+### 19.1 The rulings
+
+| # | Ruling | Applied |
+|---|---|---|
+| 1 | a RESYNC entry, anchored at `f8b91907a`, from section 17 item 8's draft, saying that the twenty-five scripts whose `--help` is built from the docstring now print the form alone, and that the behaviour is stated in the design rows and the interface reference | the entry "The kit's checks', generators' and run menu's contract bodies are their forms [since f8b91907a]" is added to the kit's RESYNC pack; the RESYNC check passes (19.5) |
+| 2 | D8 stands: no Deliverable, spec move or log fragment until slice 5 | none made; the record's head says so |
+| 3 | the thirteen D7 proposals granted | section 15 marks each row; the eleven docstring and comment passages holding them are reworded from "pending the coordinator's ruling" to "granted by the coordinator" |
+| 4 | section 16's proposals stand: LLR-016 tested, not cut; LLR-047's platform branches driven by simulating the platform; LLR-026 driven with injected clocks or fakes, the retired read cut; each cut marked in section 11; each new test red first and named by a case that states its clause; a clause false of the code brought back | section 16's last column: 37 clauses driven (40 new tests, one existing test), 12 cuts (10 CLARITY, 2 MEANING) and 6 brought back (19.4) |
+| 5 | SR-006 amended so that its missing-tool clause reads as the code and its acceptance criteria do | sections 11 and 13 |
+| 6 | no squash of group 1's and group 6's red commits | section 17, items 4 and 9 |
+| 7 | no change in this slice to LLR-038's count line, the scoped regeneration command or the unused import | section 17, items 3, 5 and 7 |
+| 8 | two sittings, re-measured | section 18 |
+
+### 19.2 Round 1's findings
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | IF-036's body kept the comparison rule (content digest; a text file's line endings made canonical first; a binary file's bytes exact), which decides what counts as drift | the body keeps the manifest grammar and the fetch over HTTPS from the base and its path; the rule moves into LLR-022 in contract voice, A-T: the text side and the binary side are each driven by tests already in the case's module (`test_the_same_content_matches_across_line_endings`, `test_genuinely_different_content_still_differs`, `test_a_binary_vendored_file_is_hashed_exactly`, `test_a_no_nul_binary_is_not_normalized`); TC-022 states it; the cell is regenerated; group 3's IF-036 table (section 4.1) is corrected |
+| 2 | `test_an_unfetchable_copy_is_named_on_its_skip_line` connected to a local port with a one-second timeout | replaced by `test_an_unfetchable_copy_is_named_on_its_skip_line_giving_the_reason`: the fetch failure is injected in process, so no socket opens and no timeout runs |
+| 3 | LLR-022's "skip line giving the reason" was undriven | the replacement test asserts the whole skip line with the injected failure's reason; TC-022 states it; red first: "the skip line drops the reason the fetch gave" (19.3) |
+| 4 | IF-088's form said each card is "spine or pause", though the operator cards exclude every pause item | the form states the cards' kind as spine alone; the cell is regenerated; group 6's IF-088 entry (section 7.1) is corrected |
+| 5 | IF-254's "exits 1 with a STALE line naming the path" was recorded E to LLR-025's "a drifted index is detectable", which states no reporting obligation | LLR-281, the row constraining IF-254, gains "a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0", driven by `tests/test_skills_index.py::test_a_stale_index_fails_the_check_naming_its_path_and_a_fresh_one_passes` (new, red first against two breakages); TC-291 states it; group 6's disposition (section 7.1) is corrected to A-N |
+
+### 19.3 The new tests, red first
+
+As in sections 2.3 to 8.3: each new test passed against the tree, then failed
+against a one-line breakage of the code it drives (one byte-exact replace, the
+module's bytecode cleared, one test by node id, the source restored in the
+same process). Read-only sub-passes, briefed by this builder, wrote section
+16's tests and their breakages, five areas at once. This builder checked each
+test against its clause, each tag against the case, and each breakage's
+result before the commit. The last table is this builder's own: round 1's
+fixes, and one breakage of the provider templates the session area could not
+make.
+
+**LLR-247, LLR-014, LLR-098, LLR-493 and LLR-077 (the harness, the budget, coverage and privacy checks, the SpecRef anchor)**: 7 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the loop's main entry marks its process in interactive mode too | `test_the_loops_main_entry_marks_its_process_only_outside_interactive_mode` | `AssertionError: (['--interactive'], ['20261129T181406Z-fcc500'])` | 1 failed in 0.41s |
+| a regression beyond tolerance fails whatever the row's level | `test_a_warn_level_regression_beyond_tolerance_warns_and_does_not_fail` | `AssertionError: ['check_perf: FAIL - PB-001 Metric PB-001: regressed vs baseline 500MiB', 'check_perf: FAIL - 1 in-tier budget(s): 1 fail, 0 warn, 0 s` | 1 failed in 0.28s |
+| the summary counts every budget row, out-of-tier ones included | `test_a_failing_run_closes_on_a_fail_summary_counting_only_in_tier_budgets` | `AssertionError: ['check_perf: FAIL - PB-001 Metric PB-001: exceeds budget 500MiB', 'check_perf: WARN - PB-002 Metric PB-002: exceeds b...fail, 1 warn,` | 1 failed in 0.25s |
+| the coverage report's file keys are kept unnormalized | `test_report_keys_with_backslashes_or_a_leading_dot_match_the_census` | `AssertionError: assert [('project-tr...e, 'MISSING')] == [('project-tr..., 60.0, 'OK')]` | 1 failed in 0.29s |
+| a commit-message file's leak no longer names its message line | `test_a_leak_in_a_commit_message_file_is_located_at_its_message_line` | `AssertionError: ['commit message', 'commit message']` | 1 failed in 0.25s |
+| a range's commit-message leak no longer names its commit | `test_a_leak_in_an_outgoing_commit_message_names_that_commit` | `AssertionError: ['(uncommitted)', '(uncommitted)']` | 1 failed in 1.47s |
+| the nearest-heading search has no similarity cutoff, so every dangling anchor gets a suggestion | `test_specref_anchor_with_no_similar_heading_gets_no_suggestion` | `AssertionError: WI-001: SpecRef 'docs/specs/effort.md#quarterly-budget-xyz' names no such heading in docs/specs/effort.md (did you mean #rollout-plan?` | 1 failed in 0.27s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+**LLR-031, LLR-256, LLR-257, LLR-242 and LLR-320 (the policy parse, the readability report, the test-first order, the assumption gate, dev-setup)**: 18 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a privacy gate held outside [policies] reads off instead of on | `test_a_misplaced_gate_reads_on_whatever_the_legacy_gate_file_says[copy-false]` | `AssertionError: assert False is True` | 1 failed in 0.44s |
+| a direct [policies] declaration wins over a privacy copy the parse holds elsewhere | `test_a_reviewer_copy_elsewhere_requires_the_reviewer_over_a_direct_opt_down[copy-opts-down-copy-under-checks]` | `AssertionError: assert 'warn-unwired' == 'require'` | 1 failed in 0.33s |
+| an unreadable policy file falls through to the legacy review record | `test_an_unreadable_policy_file_requires_the_reviewer_over_a_legacy_opt_down[malformed]` | `AssertionError: malformed` | 1 failed in 0.32s |
+| a direct privacy_review other than the opt-down lets the legacy record answer | `test_the_legacy_review_record_answers_only_when_the_key_is_absent[declared-require]` | `AssertionError: assert 'warn-unwired' == 'require'` | 1 failed in 0.32s |
+| the hook answer's mixed token is misspelt | `test_a_mixed_declaration_answers_the_one_mixed_token[direct-false-legacy-true]` | `AssertionError: assert 'refuse=mixd' == 'refuse=mixed'` | 1 failed in 0.33s |
+| the hook answer never answers mixed | `test_a_mixed_declaration_answers_the_one_mixed_token[direct-true-legacy-false]` | `AssertionError: assert 'privacy=on review=require' == 'refuse=mixed'` | 1 failed in 0.35s |
+| a worsening that names no part is printed instead of refused | `test_a_measure_that_cannot_name_the_part_it_worsened_cannot_join_the_report[empty-part]` | `Failed: DID NOT RAISE ValueError` | 1 failed in 1.74s |
+| a commit's copies are read against its first parent only | `test_a_merge_is_read_against_each_parent_and_dates_nothing_a_branch_dated` | `AssertionError: ['b973f0a31b89aa73c1a5b9bd5a2c8059568b2430', '104dc19f5550b40b1b97b34b6644ab997e9359a8']` | 1 failed in 7.62s |
+| a new pair is not counted toward a gap | `test_a_record_change_adding_a_new_pair_with_no_act_is_a_gap` | `AssertionError: []` | 1 failed in 4.57s |
+| a commit whose own ledger reads is an act although its parent's is malformed | `test_a_commit_whose_parents_ledger_is_malformed_is_a_gap` | `AssertionError: []` | 1 failed in 6.20s |
+| the landing walk follows side branches, not the first-parent line | `test_a_declaring_line_added_on_a_side_branch_lands_at_its_merge` | `AssertionError: assert '2004d0a83bdb...e7a2378eeca8a' == 'fdbe7e0cb058...57799534fd3b0'` | 1 failed in 4.64s |
+| the gate takes any Delivered-With entry as joint, not the classifier's class | `test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate` | `AssertionError: assert 0 == 1` | 1 failed in 0.30s |
+| the classifier takes a sibling sharing no need as joint | `test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate` | `AssertionError: assert 0 == 1` | 1 failed in 0.35s |
+| the PowerShell form queries git before it is found present | `test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu` | `AssertionError: dev-setup - profile=all tier=run` | 1 failed in 6.27s |
+| the POSIX form queries git's version before it is found present | `test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result` | `AssertionError: dev-setup — profile=all tier=run` | 1 failed in 6.19s |
+| the POSIX form reports an absent git as present | `test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result` | `AssertionError: dev-setup — profile=all tier=run` | 1 failed in 7.50s |
+| the POSIX form takes a handed interpreter without checking the floor | `test_the_check_for_run_refuses_a_handed_interpreter_below_the_floor[sh]` | `AssertionError: dev-setup — profile=all tier=run` | 1 failed in 5.94s |
+| the PowerShell form takes a handed interpreter without checking the floor | `test_the_check_for_run_refuses_a_handed_interpreter_below_the_floor[ps1]` | `AssertionError: dev-setup - profile=all tier=run` | 1 failed in 5.86s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+**LLR-039, LLR-118, LLR-258 and LLR-279 (the bundle, the operator page, the assumption view, the skill copy)**: 7 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| LLR-039 (a): an SR file's body drops the row's Requirement prose | `test_each_bundle_files_body_is_its_rows_prose` | `AssertionError: ('system-requirements/SR-001.md', ['The kit shall export the records a reviewer selects.'], '` | 1 failed in 0.34s |
+| LLR-039 (b): the guide summary keeps inline links and images (inline strip made a no-op) | `test_a_guides_summary_and_title_strip_inline_links` | `AssertionError: ---` | 1 failed in 0.29s |
+| LLR-118 (a): the audit list renders before the SR chains, needs and assumptions | `test_the_operator_page_renders_its_blocks_in_the_stated_order` | `AssertionError: [(7862, 'decision brief'), (8916, 'SR chain'), (10354, 'needs and stakeholders'), (11284, 'assumptions and surrogates'), (8543, 'audit` | 1 failed in 0.45s |
+| LLR-118 (b): the integrity notice renders after the brief cards | `test_the_integrity_notice_comes_before_the_briefs` | `AssertionError: </p><article class="card" id="OI-5"><h3><span class="rid">OI-5</span><span>OI-5 title</span></h3><div class="field"><span class="k">On` | 1 failed in 0.34s |
+| LLR-118 (c): the page re-derives the owing set (first acceptances only), dropping the model's drifted SR | `test_the_pages_sr_cards_are_the_acceptance_models_owing_rows` | `AssertionError: assert {'SR-002'} == {'SR-001', 'SR-002'}` | 1 failed in 0.92s |
+| LLR-258: the FALSIFIED label renders without the coloured flag class (words kept, colour lost) | `test_a_falsified_assumption_keeps_its_colour_beside_its_label` | `assert '<strong class="da-flag">FALSIFIED</strong>' in 'DA-002</strong> <strong>FALSIFIED</strong> The operator reads every verdict. <span class="da-f` | 1 failed in 0.38s |
+| LLR-279: the agent layer's skill copy always overwrites (force passed as True) | `test_the_agent_layer_copy_is_write_once` | `AssertionError: ['.claude/skills/two/references/extra.md', '.claude/skills/two/SKILL.md', '.claude/settings.json.example']` | 1 failed in 0.31s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+**LLR-047 (the run menu's launch and the run launchers, each platform simulated in process)**: 20 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| Windows prepends the interpreter directory's parent instead of its own directory | `test_on_windows_a_launch_puts_the_interpreters_own_directory_first` | `AssertionError: ['<venv>', '<tmp>\\brkD0\\test_on_windows_a_launch_puts_0\\rest']` | 1 failed in 0.28s |
+| Windows takes the POSIX shim branch (platform test misreads nt) | `test_on_windows_a_launch_puts_the_interpreters_own_directory_first` | `AssertionError: ['<tmp>\\brkD1\\test_on_windows_a_launch_puts_0\\tmp\\run-menu-fl4q1vtx', '<tmp>\\brkD1\\test_on_windows_a_launch_pu` | 1 failed in 0.27s |
+| the interpreter directory is appended last on PATH instead of first | `test_on_windows_a_launch_puts_the_interpreters_own_directory_first` | `AssertionError: ['<tmp>\\brkD2\\test_on_windows_a_launch_puts_0\\rest', '<venv-scripts>']` | 1 failed in 0.27s |
+| POSIX shims exec a bare python3 instead of the interpreter's exact path | `test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` | `AssertionError: exec python3 "$@"` | 1 failed in 0.30s |
+| POSIX writes no python3 shim (bare python3 not made exact) | `test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` | `AssertionError: {'python': (False, 493, '#!/bin/sh` | 1 failed in 0.29s |
+| POSIX shims are written without execute permission | `test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` | `AssertionError: (False, '0o644')` | 1 failed in 0.28s |
+| POSIX construction is a symlink to the interpreter rather than a shim | `test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` | `AssertionError: (True, '0o755')` | 1 failed in 0.28s |
+| POSIX shims go in one fixed directory, never fresh per launch nor removed | `test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first` | `AssertionError: ['<tmp>\\brkD7\\test_on_posix_each_launch_puts0\\tmp', '<tmp>\\brkD7\\test_on_posix_each_launch_puts0\\tmp']` | 1 failed in 0.27s |
+| live run.sh probes its venv candidates after the ordinary search | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.sh-live]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.98s |
+| live run.sh (reached through run.command) probes its venv candidates last | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.command-live]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.88s |
+| live run.cmd probes its venv candidate after the ordinary search | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.cmd-live]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.67s |
+| template run.sh probes its venv candidates after the ordinary search | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.sh-template]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.69s |
+| template run.sh (reached through run.command) probes its venv candidates last | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.command-template]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.81s |
+| template run.cmd probes its venv candidate after the ordinary search | `test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search[run.cmd-template]` | `AssertionError: ('<python>', 'MENU-UNDER <python>` | 1 failed in 0.60s |
+| live run.sh no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.sh-live]` | `AssertionError: sh: scripts/dev-setup.sh: No such file or directory` | 1 failed in 0.70s |
+| live run.command no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.command-live]` | `AssertionError: <tmp>/brkD15/test_a_bare_run_started_elsewh0/repo/run.command: line 8: <tmp>/brkD15/test_a_bare_run_started_elsewh0/else` | 1 failed in 0.37s |
+| live run.cmd no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.cmd-live]` | `AssertionError: Windows PowerShell 5.1` | 1 failed in 0.65s |
+| template run.sh no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.sh-template]` | `AssertionError: sh: scripts/dev-setup.sh: No such file or directory` | 1 failed in 0.63s |
+| template run.command no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.command-template]` | `AssertionError: <tmp>/brkD18/test_a_bare_run_started_elsewh0/repo/run.command: line 10: <tmp>/brkD18/test_a_bare_run_started_elsewh0/els` | 1 failed in 0.37s |
+| template run.cmd no longer changes to its own directory | `test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root[run.cmd-template]` | `AssertionError: Windows PowerShell 5.1` | 1 failed in 0.66s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+**LLR-026 (the headless session, on fakes and a virtual clock)**: 15 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a template with no prompt slot no longer routes the prompt to stdin | `test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin` | `AssertionError: claude` | 1 failed in 0.66s |
+| the prompt is written inline on the caller's thread, not a feeder thread | `test_the_prompt_is_written_from_a_background_thread_then_stdin_closes` | `AssertionError: fed on the caller` | 1 failed in 0.66s |
+| the feeder leaves stdin open after the prompt (flush, no close) | `test_the_prompt_is_written_from_a_background_thread_then_stdin_closes` | `AssertionError: assert [('write', 'THE-PROMPT')] == [('write', 'T...close', None)]` | 1 failed in 1.67s |
+| the session service's launch drops the stdin prompt (keep-warm ping) | `test_the_dispatchers_keep_warm_session_takes_its_prompt_on_stdin[no-slot]` | `assert -3 == -1` | 1 failed in 0.87s |
+| a session with no stdin prompt gets an open stdin pipe, not DEVNULL | `test_the_dispatchers_keep_warm_session_takes_its_prompt_on_stdin[prompt-slot]` | `assert -1 == -3` | 1 failed in 1.95s |
+| the dispatcher's worker launch inherits stdin instead of closing it | `test_the_dispatcher_launches_each_worker_with_stdin_closed` | `AssertionError: assert [(['worker', ...aunches_e0'})] == [(['worker', ...'stdin': -3})]` | 1 failed in 0.60s |
+| an interruption during the launch is routed to the tree kill | `test_an_interruption_ends_the_tree_only_once_the_session_is_supervised[during-the-launch]` | `assert [None] == []` | 1 failed in 0.67s |
+| an interruption under supervision no longer ends the tree | `test_an_interruption_ends_the_tree_only_once_the_session_is_supervised[under-supervision]` | `assert [] == [<test_sessio...0232781FF710>]` | 1 failed in 0.71s |
+| the POSIX kill signals the direct child only, not its process group | `test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock[wall-posix]` | `OSError: 10.0s after the kill: a process still in the session's process group 4242` | 1 failed in 0.58s |
+| the Windows kill never terminates the session's job | `test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock[wall-nt]` | `OSError: session child 4242 still running 10.0s after the kill` | 1 failed in 0.77s |
+| the POSIX kill signals a group other than the session's | `test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock[idle-posix]` | `OSError: session child 4242 still running 10.0s after the kill` | 1 failed in 0.66s |
+| a deadline no longer ends the tree (the finally's kill skipped) | `test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock[idle-nt]` | `AssertionError: assert [] == [(('terminate...-4242'), 2.0)]` | 1 failed in 0.70s |
+| the tree-end bound is 5 s, not 10 s | `test_the_kill_waits_out_a_survivor_for_ten_seconds_then_raises_naming_it[posix]` | `OSError: 5.0s after the kill: a process still in the session's process group 4242` | 1 failed in 0.54s |
+| the tree-end bound is 20 s, not 10 s | `test_the_kill_waits_out_a_survivor_for_ten_seconds_then_raises_naming_it[nt]` | `assert '10.0s after the kill' in "the session tree of child 4242 was not ended: 20.0s after the kill: 1 processes still in the session's job"` | 1 failed in 0.49s |
+| a survivor past the bound no longer makes the kill raise | `test_the_kill_waits_out_a_survivor_for_ten_seconds_then_raises_naming_it[nt]` | `Failed: DID NOT RAISE TreeNotEnded` | 1 failed in 0.46s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+**round 1 (LLR-022, LLR-281) and LLR-026's provider templates**: 6 breakages, each `1 failed`.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the skip line drops the reason the fetch gave | `test_an_unfetchable_copy_is_named_on_its_skip_line_giving_the_reason` | `AssertionError: ['check_vendored: skipped docs/guardrails/core.md (network unavailable: )', 'check_vendored: OK - vendored copies match the pinned ups` | 1 failed in 0.25s |
+| a missing copy's warning line names no copy | `test_a_missing_copy_is_named_on_its_warning_line` | `AssertionError: ['check_vendored: WARN - vendored file missing.', 'check_vendored: 1 finding(s) (warn-only).']` | 1 failed in 0.25s |
+| the stale line names no path | `test_a_stale_index_fails_the_check_naming_its_path_and_a_fresh_one_passes` | `AssertionError: ['gen_skills_index: STALE - the index does not match the SKILL.md files; run `python scripts/gen_skills_index.py`.']` | 1 failed in 0.22s |
+| a stale index passes the check | `test_a_stale_index_fails_the_check_naming_its_path_and_a_fresh_one_passes` | `AssertionError: assert 0 == 1` | 1 failed in 0.22s |
+| the claude provider's default template carries a prompt slot | `test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin` | `AssertionError: claude` | 1 failed in 0.39s |
+| the codex provider's default template carries a prompt slot | `test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin` | `AssertionError: codex` | 1 failed in 0.35s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the fix range's commit" -->
+
+### 19.4 Brought back to the coordinator, unchanged
+
+Each of these was found while driving a section 16 clause. Its row text is left
+as it was, pending a ruling.
+
+1. **LLR-016's "at the declared gate" is false of the code.** No gate declares
+   the stub detector as a step. The harness's own comment says it is not
+   wired into the required floor and is left out of the default plan, and
+   neither the kit's stack profile nor its template declares a stub step. It
+   runs only where a project declares its own step for it. The builder
+   proposes cutting "at the declared gate" (MEANING), or declaring the step
+   (a code change).
+2. **LLR-124's "A work branch never commits the artifact" is enforced by
+   nothing.** The freshness steps skip on a claimed work branch. The
+   staged-divergence step has no branch logic. The status writer checks no
+   branch, and the merge slot admits generated paths in a lane's changes. The
+   rule holds only in effect, because the landing regenerates the block over
+   whatever the branch committed. The builder proposes cutting it (MEANING),
+   or restating it as that regeneration at the landing, with a test.
+3. **LLR-320's "querying a workstation tool only once it is found present"**
+   is true of the PowerShell form. The POSIX form reads git's hooks-path
+   setting without first finding git, in two places. The effect is harmless,
+   since the error is discarded inside a test, but it is not what the clause
+   says. The new tests drive the version query, which both forms guard. The
+   builder proposes narrowing the clause to the version query, or guarding
+   the POSIX form's read (a code change).
+4. **LLR-047's "a line meant to run on Windows declares python"** is an
+   instruction to whoever writes a run line. No kit code reads a run line's
+   interpreter name. The builder proposes cutting it (CLARITY: an authoring
+   instruction).
+5. **LLR-493's location for a commit message file.** A leak found in a commit
+   message file is named by its message line. The row's "(a tracked file's
+   path and line, or the commit)" does not include that. The test that drives
+   it, `tests/test_check_privacy.py::test_a_leak_in_a_commit_message_file_is_located_at_its_message_line`,
+   is in the tree untagged. The builder proposes that the parenthetical gain
+   "the line of a commit message file", the test take TC-586's tag, and
+   TC-586 state it.
+6. **LLR-146's cut sentence** was the row's statement of IF-086's body clause
+   "It never runs a recorded command and never re-derives a number". No row
+   states that clause now, so the record classes it C. The builder proposes
+   either leaving it out, as the cut intends, or restating it in contract
+   voice, as a check that runs no command a marker records, with a test.
+
+For information, not for a ruling:
+
+7. **LLR-031.** With a misplaced privacy gate declaration and a legacy gate
+   record both present, the parse reads gate on, as the row says. Every hook
+   answers with the mixed declaration, which is one of the answers the row
+   lists, and never with gate off. The test asserts both.
+8. **LLR-242.** The row's "A frame with no assumptions registry therefore fails
+   every requirement not recorded coincident" leaves out that a joint
+   requirement still passes with no registry, as the gate's own docstring
+   says. The sub-pass that drove the joint clause found this. Unchanged.
+9. **`tests/test_check_vendored.py::test_offline_degrades_to_skip`** predates
+   the slice. It opens the same unreachable local port with a one-second
+   timeout that finding 2's test did. It is outside the fix range and left as
+   it is.
+
+### 19.5 The tests and checks
+
+All of these were run on the fix range's changes in the tree, before its
+commits:
+
+- **Builder rule 5's set for the fix range**: 121 modules, `-n 6`: `4458
+  passed, 21 skipped in 4845.69s (1:20:45)`. The set is every module importing
+  a script whose docstring changed; every module holding a test tagged with a
+  case the range amends; the nineteen edited test modules; the RESYNC pack's
+  tests; the layer, size, complexity and sync modules; and the newline-site,
+  contract-header, contract, interface and stack-profile modules. It is not
+  the closing run's 190 again, which the coordinator ruled out.
+- **Each area's edited modules, run whole after its tests were written**: the
+  harness and check modules `153 passed` and `48 passed`; the policy,
+  readability, test-first, gate and dev-setup modules `358 passed, 16
+  skipped` (the skips are POSIX-only tests that predate the range); the
+  generator modules `120 passed`; the run menu and dev-setup modules `147
+  passed, 18 skipped` (none of the skips a new test); the session modules
+  `256 passed`; the vendored-copy module `17 passed`; the skills-index module
+  `14 passed`.
+- **`trace.py --root . --strict`**: exit 0. The coverage line is unchanged:
+  `interface coverage: 239 interface(s): 239 through a constraining design
+  row, 0 through a constraining requirement, 0 through a naming test case, 0
+  by observation alone, 0 unreached`. So are the two cut lines, `... +492 more
+  call-form advisory(ies) in the report (502 in all)` and `... +153 more stale
+  form cell(s) in the report (163 in all)`. The range regenerated two slice 2
+  cells, IF-036's and IF-088's, so each stays its body's form, and none of the
+  502 or the 163 is a slice 2 interface.
+- **`check_trajectory.py --root . --strict`**: exit 0, `check_trajectory: clean
+  (1091 work item(s), 967 done (89%), 37 cancelled, graph acyclic).`, with its
+  stale line at 163.
+- **`scripts/check_resync.py --root .`**: exit 0, `check_resync: OK, 36
+  shipped path(s) changed; entry anchored at
+  f8b91907ad577ae2c81f2997298fcf333007cd59`.
+- **`run_menu.py smoke`, once**: exit 0. Both strict checks printed the lines
+  above, then `check_docs: OK - 3801 doc(s), 3881 intra-repo link(s), 0
+  broken.`, the RESYNC check's OK line, and the tier: `4179 passed, 3 skipped,
+  16 warnings in 124.30s (0:02:04)` (membership 4182, under `max-tests =
+  4235`, so no re-stamp). The report-only line: `smoke budget: CPU 698.6 s vs
+  540 s cpu-seconds; wall 125.0 s vs 600 s wall-seconds; meter windows-job; 24
+  logical CPUs -> OVER`.
+<!-- fig: cmd="python -m pytest -q -n 6 <the 121 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; run_menu.py smoke" rev="the worktree at 6aace6fbb with the fix range's changes, before its commits" -->
