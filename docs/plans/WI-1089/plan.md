@@ -1,9 +1,37 @@
-# WI-1089 plan, revision 1: the carrier converter reports a row with an empty id, and compares an integer cell as the emitter trims it
+# WI-1089 plan, revision 2: the carrier converter reports a row with an empty id, and compares an integer cell as the emitter trims it
 
 Written in the worktree `D:/ai-template-wt-wi1089`, branch `maint/wi-1089`,
-cut from `refactor_again` at `5c89676de`. `planmode = "single"`: this
-revision carries the plan alone, and the build waits for the coordinator's
-answer.
+cut from `refactor_again` at `5c89676de`. `planmode = "single"`: revision 1
+(`137ea2e7f`) carried the plan alone. Revision 2 records the coordinator's
+rulings, and the build follows it.
+
+## Coordinator's rulings (2026-11-28, on revision 1)
+
+- **Approved.** D1 to D13 are confirmed as proposed, D11's two rationale
+  sentences kept.
+- **N-a: folded in on a condition.** The need tier is a spine tier, so an
+  id-less need row is this row's silent loss too. If the need reader exposes
+  an id-less row carrying other content as the comma-separated readers do, it
+  is reported with the same wording (its line in the file) in the empty-id
+  commit, red first, and LLR-165, TC-159 and the RESYNC entry state it. If it
+  needs a separate parser change, because the markdown reader never sees such
+  a row as a row, it is not built: the Deliverable's "Found, not fixed"
+  records it and says why.
+- **N-a, measured against the condition: not built.** `read_sn` takes a line
+  as a row only when it opens `| SN-### |` (`^\|\s*(SN-\d+)\s*\|`), and
+  passes over every other line before reading any cell. So the id-less line
+  `|  | an orphan need | matters | M | works |` is skipped by the same test
+  that skips the table's header line `| SN-ID | ... |` and its separator line
+  `|---|...|`. Measured at the base: `read_sn` returns the keyed `SN-001`
+  alone, and the raw need oracle, which reads the same shape, finds
+  `['SN-001']`. Reporting the id-less line needs a new rule in the reader
+  that tells a data line with an empty first cell from the header and
+  separator lines, and the same in the raw oracle: a parser change. So no
+  need-tier clause enters LLR-165, TC-159 or the RESYNC entry, and the
+  Deliverable records N-a.
+- **N-b, N-c and N-d** go to the Deliverable's "Found, not fixed", not
+  fixed: each fails closed or is cosmetic.
+- **D14** is answered by the two rulings above.
 
 Read in full: the spec `docs/work/queued/WI-1089-carrier-pad-and-noid.md`
 (its settled choices and its coverage bound) and its scope critique
@@ -838,7 +866,9 @@ re-accepted at the thirteenth sitting:
   that tier's own definition; its table's header and separator lines are
   id-less lines too, so refusing "a row with an empty id" there needs a rule
   of its own. Outside this row, whose two branches are the comma-separated
-  ones the spec names.
+  ones the spec names. *(Ruled: folded in if the need reader exposes such a
+  row; it does not, so it is not built and the Deliverable records it. See
+  the rulings.)*
 - **N-b. The off-spine raw id leg takes a quoted cell's continuation line for
   a record head** (M4): `OI-1,"t\ntitle",pending` is refused with `title
   heads a record in the source and is not a table in the conversion`. Its
@@ -852,6 +882,8 @@ re-accepted at the thirteenth sitting:
   (`'': 1 cell(s) past the 3-column header`, M4). With this row such a row
   also prints its empty-id line, which names the line (D4), so the adopter
   can find it; the past-header words are left as WI-1085 set them.
+
+*(Ruled: N-b, N-c and N-d go to the Deliverable's "Found, not fixed".)*
 
 ## 8. Decisions for the coordinator
 
@@ -902,4 +934,6 @@ re-accepted at the thirteenth sitting:
   no other row amended (LLR-382, LLR-250 and IF-103's row stay true).
 - **D14. N-a to N-d are recorded here, not fixed**, for the coordinator to
   file or dismiss; the build's Deliverable carries whichever the coordinator
-  keeps as "Found, not fixed".
+  keeps as "Found, not fixed". *(Ruled: all four are recorded there; N-a was
+  conditionally folded in and is not built, since the need reader never sees
+  an id-less line as a row.)*
