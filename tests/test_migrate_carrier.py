@@ -1244,3 +1244,38 @@ def test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts(
     for rel, text in CLEAN_TREE_CONVERTED.items():
         assert (tmp_path / rel).read_bytes() == text.encode("utf-8"), rel
         assert tomllib.loads(text), rel
+
+
+# A row carrying two cells past its header, on the spine and off it, and the
+# one line each branch prints for it. Two cells and one finding: the refusal
+# line counts its LOSSY lines, not the cells they name.
+PAST_HEADER = {
+    "docs/requirements/system-requirements.csv": (
+        "SR-ID,Title,Status\nSR-001,Adder,Accepted,a stray cell,another\n",
+        "'SR-001': 2 cell(s) past the 3-column header",
+    ),
+    "docs/requirements/open-items.csv": (
+        "OI-ID,Title,Status\nOI-1,t,pending,a stray cell,another\n",
+        "'OI-1': 2 cell(s) past the 3-column header",
+    ),
+}
+
+
+def test_a_spine_row_carrying_a_cell_past_its_header_is_refused_as_the_off_spine_branch_refuses_it(
+    tmp_path, capsys
+):
+    """A spine row carrying cells past its header is a LOSSY finding naming
+    the registry and the row, worded as the off-spine branch words it, and
+    the run exits 1 writing nothing: neither the emitter nor the comparison,
+    each walking the header, would see the cells past it."""
+    for index, (rel, (text, lost)) in enumerate(PAST_HEADER.items()):
+        root = tmp_path / str(index)
+        (root / rel).parent.mkdir(parents=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="")
+        assert mc.main(["--root", str(root)]) == 1, rel
+        assert capsys.readouterr().err.splitlines() == [
+            "migrate_carrier: LOSSY - {}: {}".format(rel, lost),
+            "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip",
+        ], rel
+        assert list(root.rglob("*.toml")) == [], rel
+        assert (root / rel).read_text(encoding="utf-8") == text, rel

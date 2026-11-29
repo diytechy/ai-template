@@ -478,6 +478,37 @@ def rows_to_toml(table, id_col, rows, header, comments=()):
     return out.getvalue()
 
 
+def _past_header(first, extra, width):
+    """The finding for a record carrying `extra` cells past its `width`-column
+    header, named by its first cell. ONE wording for both branches: the
+    spine's reader files such cells under its `None` key and the off-spine's
+    would `zip` them away, and neither the emitter nor the comparison, each
+    walking the header, would ever see them."""
+    return "{!r}: {} cell(s) past the {}-column header".format(first, extra, width)
+
+
+def _read_spine_csv(rel, src, id_col):
+    """`(header, rows, findings)` for one spine CSV: the rows carrying an id,
+    in file order, and one finding, prefixed by `rel`, per record carrying a
+    cell past its header, as the off-spine branch reports it (WI-1085)."""
+    reader = _kitspine.csv_reader(src.read_text(encoding="utf-8-sig", errors="replace"))
+    header = list(reader.fieldnames or [])
+    rows, findings = [], []
+    for row in reader:
+        extra = row.get(None)
+        # A record whose every cell is blank is no row: the off-spine record
+        # split skips it too, before its length check.
+        if extra and any(cell.strip() for cell in extra + [row[h] for h in header]):
+            findings.append(
+                "{}: {}".format(
+                    rel, _past_header(row[header[0]], len(extra), len(header))
+                )
+            )
+        if (row.get(id_col) or "").strip():
+            rows.append(row)
+    return header, rows, findings
+
+
 def read_csv_records(text, id_col):
     """`(header, rows, comments)` for one CSV registry.
 
@@ -518,9 +549,7 @@ def read_csv_records(text, id_col):
             # declared; both are content, and content is not this conversion's
             # to lose.
             findings.append(
-                "{!r}: {} cell(s) past the {}-column header".format(
-                    record[0], len(record) - len(header), len(header)
-                )
+                _past_header(record[0], len(record) - len(header), len(header))
             )
         row = dict(zip(header, record))
         if (row.get(id_col) or "").strip():
@@ -797,11 +826,8 @@ def convert(root, write):
         src = root / rel
         if not src.is_file():
             continue
-        reader = _kitspine.csv_reader(
-            src.read_text(encoding="utf-8-sig", errors="replace")
-        )
-        header = list(reader.fieldnames or [])
-        rows = [r for r in reader if (r.get(id_col) or "").strip()]
+        header, rows, shape = _read_spine_csv(rel, src, id_col)
+        findings += shape
         text = rows_to_toml(table, id_col, rows, header)
         # THE ORACLE READS THE RAW SOURCE, never the converter's own parse.
         # The cell text here is exactly what `csv` handed back — unstripped, so
