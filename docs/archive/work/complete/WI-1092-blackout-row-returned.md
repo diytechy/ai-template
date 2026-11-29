@@ -251,6 +251,10 @@ replace; the nodes were run; the file was then restored byte for byte, with
 
 **Byte deltas on budgeted files:** none (no budgeted file touched).
 
+**Review round 1** (over `87131a323..f3a741313`): OpenAI Sol
+(`gpt-6.1-sol`, low, via `codex exec`) `VERDICT: APPROVE findings=0`;
+Gemini Hydrogen (prose) `VERDICT: APPROVE findings=0`.
+
 ## Context
 
 Filed on trunk on 2026-11-29 by the queue drill's coordinator, from the

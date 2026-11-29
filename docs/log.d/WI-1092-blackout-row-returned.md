@@ -59,3 +59,4 @@ red-first lines and the acts owed.
   The one open call, TC-339's `verifies`, was the coordinator's, and the
   coordinator has ruled on it.
 - **Byte deltas on budgeted files:** none.
+- **Review round 1:** Sol and Hydrogen APPROVE, findings=0.
