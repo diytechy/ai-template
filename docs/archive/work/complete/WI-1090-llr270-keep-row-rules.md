@@ -309,6 +309,22 @@ The runs' full output is in `D:/rt1090/breakage-s2.out` to `breakage-s6.out` (sc
 - Only the two tests changed: no row, tag or evidence cell moved, and no
   act is added.
 
+**Review round 2** (narrow, over 1e26b56e6..c9308bf6e): OpenAI Sol VERDICT: CHANGES-REQUESTED findings=1 (N39's red made deterministic, fixed in 753417174).
+
+- **The finding:** round 1's join wrapper released the ping before
+  calling the real join, so under the zero-second breakage the ping could
+  still finish in time and the broken code pass.
+- **The fix:** the wrapper releases the ping only for a real wait (a
+  timeout of None or above 0). For a zero timeout the ping stays blocked,
+  so the run's end returns before any recording. Cleanup, in a `finally`
+  after the assertions, releases the ping and joins its thread.
+- **Red against the zero-second breakage,** every time: `assert [] ==
+  [True]`; `20 runs of N39 under the zero-second breakage: 20 red, 0
+  green` (the code restored after, `git status` clean of it).
+- **Green:** `20 runs of N39: 20 passed, 0 failed`;
+  `tests/test_session_keep.py` whole, `213 passed in 28.02s`.
+- Only the one test changed; no row, tag or evidence cell moved.
+
 ## Context
 
 Filed on trunk on 2026-11-29 by the queue drill's coordinator, split out of
