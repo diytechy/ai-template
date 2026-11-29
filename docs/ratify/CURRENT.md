@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-11-16 (db12d3857)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-11-24 (86cb4f806)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (78ad79bf5)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-11-28 (78ad79bf5)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-29 (f0f09299b)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-11-29 (f0f09299b)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 207, dated 2026-11-29; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 208, dated 2026-11-29; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,91 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 4 chain(s): SR-146, SR-157, SR-203, SR-237</summary>
-
-## SR-146 — Prompts are reviewable files with a per-session audit trail
-
-> **Requirement.** Every prompt the delivered loop launches or an attended launcher renders as a review or critique brief shall be a shipped, reviewable file with strictly filled slots — listed by digest in a freshness-gated generated catalogue, each loop session recording which template it used and the fingerprint of what it rendered to.
-
-> **Rationale.** Prose steers the sessions this loop launches and had been reviewable only by reading Python source, which makes the process trusted rather than inspectable. The audit trail is the part that makes the move useful rather than cosmetic: without a per-session digest, "which instruction did this session see" stays an inference. (The argv-vs-shell-string transport decision is design, and lives one tier down in LLR-163.) C-SEC-5 requires that content composed for dispatch to an external model runner carry a DECLARED inclusion rule rather than an implicit one — a prompt assembled inside source is an unreviewed egress path no write-side gate covers, and shipping it as a reviewable file with a digest is what makes that rule readable.
-
-
-### LLR LLR-565 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-565
-- **SR-Refs**: SR-146;SR-203
-- **Title**: What owes an acceptance act is computed once, as the model the judging and acceptance briefs compose their rows from
-- **Detail**: The acceptance model is the one computation of the spine rows owing an act, measured against their recorded copies, and the judging briefs compose their rows from it: the first-acceptance brief takes from it the requirements whose chains owe a first acceptance, and the amendment brief its chained moved rows. It gives one entry per requirement whose chain, the requirement with every design row beneath it and the test cases verifying any of them, holds a row owing an act: a row reading Drafted, or carrying no status, owes its first acceptance, even under an accepted requirement that has not moved; a row claiming acceptance whose accepted cells or adjudicated links moved from its recorded copy owes a sitting, as LLR-484 states. An entry is marked a first acceptance when the requirement or any row of its chain owes one, and a re-acceptance otherwise. Measured against an existing record, an entry lists only the rows of its chain that moved or owe: a changed row with its moved cells before and after in LLR-484's three groups, a row the requirement's recorded chain lacks as added, a row of the recorded chain the live chain no longer holds as removed, and a row owing its first acceptance with no cell moved as drafted. With no record at all nothing is compared, so only a chain holding a row that owes its first acceptance is listed, and its entry states that the repository has accepted nothing and lists every row of the chain; a listed requirement the existing record lacks is stated as… [535 more chars — read the registry row]
-- **Rationale**: A second derivation of what is owed would let two briefs disagree about which rows a session judges or an operator accepts; computing it once, as data, leaves each brief to render the same answer, and keeps an empty answer distinguishable from a failed one, so a brief with nothing to judge refuses rather than renders hollow. A row awaiting its first acceptance is listed beside a moved one because a first acceptance is the brief's own question, not a report that text moved, which LLR-484 states for the moved rows.
-- **TestRefs**: TC-664
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-075
-
-### TC TC-664 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-664
-- **Verifies**: SR-146;SR-203;LLR-565
-- **Level**: Integration
-- **Method**: Read the acceptance model over requirement, design-row and test-case rows with no recorded copy and with one: a Drafted design row two levels below an accepted requirement, a test case with no status, an accepted requirement whose text moved, a design row whose adjudicated link alone moved, a row added to and a row removed from a recorded chain, a Drafted row identical to its recorded copy, a requirement the existing record lacks, an accepted chain with nothing moved, and a tree where nothing owes. Read the assumption model over owing assumptions and surrogates, an accepted assumption whose text moved, and none owing. Compose the first-acceptance and amendment briefs over the model, and again once every scoped row is settled.
-- **Tier**: Full
-- **Expected**: Each owing chain is one entry under its requirement, marked a first acceptance when a row of it owes one and a re-acceptance otherwise; against the record an entry lists the changed row with its moved cells, the added, removed and drafted rows, and no unmoved row that owes nothing; with no record only the chains owing a first acceptance are listed, each stating that nothing has been accepted and listing every chain row; the requirement the record lacks is stated as awaiting its first acceptance with every chain row; each entry carries each registry's recorded-copy stamp. The assumption model gives each owing row its identity, why, moved cells and chain, the brief's assumption section renders it, and it is empty when none owes. The first-acceptance brief shows the chain the model names and the amendment brief the moved row, and once every scoped row is settled each refuses naming its scope.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_acceptance_model.py; tests/test_adjudicate_brief.py::test_an_amendment_scope_that_no_longer_differs_REFUSES_by_naming_it; tests/test_adjudicate_brief.py::test_the_first_acceptance_brief_REFUSES_once_the_rows_are_ruled; tests/test_adjudicate_brief.py::test_the_first_acceptance_brief_carries_the_WHOLE_CHAIN; tests/test_amendment_brief_links.py::test_the_brief_shows_each_moved_link_beside_its_accepted_cells; tests/test_open_items_assumptions.py::test_the_page_renders_the_briefs_model_and_counts_it; tests/test_requirement_tree.py::test_the_re_acceptance_model_owes_a_drafted_grandchilds_first_acceptance; tests/test_routed_link_owed.py::test_a_link_moved_alone_puts_its_chain_in_the_model; tests/test_routed_link_owed.py::test_the_model_lists_the_moved_chains_and_not_the_unjudged_one; tests/test_snapshot_readers.py::test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding; tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_trace_briefs.py::test_a_brief_with_no_assumption_owing_is_byte_identical_to_the_golden; tests/test_trace_briefs.py::test_a_released_rungs_re_acceptance_renders_its_diff_in_the_collapsed_block; tests/test_trace_briefs.py::test_reaccept_brief_empty_when_nothing_is_modified; tests/test_trace_briefs.py::test_reaccept_brief_never_labels_a_drafted_rows_cells_accepted; tests/test_trace_briefs.py::test_reaccept_brief_owes_a_drafted_llr_under_an_accepted_undrifted_sr; tests/test_trace_briefs… [152 more chars — read the registry row]
-
-## SR-157 — Spine and work-registry rules fail the harness verdict
-
-> **Requirement.** The delivered harness shall report every declared spine and work-registry rule violation — broken joins, integrity and schema faults, leftover placeholders, requirement-form findings and work-item coherence contradictions — naming the at-fault row and cell, gating the declared failure set at the declared gate while advisory classes never change the exit code.
-
-> **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
-
-
-### TC TC-532 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-532
-- **Verifies**: SR-157;LLR-422
-- **Level**: Integration
-- **Method**: Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped. In a second project, where a requirement constrains an interface, report the repeated names over two cases naming it, one verifying that requirement alone and one verifying it beside a design row that constrains the interface too; then run the strict check over that project.
-- **Tier**: Smoke
-- **Expected**: Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0. In the second project both cases' names are reported, each naming its case, the interface and the rows it verifies (the requirement, then the requirement and the design row), and the strict check exits 1 with those two names its only findings.
-- **Automated**: Yes
-- **Evidence**: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair; tests/test_constrains.py::test_a_name_a_verified_requirement_already_constrains_is_reported
-- **Status**: Drafted
-- **Phase**: 6
-
-## SR-203 — The acceptance brief presents each assumption with its argument
-
-> **Requirement.** The delivered acceptance brief shall present each assumption and surrogate awaiting acceptance with the requirements citing it, the needs it serves, the crossings its outcome lands on, the test cases whose failure shows it false, and its falsifier.
-
-> **Rationale.** An assumption is accepted for what it lets the requirements claim, so the acceptor's decision is whether those requirements may rely on it. The brief therefore leads with the citing requirements and the needs they reach, then gives the test cases that can show the assumption false and what would show it false, never a result as evidence that it holds; judged apart from its citing rows, an assumption is accepted in the abstract. The spine's existing brief renders only requirements, design rows and test cases. A fidelity assumption and its surrogate are judged together because each is meaningless without the other.
-
-
-### LLR LLR-565 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-565
-- **SR-Refs**: SR-146;SR-203
-- **Title**: What owes an acceptance act is computed once, as the model the judging and acceptance briefs compose their rows from
-- **Detail**: The acceptance model is the one computation of the spine rows owing an act, measured against their recorded copies, and the judging briefs compose their rows from it: the first-acceptance brief takes from it the requirements whose chains owe a first acceptance, and the amendment brief its chained moved rows. It gives one entry per requirement whose chain, the requirement with every design row beneath it and the test cases verifying any of them, holds a row owing an act: a row reading Drafted, or carrying no status, owes its first acceptance, even under an accepted requirement that has not moved; a row claiming acceptance whose accepted cells or adjudicated links moved from its recorded copy owes a sitting, as LLR-484 states. An entry is marked a first acceptance when the requirement or any row of its chain owes one, and a re-acceptance otherwise. Measured against an existing record, an entry lists only the rows of its chain that moved or owe: a changed row with its moved cells before and after in LLR-484's three groups, a row the requirement's recorded chain lacks as added, a row of the recorded chain the live chain no longer holds as removed, and a row owing its first acceptance with no cell moved as drafted. With no record at all nothing is compared, so only a chain holding a row that owes its first acceptance is listed, and its entry states that the repository has accepted nothing and lists every row of the chain; a listed requirement the existing record lacks is stated as… [535 more chars — read the registry row]
-- **Rationale**: A second derivation of what is owed would let two briefs disagree about which rows a session judges or an operator accepts; computing it once, as data, leaves each brief to render the same answer, and keeps an empty answer distinguishable from a failed one, so a brief with nothing to judge refuses rather than renders hollow. A row awaiting its first acceptance is listed beside a moved one because a first acceptance is the brief's own question, not a report that text moved, which LLR-484 states for the moved rows.
-- **TestRefs**: TC-664
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-075
-
-### TC TC-664 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-664
-- **Verifies**: SR-146;SR-203;LLR-565
-- **Level**: Integration
-- **Method**: Read the acceptance model over requirement, design-row and test-case rows with no recorded copy and with one: a Drafted design row two levels below an accepted requirement, a test case with no status, an accepted requirement whose text moved, a design row whose adjudicated link alone moved, a row added to and a row removed from a recorded chain, a Drafted row identical to its recorded copy, a requirement the existing record lacks, an accepted chain with nothing moved, and a tree where nothing owes. Read the assumption model over owing assumptions and surrogates, an accepted assumption whose text moved, and none owing. Compose the first-acceptance and amendment briefs over the model, and again once every scoped row is settled.
-- **Tier**: Full
-- **Expected**: Each owing chain is one entry under its requirement, marked a first acceptance when a row of it owes one and a re-acceptance otherwise; against the record an entry lists the changed row with its moved cells, the added, removed and drafted rows, and no unmoved row that owes nothing; with no record only the chains owing a first acceptance are listed, each stating that nothing has been accepted and listing every chain row; the requirement the record lacks is stated as awaiting its first acceptance with every chain row; each entry carries each registry's recorded-copy stamp. The assumption model gives each owing row its identity, why, moved cells and chain, the brief's assumption section renders it, and it is empty when none owes. The first-acceptance brief shows the chain the model names and the amendment brief the moved row, and once every scoped row is settled each refuses naming its scope.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_acceptance_model.py; tests/test_adjudicate_brief.py::test_an_amendment_scope_that_no_longer_differs_REFUSES_by_naming_it; tests/test_adjudicate_brief.py::test_the_first_acceptance_brief_REFUSES_once_the_rows_are_ruled; tests/test_adjudicate_brief.py::test_the_first_acceptance_brief_carries_the_WHOLE_CHAIN; tests/test_amendment_brief_links.py::test_the_brief_shows_each_moved_link_beside_its_accepted_cells; tests/test_open_items_assumptions.py::test_the_page_renders_the_briefs_model_and_counts_it; tests/test_requirement_tree.py::test_the_re_acceptance_model_owes_a_drafted_grandchilds_first_acceptance; tests/test_routed_link_owed.py::test_a_link_moved_alone_puts_its_chain_in_the_model; tests/test_routed_link_owed.py::test_the_model_lists_the_moved_chains_and_not_the_unjudged_one; tests/test_snapshot_readers.py::test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding; tests/test_snapshot_readers.py::test_the_operators_brief_and_open_items_name_each_registrys_own_copy; tests/test_trace_briefs.py::test_a_brief_with_no_assumption_owing_is_byte_identical_to_the_golden; tests/test_trace_briefs.py::test_a_released_rungs_re_acceptance_renders_its_diff_in_the_collapsed_block; tests/test_trace_briefs.py::test_reaccept_brief_empty_when_nothing_is_modified; tests/test_trace_briefs.py::test_reaccept_brief_never_labels_a_drafted_rows_cells_accepted; tests/test_trace_briefs.py::test_reaccept_brief_owes_a_drafted_llr_under_an_accepted_undrifted_sr; tests/test_trace_briefs… [152 more chars — read the registry row]
+<summary>Waiting for automated adjudication — 1 chain(s): SR-237</summary>
 
 ## SR-237 — Blackout pauses new model work and resumes it after the window
 
