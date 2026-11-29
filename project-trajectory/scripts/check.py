@@ -18,10 +18,10 @@ Component: CMP-007
 
 Contracts: IF-267
 
-Contract IF-267: --path-triggered runs only steps declaring nonempty paths,
-    except smoke, selected by the same rung-or-path rule as ordinary gates.
-    Unknown changes run them. Smoke remains in the manually run commit checks
-    and ordinary gate plans. The hook reads the normal results and exit status.
+Contract IF-267: --path-triggered, taking no value
+
+Which steps the path-triggered mode runs is LLR-291's; the hook reads its
+results and exit status as IF-040 states them.
 
 Design choices that keep it honest and CI-friendly:
     - **Never a false pass.** Any failing required step makes the whole run exit
@@ -124,33 +124,24 @@ below apply (identical values), so a profile-less repo is unchanged.
 Contracts: IF-013, IF-040, IF-144, IF-197 — the interface seams this module
 declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-013: SR-006's obligation delivered as a CLI here. Runs a gate's declared
-    steps as subprocesses and exits nonzero on any required failure,
-    degrading only to a reported SKIP — never to a silent pass.
-Contract IF-040: the freshness/integrity floor a git hook consumes as an exit
-    code. `--run-steps a,b,...` runs the named steps concurrently under
-    `--run-step`'s lenient semantics and reports EVERY step's result, exiting 1
-    if any FAILs and 0 otherwise; `--run-step NAME` is the same for one step. A
-    missing tool is SKIP and exits 0, so a repo whose toolchain is not installed
-    can still commit, while a staled generated artifact or a failed integrity
-    step refuses the commit. An explicit `--stage` builds the step at that rung;
-    otherwise the plan is built at `all`.
-Contract IF-144: the reporting protocol every delivered checker honours, composed here
-    into one verdict. A finding names its location — the at-fault row and
-    cell, `file:line`, or the module — unless it is population-level and no
-    single location exists; it carries a severity from the closed set
-    OK / SKIP / WARN / FAIL; an advisory class never reaches the exit code; a
-    declared strict flag is the only promotion from warning to failure; and an
-    absent optional input exits zero and names the absence. Per-class severity
-    stays each requirement's own declaration — this fixes the protocol, never
-    the disposition.
-Contract IF-197: the loop provenance floor a commit-msg hook consumes as an
-    exit code. `--loop-trailer MSGFILE` exits 0 when the loop marker is not
-    set, a person's commit, or when the message's last `Loop-Session`
-    trailer is well-formed and names the marked session; it exits 1 naming
-    the commit's subject when the marker is set and the trailer is missing,
-    malformed or names another session. The rule is `kitlib.provenance`'s,
-    so it is the one the merge slot re-checks a lane's range by.
+Contract IF-013: 0 pass · 1 fail · 2 usage
+
+Contract IF-040: named steps: 0 every one passed or skipped · 1 any failed
+
+Contract IF-144: severity: OK · SKIP · WARN · FAIL
+
+Contract IF-197: --loop-trailer MSGFILE: 0 unmarked, or a valid trailer naming
+    the marked session · 1 marked and the trailer missing, malformed or naming
+    another session
+
+IF-040 is the floor the pre-commit hook reads (`--run-steps a,b,...`, or
+`--run-step NAME` for one step); IF-197 is the commit-msg hook's, and its rule
+is `kitlib.provenance`'s. What each code means when is the constraining
+design rows' (LLR-006, LLR-516, LLR-247). Two statements stay here as prose
+pending the coordinator's ruling (WI-1025 slice 2, D7): the named steps run
+concurrently; and a finding names its location (the at-fault row and cell,
+`file:line`, or the module) unless it is population-level, the part of the
+reporting protocol LLR-516's rationale leaves to review.
 """
 
 import argparse

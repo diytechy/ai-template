@@ -46,7 +46,7 @@ phase = 1
 [design.LLR-006]
 sr_refs = ["SR-006"]
 title = "Gate step plan + missing-tool guard"
-detail = "Builds the required-step plan per gate and tier and reports SKIP(missing) with a nonzero exit when a required tool is absent; the plan listing still names every step. A gate run reports each step's result and exits 0, ending on its RESULT: PASS line, when no step fails, and nonzero, ending on its RESULT: FAIL line, when any step fails. Run over named steps, as the commit floor runs it, each named step runs leniently: its result is reported, a missing tool reads as a SKIP that does not fail the run, the run exits nonzero when any named step fails and 0 otherwise, and a name no step carries fails the run naming it. The work-branch lane skip is LLR-141, which decomposes from this same row."
+detail = "Builds the required-step plan per gate and tier. A required tool that is absent fails its step, naming the tool, and only the lenient mode reads it as a skip; the plan listing still names every step. A gate run reports each step's result and exits 0, ending on its RESULT: PASS line, when no step fails, and nonzero, ending on its RESULT: FAIL line, when any step fails. Run over named steps, as the commit floor runs it, each named step runs leniently: its result is reported, a missing tool reads as a SKIP that does not fail the run, the run exits nonzero when any named step fails and 0 otherwise, and a name no step carries fails the run naming it. A named-step run builds its steps at the rung it is given, and at every rung when it is given none. The work-branch lane skip is LLR-141, which decomposes from this same row."
 test_refs = "(see TC-006)"
 status = "Accepted"
 phase = 1
@@ -55,7 +55,7 @@ constrains = ["IF-013", "IF-040"]
 [design.LLR-007]
 sr_refs = ["SR-007"]
 title = "Stack profile loader"
-detail = "Reads the format, lint and test commands, the tier selectors, the coverage settings and the architecture-map mode from the declared stack profile and resolves each step's command from that profile. A project step the profile declares joins the plan with its command, from the stage it names, and an absent profile, section or key falls back to the harness's built-in reference."
+detail = "Reads the format, lint and test commands, the tier selectors, the coverage settings and the architecture-map mode from the declared stack profile and resolves each step's command from that profile. The test command carries the profile's coverage arguments at a tier that measures coverage, and none at a tier that does not. A project step the profile declares joins the plan with its command, from the stage it names, and an absent profile, section or key falls back to the harness's built-in reference."
 test_refs = "(see TC-007)"
 status = "Accepted"
 phase = 1
@@ -159,7 +159,7 @@ constrains = ["IF-134"]
 [design.LLR-020]
 sr_refs = ["SR-020"]
 title = "Pre-push outgoing scan"
-detail = """Scans the outgoing commit range and blocks a push that would publish a secret or a private identity under privacy-check. When no kit scripts directory is findable, the hook refuses the push with exit 1, names the available repair steps, and neither runs nor skips the scan."""
+detail = """Scans the outgoing commit range and blocks a push that would publish a secret, or a private identity with the privacy check on. A refused push names, on the error stream, the outgoing ref whose range holds the finding. When no kit scripts directory is findable, the hook refuses the push with exit 1, names the available repair steps, and neither runs nor skips the scan."""
 test_refs = "(see TC-020)"
 status = "Accepted"
 phase = 1
@@ -2016,7 +2016,7 @@ phase = 6
 [design.LLR-247]
 sr_refs = ["SR-209"]
 title = "The loop provenance trailer and the loop marker"
-detail = "The loop's provenance rule lives in the kit's shared package, which imports no sibling script. It declares the commit-message trailer Loop-Session and the loop marker, one environment variable naming the session. A session's trailer is rendered as one trailer line, and parsing a message returns its last trailer's session or none. The refusal names the commit's subject when the trailer is missing, malformed, or names another session. Given a commit message file, the harness's loop-trailer check exits 0 when the marker is not set or the refusal finds nothing, and exits 1, printing the refusal, when the marker is set and it does. The dispatcher's run and the loop's main entry, outside interactive mode, set the marker in their own process environment once per run, never in a launcher script, so child sessions inherit it and a person's shell does not."
+detail = "The loop's provenance rule lives in the kit's shared package, which imports no sibling script. It declares the commit-message trailer Loop-Session and the loop marker, one environment variable naming the session. A session's trailer is rendered as one trailer line, a session the trailer grammar refuses being refused, and parsing a message returns its last trailer's session or none. The refusal names the commit's subject when the trailer is missing, malformed, or names another session; with no session given, any well-formed trailer passes it. A commit message is given the trailer, joined to its trailer block, when a session is given or the marker is set, and is left unchanged otherwise. Given a commit message file, the harness's trailer check exits 0 when the marker is not set or the refusal finds nothing, and exits 1, printing the refusal, when the marker is set and it does. The dispatcher's run and the loop's main entry, outside interactive mode, set the marker in their own process environment once per run, never in a launcher script, so child sessions inherit it and a person's shell does not; a run that inherits a well-formed marker keeps it, and one that inherits a malformed marker replaces it."
 status = "Accepted"
 phase = 6
 constrains = ["IF-197", "IF-194"]

@@ -93,11 +93,11 @@ _row of record in requirements/interfaces.toml)._
 ### `docs/stack.ini`
 _docs/stack.ini — the kit meta-repo's own product toolchain, declared once._
 
-**IF-022** — the declared product toolchain a gate run is planned from. `[paths]` names the source and test roots; `[product]` the format, lint and test commands; `[coverage]` the global floor and the coverage arguments appended at a covered tier; `[tiers]` the per-tier test selector; `[arch-map] mode` the AST-inventory mode, `symbols` or `files`, and `[arch-map] headers` the files outside `[paths] src` whose headers the contract scan and the component census read, whitespace-separated; `[readability]` the per-change readability measures, `measures` naming what runs and `gating` the declared ones whose worsening refuses; `[check-suites]` the named sets of checks, one `<name> = <shell line>` each, of which docs/process.toml `[required-checks] commit` names the one `integrate.py record-checks` runs on a commit, and `[product] expected_failure_marker` the text of the strict expected-failure marker, matched with whitespace ignored; the named suite and the marker have no default, so an absent key or empty value refuses (the marker refuses a record-checks run and a refresh alike); and each `[step:<name>]` section adds a project step with its `command`, the `from-stage` rung it runs at or above, and an optional `layer` and `lane`. `{py}`, `{src}`, `{tests}`, `{coverage}` and `{tier}` expand in every command. An absent file, section or key falls through to the harness's built-in default; a malformed section, an unknown arch-map mode or a step shadowing a built-in name exits loudly instead of being dropped, and a step whose declared tool is missing is reported as a skip that fails the run outside the lenient mode.
+**IF-022** — the stack profile, INI: [paths] the source and test roots; [product] the format, lint and test commands and expected_failure_marker, the expected-failure marker's text; [coverage] the global floor and the coverage arguments; [tiers] one test selector per tier; [arch-map] mode, symbols or files, and headers, the whitespace-separated files outside the source root; [readability] measures, the measure names to run, and gating, the declared ones that gate; [check-suites] one <name> = <shell line> per named set of checks; and one [step:<name>] section per project step, with its command, its from-stage rung and an optional layer and lane; a command may carry the placeholders {py}, {src}, {tests}, {coverage} and {tier}
 
 **IF-049** — the `[run]` section declares the launch capabilities the run launchers present — one `<name> = <command>` line per capability, in declaration order, each value a full shell line, plus an optional `<name>.desc` one-line description. An absent or empty section is the declared no-capability state: the listing mode prints nothing and exits 0, while the interactive and direct paths print guidance and exit 1.
 
-**IF-068** — the `[agent-loop]` section declares the session engine's dials in one home instead of a copy per launcher: `model`, the fallback tier used when managed routing is off, and `model-map`, the per-phase fallback map written `PLAN=...,BUILD=...`. Each dial resolves by the precedence CLI flag, then the matching `AGENT_*` environment slot, then this file, then the built-in default. A blank value, an absent key, an absent section and an unreadable file all fall through rather than failing, and a declared worker-count dial is ignored.
+**IF-068** — [agent-loop]: model, a model tier, and model-map, a per-phase map written PLAN=...,BUILD=...
 
 ### `docs/status.md`
 _record in requirements/interfaces.toml)._
@@ -125,12 +125,12 @@ _directory declares (process.md §8; rows of record in_
 ### `project-trajectory/hooks/pre-commit`
 _Pre-commit hook — the agent-neutral *process floor*._
 
-**IF-134** — git invokes this hook at commit time with no arguments; exit 0 admits the staged write into governed state, any nonzero exit refuses the commit, and the failing check is named on stderr. `git commit --no-verify` skips the invocation entirely, so this seam admits only the writes a session routes through git's own floor.
+**IF-134** — invoked by git at commit with no argument: 0 admits the commit · nonzero refuses it
 
 ### `project-trajectory/hooks/pre-push`
 _Pre-push hook — the privacy-review backstop for privacy-checked repos._
 
-**IF-135** — git invokes this hook before a push with the remote name and URL on argv and the outgoing ref pairs on stdin; exit 0 releases the push and any nonzero exit refuses it, naming the offending range on stderr. `git push --no-verify` skips the invocation, so the refusal binds only a session that routes through git's own floor.
+**IF-135** — invoked by git before a push with the remote name and URL as arguments and the outgoing ref pairs on standard input: 0 releases the push · nonzero refuses it
 
 ### `project-trajectory/registries/README.md`
 _row of record in the adopting repo's interfaces registry)._
@@ -252,15 +252,15 @@ _Scaffold a new project from this trajectory kit._
 ### `scripts/check`
 _The check harness — one command that runs every quality gate locally and in CI._
 
-**IF-013** — SR-006's obligation delivered as a CLI here. Runs a gate's declared steps as subprocesses and exits nonzero on any required failure, degrading only to a reported SKIP — never to a silent pass.
+**IF-013** — 0 pass · 1 fail · 2 usage
 
-**IF-040** — the freshness/integrity floor a git hook consumes as an exit code. `--run-steps a,b,...` runs the named steps concurrently under `--run-step`'s lenient semantics and reports EVERY step's result, exiting 1 if any FAILs and 0 otherwise; `--run-step NAME` is the same for one step. A missing tool is SKIP and exits 0, so a repo whose toolchain is not installed can still commit, while a staled generated artifact or a failed integrity step refuses the commit. An explicit `--stage` builds the step at that rung; otherwise the plan is built at `all`.
+**IF-040** — named steps: 0 every one passed or skipped · 1 any failed
 
-**IF-144** — the reporting protocol every delivered checker honours, composed here into one verdict. A finding names its location — the at-fault row and cell, `file:line`, or the module — unless it is population-level and no single location exists; it carries a severity from the closed set OK / SKIP / WARN / FAIL; an advisory class never reaches the exit code; a declared strict flag is the only promotion from warning to failure; and an absent optional input exits zero and names the absence. Per-class severity stays each requirement's own declaration — this fixes the protocol, never the disposition.
+**IF-144** — severity: OK · SKIP · WARN · FAIL
 
-**IF-197** — the loop provenance floor a commit-msg hook consumes as an exit code. `--loop-trailer MSGFILE` exits 0 when the loop marker is not set, a person's commit, or when the message's last `Loop-Session` trailer is well-formed and names the marked session; it exits 1 naming the commit's subject when the marker is set and the trailer is missing, malformed or names another session. The rule is `kitlib.provenance`'s, so it is the one the merge slot re-checks a lane's range by.
+**IF-197** — --loop-trailer MSGFILE: 0 unmarked, or a valid trailer naming the marked session · 1 marked and the trailer missing, malformed or naming another session
 
-**IF-267** — --path-triggered runs only steps declaring nonempty paths, except smoke, selected by the same rung-or-path rule as ordinary gates. Unknown changes run them. Smoke remains in the manually run commit checks and ordinary gate plans. The hook reads the normal results and exit status.
+**IF-267** — --path-triggered, taking no value
 
 ### `scripts/check_assumption_gate`
 _check_assumption_gate.py — the assumption gate's four check steps._
@@ -546,7 +546,7 @@ _The OBSERVATION RECORD: one result of a test the harness cannot rerun, kept_
 ### `scripts/kitlib/provenance`
 _Loop provenance: the trailer every commit the unattended loop makes carries,_
 
-**IF-194** — the loop's provenance vocabulary, by importer. `LOOP_TRAILER` and `LOOP_SESSION_ENV` name the trailer key and the marker variable. `format_loop_trailer(session)` renders the trailer line and raises ValueError on a session the grammar refuses; `parse_loop_trailer(message)` returns the session the message's LAST `Loop-Session` trailer names, or None when it carries none or the last is malformed; `loop_trailer_refusal(message, session)` returns a refusal naming the commit's subject when the trailer is missing, malformed, or (with a session given) names another session, else None. `loop_session()` reads the marker, `mark_loop_process()` sets it once per run keeping a well-formed inherited one, and `with_loop_trailer(message, session=None)` returns the message with the trailer appended to its trailer block when a session is given or the marker is set, and unchanged otherwise. `loop_writer_commit(message, branch)` is True when the message carries a well-formed trailer and a subject one of the loop's own writers composes (`LOOP_WRITER_SUBJECTS`) for `branch`; `reclaim_subject(branch)` composes the attended re-claim's subject, `reclaim: <branch> (attended)`; `loop_lane_window(commits, claimed, branch, boundary)` takes a lane's `(sha, message, parents, tree)` records oldest first, whether its claim carries the trailer, and a map of each parent outside the range to its tree, and returns None for a lane never marked or the records the trailer rule judges: those inside the open window, which opens at a loop claim or a loop-writer commit and closes at a re-claim (one parent, an unchanged tree, this branch's subject, no `Loop-Session` trailer).
+**IF-194** — request: a session; a commit message, with a session or none; a branch; or a lane's commit records oldest first (each its id, message, parents and tree), whether its claim carries the trailer, and the tree of each parent outside the range; answer: the trailer's key and the marker variable's name; for a session, its one trailer line, refused when the trailer grammar refuses the session; for a message, the session its last trailer names or none, a refusal naming the commit's subject or none, the message with the trailer joined to its trailer block or unchanged, and whether it is one of the loop's writers' commits for a branch; for a branch, the attended re-claim's subject, reclaim: <branch> (attended); for a lane, none when it was never marked, else the records the trailer rule judges
 
 ### `scripts/kitlib/secret_classes`
 _The credential CLASS vocabulary — one home for what a secret PATTERN is,_

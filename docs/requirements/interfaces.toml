@@ -529,7 +529,18 @@ coincident = """The format is what the adopter writes and every reader parses; a
 owner = "CMP-007"
 consumers = ["CMP-007", "external:downstream adopter"]
 channel = "file"
-data = "sections: paths, product, tiers, coverage, arch-map, readability, check-suites, step:NAME"
+data = """
+the stack profile, INI: [paths] the source and test roots;
+[product] the format, lint and test commands and expected_failure_marker,
+the expected-failure marker's text; [coverage] the global floor and the
+coverage arguments; [tiers] one test selector per tier; [arch-map] mode,
+symbols or files, and headers, the whitespace-separated files outside the
+source root; [readability] measures, the measure names to run, and
+gating, the declared ones that gate; [check-suites] one
+<name> = <shell line> per named set of checks; and one [step:<name>]
+section per project step, with its command, its from-stage rung and an
+optional layer and lane; a command may carry the placeholders {py},
+{src}, {tests}, {coverage} and {tier}"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -755,7 +766,7 @@ status = "Drafted"
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 pass or SKIP · 1 any step FAILs"
+data = "named steps: 0 every one passed or skipped · 1 any failed"
 version = "v1"
 status = "Drafted"
 
@@ -929,7 +940,9 @@ rationale = """One declared home for the dials is what lets the agent-resume lau
 owner = "CMP-007"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = "[agent-loop]: model, model-map"
+data = """
+[agent-loop]: model, a model tier, and model-map, a per-phase
+map written PLAN=...,BUILD=..."""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1507,7 +1520,9 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-007"
 consumers = ["external:git"]
 channel = "exit-code"
-data = "exit 0 admits the commit; nonzero refuses it"
+data = """
+invoked by git at commit with no argument: 0 admits the
+commit · nonzero refuses it"""
 version = "v1"
 status = "Drafted"
 interface_from_external = "B-01"
@@ -1519,7 +1534,10 @@ notes = """The FACING row for the hook floor, and it is deliberately separate fr
 owner = "CMP-007"
 consumers = ["external:git"]
 channel = "exit-code"
-data = "exit 0 releases the push; nonzero refuses it"
+data = """
+invoked by git before a push with the remote name and URL as
+arguments and the outgoing ref pairs on standard input: 0 releases the
+push · nonzero refuses it"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-04"
@@ -1680,7 +1698,19 @@ rationale = "A loop commit can be told apart from a person's only if every one s
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-007", "CMP-006"]
 channel = "call"
-data = "LOOP_TRAILER/LOOP_SESSION_ENV;format/parse_loop_trailer, loop_{trailer_refusal,writer_commit,lane_window}, reclaim_subject; mark_loop_process, with_loop_trailer, append_trailer"
+data = """
+request: a session; a commit message, with a session or none;
+a branch; or a lane's commit records oldest first (each its id, message,
+parents and tree), whether its claim carries the trailer, and the tree of
+each parent outside the range; answer: the trailer's key and the marker
+variable's name; for a session, its one trailer line, refused when the
+trailer grammar refuses the session; for a message, the session its last
+trailer names or none, a refusal naming the commit's subject or none, the
+message with the trailer joined to its trailer block or unchanged, and
+whether it is one of the loop's writers' commits for a branch; for a
+branch, the attended re-claim's subject, reclaim: <branch> (attended); for
+a lane, none when it was never marked, else the records the trailer rule
+judges"""
 version = "v1"
 status = "Drafted"
 notes = """source - provenance consumes no other module's surface; its one input beyond its arguments is the process environment. The marker crosses processes as an environment variable rather than as an argument: the loop sets it in its own process once per run and every child inherits it, which is what makes a commit made from a loop-started process known as the loop's without any launcher passing it on; the commit-msg hook reads it by name only to fail closed when the floor cannot run."""
@@ -1710,7 +1740,10 @@ rationale = """The commit-msg hook is a shell script and the trailer rule is Pyt
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "--loop-trailer MSGFILE: 0 unmarked, or a valid trailer naming the marked session · 1 marked and the trailer missing, malformed or naming another session"
+data = """
+--loop-trailer MSGFILE: 0 unmarked, or a valid trailer naming
+the marked session · 1 marked and the trailer missing, malformed or naming
+another session"""
 version = "v1"
 status = "Drafted"
 
@@ -2122,7 +2155,7 @@ rationale = "Keep provider event shapes in the adapter while retained bookkeepin
 owner = "CMP-007"
 consumers = ["CMP-007"]
 channel = "cli"
-data = "--path-triggered: run only path-declaring steps except smoke selected by the shared rung-or-change rule; ordinary gate plans also use the rule and retain smoke"
+data = "--path-triggered, taking no value"
 version = "v1"
 status = "Drafted"
 rationale = "The hook must select opted-in sensors without inheriting the full gate plan or copying its selection logic."

@@ -5,11 +5,13 @@
 #
 # Contracts: IF-135 — the seam this hook declares (process.md §8; row of record
 # in docs/requirements/interfaces.toml).
-# Contract IF-135: git invokes this hook before a push with the remote name and
-#     URL on argv and the outgoing ref pairs on stdin; exit 0 releases the push
-#     and any nonzero exit refuses it, naming the offending range on stderr.
-#     `git push --no-verify` skips the invocation, so the refusal binds only a
-#     session that routes through git's own floor.
+# Contract IF-135: invoked by git before a push with the remote name and URL as
+#     arguments and the outgoing ref pairs on standard input: 0 releases the
+#     push · nonzero refuses it
+#
+# A refusal names the offending ref's range (LLR-020). `git push --no-verify`
+# skips the hook, so the refusal binds only a session routed through git's own
+# floor.
 #
 # Publication is where a privacy leak becomes harmful and effectively
 # unrecallable (mirrors, caches), so an privacy-checked repo gets one last look at

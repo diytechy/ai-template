@@ -74,30 +74,27 @@ Component: CMP-008
 Contracts: IF-194 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-194: the loop's provenance vocabulary, by importer. `LOOP_TRAILER`
-    and `LOOP_SESSION_ENV` name the trailer key and the marker variable.
-    `format_loop_trailer(session)` renders the trailer line and raises
-    ValueError on a session the grammar refuses; `parse_loop_trailer(message)`
-    returns the session the message's LAST `Loop-Session` trailer names, or
-    None when it carries none or the last is malformed;
-    `loop_trailer_refusal(message, session)` returns a refusal naming the
-    commit's subject when the trailer is missing, malformed, or (with a
-    session given) names another session, else None. `loop_session()` reads the
-    marker, `mark_loop_process()` sets it once per run keeping a well-formed
-    inherited one, and `with_loop_trailer(message, session=None)` returns the
-    message with the trailer appended to its trailer block when a session is
-    given or the marker is set, and unchanged otherwise.
-    `loop_writer_commit(message, branch)` is True when the message carries a
-    well-formed trailer and a subject one of the loop's own writers composes
-    (`LOOP_WRITER_SUBJECTS`) for `branch`; `reclaim_subject(branch)` composes
-    the attended re-claim's subject, `reclaim: <branch> (attended)`;
-    `loop_lane_window(commits, claimed, branch, boundary)` takes a lane's
-    `(sha, message, parents, tree)` records oldest first, whether its claim
-    carries the trailer, and a map of each parent outside the range to its
-    tree, and returns None for a lane never marked or the records the trailer
-    rule judges: those inside the open window, which opens at a loop claim or
-    a loop-writer commit and closes at a re-claim (one parent, an unchanged
-    tree, this branch's subject, no `Loop-Session` trailer).
+Contract IF-194: request: a session; a commit message, with a session or none;
+    a branch; or a lane's commit records oldest first (each its id, message,
+    parents and tree), whether its claim carries the trailer, and the tree of
+    each parent outside the range; answer: the trailer's key and the marker
+    variable's name; for a session, its one trailer line, refused when the
+    trailer grammar refuses the session; for a message, the session its last
+    trailer names or none, a refusal naming the commit's subject or none, the
+    message with the trailer joined to its trailer block or unchanged, and
+    whether it is one of the loop's writers' commits for a branch; for a
+    branch, the attended re-claim's subject, reclaim: <branch> (attended); for
+    a lane, none when it was never marked, else the records the trailer rule
+    judges
+
+The bindings, by importer: `LOOP_TRAILER` and `LOOP_SESSION_ENV`;
+`format_loop_trailer(session)`, raising ValueError on a refused session;
+`parse_loop_trailer(message)`; `loop_trailer_refusal(message, session)`;
+`loop_session()` and `mark_loop_process()`; `with_loop_trailer(message,
+session=None)`; `loop_writer_commit(message, branch)` over
+`LOOP_WRITER_SUBJECTS`; `reclaim_subject(branch)`; and
+`loop_lane_window(commits, claimed, branch, boundary)`. What each answers when
+is LLR-247's and LLR-248's.
 """
 
 import os
