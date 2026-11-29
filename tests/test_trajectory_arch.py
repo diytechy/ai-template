@@ -465,10 +465,14 @@ def test_interface_coverage_warns(tmp_path):
     """Implements: TC-080"""
     # Multi-module arch-map with NO interfaces.csv -> "connectivity undeclared"
     # (the ruled opt-out, default-on posture), and the exit code is still 0.
+    # With no row at all, the one warning is for the whole inventory.
     write_arch(tmp_path, ARCH_2MOD)
     proc = run_traj(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "connectivity undeclared" in proc.stderr
+    assert (
+        "WARN - connectivity undeclared: the 2-module architecture declares no "
+        "interfaces" in proc.stderr
+    ), proc.stderr
 
 
 def test_interface_check_off_silences(tmp_path):
@@ -615,7 +619,9 @@ def test_interface_warns_never_fail_strict(tmp_path):
     write_arch(tmp_path, ARCH_2MOD)
     proc = run_traj(tmp_path, "--strict")
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "connectivity undeclared" in proc.stderr
+    # Printed as a warning in the strict mode too, never as an error.
+    assert "check_trajectory: WARN - connectivity undeclared" in proc.stderr
+    assert "ERROR - connectivity undeclared" not in proc.stderr
 
 
 def test_the_cover_is_each_call_rows_requestor_and_owner_pairs(tmp_path):

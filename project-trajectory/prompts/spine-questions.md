@@ -49,6 +49,13 @@
   overlapping into each other's decisions? One decision per row.
 - Read DOWNWARD. Do the test cases that claim to verify this row verify what it
   actually says — and does anything it says go unverified?
+- Read ACROSS to the interfaces. A design row, or at the system boundary an
+  SR, names in its `constrains` cell each interface whose behaviour its text
+  states: ask of each link whether the named interface carries what the row
+  constrains, judging the text against the interface's form. A TC names an
+  interface in `Verifies` only where some row it verifies does not already
+  constrain it. Every interface reaches a test case the harness runs through
+  such a row or such a TC (`docs/process.md` §8).
 - Read the wording as a closed obligation: a "should" that means "must", a
   threshold with no units, an actor left unnamed, an acceptance condition
   nobody could observe. Each is a finding that sends the row back, not a note.
@@ -247,7 +254,8 @@ Questions:
   artifact. Do not launder a concrete name upward
   into the SR to keep the LLR abstract. A row has no file, symbol or
   component cell: the code points up to it with an `Implements:` tag and its
-  placement is derived from the interfaces its verifying TCs name, so never
+  placement is derived from the interfaces its `constrains` cell names and
+  those its verifying TCs name, so never
   ask a row to name where it lives. No `shall` in an LLR — the SR states the obligation, the child
   decomposes it.
 - **A child adds detail.** If the LLR would merely re-word its parent, link

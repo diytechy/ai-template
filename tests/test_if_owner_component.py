@@ -383,5 +383,6 @@ def test_connectivity_warns_name_components_not_modules(tmp_path):
     out = arch_interfaces.interface_findings(tmp_path)
     text = "\n".join(out)
     assert "component 'CMP-001'" in text and "no IF-### row names it" in text
+    assert "connectivity undeclared: component 'CMP-001'" in text
     assert "component 'CMP-002' declares no Consumes seam" in text
     assert "module " not in text, text

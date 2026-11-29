@@ -56,6 +56,14 @@ call `trace.py` directly to iterate on a specific finding.
   Fill the field or correct the value.
 - **placeholder** (`--no-placeholders`) — a template `-000` example row survived;
   delete it once real rows exist.
+- **interface coverage** and **repeat** (in the `--strict` interface class) —
+  `interface coverage: IF-### ...` names an interface no test case the harness
+  runs reaches, and `repeat: TC-### names IF-### ...` a test case naming an
+  interface every row it verifies already constrains (the rule: process.md §8).
+  Add `constrains = ["IF-###"]` to the design row (at the system boundary, the
+  SR) whose text states the interface's behaviour, or name the interface in a
+  test case's `verifies`; drop a repeated name. `[checks] interfaces_check =
+  false` silences the coverage half.
 - **AC advisory** (`WARNING (advisory)`, warn-only — never fails a run) — an
   `AcceptanceCriteria` uses a comparative term (identical / indistinguishable /
   equivalent / "same as" / matches) without naming its predicate. Pin it: say

@@ -12646,8 +12646,11 @@ and the allowlist's hygiene and parse rules are deleted, with the names
    a retired name above from your own scripts or tests.
 
 **Kit-owned files — overwrite:** every file the kit ships under `scripts/`,
-`registries/interfaces.template.toml`, `PROCESS.md`, `PROCESS_OPTIONS.md` and
-`EXAMPLE.md`.
+`registries/interfaces.template.toml`, `PROCESS.md`, `PROCESS_OPTIONS.md`,
+`EXAMPLE.md`, `prompts/spine-questions.md` (§0 asks of each `constrains` link
+whether the interface carries what the row constrains), and
+`skills/spine-authoring/` and `skills/registry-hygiene/` (the relation and the
+two findings, each pointing at `PROCESS.md` §8).
 
 **Project-owned files — edit:** `docs/if-tc-coverage-allow` (delete); your
 test-case registry, as step 2 drops names; your own
