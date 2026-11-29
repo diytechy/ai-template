@@ -5,6 +5,8 @@ cut from `refactor_again` at `b912c3250`. `planmode = "single"`: this commit
 carries the plan alone, and nothing else changes until the coordinator's
 go-ahead.
 
+**Approved** by the coordinator on 2026-11-28, before any build: D1 to D8 confirmed as proposed (no row amended under D4; the size ratchet re-stamped with its measured figure and reason under D7).
+
 Read in full: the spec `docs/work/queued/WI-1083-trace-integrity-echo.md`
 (its coverage bound included); its scope critique
 `docs/reviews/2026-11-28-scope-critiques/WI-1083.md`; WI-1077's closed spec

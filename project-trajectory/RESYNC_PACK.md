@@ -13218,6 +13218,36 @@ cell in its column's type, so a conversion it made holds none.
 
 **Project-owned files — edit:** none.
 
+### The traceability check prints an acceptance-record finding once, under its own class [since b912c3250]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** On a run carrying `--strict`, `--strict-integrity` or
+both, `scripts/trace.py` printed each acceptance-record finding twice: as
+`FINDING (acceptance record): <message>`, and again, with the same message,
+as `FINDING (integrity): <message>`, because the record's findings count in
+the integrity class. The second line is gone: the finding prints once, as
+`FINDING (acceptance record): <message>`. The integrity class still counts
+it, so the summary line's `integrity=` and `acceptance-record=` counters,
+the exit code and what each flag gates are unchanged, and
+`docs/test/report.md` still lists it under Integrity. Every other integrity
+finding still prints as `FINDING (integrity)`. The integrity lines' cut
+line, `... +N more integrity finding(s) in the report`, now counts only the
+integrity findings the run left unprinted, so it no longer counts an
+acceptance-record finding printed above it. A run with neither flag is
+unchanged.
+
+**What to do.** Nothing, unless a script or test of yours reads
+`trace.py`'s output. One that matched an acceptance-record message after
+`FINDING (integrity): ` finds it after `FINDING (acceptance record): `
+now. One that counted `FINDING (integrity)` lines finds one fewer for each
+acceptance-record finding: count the `FINDING (acceptance record)` lines
+too, or read the summary line's `integrity=` counter.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
