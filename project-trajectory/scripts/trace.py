@@ -5315,7 +5315,8 @@ class Findings:
     # Filled after analyze() returns, for the same reason: the snapshot's
     # unanchored rule reads the `docs/archive/last_accepted/` tree. INTEGRITY
     # class since migration step 7 — it is also appended to `findings.integrity`
-    # there, and kept as its own list so the console can name the rule.
+    # there, and kept as its own list so the console can name the rule, printing
+    # each finding once, under that name.
     snapshot_findings: list = field(default_factory=list)
     # Filled after analyze() returns: the retirement records are files read
     # against git. Warn-first, so never in an exit code.
@@ -6400,13 +6401,31 @@ def _schema_note(schema, args):
     return ""
 
 
+def _less(items, printed):
+    """`items` without one occurrence of each entry of `printed`, in order:
+    exact by count, even where two findings share a message."""
+    left = list(printed)
+    kept = []
+    for item in items:
+        if item in left:
+            left.remove(item)
+        else:
+            kept.append(item)
+    return kept
+
+
 def _print_gating(findings, args, cap=10):
     """The gating findings `exit_code` composes, each class capped at `cap`
-    lines; the report holds the full lists. Split out of `render_console`."""
+    lines; the report holds the full lists. The acceptance record's findings
+    count in the integrity class but print under their own class
+    (`_print_flag_gated`, on exactly the runs this prints), so the integrity
+    lines, and the count of what their cap leaves out, exclude them: one line
+    per finding. Split out of `render_console`."""
+    integrity = _less(findings.integrity, findings.snapshot_findings)
     if args.strict:
         failing = [
             ("orphan", findings.orphans),
-            ("integrity", findings.integrity),
+            ("integrity", integrity),
             ("status", findings.status_findings),
             ("placeholder", findings.placeholders),
             ("schema", findings.schema),
@@ -6418,7 +6437,7 @@ def _print_gating(findings, args, cap=10):
             ("hat", findings.hat_dangling),
         ]
     elif args.strict_integrity:
-        failing = [("integrity", findings.integrity)]
+        failing = [("integrity", integrity)]
     else:
         failing = []
     for label, items in failing:
@@ -6435,8 +6454,8 @@ def _print_flag_gated(findings, args):
     the always-advisory pipes carry otherwise. An advisory never reaches the
     exit code (IF-144), so its line must not read as a failure. `--strict`
     gates all three; `--strict-integrity` gates the acceptance record alone,
-    since `main` joins it to the integrity class (and the gating printer then
-    repeats it under that name). The record keeps a loop of its own rather
+    since `main` joins it to the integrity class (where it counts, and is
+    printed only here). The record keeps a loop of its own rather
     than folding into the integrity cap because its message only makes sense
     under its own name: "accepted with no copy recording it" is a claim about
     the RECORD, not about a malformed row. Split out of `render_console`."""
