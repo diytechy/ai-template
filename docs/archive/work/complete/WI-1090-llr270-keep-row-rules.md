@@ -278,6 +278,37 @@ The runs' full output is in `D:/rt1090/breakage-s2.out` to `breakage-s6.out` (sc
    keep-warm lease, not the dispatcher's tick (its method's procedure
    line). Its expected clause is still asserted.
 
+**Review round 1** (over 87131a323..1e26b56e6): OpenAI Sol (gpt-6.1-sol, low, via codex exec) VERDICT: CHANGES-REQUESTED findings=2 (both test-determinism MINORs, fixed in a97941c15); Gemini Hydrogen (prose) VERDICT: APPROVE findings=0.
+
+- **N24** (`test_markers_fold_in_publication_order`) searched 1,000
+  candidate hashes for a publisher whose marker name sorted below a random
+  lease holder's, so `next()` could raise with the code correct. **Fix:**
+  the call's lease holder and the retirement's publisher are fixed
+  (`adjudicate:the-call`, `scope-retire:later`), chosen so the
+  retirement's marker name sorts before the bookkeeping's though it is
+  published after; the test asserts that order before relying on it. It
+  still proves the markers fold in publication order, not name order.
+- **N39** (`test_the_run_end_waits_out_a_ping_still_in_flight`) released
+  the ping on a 0.3-second timer, which could fire before the run's end
+  began to wait. **Fix:** the ping's runner waits on an event the run's
+  end sets from inside its join, so the ping can finish only once the
+  wait has begun; the test asserts the ping was alive when the wait began
+  and that its recording landed after it. No sleep-based timing.
+- **Red again against the original breakages:** markers folded by name,
+  `assert (10 == 30)`; the run's end joining for 0 s, `assert [] == [True]`.
+- **Determinism:** the two tests run 20 times in a shell loop (no repeat
+  or random-order plugin is installed): `20 runs of the two fixed tests:
+  20 passed, 0 failed`.
+- **Tests:** `tests/test_session_keep.py` whole, `213 passed in 28.00s`;
+  `run_menu.py smoke` once: the coverage line as above, `check_trajectory:
+  clean (1089 work item(s), 964 done (89%), 37 cancelled, graph acyclic).`,
+  `check_docs: OK - 3791 doc(s), 3874 intra-repo link(s), 0 broken.`,
+  `check_resync: OK, no shipped path changed`, `4129 passed, 3 skipped,
+  16 warnings in 124.91s (0:02:04)`, `smoke exit 0` (the CPU warning,
+  723.2 s against 540, is warn-only as before).
+- Only the two tests changed: no row, tag or evidence cell moved, and no
+  act is added.
+
 ## Context
 
 Filed on trunk on 2026-11-29 by the queue drill's coordinator, split out of
