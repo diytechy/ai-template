@@ -13218,6 +13218,45 @@ cell in its column's type, so a conversion it made holds none.
 
 **Project-owned files — edit:** none.
 
+### The carrier conversion refuses a row with an empty id cell [since 5c89676de]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** The default converting mode of `scripts/migrate_carrier.py`,
+`--check` and writing alike, refuses a loss it passed.
+
+**A row with an empty id cell is now refused.** A row of a comma-separated
+registry, on the spine (`system-requirements.csv`,
+`low-level-requirements.csv`, `test-cases.csv`) or off it (`open-items.csv`,
+`agents.csv`, `interfaces.csv`, `components.csv`), whose id cell was empty
+or blank while another of its cells held text, was dropped with no finding:
+the converted `.toml` lacked the row, and a writing run wrote it so. Such a
+row is now a finding naming the registry and the line of the file the row
+starts on, `LOSSY - <registry>: line <n>: a row with an empty <id column>
+cell`, for example `LOSSY - docs/requirements/system-requirements.csv: line
+3: a row with an empty SR-ID cell`, and the run exits 1 writing nothing. A
+line of nothing but commas is still skipped. A row with an empty id cell
+and cells past its header prints both lines.
+
+**What to do.** If a converting run now reports a row with an empty id
+cell, open that registry's `.csv` at the line it names. Give the row the id
+it should have, or delete the line if the registry should not hold it. Run
+`python <kit>/scripts/migrate_carrier.py --root . --check` until it reports
+`round-trip clean.`, then run it without `--check`.
+
+If your registries were converted before this change, a row with an empty
+id cell was dropped from the converted `.toml` with no finding. To find
+any: in a scratch copy of the repository, bring back each registry's `.csv`
+(`git show <commit before the conversion>:<source path> > <source path>`)
+and run `python <kit>/scripts/migrate_carrier.py --root <scratch copy>
+--check`. Each `a row with an empty ... cell` line names a row your `.toml`
+lacks; carry its cells into the registry by hand, under the id it should
+have had. Nothing to do if no such line appears.
+
+**Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

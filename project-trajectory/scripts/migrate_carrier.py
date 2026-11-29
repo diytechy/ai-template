@@ -487,18 +487,34 @@ def _past_header(first, extra, width):
     return "{!r}: {} cell(s) past the {}-column header".format(first, extra, width)
 
 
+def _empty_id(line, id_col):
+    """The finding for the record starting on source line `line` whose
+    `id_col` cell is empty while another of its cells holds text (WI-1089).
+    Named by its line, since it has no id to name. ONE wording for both
+    branches: each keeps only the rows carrying an id, and the emitter, the
+    comparison and the raw id leg all key on the id, so none of them would
+    ever see the row or its cells."""
+    return "line {}: a row with an empty {} cell".format(line, id_col)
+
+
 def _read_spine_csv(rel, src, id_col):
     """`(header, rows, findings)` for one spine CSV: the rows carrying an id,
     in file order, and one finding, prefixed by `rel`, per record carrying a
-    cell past its header, as the off-spine branch reports it (WI-1085)."""
-    reader = _kitspine.csv_reader(src.read_text(encoding="utf-8-sig", errors="replace"))
+    cell past its header (WI-1085) and per record with an empty id cell and
+    another cell holding text (WI-1089), as the off-spine branch reports
+    each."""
+    text = src.read_text(encoding="utf-8-sig", errors="replace")
+    # The preamble lines `csv_body` cuts, so a line named below is the file's.
+    skipped = text.count("\n") - _kitspine.csv_body(text).count("\n")
+    reader = _kitspine.csv_reader(text)
     header = list(reader.fieldnames or [])
     rows, findings = [], []
     for row in reader:
-        extra = row.get(None)
+        extra = row.get(None) or []
+        cells = [row[h] or "" for h in header] + extra
         # A record whose every cell is blank is no row: the off-spine record
         # split skips it too, before its length check.
-        if extra and any(cell.strip() for cell in extra + [row[h] for h in header]):
+        if extra and any(cell.strip() for cell in cells):
             findings.append(
                 "{}: {}".format(
                     rel, _past_header(row[header[0]], len(extra), len(header))
@@ -506,6 +522,11 @@ def _read_spine_csv(rel, src, id_col):
             )
         if (row.get(id_col) or "").strip():
             rows.append(row)
+        elif any(cell.strip() for cell in cells):
+            # It starts on the line its record ends on, less the line breaks
+            # inside its quoted cells.
+            line = skipped + reader.reader.line_num - sum(c.count("\n") for c in cells)
+            findings.append("{}: {}".format(rel, _empty_id(line, id_col)))
     return header, rows, findings
 
 
@@ -533,7 +554,7 @@ def read_csv_records(text, id_col):
     reader = csv.reader(io.StringIO(text))
     header, rows, comments, findings, prev = [], [], [], [], 0
     for record in reader:
-        raw = "\n".join(lines[prev : reader.line_num]).rstrip("\r")
+        start, raw = prev + 1, "\n".join(lines[prev : reader.line_num]).rstrip("\r")
         prev = reader.line_num
         if not header:
             header = list(record)
@@ -554,6 +575,9 @@ def read_csv_records(text, id_col):
         row = dict(zip(header, record))
         if (row.get(id_col) or "").strip():
             rows.append(row)
+        else:
+            # Every cell blank was skipped above, so another cell holds text.
+            findings.append(_empty_id(start, id_col))
     return header, rows, comments, findings
 
 

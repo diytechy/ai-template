@@ -1361,3 +1361,51 @@ def test_each_corruption_class_sr_147_names_is_refused_exit_1_writing_nothing(
     ]
     assert not src.with_suffix(".toml").exists()
     assert src.read_text(encoding="utf-8") == SR_147_CSV
+
+
+# A row with an empty id cell, on the spine and off it, and the one line each
+# branch prints for it. Each follows a keyed row whose quoted cell spans two
+# lines and a line of nothing but separators, and spans two lines itself, so
+# the line named is the file's line the row starts on (the spine's after a
+# preamble line its reader cuts).
+EMPTY_ID = {
+    "docs/requirements/system-requirements.csv": (
+        "# a preamble line\n"
+        "SR-ID,Title,Status\n"
+        'SR-001,"Adder\nsecond line",Accepted\n'
+        ",,\n"
+        ',"Orphan\nsecond line",Accepted\n',
+        "line 6: a row with an empty SR-ID cell",
+    ),
+    "docs/requirements/open-items.csv": (
+        "OI-ID,Title,Status\n"
+        'OI-1,"t\nsecond line",pending\n'
+        ",,\n"
+        ',"orphan\nsecond line",pending\n',
+        "line 5: a row with an empty OI-ID cell",
+    ),
+}
+
+
+def test_a_row_with_an_empty_id_cell_is_refused_on_both_branches_and_a_line_of_separators_is_skipped(
+    tmp_path, capsys
+):
+    """A row whose id cell is empty while another of its cells holds text is
+    a LOSSY finding naming the registry and the line the row starts on, worded
+    the same on the spine as off it, and the run exits 1 writing nothing: each
+    branch keyed only the rows carrying an id, so the row and its cells were
+    dropped with no finding. A line of nothing but separators is still no row
+    and no finding."""
+    for index, (rel, (text, lost)) in enumerate(EMPTY_ID.items()):
+        root = tmp_path / str(index)
+        (root / rel).parent.mkdir(parents=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="")
+        assert mc.main(["--root", str(root)]) == 1, rel
+        captured = capsys.readouterr()
+        assert "{} -> ".format(rel) in captured.out and "(1 rows, " in captured.out
+        assert captured.err.splitlines() == [
+            "migrate_carrier: LOSSY - {}: {}".format(rel, lost),
+            "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip",
+        ], rel
+        assert list(root.rglob("*.toml")) == [], rel
+        assert (root / rel).read_text(encoding="utf-8") == text, rel
