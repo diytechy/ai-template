@@ -195,6 +195,29 @@ def test_an_injected_second_measure_reports_beside_complexity_in_one_report(
 
 
 @pytest.mark.parametrize(
+    "part", [pytest.param("", id="empty-part"), pytest.param(None, id="no-part")]
+)
+def test_a_measure_that_cannot_name_the_part_it_worsened_cannot_join_the_report(
+    tmp_path, cr, capsys, monkeypatch, part
+):
+    """Implements: TC-249"""
+    # LLR-256: a measure cannot join until it can name the part it worsened.
+    # An injected adapter reporting a worsening with no part is refused by the
+    # report, naming the measure, and nothing is printed as a worsening.
+    repo = make_repo(tmp_path / "repo", _profile("complexity, notes"))
+    stage_module(repo, TANGLED_WORSE)
+
+    def notes(root, change):
+        return [(part, "2 lines, was 0 (+2)")]
+
+    monkeypatch.setitem(cr.MEASURES, "notes", notes)
+    refusal = "measure 'notes' reported a worsening without naming the part"
+    with pytest.raises(ValueError, match=refusal):
+        cr.main(["--root", str(repo)])
+    assert "worsened" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
     "profile", ["[readability]\nmeasures =\n", "[paths]\nsrc = src\n"]
 )
 def test_a_profile_declaring_no_measure_prints_one_line_and_exits_zero(
@@ -363,6 +386,7 @@ def test_the_stack_profile_contract_names_the_readability_section():
         if not ln.startswith("#") or ln.strip() == "#":
             break
         contract.append(ln)
-    assert any("`[readability]`" in ln for ln in contract), contract
+    # The form names the section by its header (WI-1025: the body is the form).
+    assert any("[readability]" in ln for ln in contract), contract
     template = (SCRIPTS.parent / "stack.ini.template").read_text(encoding="utf-8")
     assert "\n[readability]\n" in template

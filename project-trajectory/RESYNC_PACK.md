@@ -13380,6 +13380,39 @@ internal capital, or followed by `(`) a name the shipped scripts define. The
 cells as step 1 writes them, and its header's `data` paragraph if you keep the
 template's), your bodies and your design rows as steps 2 to 5 change them.
 
+### The kit's checks', generators' and run menu's contract bodies are their forms [since f8b91907a]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's fifth entry, second part; apply it after the entry above. It
+changes no behaviour.)*
+
+**What changed.** The `Contract IF-###:` bodies in the kit's check,
+generator, run-menu, session and guard scripts, in its two hooks, its
+dev-setup template and three directory READMEs (`scripts/README.md`,
+`registries/README.md`, `skills/README.md`) now state each interface's form
+alone. The behaviour those bodies described (which value when, a refusal, a
+side effect) is stated in the kit's design rows and, for each interface, in
+the kit's interface reference. No exit code, output or command line changed:
+each changed script's code is the same with its docstring set aside, and the
+hooks and the dev-setup template differ only in comment lines. Twenty-five of
+the changed scripts build their `--help` text from their docstring: the
+contract paragraphs in that help text now state forms alone, no longer the
+behaviour sentences, and the help prose around them is unchanged.
+Thirteen statements the kit's coordinator granted as docstring exceptions stay
+as plain prose beside the bodies, claimed by no design row.
+
+**What to do.** Nothing is required. A project that copied a kit body's text
+into its own registry's `data` cell regenerates that cell (the entry above,
+step 1). Read the behaviour a kit script's contract paragraphs used to state
+in the kit's design rows or its interface reference.
+
+**Kit-owned files — overwrite:** the changed files under `scripts/` (their
+docstrings only), `hooks/pre-commit` and `hooks/pre-push` (comments only),
+`scripts/dev-setup.template.sh` (comments only), `scripts/README.md`,
+`registries/README.md`, `skills/README.md`.
+
+**Project-owned files:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

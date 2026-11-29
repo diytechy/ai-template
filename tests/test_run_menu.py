@@ -7,9 +7,13 @@ these also cover Windows/POSIX quoting.
 """
 
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+import types
+from pathlib import Path
 
 import pytest
 
@@ -125,6 +129,7 @@ def test_menu_does_not_hang_on_closed_stdin(repo):
 
 
 def test_menu_quit_is_clean(repo):
+    """Implements: TC-047"""
     proc = _run([], repo, stdin="q\n")
     assert proc.returncode == 0
     assert not (repo / "args.txt").exists()  # nothing launched
@@ -142,6 +147,7 @@ def test_absent_run_section_prints_guidance_and_exits_1(tmp_path):
 
 
 def test_absent_stack_ini_prints_guidance_and_exits_1(tmp_path):
+    """Implements: TC-047"""
     proc = _run(["serve"], tmp_path)  # no docs/stack.ini at all
     assert proc.returncode == 1
     assert "no run capabilities declared" in proc.stderr
@@ -149,6 +155,7 @@ def test_absent_stack_ini_prints_guidance_and_exits_1(tmp_path):
 
 def test_list_on_empty_run_is_empty_and_exit_0(tmp_path):
     # The agent surface degrades to zero lines (not guidance prose on stdout).
+    """Implements: TC-047"""
     _write_stack(tmp_path, "")
     proc = _run(["--list"], tmp_path)
     assert proc.returncode == 0
@@ -232,6 +239,7 @@ def test_shell_quoting_sanity(tmp_path):
     ],
 )
 def test_trailing_data_arg_reaches_program_as_one_literal_token(repo, arg):
+    """Implements: TC-047"""
     proc = _run(["serve", arg], repo)
     assert proc.returncode == 0, proc.stderr
     args = (repo / "args.txt").read_text(encoding="utf-8").splitlines()
@@ -357,3 +365,148 @@ def test_the_posix_shim_runs_exactly_the_interpreter_it_names(tmp_path, name):
     executable, prefix = proc.stdout.splitlines()
     assert os.path.samefile(executable, exe), (executable, exe)
     assert os.path.samefile(prefix, venv), (prefix, venv)
+
+
+# --- a launch's search path under a simulated platform (LLR-047) --------------
+
+
+def _shim_seen(path, modes):
+    """One file of a launch's first PATH directory, as the line would find it:
+    (is a link, the mode the menu gave it, its text when it is no link)."""
+    link = path.is_symlink()
+    return link, modes.get(str(path), 0), None if link else path.read_text("utf-8")
+
+
+def _menu_seen_as(monkeypatch, tmp_path, os_name):
+    """run_menu with its platform test reading `os_name` and its shell launch
+    recorded instead of run, so either platform's branch runs here without the
+    other OS. Temporary directories go under `tmp_path/tmp`. Returns the module
+    and the list each launch appends to: the PATH entries handed to the child
+    and, read while the child would be running, the files of the first entry
+    when that entry is a temporary directory (name -> `_shim_seen`)."""
+    run_menu = load_script("run_menu")
+    seen_os = types.SimpleNamespace(**vars(os))
+    seen_os.name = os_name
+    monkeypatch.setattr(run_menu, "os", seen_os)
+    scratch_root = tmp_path / "tmp"
+    scratch_root.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(scratch_root))
+    modes = {}
+    real_chmod = Path.chmod
+
+    def chmod(path, mode, **kw):
+        modes[str(path)] = mode
+        return real_chmod(path, mode, **kw)
+
+    monkeypatch.setattr(Path, "chmod", chmod)
+    children = []
+
+    def run(line, shell, env):
+        path = env["PATH"].split(os.pathsep)
+        first = Path(path[0])
+        files = {}
+        if first.parent == scratch_root:
+            files = {p.name: _shim_seen(p, modes) for p in first.iterdir()}
+        children.append({"line": line, "path": path, "files": files})
+        return types.SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(run_menu, "subprocess", types.SimpleNamespace(run=run))
+    return run_menu, children
+
+
+def test_on_windows_a_launch_puts_the_interpreters_own_directory_first(
+    monkeypatch, tmp_path
+):
+    """Implements: TC-047"""
+    # Simulated Windows: the directory first on the line's PATH is the one
+    # holding the interpreter the menu runs on, ahead of the inherited PATH.
+    run_menu, children = _menu_seen_as(monkeypatch, tmp_path, "nt")
+    rest = str(tmp_path / "rest")
+    monkeypatch.setenv("PATH", rest)
+    assert run_menu.launch("python -V", []) == 0
+    (child,) = children
+    assert child["path"] == [os.path.dirname(sys.executable), rest], child["path"]
+
+
+def test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first(
+    monkeypatch, tmp_path
+):
+    """Implements: TC-047"""
+    # Simulated POSIX (no shell is run): each launch puts first on its line's
+    # PATH a new temporary directory, gone once the line has run, holding
+    # executable `python` and `python3` files, not links, each exec'ing the
+    # menu interpreter by its exact path.
+    run_menu, children = _menu_seen_as(monkeypatch, tmp_path, "posix")
+    rest = str(tmp_path / "rest")
+    monkeypatch.setenv("PATH", rest)
+    assert [run_menu.launch("python3 -V", []) for _ in range(2)] == [0, 0]
+    firsts = [child["path"][0] for child in children]
+    assert len(set(firsts)) == 2, firsts
+    for child in children:
+        first = Path(child["path"][0])
+        assert child["path"][1:] == [rest], child["path"]
+        assert first.parent == tmp_path / "tmp" and not first.exists(), first
+        assert sorted(child["files"]) == ["python", "python3"], child["files"]
+        for link, mode, text in child["files"].values():
+            assert not link and mode & 0o111, (link, oct(mode))
+            head, line = text.splitlines()
+            assert head == "#!/bin/sh", head
+            assert shlex.split(line) == ["exec", sys.executable, "$@"], line
+
+
+# --- WI-1025: the run menu's bodies, moved to LLR-047 -------------------------
+
+
+def test_the_menu_asks_again_after_a_pick_naming_no_capability(repo):
+    """Implements: TC-047"""
+    proc = _run([], repo, stdin="9\nnope\n1\n")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.count("not a valid choice") == 2, proc.stdout
+    assert (repo / "args.txt").read_text(encoding="utf-8").splitlines() == ["served"]
+
+
+def test_the_menu_quits_on_quit_and_on_an_empty_pick(repo):
+    """Implements: TC-047"""
+    for pick in ("quit\n", "\n"):
+        proc = _run([], repo, stdin=pick)
+        assert proc.returncode == 0, (pick, proc.stdout + proc.stderr)
+        assert not (repo / "args.txt").exists(), pick
+
+
+def test_an_unknown_name_is_reported_with_the_declared_names(repo):
+    """Implements: TC-047"""
+    proc = _run(["nope"], repo)
+    assert proc.returncode == 2
+    assert "Declared: serve, build" in proc.stderr, proc.stderr
+    assert proc.stdout == ""
+
+
+def test_a_named_stack_profile_is_the_one_read(repo, tmp_path):
+    """Implements: TC-047"""
+    other = tmp_path / "other.ini"
+    other.write_text(
+        "[run]\nship = {py} echo_args.py shipped\n".format(py=PY), encoding="utf-8"
+    )
+    proc = _run(["--file", str(other), "--list"], repo)
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == "ship\t\n", proc.stdout
+
+
+def test_a_stack_profile_that_will_not_parse_exits_1(tmp_path):
+    """Implements: TC-047"""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "stack.ini").write_text(
+        "this is not a section header\n", encoding="utf-8"
+    )
+    proc = _run(["--list"], tmp_path)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "malformed" in proc.stderr
+
+
+def test_an_empty_run_section_prints_guidance_for_the_menu_and_a_named_launch(tmp_path):
+    """Implements: TC-047"""
+    _write_stack(tmp_path, "")
+    for argv in ([], ["serve"]):
+        proc = _run(argv, tmp_path)
+        assert proc.returncode == 1, (argv, proc.stdout + proc.stderr)
+        assert "no run capabilities declared" in proc.stderr, argv

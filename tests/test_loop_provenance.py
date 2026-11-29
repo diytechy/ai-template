@@ -120,6 +120,50 @@ def test_format_and_parse_round_trip():
         raise AssertionError("formatted a malformed session {!r}".format(bad))
 
 
+def test_the_trailer_check_exits_1_printing_the_refusal_only_for_a_marked_bad_message(
+    tmp_path,
+):
+    # The harness's trailer check over a message file: exit 1 with the refusal
+    # printed when the marker is set and the trailer is missing; exit 0 for the
+    # same message unmarked, and for a marked message carrying its trailer
+    # (WI-1025: LLR-247's exit codes, driven exactly).
+    bare = tmp_path / "bare.msg"
+    bare.write_text("fix the widget\n", encoding="utf-8")
+    good = tmp_path / "good.msg"
+    good.write_text(_trailered("fix the widget") + "\n", encoding="utf-8")
+
+    def check(msg, marked):
+        env = {k: v for k, v in os.environ.items() if k != MARK}
+        if marked:
+            env[MARK] = SESSION
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS / "check.py"), "--loop-trailer", str(msg)],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=str(tmp_path),
+        )
+
+    refused = check(bare, marked=True)
+    assert refused.returncode == 1, refused.stdout + refused.stderr
+    assert "fix the widget" in refused.stderr, refused.stderr
+    assert check(bare, marked=False).returncode == 0
+    assert check(good, marked=True).returncode == 0
+
+
+def test_marking_a_run_keeps_a_well_formed_inherited_marker_and_replaces_a_malformed_one():
+    # One marker per run: an inherited well-formed marker is the same run and is
+    # kept; a malformed one is replaced, and none at all is set (WI-1025: the
+    # provenance body's clause, moved to LLR-247).
+    kept = {MARK: SESSION}
+    assert provenance.mark_loop_process(kept) == SESSION and kept[MARK] == SESSION
+    for inherited in ("not a session!", None):
+        env = {} if inherited is None else {MARK: inherited}
+        marked = provenance.mark_loop_process(env)
+        assert marked != inherited and env[MARK] == marked
+        assert provenance.parse_loop_trailer(_trailered("fix", marked)) == marked
+
+
 def test_the_trailer_joins_the_existing_trailer_block_git_reads(tmp_path):
     # Git reads trailers from the LAST paragraph only, so appending a new
     # paragraph after `WI: WI-401` would hide the WI trailer from every
@@ -359,6 +403,42 @@ def test_a_child_the_loops_main_entry_starts_sees_the_marker(tmp_path):
         assert provenance.parse_loop_trailer(message) == seen[0], message
     # ...and the person's shell that launched it never held one.
     assert MARK not in os.environ
+
+
+class _ReachedTheDials(Exception):
+    """Raised by the stand-in dial resolver: the loop's main entry has passed
+    the point where it marks its run, and nothing after it needs to run."""
+
+
+def test_the_loops_main_entry_marks_its_process_only_outside_interactive_mode(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-242"""
+    # An interactive sitting is a person at the keyboard, so the loop's main
+    # entry leaves its process unmarked there and the sitting's commits read as
+    # the person's. Driven in-process up to the dial resolver, the first step
+    # after the marking, which reads the marker and stops the run. The
+    # non-interactive launch is the control proving the stop lies past the
+    # marking (its child-process side is the subprocess test above).
+    loop = load_script("agent_loop")
+    seen = []
+
+    def stop_at_the_dials(args, docs):
+        seen.append(os.environ.get(MARK))
+        raise _ReachedTheDials
+
+    monkeypatch.setattr(loop, "_utf8_console", lambda: None)
+    monkeypatch.setattr(loop.kcommit_hooks, "hooks_refusal", lambda root: None)
+    monkeypatch.setattr(loop.agent_common, "LAUNCHED_SCRIPTS_FINGERPRINT", "launch")
+    monkeypatch.setattr(loop, "resolve_coordinator_dials", stop_at_the_dials)
+    for flags, marked in ((["--interactive"], False), ([], True)):
+        monkeypatch.delenv(MARK, raising=False)
+        argv = ["agent_loop.py", "--root", str(tmp_path), *flags]
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(_ReachedTheDials):
+            loop.main()
+        assert (seen[-1] is not None) == marked, (flags, seen)
+        assert (MARK in os.environ) == marked, flags
 
 
 def test_the_launcher_scripts_never_set_the_marker():

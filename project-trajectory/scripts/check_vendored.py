@@ -29,27 +29,21 @@ Component: CMP-007
 
 Contracts: IF-016, IF-036 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-016: an adopting repo runs this CLI and reads what it prints. Each
-    vendored file that does not match its pinned upstream gets one line —
-    `check_vendored: WARN - vendored file missing: <path>`, or a drift line
-    naming the local path and the upstream it was compared against — and the
-    run closes on one summary line: OK when every copy matches, a finding count
-    when it does not, `FAIL` only under `--strict`. Warn-first is the default
-    posture: drift exits 0 unless `--strict` is passed. Nothing is fetched into
-    the workspace and nothing is auto-updated — the comparison is in memory,
-    and a fetch failure degrades to a clean per-file skip, so an offline run or
-    a CI without egress reports the same shape rather than blocking. An absent
-    manifest, or one declaring no files, prints its reason and exits 0.
+Contract IF-016: one line per missing or drifted copy, check_vendored: WARN -
+    vendored file missing: <path> or a line naming the local path and the
+    upstream it was compared with; one check_vendored: skipped <path> line per
+    copy whose source could not be fetched, giving the reason; then one summary
+    line, OK, a finding count, or FAIL under the strict flag
 
-Contract IF-036: our reading of the upstream sources, stated here because
-    the upstream's header is not ours to write. The manifest
-    (`docs/guardrails/UPSTREAM` by default) declares a raw URL base and one
-    `<local path> <upstream path>` pair per vendored file; each upstream is
-    fetched over HTTPS with a timeout and compared to the local copy by
-    content digest, line endings canonicalised for text so a checkout's CRLF
-    is not drift. A fetch that fails for any network reason is reported by
-    name as unverified, never counted as drift; an absent manifest, or one
-    declaring no files, prints its reason and exits 0.
+Contract IF-036: our reading of the upstream sources: the manifest's base =
+    <raw URL base> line and one <local path> = <upstream path> line per
+    vendored copy; each upstream fetched over HTTPS from the base and its path
+
+IF-016's default manifest is `docs/guardrails/UPSTREAM`. What is printed and
+which code is returned when, and how a copy is compared with its upstream,
+are LLR-022's. One statement stays here as prose
+granted by the coordinator (WI-1025 slice 2, D7): each upstream is
+fetched with a timeout.
 """
 
 import argparse

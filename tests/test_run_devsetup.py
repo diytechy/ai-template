@@ -281,6 +281,115 @@ def test_no_form_of_run_starts_the_menu_below_the_floor(tmp_path, entry, args):
         assert _handed(call, flag) == "", call
 
 
+# --- every run launcher: the venv first, and the repository root (LLR-047) -------
+
+# Each launcher family: the live root copy this repository runs on itself and
+# the kit template an adopter is scaffolded, with where each runs the menu.
+RUN_FAMILIES = {
+    "live": (ROOT, "run.", "project-trajectory/scripts/run_menu.py"),
+    "template": (SCRIPTS, "run.template.", "scripts/run_menu.py"),
+}
+
+# A menu stub reporting the interpreter it runs on and the directory it runs in.
+WHERE_STUB = (
+    "import os, sys\n"
+    'print("MENU-UNDER", sys.executable)\n'
+    'print("MENU-AT", os.getcwd())\n'
+)
+
+
+def _family_root(tmp_path, family):
+    """`_launcher_root`'s scratch root (the recording stub dev-setup, a
+    declared [run] section) holding `family`'s three run launchers, with
+    WHERE_STUB where that family's launchers run the menu."""
+    root = _launcher_root(tmp_path)
+    source, stem, menu = RUN_FAMILIES[family]
+    for name in ("run.sh", "run.command", "run.cmd"):
+        shutil.copyfile(source / name.replace("run.", stem), root / name)
+    (root / menu).parent.mkdir(parents=True, exist_ok=True)
+    (root / menu).write_text(WHERE_STUB, encoding="utf-8")
+    return root
+
+
+def _started_by_path(root, entry):
+    """The argv that starts `entry` by its absolute path from any directory:
+    cmd.exe for run.cmd (the Windows launcher), sh for the other two."""
+    if entry != "run.cmd":
+        return [_sh(), (root / entry).as_posix()]
+    if not WINDOWS:
+        pytest.skip("run.cmd is the Windows launcher")
+    return ["cmd", "/d", "/c", str(root / entry)]
+
+
+def _run_with_floor_passing_path(argv, cwd, tmp_path, stdin=""):
+    """Run `argv` in `cwd` with a floor-passing interpreter first on PATH for
+    every ordinary candidate (the WI-475 fakes: the real interpreter, which
+    reports its own path) and no virtual environment inherited."""
+    from test_launcher_interpreter import NEW, _write_fake_bin
+
+    fake = _write_fake_bin(tmp_path / "bin", NEW, "NEW")
+    env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ.get("PATH", ""))
+    env.pop("VIRTUAL_ENV", None)
+    env.pop("PYTHONHOME", None)
+    return subprocess.run(
+        argv,
+        cwd=str(cwd),
+        env=env,
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+
+
+@pytest.mark.parametrize("family", sorted(RUN_FAMILIES))
+@pytest.mark.parametrize("entry", ["run.sh", "run.command", "run.cmd"])
+def test_a_run_launcher_takes_the_repository_venv_before_its_ordinary_search(
+    tmp_path, entry, family
+):
+    """Implements: TC-047"""
+    # A real .venv in the root, and a floor-passing interpreter first on PATH
+    # for each ordinary candidate: the launcher resolves the venv's
+    # interpreter, and the menu runs on exactly that path.
+    root = _family_root(tmp_path, family)
+    argv = _started_by_path(root, entry)
+    subprocess.run(
+        [sys.executable, "-m", "venv", "--without-pip", str(root / ".venv")],
+        check=True,
+        capture_output=True,
+    )
+    venv_python = root / ".venv" / ("Scripts/python.exe" if WINDOWS else "bin/python")
+    proc = _run_with_floor_passing_path(argv + ["hello"], root, tmp_path)
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 0, out
+    ran_on = os.path.normcase(os.path.abspath(_menu_under(proc.stdout)))
+    assert ran_on == os.path.normcase(str(venv_python)), (ran_on, out)
+
+
+@pytest.mark.parametrize("family", sorted(RUN_FAMILIES))
+@pytest.mark.parametrize("entry", ["run.sh", "run.command", "run.cmd"])
+def test_a_bare_run_started_elsewhere_checks_and_opens_its_menu_at_the_root(
+    tmp_path, entry, family
+):
+    """Implements: TC-047"""
+    # Started by its path from another directory, a bare run changes to the
+    # repository root: the readiness operation and the menu both run there.
+    root = _family_root(tmp_path, family)
+    argv = _started_by_path(root, entry)
+    stdin = "\r\n" if entry == "run.cmd" else ""  # run.cmd's closing pause
+    if entry == "run.cmd":
+        _powershell()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    proc = _run_with_floor_passing_path(argv, elsewhere, tmp_path, stdin=stdin)
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 0, out
+    (call,) = _trace(root)
+    assert Path(call.split(" cwd=", 1)[1].strip()).name == root.name, call
+    at = [x.split(" ", 1)[1] for x in proc.stdout.splitlines() if x[:8] == "MENU-AT "]
+    assert len(at) == 1 and os.path.samefile(at[0].strip(), root), (at, out)
+
+
 # Each run launcher beside the dev-setup whose runtime search it must match.
 SEARCH_PAIRS = [
     (ROOT / "run.cmd", ROOT / "scripts" / "dev-setup.ps1"),
@@ -662,6 +771,48 @@ def test_the_check_for_run_checks_only_the_interpreter_it_is_handed(
     assert "[ok]      runtime" in out, out
 
 
+@pytest.mark.parametrize("family", ["sh", "ps1"])
+def test_the_check_for_run_refuses_a_handed_interpreter_below_the_floor(
+    scaffold_root, tmp_path, family
+):
+    """Implements: TC-343"""
+    # LLR-320: handed an interpreter below the runtime floor, the readiness
+    # operation exits 1 with the step to take, in both forms, although a 3.11+
+    # (this one) is first on PATH. The stand-in is the WI-475 fake: the real
+    # interpreter with only `sys.version_info` set to 3.8, so the floor is the
+    # one thing that can reject it.
+    from test_launcher_interpreter import OLD, _write_fake_bin
+
+    fake = _write_fake_bin(tmp_path / "bin", OLD, "OLD")
+    if family == "sh":
+        argv = [_sh(), "scripts/dev-setup.sh", "--for-run", "--python"]
+        argv.append((fake / "python3").as_posix())
+    elif WINDOWS:
+        argv = [_powershell(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+        argv += [
+            "scripts/dev-setup.ps1",
+            "-ForRun",
+            "-Python",
+            str(fake / "python.cmd"),
+        ]
+    else:
+        pytest.skip("the PowerShell dev-setup on Windows")
+    here = os.path.dirname(sys.executable)
+    proc = subprocess.run(
+        argv,
+        cwd=str(scaffold_root),
+        capture_output=True,
+        text=True,
+        input="",
+        env=_devsetup_env(PATH=here + os.pathsep + os.environ.get("PATH", "")),
+        timeout=180,
+    )
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 1, out
+    assert "[missing] runtime" in out and "still missing" in out, out
+    assert "FAKE-OLD ran" not in out, out
+
+
 def test_piped_menu_input_survives_the_check(scaffold_root):
     """Implements: TC-342, TC-343"""
     sh = _sh()
@@ -949,6 +1100,34 @@ def test_without_git_the_check_reports_it_missing_and_the_run_reaches_its_menu(
     run = ["cmd", "/d", "/c", str(scaffold_root / "run.cmd")]
     code, out = _without_git(run, scaffold_root, "1\r\n\r\n")
     assert code == 0 and "menu-ran" in out, out
+
+
+@pytest.mark.skipif(not WINDOWS, reason="a PATH with Git's shell but no Git")
+def test_without_git_the_posix_check_for_run_reports_it_and_keeps_its_result(
+    scaffold_root,
+):
+    """Implements: TC-343"""
+    # LLR-320, the POSIX form beside the PowerShell one above: with a working
+    # runtime handed and no Git on PATH (Git for Windows' shell directory holds
+    # sh and its tools but no git), the readiness operation reports git
+    # missing, reaches its runtime result and exits 0 with it.
+    sh = _sh()
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PATH", "CI")}
+    env["PATH"] = os.pathsep.join([os.path.dirname(sh), _path_without_git()])
+    env.pop("VIRTUAL_ENV", None)
+    assert shutil.which("git", path=env["PATH"]) is None, env["PATH"]
+    proc = subprocess.run(
+        [sh, "scripts/dev-setup.sh", "--for-run", "--python", sys.executable],
+        cwd=str(scaffold_root),
+        env=env,
+        input="",
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 0, out
+    assert "[missing] git" in out and "[ok]      runtime" in out, out
 
 
 @pytest.mark.skipif(not WINDOWS, reason="the PowerShell dev-setup on Windows")

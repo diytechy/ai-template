@@ -12,7 +12,14 @@ Implements: TC-042
 
 import json
 
-from conftest import SCRIPTS, make_minimal_project, run_py, set_process_key
+import llr_tree_fixtures as tree_fx
+from conftest import (
+    SCRIPTS,
+    load_script,
+    make_minimal_project,
+    run_py,
+    set_process_key,
+)
 
 
 def okf(root, *args):
@@ -427,3 +434,132 @@ def test_okf_step_wired_at_g3(scaffold):
     # held to its regeneration.
     threshold = next(s[3] for s in allg if s[0] == "okf")
     assert threshold == "DevStg-Impl"
+
+
+# --- WI-1025: the bundle bodies' clauses, moved to LLR-039 --------------------
+
+
+def _bundle_bytes(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(bundle(root).rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_the_freshness_check_writes_nothing(scaffold):
+    make_minimal_project(scaffold)
+    assert okf(scaffold).returncode == 0
+    (bundle(scaffold) / "system-requirements" / "SR-001.md").unlink()
+    srs = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    srs.write_text(
+        srs.read_text(encoding="utf-8").replace("Addition", "Summation"),
+        encoding="utf-8",
+    )
+    before = _bundle_bytes(scaffold)
+    stale = okf(scaffold, "--check")
+    assert stale.returncode == 1, stale.stdout + stale.stderr
+    assert _bundle_bytes(scaffold) == before, "the check wrote to the bundle"
+
+
+def test_every_link_resolves_and_an_index_lists_its_rows_sorted(scaffold):
+    import re
+
+    make_minimal_project(scaffold)
+    srs = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    head, first = srs.read_text(encoding="utf-8").splitlines()[:2]
+    later = first.replace("SR-001", "SR-010").replace("Addition", "Subtraction")
+    srs.write_text("\n".join([head, later, first]) + "\n", encoding="utf-8")
+    assert okf(scaffold).returncode == 0
+    root = bundle(scaffold)
+    dangling = []
+    for page in sorted(root.rglob("*.md")):
+        for target in re.findall(
+            r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text(encoding="utf-8")
+        ):
+            if "://" in target:
+                continue
+            if not (page.parent / target).resolve().exists():
+                dangling.append("{} -> {}".format(page.relative_to(root), target))
+    assert dangling == [], dangling
+    index = (root / "system-requirements" / "index.md").read_text(encoding="utf-8")
+    listed = re.findall(r"\]\((SR-\d+)\.md\)", index)
+    assert listed == ["SR-001", "SR-010"], listed
+
+
+# --- WI-1025 slice 2 follow-up: LLR-039's body and guide-summary clauses ------
+# In process over the requirement-tree fixture's TOML registries: `emit` is a
+# pure function of the directory, so no scaffold and no subprocess.
+
+
+def _concept_body(page):
+    """A concept file's body: what follows its `# <id> — <title>` heading,
+    after the front matter and the GENERATED banner."""
+    return page.split("\n\n# ", 1)[1].split("\n", 1)[1]
+
+
+# Each tier's file, and the prose cells of its row the fixture writes.
+_PROSE = [
+    (
+        "stakeholder-needs/SN-001.md",
+        (
+            "Reviewers move records.",
+            "Records live in two tools.",
+            "A moved record reads the same.",
+        ),
+    ),
+    (
+        "system-requirements/SR-001.md",
+        (
+            "The kit shall export the records a reviewer selects.",
+            "Reviewers read records outside the tool.",
+            "A selected record appears in the export.",
+        ),
+    ),
+    (
+        "low-level-requirements/LLR-001.md",
+        ("Selects the rows, then hands them to the writer.",),
+    ),
+    ("test-cases/TC-001.md", ("Run the case.", "It passes.")),
+]
+
+
+def test_each_bundle_files_body_is_its_rows_prose(tmp_path):
+    """Implements: TC-042"""
+    # LLR-039: "each file's ... body the row's prose". The front matter repeats
+    # some cells, so each prose cell is looked for in the body alone.
+    gen_okf = load_script("gen_okf")
+    out = gen_okf.emit(tree_fx.write(tmp_path))
+    for rel, cells in _PROSE:
+        body = _concept_body(out[rel])
+        missing = [cell for cell in cells if cell not in body]
+        assert missing == [], (rel, missing, body)
+
+
+def test_a_guides_summary_and_title_strip_inline_links(tmp_path):
+    """Implements: TC-042"""
+    # LLR-039: a guide's "title and summary taken from its first heading and
+    # paragraph, inline links stripped so nothing dangles". Each link and
+    # image keeps its visible text and loses its target.
+    gen_okf = load_script("gen_okf")
+    root = tree_fx.write(tmp_path)
+    (root / "docs" / "runtime-flows.md").write_text(
+        "# Runtime [flows](flows-detail.md)\n\n"
+        "The flows run as [the plan](plan.md) says, drawn in\n"
+        "![a figure](fig.png) and kept by [the log][log].\n\n"
+        "[log]: log.md\n",
+        encoding="utf-8",
+    )
+    page = gen_okf.emit(root)["process-guides/runtime-flows.md"]
+    summary = "The flows run as the plan says, drawn in a figure and kept by the log."
+    assert "**Summary.** {}".format(summary) in page, page
+    assert (
+        'title: "Runtime flows"' in page and "# runtime-flows — Runtime flows" in page
+    )
+    derived = [
+        ln
+        for ln in page.splitlines()
+        if ln.startswith(("title: ", "description: ", "**Summary.**", "# "))
+    ]
+    for target in ("flows-detail.md", "plan.md", "fig.png", "log.md", "]("):
+        assert not [ln for ln in derived if target in ln], (target, derived)

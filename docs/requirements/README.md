@@ -12,16 +12,9 @@ Contract IF-021: the requirement spine as one joinable registry set. One
     the registries' own column names, and a `-000` example row is inert. The
     tiers join by id into the traceability graph, together with the off-spine
     registries kept beside them.
-Contract IF-033: the same registries read as the source of a typed-concept
-    export — one concept per row per tier plus a per-tier index, joined with the
-    derived summaries of the process documents. Every tier is absent-tolerant, so
-    a repo missing a registry contributes no concepts for it rather than failing.
-Contract IF-034: the registries read as the release checklist's source — the
-    stakeholder needs and their acceptance intent, the system requirements whose
-    verification is a human method, the release-tier and manual test cases, the
-    declared interface seams, and the performance budgets whose warn tier never
-    fails a gate. Each optional registry is absent-tolerant and simply
-    contributes no section.
+Contract IF-033: the spine registries read as the source of a typed-concept
+    export
+Contract IF-034: the registries read as the release checklist's source
 Contract IF-051: the registries read as MATURITY evidence. Each SR, LLR and TC
     row offers its `status`, and the stakeholder needs offer their section
     state, and those together decide which ladder rung a row set stands at.

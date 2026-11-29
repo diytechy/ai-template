@@ -365,15 +365,16 @@ def test_the_shipped_templates_name_a_suite_they_declare(tmp_path):
         assert settings.commit_checks and settings.marker == EXPECTED_FAILURE_MARKER
 
 
-def test_the_contract_names_the_key_and_its_refusal():
+def test_the_contract_names_the_marker_key():
     """Implements: TC-421"""
+    # The stack profile's contract is its form (WI-1025): it names the marker's
+    # key in the product section; how the marker is matched and when its
+    # absence refuses are LLR-368's and LLR-207's, driven by the tests above.
     header = _text(OWN_DECLARATION)
     contract = header[
         header.index("Contract IF-022:") : header.index("Contract IF-049:")
     ]
-    assert "`[product] expected_failure_marker`" in contract
-    assert "whitespace ignored" in contract
-    assert "the marker refuses a record-checks run and a refresh alike" in contract
+    assert "[product]" in contract and "expected_failure_marker" in contract
 
 
 # --- the count ----------------------------------------------------------------

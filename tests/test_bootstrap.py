@@ -408,6 +408,7 @@ def test_scaffold_knowledge_home_states_pack_contract(scaffold):
 
 
 def test_knowledge_library_is_opt_in_by_declared_domain(tmp_path):
+    """Implements: TC-009"""
     # The default/`any` scaffold carries only the index: curated packs become
     # durable project context, so they must never arrive as an implicit superset.
     plain = tmp_path / "plain"
@@ -1428,6 +1429,7 @@ def test_explicit_agents_none_matches_default(tmp_path):
 
 
 def test_agents_claude_materializes_kit_skills_and_inert_hook(tmp_path):
+    """Implements: TC-289"""
     dest = _bootstrap(tmp_path, "--agents", "claude")
     skills = dest / ".claude" / "skills"
     assert skills.is_dir(), "claude selection must materialize .claude/skills"
@@ -1459,6 +1461,7 @@ def test_agents_both_materializes_for_both(tmp_path):
 
 
 def test_domain_skills_require_matching_explicit_opt_in(tmp_path):
+    """Implements: TC-009"""
     for name in ("web", "hardware", "neutral"):
         (tmp_path / name).mkdir()
     web = _bootstrap(tmp_path / "web", "--agents", "claude", "--domain", "web")
@@ -1492,6 +1495,7 @@ def test_scaffold_with_agents_still_passes(tmp_path):
 
 
 def test_scope_matcher_is_tag_intersection():
+    """Implements: TC-009"""
     boot = load_script("bootstrap")
     # `any` on an axis always matches; a specific value matches only its members.
     py_only = {"stacks": ["python"], "domains": ["any"]}
@@ -1803,3 +1807,34 @@ def test_every_sibling_imported_module_is_shipped_by_mapping():
             for mod, who in sorted(missing.items())
         )
     )
+
+
+# --- WI-1025: the kit-version stamp's clauses, LLR-121 (touched by slice 2) ---
+
+
+class _GitDone:
+    def __init__(self, out):
+        self.stdout, self.returncode = out, 0
+
+
+def _git_answers(status):
+    """A stand-in for the stamp's git calls: each answer keyed by its verb."""
+    answers = {
+        "rev-parse": "abc1234\n",
+        "ls-files": "",
+        "show": "2026-11-29\n",
+        "status": status,
+    }
+    return lambda argv, **_kw: _GitDone(
+        next(v for k, v in answers.items() if k in argv)
+    )
+
+
+def test_the_kit_stamp_is_the_short_sha_and_date_marked_dirty_for_a_changed_tree(
+    monkeypatch,
+):
+    boot = load_script("bootstrap")
+    monkeypatch.setattr(boot.subprocess, "run", _git_answers(""))
+    assert boot.kit_version() == ("abc1234 2026-11-29", False)
+    monkeypatch.setattr(boot.subprocess, "run", _git_answers(" M scripts/check.py\n"))
+    assert boot.kit_version() == ("abc1234-dirty 2026-11-29", True)

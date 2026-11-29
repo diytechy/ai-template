@@ -93,20 +93,18 @@ Component: CMP-007
 Contracts: IF-002, IF-077 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-002: LLR-012's obligation delivered as a CLI here. Exits 1 on a
-    broken intra-repo link, a root-README finding, or — under
-    `--strict-orphans` — a genuine orphan, and 0 otherwise; every other class
-    this scan reports (orphan warnings, the staleness hint, the status-surface
-    structure warnings) prints and never touches the exit code. An absent
-    optional input is a clean skip, not a failure, so a fresh scaffold passes.
-Contract IF-077: `parse_doc(path) -> {"links": ..., "anchors": ...}` — one
-    Markdown document's outbound links and the anchor set it exposes, the
-    anchors produced by THIS module's slugifier. A caller resolving the anchor
-    half of a `doc#anchor` reference joins on that set rather than writing a
-    second slugifier, so the same reference can never resolve here and dangle
-    there. The import is safely OPTIONAL: this module is absent from a partial
-    scaffold, and a caller that cannot import it is expected to degrade to the
-    path half alone rather than fail.
+Contract IF-002: 0 pass · 1 a broken link, a root README finding, or an orphan
+    under the strict-orphans flag
+
+Which finding fails the run, and which only warns, is LLR-012's; an absent
+optional input is LLR-516's clean skip.
+
+Contract IF-077: request: one Markdown document's path; answer: its outbound
+    links and the anchor set it exposes
+
+IF-077 is `parse_doc(path) -> {"links": ..., "anchors": ...}`, the anchors this
+module's slugifier produces; a caller that cannot import this module (it is
+absent from a partial scaffold) judges the path half alone (LLR-077).
 """
 
 import argparse

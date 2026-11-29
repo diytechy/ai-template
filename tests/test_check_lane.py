@@ -260,6 +260,7 @@ def test_freshness_step_runs_when_not_on_a_work_branch(check, tmp_path, monkeypa
     # The control case, and the important one: OFF a work branch the step runs,
     # so a stale artifact is still flagged. Everything below only proves the
     # exception; this proves the rule it is an exception to.
+    """Implements: TC-060"""
     git_repo(tmp_path, branch="main")
     monkeypatch.chdir(tmp_path)
     status, _detail = check.run_step("status-map", (), FAILING, lenient=False)
@@ -269,6 +270,7 @@ def test_freshness_step_runs_when_not_on_a_work_branch(check, tmp_path, monkeypa
 def test_freshness_step_is_skipped_with_notice_on_a_work_branch(
     check, tmp_path, monkeypatch, capsys
 ):
+    """Implements: TC-060"""
     git_repo(tmp_path, branch="wi-360")
     claim(tmp_path, "wi-360")
     monkeypatch.chdir(tmp_path)

@@ -803,7 +803,7 @@ def test_a_drifted_need_has_its_card_on_the_open_items_page(scaffold):
     card in the acceptance and re-acceptance section with its moved cell
     before and after, and the section no longer says nothing is owed.
 
-    Implements: TC-269
+    Implements: TC-269, TC-123
     """
     root = scaffold
     _drifted_need(root)
@@ -822,7 +822,7 @@ def test_a_first_acceptance_need_and_stakeholder_show_their_cells_in_full(scaffo
     showing every cell whole: a first acceptance rules on all of the row's
     text, so a cell past the page's context clip is shown to its end.
 
-    Implements: TC-269
+    Implements: TC-269, TC-123
     """
     root = scaffold
     trace = load_script("trace")

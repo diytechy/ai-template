@@ -86,40 +86,22 @@ Component: CMP-009
 Contracts: IF-074 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-074: the generated operator decision surface at `docs/open-items.html` —
-    the one document the operator reads to rule. It carries, in this order: a card
-    per `Status=pending` open-item row a queued or claimed work item's `needs`
-    cites (the one-line, the blast radius, the options, the recommendation and
-    the queued or claimed rows it holds), with an integrity notice naming each
-    pending row no queued or claimed row cites, linked to its registry record,
-    in place of any empty-queue claim; an acceptance
-    and re-acceptance section listing every SR that owes a first acceptance or
-    whose chain has drifted from the accepted snapshot, and every stakeholder
-    need and stakeholder owing an acceptance or a re-accept, and every
-    assumption and surrogate owing one — the rows the brief's assumption
-    section renders, each closed by the requirements relying on it, or for a
-    surrogate the assumptions naming it — with the whole chain's
-    (or the need's or assumption's moved cells') per-cell before/after, a
-    first-acceptance row's cells whole, unchanged runs collapsible, additions and deletions
-    marked, and THE BASELINE REVISION PRINTED ON EVERY SECTION so an empty
-    section reads as *check the baseline* and never as *nothing changed*,
-    closed by the audit list of every act-ledger entry that names a verdict
-    (newest first, its rows and its verdict file; "None recorded." when there
-    is none); and, last, the pending-operator-actions pointer projection,
-    closed by a notice naming each format finding of a delegated-decisions
-    record by its file and entry when a record carries one. It lists no
-    delegated-decisions entry: the operator reads those in their records.
-    It renders and owns no second
-    opinion: the queue comes from `pending.open_item_queue`, the record
-    findings from `pending.decision_records`, the archaeology and cell comparison from
-    `trace.reaccept_model`, the owing needs from
-    `baseline_snapshot.needs_owing`, the owing assumptions and surrogates from
-    `trace.assumption_owing_model` and the pointers from `pending.pending_block`, so
-    where this view and the
-    `trace.py --accept` brief disagree the brief is authoritative and this is
-    the bug. `--check` byte-compares the regenerated document against the
-    committed one — a pure function of the committed tree, deterministic and
-    LF, so the compare holds in any clone.
+Contract IF-074: the operator decision surface, HTML with LF line ends: in
+    order, a card per cited pending open item (its one-line, blast radius,
+    options, recommendation and the queued or claimed rows it holds) with an
+    integrity notice naming each uncited pending item; the acceptance and
+    re-acceptance section, each row with its cells' before and after; the audit
+    list of act-ledger entries naming a verdict, each with its rows and verdict
+    file; and, last, the pending operator actions with any delegated-decisions
+    record findings
+
+The page is `docs/open-items.html`. It owns no second opinion: the queue comes
+from `pending.open_item_queue`, the record findings from
+`pending.decision_records`, the cell comparison from `trace.reaccept_model`,
+the owing needs from `baseline_snapshot.needs_owing`, the owing assumptions and
+surrogates from `trace.assumption_owing_model` and the pointers from
+`pending.pending_block`. What it renders, in which order, and its check are
+LLR-118's.
 """
 
 import argparse

@@ -50,33 +50,21 @@ Component: CMP-007
 
 Contracts: IF-004, IF-147, IF-167 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-004: the harness runs this CLI as one gate step and reads what it
-    prints. Every budget that is not clean gets one line — `check_perf:
-    <status> - <PB-ID> <metric>: <reason>` — naming its absolute or regression
-    verdict and the measured number against the budget or the baseline band; a
-    `Gate=fail` budget with no measurement this run is reported WARN rather
-    than passing over in silence. The run then closes on exactly one summary
-    line, `check_perf: OK - <summary>` or `check_perf: FAIL - <summary>`. The
-    vacuous cases speak in the same voice rather than printing nothing: no
-    budget rows is `OK - no performance budgets to compare`, and budgets with
-    no metrics file is `SKIP -` naming the path the product measurement step
-    owes.
-Contract IF-147: the gate verdict the harness reads back from this CLI. 0
-    covers every non-breaching outcome — no budget rows at all, budgets with no
-    metrics file, a clean comparison, and any number of WARN or SKIP results,
-    including a `Gate=fail` budget this run did not measure. 1 is returned only
-    when at least one in-tier result is FAIL: a `Gate=fail` budget past its
-    absolute budget for its `Direction`, or regressed beyond its `Tolerance`
-    band against the committed baseline. The `--update-baseline` writer arm
-    compares nothing and returns 1 when there are no metrics to write from.
-Contract IF-167: `docs/test/perf-report.md`, rewritten whole by every run that
-    reaches a comparison and written by no other — the no-budgets, no-metrics
-    and `--update-baseline` arms return before it. `--report` moves the path
-    and changes nothing else. It carries one table row per in-tier budget —
-    status, PB id, metric, measured, baseline, delta against baseline, budget,
-    direction, gate — then a findings list naming the reason for each FAIL and
-    WARN. A regenerated composite; the reviewed truth is the budgets registry
-    and the baseline diff.
+Contract IF-004: one line per budget that fails or warns, check_perf: <status>
+    - <PB-ID> <metric>: <reason>; then one summary line, check_perf: OK -
+    <summary> or check_perf: FAIL - <summary>; with no budget rows the one line
+    check_perf: OK - no performance budgets to compare, and with no metrics
+    file one check_perf: SKIP - line naming where the metrics were expected
+Contract IF-147: 0 OK, SKIP or WARN · 1 a fail-level budget breached in the run
+    tier, or the baseline update with no metrics
+Contract IF-167: the performance report, Markdown: one table row per in-tier
+    budget giving its status, budget id, metric, measured value, baseline,
+    delta against the baseline, budget, direction and gate; then a findings
+    list naming the reason for each failing and each warning budget
+
+The report's default location is `docs/test/perf-report.md`, moved by
+`--report`; when it is written, and whole, is LLR-014's. The reviewed truth is
+the budgets registry and the baseline diff.
 """
 
 import argparse

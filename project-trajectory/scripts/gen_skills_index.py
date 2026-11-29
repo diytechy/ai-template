@@ -26,24 +26,18 @@ Component: CMP-009
 
 Contracts: IF-019, IF-254 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-019: this module is the sole writer of `skills/INDEX.csv`, and the
-    file's shape is the contract: a one-line GENERATED banner comment, then a
-    header row and one data row per skill under the fixed COLUMNS order —
-    name, scope, stacks, domains, phases, tags, description — list values
-    rendered space-joined. Rows come from the `SKILL.md` frontmatter alone, so
-    the index is a pure function of the source tree and never a second place to
-    author applicability. It is written as bytes with LF endings on every
-    platform, keeping the committed file diff-free across checkouts.
+Contract IF-019: the skills index, comma-separated, UTF-8 with LF line ends: a
+    one-line generated banner comment, a header row, then one row per skill
+    under the columns name, scope, stacks, domains, phases, tags, description,
+    list values joined by spaces
 
-Contract IF-254: `--check`'s exit code, the whole of it. It exits 1 when a
-    skill's description is under DESCRIPTION_FLOOR characters, printing one
-    SHORT line per such skill that names it, its length and the floor, before
-    comparing anything. It then re-renders the index in memory, compares with
-    line endings normalized — row content, not the checkout's newline
-    convention — and exits 1 with a STALE line naming the path when they
-    differ. It exits 0 when the index is fresh and every description clears
-    the floor, and 0 when the skills directory is absent, which is reported,
-    so a repo that vendors no skills pays nothing.
+Contract IF-254: 0 the index is fresh and every description is at or over the
+    floor, or there is no skills directory · 1 a stale index or a description
+    under the floor, under the check
+
+IF-019 is `skills/INDEX.csv`, under the fixed `COLUMNS`; this module is its
+sole writer. The floor is `DESCRIPTION_FLOOR`. What the check does when is
+LLR-281's and LLR-025's.
 """
 
 import argparse

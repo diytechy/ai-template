@@ -10,8 +10,10 @@ the open-items view keeps a test in the per-commit smoke tier.
 
 import re
 
+import routed_link_fixtures as rfx
 from conftest import load_script
 from test_gen_open_items import PENDING_OI, RULED_OI, _log_d, repo
+from test_trace_briefs import _assumption_tree
 
 
 def test_word_diff_marks_only_what_moved(tmp_path):
@@ -454,3 +456,110 @@ def test_the_verdict_audit_list_is_newest_first():
     ]
     block = gi.verdict_reaccept_block(acts)
     assert block.index("act 5") < block.index("act 2"), block
+
+
+# --- WI-1025 slice 2 follow-up: LLR-118's order, notice and model clauses -----
+
+
+def _cited_and_uncited(root):
+    """OI-5 pending and cited by the queued WI-001; OI-6 pending and cited by
+    no queued or claimed row."""
+    reg = root / "docs" / "requirements" / "open-items.toml"
+    reg.parent.mkdir(parents=True, exist_ok=True)
+    reg.write_text(
+        "".join(
+            '[open_item.{0}]\ntitle = "{0} title"\nstatus = "pending"\n'
+            'one_line = "rule {0}"\n\n'.format(oid)
+            for oid in ("OI-5", "OI-6")
+        ),
+        encoding="utf-8",
+    )
+    spec = root / "docs" / "work" / "queued" / "WI-001-row.md"
+    spec.parent.mkdir(parents=True, exist_ok=True)
+    spec.write_text(
+        '+++\nid = "WI-001"\ntitle = "WI-001 row"\nneeds = ["OI-5"]\n'
+        'safety_class = "ordinary"\n+++\n',
+        encoding="utf-8",
+    )
+
+
+def _set_status(path, table_id, status):
+    """Set the `status` cell of the TOML table `table_id` in `path`."""
+    text = path.read_text(encoding="utf-8")
+    at = text.index("[{}]".format(table_id))
+    head, tail = text[:at], text[at:]
+    tail = re.sub(r'status = "[^"]*"', 'status = "{}"'.format(status), tail, count=1)
+    path.write_text(head + tail, encoding="utf-8", newline="\n")
+
+
+def _every_block_page(root):
+    """A page with every block present: a brief, an SR chain (SR-002
+    Drafted), a need (SN-002 Drafted), the assumptions the tree leaves
+    Drafted, the audit list and the owner actions closed by a record finding."""
+    _assumption_tree(root)
+    req = root / "docs" / "requirements"
+    _set_status(req / "system-requirements.toml", "requirement.SR-002", "Drafted")
+    _set_status(req / "stakeholder-needs.toml", "need.SN-002", "Drafted")
+    _cited_and_uncited(root)
+    record = root / "docs" / "decisions" / "run.toml"
+    record.parent.mkdir(parents=True)
+    record.write_text(
+        'high_risk = []\n\n[decision.D-001]\ndecided = "chose D-001"\n'
+        'alternative = "a"\nreversal_cost = "c"\nwhy_not_escalated = "w"\n'
+        'review = ""\noperator = "maybe"\n',
+        encoding="utf-8",
+    )
+    return load_script("gen_open_items").render(root)
+
+
+# The page's blocks in the order LLR-118 states, each by a marker only it
+# carries.
+_BLOCKS = (
+    ("decision brief", 'id="OI-5"'),
+    ("SR chain", 'id="SR-002-accept"'),
+    ("needs and stakeholders", "Stakeholder needs and stakeholders owing an act"),
+    ("assumptions and surrogates", "Assumptions and surrogates owing an acceptance"),
+    ("audit list", 'class="verdict-audit"'),
+    ("owner actions", "3 · Pending operator actions"),
+    ("record findings", "docs/decisions/run.toml: D-001"),
+)
+
+
+def test_the_operator_page_renders_its_blocks_in_the_stated_order(tmp_path):
+    """Implements: TC-123"""
+    # LLR-118: "The page renders, in this order": the briefs, the SR chains,
+    # the needs and stakeholders, the assumptions and surrogates, the audit
+    # list and, last, the owner actions. Every block is present once.
+    page = _every_block_page(tmp_path)
+    counts = {name: page.count(marker) for name, marker in _BLOCKS}
+    assert set(counts.values()) == {1}, counts
+    at = [(page.index(marker), name) for name, marker in _BLOCKS]
+    assert [name for _i, name in sorted(at)] == [name for name, _m in _BLOCKS], at
+
+
+def test_the_integrity_notice_comes_before_the_briefs(tmp_path):
+    """Implements: TC-123"""
+    # LLR-118: the briefs are "preceded by an integrity notice naming and
+    # linking the pending items that no queued or claimed row cites".
+    _cited_and_uncited(tmp_path)
+    page = load_script("gen_open_items").render(tmp_path)
+    section = page.split("1 · Pending decisions", 1)[1].split("2 · Acceptance", 1)[0]
+    notice = section.index('role="alert"')
+    assert 'href="requirements/open-items.toml#OI-6"' in section[notice:]
+    assert notice < section.index('id="OI-5"'), section
+
+
+def test_the_pages_sr_cards_are_the_acceptance_models_owing_rows(tmp_path):
+    """Implements: TC-123"""
+    # LLR-118: the acceptance model is "read from the derivations the
+    # acceptance brief ... use[s], never re-derived". Over four recorded
+    # chains, LLR-001 drifts (SR-001 owes a re-acceptance) and TC-002 is
+    # Drafted (SR-002 owes a first one); SR-003 and SR-004 owe nothing.
+    rows = rfx.seed(tmp_path)
+    rows[rfx.LLR_REL]["LLR-001"]["detail"] = rfx.DETAIL_MOVED.format(1)
+    rows[rfx.TC_REL]["TC-002"]["status"] = "Drafted"
+    rfx.write(tmp_path, rows)
+    model = {entry["id"]: entry["kind"] for entry in rfx.model(tmp_path)}
+    assert model == {"SR-001": "reaccept", "SR-002": "accept"}
+    page = load_script("gen_open_items").render(tmp_path)
+    assert set(re.findall(r'id="(SR-\d+)-accept"', page)) == set(model)

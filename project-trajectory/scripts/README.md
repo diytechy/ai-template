@@ -12,11 +12,10 @@ Contract IF-025: the declared source root read as the AST-INVENTORY surface.
     generating pass loudly and is dropped from the advisory readers rather than
     silently mis-reported; a module contributing no summary, import, contract or
     symbol is skipped instead of rendered empty.
-Contract IF-026: the same root read as the STUB-DETECTION surface, by an
-    independent walk. Each `*.py` offers its public functions and methods, and
-    one whose body after an optional docstring does nothing at all is listed.
-    Warn-first: found stubs exit zero, and only the strict flag makes them fail,
-    so a legitimately tiny function is never mistaken for an unfinished one.
+Contract IF-026: the source root read as the stub-detection surface: each
+    Python file offers its public functions and methods
+
+What is listed, and when it fails, is LLR-016's.
 -->
 
 # `scripts/` — the kit's checkers, generators and coordinator

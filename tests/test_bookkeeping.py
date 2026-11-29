@@ -394,6 +394,7 @@ def test_an_operator_edit_while_the_regeneration_is_blocked_survives_and_refuses
     # The step and its regeneration must be running somewhere else, the edit
     # must survive byte for byte, the commit the step built must not carry it,
     # and the step must refuse by name instead of installing over it.
+    """Implements: TC-060"""
     root = trunk(tmp_path)
     status = root / "docs" / "status.md"
     status.write_text(STATUS_WITH_BLOCK, encoding="utf-8", newline="\n")

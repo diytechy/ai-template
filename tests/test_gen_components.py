@@ -19,6 +19,9 @@ The claims this module holds, one per thing the ruling actually decided:
     invisible one.
 """
 
+import re
+import tomllib
+
 import pytest
 
 from conftest import SCRIPTS, load_script, run_py
@@ -477,3 +480,61 @@ def test_the_cli_runs_out_of_process(repo):
     # and a failure in the gate).
     proc = run_py([SCRIPTS / "gen_components.py", "--root", str(repo)], cwd=repo)
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+# --- WI-1025: the component view's bodies, moved to LLR-199 -------------------
+
+
+def test_a_plain_run_says_where_it_wrote_or_that_the_view_was_current(repo, capsys):
+    """Implements: TC-195"""
+    gen = load_script(GEN)
+    out = repo / "docs" / "requirements" / "components.derived.toml"
+    assert gen.main(["--root", str(repo)]) == 0
+    assert capsys.readouterr().out.strip() == "gen_components: wrote {}".format(out)
+    assert gen.main(["--root", str(repo)]) == 0
+    said = capsys.readouterr().out.strip()
+    assert said == "gen_components: already up to date -> {}".format(out), said
+
+
+def test_the_check_writes_nothing_and_names_the_regeneration(repo, capsys):
+    """Implements: TC-195"""
+    gen = load_script(GEN)
+    out = repo / "docs" / "requirements" / "components.derived.toml"
+    assert gen.main(["--root", str(repo), "--check"]) == 1
+    assert not out.exists(), "the check wrote the missing view"
+    assert "gen_components.py" in capsys.readouterr().out
+    assert gen.main(["--root", str(repo)]) == 0
+    out.write_text(
+        out.read_text(encoding="utf-8") + "# hand-edited\n", encoding="utf-8"
+    )
+    stale = out.read_bytes()
+    capsys.readouterr()
+    assert gen.main(["--root", str(repo), "--check"]) == 1
+    assert out.read_bytes() == stale, "the check rewrote the stale view"
+    assert "gen_components.py" in capsys.readouterr().out
+
+
+def test_the_view_is_written_where_the_run_is_told(repo, tmp_path):
+    """Implements: TC-195"""
+    gen = load_script(GEN)
+    elsewhere = tmp_path / "elsewhere" / "view.toml"
+    assert gen.main(["--root", str(repo), "--out", str(elsewhere)]) == 0
+    assert elsewhere.is_file()
+    assert not (repo / "docs" / "requirements" / "components.derived.toml").exists()
+
+
+def test_every_list_in_the_view_is_sorted(repo):
+    """Implements: TC-195"""
+    gen = load_script(GEN)
+    text = gen.render(repo)
+    ids = re.findall(r"^\[component_view\.(CMP-\d+)\]", text, re.M)
+    assert len(ids) >= 2 and ids == sorted(ids), ids
+    doc = tomllib.loads(text)
+    lists = [
+        value
+        for table in [doc["unplaced"], *doc["component_view"].values()]
+        for value in table.values()
+        if isinstance(value, list)
+    ]
+    assert any(len(value) > 1 for value in lists), lists
+    assert all(value == sorted(value) for value in lists), lists

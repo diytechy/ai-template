@@ -327,3 +327,18 @@ def test_a_review_record_quoting_defective_markers_is_out_of_scope(tmp_path):
     proc = figs(tmp_path, "--strict")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "no declared figures" in proc.stdout
+
+
+def test_a_figures_recorded_command_is_never_run(tmp_path):
+    """Implements: TC-140"""
+    # The check reads a figure's provenance by its presence alone: the command
+    # a marker records is never run, so a command that would leave a file
+    # behind leaves none, and the marker still passes on its presence.
+    make_repo(
+        tmp_path,
+        'ran: 1 file <!-- fig: cmd="echo ran > ran.txt" rev=6d6a1114 -->\n',
+    )
+    proc = figs(tmp_path, "--strict")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "1 declared figure(s)" in proc.stdout
+    assert not (tmp_path / "ran.txt").exists(), "the recorded command was run"

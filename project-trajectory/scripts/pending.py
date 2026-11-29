@@ -59,16 +59,14 @@ Component: CMP-009
 Contracts: IF-088 — the seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-088: the dispatcher's exit banner calls `operator_cards(root)` — the
-    same `pending_items(root)` read model the dashboard and the generated
-    open-items surface render, minus the tracked-pause kind, whose pause has
-    its own earlier exit. Each item is a `PendingItem(kind, line)`: a `kind` of
-    `spine` or `pause`, and the rendered markdown bullet a human reads. The
-    kind is a FIELD, so the one caller that discriminates never parses prose to
-    make a control-flow decision. The derivation is a pure function of the
-    committed tree — sorted, no clocks — so the banner and the operator surfaces
-    can never disagree about what is blocking, and the import is deferred: this
-    seam costs nothing until an exit banner asks for it.
+Contract IF-088: request: a repository root; answer: the operator cards, the
+    pending items less the pause, each with its kind, spine, and its rendered
+    line
+
+IF-088 is `operator_cards(root)`, over the `pending_items(root)` read model,
+each a `PendingItem(kind, line)`; the dispatcher's exit banner imports it
+lazily. Its source and purity are LLR-198's. One statement stays here as prose
+granted by the coordinator (WI-1025 slice 2, D7): the items are sorted.
 
 Stdlib only, cross-platform, deterministic (sorted rows, no clocks) so every
 gated region derived from it is byte-stable.

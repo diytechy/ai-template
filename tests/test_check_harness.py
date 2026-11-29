@@ -353,6 +353,21 @@ def test_run_steps_reports_every_failure(scaffold):
     assert any("FAIL" in ln and "registry-integrity" in ln for ln in lines), proc.stdout
 
 
+def test_the_plan_listing_names_a_step_whose_tool_is_absent(scaffold):
+    # A step whose declared tool is not installed still appears in the plan
+    # listing, with the command it would run (WI-1025: LLR-006's listing clause,
+    # driven).
+    (scaffold / "docs" / "stack.ini").write_text(
+        "[product]\nlint = no-such-linter-t1025 {src}\n", encoding="utf-8"
+    )
+    proc = run_py(["scripts/check.py", "--gate", "all", "--list"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    assert any("lint" in ln and "no-such-linter-t1025" in ln for ln in lines), (
+        proc.stdout
+    )
+
+
 def test_step_stage_honours_an_explicit_stage(scaffold):
     # WI-355: --run-step/--run-steps used to resolve their plan at "all"
     # unconditionally, so `--stage DevStg-Impl --run-steps trajectory` ran the

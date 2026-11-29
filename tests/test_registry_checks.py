@@ -299,6 +299,7 @@ def test_harness_g2_fails_on_unfilled_scaffold(scaffold):
 
 
 def test_check_flows_no_placeholders_flags_cited_000(scaffold):
+    """Implements: TC-013"""
     # The scaffold's authored flow still cites SR-000/LLR-000.
     proc = run_py(["scripts/check_flows.py", "--no-placeholders"], cwd=scaffold)
     assert proc.returncode == 1

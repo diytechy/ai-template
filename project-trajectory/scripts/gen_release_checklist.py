@@ -42,27 +42,16 @@ Component: CMP-009
 Contracts: IF-018 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-018: the human release checklist, written as a Markdown document
-    whose ordinary items are `- [ ] <ID> — <what to confirm> (refs)`. It collects
-    exactly the rows a machine cannot honestly close: stakeholder needs and
-    their acceptance intent, system specifications whose verification method is
-    Demonstration, Manual or Inspection, release-tier and manual test cases,
-    the declared interface seams, and the performance budgets whose runtime
-    tier never fails a gate. Its assumptions section lists each active Accepted
-    assumption and any assumption with no falsifier, once each, marked
-    `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`.
-    Checking an assumption asserts only that it has not been falsified; this
-    generator sets nothing, and a person sets standing. Its release-hygiene
-    section always carries one required item naming
-    `intake.py rejudge --checkpoint release` and the
-    number of observation test cases due at HEAD, or why that number could not
-    be read. `--phase` narrows to the listed phases while the
-    foundation phase is never deferred; `--version` files the output under
-    `docs/releases/checklist-<X>.md`, `--out` overrides the path, and the
-    default is `docs/release-checklist.md`. Every optional registry is
-    absent-tolerant, so a repo without one simply has no section for it. The
-    output is a generated RECORD: regenerate it per release and keep the ticked
-    copy as the sign-off artifact.
+Contract IF-018: the release checklist, Markdown: items - [ ] <ID> — <what to
+    confirm> (refs); assumption items - [ ] ASSUMPTION <DA-ID> — <falsifier
+    question> (method: <TC IDs>)
+
+The default is `docs/release-checklist.md`; `--version` writes
+`docs/releases/checklist-<X>.md`, `--out` overrides the path, and `--phase`
+narrows the phases. What it collects is LLR-033's (the assumptions LLR-296's,
+the hygiene item LLR-255's). One statement stays here as prose granted by
+the coordinator (WI-1025 slice 2, D7): the hygiene item says why the due
+count could not be read when it cannot.
 """
 
 import argparse

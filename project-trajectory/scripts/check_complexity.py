@@ -42,15 +42,20 @@ Component: CMP-007
 Contracts: IF-188 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-188: the complexity measure's own parts, which the per-change
-    readability report calls instead of copying. `census(root, includes)`
-    scores every function under `root`; `functions(tree)` is its naming rule,
-    one `(qualified name, node)` per census row; `read_baseline(path)` reads
-    the stamped debt; `compare(over, old)` returns `(grew, improved)`.
-    `BASELINE` and `DEFAULT_THRESHOLD` are the carrier path and the threshold a
-    baseline is stamped at. `source_paths(root, includes)` is the file walk
-    under both the census and the flag-axis count. The caller holds no copy of any of them, so a
-    function the report calls worse is one this census calls worse.
+Contract IF-188: request: a source root and include patterns, a parsed module,
+    a baseline's location, or the rows over the threshold with the stamped
+    rows; answer: every function's complexity score, one qualified name and
+    node per census row, the stamped debt, the files under the root the
+    patterns include, or the rows that grew and those that improved; with the
+    baseline carrier's location and the threshold a baseline is stamped at
+
+The parts, by name: `census(root, includes)`, `functions(tree)`,
+`read_baseline(path)`, `compare(over, old)` returning `(grew, improved)`,
+`source_paths(root, includes)`, and the constants `BASELINE` and
+`DEFAULT_THRESHOLD`. The readability report and the flag-axis count call them
+(LLR-256, LLR-261). One statement stays here as prose granted by the
+coordinator (WI-1025 slice 2, D7): the readability report holds no copy of the two
+constants either.
 
 Implements: SR-183, LLR-206
 """

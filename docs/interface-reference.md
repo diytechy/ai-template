@@ -21,7 +21,7 @@ _108 source(s) declare 238 seam(s); 238 carry a stated contract._
 ### `docs/README.md`
 _row of record in requirements/interfaces.toml)._
 
-**IF-030** — the hand-written documentation tree, offered as one navigable set — the repo's root-level `*.md` files plus everything under `docs/`. Every intra-repo link and same-file anchor in it must resolve; a doc no path reaches from an entry root is an orphan unless a declared orphan class covers it; the root README carries the singleton `PROJECT-VISION:` tag exactly once and cites every Must/Should stakeholder need; and a doc linking a non-doc file committed more recently than the doc itself is reported as a staleness hint. A broken link and a missing or duplicated vision tag are hard findings; an orphan warns; the staleness hint never reaches an exit code. History under `docs/archive/` is exempt from the orphan and staleness rules and link-checked like everything else.
+**IF-030** — the hand-written documentation set: the root Markdown files and everything under the documentation directory, offered as one navigable set, the root README carrying the singleton PROJECT-VISION: tag
 
 ### `docs/agents-enabled`
 _Enabled agent routing (WI-107) — the CONSENT surface: this file's PRESENCE_
@@ -36,12 +36,12 @@ _The ai-template META-repo's own routing registry (WI-107; cross-provider WI-109
 ### `docs/coverage-floors`
 _docs/coverage-floors — per-module line-coverage floors (WI-279)._
 
-**IF-070** — the per-module line-coverage census. One non-comment line is a repo-relative module path, whitespace, and the minimum line-coverage percent; blank lines and `#` comments, whole-line or trailing, are ignored, so a floor can carry its why-note. A declared module measured below its floor fails the comparator, and so does a declared module absent from the coverage report — a floor whose module vanished from measurement is never a quiet pass. A malformed line fails it too. No declared floor at all, an absent report, or a run at a tier that measures no coverage exits zero.
+**IF-070** — the per-module line-coverage census: one line per module, a repository-relative module path, whitespace and the minimum line-coverage percent; blank lines and # comments, whole-line or trailing, ignored
 
 ### `docs/declared-absences`
 _Paths this repo deliberately does NOT carry, each with the reason (WI-308)._
 
-**IF-072** — the paths this repo deliberately does not carry, one `<path> — <reason>` entry per line, with blank lines and `#` comments ignored. A reference in prose to a listed path is reclassified as untraced with the declared reason quoted back, in place of dangling. Fail-soft in the safe direction: an absent file, and a line carrying no separator, declare nothing and leave the path dangling, so a malformed entry can never silence real rot. A reason opening `LIFECYCLE:` declares a path whose presence is a legal state and is exempt from the materialize guard; any other listed path that exists on disk is a finding.
+**IF-072** — the declared absences: one <path> — <reason> entry per line, blank lines and # comments ignored
 
 ### `docs/log.d/README.md`
 _(process.md §8; rows of record in ../requirements/interfaces.toml)._
@@ -53,18 +53,18 @@ _(process.md §8; rows of record in ../requirements/interfaces.toml)._
 ### `docs/process.toml`
 _docs/process.toml — HOW ITEMS ARE PROCESSED. Hand-edited, machine-read._
 
-**IF-037** — the one home for this repo's policy dials. `[authority]` carries the operator-acceptance rung and the review holds, `[policies]` the push, review-round, privacy and secrets dials, `[checks]` the check-enablement toggles, `[required-checks]` the check suite a commit must pass, by the name docs/stack.ini `[check-suites]` gives it, and `[build]` the commit-check failure cap. Every reader, the git hooks included, takes one TOML parse of the file, so a dotted key, an inline table or a multi-line string reads as the parser reads it; a file that does not parse is refused rather than defaulted. A dial resolves to this file first, then to its legacy one-word file for the length of the migration window, then to the built-in default — and a repo declaring one dial in both homes is refused at preflight rather than silently resolved. A value of the wrong type is refused at the same point.
+**IF-037** — the process settings, TOML: [authority] the operator-acceptance rung and the review holds; [policies] the push, review-round, privacy and secrets dials; [checks] the check-enablement toggles; [required-checks] the check suite a commit must pass, by the name the stack profile's check suites give it; [build] the commit-check failure cap
 
-**IF-038** — the subagent-spawn policy, `[checks] subagent_gate`, over the closed alphabet `off` allows every spawn, `ask` defers each spawn to acceptance, `deny` refuses it. It ships visible at `off` — an opt-in dial readable without being armed — and an undeclared key reads as `off`. A file that is present but does not parse reads `ask`, resolved against any legacy one-word declaration to whichever of the two is more restrictive; an absent file allows. The `SUBAGENT_GATE=allow` launcher environment slot overrides the declaration for a deliberately supervised run.
+**IF-038** — [checks] subagent_gate: off · ask · deny
 
 ### `docs/requirements/README.md`
 _directory declares (process.md §8; rows of record in interfaces.toml)._
 
 **IF-021** — the requirement spine as one joinable registry set. One id-keyed TOML file per tier, one table per row (`[requirement.SR-137]` and its siblings), where the id is the TABLE KEY — so a duplicate id is a decode error, a refs cell is a typed array rather than a split string, and an unset cell is an absent key rather than an empty one. Rows are handed back under the registries' own column names, and a `-000` example row is inert. The tiers join by id into the traceability graph, together with the off-spine registries kept beside them.
 
-**IF-033** — the same registries read as the source of a typed-concept export — one concept per row per tier plus a per-tier index, joined with the derived summaries of the process documents. Every tier is absent-tolerant, so a repo missing a registry contributes no concepts for it rather than failing.
+**IF-033** — the spine registries read as the source of a typed-concept export
 
-**IF-034** — the registries read as the release checklist's source — the stakeholder needs and their acceptance intent, the system requirements whose verification is a human method, the release-tier and manual test cases, the declared interface seams, and the performance budgets whose warn tier never fails a gate. Each optional registry is absent-tolerant and simply contributes no section.
+**IF-034** — the registries read as the release checklist's source
 
 **IF-051** — the registries read as MATURITY evidence. Each SR, LLR and TC row offers its `status`, and the stakeholder needs offer their section state, and those together decide which ladder rung a row set stands at. `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are deliberately different answers, so the applies-when flag travels with the rows it qualifies.
 
@@ -83,21 +83,21 @@ _docs/requirements/open-items.toml — the owner decision registry._
 ### `docs/requirements/performance-budgets.csv`
 _docs/requirements/performance-budgets.csv — the PB-### budget registry._
 
-**IF-031** — the performance-budget registry as a CSV medium. One row per budget under the header `PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes`; `Refs` back-links the SR, LLR or module path the budget bounds and an unknown ref is a finding; `Direction` is `lower-better` or `higher-better`; `Gate` is `warn` or `fail`; `Tier` names the run tier the budget is compared in (Smoke, Full or Release). The comparator reads each in-tier row against the measured-metrics JSON and the committed baseline; a `-000` id is the shipped example and inert; an absent file is no budgets. This leading `#` block is a comment header every kit reader strips before the header row, never data.
+**IF-031** — the performance-budget registry, comma-separated: a leading # comment block, then the header PB-ID, Metric, Refs, Budget, Unit, Tolerance, Direction, Tier, Gate, Owner, Notes and one row per budget; Refs names the requirement or design rows the budget bounds; Direction is lower-better or higher-better; Gate is warn or fail; Tier is the run tier it is compared in, Smoke, Full or Release
 
 ### `docs/runtime-flows.md`
 _row of record in requirements/interfaces.toml)._
 
-**IF-029** — the authored runtime-flow narrative, read as a checked structure. A heading named "Runtime flows" INSIDE the document opens the section (the document title does not count), the section holds at least one fenced mermaid diagram, and every diagram cites at least one SR or LLR id that exists in the registries. A cited `-000` placeholder id satisfies the citation rule and is never resolved, so a fresh scaffold passes from the start; the no-placeholders mode instead flags every such cite. Each heading owning a mermaid fence is one titled flow, which is the unit the dashboard embeds and the export summarizes.
+**IF-029** — the authored runtime-flow document, read as a checked structure: a heading named Runtime flows inside the document opens the section; the section holds fenced mermaid diagrams, each citing requirement or design-row ids; each heading owning a mermaid fence is one titled flow
 
 ### `docs/stack.ini`
 _docs/stack.ini — the kit meta-repo's own product toolchain, declared once._
 
-**IF-022** — the declared product toolchain a gate run is planned from. `[paths]` names the source and test roots; `[product]` the format, lint and test commands; `[coverage]` the global floor and the coverage arguments appended at a covered tier; `[tiers]` the per-tier test selector; `[arch-map] mode` the AST-inventory mode, `symbols` or `files`, and `[arch-map] headers` the files outside `[paths] src` whose headers the contract scan and the component census read, whitespace-separated; `[readability]` the per-change readability measures, `measures` naming what runs and `gating` the declared ones whose worsening refuses; `[check-suites]` the named sets of checks, one `<name> = <shell line>` each, of which docs/process.toml `[required-checks] commit` names the one `integrate.py record-checks` runs on a commit, and `[product] expected_failure_marker` the text of the strict expected-failure marker, matched with whitespace ignored; the named suite and the marker have no default, so an absent key or empty value refuses (the marker refuses a record-checks run and a refresh alike); and each `[step:<name>]` section adds a project step with its `command`, the `from-stage` rung it runs at or above, and an optional `layer` and `lane`. `{py}`, `{src}`, `{tests}`, `{coverage}` and `{tier}` expand in every command. An absent file, section or key falls through to the harness's built-in default; a malformed section, an unknown arch-map mode or a step shadowing a built-in name exits loudly instead of being dropped, and a step whose declared tool is missing is reported as a skip that fails the run outside the lenient mode.
+**IF-022** — the stack profile, INI: [paths] the source and test roots; [product] the format, lint and test commands and expected_failure_marker, the expected-failure marker's text; [coverage] the global floor and the coverage arguments; [tiers] one test selector per tier; [arch-map] mode, symbols or files, and headers, the whitespace-separated files outside the source root; [readability] measures, the measure names to run, and gating, the declared ones that gate; [check-suites] one <name> = <shell line> per named set of checks; and one [step:<name>] section per project step, with its command, its from-stage rung and an optional layer and lane; a command may carry the placeholders {py}, {src}, {tests}, {coverage} and {tier}
 
-**IF-049** — the `[run]` section declares the launch capabilities the run launchers present — one `<name> = <command>` line per capability, in declaration order, each value a full shell line, plus an optional `<name>.desc` one-line description. An absent or empty section is the declared no-capability state: the listing mode prints nothing and exits 0, while the interactive and direct paths print guidance and exit 1.
+**IF-049** — [run]: one <name> = <command> line per capability, each value a full shell line, and an optional <name>.desc line, its one-line description
 
-**IF-068** — the `[agent-loop]` section declares the session engine's dials in one home instead of a copy per launcher: `model`, the fallback tier used when managed routing is off, and `model-map`, the per-phase fallback map written `PLAN=...,BUILD=...`. Each dial resolves by the precedence CLI flag, then the matching `AGENT_*` environment slot, then this file, then the built-in default. A blank value, an absent key, an absent section and an unreadable file all fall through rather than failing, and a declared worker-count dial is ignored.
+**IF-068** — [agent-loop]: model, a model tier, and model-map, a per-phase map written PLAN=...,BUILD=...
 
 ### `docs/status.md`
 _record in requirements/interfaces.toml)._
@@ -125,29 +125,29 @@ _directory declares (process.md §8; rows of record in_
 ### `project-trajectory/hooks/pre-commit`
 _Pre-commit hook — the agent-neutral *process floor*._
 
-**IF-134** — git invokes this hook at commit time with no arguments; exit 0 admits the staged write into governed state, any nonzero exit refuses the commit, and the failing check is named on stderr. `git commit --no-verify` skips the invocation entirely, so this seam admits only the writes a session routes through git's own floor.
+**IF-134** — invoked by git at commit with no argument: 0 admits the commit · nonzero refuses it
 
 ### `project-trajectory/hooks/pre-push`
 _Pre-push hook — the privacy-review backstop for privacy-checked repos._
 
-**IF-135** — git invokes this hook before a push with the remote name and URL on argv and the outgoing ref pairs on stdin; exit 0 releases the push and any nonzero exit refuses it, naming the offending range on stderr. `git push --no-verify` skips the invocation, so the refusal binds only a session that routes through git's own floor.
+**IF-135** — invoked by git before a push with the remote name and URL as arguments and the outgoing ref pairs on standard input: 0 releases the push · nonzero refuses it
 
 ### `project-trajectory/registries/README.md`
 _row of record in the adopting repo's interfaces registry)._
 
-**IF-039** — the blank registry TEMPLATES a scaffold is built from — one `*.template.toml` or `*.template.csv` per tier, copied VERBATIM into the target repo's own registry paths. The copy is write-once: an existing destination is skipped rather than overwritten, so re-running the scaffold over a live repo never clobbers authored content. A force flag overrides that for every destination except the id watermark, whose whole content is history and which nothing in the tree could rebuild. Each template ships a `-000` example row, which every loader skips, so a freshly scaffolded registry reads empty and nothing gates on the example.
+**IF-039** — the blank registry templates a scaffold is built from: one TOML or comma-separated template per tier, each holding an example row, copied byte for byte to the project's registry paths
 
 ### `project-trajectory/scripts/README.md`
 _(process.md §8; rows of record in the adopting repo's interfaces registry)._
 
 **IF-025** — the declared source root read as the AST-INVENTORY surface. Every `*.py` beneath it offers, from its own syntax tree, a module summary, its public symbols with their signatures, the in-tree modules it imports and the seam ids its `Contracts:` marker declares — the material for the symbol map and the internal-import diagram. A file that cannot be decoded fails the generating pass loudly and is dropped from the advisory readers rather than silently mis-reported; a module contributing no summary, import, contract or symbol is skipped instead of rendered empty.
 
-**IF-026** — the same root read as the STUB-DETECTION surface, by an independent walk. Each `*.py` offers its public functions and methods, and one whose body after an optional docstring does nothing at all is listed. Warn-first: found stubs exit zero, and only the strict flag makes them fail, so a legitimately tiny function is never mistaken for an unfinished one.
+**IF-026** — the source root read as the stub-detection surface: each Python file offers its public functions and methods
 
 ### `project-trajectory/skills/README.md`
 _row of record in the adopting repo's interfaces registry)._
 
-**IF-035** — one skill is one directory holding a `SKILL.md` whose leading `---` frontmatter block carries the agent-facing `name` (lowercase-hyphen, equal to the directory name) and `description`, plus this kit's applicability axes `scope`, `stacks`, `domains`, `phases` and `tags`. A list value is written `[a, b, c]` and a scalar is bare; only that shape is parsed, so a skill needing richer YAML is out of scope for both readers. The set is walked at scaffold time to select which skills a repo receives, and scanned again to regenerate the flat `INDEX.csv`, one row per skill, so applicability can be read without opening every `SKILL.md`. Every other file in the directory belongs to the skill (a reference it cites) and materializes with it, byte for byte, to the same relative path.
+**IF-035** — one skill, a directory holding its entry document, whose leading --- front matter carries name (lowercase and hyphenated, the directory's name), description, and the applicability axes scope, stacks, domains, phases and tags, a list written [a, b, c] and a scalar bare; every other file in the directory belongs to the skill, at its relative path
 
 ### `scripts/absolute_terms`
 _THE ABSOLUTE-TERM RULE — an absolute in a spine row's obligation that names_
@@ -200,7 +200,7 @@ _Declared process policy, acceptance authority, and coordinator dials._
 ### `scripts/agent_session`
 _One headless agent session: argv/stdin construction, launch, and capture._
 
-**IF-041** — our reading of the configured agent CLI, stated here because the CLI's own header is not ours to write. The registry row's command template is substituted per token: `{model}` with the routed model and, where the template carries `{prompt}`, the prompt on the command line; with no `{prompt}` the prompt is piped to the child's stdin, which is the path every shipped template takes. A Windows `.cmd`/`.bat` shim with a prompt in argv is refused before launch, because cmd.exe may reparse it. The session is one headless child: its exit code, captured output and a timed-out flag come back, and the typed result is read from the CLI's JSON output (a stream-json result line, or the last-message file) — a child that emits none is a session with no typed outcome, reported as such rather than guessed.
+**IF-041** — our reading of the agent command line: the route's command template, its model slot replaced by the routed model and its prompt slot, where it has one, by the prompt; the prompt on standard input otherwise; answered by one headless child's exit code, captured output and timed-out flag, and the typed result the tool writes as JSON, a stream result line or a last-message file
 
 ### `scripts/arch_inputs`
 _The inputs the architecture rules read: registries, dials, scan profile and inventory._
@@ -247,99 +247,99 @@ _bookkeeping.py — the ONE trunk bookkeeping commit: build it away from the_
 ### `scripts/bootstrap`
 _Scaffold a new project from this trajectory kit._
 
-**IF-014** — SR-010's obligation delivered as a CLI here — the kit's crossing into a downstream repo. It copies the templates into the destination under their working names, renaming `*.template.*` and creating the layout the process expects, and is IDEMPOTENT without `--force`: an existing file is never overwritten, so re-running to pick up kit updates cannot clobber a filled-in registry. Every run STAMPS what it wrote — the kit's committed identity and the resolved profile — and refuses to stamp a real revision from a dirty or non-checkout kit tree, so a scaffold's provenance is either true or plainly unknown. Omission never renumbers: an omitted section keeps its heading and a resolvable stub, so a citation to a numbered section means the same thing in every adopted repo.
+**IF-014** — the kit's templates and files written into the destination root, each template under its working name, the .template part of its name dropped
 
 ### `scripts/check`
 _The check harness — one command that runs every quality gate locally and in CI._
 
-**IF-013** — SR-006's obligation delivered as a CLI here. Runs a gate's declared steps as subprocesses and exits nonzero on any required failure, degrading only to a reported SKIP — never to a silent pass.
+**IF-013** — 0 pass · 1 fail · 2 usage
 
-**IF-040** — the freshness/integrity floor a git hook consumes as an exit code. `--run-steps a,b,...` runs the named steps concurrently under `--run-step`'s lenient semantics and reports EVERY step's result, exiting 1 if any FAILs and 0 otherwise; `--run-step NAME` is the same for one step. A missing tool is SKIP and exits 0, so a repo whose toolchain is not installed can still commit, while a staled generated artifact or a failed integrity step refuses the commit. An explicit `--stage` builds the step at that rung; otherwise the plan is built at `all`.
+**IF-040** — named steps: 0 every one passed or skipped · 1 any failed
 
-**IF-144** — the reporting protocol every delivered checker honours, composed here into one verdict. A finding names its location — the at-fault row and cell, `file:line`, or the module — unless it is population-level and no single location exists; it carries a severity from the closed set OK / SKIP / WARN / FAIL; an advisory class never reaches the exit code; a declared strict flag is the only promotion from warning to failure; and an absent optional input exits zero and names the absence. Per-class severity stays each requirement's own declaration — this fixes the protocol, never the disposition.
+**IF-144** — severity: OK · SKIP · WARN · FAIL
 
-**IF-197** — the loop provenance floor a commit-msg hook consumes as an exit code. `--loop-trailer MSGFILE` exits 0 when the loop marker is not set, a person's commit, or when the message's last `Loop-Session` trailer is well-formed and names the marked session; it exits 1 naming the commit's subject when the marker is set and the trailer is missing, malformed or names another session. The rule is `kitlib.provenance`'s, so it is the one the merge slot re-checks a lane's range by.
+**IF-197** — --loop-trailer MSGFILE: 0 unmarked, or a valid trailer naming the marked session · 1 marked and the trailer missing, malformed or naming another session
 
-**IF-267** — --path-triggered runs only steps declaring nonempty paths, except smoke, selected by the same rung-or-path rule as ordinary gates. Unknown changes run them. Smoke remains in the manually run commit checks and ordinary gate plans. The hook reads the normal results and exit status.
+**IF-267** — --path-triggered, taking no value
 
 ### `scripts/check_assumption_gate`
 _check_assumption_gate.py — the assumption gate's four check steps._
 
-**IF-230** — the assumption gate's steps, as a command. `check_assumption_gate.py --step <STEPS member> [--root <dir>]` prints one line per finding, `FAIL: <finding>` with the gate on (`[checks] assumption_gate = true`) or `ADVISORY: <finding>` otherwise (the `assumption-gate` step's reach-caused advisories become one `ADVISORY:` count line while no stakeholder is agreed), then, when the tree lacks an input the step reads (`READS`), one unlabelled line `<step>: absent, read as empty: <name>, ...` naming each, in `INPUTS` order, which is no finding and never sets the exit code, then a summary line naming the step, and exits 1 when a finding FAILS, else 0. It reads the registries under `<root>/docs`, and for `assumption-evidence` the observation records and the acceptance acts accepting risks; it writes nothing. `check.py` runs it as the built-in steps of the same names.
+**IF-230** — --step assumption-gate|crossing-allocation|interface-allocation|assumption-evidence [--root]: FAIL: or ADVISORY: lines, a line naming absent registries, a summary line; 1 when the gate is on and a finding stands, else 0
 
 ### `scripts/check_complexity`
 _check_complexity.py — the stdlib cognitive-complexity + SLOC census._
 
-**IF-188** — the complexity measure's own parts, which the per-change readability report calls instead of copying. `census(root, includes)` scores every function under `root`; `functions(tree)` is its naming rule, one `(qualified name, node)` per census row; `read_baseline(path)` reads the stamped debt; `compare(over, old)` returns `(grew, improved)`. `BASELINE` and `DEFAULT_THRESHOLD` are the carrier path and the threshold a baseline is stamped at. `source_paths(root, includes)` is the file walk under both the census and the flag-axis count. The caller holds no copy of any of them, so a function the report calls worse is one this census calls worse.
+**IF-188** — request: a source root and include patterns, a parsed module, a baseline's location, or the rows over the threshold with the stamped rows; answer: every function's complexity score, one qualified name and node per census row, the stamped debt, the files under the root the patterns include, or the rows that grew and those that improved; with the baseline carrier's location and the threshold a baseline is stamped at
 
 ### `scripts/check_coverage`
 _Per-module coverage floors: stop the global floor hiding weak high-risk modules._
 
-**IF-069** — LLR-098's obligation delivered as a CLI here — the gate verdict the harness reads back. FAIL-CLOSED in four directions, each exiting 1: a declared module measured below its floor, a DECLARED floor whose module is absent from the report, a malformed floors file, and a corrupt report — a declaration whose subject vanished from measurement must never quietly pass. 0 is returned when every floor holds, when none is declared, when the report is absent because the run measured nothing, and when `--tier` names one of `--skip-tiers` — that tier skip taken WITHOUT reading the report, so a stale one an earlier covered run left behind cannot be graded as a current pass. Every module judged is named on stdout, but the verdict is the code.
+**IF-069** — 0 every floor holds, or nothing was measured · 1 below floor, absent module, or corrupt input
 
 ### `scripts/check_doc_refs`
 _Doc reference validation — prose that names dead files or symbols (Thread 49)._
 
-**IF-008** — LLR-038's obligation delivered as a CLI here. Prints the dangling findings it can defend, the untraced count it cannot, and the per-tier totals, naming every finding by `file:line` and the token at fault. WARN-FIRST: the run exits 0 with findings printed unless `--strict`, which gates on DANGLING alone — an untraced path is counted and reported and never gates. A tier with no scannable input skips cleanly rather than failing, so a non-Python stack and a scaffold with no registries both pass.
+**IF-008** — on standard error, one check_doc_refs: WARN - line per dangling finding, naming its file and line and the token at fault; on standard output, a line saying the symbol tier is skipped when there is no symbol inventory, then one summary line, check_doc_refs: OK - ... or check_doc_refs: <n> dangling reference(s), each giving the untraced count when there is one
 
 ### `scripts/check_docs`
 _Doc navigability & staleness check: keep the hand-written doc set honest._
 
-**IF-002** — LLR-012's obligation delivered as a CLI here. Exits 1 on a broken intra-repo link, a root-README finding, or — under `--strict-orphans` — a genuine orphan, and 0 otherwise; every other class this scan reports (orphan warnings, the staleness hint, the status-surface structure warnings) prints and never touches the exit code. An absent optional input is a clean skip, not a failure, so a fresh scaffold passes.
+**IF-002** — 0 pass · 1 a broken link, a root README finding, or an orphan under the strict-orphans flag
 
-**IF-077** — `parse_doc(path) -> {"links": ..., "anchors": ...}` — one Markdown document's outbound links and the anchor set it exposes, the anchors produced by THIS module's slugifier. A caller resolving the anchor half of a `doc#anchor` reference joins on that set rather than writing a second slugifier, so the same reference can never resolve here and dangle there. The import is safely OPTIONAL: this module is absent from a partial scaffold, and a caller that cannot import it is expected to degrade to the path half alone rather than fail.
+**IF-077** — request: one Markdown document's path; answer: its outbound links and the anchor set it exposes
 
 ### `scripts/check_figures`
 _Declared-figure provenance — a driven figure carries its command and revision_
 
-**IF-086** — the declared-figure provenance verdict, delivered as a CLI. It reports every `fig:` marker that does not name its provenance — a measured figure missing `cmd=` or `rev=`, a derived figure missing `derived=` — over the root and `docs/**` Markdown surface plus `docs/stack.ini`, naming the file and line of each. It ships WARN-FIRST: exit 0 with the findings printed, exit 1 only under `--strict`. The claim it makes is DECLARED figures carry provenance, never that all figures do: detection is opt-in by marker, an unmarked figure is out of scope, a `fig-ok` line is prose about the convention, and a marker whose values are wholly placeholder tokens declares nothing. It never runs a recorded command and never re-derives a number — presence, never truth.
+**IF-086** — 0 findings printed, warn-first · 1 findings under the strict flag
 
 ### `scripts/check_flows`
 _Design-time runtime-flow check: the DevStg-Tests reviewer reads diagrams, not CSV rows._
 
-**IF-003** — the harness runs this CLI as one gate step and reads its exit code: 0 the Runtime flows section is present, carries at least `--require` mermaid diagrams, every diagram cites an SR or LLR id, and every cited SR/LLR/SN/TC id exists in the registries; 1 any of those fails, with one `check_flows: FAIL - ...` line per problem naming it; 2 a usage error. A missing doc and a doc whose section heading was deleted both fail — the document TITLE does not satisfy the heading — so the step cannot pass by finding nothing to check. `-000` placeholder ids satisfy the cites-an-id rule and are never validated, until `--no-placeholders` flags them instead.
+**IF-003** — 0 pass · 1 findings · 2 usage
 
 ### `scripts/check_need_form`
 _Need-form check: stakeholder-need cells stay in stakeholder language._
 
-**IF-121** — the need-form verdict, delivered as a CLI. It scans SN `need` cells only — never `why`, never `acceptance`, never a `-000` example — and reports the row and the offending phrase for each of three token classes: an internal repo path, an implementation-only identifier, and a process citation. A token listed in `docs/need-form-allow` with a reason is silenced; a malformed allow line declares nothing, so a broken entry can only fail to silence a finding and never silence one by accident. An absent registry is a clean skip; a registry that is present but yields zero scannable `need` cells is reported VACUOUS, never clean, because zero rows reading as a clean tier on exactly the registry this guards is the false pass the harness exists to prevent. Severity is WARN-FIRST at every stage in the shipped wiring — exit 0 with findings printed; `--strict` is a per-repo choice and exits 1.
+**IF-121** — 0 warn-first · 1 under the strict flag
 
 ### `scripts/check_perf`
 _Performance budget & regression comparator: track the numbers, alert on drift._
 
-**IF-004** — the harness runs this CLI as one gate step and reads what it prints. Every budget that is not clean gets one line — `check_perf: <status> - <PB-ID> <metric>: <reason>` — naming its absolute or regression verdict and the measured number against the budget or the baseline band; a `Gate=fail` budget with no measurement this run is reported WARN rather than passing over in silence. The run then closes on exactly one summary line, `check_perf: OK - <summary>` or `check_perf: FAIL - <summary>`. The vacuous cases speak in the same voice rather than printing nothing: no budget rows is `OK - no performance budgets to compare`, and budgets with no metrics file is `SKIP -` naming the path the product measurement step owes.
+**IF-004** — one line per budget that fails or warns, check_perf: <status> - <PB-ID> <metric>: <reason>; then one summary line, check_perf: OK - <summary> or check_perf: FAIL - <summary>; with no budget rows the one line check_perf: OK - no performance budgets to compare, and with no metrics file one check_perf: SKIP - line naming where the metrics were expected
 
-**IF-147** — the gate verdict the harness reads back from this CLI. 0 covers every non-breaching outcome — no budget rows at all, budgets with no metrics file, a clean comparison, and any number of WARN or SKIP results, including a `Gate=fail` budget this run did not measure. 1 is returned only when at least one in-tier result is FAIL: a `Gate=fail` budget past its absolute budget for its `Direction`, or regressed beyond its `Tolerance` band against the committed baseline. The `--update-baseline` writer arm compares nothing and returns 1 when there are no metrics to write from.
+**IF-147** — 0 OK, SKIP or WARN · 1 a fail-level budget breached in the run tier, or the baseline update with no metrics
 
-**IF-167** — `docs/test/perf-report.md`, rewritten whole by every run that reaches a comparison and written by no other — the no-budgets, no-metrics and `--update-baseline` arms return before it. `--report` moves the path and changes nothing else. It carries one table row per in-tier budget — status, PB id, metric, measured, baseline, delta against baseline, budget, direction, gate — then a findings list naming the reason for each FAIL and WARN. A regenerated composite; the reviewed truth is the budgets registry and the baseline diff.
+**IF-167** — the performance report, Markdown: one table row per in-tier budget giving its status, budget id, metric, measured value, baseline, delta against the baseline, budget, direction and gate; then a findings list naming the reason for each failing and each warning budget
 
 ### `scripts/check_privacy`
 _Secrets + privacy-leak lint — the deterministic floor (stdlib only)._
 
-**IF-005** — the harness runs this CLI (`--repo`, the tracked-file sweep) and reads what it prints. Every leak is named on stdout as `<location>: [<label>] <excerpt>` — the location being `<path>:<line>`, a `commit message:<n>`, or the scanned range — followed by one summary line that states the finding count and which layers ran. A clean run prints one line naming the scan and the layers, never silence: the always-on secrets floor and the identity/PII classes each report whether they were armed (`docs/process.toml` `[policies] secrets_scan` / `privacy_check`), so a dark run cannot be mistaken for a clean one.
+**IF-005** — one line per leak, <location>: [<label>] <excerpt>, the location a file's path and line, commit message:<n>, or the commit it was found in; then one summary line counting the findings and naming the scan and the layers that ran; a clean run's one line naming the scan and the layers
 
-**IF-032** — our reading of git's surface, stated here because git's own header is not ours to write. The tracked-file sweep needs no git; the staged arm reads `git diff --cached --no-color --unified=0` as the diff to scan, the commit-message arm reads the message file the hook hands it, and the range arm reads `git log --no-color --unified=0 -p <range> --` as one text of diffs and messages. A git call that fails — no repository, a range it cannot resolve — is exit 2, the scan not performed, never a clean verdict over nothing.
+**IF-032** — our reading of git: the staged diff, read with no context lines and no colour; the commit message file the hook passes; an outgoing range's patches and messages as one text, read with no context lines and no colour
 
-**IF-043** — the pre-push hook invokes this CLI with `--range` over the outgoing commit range and blocks on the exit code alone: 0 clean, 1 one or more findings, 2 the scan could not be performed (git refused the range, an unreadable message file, an unresolvable author identity). Only 0 admits the push. One Scanner compiles both leak classes for the run — the secrets floor always, the identity/PII patterns when the privacy dial arms them — and scan_diff_text walks the `git log -p` output for the single verdict this exit code carries, so both hook branches read one engine.
+**IF-043** — 0 clean · 1 findings · 2 scan not performed
 
-**IF-148** — the gate verdict the harness reads back from the `--repo` sweep. 0 is returned when both layers are disarmed and nothing is scanned, and when the sweep over every tracked text file finds no leak; 1 when one or more findings were printed. This arm cannot return 2: git is consulted only to LIST the tracked files, and a tree that is not a checkout falls back to a filesystem walk skipping the VCS and generated directories — the file list changes, the verdict alphabet does not. Only 0 admits the gate step.
+**IF-148** — 0 clean, or both layers off · 1 one or more findings in the tracked-file sweep
 
-**IF-298** — the three git hooks invoke this CLI with `--hook-policy` and read one answer on stdout, written with no newline: `privacy=off`, `privacy=on review=require`, `privacy=on review=warn-unwired`, `refuse=mixed` (`[policies] privacy_check` and the legacy `docs/privacy-check` both present) or `refuse=unreadable` (the policy file is present but cannot be read or parsed; the cause goes to stderr). The answer comes from one parse of `docs/process.toml`, the same parse `read_privacy_enabled` reads, and the exit is 0 on every answer. A nonzero exit or any other answer is refused by the hook.
+**IF-298** — one answer on standard output with no newline: privacy=off · privacy=on review=require · privacy=on review=warn-unwired · refuse=mixed · refuse=unreadable, its cause on standard error; exit 0 with every answer
 
 ### `scripts/check_readability`
 _check_readability.py — the per-change readability report over declared measures._
 
-**IF-187** — the per-change readability verdict the harness reads back from a `[step:readability]`. It reads `[readability]` from the stack profile: `measures`, the names to run, and `gating`, the declared measures whose worsening refuses. Each worsening is one stdout line naming the measure, the part and the delta — WARN for a reporting-only measure, FAIL for a gating one — and one summary line follows. A name no adapter measures, and a gating name `measures` does not declare, and a gating name for a measure that is report-only by its own contract, each print one WARN line naming it; a change that cannot be read prints one SKIP line per declared measure saying why it was not evaluated. Exit 1 only when a gating measure worsened; exit 0 for everything else, those lines included. argparse's own exit 2 for a malformed command line is the one other code.
+**IF-187** — 1 a gating measure worsened · 0 otherwise · 2 a malformed command line
 
 ### `scripts/check_stubs`
 _No-stub / substance detector: flag implementations that only *exist* (process.md §4 DevStg-Impl)._
 
-**IF-006** — LLR-016's obligation delivered as a CLI here. It lists the public symbols whose bodies do nothing, writes a composite report, and prints one WARN line per finding. WARN-FIRST: findings exit 0, and only `--strict` turns the same findings into exit 1, because the real call is the human inspection the criterion names and a legitimately tiny pure function must not be mistaken for an unfinished one. A stub's shape is language-specific, so this ships product-layer, outside the required floor — a repo that does not wire it pays nothing.
+**IF-006** — 0 pass or warn · 1 a stub found under the strict flag
 
 ### `scripts/check_test_first`
 _check_test_first.py — the test-first order, read from committed history._
 
-**IF-198** — the test-first verdict the harness reads back from the `test-first` step. Each requirement with a test case accepted for it after its implementation landed, or not accepted, prints one WARN line naming the requirement, the implementation commit, every late acceptance commit and every test case not accepted, with the warning that their results may not reflect the intended behaviour, and one summary line follows; a history with none prints one OK line. An unreadable history, and a declared start that cannot be read, each print one WARN line saying the order was not judged and that this is not a pass. A requirement whose order rests on an acceptance with no exact date is named on its WARN line as one whose order cannot be read, and counts in the summary. The exit is 0 for every one of those. `--strict` prints FAIL instead of WARN and exits 1 for each of them but the OK line; the shipped step never passes it. argparse's own exit 2 for a malformed command line is the one other code.
+**IF-198** — 0 every report: none, a finding, an unreadable history or an unreadable declared start · 1 any of them but none, under the strict flag · 2 a malformed command line
 
 ### `scripts/check_trajectory`
 _Validate the work-item registry — stdlib only._
@@ -359,9 +359,9 @@ _Validate the work-item registry — stdlib only._
 ### `scripts/check_vendored`
 _Drift check for vendored third-party docs (stdlib only, network-gated, warn-first)._
 
-**IF-016** — an adopting repo runs this CLI and reads what it prints. Each vendored file that does not match its pinned upstream gets one line — `check_vendored: WARN - vendored file missing: <path>`, or a drift line naming the local path and the upstream it was compared against — and the run closes on one summary line: OK when every copy matches, a finding count when it does not, `FAIL` only under `--strict`. Warn-first is the default posture: drift exits 0 unless `--strict` is passed. Nothing is fetched into the workspace and nothing is auto-updated — the comparison is in memory, and a fetch failure degrades to a clean per-file skip, so an offline run or a CI without egress reports the same shape rather than blocking. An absent manifest, or one declaring no files, prints its reason and exits 0.
+**IF-016** — one line per missing or drifted copy, check_vendored: WARN - vendored file missing: <path> or a line naming the local path and the upstream it was compared with; one check_vendored: skipped <path> line per copy whose source could not be fetched, giving the reason; then one summary line, OK, a finding count, or FAIL under the strict flag
 
-**IF-036** — our reading of the upstream sources, stated here because the upstream's header is not ours to write. The manifest (`docs/guardrails/UPSTREAM` by default) declares a raw URL base and one `<local path> <upstream path>` pair per vendored file; each upstream is fetched over HTTPS with a timeout and compared to the local copy by content digest, line endings canonicalised for text so a checkout's CRLF is not drift. A fetch that fails for any network reason is reported by name as unverified, never counted as drift; an absent manifest, or one declaring no files, prints its reason and exits 0.
+**IF-036** — our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path
 
 ### `scripts/coordinator_adjudicate`
 _The coordinator's adjudication entry point: one retained session, the loop's._
@@ -383,7 +383,7 @@ _The coordinator context guard: stop new lanes at a context threshold, close_
 
 **IF-275** — a hook response is one line of JSON on stdout, `hookSpecificOutput` with `hookEventName` and `additionalContext`, printed only when the guard has context to add; otherwise nothing is printed. Inside the blackout window a main session's PreToolUse for a new `Agent`, a `SendMessage`, or a `Bash` or `PowerShell` command naming a model CLI as a command word (the line read with that shell's quoting) is refused: `permissionDecision` `deny` with its `permissionDecisionReason`. So is a shell command line that cannot be read (an unclosed quote, substitution or here-string), naming why. The hook refuses nothing else and always exits 0.
 
-**IF-277** — our reading of the agent CLI's process environment, stated here because the CLI's documentation is not ours. A Bash child of a Claude Code session sees that session's id in `CLAUDE_CODE_SESSION_ID`, and a hook process sees the project root in `CLAUDE_PROJECT_DIR`. The guard takes the caller's session from the first (an explicit `--session` wins) and its default `--root` from the second (else `.`). An absent session id is an unnamed caller, which a guarded claim refuses.
+**IF-277** — our reading of the agent tool's environment: the session identity variable its tool child processes see and the project-root variable its hook processes see, each a string, named as the tool names them
 
 **IF-278** — `PT_COORDINATOR_TAKE` carries the successor token. A launcher sets it for the session it starts; at that session's `SessionStart` the guard takes the lease only when the token matches the successor token the lease recorded at the relaunch. An absent token takes nothing; a mismatched one takes nothing and is recorded as a refused take.
 
@@ -403,16 +403,16 @@ _Derive the EFFECTIVE STAGE from artifact states and cache it to `docs/stage`._
 ### `scripts/dev-setup.template.sh`
 _dev-setup (Linux/macOS) — provision the *developer workstation* rung of the_
 
-**IF-292** — a bare run invokes this script as --for-run from the repository root once before its menu, handing it as --python the interpreter it resolved for the menu (omitted when it resolved none); the PowerShell twin, dev-setup.ps1, takes the same call as -ForRun and -Python.
+**IF-292** — --for-run, then --python and an interpreter path when the launcher resolved one; the PowerShell twin spells them -ForRun and -Python
 
-**IF-293** — exit 0 says that handed interpreter satisfies the runtime floor; nonzero leaves the menu unopened after setup guidance. Both twins answer alike.
+**IF-293** — 0 the handed interpreter meets the runtime floor · nonzero it does not, or none was handed
 
 ### `scripts/flag_axis`
 _flag_axis.py — the flag-axis count: boolean switches that could be one state._
 
-**IF-239** — the flag-axis measure's own parts, which the per-change readability report calls instead of copying. `reading(tree)` is one module's `Reading`: `functions`, one `(name, flags)` per flag function in census order, and `sites`, one `(line, callee)` per boolean-literal call site. `compare(now, row)` is None unless a count rose above the stamped `(functions, sites)` row (None reads as `(0, 0)`), and otherwise the delta text naming each count that rose. `read_baseline(path)` reads the stamped rows as `{path: (functions, sites)}`, empty when unstamped. `BASELINE` is the carrier path.
+**IF-239** — request: one parsed module, a reading with its stamped row, or the baseline's location; answer: the module's flag functions as name and flags and its boolean-literal call sites as line and callee, nothing or a delta naming each count that rose, or the stamped rows by module path; with the baseline carrier's location
 
-**IF-240** — the flag-axis report's command line. `--root` (default the working directory), `--include GLOB` (repeatable; default the complexity census's surface), `--baseline PATH` (default `docs/flag-axis-baseline`) and `--restamp`, which rewrites the baseline from the current reading. It prints one SKIP line per included file it cannot read or parse and goes on. Without `--restamp` it prints one line per counted module, then one total line against the stamped rows, then one WARN line per module above its row or one OK line. It exits 0 in every case; argparse's own exit 2 for a malformed command line is the one other code.
+**IF-240** — --root DIR · --include GLOB, repeatable · --baseline PATH · --restamp, taking no value; exit 0 always, 2 a malformed command line
 
 ### `scripts/frame_rules`
 _THE FRAME AND NEED-TIER RULES — pure joins over the depth-0 frame's rows._
@@ -424,7 +424,7 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
 **IF-010** — this generator's own invocation surface. `--doc`, `--cli-doc` and `--contracts-doc` are repeatable targets, each spliced in place between its marker pair; `--src` is repeatable and defaults to `src`; `--mode files` fills the same MODULE MAP block from file rows when no parser is handy. `--check` writes nothing and only reports; `--strict-parse` grades the scanned tree for parseability independently of staleness; `--backlink-coverage` is a report mode needing no `--doc`, measuring reverse `Implements:` coverage against the declared `[checks] backlink_coverage_min` minimum, with `--strict-backlinks` promoting a below-minimum reading from a warning.
 
-**IF-028** — the `sym:` ORACLE. `scan_inventory(src_roots, strict=False)` yields one `(rel, summary, imports, contracts, rows)` record per module of the declared src tree; its public FUNCTION rows are the inventory a `sym:<module>.<name>` reference is held to. A module that cannot be read or parsed is recorded as a parse error instead of ending the walk, so one broken file costs its own rows rather than the run.
+**IF-028** — request: the declared source roots, and whether a module that cannot be read ends the walk; answer: one record per module of the source tree, its path, summary, imports, contract declarations and public function rows, a module that will not parse recorded with a parse-error summary
 
 **IF-131** — the ARCH-INVENTORY and seam-declaration grammar the spine checks read. `scan_inventory(src_roots)` hands the coverage, containment and cross-component rules the live source AST, and `contracts_grammar_findings`, `file_contracts`, `file_grammar_findings`, `header_files`, `source_files` and `ContractsGrammarError` hand them the `Contracts:` marker, the `Contract IF-###:` body grammar and the scan surface they read. `resolve_import(token, importer, modules, packages)` names the one module an inventory import token reaches from its importer, or None for a token that names no module, names several, or climbs past the top; `package_paths(src_roots)` gives the `packages` it reads, the module paths whose file is an `__init__.py`. Every entry point is optional at the call site: an absent or older copy of this module degrades those rules to silence rather than breaking a run that also serves the pre-commit hook. `read_test_tags(root, tests_dir, live_tcs)` is the one exception. It hands the test-file tag rule `({TC id: sorted node ids}, [finding])`, each finding carrying `file`, `line`, `shape` (`misplaced`, `malformed`, `unknown` or `unreadable`) and `detail`, and its caller keeps no guard for an older copy, so a stale module fails loudly and never reads as a tree with no tags.
 
@@ -432,50 +432,50 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
 **IF-150** — the freshness and parse verdict the harness reads back. 0 says every named target is current; 1 is returned when a `--doc`, `--cli-doc` or `--contracts-doc` target is stale under `--check`, when a module in the scanned tree fails to parse under `--strict-parse`, and when reverse `Implements:` coverage reads below the declared `[checks] backlink_coverage_min` minimum under `--strict-backlinks`. An absent `--cli-doc` or `--contracts-doc` target is vacuous and exits 0, while an absent `--doc` target, a `--doc` file missing its MODULE MAP marker pair, and no `--doc` at all are hard refusals with a message on stderr.
 
-**IF-199** — the back-link GRAMMAR, offered for reading history. `backlink_ids(line)` returns the spine ids one line of text declares, and `IMPLEMENTS_MARKER` and `BACKLINK_EXTS` name the declaration token and the file types the reverse-coverage scan reads. A caller applying them to the lines a commit adds counts exactly what the coverage scan and the map count, so an implementation's landing read from history cannot disagree with either about what a declaration is. The function is pure: text in, ids out.
+**IF-199** — request: one line of text; answer: the spine ids that line declares; with the declaration token and the file types the reverse-coverage scan reads
 
 **IF-310** — `read_test_tags(root, tests_dir, live_tcs)` for `review_set`, which reads a row's tagged files from the lane checkout. The answer is `({TC id: sorted node ids}, [finding])`; the requestor refuses on any finding, passing its file, line and detail through unchanged.
 
 ### `scripts/gen_cases`
 _Generate test-case combinations from a requirement's input dimensions._
 
-**IF-017** — LLR-024's obligation delivered as a CLI here, and a crossing out of the kit. Given one `--spec` string it derives the values worth testing per dimension — a range contributes its bounds plus any listed interior points, a set one representative per class, a bool both — and combines them by the declared strategy, defaulting to pairwise above two dimensions. The cases are printed on stdout in the requested format and nothing is written: the output is text for a human or a registry to take up. The spec grammar is the one the requirement registry's permutations cell uses, so a cell lifts straight into `--spec`, and the same spec always yields the same cases.
+**IF-017** — the generated cases on standard output, in the requested format: table, params, toml or csv
 
 ### `scripts/gen_components`
 _The component view, GENERATED (WI-484 phase 3; OI-32 ruled option (d))._
 
-**IF-139** — the derived view's generator, delivered as a CLI. A plain run writes the view with explicit LF endings and exits 0, printing where it wrote or that the file was already current. `--check` writes nothing and exits 1 when the committed view is missing or stale — naming the command that regenerates it — and 0 when it is current. A repo that declares no real `CMP-###` row and carries no view is VACUOUS: exit 0, nothing written, so an optional layer nobody opted into can never fail a gate. `--root` and `--out` relocate the read and the write.
+**IF-139** — 0 current or vacuous · 1 stale or missing
 
-**IF-140** — the derived view itself — a TOML document carrying one `[derived]` census table, one `[component_view.CMP-###]` table per declared component (`name`, `sr_refs`, `sr_shared_refs`, `llr_refs`, `hat_refs`, `modules`, `seam_internal_refs`, `seam_boundary_refs`) and one `[unplaced]` table naming the requirements, design rows and seams that reach no component; the census counts the unplaced design rows too. Every collection is sorted and nothing reads a clock or the environment, so the byte-compare behind `--check` is stable in any clone. It carries no maturity, standing or acceptance cell, ever, and nothing in it may be cited as evidence that an operator blessed anything.
+**IF-140** — the component view, TOML: one [derived] census table; one [component_view.CMP-###] table per declared component, keys name, sr_refs, sr_shared_refs, llr_refs, hat_refs, modules, seam_internal_refs and seam_boundary_refs; one [unplaced] table
 
 ### `scripts/gen_okf`
 _OKF export — the traceability graph as a portable knowledge bundle (Thread 48)._
 
-**IF-012** — the freshness verdict `--check` returns to the harness. It regenerates the bundle in memory, writes nothing, and byte-compares against the tree: a differing file, a missing one and an EXTRA file under the output dir each exit 1, naming the first twenty on stderr; every byte matching exits 0. 0 is also the answer when the export is opted out (`docs/process.toml` `[checks] okf_export`, or the legacy `docs/okf-export` carrying the word `off`) and when there are no real registry rows and no bundle on disk, so a fresh scaffold and a non-adopter pay nothing. The write mode returns 0 whatever it wrote or pruned.
+**IF-012** — 0 current, vacuous or opted out · 1 a differing, missing or extra bundle file, under the freshness check
 
-**IF-149** — `docs/okf/`, the bundle this module is the sole writer of — one markdown file per concept under a per-tier directory, with JSON-scalar YAML frontmatter, the spine links rendered as ordinary markdown links, per-tier `index.md` tables, a root `index.md`, and `UPSTREAM.md` pinning the targeted spec version. Every file opens with a GENERATED banner naming it a reference copy, its source registry and the regen command, so no bundle file can be mistaken for the reviewed truth. Sorted rows and no clock or timestamp field, so an unchanged tree reproduces the bytes exactly; the write mode prunes files the registries no longer produce and removes any directory they empty.
+**IF-149** — the knowledge bundle, a directory of Markdown files: one per concept under its tier's directory, each carrying a generated banner (a reference copy, its source registry, its regeneration command) and JSON-scalar YAML front matter, its spine links as Markdown links; a table index per tier, a root index and a pin of the targeted format version
 
 ### `scripts/gen_open_items`
 _The operator decision surface, generated (WI-322, OI-10 ruled option (b))._
 
-**IF-074** — the generated operator decision surface at `docs/open-items.html` — the one document the operator reads to rule. It carries, in this order: a card per `Status=pending` open-item row a queued or claimed work item's `needs` cites (the one-line, the blast radius, the options, the recommendation and the queued or claimed rows it holds), with an integrity notice naming each pending row no queued or claimed row cites, linked to its registry record, in place of any empty-queue claim; an acceptance and re-acceptance section listing every SR that owes a first acceptance or whose chain has drifted from the accepted snapshot, and every stakeholder need and stakeholder owing an acceptance or a re-accept, and every assumption and surrogate owing one — the rows the brief's assumption section renders, each closed by the requirements relying on it, or for a surrogate the assumptions naming it — with the whole chain's (or the need's or assumption's moved cells') per-cell before/after, a first-acceptance row's cells whole, unchanged runs collapsible, additions and deletions marked, and THE BASELINE REVISION PRINTED ON EVERY SECTION so an empty section reads as *check the baseline* and never as *nothing changed*, closed by the audit list of every act-ledger entry that names a verdict (newest first, its rows and its verdict file; "None recorded." when there is none); and, last, the pending-operator-actions pointer projection, closed by a notice naming each format finding of a delegated-decisions record by its file and entry when a record carries one. It lists no delegated-decisions entry: the operator reads those in their records. It renders and owns no second opinion: the queue comes from `pending.open_item_queue`, the record findings from `pending.decision_records`, the archaeology and cell comparison from `trace.reaccept_model`, the owing needs from `baseline_snapshot.needs_owing`, the owing assumptions and surrogates from `trace.assumption_owing_model` and the pointers from `pending.pending_block`, so where this view and the `trace.py --accept` brief disagree the brief is authoritative and this is the bug. `--check` byte-compares the regenerated document against the committed one — a pure function of the committed tree, deterministic and LF, so the compare holds in any clone.
+**IF-074** — the operator decision surface, HTML with LF line ends: in order, a card per cited pending open item (its one-line, blast radius, options, recommendation and the queued or claimed rows it holds) with an integrity notice naming each uncited pending item; the acceptance and re-acceptance section, each row with its cells' before and after; the audit list of act-ledger entries naming a verdict, each with its rows and verdict file; and, last, the pending operator actions with any delegated-decisions record findings
 
 ### `scripts/gen_release_checklist`
 _Generate the human release checklist from the registries._
 
-**IF-018** — the human release checklist, written as a Markdown document whose ordinary items are `- [ ] <ID> — <what to confirm> (refs)`. It collects exactly the rows a machine cannot honestly close: stakeholder needs and their acceptance intent, system specifications whose verification method is Demonstration, Manual or Inspection, release-tier and manual test cases, the declared interface seams, and the performance budgets whose runtime tier never fails a gate. Its assumptions section lists each active Accepted assumption and any assumption with no falsifier, once each, marked `- [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)`. Checking an assumption asserts only that it has not been falsified; this generator sets nothing, and a person sets standing. Its release-hygiene section always carries one required item naming `intake.py rejudge --checkpoint release` and the number of observation test cases due at HEAD, or why that number could not be read. `--phase` narrows to the listed phases while the foundation phase is never deferred; `--version` files the output under `docs/releases/checklist-<X>.md`, `--out` overrides the path, and the default is `docs/release-checklist.md`. Every optional registry is absent-tolerant, so a repo without one simply has no section for it. The output is a generated RECORD: regenerate it per release and keep the ticked copy as the sign-off artifact.
+**IF-018** — the release checklist, Markdown: items - [ ] <ID> — <what to confirm> (refs); assumption items - [ ] ASSUMPTION <DA-ID> — <falsifier question> (method: <TC IDs>)
 
 ### `scripts/gen_skills_index`
 _Generate the skills applicability index from the SKILL.md frontmatter._
 
-**IF-019** — this module is the sole writer of `skills/INDEX.csv`, and the file's shape is the contract: a one-line GENERATED banner comment, then a header row and one data row per skill under the fixed COLUMNS order — name, scope, stacks, domains, phases, tags, description — list values rendered space-joined. Rows come from the `SKILL.md` frontmatter alone, so the index is a pure function of the source tree and never a second place to author applicability. It is written as bytes with LF endings on every platform, keeping the committed file diff-free across checkouts.
+**IF-019** — the skills index, comma-separated, UTF-8 with LF line ends: a one-line generated banner comment, a header row, then one row per skill under the columns name, scope, stacks, domains, phases, tags, description, list values joined by spaces
 
-**IF-254** — `--check`'s exit code, the whole of it. It exits 1 when a skill's description is under DESCRIPTION_FLOOR characters, printing one SHORT line per such skill that names it, its length and the floor, before comparing anything. It then re-renders the index in memory, compares with line endings normalized — row content, not the checkout's newline convention — and exits 1 with a STALE line naming the path when they differ. It exits 0 when the index is fresh and every description clears the floor, and 0 when the skills directory is absent, which is reported, so a repo that vendors no skills pays nothing.
+**IF-254** — 0 the index is fresh and every description is at or over the floor, or there is no skills directory · 1 a stale index or a description under the floor, under the check
 
 ### `scripts/gen_trajectory`
 _Generate the offline project-state dashboard (root `PROJECT_STATE.html`)._
 
-**IF-011** — the dashboard generator's verdict, delivered as a CLI. A plain run regenerates the root `PROJECT_STATE.html` from the work-item registry, the spine registries and the live source tree. `--check` writes nothing and exits 1 when the registry is invalid or the committed HTML is stale. `--status` splices the derived-facts snapshot and the pending-operator-actions projection into the marked blocks of `docs/status.md`, byte-comparing both under `--check` and passing vacuously per file when the file is absent or has no marker pair. The freshness compare EXCLUDES the git-derived as-of stamp, so re-rendering at a later commit is not a change; everything else is deterministic (sorted inputs, fixed layout passes, no clock). An absent or placeholder-only registry renders nothing and exits 0.
+**IF-011** — 0 clean or vacuous · 1 an invalid registry, or a stale dashboard or status snapshot under the freshness check
 
 ### `scripts/held_status`
 _THE HELD STATUS — which status cells a delta moves, and whether the dial_
@@ -546,7 +546,7 @@ _The OBSERVATION RECORD: one result of a test the harness cannot rerun, kept_
 ### `scripts/kitlib/provenance`
 _Loop provenance: the trailer every commit the unattended loop makes carries,_
 
-**IF-194** — the loop's provenance vocabulary, by importer. `LOOP_TRAILER` and `LOOP_SESSION_ENV` name the trailer key and the marker variable. `format_loop_trailer(session)` renders the trailer line and raises ValueError on a session the grammar refuses; `parse_loop_trailer(message)` returns the session the message's LAST `Loop-Session` trailer names, or None when it carries none or the last is malformed; `loop_trailer_refusal(message, session)` returns a refusal naming the commit's subject when the trailer is missing, malformed, or (with a session given) names another session, else None. `loop_session()` reads the marker, `mark_loop_process()` sets it once per run keeping a well-formed inherited one, and `with_loop_trailer(message, session=None)` returns the message with the trailer appended to its trailer block when a session is given or the marker is set, and unchanged otherwise. `loop_writer_commit(message, branch)` is True when the message carries a well-formed trailer and a subject one of the loop's own writers composes (`LOOP_WRITER_SUBJECTS`) for `branch`; `reclaim_subject(branch)` composes the attended re-claim's subject, `reclaim: <branch> (attended)`; `loop_lane_window(commits, claimed, branch, boundary)` takes a lane's `(sha, message, parents, tree)` records oldest first, whether its claim carries the trailer, and a map of each parent outside the range to its tree, and returns None for a lane never marked or the records the trailer rule judges: those inside the open window, which opens at a loop claim or a loop-writer commit and closes at a re-claim (one parent, an unchanged tree, this branch's subject, no `Loop-Session` trailer).
+**IF-194** — request: a session; a commit message, with a session or none; a branch; or a lane's commit records oldest first (each its id, message, parents and tree), whether its claim carries the trailer, and the tree of each parent outside the range; answer: the trailer's key and the marker variable's name; for a session, its one trailer line, refused when the trailer grammar refuses the session; for a message, the session its last trailer names or none, a refusal naming the commit's subject or none, the message with the trailer joined to its trailer block or unchanged, and whether it is one of the loop's writers' commits for a branch; for a branch, the attended re-claim's subject, reclaim: <branch> (attended); for a lane, none when it was never marked, else the records the trailer rule judges
 
 ### `scripts/kitlib/secret_classes`
 _The credential CLASS vocabulary — one home for what a secret PATTERN is,_
@@ -591,7 +591,7 @@ _Observation cadence: closed-work history and declared checkpoint triggers._
 ### `scripts/pending`
 _pending.py — the pending-operator-action read model: what the OPERATOR still owes._
 
-**IF-088** — the dispatcher's exit banner calls `operator_cards(root)` — the same `pending_items(root)` read model the dashboard and the generated open-items surface render, minus the tracked-pause kind, whose pause has its own earlier exit. Each item is a `PendingItem(kind, line)`: a `kind` of `spine` or `pause`, and the rendered markdown bullet a human reads. The kind is a FIELD, so the one caller that discriminates never parses prose to make a control-flow decision. The derivation is a pure function of the committed tree — sorted, no clocks — so the banner and the operator surfaces can never disagree about what is blocking, and the import is deferred: this seam costs nothing until an exit banner asks for it.
+**IF-088** — request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine, and its rendered line
 
 ### `scripts/plan_coverage`
 _The plan gate: make a plan's coverage of what it must deliver a checkable_
@@ -644,11 +644,11 @@ _review_set.py - a lane's review test set, derived from its row (WI-995)._
 ### `scripts/run_menu`
 _The run capability menu — one launcher that presents every major capability._
 
-**IF-048** — the text this surface emits. `--list` prints one capability per line as name, TAB, description (the description empty when none is declared) in declaration order — parse-stable, and empty output rather than prose when nothing is declared, so an agent reads zero lines instead of guidance. The menu path instead prints a numbered list, one capability per line with its description after an em dash, and re-prompts on an invalid pick; a launch echoes the composed shell line as `Running: <line>` before handing it to the shell. The "no run capability wired yet" guidance and an unknown-name report go to stderr, never to the listing.
+**IF-048** — the list form's lines: one capability per line, its name, a tab and its description, empty when none is declared; the menu's lines: a numbered list, one capability per line with its description after an em dash; a launch's line: Running: <line>
 
-**IF-157** — the argv the platform launchers forward verbatim. No argument opens the interactive menu; `--list` selects the machine listing; a bare `<capability>` name launches that capability, and everything after it is trailing DATA — appended to the declared shell line quoted for the platform shell, so a value carrying spaces, quotes or a shell operator arrives as one literal argument instead of splitting or executing. `--file` overrides which stack.ini the `[run]` section is read from (default docs/stack.ini).
+**IF-157** — no argument, the interactive menu · --list, the machine listing · <capability> [args...], a launch, the arguments after the name appended as data · --file <path>, the stack profile read
 
-**IF-158** — the exit code the launchers hand back as their own. A launched capability's own code passes straight through, unexamined. `--list` exits 0, and so does quitting the menu with `q`/`quit`/an empty pick. 1 means nothing could be launched: no `[run]` section, an empty one, a malformed stack.ini, or a menu whose input closed before a pick. 2 means the named capability is not declared, and the declared names are reported. Nothing here maps a child's failure onto a code of its own.
+**IF-158** — the launched capability's own code, passed through · 0 the listing, or a quit from the menu · 1 nothing could be launched · 2 an unknown name
 
 ### `scripts/schedule`
 _Derive the dependency-ready WI frontier and its deterministic schedule._
@@ -734,7 +734,7 @@ _The requirement spine's registry CARRIER (OI-12 / docs/repo-lock.md D-5)._
 
 **IF-133** — the hats audit worksheet reads the stakeholder-need tier through load_needs(), resolve(), NEED_CARRIERS, stem() and folded(), so each need arrives under today's column names whichever of TOML or legacy markdown is live. An ABSENT registry is [] and the audit prints VACUOUS; a carrier that exists and will not parse raises SystemExit, never zero rows. The roster read beside it goes to tomllib directly and is no tier of this carrier's.
 
-**IF-142** — gen_components reads all four of its source registries — components, system-requirements, low-level-requirements and interfaces — through load(), so each answers whichever carrier is live and the rows arrive under today's column names. The placement view passes keep_examples=False so a scaffold's inert `-000` rows never enter it; the "does this repo name any component at all" probe keeps them and filters by id itself.
+**IF-142** — request: the components, system-requirement, design-row or interface registry's path, and whether its example rows are kept; answer: that registry's rows under today's column names
 
 **IF-178** — `resolve(path, suffixes=CARRIERS) -> Path | None`, the live carrier file for a registry named under either suffix, read by the consolidation's spine digest so it hashes the same bytes every other spine reader loads. None when neither carrier exists, which the digest hashes as an empty registry; both carriers present is REFUSED by raising, never resolved by precedence, so a half-finished migration cannot be read.
 
@@ -752,13 +752,13 @@ _THE SPINE RULES: what a registry row means, and which stage rung a row set_
 ### `scripts/subagent_gate`
 _Subagent spawn gate — OPT-IN, FAIL-OPEN fan-out supervision for unattended runs._
 
-**IF-020** — the PreToolUse hook's verdict. It resolves the declared policy for the call; `deny` exits 2 and every other decision exits 0. It FAILS OPEN by design: any internal error resolves to `allow` and records why, because a broken gate must never wedge the tools. Supervision, not security — a model that can edit files can remove this.
+**IF-020** — 0 allow, ask or defer · 2 deny
 
-**IF-151** — the invocation surface the agent CLI drives. The hook takes no arguments; one PreToolUse tool-call JSON object arrives on stdin and only `tool_name` (its `toolName` spelling accepted) is read out of it — an empty stdin reads as `{}`, and a call naming no spawn tool is not this gate's business. A malformed payload never reaches a decision: the read is wrapped, so a JSON error allows the call and appends the reason to the log.
+**IF-151** — no argument; one tool-call JSON object on standard input, of which only the tool name is read, under tool_name or toolName
 
-**IF-169** — the verdict as a payload the agent CLI reads. One line of JSON on stdout: a `hookSpecificOutput` object carrying `hookEventName` fixed at `PreToolUse`, `permissionDecision` set to `allow`, `ask` or `deny`, and `permissionDecisionReason` naming the dial and the value it read. Nothing at all is printed for a call this gate defers — a tool outside the spawn set is not its business — and nothing is printed on the fail-open path: an internal error leaves its reason in the decision log and emits no payload. The payload IS the decision, so a consumer that reads it needs no second channel.
+**IF-169** — one JSON line: a hookSpecificOutput object carrying hookEventName PreToolUse, permissionDecision allow · ask · deny, and permissionDecisionReason
 
-**IF-170** — the decision trail, one line per decision. Each decision that is not a defer appends one TAB-SEPARATED line — the PreToolUse tool name, the decision word, the reason — to `subagent-gate.log` under the kit's `out/` cache, UTF-8 with a single newline per record, the directory created on first write. The fail-open arm writes `?` for the tool and `allow` for the decision, with a reason opening `gate error, failing open`: that token is the only thing separating it from a routine allow, and the line count is the decision count. The append is BEST-EFFORT — an OSError is swallowed and can never change the verdict, the exit code or the payload. A cache, never a tracked artifact: truncating it loses history and nothing else.
+**IF-170** — the gate's decision log under the kit's output cache, UTF-8, one record per line ending in a single newline: the tool name, the decision word and the reason, tab-separated; a cache, never tracked
 
 ### `scripts/trace`
 _Traceability join + orphan report for the SN->SR->LLR->TC registries._
@@ -788,12 +788,12 @@ _Traceability join + orphan report for the SN->SR->LLR->TC registries._
 ### `scripts/traj_parse`
 _Parse/sources for the project-state dashboard — registries, docs, git._
 
-**IF-227** — the per-need assumption view's data, which the gen_trajectory facade reads and hands to `traj_views.need_assumption_block`. `need_assumptions(root)` returns `{need id: {"assumptions", "joint", "coincident", "unclassified"}}` for every need, each assumption a dict of `id`, `text`, `status`, `standing`, `falsifier`, `cases` (the test case ids naming it in `Assumption-Refs`, which can falsify it) and `citing` (the need's requirement ids citing it), listed once in first-cited order; `joint` lists each joint requirement and its siblings, `coincident` is a bool and `unclassified` a list of requirement ids. It returns `{}` when the assumptions registry is absent or holds only the template's `-000` rows, which is the view's omit condition, so a project without the tier renders byte-identically. No evidence level is read: an assumption carries none.
+**IF-227** — request: a repository root; answer: for every need, its assumptions (each with id, text, status, standing, falsifier, the cases naming it and the requirements citing it), its joint requirements with their siblings, whether it is coincident and its unclassified requirements; none where the project holds no assumption
 
 ### `scripts/traj_status`
 _The --status snapshot (WI-280 split of gen_trajectory.py)._
 
-**IF-164** — the generated region of `docs/status.md` — the block between the GENERATED STATUS markers, and nothing outside them. It carries derived facts only: a banner naming the command that regenerates it, the derived stage line with its per-phase detail, one spine line (SN/SR/LLR/TC counts, drafts, seams, components), the open items a queued or claimed work item cites (one line each, naming the rows they hold) with any uncited pending item named beside them and the count of delegated decisions left to review, then the dependency-ready frontier in build order and the Blocked list (each row an open item holds, beside each pending item that holds it), so a closed row drops out of the file on the next run. Deterministic — sorted inputs, no clock — and written LF on every platform, so `--check` byte-compares it and reports STALE rather than writing. A status.md that is absent or carries no marker pair is left untouched and passes vacuously; a duplicated marker is refused rather than spliced ambiguously.
+**IF-164** — the status page's generated region, Markdown with LF line ends, between its one pair of GENERATED STATUS markers: a banner naming its regeneration command; the derived stage line with its per-phase detail; one spine line counting needs, requirements, design rows and test cases, drafts, seams and components; the open items a queued or claimed work item cites, one line each naming the rows it holds, with any uncited pending item and the count of delegated decisions left to review; the dependency-ready frontier in build order; and the Blocked list, each held row beside the item holding it
 
 ### `scripts/trunk_step`
 _The serial trunk step — compile the log fragments, regenerate the trunk artifacts._

@@ -127,7 +127,7 @@ VIEW_REGISTRIES = {
 
 
 def test_the_views_show_where_each_design_row_sits(tmp_path):
-    """Implements: TC-480"""
+    """Implements: TC-480, TC-195"""
     for rel, text in VIEW_REGISTRIES.items():
         _write(tmp_path, rel, text)
     # The component view, rendered: the unplaced row listed and counted.

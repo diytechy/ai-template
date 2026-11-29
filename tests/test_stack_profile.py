@@ -174,6 +174,23 @@ def test_coverage_threshold_comes_from_the_profile(scaffold):
     assert "--cov-fail-under=90" in proc.stdout
 
 
+def test_a_tier_measuring_no_coverage_carries_no_coverage_arguments(scaffold):
+    # The profile's coverage arguments join the test command only at a tier
+    # that measures coverage: the same profile listed at the smoke tier carries
+    # none of them (WI-1025, the stack profile's body moved to LLR-007).
+    (scaffold / "docs" / "stack.ini").write_text(
+        "[coverage]\nthreshold = 55\nargs = --cov={src} --cov-fail-under={coverage}\n",
+        encoding="utf-8",
+    )
+    proc = run_py(
+        ["scripts/check.py", "--gate", "DevStg-Impl", "--tier", "smoke", "--list"],
+        cwd=scaffold,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    test_line = next(ln for ln in proc.stdout.splitlines() if "tests+coverage" in ln)
+    assert "--cov-fail-under" not in test_line and "--cov=" not in test_line, test_line
+
+
 # --- Failure modes ------------------------------------------------------------
 
 
@@ -460,6 +477,7 @@ def test_arch_map_invalid_mode_fails_loudly(scaffold):
 
 
 def test_non_python_stack_seeds_files_mode_and_starts_fresh(tmp_path):
+    """Implements: TC-009"""
     # bootstrap --stack node seeds [arch-map] mode = files in the scaffolded
     # profile, telling the AST-inventory readers (WI-455) there is no Python
     # source to scan — their layers stay dormant, not passing vacuously — and

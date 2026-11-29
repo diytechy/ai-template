@@ -333,7 +333,7 @@ def test_the_dispatcher_reads_the_model_not_the_render_facade(tmp_path):
 
 
 def test_the_operator_surface_reads_the_model_not_the_render_facade(tmp_path):
-    """Implements: TC-194"""
+    """Implements: TC-194, TC-123"""
     # The other documented bad edge: gen_open_items reused `pending_block` by
     # importing the ~1,000-line facade. Same text, one module down.
     goi = load_script("gen_open_items")

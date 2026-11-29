@@ -1718,3 +1718,17 @@ def test_end_to_end_dry_run(root, tx, tmp_path, monkeypatch):
         env={guard.TAKE_ENV: token},
     )
     assert guard._load(guard.lease_dir(root))["holder"] == OTHER
+
+
+def test_a_session_the_command_is_given_wins_over_the_variable(
+    root, tx, tmp_path, monkeypatch
+):
+    """Implements: TC-533"""
+    # WI-1025: the agent tool's environment body, its clause moved to LLR-423.
+    # The variable names another session; the command line names the holder.
+    held(root, tx)
+    handoff = str(_handoff(tmp_path))
+    argv = ["--root", str(root), "handback", "--handoff", handoff]
+    monkeypatch.setenv(guard.SESSION_ENV, OTHER)
+    assert guard.main(argv) == 1  # the variable alone names a non-holder
+    assert guard.main(argv + ["--session", COORD]) == 0  # the given session wins

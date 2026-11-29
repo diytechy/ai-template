@@ -54,18 +54,11 @@ Component: CMP-007
 Contracts: IF-187 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-187: the per-change readability verdict the harness reads back from
-    a `[step:readability]`. It reads `[readability]` from the stack profile:
-    `measures`, the names to run, and `gating`, the declared measures whose
-    worsening refuses. Each worsening is one stdout line naming the measure, the
-    part and the delta — WARN for a reporting-only measure, FAIL for a gating
-    one — and one summary line follows. A name no adapter measures, and a
-    gating name `measures` does not declare, and a gating name for a measure
-    that is report-only by its own contract, each print one WARN line naming
-    it; a change that cannot be read prints one SKIP line per declared measure
-    saying why it was not evaluated. Exit 1 only when a gating measure
-    worsened; exit 0 for everything else, those lines included. argparse's
-    own exit 2 for a malformed command line is the one other code.
+Contract IF-187: 1 a gating measure worsened · 0 otherwise · 2 a malformed
+    command line
+
+The step is the stack profile's `[step:readability]`; what each line says and
+which code is returned when is LLR-256's.
 """
 
 import argparse

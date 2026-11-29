@@ -56,21 +56,19 @@ def test_drift_warns_and_strict_fails(tmp_path):
     assert strict.stdout.strip().splitlines()[-1].startswith("check_vendored: FAIL")
 
 
-def test_offline_degrades_to_skip(tmp_path):
-    # An unreachable base must skip (exit 0), not fail — no egress in CI.
-    repo = tmp_path / "repo"
-    g = repo / "docs" / "guardrails"
-    g.mkdir(parents=True)
-    (g / "core.md").write_text("x\n", encoding="utf-8")
-    (g / "UPSTREAM").write_text(
-        "base = http://127.0.0.1:9/nope\ndocs/guardrails/core.md = CLAUDE.md\n",
-        encoding="utf-8",
-    )
-    proc = run_py(
-        [SCRIPTS / "check_vendored.py", "--root", repo, "--timeout", "1"], cwd=repo
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "skipped" in proc.stdout
+def test_offline_degrades_to_skip(tmp_path, monkeypatch, capsys):
+    # An upstream that cannot be reached skips (exit 0), never fails: no egress
+    # in CI. The failure is injected, so no socket opens and no timeout runs.
+    cv = load_script("check_vendored")
+
+    def unreachable(url, timeout):
+        raise cv.urllib.error.URLError("unreachable")
+
+    monkeypatch.setattr(cv.urllib.request, "urlopen", unreachable)
+    repo = _vendored_repo(tmp_path, "https://upstream.invalid/raw", "x\n")
+    code, lines = _run_in_process(cv, repo, monkeypatch, capsys)
+    assert code == 0, lines
+    assert any(ln.startswith("check_vendored: skipped ") for ln in lines), lines
 
 
 def test_missing_vendored_file_warns(tmp_path):
@@ -228,3 +226,87 @@ def test_text_is_identified_positively_not_by_absence_of_nul():
     assert cv.looks_text(bytes([0xFF, 0xFE])) is False  # invalid UTF-8
     assert cv.looks_text(b"text\x07bell") is False  # a non-whitespace control
     assert cv.looks_text(b"has\x00nul") is False  # the original case
+
+
+# --- WI-1025: the vendored bodies' clauses, moved to LLR-022 ------------------
+
+
+def _tree(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_a_drift_run_writes_nothing(tmp_path):
+    repo, local = _vendor(tmp_path, "core content\n", "core content\n")
+    local.write_text("locally tampered\n", encoding="utf-8")
+    before = _tree(repo)
+    proc = run_py([SCRIPTS / "check_vendored.py", "--root", repo], cwd=repo)
+    assert proc.returncode == 0 and "differs" in proc.stdout, proc.stdout
+    assert _tree(repo) == before, "the drift run wrote to the project"
+
+
+def test_a_manifest_declaring_no_copy_says_so(tmp_path):
+    g = tmp_path / "docs" / "guardrails"
+    g.mkdir(parents=True)
+    (g / "UPSTREAM").write_text(
+        "# a manifest that declares nothing\n", encoding="utf-8"
+    )
+    proc = run_py([SCRIPTS / "check_vendored.py", "--root", tmp_path], cwd=tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "nothing to check" in proc.stdout
+
+
+def _vendored_repo(tmp_path, base, copy_body=None):
+    """A project whose manifest names one copy against `base`; the copy is
+    written only when `copy_body` is given."""
+    repo = tmp_path / "repo"
+    g = repo / "docs" / "guardrails"
+    g.mkdir(parents=True)
+    if copy_body is not None:
+        (g / "core.md").write_text(copy_body, encoding="utf-8")
+    (g / "UPSTREAM").write_text(
+        "base = {}\ndocs/guardrails/core.md = CLAUDE.md\n".format(base),
+        encoding="utf-8",
+    )
+    return repo
+
+
+def _run_in_process(cv, repo, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["check_vendored.py", "--root", str(repo)])
+    code = cv.main()
+    return code, capsys.readouterr().out.splitlines()
+
+
+def test_an_unfetchable_copy_is_named_on_its_skip_line_giving_the_reason(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-022"""
+    # The fetch failure is injected, so no socket opens and no timeout runs:
+    # the skip line names the copy and carries the reason the failure gave.
+    cv = load_script("check_vendored")
+
+    def refuse(url, timeout):
+        raise cv.urllib.error.URLError("refused by the test")
+
+    monkeypatch.setattr(cv.urllib.request, "urlopen", refuse)
+    repo = _vendored_repo(tmp_path, "https://upstream.invalid/raw", "x\n")
+    code, lines = _run_in_process(cv, repo, monkeypatch, capsys)
+    assert code == 0, lines
+    assert (
+        "check_vendored: skipped docs/guardrails/core.md "
+        "(network unavailable: refused by the test)"
+    ) in lines, lines
+
+
+def test_a_missing_copy_is_named_on_its_warning_line(tmp_path, monkeypatch, capsys):
+    """Implements: TC-022"""
+    cv = load_script("check_vendored")
+    repo = _vendored_repo(tmp_path, tmp_path.as_uri())
+    code, lines = _run_in_process(cv, repo, monkeypatch, capsys)
+    assert code == 0, lines
+    assert (
+        "check_vendored: WARN - vendored file missing: docs/guardrails/core.md"
+    ) in lines, lines

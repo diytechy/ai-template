@@ -143,6 +143,33 @@ def test_pre_push_honors_kit_scripts_dir(repo):
     assert "git config --unset core.hooksPath" in refused.stderr
 
 
+def test_with_no_kit_scripts_the_push_is_refused_with_exit_1_and_nothing_scanned(repo):
+    # The refusal is exact: exit 1, and the scan neither runs nor is skipped
+    # into a pass, so a key in the range draws no scan line (WI-1025: LLR-020's
+    # refusal clause, driven).
+    root, base, _head = repo
+    shutil.move(str(root / "scripts"), str(root / "harness_scripts"))
+    key = "-----BEGIN RSA " + "PRIVATE KEY-----\n"  # split so this line isn't a match
+    keyed = commit_file(root, "leak.txt", key, "add config")
+    env = dict(os.environ)
+    for var in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        env[var] = FAKE_USER
+    env.pop("REVIEW_CMD", None)
+    env.pop("KIT_SCRIPTS_DIR", None)
+    refused = subprocess.run(
+        [shutil.which("sh"), HOOK, "origin", "https://example.invalid/r.git"],
+        cwd=str(root),
+        input=push_line(keyed, base),
+        capture_output=True,
+        text=True,
+        env=augment_env(env),
+    )
+    assert refused.returncode == 1, refused.stdout + refused.stderr
+    assert "REFUSING" in refused.stderr, refused.stderr
+    assert "secrets floor" not in refused.stderr, refused.stderr
+    assert "privacy lint" not in refused.stderr, refused.stderr
+
+
 def test_privacy_off_is_inert(repo):
     # The scaffolded default: no reviewer wired, a push flows through — the
     # backstop costs unconcerned repos nothing.

@@ -462,7 +462,9 @@ def test_the_hook_answer_and_the_checker_agree_in_process(
     """TC-031: the in-process pin of the D4 table. The checker's hook answer
     is `privacy=on review=require` exactly where `read_privacy_enabled` reads
     ON (no row wires the review opt-down), `privacy=off` where it reads OFF,
-    and `refuse=unreadable` for every unreadable case."""
+    and `refuse=unreadable` for every unreadable case.
+
+    Implements: TC-031"""
     if label in dict(UNREADABLE):
         write_unreadable(tmp_path, content)
         want = "refuse=unreadable"
@@ -787,6 +789,146 @@ def test_an_unreadable_policy_file_is_refused(tmp_path):
         assert ac.process_config(root / "docs") == {}, case
 
 
+# --- the two privacy keys: a copy elsewhere, the legacy record, the mixed answer --
+
+
+def _declare(root, text, legacy):
+    """`docs/process.toml` holding `text`, and each legacy one-word file in
+    `legacy` ({name: first line})."""
+    write_toml(root, text)
+    for name, line in legacy.items():
+        (root / "docs" / name).write_text(line + "\n", encoding="utf-8")
+
+
+# A privacy gate the parse holds outside [policies], beside a legacy gate file
+# that declares it off: (file text, legacy gate line).
+MISPLACED_GATE_BESIDE_LEGACY = [
+    pytest.param("[checks]\nprivacy_check = false\n", "false", id="copy-false"),
+    pytest.param("[checks]\nprivacy_check = true\n", "false", id="copy-true"),
+    pytest.param(
+        "[policies]\nprivacy_check = false\n[authority]\nprivacy_check = false\n",
+        "false",
+        id="direct-false-and-copy-false",
+    ),
+]
+
+
+@pytest.mark.parametrize("text,legacy", MISPLACED_GATE_BESIDE_LEGACY)
+def test_a_misplaced_gate_reads_on_whatever_the_legacy_gate_file_says(
+    tmp_path, text, legacy
+):
+    """Implements: TC-031"""
+    # LLR-031: a privacy gate the parse holds outside [policies] reads on,
+    # whatever its value and whatever a direct or legacy gate declaration
+    # says, in the checker's gate reader and the agent layer's policy read.
+    # The hooks' answer never reads it off (it refuses the file as mixed).
+    _declare(tmp_path, text, {"privacy-check": legacy})
+    assert check_privacy.read_privacy_enabled(tmp_path) is True
+    docs = tmp_path / "docs"
+    assert ac.declared_policy(docs, "privacy-check", "false") == "true"
+    assert check_privacy.hook_policy_answer(tmp_path) != "privacy=off"
+
+
+# A direct opt-down of the unwired reviewer beside a copy of the reviewer key
+# the parse holds elsewhere, whatever the copy's value.
+DIRECT_OPT_DOWN_BESIDE_A_COPY = [
+    pytest.param("[checks]\nprivacy_review = {}\n", id="copy-under-checks"),
+    pytest.param("[policies.extra]\nprivacy_review = {}\n", id="copy-in-a-subtable"),
+]
+
+
+@pytest.mark.parametrize("copy", DIRECT_OPT_DOWN_BESIDE_A_COPY)
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param('"warn-unwired"', id="copy-opts-down"),
+        pytest.param('"require"', id="copy-requires"),
+    ],
+)
+def test_a_reviewer_copy_elsewhere_requires_the_reviewer_over_a_direct_opt_down(
+    tmp_path, copy, value
+):
+    """Implements: TC-031"""
+    # LLR-031: a privacy reviewer declaration the parse holds outside
+    # [policies] reads as reviewer required, whatever its value and whatever
+    # the direct declaration under [policies] says, in every reader.
+    text = '[policies]\nprivacy_check = true\nprivacy_review = "warn-unwired"\n'
+    _declare(tmp_path, text + copy.format(value), {})
+    assert check_privacy.read_privacy_review(tmp_path) == "require"
+    assert check_privacy.hook_policy_answer(tmp_path) == "privacy=on review=require"
+    docs = tmp_path / "docs"
+    assert ac.declared_policy(docs, "privacy-review", "warn-unwired") == "require"
+
+
+@pytest.mark.parametrize(
+    "case,content", [pytest.param(*row, id=row[0]) for row in UNREADABLE]
+)
+def test_an_unreadable_policy_file_requires_the_reviewer_over_a_legacy_opt_down(
+    tmp_path, case, content
+):
+    """Implements: TC-031"""
+    # LLR-031: an unreadable declaration requires the reviewer. The legacy
+    # record opting down is beside it, so a reader that took the unreadable
+    # file for an absent key would let the legacy record answer warn-unwired.
+    write_unreadable(tmp_path, content)
+    (tmp_path / "docs" / "privacy-review").write_text(
+        "warn-unwired\n", encoding="utf-8"
+    )
+    assert check_privacy.read_privacy_review(tmp_path) == "require", case
+
+
+# The unwired-reviewer posture with the legacy record opting down: (file text,
+# the posture every reader must give). Declared directly, whatever the value,
+# the key answers; only with it absent does the legacy record.
+LEGACY_REVIEW_RECORD = [
+    pytest.param('privacy_review = "require"\n', "require", id="declared-require"),
+    pytest.param('privacy_review = "warn-unwried"\n', "require", id="declared-typo"),
+    pytest.param("privacy_review = 1\n", "require", id="declared-wrong-type"),
+    pytest.param("", "warn-unwired", id="key-absent"),
+]
+
+
+@pytest.mark.parametrize("line,posture", LEGACY_REVIEW_RECORD)
+def test_the_legacy_review_record_answers_only_when_the_key_is_absent(
+    tmp_path, line, posture
+):
+    """Implements: TC-031"""
+    # LLR-031: the legacy record answers only when [policies] privacy_review
+    # is absent; a direct declaration's answer is the parse's, never the
+    # legacy record's.
+    text = "[policies]\nprivacy_check = true\n" + line
+    _declare(tmp_path, text, {"privacy-review": "warn-unwired"})
+    assert check_privacy.read_privacy_review(tmp_path) == posture
+    answer = check_privacy.hook_policy_answer(tmp_path)
+    assert answer == "privacy=on review=" + posture
+
+
+# A mixed declaration: [policies] privacy_check and the legacy gate file both
+# present, whatever either says.
+MIXED = [
+    pytest.param("false", "true", id="direct-false-legacy-true"),
+    pytest.param("true", "false", id="direct-true-legacy-false"),
+    pytest.param("true", "true", id="both-true"),
+]
+
+
+@pytest.mark.parametrize("direct,legacy", MIXED)
+def test_a_mixed_declaration_answers_the_one_mixed_token(
+    tmp_path, monkeypatch, capsys, direct, legacy
+):
+    """Implements: TC-031"""
+    # LLR-031 / IF-298: the hook answer for a mixed declaration is exactly
+    # `refuse=mixed`, written to standard output with no newline, exit 0.
+    text = "[policies]\nprivacy_check = {}\n".format(direct)
+    _declare(tmp_path, text, {"privacy-check": legacy})
+    assert check_privacy.hook_policy_answer(tmp_path) == "refuse=mixed"
+    argv = ["check_privacy.py", "--hook-policy", "--root", str(tmp_path)]
+    monkeypatch.setattr("sys.argv", argv)
+    assert check_privacy.main() == 0
+    out = capsys.readouterr()
+    assert out.out == "refuse=mixed", out
+
+
 @pytest.mark.parametrize("value", [-1, 101])
 def test_an_out_of_range_dial_is_refused_not_defaulted(tmp_path, value):
     """TC-150 (SR-137: an out-of-range dial is refused rather than defaulted).
@@ -886,6 +1028,7 @@ def test_valid_toml_policy_shapes_cause_no_configuration_refusal(
 def test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default(
     tmp_path,
 ):
+    """Implements: TC-031"""
     docs = _docs(tmp_path)
     assert ac.declared_policy(docs, "push-policy", "operator") == "operator"
 

@@ -697,6 +697,7 @@ def test_the_release_subcommand_mints_for_an_expired_result_once(tmp_path, capsy
 
 
 def test_the_release_checklist_carries_the_required_rejudge_item(tmp_path):
+    """Implements: TC-033"""
     root = git_repo(tmp_path)
     now = datetime.datetime.now(UTC).replace(microsecond=0)
     # TC-003 expired, TC-004 never judged, TC-002 current: two due.

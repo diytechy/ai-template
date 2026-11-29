@@ -15,21 +15,18 @@ Component: CMP-009
 Contracts: IF-164 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-164: the generated region of `docs/status.md` — the block between
-    the GENERATED STATUS markers, and nothing outside them. It carries derived
-    facts only: a banner naming the command that regenerates it, the derived
-    stage line with its per-phase detail, one spine line (SN/SR/LLR/TC counts,
-    drafts, seams, components), the open items a queued or claimed work item
-    cites (one line each, naming the rows they hold) with any uncited pending
-    item named beside them and the count of delegated decisions left to
-    review, then the dependency-ready frontier in build order and the Blocked
-    list (each row an
-    open item holds, beside each pending item that holds it), so a closed row
-    drops out of the file on the next run. Deterministic — sorted inputs, no clock — and written
-    LF on every platform, so `--check` byte-compares it and reports STALE rather
-    than writing. A status.md that is absent or carries no marker pair is left
-    untouched and passes vacuously; a duplicated marker is refused rather than
-    spliced ambiguously.
+Contract IF-164: the status page's generated region, Markdown with LF line
+    ends, between its one pair of GENERATED STATUS markers: a banner naming its
+    regeneration command; the derived stage line with its per-phase detail; one
+    spine line counting needs, requirements, design rows and test cases,
+    drafts, seams and components; the open items a queued or claimed work item
+    cites, one line each naming the rows it holds, with any uncited pending
+    item and the count of delegated decisions left to review; the
+    dependency-ready frontier in build order; and the Blocked list, each held
+    row beside the item holding it
+
+The region is `docs/status.md`'s. What it holds and what the check does is
+LLR-124's.
 """
 
 import re

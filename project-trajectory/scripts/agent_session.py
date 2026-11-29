@@ -46,18 +46,17 @@ and the output is the whole captured stream. `parse_json_result` and the
 console renderers complete the surface, and the loop re-exports these
 names, so its own public surface is unchanged.
 
-Contract IF-041: our reading of the configured agent CLI, stated here because
-    the CLI's own header is not ours to write. The registry row's command
-    template is substituted per token: `{model}` with the routed model and,
-    where the template carries `{prompt}`, the prompt on the command line;
-    with no `{prompt}` the prompt is piped to the child's stdin, which is the
-    path every shipped template takes. A Windows `.cmd`/`.bat` shim with a
-    prompt in argv is refused before launch, because cmd.exe may reparse it.
-    The session is one headless child: its exit code, captured output and a
-    timed-out flag come back, and the typed result is read from the CLI's
-    JSON output (a stream-json result line, or the last-message file) — a
-    child that emits none is a session with no typed outcome, reported as
-    such rather than guessed.
+Contract IF-041: our reading of the agent command line: the route's command
+    template, its model slot replaced by the routed model and its prompt slot,
+    where it has one, by the prompt; the prompt on standard input otherwise;
+    answered by one headless child's exit code, captured output and timed-out
+    flag, and the typed result the tool writes as JSON, a stream result line or
+    a last-message file
+
+The command template is the registry row's; `{model}` and `{prompt}` are its
+slots. A Windows batch shim carrying the prompt is refused because cmd.exe may
+reparse it. What the launch does, and when, is LLR-026's; the outcome a session
+with no typed result reaches is LLR-028's.
 """
 
 import ctypes

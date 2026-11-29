@@ -290,8 +290,10 @@ def test_the_one_non_literal_site_in_the_kit_is_lf():
     # module docstring its `Component:` line and a blank line beside it.
     # 1672 -> 1656 when WI-1069 (2026-11-23) moved the changed-cell grouping
     # into `trace.changed_cell_groups` and `_changed_cell_lines` read it, a net
-    # subtraction above the site.
-    assert sites == [("gen_open_items.py", 1656)], sites
+    # subtraction above the site. 1656 -> 1638 when WI-1025's second slice
+    # shrank the module docstring's contract body to its form (2026-11-29,
+    # maintenance branch), a docstring-only subtraction above the site.
+    assert sites == [("gen_open_items.py", 1638)], sites
     source = (SCRIPTS / "gen_open_items.py").read_text(encoding="utf-8").splitlines()
     # Derived from the pinned site above rather than hand-carried: two numbers
     # for one fact drifted apart the moment the line moved (the second still

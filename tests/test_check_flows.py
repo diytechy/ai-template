@@ -143,6 +143,19 @@ def test_diagram_without_ids_fails(scaffold):
     assert "cites no SR/LLR id" in proc.stdout
 
 
+def test_fewer_diagrams_than_required_fails(scaffold):
+    # One cited diagram meets the default requirement of one and fails a
+    # requirement of two, naming the count (WI-1025: the flows body's diagram
+    # count, moved to LLR-013).
+    make_minimal_project(scaffold)
+    flows_path(scaffold).write_text(DOC_TITLE + FLOWS_OK, encoding="utf-8")
+    one = run_py(["scripts/check_flows.py"], cwd=scaffold)
+    assert one.returncode == 0, one.stdout + one.stderr
+    two = run_py(["scripts/check_flows.py", "--require", "2"], cwd=scaffold)
+    assert two.returncode == 1, two.stdout + two.stderr
+    assert "1 mermaid diagram(s); 2 required" in two.stdout
+
+
 def test_unknown_id_fails(scaffold):
     make_minimal_project(scaffold)
     flows_path(scaffold).write_text(DOC_TITLE + FLOWS_UNKNOWN_ID, encoding="utf-8")

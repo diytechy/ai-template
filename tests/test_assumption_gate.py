@@ -371,6 +371,86 @@ def test_an_assumption_a_joint_requirement_cites_is_judged_like_any_other(scaffo
     assert _findings(proc, "FAIL", "SR-010", "cites no assumption") == [], proc.stdout
 
 
+GATE = load_script("check_assumption_gate")
+
+NEEDS_TWO = (
+    NEEDS
+    + """
+[need.SN-002]
+need = "An auditor can tell what the system kept."
+why = "A record nobody can find is no record."
+priority = "M"
+acceptance = "The auditor names the record from what the system keeps."
+stakeholder_refs = ["STK-001"]
+status = "Accepted"
+"""
+)
+
+# SR-001 and SR-002 cite an accepted assumption; SR-002 serves SN-002 alone.
+# SR-003 names SR-001, which shares its need SN-001; SR-004 names SR-002, a
+# declared sibling sharing none of its needs.
+SIBLING_SRS = (
+    _requirement("SR-001", da=["DA-001"])
+    + _requirement("SR-002", da=["DA-001"]).replace('"SN-001"', '"SN-002"')
+    + _requirement("SR-003", siblings=["SR-001"])
+    + _requirement("SR-004", siblings=["SR-002"])
+)
+
+
+def test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate(
+    tmp_path, capsys
+):
+    """Implements: TC-639"""
+    # LLR-242: a requirement citing no assumption is exempt only when it is
+    # joint, its Delivered-With naming a declared sibling sharing one of its
+    # needs, the class the requirement classifier gives it. Driven through the
+    # gate's own step, in process, with the gate on.
+    root = tmp_path / "project"
+    files = {
+        NEEDS_REL: NEEDS_TWO,
+        FRAME_REL: FRAME,
+        SR_REL: SIBLING_SRS,
+        DA_REL: _assumption("DA-001"),
+    }
+    for rel, text in files.items():
+        _write(root, rel, text)
+    _policy(root, True)
+    assert GATE.main(["--step", "assumption-gate", "--root", str(root)]) == 1
+    out = capsys.readouterr().out
+    cites_none = {
+        sid
+        for sid in ("SR-001", "SR-002", "SR-003", "SR-004")
+        if "FAIL: SR {} cites no assumption".format(sid) in out
+    }
+    assert cites_none == {"SR-004"}, out
+    reg = GATE.trace.load_registries(root / "docs")
+    classes = GATE.rules.classify_srs(reg.srs, reg.das)
+    joint = {sid for sid, cls in classes.items() if cls == "joint"}
+    exempt = {"SR-003", "SR-004"} - cites_none
+    assert exempt == joint == {"SR-003"}, (classes, out)
+
+
+def test_with_no_assumptions_registry_a_joint_requirement_still_passes_the_gate(
+    tmp_path, capsys
+):
+    """Implements: TC-639"""
+    # LLR-242: a frame with no assumptions registry fails every requirement
+    # neither recorded coincident nor joint; the joint one still passes there.
+    root = tmp_path / "project"
+    files = {NEEDS_REL: NEEDS_TWO, FRAME_REL: FRAME, SR_REL: SIBLING_SRS}
+    for rel, text in files.items():
+        _write(root, rel, text)
+    _policy(root, True)
+    assert GATE.main(["--step", "assumption-gate", "--root", str(root)]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    failing = {
+        sid
+        for sid in ("SR-001", "SR-002", "SR-003", "SR-004")
+        if any(ln.startswith("FAIL") and "SR " + sid in ln for ln in lines)
+    }
+    assert failing == {"SR-001", "SR-002", "SR-004"}, lines
+
+
 def test_a_frame_with_no_assumptions_registry_fails_every_non_coincident_requirement(
     scaffold,
 ):

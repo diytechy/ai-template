@@ -1058,3 +1058,173 @@ def test_the_start_reader_answers_text_none_or_refuses(tmp_path):
         toml.write_text(bad, encoding="utf-8")
         with pytest.raises(ValueError):
             config.process_check_text(tmp_path, "test_first_since")
+
+
+# --- WI-1025: the test-first body's report lines, moved to LLR-257 ------------
+
+
+def test_the_strict_report_marks_each_line_fail(tmp_path, ctf, capsys):
+    h, _landing, _one, _two = _two_late(tmp_path / "repo")
+    assert ctf.main(["--root", str(h.root), "--src", "src", "--strict"]) == 1
+    out = capsys.readouterr().out
+    line = [ln for ln in out.splitlines() if "SR-001" in ln]
+    assert len(line) == 1 and line[0].startswith("test-first: FAIL - "), out
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    out = capsys.readouterr().out
+    line = [ln for ln in out.splitlines() if "SR-001" in ln]
+    assert len(line) == 1 and line[0].startswith("test-first: WARN - "), out
+
+
+def test_the_report_closes_on_its_count_or_on_one_ok_line(tmp_path, ctf, capsys):
+    # A reported history closes on a line counting the requirements it reported,
+    # an unread one among them and named on its line as one whose order cannot
+    # be read; a history with nothing to report prints one OK line.
+    h, _start, _landing = _accepted_without_an_act(tmp_path / "unread", False)
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    (finding,) = [ln for ln in lines if "SR-001" in ln]
+    assert "cannot be read" in finding, lines
+    assert lines[-1].startswith("test-first: 1 requirement(s) accepted since"), lines
+    clean = History(tmp_path / "clean")
+    clean.seed()
+    clean.sr("SR-001", "Accepted").tc("TC-001", ["SR-001"], "Accepted")
+    clean.act("accepted before any code")
+    clean.write("src/app.py", implements("SR-001")).commit("SR-001 code")
+    assert ctf.main(["--root", str(clean.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 1 and lines[0].startswith("test-first: OK - "), lines
+
+
+def test_an_unreadable_declared_start_is_not_judged_never_passing(
+    tmp_path, ctf, capsys
+):
+    h, _landing, _one, _two = _two_late(tmp_path / "repo")
+    h.write("docs/process.toml", "[checks]\ntest_first_since = true\n")
+    assert ctf.main(["--root", str(h.root), "--src", "src"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 1, lines
+    assert lines[0].startswith("test-first: WARN - the declared start cannot be read")
+    assert "not judged" in lines[0] and "not a pass" in lines[0], lines
+    assert ctf.main(["--root", str(h.root), "--src", "src", "--strict"]) == 1
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert lines[0].startswith("test-first: FAIL - the declared start cannot be read")
+
+
+# --- WI-1025 follow-up: merges, gaps and a landing on a side branch (LLR-257) --
+
+
+def _record_copy(h):
+    """The live test-case registry copied into the record by hand: a change to
+    the record's copies that adds no ledger entry."""
+    (h.root / RECORD / TC_REG).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(h.root / TC_REG, h.root / RECORD / TC_REG)
+
+
+def test_a_merge_is_read_against_each_parent_and_dates_nothing_a_branch_dated(
+    tmp_path, ctf
+):
+    """Implements: TC-250"""
+    # LLR-257: each commit's copies are read against every parent's. Trunk
+    # accepts TC-002 by an act; a side branch flips TC-001 in the record with
+    # no act (a gap). At the merge each flip is new against one parent only:
+    # read against both, the merge carries nothing, so it is no gap, the act
+    # visible there only against the second parent keeps its exact date, and
+    # the side's flip stays unread at its own commit.
+    h = History(tmp_path / "repo")
+    h.seed()
+    h.sr("SR-001", "Accepted").tc("TC-003", ["SR-001"], "Accepted")
+    h.tc("TC-001", ["SR-001"], "Drafted").tc("TC-002", ["SR-001"], "Drafted")
+    h.act("drafted")
+    landing = h.write("src/app.py", implements("SR-001")).commit("SR-001 code")
+    _git(h.root, "checkout", "-q", "-b", "side")
+    h.tc("TC-001", ["SR-001"], "Accepted")._registries()
+    _record_copy(h)
+    gap = h.commit("TC-001 flipped in the record with no act", registries=False)
+    _git(h.root, "checkout", "-q", "main")
+    h.tc("TC-001", ["SR-001"], "Drafted")
+    act = h.tc("TC-002", ["SR-001"], "Accepted").act("TC-002 accepted on trunk")
+    _git(h.root, "merge", "-q", "--no-ff", "side", "-m", "merge side")
+    merge = _git(h.root, "rev-parse", "HEAD")
+    record = ctf.record_acceptances(h.root)
+    assert merge in record.places, "the walk did not read the merge"
+    assert record.gaps == [gap], record.gaps
+    assert record.pairs[("TC-002", "SR-001")] == ctf.Acceptance(act, True)
+    assert record.pairs[("TC-001", "SR-001")] == ctf.Acceptance(gap, False, ctf.NO_ACT)
+    findings = _judge(ctf, h.root)
+    assert as_tuples(findings) == [("SR-001", landing, [("TC-002", act)])]
+    assert as_unread(findings) == [("SR-001", [("TC-001", gap)])]
+
+
+def test_a_record_change_adding_a_new_pair_with_no_act_is_a_gap(tmp_path, ctf):
+    """Implements: TC-250"""
+    # LLR-257: a commit that changes the copies with a new pair and adds no
+    # ledger entry is a gap. TC-001, accepted for SR-002, is re-pointed at
+    # SR-001 in the record's copy by hand after SR-001's code landed: no row
+    # flips, but the pair is new, and what the gap carries is unread.
+    h = History(tmp_path / "repo")
+    h.seed()
+    h.sr("SR-001", "Accepted").sr("SR-002", "Accepted")
+    h.tc("TC-001", ["SR-002"], "Accepted").act("TC-001 accepted for SR-002")
+    landing = h.write("src/app.py", implements("SR-001")).commit("SR-001 code")
+    h.tc("TC-001", ["SR-001"], "Accepted")._registries()
+    _record_copy(h)
+    gap = h.commit("TC-001 re-pointed in the record with no act", registries=False)
+    record = ctf.record_acceptances(h.root)
+    assert record.gaps == [gap], record.gaps
+    assert record.pairs[("TC-001", "SR-001")] == ctf.Acceptance(gap, False, ctf.NO_ACT)
+    findings = _judge(ctf, h.root)
+    assert as_tuples(findings) == [("SR-001", landing, [])]
+    assert as_unread(findings) == [("SR-001", [("TC-001", gap)])]
+
+
+def test_a_commit_whose_parents_ledger_is_malformed_is_a_gap(tmp_path, ctf):
+    """Implements: TC-250"""
+    # LLR-257: a commit whose parent's ledger is malformed is a gap. One commit
+    # appends a second entry numbered like the last; the next repairs the
+    # ledger and makes a well-formed act accepting TC-001. Its own ledger
+    # reads, but which entries it added cannot be read against its parent's,
+    # so TC-001's acceptance is unread there, never dated as an act.
+    h = History(tmp_path / "repo")
+    h.seed()
+    h.sr("SR-001", "Accepted").tc("TC-001", ["SR-001"], "Drafted").act("drafted")
+    landing = h.write("src/app.py", implements("SR-001")).commit("SR-001 code")
+    ledger = h.root / LEDGER
+    good = ledger.read_text(encoding="utf-8")
+    last = "[[act]]" + good.rsplit("[[act]]", 1)[1]
+    ledger.write_text(good + "\n" + last, encoding="utf-8", newline="\n")
+    h.commit("the ledger gains a misnumbered entry", registries=False)
+    ledger.write_text(good, encoding="utf-8", newline="\n")
+    h.tc("TC-001", ["SR-001"], "Accepted")._registries()
+    _snapshot().copy_live(h.root)
+    act = h.commit("TC-001 accepted, the ledger repaired", registries=False)
+    record = ctf.record_acceptances(h.root)
+    assert record.gaps == [act], record.gaps
+    assert record.pairs[("TC-001", "SR-001")] == ctf.Acceptance(
+        act, False, ctf.LEDGER_UNREADABLE
+    )
+    findings = _judge(ctf, h.root)
+    assert as_tuples(findings) == [("SR-001", landing, [])]
+    assert as_unread(findings) == [("SR-001", [("TC-001", act)])]
+
+
+def test_a_declaring_line_added_on_a_side_branch_lands_at_its_merge(tmp_path, ctf):
+    """Implements: TC-250"""
+    # LLR-257: the implementation lands at the earliest FIRST-PARENT commit
+    # adding a back-link line. The line is committed on a side branch; TC-001
+    # is accepted on trunk after that commit but before the merge, so it is
+    # not late, and TC-002, accepted after the merge, is reported against the
+    # merge as the implementation commit.
+    h = History(tmp_path / "repo")
+    h.seed()
+    h.sr("SR-001", "Accepted").tc("TC-001", ["SR-001"], "Drafted")
+    h.tc("TC-002", ["SR-001"], "Drafted").act("drafted")
+    _git(h.root, "checkout", "-q", "-b", "side")
+    side = h.write("src/app.py", implements("SR-001")).commit("code", False)
+    _git(h.root, "checkout", "-q", "main")
+    h.tc("TC-001", ["SR-001"], "Accepted").act("TC-001 accepted on trunk")
+    _git(h.root, "merge", "-q", "--no-ff", "side", "-m", "merge side")
+    merge = _git(h.root, "rev-parse", "HEAD")
+    late = h.tc("TC-002", ["SR-001"], "Accepted").act("TC-002 accepted")
+    found = ctf.first_implementation_commits(h.root, src="src")
+    assert found["SR-001"] == merge != side
+    assert as_tuples(_judge(ctf, h.root)) == [("SR-001", merge, [("TC-002", late)])]

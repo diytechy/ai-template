@@ -194,6 +194,7 @@ def test_a_path_ok_marked_node_id_quotation_is_exempt(tmp_path):
 
 
 def test_generated_linguist_tree_is_not_linted(tmp_path):
+    """Implements: TC-140"""
     # A2: a dir marked linguist-generated in .gitattributes (e.g. docs/okf/) is
     # the generator's output — never hand-authored prose — so it is skipped,
     # even when it names a path that doesn't exist here.

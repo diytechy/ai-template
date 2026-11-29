@@ -119,6 +119,30 @@ def test_module_percent_matches_exact_suffix_and_backslash(tmp_path):
     assert check.module_percent(percents, MOD) is None
 
 
+def test_report_keys_with_backslashes_or_a_leading_dot_match_the_census(tmp_path):
+    """Implements: TC-101"""
+    # coverage.py writes a file key in the platform's own form: backslash
+    # separators on Windows, a leading `./` (or `.\`) when the source was named
+    # relatively. The census declares forward-slash module paths, and each such
+    # key still matches its module once the report is read.
+    config = "project-trajectory/scripts/kitlib/config.py"
+    keyed = {
+        MOD.replace("/", "\\"): 80.0,
+        "./" + GATE: 45.0,
+        ".\\" + config.replace("/", "\\"): 60.0,
+    }
+    report = tmp_path / "c.json"
+    files = {k: {"summary": {"percent_covered": v}} for k, v in keyed.items()}
+    report.write_text(json.dumps({"files": files}), encoding="utf-8")
+    census = "{} 74\n{} 40\n{} 50\n".format(MOD, GATE, config)
+    floors = check.load_floors(_floors(tmp_path / "f", census))
+    assert check.evaluate(floors, check.load_report(report)) == [
+        (MOD, 74.0, 80.0, "OK"),
+        (GATE, 40.0, 45.0, "OK"),
+        (config, 50.0, 60.0, "OK"),
+    ]
+
+
 def test_evaluate_ok_fail_and_missing():
     floors = [(MOD, 74.0, 1), (GATE, 40.0, 2), ("gone.py", 50.0, 3)]
     percents = {MOD: 74.0, GATE: 39.9}  # gate just below, MOD exactly at floor
@@ -147,6 +171,20 @@ def test_cli_passes_when_all_floors_hold(tmp_path):
     proc = _run(tmp_path, report, floors)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "all 2 module floor(s) hold" in proc.stdout
+
+
+def test_cli_names_each_module_it_judges(tmp_path):
+    # Each judged module gets its own line, a held floor as well as a failed
+    # one (WI-1025: the comparator body's clause, moved to LLR-098).
+    report = _report(tmp_path / "c.json", {MOD: 80.0, GATE: 30.0})
+    floors = _floors(tmp_path / "f", MOD + " 74\n" + GATE + " 40\n")
+    proc = _run(tmp_path, report, floors)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    assert any(ln.lstrip().startswith("OK") and ln.endswith(MOD) for ln in lines), lines
+    assert any(ln.lstrip().startswith("FAIL") and ln.endswith(GATE) for ln in lines), (
+        lines
+    )
 
 
 def test_cli_fails_on_a_breach(tmp_path):
