@@ -39,7 +39,19 @@ interface and the rows, and failing the strict check. Nothing in the check
 changes; this row corrects a test case and adds the test that drives its
 missing half. `planmode` is `none`: the change is one test and one test
 case's text, over a rule LLR-422 already states and the code already
-enforces.
+enforces (read at `b912c3250`: the repeat check builds its table of
+constrained interfaces from the requirements' and the design rows'
+constrains cells alike, so a verified requirement's cell is read; only the
+test is missing). If the new test nonetheless fails on unchanged code, the
+build stops and reports, since the row would then owe a code change.
+
+**One deliverable** (critique, 2026-11-28): the test and the test case's
+text land together in one commit, the test first, shown red against a
+deliberate breakage that ignores a requirement's constrains cell.
+
+Critiqued 2026-11-28 (GPT-6 Luna, standing in for Sol, and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1087.md`): `planmode` is
+`none`.
 
 ## Done-when
 

@@ -45,6 +45,18 @@ one row of several obligations (WI-1071's D8, noted in the hand-off):
 adding three interfaces to it may be the moment to re-cut it, and the plan
 says whether.
 
+**One row, three clusters, in this order** (critique, 2026-11-28): (1)
+LLR-270 for IF-272 and IF-273; (2) LLR-300 for IF-271, IF-274 and IF-275,
+with the plan's re-cut decision and IF-274's parse-failure answer; (3)
+IF-075's row, new or amended, with its parent requirement argued in the
+plan. They stay one row because together they close one recorded
+deviation (WI-1024's fourth Done-when) and go to one sitting; each lands
+as its own commit on the one branch.
+
+Critiqued 2026-11-28 (GPT-6 Luna, standing in for Sol, and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1088.md`): `planmode` is
+`single`.
+
 ## Done-when
 
 - [ ] Each of IF-075, IF-271, IF-272, IF-273, IF-274 and IF-275 is named

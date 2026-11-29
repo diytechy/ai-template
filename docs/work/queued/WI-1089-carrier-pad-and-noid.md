@@ -42,6 +42,10 @@ supported workflow or an earlier kit version wrote, and those an adopter
 wrote by hand in a shape the kit's templates describe, as an adoption or
 re-sync run meets them.
 
+Critiqued 2026-11-28 (GPT-6 Luna, standing in for Sol, and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1089.md`): `planmode` is
+`single`.
+
 ## Done-when
 
 - [ ] A row with an empty id cell and any other non-empty cell is a LOSSY
