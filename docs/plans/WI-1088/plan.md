@@ -1,9 +1,52 @@
-# WI-1088 plan, revision 1: the six interfaces reached through a naming case alone each gain a constraining design row
+# WI-1088 plan, revision 2: IF-075, IF-271, IF-274 and IF-275 each gain a constraining design row
 
 Written in the worktree `D:/ai-template-wt-wi1088`, branch `maint/wi-1088`,
-cut from `refactor_again` at `5c89676de`. `planmode = "single"`: this
-revision is the plan alone, and nothing is built until the coordinator
-answers it.
+cut from `refactor_again` at `5c89676de`. `planmode = "single"`: revision 1
+(`54a0bc559`) was the plan alone, written before any build. The coordinator
+answered it, and revision 2 records that answer and narrows the plan to it
+before the build starts.
+
+## Revision 2: the coordinator's rulings
+
+The coordinator answered §8's decisions on 2026-11-29. Each ruling is
+recorded here as given, and the sections below follow it.
+
+- **D1: the alternative is taken, so cluster 1 leaves this item.** LLR-270
+  for IF-272 and IF-273 moves to its own work item, **WI-1090**. That is
+  §1's 81-clause rewrite and its 36 new tests or assertions. The coordinator
+  files WI-1090 on trunk with `needs = ["WI-1088"]` and §1 as its starting
+  material. This branch does not touch LLR-270, its test cases (TC-266 to
+  TC-268, TC-322, TC-329, TC-341, TC-351, TC-364) or the retained-session
+  keep's tests. IF-272 and IF-273 stay reached through their naming cases
+  until WI-1090 lands. §1 stays in place, marked as moved.
+- **D2, D3, D4 and D15** concern LLR-270 alone. They go to WI-1090 with
+  cluster 1 and are not ruled here.
+- **D5, D6 and D7: confirmed.** LLR-300 is re-cut, and the blackout pause
+  moves to a new `Drafted` LLR-564 under SR-237. LLR-300 keeps its id,
+  title, parents and the admission fact. Nothing is retired. IF-274's
+  parse-failure answer is stated and tested.
+- **D8: confirmed.** IF-075's row is a new `Drafted` LLR-565 stating both
+  calls, and LLR-271 is not linked. The spec left the row to the plan, and
+  touching LLR-271 would re-open the SR-178 clash. LLR-271's undriven clauses
+  go in "Found, not fixed" (item 6).
+- **D9 to D14: confirmed as proposed:**
+  - LLR-565 sits under SR-146 and SR-203 (D9);
+  - it claims neither the operator's page nor the operator's brief (D10);
+  - no naming case is stripped (D11);
+  - each new test of an existing behaviour is shown red first against a
+    one-line breakage, and the failing line is quoted (D12);
+  - TC-664's new tests go in a new smoke module,
+    `tests/test_acceptance_model.py` (D13);
+  - existing drivers are re-tagged rather than test-case texts amended
+    (D14).
+- **"Found, not fixed" items 1 to 6** go into the Deliverable's "Found, not
+  fixed" as written, and the coordinator files them after the merge. Item 5
+  (IF-247 and IF-248 on LLR-290) also goes on WI-1090's list.
+
+So this branch builds clusters 2 and 3 only, one commit each, in the spec's
+order. The ids it mints are LLR-564, LLR-565 and TC-664. WI-1090 is the
+coordinator's id, minted on trunk; this branch names it in prose only and
+never writes it into a registry or the id watermark.
 
 **Read in full:** the spec `docs/work/queued/WI-1088-six-naming-case-ifs.md`
 and its scope critique `docs/reviews/2026-11-28-scope-critiques/WI-1088.md`.
@@ -63,7 +106,12 @@ interface-findings=0`, and it reports no repeated name. LLR-300 has no
 
 ---
 
-## 1. Cluster 1: LLR-270 for IF-272 and IF-273
+## 1. Cluster 1: LLR-270 for IF-272 and IF-273 (moved to WI-1090)
+
+**Moved to WI-1090 (D1's alternative); kept as that item's starting
+material.** Nothing in this section is built on this branch. Its
+decisions D2, D3, D4 and D15 are WI-1090's to settle, and its tests (§1.5)
+are not counted in §4 to §7.
 
 ### 1.1 What the two interfaces carry, and what LLR-270 states today
 
@@ -137,7 +185,7 @@ Touching LLR-270 puts the whole row under the three rules:
 
 Rules 2 and 3 together leave one route for an enforced, untested clause: a
 test. So cluster 1 is a full rewrite with 36 new tests or assertions (N1 to
-N36) and six re-tags (§1.4, §6).
+N36) and six re-tags (§1.4, §1.5).
 
 The coordinator may prefer to take cluster 1 out of this item into its own
 (D1). The other two clusters do not depend on it, but the spec's order puts
@@ -189,7 +237,7 @@ three passes' notes, is the scratch file `D:/rt1088/llr270_clauses.md`. I1
 to I5 are what IF-272 and IF-273 carry. "SK" is
 `tests/test_session_keep.py`, whose module tag names TC-266 and TC-268, so
 every test in it counts. Other modules count through a per-test tag. A row
-marked **new** is a new test or assertion, listed in §6. Each is shown red
+marked **new** is a new test or assertion, listed in §1.5. Each is shown red
 against a one-line breakage of the code it pins (D12).
 
 | Clause | Kept as | Driven by (TC) |
@@ -300,6 +348,63 @@ against a one-line breakage of the code it pins (D12).
     TC-268's exception name, TC-322's test names). Their `evidence` cells
     regenerate: a traced cell no sitting judges, the slice-4 precedent.
 - **Recorded:** nothing in LLR-270 is cut.
+
+### 1.5 The tests cluster 1 would add (for WI-1090)
+
+Moved here from §6 at revision 2, unchanged, so WI-1090 starts from them.
+
+**`tests/test_session_keep.py`** (smoke, module-tagged
+TC-266/TC-268). Store and lock tests also carry `Implements: TC-267`.
+
+| Test | Clause | Breakage shown red |
+|---|---|---|
+| N1 `test_the_keep_configuration_reads_each_adjudicator_setting` | C1 | the same-artifact setting not read |
+| N2 `test_each_malformed_adjudicator_setting_reads_its_default` (parametrized: a boolean percent, 150, -1, a non-list retained classes value, a string minutes value, a string same-artifact value) | C2 | the dial reader accepting a boolean |
+| N3 `test_a_call_on_no_named_route_or_outside_its_scope_is_never_kept` (an adjudication and both review phases on an empty route; the second review phase covered with a scope) | C3, C6 | the named-route check dropped |
+| N4 an assertion in `test_at_dial_zero_an_adjudication_launches_exactly_as_a_fresh_session`: the store's reader patched to raise | C4 | planning reading the store first |
+| N5 `test_a_keep_is_never_built_without_its_prepared_launch` | C8 | the prepared field given a default |
+| N6 `test_outside_a_repository_the_runtime_directory_is_under_the_root_given` (no git answer; a common directory not named `.git`) | I1 | the fallback returning the common directory's parent |
+| N7 `test_the_store_and_the_coordinator_lease_share_the_one_directory_lock` | C11, I5 | the store lock given its own lock file |
+| N8 `test_a_keep_warm_lease_meeting_a_held_store_lock_writes_nothing` | C12 | the keep-warm lease taken without the lock |
+| N9 `test_a_lock_file_older_than_two_minutes_is_taken_over` (and one younger than two minutes holds) | C14 | the stale age set to never |
+| N10 `test_a_record_is_written_through_a_temporary_file_and_a_replace` | C18 | a direct write to the record's path |
+| N11 `test_each_scope_retirement_publishes_its_own_marker` | C20 | a fixed retirement id |
+| N12 `test_a_keep_warm_tick_retires_an_expired_unreleased_lease` | C29 | the stale-lease rule skipped for the keep-warm lease |
+| N13 `test_the_blackout_retirement_comes_before_the_same_artifact_and_drain_rules` (in `tests/test_blackout_window.py`, smoke, TC-341) | C31 | the blackout check moved after the pre-launch rules |
+| N14 `test_changed_governing_inputs_drain_the_session` parametrized over the other two agent guides, the process configuration and an `.agents` skill | C36 | one input dropped from the governing list |
+| N15 `test_the_questions_home_joins_the_first_acceptance_and_combined_identities` (in `tests/test_coordinator_adjudicate.py`, smoke, TC-322) | C36 | the questions home joined for the amendment class only |
+| N16 `test_a_queued_non_adjudication_row_never_holds_a_draining_session` | C38 | any queued row counted |
+| N17 `test_an_unqualified_retained_route_retains_under_the_ambient_environment` (in `tests/test_accounts.py`, smoke, TC-364) | C41, C44 | an ambient keep given an account home |
+| N18 an assertion in `test_adjudicator_token.py::test_a_retained_call_launches_its_prepared_route_not_the_callers` (re-tagged TC-267): family and tier from the prepared launch | C42 | the keep's family taken from the caller |
+| N19 an assertion in `test_a_first_adjudication_mints_and_the_next_resumes`: the window folded | C45 | the window not copied |
+| N20 `test_a_timed_out_call_retires_its_session_at_exit_zero` | C46 | the timeout ignored |
+| N21 an assertion in `test_cresting_the_dial_drains_and_does_not_retire`: exactly at the dial | C48 | `>=` made `>` |
+| N22 `test_a_resumed_calls_observation_never_lands_on_another_generation` | C49 | the generation check dropped |
+| N23 an assertion in the deferred-bookkeeping test: a deferred mint reports its own next generation | C52 | the deferred generation taken from the record |
+| N24 `test_markers_fold_in_publication_order` | C54 | markers folded by name |
+| N25 `test_a_bookkeeping_that_no_longer_lands_releases_its_own_lease` | C57 | the release dropped |
+| N26 `test_a_replayed_marker_is_inert_on_a_lockless_read` | C58 | the lockless fold ignoring the lease check |
+| N27 `test_a_pending_bookkeeping_leaves_the_record_due_for_keep_warm` | C63 | the lockless fold treating a bookkeeping as a retirement |
+| N28 `test_a_dispatcher_poll_ticks_its_keep_warm_with_lanes_out` (in `tests/test_dispatch.py`, slow, TC-268) | C64 | the tick call removed |
+| N29 `test_the_keep_warm_prepares_under_the_lock_and_carries_the_prepared_family` | C67 | the preparation moved before the lock |
+| N30 assertions in `test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it`: the ping's prompt and 300 s wall | C68 | the wall changed |
+| N31 assertions in the two dirty-trunk run-end tests: the spool holds no log | C71, C72 | the log written before the dirty check |
+| N32 `test_a_malformed_reviewer_dial_reads_off_and_fresh` parametrized over 101, -1 and an unreadable file | C74 | the range check dropped |
+| N33 `test_a_scoped_record_skips_the_same_artifact_reset` | C79 | the scope exemption dropped |
+| N34 `test_a_scoped_record_drains_at_the_reviewer_percent` | C79 | the adjudicator percent used |
+| N35 `test_an_unreadable_record_file_is_no_record_and_the_call_mints` | C80 | a decode error raised |
+| N36 an assertion in `test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope`: the routing state keeps the stage | C81 | the stage not stored |
+
+**Re-tags (one docstring line each).** `test_adjudicator_token.py` gains
+TC-267 on five tests:
+
+- `test_a_route_declaring_a_competing_credential_is_refused_before_launch`;
+- `test_a_token_that_cannot_be_read_refuses_before_launch`;
+- `test_the_probe_and_the_launch_run_the_one_prepared_executable`;
+- `test_a_retained_call_launches_its_prepared_route_not_the_callers`;
+- `test_a_row_changed_after_selection_launches_the_selected_row`.
+
+It gains TC-268 on `test_keep_warm_never_warms_a_record_of_another_family`.
 
 ---
 
@@ -736,19 +841,22 @@ one requirement:
 | Case | Names | Verifies | Repeats? |
 |---|---|---|---|
 | TC-161 | IF-075 | SR-146, LLR-167 | no: SR-146 constrains nothing |
-| TC-267 | IF-273 | SR-227, LLR-270 | no: SR-227 |
 | TC-316 | IF-274, IF-275 | SR-229, LLR-300 | no: SR-229 |
 | TC-317 | IF-271 to IF-275 | SR-156, SR-229, LLR-300, LLR-140, LLR-564 | no: the SRs, and LLR-140 constrains none of them |
 | TC-339 | IF-271, IF-274, IF-275 | SR-229, SR-237, LLR-300, LLR-564 | no: the SRs |
+
+TC-267 (IF-273) and TC-317 (IF-272 and IF-273) stay as they are: with
+cluster 1 moved to WI-1090 (revision 2, D1), they remain those two
+interfaces' only reach, and WI-1090 settles them.
 
 **No strip is owed, and none is made (D11).** A strip of a name that does
 not repeat would be a routed change to an accepted case for no finding.
 After the build, the coverage line should read:
 
-    interface coverage: 239 interface(s): 239 through a constraining design row, 0 through a constraining requirement, 0 through a naming test case, 0 by observation alone, 0 unreached
+    interface coverage: 239 interface(s): 237 through a constraining design row, 0 through a constraining requirement, 2 through a naming test case, 0 by observation alone, 0 unreached
 
-This figure is predicted, not measured; the Deliverable quotes the
-measured line.
+The two through a naming test case are IF-272 and IF-273. This figure is
+predicted, not measured; the Deliverable quotes the measured line.
 
 ---
 
@@ -756,7 +864,6 @@ measured line.
 
 | Row | Change | Cells | Act owed |
 |---|---|---|---|
-| LLR-270 | amended (`Accepted`) | `title`, `detail`, `rationale`; routed `constrains` gains IF-272, IF-273 | re-acceptance (MEANING: the narrowings and gains, §1.4) and the link |
 | LLR-300 | amended (`Accepted`) | `detail`; routed `constrains` gains IF-271, IF-274, IF-275 | re-acceptance (MEANING: clauses moved to LLR-564 and gained) and the link |
 | LLR-564 | new (`Drafted`) | all | first acceptance |
 | TC-317 | amended (`Accepted`) | routed `verifies` gains LLR-564 | the link |
@@ -764,12 +871,13 @@ measured line.
 | LLR-565 | new (`Drafted`) | all | first acceptance |
 | TC-664 | new (`Drafted`) | all | first acceptance |
 
-That is seven rows, one sitting. No status is flipped and no snapshot is
-taken. The other rows touched change only in their generated `evidence`
-cells, a traced cell that is not routed:
+That is six rows, one sitting (LLR-270 left with cluster 1, revision 2's
+D1). No status is flipped and no snapshot is taken. The other rows touched
+change only in their generated `evidence` cells, a traced cell that is not
+routed:
 
-- **New and re-tagged tests:** TC-266, TC-267, TC-268, TC-322, TC-341,
-  TC-364 (LLR-270's) and TC-317, TC-339.
+- **New and re-tagged tests:** TC-339 (N37 and the re-tag). TC-317 gains an
+  assertion (N38), which adds no test.
 - **Re-tags:** TC-161, TC-235, TC-252, TC-270, TC-271, TC-448 and TC-571
   keep their tags; each re-tagged test gains TC-664 beside them.
 
@@ -787,59 +895,6 @@ of the code it pins, by a scratch runner outside the repository: a
 byte-exact replace, one node run, then restore and `git status` clean. The
 failing line goes in the Deliverable (D12; WI-1071's D1, slice 4 §7). No
 shipped code changes.
-
-**Cluster 1: `tests/test_session_keep.py`** (smoke, module-tagged
-TC-266/TC-268). Store and lock tests also carry `Implements: TC-267`.
-
-| Test | Clause | Breakage shown red |
-|---|---|---|
-| N1 `test_the_keep_configuration_reads_each_adjudicator_setting` | C1 | the same-artifact setting not read |
-| N2 `test_each_malformed_adjudicator_setting_reads_its_default` (parametrized: a boolean percent, 150, -1, a non-list retained classes value, a string minutes value, a string same-artifact value) | C2 | the dial reader accepting a boolean |
-| N3 `test_a_call_on_no_named_route_or_outside_its_scope_is_never_kept` (an adjudication and both review phases on an empty route; the second review phase covered with a scope) | C3, C6 | the named-route check dropped |
-| N4 an assertion in `test_at_dial_zero_an_adjudication_launches_exactly_as_a_fresh_session`: the store's reader patched to raise | C4 | planning reading the store first |
-| N5 `test_a_keep_is_never_built_without_its_prepared_launch` | C8 | the prepared field given a default |
-| N6 `test_outside_a_repository_the_runtime_directory_is_under_the_root_given` (no git answer; a common directory not named `.git`) | I1 | the fallback returning the common directory's parent |
-| N7 `test_the_store_and_the_coordinator_lease_share_the_one_directory_lock` | C11, I5 | the store lock given its own lock file |
-| N8 `test_a_keep_warm_lease_meeting_a_held_store_lock_writes_nothing` | C12 | the keep-warm lease taken without the lock |
-| N9 `test_a_lock_file_older_than_two_minutes_is_taken_over` (and one younger than two minutes holds) | C14 | the stale age set to never |
-| N10 `test_a_record_is_written_through_a_temporary_file_and_a_replace` | C18 | a direct write to the record's path |
-| N11 `test_each_scope_retirement_publishes_its_own_marker` | C20 | a fixed retirement id |
-| N12 `test_a_keep_warm_tick_retires_an_expired_unreleased_lease` | C29 | the stale-lease rule skipped for the keep-warm lease |
-| N13 `test_the_blackout_retirement_comes_before_the_same_artifact_and_drain_rules` (in `tests/test_blackout_window.py`, smoke, TC-341) | C31 | the blackout check moved after the pre-launch rules |
-| N14 `test_changed_governing_inputs_drain_the_session` parametrized over the other two agent guides, the process configuration and an `.agents` skill | C36 | one input dropped from the governing list |
-| N15 `test_the_questions_home_joins_the_first_acceptance_and_combined_identities` (in `tests/test_coordinator_adjudicate.py`, smoke, TC-322) | C36 | the questions home joined for the amendment class only |
-| N16 `test_a_queued_non_adjudication_row_never_holds_a_draining_session` | C38 | any queued row counted |
-| N17 `test_an_unqualified_retained_route_retains_under_the_ambient_environment` (in `tests/test_accounts.py`, smoke, TC-364) | C41, C44 | an ambient keep given an account home |
-| N18 an assertion in `test_adjudicator_token.py::test_a_retained_call_launches_its_prepared_route_not_the_callers` (re-tagged TC-267): family and tier from the prepared launch | C42 | the keep's family taken from the caller |
-| N19 an assertion in `test_a_first_adjudication_mints_and_the_next_resumes`: the window folded | C45 | the window not copied |
-| N20 `test_a_timed_out_call_retires_its_session_at_exit_zero` | C46 | the timeout ignored |
-| N21 an assertion in `test_cresting_the_dial_drains_and_does_not_retire`: exactly at the dial | C48 | `>=` made `>` |
-| N22 `test_a_resumed_calls_observation_never_lands_on_another_generation` | C49 | the generation check dropped |
-| N23 an assertion in the deferred-bookkeeping test: a deferred mint reports its own next generation | C52 | the deferred generation taken from the record |
-| N24 `test_markers_fold_in_publication_order` | C54 | markers folded by name |
-| N25 `test_a_bookkeeping_that_no_longer_lands_releases_its_own_lease` | C57 | the release dropped |
-| N26 `test_a_replayed_marker_is_inert_on_a_lockless_read` | C58 | the lockless fold ignoring the lease check |
-| N27 `test_a_pending_bookkeeping_leaves_the_record_due_for_keep_warm` | C63 | the lockless fold treating a bookkeeping as a retirement |
-| N28 `test_a_dispatcher_poll_ticks_its_keep_warm_with_lanes_out` (in `tests/test_dispatch.py`, slow, TC-268) | C64 | the tick call removed |
-| N29 `test_the_keep_warm_prepares_under_the_lock_and_carries_the_prepared_family` | C67 | the preparation moved before the lock |
-| N30 assertions in `test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it`: the ping's prompt and 300 s wall | C68 | the wall changed |
-| N31 assertions in the two dirty-trunk run-end tests: the spool holds no log | C71, C72 | the log written before the dirty check |
-| N32 `test_a_malformed_reviewer_dial_reads_off_and_fresh` parametrized over 101, -1 and an unreadable file | C74 | the range check dropped |
-| N33 `test_a_scoped_record_skips_the_same_artifact_reset` | C79 | the scope exemption dropped |
-| N34 `test_a_scoped_record_drains_at_the_reviewer_percent` | C79 | the adjudicator percent used |
-| N35 `test_an_unreadable_record_file_is_no_record_and_the_call_mints` | C80 | a decode error raised |
-| N36 an assertion in `test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope`: the routing state keeps the stage | C81 | the stage not stored |
-
-**Re-tags (one docstring line each).** `test_adjudicator_token.py` gains
-TC-267 on five tests:
-
-- `test_a_route_declaring_a_competing_credential_is_refused_before_launch`;
-- `test_a_token_that_cannot_be_read_refuses_before_launch`;
-- `test_the_probe_and_the_launch_run_the_one_prepared_executable`;
-- `test_a_retained_call_launches_its_prepared_route_not_the_callers`;
-- `test_a_row_changed_after_selection_launches_the_selected_row`.
-
-It gains TC-268 on `test_keep_warm_never_warms_a_record_of_another_family`.
 
 **Cluster 2:**
 
@@ -870,12 +925,10 @@ The fourteen existing tests named in §3.3's table gain `Implements: TC-664`.
 **The modules run** (brief rule 5): every module holding a test tagged with
 a test case touched:
 
-- the TC-266 to TC-268, TC-322, TC-329, TC-341, TC-351 and TC-364
-  modules: `test_session_keep`, `test_adjudicator_token`,
-  `test_blackout_window`, `test_accounts`, `test_coordinator_adjudicate`,
-  `test_dispatch`;
 - the TC-317 and TC-339 modules: `test_coordinator_guard`,
-  `test_coordinator_guard_e2e`, `test_blackout_window`;
+  `test_coordinator_guard_e2e`, `test_blackout_window`, and
+  `test_session_keep` (one of its tests carries TC-317; it is run, not
+  changed);
 - the TC-664 modules: `test_acceptance_model`, `test_requirement_tree`,
   `test_routed_link_owed`, `test_trace_briefs`, `test_snapshot_readers`,
   `test_adjudicate_brief`, `test_amendment_brief_links`,
@@ -889,15 +942,13 @@ cluster I run `trace.py --root . --strict` and `check_trajectory.py --root .
 --strict`, then `run_menu.py smoke` once at the end.
 
 **Smoke membership.** The tier holds 4,070 tests of `max-tests = 4235`. The
-new smoke items come to about 47:
+new smoke items come to five (cluster 1's estimated 42 left with it,
+revision 2's D1):
 
-- cluster 1, about 42: N2's six cases, N3's four, N6's two, N14's four
-  added cases, N15's two, N32's three, and twenty-one single tests. N28
-  sits in a slow module, and the assertions add no items;
-- cluster 2: N37, one;
+- cluster 2: N37, one; N38 is an assertion and adds no item;
 - cluster 3: N39 to N42, four.
 
-That makes about 4,117, under the cap, so no re-stamp is expected. If the
+That makes about 4,075, under the cap, so no re-stamp is expected. If the
 measured count crosses it, the stamp is re-taken at about 4% over the
 count, with the reason (brief rule 16).
 
@@ -905,9 +956,9 @@ count, with the reason (brief rule 16).
 
 ## 7. Commits
 
-1. **This plan** (`docs/plans/WI-1088/plan.md`).
-2. **Cluster 1:** LLR-270 and its tests and re-tags; `--bump-ids` is not
-   needed, since it mints nothing.
+1. **The plan, revision 1** (`54a0bc559`).
+2. **The plan, revision 2, and the spec narrowed** to the four interfaces,
+   with cluster 1's move to WI-1090 noted (revision 2, D1).
 3. **Cluster 2:** LLR-300, LLR-564, TC-317, TC-339, N37, N38 and the
    re-tag; the ids bumped.
 4. **Cluster 3:** LLR-565, TC-664, `tests/test_acceptance_model.py` and the
@@ -915,11 +966,16 @@ count, with the reason (brief rule 16).
 5. **The close-out:** the Deliverable, the move to complete, `specref`
    cleared, `check_docs`, and the log fragment.
 
+Cluster 1's commit left with it for WI-1090.
+
 Each commit is preceded by the view regeneration, and each passes the hook.
 
 ---
 
 ## 8. Decisions for the coordinator
+
+Revision 1's list, kept as asked. The coordinator's answer to each is at the
+top, under "Revision 2: the coordinator's rulings".
 
 - **D1. Cluster 1 is a full in-place rewrite of LLR-270, at its measured
   size** (§1.2): a scrubbed `detail` of 12,711 characters (the live one
@@ -995,5 +1051,6 @@ Each commit is preceded by the view regeneration, and each passes the hook.
      not change the exit status.
 5. IF-247 and IF-248 stay on LLR-290's partial statement (slice 3 §6
    item 5). LLR-270 states both but is not linked to them here, which is
-   outside this item's six.
+   outside this item's six. Revision 2: this item also goes on WI-1090's
+   list.
 6. LLR-271's eight undriven or partly driven clauses (§3.2), if D8 stands.

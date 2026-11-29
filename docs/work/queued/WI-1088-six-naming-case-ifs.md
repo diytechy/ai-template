@@ -1,6 +1,6 @@
 +++
 id = "WI-1088"
-title = "The six interfaces reached through a naming case alone each gain a constraining design row"
+title = "IF-075, IF-271, IF-274 and IF-275 each gain a constraining design row; IF-272 and IF-273 move to WI-1090"
 workstream = "requirements"
 specref = "docs/archive/work/complete/WI-1024-constrains-coverage.md"
 sr_refs = ["SR-157"]
@@ -33,6 +33,16 @@ have a constraining row, so WI-1024 recorded them as a deviation:
 | IF-272 | call | TC-317 | LLR-270 (slice 3 §6 item 4) |
 | IF-273 | call | TC-267, TC-317 | LLR-270 |
 
+**Narrowed on 2026-11-29, by the coordinator's ruling on the plan's D1.**
+Cluster 1 (IF-272, IF-273 and LLR-270) moved to WI-1090, because its
+measured size (an 81-clause rewrite of LLR-270 and 36 new tests or
+assertions) is an item of its own. The coordinator files WI-1090 on trunk
+with this item as its need and the plan's section 1 as its starting
+material. IF-272 and IF-273 stay reached through their naming cases until
+then. This item keeps clusters 2 and 3: IF-271, IF-274 and IF-275 on
+LLR-300 and its re-cut, and IF-075's row
+(the plan, revision 2: `docs/plans/WI-1088/plan.md`).
+
 A naming case is real reach, so nothing fails today; what is missing is the
 design row a sitting reads beside the interface's contract.
 
@@ -59,14 +69,14 @@ Critiqued 2026-11-28 (GPT-6 Luna, standing in for Sol, and Hydrogen;
 
 ## Done-when
 
-- [ ] Each of IF-075, IF-271, IF-272, IF-273, IF-274 and IF-275 is named
-      by the constrains cell of a design row whose text states the behaviour
-      its contract carries, each clause driven by a test the row's test case
+- [ ] Each of IF-075, IF-271, IF-274 and IF-275 is named by the
+      constrains cell of a design row whose text states the behaviour its
+      contract carries, each clause driven by a test the row's test case
       names; IF-274's parse-failure answer is stated and tested.
-- [ ] The coverage line reads 239 interfaces reached through a constraining
-      design row or requirement and none through a naming case alone; a
-      naming case left on any of the six that now repeats every row it
-      verifies is dropped (the repeat check is strict).
+- [ ] The coverage line reads 239 interfaces, 237 through a constraining
+      design row and 2 through a naming test case (IF-272 and IF-273, until
+      WI-1090); a naming case left on any of the four that now repeats every
+      row it verifies is dropped (the repeat check is strict).
 - [ ] Each amended accepted row keeps every clause the code still enforces;
       each new row is `Drafted`; the rows obey the three row rules; every
       act owed is listed for automated adjudication.
