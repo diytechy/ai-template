@@ -101,16 +101,10 @@ false`, or a ≤1-module inventory (nothing to connect). The honesty valve for a
 deliberate source/sink is a `source`/`sink` token in that module's IF row Notes
 (below).
 
-**Seam-TC coverage — WARN plain, ERROR under `--strict` (DevStg-Tests+) since
-WI-488 (OI-43 ruled (a)).** Every declared IF seam should be cited by a TC
-(`interface_findings` still reports the total uncited count, informationally,
-warn-first at every gate); `if_tc_coverage_findings` is the promotable half — it
-reports only the seams NOT on the migration allowlist `docs/if-tc-coverage-allow`
-(seeded at the population measured when the ruling executed, with a declared
-burn-down expectation — never a permanent exemption). Shares the
-`interfaces_check` opt-out; `if_tc_allow_hygiene_findings` reports (never
-blocks) an allowlist entry that has gone stale (its seam gained a TC, or its id
-no longer resolves), so the burn-down is visible rather than silently absorbed.
+**Interface-to-test coverage is not this check's (WI-1024).** Whether every
+interface reaches a test case is `trace.py --strict`'s interface coverage rule
+(process.md §8), which retired the direct seam-to-test-case check this module
+ran from WI-488 (OI-43) and its migration allowlist.
 
 **Test-file tags — WARN plain, ERROR under `--strict`.** A test file names the
 test cases it runs on the back-link line, in its module docstring or a test's
@@ -180,11 +174,11 @@ Contract IF-009: the work-item registry's verdict, delivered as a CLI. Exit 0 wh
     integrity error — a malformed or duplicated `WI-###`, a predecessor that
     resolves to nothing, a cycle over the hard edges, a stray `work-items.csv`,
     or a `Deliverable` that disagrees with `Status` (R-A); 2 on usage or
-    environment. R-A gates every run. R-D, R-E, R-F, the promotable seam-TC
-    coverage half, the test-file tag rule and the How-SW top-view bound are WARN
-    plain and ERROR under `--strict`. Architecture-connectivity coverage, allowlist hygiene, the
-    soft-edge cycle warn, the long-Title warn and the phase-drop detector are
-    advisory at every stage and never reach the exit code.
+    environment. R-A gates every run. R-D, R-E, R-F, the test-file tag rule and
+    the How-SW top-view bound are WARN plain and ERROR under `--strict`.
+    Architecture-connectivity coverage, the soft-edge cycle warn, the
+    long-Title warn and the phase-drop detector are advisory at every stage and
+    never reach the exit code.
 Contract IF-056: the derivation-loader surface the dashboard renders THROUGH.
     `gen_trajectory` imports this module and takes `validate`,
     `read_registry_rows`, `load_wis`, `load_known_srs`,
@@ -314,8 +308,6 @@ TOP_VIEW_MAX = _trajectory_arch.TOP_VIEW_MAX
 IF_ID_RE = _trajectory_arch.IF_ID_RE
 KERNEL_ALLOW = _trajectory_arch.KERNEL_ALLOW
 KERNEL_ALLOW_SEP = _trajectory_arch.KERNEL_ALLOW_SEP
-IF_TC_ALLOW = _trajectory_arch.IF_TC_ALLOW
-IF_TC_SEED_RE = _trajectory_arch.IF_TC_SEED_RE
 CMP_ID_RE = _trajectory_arch.CMP_ID_RE
 read_interfaces_check_enabled = _trajectory_arch.read_interfaces_check_enabled
 read_components_check_enabled = _trajectory_arch.read_components_check_enabled
@@ -334,13 +326,6 @@ unchecked_contract_rows = _trajectory_arch.unchecked_contract_rows
 _external_body_findings = _trajectory_arch._external_body_findings
 _uniqueness_findings = _trajectory_arch._uniqueness_findings
 contract_homes = _trajectory_arch.contract_homes
-_parse_if_tc_allow_full = _trajectory_arch._parse_if_tc_allow_full
-parse_if_tc_allow = _trajectory_arch.parse_if_tc_allow
-read_if_tc_allow = _trajectory_arch.read_if_tc_allow
-if_tc_allow_growth = _trajectory_arch.if_tc_allow_growth
-if_tc_coverage_findings = _trajectory_arch.if_tc_coverage_findings
-if_tc_allow_hygiene_findings = _trajectory_arch.if_tc_allow_hygiene_findings
-if_tc_allow_parse_findings = _trajectory_arch.if_tc_allow_parse_findings
 tc_tag_findings = _trajectory_arch.tc_tag_findings
 generated_evidence = _trajectory_arch.generated_evidence
 evidence_regen = _trajectory_arch.evidence_regen
@@ -3357,11 +3342,6 @@ def main():
     # never an exit-code change (even under --strict). Runs before the WI vacuity
     # return so a repo with modules + seams but no work items is still covered;
     # vacuous under [checks] interfaces_check = false or a ≤1-module arch-map.
-    # ...and the seam-TC-coverage allowlist HYGIENE advisory (WI-488) shares it
-    # for the same reason: a stale (now-covered, or now-retired) allowlist entry
-    # is never itself a defect, so it must never join the exit code either — the
-    # PROMOTABLE half of seam-TC coverage is `if_tc_coverage_findings`, below,
-    # deliberately kept out of this loop.
     # ...and the loop-commit held-status report (SR-210) rides it too: the
     # change has already landed, so it asks for an operator's look, never a failure.
     # ...and the count of IF rows the definition gate below passed unjudged
@@ -3369,7 +3349,6 @@ def main():
     for w in (
         interface_findings(root)
         + unchecked_contract_rows(root)
-        + if_tc_allow_hygiene_findings(root)
         + loop_held_status_findings(root)
         + observation_rubric_findings(
             spine_carrier.load(root / "docs/test/test-cases.toml", "TC-ID")
@@ -3394,22 +3373,19 @@ def main():
         else:
             print("check_trajectory: WARN - {}".format(msg), file=sys.stderr)
 
-    # Seam-TC coverage promotion (OI-43 ruled (a), WI-488) — WARN plain, ERROR
-    # under --strict (DevStg-Tests+), the component_findings idiom. Runs here
-    # (not in the wi-scoped block below) for the same reason component_findings
-    # does: the finding is a property of the arch-map + interfaces + TCs, not of
-    # the WI registry, so a repo with no work items still gets it.
-    if_tc_errors = []
-    # ...and the armed definition gate (OI-67 slice 6) rides the same
-    # severity: a row with no stated body is an interface with no definition.
-    for msg in (
-        if_tc_coverage_findings(root)
-        + if_tc_allow_parse_findings(root)
-        + contract_body_findings(root)
-        + tc_tag_findings(root, _tests_dir(root))
-    ):
+    # The armed definition gate (OI-67 slice 6) and the test-file tag rule —
+    # WARN plain, ERROR under --strict (DevStg-Tests+), the component_findings
+    # idiom: a row with no stated body is an interface with no definition. Runs
+    # here (not in the wi-scoped block below) for the same reason
+    # component_findings does: the findings are a property of the source tree,
+    # the interfaces and the TCs, not of the WI registry, so a repo with no work
+    # items still gets them. (The direct seam-to-test-case promotion that rode
+    # this severity from WI-488 retired at WI-1024, for trace.py's interface
+    # coverage.)
+    body_tag_errors = []
+    for msg in contract_body_findings(root) + tc_tag_findings(root, _tests_dir(root)):
         if args.strict:
-            if_tc_errors.append(msg)
+            body_tag_errors.append(msg)
         else:
             print("check_trajectory: WARN - {}".format(msg), file=sys.stderr)
 
@@ -3429,7 +3405,7 @@ def main():
     # exactly the repo that has no work items, and it must not read clean.
     oi_errors = uncited_open_item_findings(root, wi_rows)
     if not wis and not integrity:
-        arch_errors = comp_errors + if_tc_errors + oi_errors
+        arch_errors = comp_errors + body_tag_errors + oi_errors
         if arch_errors:
             for e in arch_errors:
                 print("check_trajectory: ERROR - {}".format(e), file=sys.stderr)
@@ -3454,7 +3430,7 @@ def main():
 
     errors = (
         comp_errors
-        + if_tc_errors
+        + body_tag_errors
         + oi_errors
         + integrity
         + validate(wis, load_known_srs(root), load_known_ois(root))

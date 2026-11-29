@@ -110,10 +110,29 @@ status = "Drafted"
 
 def make_minimal_project(root):
     """The conftest project with one live component row, CMP-001: every
-    interface endpoint here names it or a declared party (revision 35)."""
+    interface endpoint here names it or a declared party (revision 35).
+
+    Its interface checks dial is off. These scenarios are the interface row
+    rules, and since WI-1024 a fixture interface no test case reaches fails
+    the strict run; that coverage rule is `tests/test_constrains.py`'s
+    subject, and the dial silences it alone (the seam-citation case below
+    turns it back on, since it reads the rule)."""
     _make_minimal_project(root)
     _live_component(root)
+    _interface_checks(root, on=False)
     record_ids(root)
+
+
+def _interface_checks(root, on):
+    """Set the scaffold's `[checks] interfaces_check` dial."""
+    process = root / "docs" / "process.toml"
+    text = process.read_text(encoding="utf-8")
+    old, new = ("false", "true") if on else ("true", "false")
+    assert "interfaces_check = " + old in text or "interfaces_check = " + new in text
+    process.write_text(
+        text.replace("interfaces_check = " + old, "interfaces_check = " + new),
+        encoding="utf-8",
+    )
 
 
 def _live_component(scaffold):
@@ -890,13 +909,13 @@ def test_both_interface_carriers_at_once_is_refused(scaffold):
 
 
 # --- WI-065: one ruled home for a seam citation — the TC's `Verifies` cell ------
-# check_trajectory's seam-TC warn reads IF-### ids out of `Verifies`, but trace's
+# check_trajectory's seam-TC warn read IF-### ids out of `Verifies`, but trace's
 # orphan rule used to reject any token that was not an SR/LLR id — so citing a
 # seam the documented way passed one check and ORPHANED under the other, and the
 # rule could not be satisfied honestly. Ruled: `Verifies` is the one citation
-# cell, and trace joins IF tokens against interfaces.csv. Both halves of that
-# ruling are exercised HERE, on one scaffold, because a test that ran only one
-# checker is exactly what let the two disagree for as long as they did.
+# cell, and trace joins IF tokens against the interface registry. Since WI-1024
+# the one reader of that citation is trace itself: the interface coverage rule
+# counts a naming case as reach, and check_trajectory's direct count retired.
 
 TWO_MODULE_IFS = (
     'IF-001,Provides,src/demo,src/helper,"add() is called by the helper",'
@@ -919,8 +938,10 @@ def twice(n):
 def _seam_scaffold(scaffold, verifies):
     """A two-module project whose single TC cites `verifies` (no arch-map
     refresh since WI-455 — trace joins IF endpoints to LLR Module cells, and
-    the derived inventory reads the source tree directly)."""
+    the derived inventory reads the source tree directly). The interface
+    checks dial is on: the citation is how a seam reaches a test case."""
     make_minimal_project(scaffold)
+    _interface_checks(scaffold, on=True)
     (scaffold / "src" / "helper.py").write_text(HELPER_SRC, encoding="utf-8")
     _write_ifs(scaffold, TWO_MODULE_IFS)
     (scaffold / "docs" / "test" / "test-cases.csv").write_text(
@@ -933,20 +954,28 @@ def _seam_scaffold(scaffold, verifies):
     return scaffold
 
 
-def test_seam_citation_satisfies_trace_and_check_trajectory_together(scaffold):
+def test_a_seam_citation_joins_and_reaches_its_interface(scaffold):
     _seam_scaffold(scaffold, "SR-001;LLR-001;IF-001")
 
-    # Half one: trace no longer orphans the seam token.
+    # Half one: trace does not orphan the seam token.
     proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "orphans=0" in proc.stdout
+    assert "orphans=0" in proc.stdout, proc.stdout + proc.stderr
     assert "references unknown IF-001" not in _report(scaffold)
 
-    # Half two: the SAME cell satisfies the seam-TC warn — the cited seam is
-    # quiet while its uncited sibling still warns, so this is not vacuous.
+    # Half two: the SAME cell reaches the seam under the interface coverage
+    # rule — the cited seam through its naming case, while its uncited sibling
+    # is the one finding that fails the strict check, so this is not vacuous.
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "1 through a naming test case" in proc.stdout
+    assert "1 unreached" in proc.stdout
+    found = [ln for ln in proc.stdout.splitlines() if ln.startswith("FINDING")]
+    assert found == [
+        "FINDING (interface): interface coverage: IF-002 reaches no test case "
+        "through a row constraining it or a case naming it"
+    ], proc.stdout
+    # check_trajectory's direct seam-citation count is retired.
     proc = run_py(["scripts/check_trajectory.py"], cwd=scaffold)
-    seam = [ln for ln in proc.stderr.splitlines() if "cited by no TC" in ln]
-    assert len(seam) == 1 and "IF-002" in seam[0] and "IF-001" not in seam[0]
+    assert "cited by no TC" not in proc.stderr
 
 
 def test_unknown_seam_id_in_verifies_is_still_an_orphan(scaffold):

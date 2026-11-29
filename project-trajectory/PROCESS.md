@@ -1370,8 +1370,11 @@ owner's side closes the final read; a consuming side links the same `IF-###`
 and pins the version. A row ties back to a declared boundary crossing (`B-##`
 in `requirements/external.toml`, §4) via `interface_from_external` /
 `interface_to_external` only when it REALIZES one; a row with neither is an
-internal seam. Every interface is backed by a contract/fixture test cited from
-a TC's `Verifies`. This keeps interlinked projects — and a repo's own modules —
+internal seam. Every interface reaches a test case the harness runs, through a
+requirement whose `constrains` names it (§4) or a TC whose `Verifies` names it;
+a TC names an interface only where some row it verifies does not already
+constrain it, and `trace.py --strict` fails both breaches. This keeps
+interlinked projects — and a repo's own modules —
 from silently drifting apart without imposing a build system. Single-module
 standalone projects skip this section; a multi-module repo declares its seams
 the same way, and the architecture-connectivity coverage over them is

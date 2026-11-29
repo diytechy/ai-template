@@ -371,8 +371,8 @@ def test_SR_boundary_COVERAGE_is_a_summary_advisory_and_never_an_error(scaffold)
         proc.stdout
     )
     assert proc.returncode == 0
-    # One summary line, not one per row — the ergonomic rule the seam-TC warn
-    # already learned.
+    # One summary line, not one per row — the ergonomic rule the retired
+    # seam-TC warn had already learned.
     assert len([ln for ln in proc.stdout.splitlines() if "->boundary" in ln]) == 1
 
 

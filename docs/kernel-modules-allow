@@ -20,7 +20,7 @@
 #
 # GRAMMAR, the docs/provenance-allow idiom: one non-blank, non-`#`-comment
 # line per entry, `<module path> — <reason>` (an em dash, space each side).
-# A REASON IS REQUIRED — unlike docs/if-tc-coverage-allow's migration seed,
+# A REASON IS REQUIRED — unlike the retired seam-TC allowlist's migration seed,
 # there is no bare-baseline exception here, because a kernel declaration is
 # never a default (OI-41 ARM precedent: hard at birth). A line with no
 # separator, or an empty module or reason on either side of it, DECLARES

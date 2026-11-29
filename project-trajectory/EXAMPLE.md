@@ -439,8 +439,8 @@ tests are honestly what cover it, says so instead: `verified_by = "TC-050"` on
 the IF row, warn-first that the pointer resolves. Empty — as the row above
 leaves it — means "verified in its own right", which is what a seam at this grain
 is.) It verifies the consuming SR (`SR-050`, the side that
-relies on the contract) and cites the seam itself, which is what the seam-TC
-coverage check counts:
+relies on the contract) and cites the seam itself, one of the two routes by
+which an interface reaches a test case (process.md §8):
 
 ```toml
 [test.TC-050]

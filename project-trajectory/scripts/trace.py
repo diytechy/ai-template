@@ -5257,7 +5257,7 @@ class Registries:
     hat_speaks_for: dict
     if_parties: frozenset
     # The `[checks] interfaces_check` opt-out, read at load: it silences the
-    # interface coverage report as it silences the connectivity checks.
+    # interface coverage check as it silences the connectivity checks.
     interfaces_check: bool = True
 
 
@@ -5857,10 +5857,10 @@ def analyze(reg, args):
         + if_carriage_advisories(ifs)
     )
     # The requirement-to-interface relation (variant F, WI-1024): a constrains
-    # cell naming no live interface, or a companion cell that does not parse or
-    # sits on a row constraining nothing, joins the interface failure set; the
-    # missing companion cells, the interface coverage and the repeated names
-    # are reported.
+    # cell naming no live interface, a companion cell that does not parse or
+    # sits on a row constraining nothing, an interface reaching no test case
+    # the harness runs and a repeated interface name join the interface
+    # failure set; the missing companion cells are reported.
     constrains_found, constrains_warned = constrains_rules(
         srs, llrs, tcs, ifs, reg.interfaces_check
     )

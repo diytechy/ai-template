@@ -57,6 +57,11 @@ LLR = solution-specific by design, and the artifact's identity belongs in the
 trace fields listed above. Route and justify leakage; a rule that forbids it
 just gets bent silently.
 
+An interface row states the form; the design row (at the system boundary, the
+SR) whose text states the behaviour across it names it in its `constrains`
+cell, and that is the route by which the interface reaches its test
+(process.md §8). The question to put to such a link is the spine questions' §0.
+
 ## At adoption or a material project change
 
 Review the project's own vision, stakeholders, domain, operating environment

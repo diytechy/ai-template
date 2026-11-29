@@ -1134,8 +1134,8 @@ def test_the_llr_questions_ask_for_contract_voice_and_name_no_trace_cell():
         "Do not launder a concrete name upward into the SR",
         "A row has no file, symbol or component cell: the code points up to "
         "it with an `Implements:` tag and its placement is derived from the "
-        "interfaces its verifying TCs name, so never ask a row to name where "
-        "it lives.",
+        "interfaces its `constrains` cell names and those its verifying TCs "
+        "name, so never ask a row to name where it lives.",
         "No `shall` in an LLR",
     ):
         assert clause in flat, clause

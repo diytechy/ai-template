@@ -330,11 +330,14 @@ cases including those of every LLR below it in the requirement tree
 (`llr_tree(...).below`, WI-1027); a row only observed at it brings its own.
 `trace.py` counts the interfaces reached through a constraining LLR or the
 LLRs below it, a constraining SR or the LLRs below it, a naming test case
-alone, observation cases alone, or not at all, and names each interface
-reaching no test case the harness runs; a test case naming an interface every
-row it verifies already constrains is reported (`coherence.repeat_findings`).
-Both are warn-first until the population lands, and the `[checks]
-interfaces_check` opt-out silences the coverage report.
+alone, observation cases alone, or not at all. Each interface reaching no
+test case the harness runs is one finding naming it
+(`coherence.coverage_findings`), and each name a test case gives an interface
+every row it verifies already constrains is one finding
+(`coherence.repeat_findings`). Both fail `trace.py --strict`, never
+`--strict-integrity` (WI-1024's last slice, which retired `check_trajectory`'s
+direct seam-to-TC check and its allowlist), and the `[checks]
+interfaces_check` opt-out silences the coverage findings and the count line.
 
 ---
 

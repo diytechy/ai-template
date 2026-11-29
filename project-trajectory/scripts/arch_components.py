@@ -373,8 +373,8 @@ def component_findings(root):
       `kernel_allow_parse_findings` — a `docs/kernel-modules-allow` line the
       grammar cannot read (missing module, missing reason, or no separator)
       is reported, the same parse-honesty shape
-      `if_tc_allow_hygiene_findings` and `provenance_allow_parse_findings`
-      use for their own allow-files. A malformed line grants no exemption
+      `provenance_allow_parse_findings` uses for its own allow-file (as the
+      retired seam-TC allowlist's did). A malformed line grants no exemption
       either way (fail-safe), so this rule is reporting, never gating, the
       fail-safe default — it just says so out loud instead of leaving the
       author to notice a seam finding that did not go away.

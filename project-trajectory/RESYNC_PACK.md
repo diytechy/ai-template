@@ -12606,6 +12606,57 @@ header, if you keep the template's, gains the paragraph on where an
 interface's behaviour is stated; your requirement registries gain the cells as
 step 2 adds them.
 
+### Every interface reaches an executable test case through a constraining row or a naming case, under `--strict`; the direct interface-test check and its allowlist retire [since 38c34ddcb]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's fourth entry, second part; apply it after the first part above,
+"Requirement rows name the interfaces they constrain ...".)*
+
+**What changed.** The two interface reports the first part added warn-first
+now fail `trace.py --strict`, never the commit hook's `--strict-integrity`.
+Each live interface whose reach holds no test case the harness runs is one
+finding naming it (`interface coverage: IF-### reaches no test case ...`),
+one reached by observation cases alone is one finding saying so, and each
+interface name a test case gives that every row the case verifies already
+constrains is one finding (`repeat: TC-### names IF-### ...`). `[checks]
+interfaces_check = false` still silences the coverage findings and the
+`interface coverage:` count line; the missing-companion line stays a warning.
+`check_trajectory.py` no longer checks interface-to-test-case citations
+directly: its seam-TC promotion, its "IF seam(s) are cited by no TC" count
+and the allowlist's hygiene and parse rules are deleted, with the names
+`check_trajectory` and `trajectory_arch` re-exported for them
+(`if_tc_coverage_findings`, `if_tc_allow_hygiene_findings`,
+`if_tc_allow_parse_findings`, `read_if_tc_allow`, `parse_if_tc_allow`,
+`_parse_if_tc_allow_full`, `if_tc_allow_growth`, `IF_TC_ALLOW`,
+`IF_TC_SEED_RE`), and the kit reads no `docs/if-tc-coverage-allow`.
+`PROCESS.md` §8 states the derived rule.
+
+**What to do.**
+
+1. Run `python scripts/trace.py --strict` and clear the coverage findings
+   first: for each interface named, add `constrains = ["IF-###"]` to the LLR
+   (or, at the system boundary, the SR) whose text states its behaviour, or
+   name it in a test case's `verifies`, as the first part's step 2 says. An
+   interface reached by observation alone needs a test case the harness runs.
+2. Drop each interface name a `repeat:` finding reports from that test case's
+   `verifies`, a routed traced change for adjudication. Where the case's text
+   then promises something about the interface that its rows do not state,
+   amend the case's text; do not widen a row to keep the name.
+3. Delete `docs/if-tc-coverage-allow` if you kept one, and drop any import of
+   a retired name above from your own scripts or tests.
+
+**Kit-owned files — overwrite:** every file the kit ships under `scripts/`,
+`registries/interfaces.template.toml`, `PROCESS.md`, `PROCESS_OPTIONS.md`,
+`EXAMPLE.md`, `prompts/spine-questions.md` (§0 asks of each `constrains` link
+whether the interface carries what the row constrains), and
+`skills/spine-authoring/` and `skills/registry-hygiene/` (the relation and the
+two findings, each pointing at `PROCESS.md` §8).
+
+**Project-owned files — edit:** `docs/if-tc-coverage-allow` (delete); your
+test-case registry, as step 2 drops names; your own
+`docs/requirements/interfaces.toml` header, if you keep the template's, says
+`trace.py --strict` fails an interface no test case reaches.
+
 ### A design row may name one parent design row, and every walk from a requirement to its design rows walks the tree [since 263b319df]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.

@@ -610,8 +610,8 @@ def test_scaffold_ships_no_declared_kernel_surface(scaffold):
     """Implements: TC-067"""
     # OI-48 (d) / WI-494's fail-safe default, proven in a REAL scaffold rather
     # than a synthetic fixture: `docs/kernel-modules-allow` is a this-repo
-    # declared surface (the `docs/provenance-allow`, `docs/if-tc-coverage-allow`
-    # precedent), never bootstrap.py MAPPING material, so a fresh adopter
+    # declared surface (the `docs/provenance-allow` and retired seam-TC
+    # allowlist precedent), never bootstrap.py MAPPING material, so a fresh adopter
     # starts with NO declared kernel and therefore NO exemption — every
     # cross-component import stays fully policed until an adopter deliberately
     # declares one.

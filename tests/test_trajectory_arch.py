@@ -285,11 +285,12 @@ IF_HDR = (
 # hold rather than rewriting every one of them: what those tests are about is
 # coverage, cross-component edges and spec citations, not the carrier — and a
 # translating writer keeps the SUBJECT of each test visible instead of burying
-# it under a schema migration. `test_seam_tc_citation_warn` is ABOUT the
-# vocabulary and still goes through this translator, which is why the
-# default-never-overwrite rule below is load-bearing rather than tidy. (Its
-# former sibling `test_spec_interfaces_experimental_needs_rationale` was
-# replaced at WI-442 by the test that pins that arm's REMOVAL.)
+# it under a schema migration. The default-never-overwrite rule below is
+# load-bearing rather than tidy: the seam-citation test it was written for
+# retired with the direct interface-to-test-case check (WI-1024), and the rule
+# stays for every fixture whose maturity is its subject. (That test's former
+# sibling `test_spec_interfaces_experimental_needs_rationale` was replaced at
+# WI-442 by the test that pins that arm's REMOVAL.)
 #
 # The two maturity columns these bodies carry collapse into the ONE the tier
 # has: a body that reads `Stability=draft`, or `Status=Proposed` with no
@@ -329,8 +330,8 @@ def _csv_body_to_toml(header, table, body):
             continue
         # DEFAULT, never overwrite. The first version of this line assigned
         # unconditionally and silently discarded whatever maturity the caller's
-        # fixture set — which made `test_seam_tc_citation_warn` unable to detect
-        # the very re-arming its comment reasons about (its two rows both became
+        # fixture set — which made the seam-citation test of its day unable to
+        # detect the very re-arming its comment reasoned about (its rows became
         # `approved`, so re-keying the rule on `approval == "approved"` passed
         # the whole file). A fixture translator that rewrites the cell under
         # test is a test that cannot fail.
@@ -464,10 +465,14 @@ def test_interface_coverage_warns(tmp_path):
     """Implements: TC-080"""
     # Multi-module arch-map with NO interfaces.csv -> "connectivity undeclared"
     # (the ruled opt-out, default-on posture), and the exit code is still 0.
+    # With no row at all, the one warning is for the whole inventory.
     write_arch(tmp_path, ARCH_2MOD)
     proc = run_traj(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "connectivity undeclared" in proc.stderr
+    assert (
+        "WARN - connectivity undeclared: the 2-module architecture declares no "
+        "interfaces" in proc.stderr
+    ), proc.stderr
 
 
 def test_interface_check_off_silences(tmp_path):
@@ -477,12 +482,30 @@ def test_interface_check_off_silences(tmp_path):
     proc = run_traj(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "connectivity undeclared" not in proc.stderr
+    # The process configuration's dial is the declared home of the opt-out.
+    (tmp_path / "docs" / "interfaces-check").unlink()
+    (tmp_path / "docs" / "process.toml").write_text(
+        "[checks]\ninterfaces_check = false\n", encoding="utf-8"
+    )
+    proc = run_traj(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "connectivity undeclared" not in proc.stderr
 
 
 def test_single_module_inventory_is_vacuous(tmp_path):
+    """Implements: TC-080"""
     # <=1 module: nothing to connect, so the coverage layer stays silent.
     write_arch(tmp_path, ARCH_1MOD)
     proc = run_traj(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "connectivity undeclared" not in proc.stderr
+    # No inventory at all: the declared source root holds no module.
+    absent = tmp_path / "absent"
+    (absent / "docs").mkdir(parents=True)
+    (absent / "docs" / "stack.ini").write_text(
+        "[paths]\nsrc = scripts\n", encoding="utf-8"
+    )
+    proc = run_traj(absent)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "connectivity undeclared" not in proc.stderr
 
@@ -520,23 +543,13 @@ def test_source_sink_marker_suppresses_direction_warn(tmp_path):
     assert "declares no Provides seam" not in proc.stderr
 
 
-def test_seam_tc_citation_warn(tmp_path):
+def test_an_interface_no_test_case_names_draws_no_connectivity_finding(tmp_path):
     """Implements: TC-080"""
-    # A symmetric pair covers both directions, so only the seam-TC warn fires; a
-    # TC that cites IF-001 suppresses its warn, IF-002 still warns.
-    #
-    # RE-KEYED TWICE, and the second time the arming key left ENTIRELY. It armed
-    # on `Status=Active` until OI-14 part B retired that column, and measured on
-    # the live registry `Active` marked EXACTLY the rows already TC-cited — the
-    # rule could only report zero. WI-443 re-keyed it to `Stability=Stable`.
-    # WI-442 retired `Stability` for `Approval`, where every live row reads
-    # `draft`, so copying the shape forward as `Approval == "approved"` would
-    # have rebuilt the ORIGINAL tautology in a new column. It arms on EVERY real
-    # IF row now: an interface is backed by a contract test or it is not, and
-    # that is the one spelling no vocabulary change can silently disarm. It still
-    # reports a COUNT plus the first few ids rather than a line per row (this runs
-    # in the shipped pre-commit hook, where a hundred warn lines is a check
-    # nobody reads).
+    # A symmetric pair covers both directions, and a test case names IF-001
+    # alone. The connectivity check reports nothing about IF-002, which no test
+    # case names, plain or strict: whether an interface reaches a test case is
+    # the traceability check's interface coverage (WI-1024), which retired the
+    # direct interface-to-test-case count and its strict promotion (OI-43).
     write_arch(tmp_path, ARCH_2MOD)
     _two_components(tmp_path)
     write_ifs(
@@ -550,16 +563,13 @@ def test_seam_tc_citation_warn(tmp_path):
         "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
         encoding="utf-8",
     )
-    proc = run_traj(tmp_path)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "declares no Consumes seam" not in proc.stderr  # symmetric -> covered
-    seam = [ln for ln in proc.stderr.splitlines() if "cited by no TC" in ln]
-    assert len(seam) == 1, proc.stderr
-    assert "1 IF seam(s)" in seam[0] and "IF-002" in seam[0]
-    assert "IF-001" not in seam[0]  # the TC citation suppresses it
-    # IF-002 is `draft` and IF-001 `accepted`, so the row that warns is the one
-    # NO TC cites regardless of maturity — the arming key really is gone, not
-    # merely renamed.
+    for flags in ((), ("--strict",)):
+        proc = run_traj(tmp_path, *flags)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert "declares no Consumes seam" not in proc.stderr  # symmetric
+        assert "IF-002" not in proc.stderr, proc.stderr
+        assert "cited by no TC" not in proc.stderr
+        assert "allowlist" not in proc.stderr
 
 
 def test_contracts_docstring_citation_warns(tmp_path):
@@ -605,146 +615,13 @@ def test_interface_warns_never_fail_strict(tmp_path):
     # Even under --strict, the REMAINING connectivity warns never change the
     # exit code (they are warns, not the R-B..R-E coherence rules --strict
     # promotes). With no work-items registry the run is vacuously clean once
-    # the warns are printed. This scenario has no IF rows at all, so the
-    # seam-TC PROMOTION (WI-488, below) is vacuous here too — it is tested on
-    # its own scenario, not this one.
+    # the warns are printed. This scenario has no IF rows at all.
     write_arch(tmp_path, ARCH_2MOD)
     proc = run_traj(tmp_path, "--strict")
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "connectivity undeclared" in proc.stderr
-
-
-# --- WI-488 (OI-43 ruled (a)): the seam-TC coverage promotion + its migration --
-# allowlist. `interface_findings`' own "cited by no TC" line (tested above,
-# `test_seam_tc_citation_warn`) stays pure warn-first forever and reports the
-# TOTAL uncited count; `if_tc_coverage_findings` is the promotable half — WARN
-# plain / ERROR under --strict — and reports only the seams NOT on
-# `docs/if-tc-coverage-allow`.
-
-
-def test_seam_tc_promotion_errors_under_strict_when_not_allowlisted(tmp_path):
-    # Same fixture as test_seam_tc_citation_warn (IF-001 TC-cited, IF-002 not),
-    # no allowlist file present -> IF-002 is a plain WARN, and --strict promotes
-    # it to an ERROR (exit 1) — distinct from, and in ADDITION to, the
-    # `interface_findings` total-uncited line.
-    write_arch(tmp_path, ARCH_2MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,scripts/mod_b,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,scripts/mod_b,scripts/mod_a,"b to a",SR-001,v1,draft,Active,,\n',
-    )
-    (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
-        "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
-        "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
-        encoding="utf-8",
-    )
-    proc = run_traj(tmp_path)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    promo = [ln for ln in proc.stderr.splitlines() if "migration allowlist" in ln]
-    assert len(promo) == 1 and "IF-002" in promo[0] and "IF-001" not in promo[0]
-    assert "WARN" in promo[0]
-
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 1, strict.stdout + strict.stderr
-    promo_strict = [
-        ln for ln in strict.stderr.splitlines() if "migration allowlist" in ln
-    ]
-    assert len(promo_strict) == 1 and "ERROR" in promo_strict[0]
-    # The informational total (interface_findings, never promoted) still prints
-    # under --strict, unaffected.
-    total = [ln for ln in strict.stderr.splitlines() if "cited by no TC" in ln]
-    assert len(total) == 1 and "1 IF seam(s)" in total[0]
-
-
-def test_seam_tc_promotion_allowlisted_seam_stays_warn_under_strict(tmp_path):
-    # Same uncited IF-002, but listed on the migration allowlist: --strict
-    # keeps passing (no ERROR, no "migration allowlist" WARN line either — an
-    # allowlisted seam is silent on THIS check), while the informational total
-    # in `interface_findings` still reports it (the debt stays visible).
-    write_arch(tmp_path, ARCH_2MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,scripts/mod_b,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,scripts/mod_b,scripts/mod_a,"b to a",SR-001,v1,draft,Active,,\n',
-    )
-    (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
-        "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
-        "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
-        encoding="utf-8",
-    )
-    (tmp_path / "docs" / "if-tc-coverage-allow").write_text(
-        "IF-002 — seeded baseline (test fixture)\n", encoding="utf-8"
-    )
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 0, strict.stdout + strict.stderr
-    assert "migration allowlist" not in strict.stderr
-    total = [ln for ln in strict.stderr.splitlines() if "cited by no TC" in ln]
-    assert len(total) == 1 and "IF-002" in total[0]
-
-
-def test_if_tc_allow_hygiene_reports_stale_and_unknown_entries(tmp_path):
-    # A listed seam that HAS gained a TC (IF-001), and a listed id that names no
-    # live IF row (IF-999) -> both reported, never blocking, not even --strict.
-    write_arch(tmp_path, ARCH_2MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,scripts/mod_b,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,scripts/mod_b,scripts/mod_a,"b to a",SR-001,v1,draft,Active,,\n',
-    )
-    (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
-        "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
-        "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
-        encoding="utf-8",
-    )
-    (tmp_path / "docs" / "if-tc-coverage-allow").write_text(
-        "IF-001 — already covered, deliberately left to test the stale arm\n"
-        "IF-002 — still genuinely uncited, kept off the promotion for this test\n"
-        "IF-999 — deliberately unresolvable, to test the unknown arm\n",
-        encoding="utf-8",
-    )
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 0, strict.stdout + strict.stderr
-    stale = [ln for ln in strict.stderr.splitlines() if "prune them" in ln]
-    assert len(stale) == 1 and "IF-001" in stale[0] and "WARN" in stale[0]
-    unknown = [ln for ln in strict.stderr.splitlines() if "no live IF-### row" in ln]
-    assert len(unknown) == 1 and "IF-999" in unknown[0] and "WARN" in unknown[0]
-
-
-SEEDED_IF_TC_ALLOW = (
-    # THE EXACT SEEDED SET, not its count (2026-08-21 review, W-4 / Sol 2 /
-    # Opus m-16). A count pin would let an id be SWAPPED inside the baseline —
-    # drop a seam that has since gained a TC, add the new uncited one — with no
-    # signal at all, which is precisely the one-line edit the reviewers showed
-    # passes the gate. Do NOT relitigate the seed itself: it was independently
-    # reproduced as an honest measurement of the seeding tree (120 uncited of
-    # 130 live, nothing padded, nothing pre-empted). This pin exists so that
-    # the list's FUTURE is reviewed. Pruning an entry whose seam gained a TC is
-    # the intended end state — when you prune, lower `seed-count` in the file
-    # and delete the id here, in the same commit, and say so in the log.
-    # PRUNED 2026-08-29 (OI-67 slice 4): IF-075, whose seam gained TC-161's
-    # citation when IF-127 collapsed into it, and IF-116, which collapsed into
-    # IF-101 — 120 -> 118, seed-count lowered in the same commit.
-    # PRUNED 2026-09-28 (WI-651): IF-112, whose seam gained TC-272's citation
-    # (the README floor reading needs under the file's own carrier), and
-    # IF-126, whose seam gained TC-271's (the open-items view naming each
-    # registry's own copy) — 118 -> 116, seed-count lowered in the same commit.
-    # PRUNED 2026-11-21 (WI-1022): the seventeen whose rows retired as `call`
-    # seams inside one component — 116 -> 99, seed-count lowered with them.
-    # PRUNED 2026-11-22 (WI-1023): IF-117, whose row retired with the design
-    # rows' symbol anchor it served — 99 -> 98, seed-count lowered with it.
-    "IF-001 IF-002 IF-003 IF-004 IF-005 IF-006 IF-008 IF-009 IF-010 IF-011 IF-012 "
-    "IF-013 IF-014 IF-015 IF-016 IF-017 IF-018 IF-019 IF-020 IF-021 IF-022 IF-023 "
-    "IF-024 IF-025 IF-026 IF-028 IF-029 IF-030 IF-031 IF-032 IF-033 IF-034 IF-035 "
-    "IF-036 IF-037 IF-038 IF-039 IF-040 IF-041 IF-042 IF-043 IF-045 IF-046 IF-047 "
-    "IF-048 IF-049 IF-050 IF-051 IF-054 IF-056 IF-057 IF-059 IF-060 IF-068 IF-069 "
-    "IF-070 IF-071 IF-072 IF-073 IF-074 IF-077 IF-078 IF-079 IF-080 IF-081 IF-082 "
-    "IF-083 IF-084 IF-085 IF-086 IF-088 IF-089 IF-092 IF-098 IF-102 IF-103 IF-104 "
-    "IF-105 IF-106 IF-107 IF-108 IF-109 IF-110 IF-111 IF-114 IF-115 IF-118 "
-    "IF-119 IF-120 IF-121 IF-122 IF-125 IF-130 IF-131 IF-132 IF-133 IF-134 IF-135"
-).split()
+    # Printed as a warning in the strict mode too, never as an error.
+    assert "check_trajectory: WARN - connectivity undeclared" in proc.stderr
+    assert "ERROR - connectivity undeclared" not in proc.stderr
 
 
 def test_the_cover_is_each_call_rows_requestor_and_owner_pairs(tmp_path):
@@ -766,102 +643,10 @@ def test_the_cover_is_each_call_rows_requestor_and_owner_pairs(tmp_path):
     }
 
 
-def test_this_repos_seam_tc_allowlist_is_exactly_its_seeded_set():
-    entries, seed = check_trajectory.parse_if_tc_allow(
-        (ROOT / "docs" / "if-tc-coverage-allow").read_text(encoding="utf-8")
-    )
-    assert seed == 98, "the declared seed-count moved without this pin moving"
-    assert len(SEEDED_IF_TC_ALLOW) == 98
-    assert [i for i, _ in entries[:98]] == SEEDED_IF_TC_ALLOW
-    # And every entry past the seed carries its reason, or it suppresses
-    # nothing — the reader drops it, so this is a statement about the FILE
-    # being honest rather than about the reader being lenient.
-    assert all(reason for _id, reason in entries[98:]), entries[98:]
-
-
-def test_a_bare_addition_past_the_seed_suppresses_nothing(tmp_path):
-    # THE ONE-LINE EDIT THE REVIEW EXECUTED: a new seam fails --strict, and
-    # appending its bare id greened it — indistinguishable from the 120 seeded
-    # lines, no hygiene line, no test. Now the bare addition is DROPPED by the
-    # reader (the seam still errors) and the growth is reported.
-    write_arch(tmp_path, ARCH_2MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,scripts/mod_b,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,scripts/mod_b,scripts/mod_a,"b to a",SR-001,v1,draft,Active,,\n',
-    )
-    (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
-        "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
-        "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
-        encoding="utf-8",
-    )
-    allow = tmp_path / "docs" / "if-tc-coverage-allow"
-    allow.write_text("# seed-count: 0\nIF-002\n", encoding="utf-8")
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 1, strict.stdout + strict.stderr
-    promo = [ln for ln in strict.stderr.splitlines() if "migration allowlist" in ln]
-    assert len(promo) == 1 and "IF-002" in promo[0] and "ERROR" in promo[0]
-    grown = [ln for ln in strict.stderr.splitlines() if "past the declared seed" in ln]
-    assert len(grown) == 1 and "suppress nothing" in grown[0] and "WARN" in grown[0]
-
-    # The SAME addition with a reason does suppress — the cost of growth is a
-    # sentence, not a refusal — and the growth is still reported.
-    allow.write_text(
-        "# seed-count: 0\nIF-002 — no seam test yet; owed by the next slice\n",
-        encoding="utf-8",
-    )
-    ok = run_traj(tmp_path, "--strict")
-    assert ok.returncode == 0, ok.stdout + ok.stderr
-    assert "migration allowlist" not in ok.stderr
-    grown = [ln for ln in ok.stderr.splitlines() if "past the declared seed" in ln]
-    assert len(grown) == 1 and "suppress nothing" not in grown[0]
-
-
-def test_if_tc_allow_entry_that_does_not_parse_as_an_id_is_reported(tmp_path):
-    # PARSE HONESTY (WI-519): `docs/provenance-allow` and
-    # `docs/kernel-modules-allow` already report a declaring line the grammar
-    # cannot read, rather than silently reading it as an empty file — this
-    # carries the same arm to `docs/if-tc-coverage-allow`, the last of the
-    # three readers that lacked it.
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "if-tc-coverage-allow").write_text(
-        "# seed-count: 0\n"
-        "IF-001 — a fine entry\n"
-        "not-an-id — this token does not parse as IF-###\n"
-        "also bad\n",
-        encoding="utf-8",
-    )
-    findings = check_trajectory.if_tc_allow_parse_findings(tmp_path)
-    assert len(findings) == 1, findings
-    assert "if-tc-coverage-allow:3" in findings[0]
-    assert "2 such line(s)" in findings[0]
-    assert "grammar cannot read it" in findings[0]
-
-    # A well-formed file stays silent on this arm.
-    (tmp_path / "docs" / "if-tc-coverage-allow").write_text(
-        "# seed-count: 0\nIF-001 — a fine entry\n", encoding="utf-8"
-    )
-    assert check_trajectory.if_tc_allow_parse_findings(tmp_path) == []
-
-
-def test_if_tc_allow_parse_honesty_shares_the_interfaces_check_opt_out(tmp_path):
-    # Shares `if_tc_coverage_findings`' own `[checks] interfaces_check`
-    # opt-out — the file is part of the interfaces layer, not a
-    # spine-integrity surface, so it rides that gate the same way
-    # `kernel_allow_parse_findings` rides `components_check`.
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "if-tc-coverage-allow").write_text(
-        "not-an-id\n", encoding="utf-8"
-    )
-    (tmp_path / "docs" / "interfaces-check").write_text("off\n", encoding="utf-8")
-    assert check_trajectory.if_tc_allow_parse_findings(tmp_path) == []
-
-
 # --- OI-67 slice 6: the armed definition gate -------------------------------
 # A row is STATED — declared on its owner's `Contracts:` marker with a
 # `Contract IF-###:` body there — or it is an interface with no definition.
-# WARN plain, ERROR under `--strict`, the `if_tc_coverage_findings` idiom.
+# WARN plain, ERROR under `--strict`, the `component_findings` idiom.
 
 
 def _gate_repo(
@@ -870,7 +655,7 @@ def _gate_repo(
     mod_b_doc='"""B.\n\nContracts: IF-002\n\nContract IF-002: b states it."""\n',
 ):
     """mod_a (CMP-001) and mod_b (CMP-002); IF-001 owned by CMP-001, IF-002
-    by CMP-002, each cited by a TC so the seam-TC promotion stays quiet."""
+    by CMP-002, each cited by a TC."""
     write_arch(tmp_path, ARCH_2MOD)
     (tmp_path / "scripts" / "mod_a.py").write_text(
         mod_a_doc + "\n\ndef run():\n    return None\n", encoding="utf-8"
@@ -1292,47 +1077,6 @@ def test_with_no_scan_surface_the_body_check_reports_itself_dormant(tmp_path):
     proc = run_traj(root, "--strict")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert dormant_lines(proc) == [], proc.stderr
-
-
-def test_if_tc_allow_malformed_line_is_reported_end_to_end(tmp_path):
-    # The same fixture `test_a_bare_addition_past_the_seed_suppresses_nothing`
-    # uses, proving the new arm rides the real `main()` wiring at the same
-    # WARN-plain / ERROR-under-`--strict` severity `if_tc_coverage_findings`
-    # already uses, not a parallel channel.
-    write_arch(tmp_path, ARCH_2MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,scripts/mod_b,"a to b",SR-001,v1,accepted,Active,,\n',
-    )
-    (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
-        "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
-        "TC-001,SR-001;IF-001,Integration,seam,Full,,ok,Yes,tests/x.py,Accepted\n",
-        encoding="utf-8",
-    )
-    allow = tmp_path / "docs" / "if-tc-coverage-allow"
-    allow.write_text("# seed-count: 0\nnot-an-id\n", encoding="utf-8")
-    plain = run_traj(tmp_path)
-    assert plain.returncode == 0, plain.stdout + plain.stderr
-    assert "grammar cannot read it" in plain.stderr
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 1
-    assert "grammar cannot read it" in strict.stderr
-
-
-def test_seam_tc_promotion_shares_the_one_module_vacuity(tmp_path):
-    # <=1 module: the promotion must arm on no MORE than the warn it promotes
-    # (test_single_module_inventory_is_vacuous, above) — an uncited seam here
-    # stays silent on both checks, strict or not.
-    write_arch(tmp_path, ARCH_1MOD)
-    write_ifs(
-        tmp_path,
-        'IF-001,Provides,scripts/mod_a,downstream adopter,"a to world",SR-001,v1,accepted,Active,,\n',
-    )
-    strict = run_traj(tmp_path, "--strict")
-    assert strict.returncode == 0, strict.stdout + strict.stderr
-    assert "migration allowlist" not in strict.stderr
-    assert "cited by no TC" not in strict.stderr
 
 
 # --- WI-073/FB5: the How-SW top-view right-sizing rule -------------------------
@@ -1898,10 +1642,11 @@ def test_cross_cmp_import_without_seam_warns_plain_fails_strict(tmp_path):
 
 
 def _write_tc_citing(tmp_path, if_id):
-    """A minimal TC citing `if_id` — WI-488's seam-TC promotion errors under
-    `--strict` on any declared, uncited seam, so a fixture whose SUBJECT is a
-    different rule (cross-component coverage, the overlap advisory, …) must
-    cite its own IF row to stay a clean `--strict` scenario."""
+    """A minimal TC citing `if_id`, so a fixture whose SUBJECT is a different
+    rule (cross-component coverage, the overlap advisory, …) holds the shape a
+    populated project has: each declared seam named by a test case. Written
+    when the direct interface-to-test-case check (WI-488) failed `--strict` on
+    an uncited seam; that check retired at WI-1024."""
     (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
     (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
         "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"

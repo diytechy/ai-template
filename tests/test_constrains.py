@@ -9,9 +9,9 @@ constraining row without them is reported, never failing (LLR-419, the
 operator's warn-first ruling of 2026-11-21). The cell is traced and routed to
 adjudication; its two companions are accepted text (LLR-420). Every interface
 reaches a test case the harness runs through a row constraining it or a case
-naming it, reported warn-first (LLR-421), and a case naming an interface every
-row it verifies already constrains is reported (LLR-422). Placement reads the
-cell (LLR-403).
+naming it, one that does not failing the strict check (LLR-421), and a case
+naming an interface every row it verifies already constrains fails it too
+(LLR-422). Placement reads the cell (LLR-403).
 
 In-process: synthetic registries under `tmp_path`, and the checker driven
 through `trace.main`, so the module rides the per-commit smoke tier. The one
@@ -437,21 +437,65 @@ def test_each_interface_reaches_a_run_case_through_a_constraining_row_or_a_namin
         "IF-006": "observation",
     }
     code, out = _strict(monkeypatch, capsys, tmp_path)
-    # Warn-first: reported, naming each, and the strict check still passes.
-    assert code == 0, out
+    # Each interface reaching no run case is a finding of its own, naming it,
+    # and the strict check fails.
+    assert code == 1, out
     assert (
         "interface coverage: 6 interface(s): 1 through a constraining design row, "
         "1 through a constraining requirement, 1 through a naming test case, "
         "2 by observation alone, 1 unreached"
     ) in out
-    assert (
-        "interface coverage: 1 interface(s) reach no test case through a row "
-        "constraining them or a case naming them: IF-005."
-    ) in out
-    assert (
-        "interface coverage: 2 interface(s) are reached by observation cases "
-        "alone: IF-004, IF-006."
-    ) in out
+    found = [x for x in out.splitlines() if x.startswith("FINDING (interface): ")]
+    assert found == [
+        "FINDING (interface): interface coverage: IF-005 reaches no test case "
+        "through a row constraining it or a case naming it",
+        "FINDING (interface): interface coverage: IF-004 is reached by "
+        "observation cases alone: no test case the harness runs reaches it",
+        "FINDING (interface): interface coverage: IF-006 is reached by "
+        "observation cases alone: no test case the harness runs reaches it",
+    ], out
+    assert "not yet failing" not in out
+
+
+_REACHED = {"LLR-001": _llr(constrains=["IF-001"])}
+_RUN_CASE = {"TC-001": _tc(["SR-001", "LLR-001"])}
+
+
+def test_an_unreached_interface_alone_fails_the_strict_check(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-531"""
+    # Every interface reached through a run case: the strict check passes.
+    # Then one interface nothing reaches fails it, the one finding naming it.
+    _project(tmp_path, _REACHED, _RUN_CASE, ifs={"IF-001": _if()})
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 0, out
+    assert "FINDING" not in out
+    _project(tmp_path, _REACHED, _RUN_CASE, ifs={"IF-001": _if(), "IF-002": _if()})
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 1, out
+    assert [x for x in out.splitlines() if x.startswith("FINDING")] == [
+        "FINDING (interface): interface coverage: IF-002 reaches no test case "
+        "through a row constraining it or a case naming it"
+    ], out
+
+
+def test_an_interface_reached_by_observation_alone_fails_the_strict_check(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-531"""
+    # IF-002 is named only by an observation case, beside an inspected
+    # requirement no run case verifies: the one finding says so.
+    srs = {"SR-001": SR, "SR-002": dict(SR, verification_method="Inspection")}
+    tcs = dict(_RUN_CASE, **{"TC-002": _tc(["SR-002", "IF-002"], automated="No")})
+    ifs = {"IF-001": _if(), "IF-002": _if()}
+    _project(tmp_path, _REACHED, tcs, ifs=ifs, srs=srs)
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 1, out
+    assert [x for x in out.splitlines() if x.startswith("FINDING")] == [
+        "FINDING (interface): interface coverage: IF-002 is reached by "
+        "observation cases alone: no test case the harness runs reaches it"
+    ], out
 
 
 def test_a_requirement_a_naming_case_verifies_brings_its_run_cases_into_the_reach(
@@ -476,6 +520,11 @@ def test_a_requirement_a_naming_case_verifies_brings_its_run_cases_into_the_reac
 def test_the_interface_check_opt_out_silences_coverage(tmp_path, monkeypatch, capsys):
     """Implements: TC-531"""
     _project(tmp_path, {"LLR-001": _llr()}, {"TC-001": _tc(["SR-001", "LLR-001"])})
+    # Neither interface is reached: without the opt-out each fails the check.
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 1, out
+    assert "interface coverage: IF-001 reaches no test case" in out
+    assert "interface coverage: IF-002 reaches no test case" in out
     (tmp_path / "docs" / "process.toml").write_bytes(
         b"[checks]\ninterfaces_check = false\n"
     )
@@ -557,7 +606,7 @@ def test_a_row_only_observed_at_an_interface_brings_its_own_cases_alone(tmp_path
     }
 
 
-# --- LLR-422: the per-pair repeat check, warn-first -------------------------
+# --- LLR-422: the per-pair repeat check --------------------------------------
 
 
 def test_a_name_every_verified_row_already_constrains_is_reported_per_pair(
@@ -577,7 +626,7 @@ def test_a_name_every_verified_row_already_constrains_is_reported_per_pair(
         # a verified requirement that constrains nothing keeps the name
         "TC-003": _tc(["SR-001", "LLR-001", "IF-001"]),
     }
-    _project(tmp_path, llrs, tcs)
+    _project(tmp_path, llrs, tcs, ifs={"IF-001": _if()})
     llrs_, tcs_ = _rows(tmp_path, LLR_REL, "LLR-ID"), _rows(tmp_path, TC_REL, "TC-ID")
     srs_ = _rows(tmp_path, SR_REL, "SR-ID")
     found = coherence.repeat_findings(srs_, llrs_, tcs_)
@@ -592,11 +641,24 @@ def test_a_name_every_verified_row_already_constrains_is_reported_per_pair(
         == []
     )
     code, out = _strict(monkeypatch, capsys, tmp_path)
-    assert code == 0, out
-    assert "repeat: TC-001 names IF-001" in out and "TC-002 names" not in out
-    # The integrity check the commit hook runs is never failed by it.
+    # The repeated name is a finding of its own and fails the strict check.
+    assert code == 1, out
+    assert [x for x in out.splitlines() if x.startswith("FINDING")] == [
+        "FINDING (interface): repeat: TC-001 names IF-001, which every row it "
+        "verifies already constrains (LLR-001, LLR-003): a test case names an "
+        "interface only where it differs from its rows'"
+    ], out
+    # The integrity check the commit hook runs does not report it.
     code, out = _strict(monkeypatch, capsys, tmp_path, "--strict-integrity")
     assert code == 0, out
+    assert "repeat:" not in out
+    # With the repeated name dropped, the mixed case and the requirement's
+    # case keep theirs, and the strict check passes.
+    tcs["TC-001"] = _tc(["LLR-001", "LLR-003"])
+    _project(tmp_path, llrs, tcs, ifs={"IF-001": _if()})
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 0, out
+    assert "repeat:" not in out
 
 
 # --- LLR-403: placement reads the cell --------------------------------------

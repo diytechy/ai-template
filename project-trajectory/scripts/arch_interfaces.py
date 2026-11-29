@@ -1,53 +1,46 @@
 #!/usr/bin/env python3
-"""Interface-registry rules: seam connectivity, contract bodies and seam-TC coverage.
+"""Interface-registry rules: seam connectivity and contract bodies.
 
-Three rules over `docs/requirements/interfaces.toml` and the `Contracts:`
+Two rules over `docs/requirements/interfaces.toml` and the `Contracts:`
 declarations in the source tree: connectivity coverage
-(`interface_findings`, warn-first), the armed definition gate
-(`contract_body_findings`), and seam-TC coverage with its migration allowlist
-`docs/if-tc-coverage-allow` (`if_tc_coverage_findings`, and the allowlist's
-hygiene and parse rules). Their inputs come from `arch_inputs`;
-``trajectory_arch`` re-exports them for ``check_trajectory``.
+(`interface_findings`, warn-first) and the armed definition gate
+(`contract_body_findings`). Their inputs come from `arch_inputs`;
+``trajectory_arch`` re-exports them for ``check_trajectory``. Whether an
+interface reaches a test case is the traceability check's interface coverage
+(`coherence.interface_coverage`, WI-1024), which retired the direct
+interface-to-test-case check and its allowlist that lived here (OI-43).
 
 Component: CMP-006
 
 The rule surface ``trajectory_arch`` re-exports: each rule takes a repository
 root and returns finding strings, `[]` when `[checks] interfaces_check =
 false` or its input is vacuous: `interface_findings`,
-`contract_body_findings`, `unchecked_contract_rows`,
-`if_tc_coverage_findings`, `if_tc_allow_hygiene_findings` and
-`if_tc_allow_parse_findings`. `parse_if_tc_allow(text)` gives the
-allowlist's entries and its declared seed count, and `read_if_tc_allow(root)`
-the ids it exempts with their reasons. `contract_homes(root)` gives the one
-file stating each interface's body, for the interface-form gate's reach. The
-caller decides each finding's severity, and the module performs no writes.
+`contract_body_findings` and `unchecked_contract_rows`.
+`contract_homes(root)` gives the one file stating each interface's body, for
+the interface-form gate's reach. The caller decides each finding's severity,
+and the module performs no writes.
 """
 
 import ast
-import re
 import sys
 from pathlib import Path
 
 try:
-    import spine_carrier
+    from kitlib import spine as _kitspine
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import spine_carrier
+    from kitlib import spine as _kitspine
 
 from arch_inputs import (
     IF_CSV,
-    IF_ID_RE,
-    TC_CSV,
     _arch_scan_profile,
     _norm_module,
     _rel_to,
     arch_inventory,
     component_headers,
-    load_ifs,
     load_seams,
     read_interfaces_check_enabled,
 )
-from kitlib import spine as _kitspine
 
 try:
     import gen_arch_map
@@ -57,15 +50,6 @@ except ImportError:
         import gen_arch_map
     except ImportError:
         gen_arch_map = None
-
-
-# The seam-TC coverage migration allowlist (OI-43 ruled (a), WI-488) — see
-# `read_if_tc_allow`.
-IF_TC_ALLOW = "docs/if-tc-coverage-allow"
-# The allowlist's machine-readable baseline: how many of its entries are the
-# SEEDED population (which shares one reason, stated once in the header). Past
-# that count an entry is an addition and must carry its own ` — <reason>`.
-IF_TC_SEED_RE = re.compile(r"^#\s*seed-count:\s*(\d+)\s*$")
 
 
 def _contracts_grammar_findings(root):
@@ -143,8 +127,11 @@ def interface_findings(root):
     warn-first — the caller prints them and they never change the exit code, at
     any gate. Returns the warn strings ([] when opted out or vacuous). A row
     names components, so connectivity is judged per component
-    (`_component_connectivity`); the uncited-seam count, the marker grammar
-    and a `Contracts:` id naming no row are reported beside it.
+    (`_component_connectivity`); the marker grammar and a `Contracts:` id
+    naming no row are reported beside it. Whether an interface reaches a test
+    case is not this rule's: the uncited-seam count it carried retired with the
+    direct interface-to-test-case check (WI-1024), the traceability check's
+    interface coverage replacing it.
 
     Ruled opt-out, default-on: fires even with an empty/absent `interfaces.csv`
     (a multi-module arch-map with no declared seams reads "connectivity
@@ -168,47 +155,6 @@ def interface_findings(root):
         ]
 
     out.extend(_component_connectivity(root, inventory, ifs))
-
-    # Seam-TC citation: each declared IF id should be cited by >=1 TC (the rung-2
-    # seam-TC rule, and process.md §8's "every interface is backed by an SR and a
-    # contract/fixture test").
-    #
-    # THE ARMING KEY HAS NOW MOVED TWICE, AND THE THIRD SPELLING IS "ALL ROWS".
-    # It first read `Status == Active`, which armed EXACTLY the 5 rows already
-    # TC-cited — zero findings by construction. WI-443 re-keyed it to
-    # `Stability == Stable` (103 of 108 uncited). WI-442 retired `Stability` for
-    # `Approval`, and copying the shape forward as `Approval == "approved"` would
-    # have reproduced the ORIGINAL tautology in a new column: every row reads
-    # `draft` today, so the rule would arm on nothing and report a clean zero.
-    #
-    # So it arms on EVERY real IF row, and the maturity column drops out of the
-    # rule entirely. That is the honest reading of the obligation anyway — an
-    # interface is backed by a contract test or it is not; how settled its
-    # contract is was never the question — and it is the one spelling that cannot
-    # be silently disarmed by a vocabulary change.
-    #
-    # SUMMARISED, not one line per row, and that is a deliberate ergonomic choice
-    # rather than a softening: this function runs in the shipped pre-commit hook,
-    # where 103 warn lines is a check nobody reads and therefore a check that does
-    # not work. One line carries the count, which is the number that has to fall.
-    #
-    # STAYS PURE WARN-FIRST, FOREVER, EVEN UNDER --strict — the promotable half
-    # split off at WI-488 (OI-43 ruled (a)) into `if_tc_coverage_findings` below,
-    # which reports only the seams NOT on the migration allowlist. This line keeps
-    # reporting the TOTAL uncited count (allowlisted seams included) so the whole
-    # debt stays visible even once the actionable subset goes quiet.
-    tc_cited = set()
-    for r in spine_carrier.load(root / TC_CSV, "TC-ID"):
-        tc_cited.update(IF_ID_RE.findall(r.get("Verifies", "") or ""))
-    uncited = [r["id"] for r in ifs if r["id"] not in tc_cited]
-    if uncited:
-        shown = ", ".join(uncited[:5])
-        out.append(
-            "{} IF seam(s) are cited by no TC (a seam should carry a "
-            "contract/fixture test, process.md §8){}: {}".format(
-                len(uncited), " — first 5" if len(uncited) > 5 else "", shown
-            )
-        )
 
     # Marker-grammar honesty (OI-66): the `Contracts:` marker must OPEN its line
     # and parse as an id list, which is what stops prose that DENIES a
@@ -378,8 +324,8 @@ def contract_body_findings(root):
     """THE ARMED DEFINITION GATE: one body per interface, in a file of the
     right component (variant F, revision 35). Returns finding strings; the
     caller prints them WARN plain and promotes them to ERROR under `--strict`,
-    the `if_tc_coverage_findings` idiom, sharing its `[checks]
-    interfaces_check` opt-out.
+    the `component_findings` idiom, under the `[checks] interfaces_check`
+    opt-out.
 
     THE SURFACE is the shipped scripts under `[paths] src` and the files
     `docs/stack.ini` `[arch-map] headers` lists (configuration files, registry
@@ -490,292 +436,3 @@ def contract_homes(root):
         for iid in bodies:
             stating.setdefault(iid, []).append(rel)
     return {iid: rels[0] for iid, rels in stating.items() if len(rels) == 1}
-
-
-# --- seam-TC coverage promotion + its migration allowlist (OI-43 ruled (a),
-# WI-488) -------------------------------------------------------------------
-
-
-def _parse_if_tc_allow_full(text):
-    """`(entries, seed, unparsed)` — the whole parse, both halves, the
-    `docs/provenance-allow` split (`trace.read_provenance_allow`): `entries`
-    and `seed` are exactly `parse_if_tc_allow`'s return (kept as a separate,
-    pinned-arity wrapper below since `tests/test_trajectory_arch.py` unpacks
-    it as a 2-tuple); `unparsed` is `[(lineno, line)]` for every DECLARING
-    line the grammar dropped — not blank, not a `#`-comment, and whose first
-    token does not parse as an `IF-###` id — so a malformed entry is reported
-    rather than silently read as an empty file
-    (`if_tc_allow_parse_findings`)."""
-    entries = []
-    seed = None
-    unparsed = []
-    for lineno, raw in enumerate(text.splitlines(), start=1):
-        line = raw.strip()
-        if not line:
-            continue
-        if line.startswith("#"):
-            m = IF_TC_SEED_RE.match(line)
-            if m and seed is None:
-                seed = int(m.group(1))
-            continue
-        head, _, reason = line.partition(" — ")
-        token = head.split()[0] if head.split() else ""
-        if IF_ID_RE.fullmatch(token):
-            entries.append((token, reason.strip() or None))
-        else:
-            unparsed.append((lineno, line))
-    return entries, seed, unparsed
-
-
-def parse_if_tc_allow(text):
-    """`([(id, reason-or-None), ...] in file order, declared seed count or
-    None)` for one allowlist file's TEXT.
-
-    The SEED COUNT is a machine-readable header key, `# seed-count: <int>`,
-    naming how many of the entries below are the migration BASELINE — the
-    population measured when the promotion was seeded, which shares one reason
-    stated once in the header rather than repeated per line. Entries past that
-    count are ADDITIONS, and an addition is a judgment someone made, so it
-    carries its own ` — <reason>`. A file that declares no seed count has no
-    baseline to grow past; every entry is then read as seeded, which is what an
-    adopter's freshly-seeded file looks like before it has ever grown.
-
-    `_parse_if_tc_allow_full` is the same parse plus the malformed-line half;
-    this wrapper's 2-tuple return is pinned by
-    `test_this_repos_seam_tc_allowlist_is_exactly_its_seeded_set`, so it stays
-    exactly as it was rather than growing a third element."""
-    entries, seed, _unparsed = _parse_if_tc_allow_full(text)
-    return entries, seed
-
-
-def read_if_tc_allow(root):
-    """`{IF-### id: reason-or-None}` from `docs/if-tc-coverage-allow` — the
-    seam-TC coverage migration allowlist. Absent file: empty dict.
-
-    Grammar, deliberately the cheap kind: one non-blank, non-`#`-comment line
-    per entry, the first whitespace-run-delimited token an `IF-###` id,
-    optionally followed by ` — <reason>`. FAIL-SOFT IN THE LOUD DIRECTION, the
-    `docs/provenance-allow` rule: a line whose first token does not parse as an
-    IF-### id declares nothing and is dropped, so the worst a malformed entry
-    can do is leave the finding it was meant to silence still reported — never
-    the reverse.
-
-    AN ADDITION BEYOND THE DECLARED SEED NEEDS A REASON, and a bare one
-    SUPPRESSES NOTHING — the same fail-soft-loud direction. The 2026-08-21
-    review measured why: a new seam fails `--strict`, and the one-line edit that
-    greened it was appending its bare id, which was lexically indistinguishable
-    from the 120 seeded lines and produced no hygiene signal, no test failure
-    and no reason anyone could review. The list is a burn-down; growth has to
-    cost a sentence."""
-    path = Path(root) / IF_TC_ALLOW
-    if not path.is_file():
-        return {}
-    entries, seed = parse_if_tc_allow(
-        path.read_text(encoding="utf-8-sig", errors="replace")
-    )
-    out = {}
-    for i, (token, reason) in enumerate(entries):
-        if seed is not None and i >= seed and not reason:
-            continue
-        out[token] = reason
-    return out
-
-
-def if_tc_allow_growth(root):
-    """`([(id, reason-or-None), ...], seed)` — the entries past the declared
-    seed count, and that count (None when the file declares none)."""
-    path = Path(root) / IF_TC_ALLOW
-    if not path.is_file():
-        return [], None
-    entries, seed = parse_if_tc_allow(
-        path.read_text(encoding="utf-8-sig", errors="replace")
-    )
-    return ([] if seed is None else entries[seed:]), seed
-
-
-def if_tc_coverage_findings(root):
-    """The PROMOTABLE half of seam-TC coverage (OI-43 ruled (a), WI-488): an IF
-    seam cited by no TC — the rung-2 seam-TC rule `interface_findings` already
-    reports informationally, in full — becomes an ERROR when it is NOT on the
-    migration allowlist `docs/if-tc-coverage-allow`. Returns the finding
-    string(s) ([] when clean or opted out); the caller prints them WARN plain
-    and promotes them to ERROR under `--strict` (DevStg-Tests+), the
-    `component_findings` idiom.
-
-    THE ALLOWLIST IS A MIGRATION DEVICE, NOT A PERMANENT EXEMPTION SURFACE. It
-    was seeded at the population measured when the ruling executed (the file's
-    own header carries the exact count, command and revision) — the standing
-    rule that no list edit makes a check pass (session-protocol skill §2) governs every
-    entry: adding one to silence a genuinely NEW uncited seam is ACCEPTING what
-    it measures, not laundering it, and should carry its own reason. An
-    allowlisted seam still counts in `interface_findings`' total; it simply does
-    not error here. `if_tc_allow_hygiene_findings` reports — never blocks — a
-    listed seam that has since gained a TC, so a shrinking list (the declared
-    burn-down) stays visible rather than silently absorbed.
-
-    Opt-out shares `interface_findings`' `[checks] interfaces_check` dial —
-    same data, same switch — AND its ≤1-module arch-map vacuity: the promoted
-    rule must arm on no MORE than the warn it promotes, so a `files`-mode or
-    single-module adopter that never saw this warn does not suddenly see this
-    error. Widening scope is a second, unruled change riding a severity one.
-
-    DELIBERATELY UNCLAIMED — this function declares no back-link at all.
-    `LLR-042` (`SR-159`) is
-    `Accepted`, and its own `detail` says the connectivity layer emits its
-    findings "without changing exit status" — true of `interface_findings`,
-    which this function does not touch, and now FALSE of the seam-TC rule this
-    function promotes. Amending an Accepted cell overrides acceptance (the
-    sitting's act, the SR-006/LLR-060 precedent, WI-473); minting a fresh
-    Drafted LLR under `SR-159` was considered and declined for the same reason
-    that session gave first — `SR-159` is phase 1, and a Drafted child would
-    drag that phase's derived stage down as a side effect of unrelated work. So
-    the built behaviour is ahead of its requirement on purpose, recorded as
-    owed on WI-488's own spec rather than claimed here.
-    """
-    if not read_interfaces_check_enabled(root):
-        return []
-    inventory, _declared_contracts, _imports = arch_inventory(root)
-    if len(inventory) <= 1:
-        return []  # nothing to connect — vacuous, the interface_findings gate
-    ifs = load_ifs(spine_carrier.load(root / IF_CSV, "IF-ID"))
-    if not ifs:
-        return []
-    tc_cited = set()
-    for r in spine_carrier.load(root / TC_CSV, "TC-ID"):
-        tc_cited.update(IF_ID_RE.findall(r.get("Verifies", "") or ""))
-    allow = read_if_tc_allow(root)
-    new_uncited = [
-        r["id"] for r in ifs if r["id"] not in tc_cited and r["id"] not in allow
-    ]
-    if not new_uncited:
-        return []
-    shown = ", ".join(new_uncited[:5])
-    return [
-        "{} IF seam(s) have no citing TC and are not on the migration allowlist "
-        "({}) — cite the seam from a TC, or add a reasoned entry to the "
-        "allowlist (process.md §8; OI-43/WI-488){}: {}".format(
-            len(new_uncited),
-            IF_TC_ALLOW,
-            " — first 5" if len(new_uncited) > 5 else "",
-            shown,
-        )
-    ]
-
-
-def if_tc_allow_hygiene_findings(root):
-    """`docs/if-tc-coverage-allow` hygiene (WI-488) — WARN-ONLY, never the exit
-    code, not even under `--strict`: unlike a NEW uncited seam, a STALE entry is
-    never a defect to fix under pressure. Two shapes:
-
-    - a listed seam has since gained a TC citation — burn-down PROGRESS, so
-      pruning the entry is housekeeping, not a fix owed to a failing build;
-    - a listed id resolves to no live IF-### row (retired/renumbered).
-
-    Kept structurally apart from `if_tc_coverage_findings` so a shrinking
-    allowlist can never itself be mistaken for a new finding, and so this
-    class can never gate even by an unintended promotion of that function.
-    Shares that function's ≤1-module arch-map vacuity: reporting a listed
-    seam as stale is meaningless while the coverage rule it tracks never arms.
-
-    DELIBERATELY UNCLAIMED — see `if_tc_coverage_findings`' own note on why no
-    back-link declaration names `LLR-042` here.
-    """
-    if not read_interfaces_check_enabled(root):
-        return []
-    allow = read_if_tc_allow(root)
-    grown, seed = if_tc_allow_growth(root)
-    # `grown` is consulted for the early return too: an addition the reader
-    # DROPPED (no reason) leaves `allow` empty while the file still grew, and
-    # that is exactly the state most worth reporting.
-    if not allow and not grown:
-        return []
-    inventory, _declared_contracts, _imports = arch_inventory(root)
-    if len(inventory) <= 1:
-        return []
-    ifs = load_ifs(spine_carrier.load(root / IF_CSV, "IF-ID"))
-    all_ids = {r["id"] for r in ifs}
-    tc_cited = set()
-    for r in spine_carrier.load(root / TC_CSV, "TC-ID"):
-        tc_cited.update(IF_ID_RE.findall(r.get("Verifies", "") or ""))
-    out = []
-    unknown = sorted(i for i in allow if i not in all_ids)
-    if unknown:
-        shown = ", ".join(unknown[:5])
-        out.append(
-            "{} {} entries name no live IF-### row (retired/renumbered){}: {}".format(
-                len(unknown),
-                IF_TC_ALLOW,
-                " — first 5" if len(unknown) > 5 else "",
-                shown,
-            )
-        )
-    if grown:
-        # GROWTH IS REPORTED EVEN WHEN EVERY ADDITION IS REASONED, because the
-        # list's declared direction is DOWN. A reasoned addition is legitimate
-        # and still worth a sitting's attention; an unreasoned one suppresses
-        # nothing (see `read_if_tc_allow`) and is named here rather than
-        # vanishing silently.
-        unreasoned = [i for i, reason in grown if not reason]
-        out.append(
-            "{} {} entr{} stand past the declared seed of {} — the list is a "
-            "burn-down, so growth is a sitting's business{}: {}".format(
-                len(grown),
-                IF_TC_ALLOW,
-                "y" if len(grown) == 1 else "ies",
-                seed,
-                " ({} carr{} no reason and therefore suppress nothing)".format(
-                    len(unreasoned), "ies" if len(unreasoned) == 1 else "y"
-                )
-                if unreasoned
-                else "",
-                ", ".join(i for i, _ in grown[:5]),
-            )
-        )
-    stale = sorted(i for i in allow if i in tc_cited)
-    if stale:
-        shown = ", ".join(stale[:5])
-        out.append(
-            "{} {} entries are now cited by a TC — prune them (burn-down "
-            "progress, never a defect){}: {}".format(
-                len(stale), IF_TC_ALLOW, " — first 5" if len(stale) > 5 else "", shown
-            )
-        )
-    return out
-
-
-def if_tc_allow_parse_findings(root):
-    """PARSE HONESTY for `docs/if-tc-coverage-allow`, the
-    `kernel_allow_parse_findings` idiom (WI-519): a declaring line the grammar
-    cannot read is an explicit finding naming it, not a silent drop — the
-    other half of "declares nothing" is that it also grants no exemption, and
-    a malformed line that still reads like a live entry to a human is the
-    state most worth reporting. Reported at the FIRST unparsed line with a
-    count, not all of them, for the same reason `provenance_allow_parse_findings`
-    does: the fix is the same edit for every one.
-
-    Shares `if_tc_coverage_findings`' `[checks] interfaces_check` opt-out —
-    deliberately NOT its ≤1-module arch-map vacuity, unlike that function and
-    `if_tc_allow_hygiene_findings`: a malformed line is a fact about the FILE,
-    not about whether the tree is currently large enough for the coverage
-    rule to have anything to say, the same reasoning
-    `kernel_allow_parse_findings` gives for riding only `components_check`
-    and not the top-view bound."""
-    if not read_interfaces_check_enabled(root):
-        return []
-    path = Path(root) / IF_TC_ALLOW
-    if not path.is_file():
-        return []
-    _entries, _seed, unparsed = _parse_if_tc_allow_full(
-        path.read_text(encoding="utf-8-sig", errors="replace")
-    )
-    if not unparsed:
-        return []
-    lineno, line = unparsed[0]
-    return [
-        "{}:{}: this line DECLARES a seam-TC exception and the grammar cannot "
-        "read it ({} such line(s)) — `{}`. An entry's first token is an "
-        "IF-### id, optionally followed by ` — <reason>`; a token that does "
-        "not parse as IF-### suppresses nothing".format(
-            IF_TC_ALLOW, lineno, len(unparsed), line[:80]
-        )
-    ]

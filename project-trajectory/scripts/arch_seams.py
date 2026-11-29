@@ -61,8 +61,8 @@ except ImportError:
 
 # The declared shared-kernel surface (OI-48 ruled (d), WI-494) — see
 # `read_kernel_modules`. The reuse provision's home: a small declared file,
-# consistent with the `docs/*-allow` idiom `provenance-allow` and
-# `if-tc-coverage-allow` already established, over a `[checks]`-side list —
+# consistent with the `docs/*-allow` idiom `provenance-allow` and the retired
+# seam-TC allowlist established, over a `[checks]`-side list —
 # a per-entry recorded REASON is the point, and `docs/process.toml` carries
 # dials, not reasoned prose.
 KERNEL_ALLOW = "docs/kernel-modules-allow"
@@ -103,8 +103,8 @@ def _parse_kernel_allow(root):
 
     Grammar: one non-blank, non-`#`-comment line per entry, `<module path> —
     <reason>` (an em dash, space each side — the same separator
-    `docs/provenance-allow` uses). A REASON IS REQUIRED, unlike
-    `docs/if-tc-coverage-allow`'s migration seed: OI-48's reuse provision is
+    `docs/provenance-allow` uses). A REASON IS REQUIRED, unlike the retired
+    seam-TC allowlist's migration seed: OI-48's reuse provision is
     a deliberate recorded act every time, never a bare-baseline default, so
     there is no seeded-population exception here. A line with no separator,
     or an empty module or reason on either side of it, DECLARES NOTHING — it
