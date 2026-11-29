@@ -33,8 +33,9 @@ acts owed.
   `2133 passed, 3 skipped in 4380.47s (1:13:00)`; `trace.py --strict` and `check_trajectory.py --strict`
   clean; `run_menu.py smoke` exit 0, the smoke tier `4054 passed, 3 skipped, 16
   warnings in 217.66s (0:03:37)` (4,057 collected of 4,060, no re-stamp;
-  CPU 836.7 s over 540, reported only). The unfiltered suite is the
-  coordinator's, before the merge.
+  CPU 836.7 s over 540, reported only).
+- **Review round 1:** Hydrogen (prose) and GPT-6 Luna (code, standing in
+  for Sol while Sol's usage was exhausted) both APPROVE, findings=0.
 
 <!-- fig: cmd="python -m pytest -q -p no:cacheprovider --basetemp D:/rt1084/pt/red|green tests/test_spec_move.py [tests/test_rule_sync.py -n 6]; python -m pytest -q -n 6 -p no:cacheprovider --basetemp D:/rt1084/pt/imp <the 52 modules>; python project-trajectory/scripts/run_menu.py smoke" rev="6623e34e0 plus the uncommitted tests (red), the uncommitted build (green, modules), the close-out tree (smoke), 2026-11-28" -->
 - Deferred open items: none — the operator owes no decision from this row;

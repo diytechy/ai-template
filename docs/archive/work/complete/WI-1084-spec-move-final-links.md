@@ -27,7 +27,8 @@ as it stands.
 - `6623e34e0`: the plan.
 - `612784f31`: the build: the tests, the rule, the rows, the four TC-139 tags,
   the regenerated evidence and views, and the RESYNC entry.
-- The commit after it: this close-out.
+- `3cab16124`: this close-out.
+- The commit after it: review round 1's record.
 
 **1. The rule (Done-when 1).** `project-trajectory/scripts/spec_move.py`:
 the rebase's per-link decision (`_rebased_link_target`) takes an optional
@@ -177,6 +178,12 @@ acceptance):
 - LLR-145: `detail`, `rationale`.
 - TC-139: `method`; `evidence` (regenerated from the test tags, gaining the
   four call-site tests).
+
+**Review round 1** (over `11b29c30f..3cab16124`): Gemini Hydrogen, the
+prose, `VERDICT: APPROVE findings=0`; the code read by OpenAI GPT-6 Luna
+(`opencode-go/gpt-6-luna`, reasoning effort low, opencode's read-only plan
+agent, from one self-contained brief), standing in for Sol while Sol's
+usage was exhausted (operator, 2026-11-28), `VERDICT: APPROVE findings=0`.
 
 ## Context
 
