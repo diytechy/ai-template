@@ -1654,3 +1654,30 @@ Append one line per step taken: the item, what happened, the commit.
   (`0d2fe90c6`), critiqued (`274dd611e`). Building: F-4's slice 5, WI-1084,
   WI-1085 (plan). WI-1083 waits for slice 5 (both change the traceability
   check's script).
+- 2026-11-28 (ninth session, later): Sol's codex usage ran out at 20:57
+  (reset 23:23). The operator ruled code reviews onto GPT-6 Luna through
+  opencode-go (`opencode-go/gpt-6-luna --variant low --agent plan`, by file
+  reference, a self-contained brief; scratch `mkluna.py`) as a same-family
+  stand-in; `opencode/gpt-6.1-sol` needs pay-as-you-go credits and
+  `openai/gpt-6.1-sol` failed its token refresh. WI-1084: Hydrogen and Luna
+  APPROVE, merged `1f438f4f4` (RESYNC keep-both), regen `3737e82c3`; smoke
+  `4057 passed`. F-4's slice 5 (WI-1024 closed): round 1 Hydrogen APPROVE,
+  Luna four findings (LLR-042 now names SR-159's connectivity-undeclared
+  class, re-graded MINOR; TC-301 narrowed; plan section 12's documents
+  carried: the spine questions, two skills, the root README), round 2 both
+  APPROVE; merged `60745b1d8` with `max-tests` 4060 -> 4225 (4062
+  collected), regen `f068ae210`; smoke `4059 passed`. The coverage and
+  repeat checks are strict on trunk. WI-1085: Hydrogen APPROVE, Luna one
+  MINOR dismissed (padded integer, pre-existing N1); merged `75fa1f31f`
+  (`max-tests` reconciled 4225 -> 4235, 4070 collected), regen `5c346c85a`;
+  smoke `4067 passed`. The thirteenth sitting, WI-1086 (filed `79a77f393`,
+  16 tokens, 220,378 characters, Neon 380 s): all 11 amendments blessed
+  (MEANING+BLESS), ACCEPT LLR-421, LLR-422, TC-531, TC-639, RETURN TC-532
+  (its only system requirement constrains nothing). Verdict `b160ab7ca`,
+  recorded `c573155e1`, re-acceptance `1642abda7` (seq 205), first
+  acceptance `78ad79bf5` (seq 206), closed `c6b482448` with WI-1087 filed;
+  smoke `4067 passed`. No spine row drifts; TC-532 is the one `Drafted`
+  spine row. Filed WI-1088 (the six naming-case interfaces) and WI-1089
+  (the converter's empty-id row and padded integer) `b912c3250`; WI-1087 to
+  WI-1089 critiqued by Luna and Hydrogen `5c89676de`. Building: WI-1083,
+  WI-1088, WI-1089 (plans), WI-1087 (direct).
