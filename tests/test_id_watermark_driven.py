@@ -14,6 +14,7 @@ TRACE = load_script("trace")
 
 
 def test_force_never_overwrites_a_live_repos_marks(tmp_path):
+    """Implements: TC-011"""
     # `bootstrap --force` re-lays every scaffold file. For every OTHER target
     # that costs at most re-doing an edit — they are templates to fill, or are
     # regenerable from the tree. The watermark is the only one whose content is

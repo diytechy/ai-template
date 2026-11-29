@@ -72,7 +72,7 @@ phase = 1
 [design.LLR-009]
 sr_refs = ["SR-009"]
 title = "Conditional profile seeding"
-detail = """Selects the file/skill set per stack+domain scope; omits Python-only artifacts and seeds files-mode arch-map for a non-Python stack."""
+detail = """Selects the file and skill set per stack and domain scope; omits Python-only artifacts and seeds the architecture map's files mode for a non-Python stack. The scaffold records the profile it resolved, and a region a profile omits keeps its heading and a stub saying it was omitted."""
 test_refs = "(see TC-009)"
 status = "Accepted"
 phase = 1
@@ -89,7 +89,7 @@ constrains = ["IF-014"]
 [design.LLR-011]
 sr_refs = ["SR-011"]
 title = "Idempotent write + kit-version stamp"
-detail = "Skips an existing file unless --force."
+detail = "Skips an existing file unless the overwrite is requested, and the overwrite never replaces the id watermark."
 test_refs = "(see TC-011)"
 status = "Accepted"
 phase = 1
@@ -195,7 +195,7 @@ constrains = ["IF-010", "IF-150", "IF-025"]
 [design.LLR-024]
 sr_refs = ["SR-024"]
 title = "Permutation expander"
-detail = """Parses the Permutations grammar (range/set/bool with @full|@pairwise|@boundaries) and emits the concrete case set."""
+detail = """Parses the Permutations grammar (range/set/bool with @full|@pairwise|@boundaries) and emits the concrete case set. A range contributes its bounds and any interior points it lists, a set one value per class, and a boolean both values; with no strategy declared, more than two dimensions combine pairwise and fewer in full, and the same spec always yields the same cases."""
 test_refs = "(see TC-024)"
 status = "Accepted"
 phase = 1
@@ -317,7 +317,7 @@ constrains = ["IF-008", "IF-072", "IF-028"]
 [design.LLR-039]
 sr_refs = ["SR-070"]
 title = "OKF bundle emitter"
-detail = "The bundle generator builds one file per real registry row, sorted and deterministic with no timestamp: each file's front matter carries the row's cells as JSON-quoted strings, which YAML reads as scalars, and its body the row's prose with links up and down the spine, beside per-tier and root indexes and a pin of the bundle format's specification. Its write mode writes a file only when its content changed and prunes a file the bundle no longer holds. A process-guides tier gives each present guide document a title and summary taken from its first heading and paragraph, inline links stripped so nothing dangles, and points at its source document, which is left unmodified; guides are emitted only alongside a real spine, so a fresh scaffold stays vacuous. Every link in the bundle resolves within it. The freshness check fails after a registry edit, after an edit that changes a guide's derived title or summary, on a missing bundle file and on a hand-added extra file, and passes again after regeneration. The process settings' bundle opt-out silences the step; where the process settings declare no bundle choice, a legacy one-word opt-out file reading off silences it too, and a declared choice overrides that file. A registry holding only example rows passes silently, and a registry the repository does not carry contributes no file and no index entry for its tier, the run going on without it."
+detail = "The bundle generator builds one file per real registry row, sorted and deterministic with no timestamp: each file's front matter carries the row's cells as JSON-quoted strings, which YAML reads as scalars, and its body the row's prose with links up and down the spine, beside per-tier and root indexes and a pin of the bundle format's specification. Its write mode writes a file only when its content changed and prunes a file the bundle no longer holds. A process-guides tier gives each present guide document a title and summary taken from its first heading and paragraph, inline links stripped so nothing dangles, and points at its source document, which is left unmodified; guides are emitted only alongside a real spine, so a fresh scaffold stays vacuous. Every link in the bundle resolves within it. The freshness check fails after a registry edit, after an edit that changes a guide's derived title or summary, on a missing bundle file and on a hand-added extra file, and passes again after regeneration. The process settings' bundle opt-out silences the step; where the process settings declare no bundle choice, a legacy one-word opt-out file reading off silences it too, and a declared choice overrides that file. A registry holding only example rows passes silently, and a registry the repository does not carry contributes no file and no index entry for its tier, the run going on without it. The freshness check writes nothing and names each differing, missing or extra file on the error stream. Its write mode exits 0 and removes a directory its pruning empties."
 test_refs = "(see TC-042)"
 status = "Accepted"
 phase = 1
@@ -919,7 +919,7 @@ phase = 4
 [design.LLR-121]
 sr_refs = ["SR-111"]
 title = "Kit-version stamp"
-detail = """write_kit_version stamps docs/kit-version (SHA + date, -dirty on an uncommitted kit tree) so a re-sync is diffable."""
+detail = """The scaffold writer stamps the kit-version record with the kit's short commit and its date, marked dirty on an uncommitted kit tree, and unknown for a kit that is not a git checkout, so a re-sync is diffable."""
 rationale = """Split from the idempotent-write row: the two obligations share a module but not a failure mode — a scaffold can write correctly and still leave the adopter unable to say what they scaffolded from."""
 test_refs = "(see TC)"
 status = "Accepted"
@@ -1613,7 +1613,7 @@ phase = 5
 sr_refs = ["SR-070"]
 hat_refs = ["MAINTAINER"]
 title = "Component-view generator and coverage placement"
-detail = "The component view is derived from the component, design-row, system-requirement, interface and test-case registries and the files' component headers, and no example row of those registries enters it. The component registry declares the components, and each file's header places that file in one. Each design row is placed where LLR-403 places it, and a design row placed in no component is listed and counted in the unplaced table as LLR-403 states; a system requirement reaches the components its placed design rows sit in. The interface registry gives each seam's owner and far side. The view is written to the generated component file, which opens with a header saying it is generated and not to be edited by hand, that the spine registries are what to cite instead, and the command that regenerates it; a freshness check compares the file with a regeneration, failing when they differ. The kit's stack profile declares the file a generated artifact, and the trunk's regeneration step re-derives it. For each component the view lists its member design rows, the requirements they decompose, the perspectives in effect on those members, its files, and its seams split into internal and boundary. A requirement reaching no component appears once in the counted unplaced table. A requirement in several components appears in each and in each component's shared list. A seam appears in each component its endpoint cells name: internal to the lowest component enclosing every endpoint through the part-of chain, internal to none when an endpoint is an external party or no component encloses them all, and boundary to every other; a seam naming no declared component stays in the unplaced table. No acceptance or maturity cell appears in the view. With no real component row and no view on disk, the generator exits 0 and writes nothing."
+detail = "The component view is derived from the component, design-row, system-requirement, interface and test-case registries and the files' component headers, and no example row of those registries enters it. The component registry declares the components, and each file's header places that file in one. Each design row is placed where LLR-403 places it, and a design row placed in no component is listed and counted in the unplaced table as LLR-403 states; a system requirement reaches the components its placed design rows sit in. The interface registry gives each seam's owner and far side. The view is written to the generated component file, which opens with a header saying it is generated and not to be edited by hand, that the spine registries are what to cite instead, and the command that regenerates it; a freshness check compares the file with a regeneration, failing when they differ. A plain run writes the view with LF line ends and exits 0, saying where it wrote the view or that the view was already current. The freshness check writes nothing, fails when the committed view is missing, naming the command that regenerates it, and passes when the view is current. The view is read from the project root a run is given and written where it is told, else to its default location. Every list in the view is sorted, and two renders of one tree are identical. The kit's stack profile declares the file a generated artifact, and the trunk's regeneration step re-derives it. For each component the view lists its member design rows, the requirements they decompose, the perspectives in effect on those members, its files, and its seams split into internal and boundary. A requirement reaching no component appears once in the counted unplaced table. A requirement in several components appears in each and in each component's shared list. A seam appears in each component its endpoint cells name: internal to the lowest component enclosing every endpoint through the part-of chain, internal to none when an endpoint is an external party or no component encloses them all, and boundary to every other; a seam naming no declared component stays in the unplaced table. No acceptance or maturity cell appears in the view. With no real component row and no view on disk, the generator exits 0 and writes nothing."
 rationale = "The column this replaces promised a prose home the kit never created and no script ever read, which is the weakest form a design record can take: its staleness was undetectable by construction. A derived view inherits every check the spine already carries, since the rows it joins have to be correct for the gate to pass, and the same freshness check the other generated views carry reports it stale. The cost is accepted rather than hidden: a requirement list says what a component is obliged to do and nothing about how its parts fit, so the artifact that stays true is bought at the price of the artifact that showed mechanism. The coverage edges are answered in the emitted file rather than in the generator's head, because a view that silently drops rows is indistinguishable from one with a bug."
 test_refs = "TC-195"
 status = "Accepted"
@@ -2665,7 +2665,7 @@ phase = 6
 [design.LLR-320]
 sr_refs = ["SR-032"]
 title = "Dev-setup readiness operation for a bare run"
-detail = "Dev-setup's readiness operation for a bare run reports workstation readiness first, querying a workstation tool only once it is found present and reporting an absent one as missing, so an absent tool never ends the report before its runtime result; it then offers each missing setup item only at an interactive terminal, and without one it offers nothing and does not consume menu input. Its runtime is the interpreter the launcher hands it, never one it searches for: it exits 0 when that interpreter satisfies the runtime floor and otherwise, including when none is handed, exits 1 with the step to take. The standalone readiness check reports only, performs no offer or write, and exits 0."
+detail = "Dev-setup's readiness operation for a bare run reports workstation readiness first, querying a workstation tool only once it is found present and reporting an absent one as missing, so an absent tool never ends the report before its runtime result; it then offers each missing setup item only at an interactive terminal, and without one it offers nothing and does not consume menu input. Its runtime is the interpreter the launcher hands it, never one it searches for: it exits 0 when that interpreter satisfies the runtime floor and otherwise, including when none is handed, exits 1 with the step to take. The standalone readiness check reports only, performs no offer or write, and exits 0. Its POSIX and PowerShell forms answer alike."
 rationale = "A menu can be useful only after its runtime is usable, but the readiness step must not turn a piped or automated launch into an unattended installer."
 test_refs = "TC-343"
 status = "Accepted"

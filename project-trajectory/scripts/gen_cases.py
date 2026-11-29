@@ -52,16 +52,13 @@ Component: CMP-009
 Contracts: IF-017 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-017: LLR-024's obligation delivered as a CLI here, and a crossing
-    out of the kit. Given one `--spec` string it derives the values worth
-    testing per dimension — a range contributes its bounds plus any listed
-    interior points, a set one representative per class, a bool both — and
-    combines them by the declared strategy, defaulting to pairwise above two
-    dimensions. The cases are printed on stdout in the requested format and
-    nothing is written: the output is text for a human or a registry to take up.
-    The spec grammar is the one the requirement registry's permutations cell
-    uses, so a cell lifts straight into `--spec`, and the same spec always
-    yields the same cases.
+Contract IF-017: the generated cases on standard output, in the requested
+    format: table, params, toml or csv
+
+Given one `--spec` string in the requirement registry's permutations grammar.
+What the generator derives is LLR-024's. One statement stays here as prose
+pending the coordinator's ruling (WI-1025 slice 2, D7): the generator writes no
+file.
 """
 
 import argparse

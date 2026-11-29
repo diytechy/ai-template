@@ -477,6 +477,7 @@ def test_arch_map_invalid_mode_fails_loudly(scaffold):
 
 
 def test_non_python_stack_seeds_files_mode_and_starts_fresh(tmp_path):
+    """Implements: TC-009"""
     # bootstrap --stack node seeds [arch-map] mode = files in the scaffolded
     # profile, telling the AST-inventory readers (WI-455) there is no Python
     # source to scan — their layers stay dormant, not passing vacuously — and

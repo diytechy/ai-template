@@ -38,25 +38,18 @@ Component: CMP-009
 
 Contracts: IF-012, IF-149 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-012: the freshness verdict `--check` returns to the harness. It
-    regenerates the bundle in memory, writes nothing, and byte-compares against
-    the tree: a differing file, a missing one and an EXTRA file under the
-    output dir each exit 1, naming the first twenty on stderr; every byte
-    matching exits 0. 0 is also the answer when the export is opted out
-    (`docs/process.toml` `[checks] okf_export`, or the legacy `docs/okf-export`
-    carrying the word `off`) and when there are no real registry rows and no
-    bundle on disk, so a fresh scaffold and a non-adopter pay nothing. The
-    write mode returns 0 whatever it wrote or pruned.
-Contract IF-149: `docs/okf/`, the bundle this module is the sole writer of —
-    one markdown file per concept under a per-tier directory, with JSON-scalar
-    YAML frontmatter, the spine links rendered as ordinary markdown links,
-    per-tier `index.md` tables, a root `index.md`, and `UPSTREAM.md` pinning
-    the targeted spec version. Every file opens with a GENERATED banner naming
-    it a reference copy, its source registry and the regen command, so no
-    bundle file can be mistaken for the reviewed truth. Sorted rows and no
-    clock or timestamp field, so an unchanged tree reproduces the bytes
-    exactly; the write mode prunes files the registries no longer produce and
-    removes any directory they empty.
+Contract IF-012: 0 current, vacuous or opted out · 1 a differing, missing or
+    extra bundle file, under the freshness check
+Contract IF-149: the knowledge bundle, a directory of Markdown files: one per
+    concept under its tier's directory, each carrying a generated banner (a
+    reference copy, its source registry, its regeneration command) and
+    JSON-scalar YAML front matter, its spine links as Markdown links; a table
+    index per tier, a root index and a pin of the targeted format version
+
+The bundle is `docs/okf/`, its indexes `index.md`, its pin `UPSTREAM.md`; this
+module is its sole writer. What the check and the write mode do is LLR-039's.
+One statement stays here as prose pending the coordinator's ruling (WI-1025
+slice 2, D7): the check names the first twenty stale files.
 """
 
 import argparse

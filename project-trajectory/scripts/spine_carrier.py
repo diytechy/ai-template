@@ -203,13 +203,13 @@ Contract IF-133: the hats audit worksheet reads the stakeholder-need tier
     The roster read beside it goes to tomllib directly and is no tier of this
     carrier's.
 
-Contract IF-142: gen_components reads all four of its source registries —
-    components, system-requirements, low-level-requirements and interfaces —
-    through load(), so each answers whichever carrier is live and the rows
-    arrive under today's column names. The placement view passes
-    keep_examples=False so a scaffold's inert `-000` rows never enter it; the
-    "does this repo name any component at all" probe keeps them and filters by
-    id itself.
+Contract IF-142: request: the components, system-requirement, design-row or
+    interface registry's path, and whether its example rows are kept; answer:
+    that registry's rows under today's column names
+
+IF-142 is `load()`: the placement view passes `keep_examples=False`, and the
+probe for any real component keeps them and filters by id itself (LLR-199).
+
 Contract IF-311: `review_set` reads the SR, LLR and TC tiers of a lane checkout
     through `resolve(path)` then `load(live, id_col, keep_examples=False)`, the
     live rows with the examples left out. An absent carrier is the requestor's

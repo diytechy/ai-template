@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 16 chain(s): SR-006, SR-007, SR-017, SR-018, SR-020, SR-022, SR-031, SR-043, SR-157, SR-158, SR-159, SR-167, SR-205, SR-209, SR-216, SR-217</summary>
+<summary>Waiting for automated adjudication — 22 chain(s): SR-006, SR-007, SR-009, SR-011, SR-017, SR-018, SR-020, SR-022, SR-024, SR-031, SR-032, SR-043, SR-070, SR-111, SR-157, SR-158, SR-159, SR-167, SR-205, SR-209, SR-216, SR-217</summary>
 
 ## SR-006 — Gate/tier harness enforces required steps
 
@@ -112,6 +112,56 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Method**
   - before: Run the stack-profile suite; commands and tiers/coverage/arch-map resolve from stack.ini.
   - after: List and run the harness's plan over stack profiles that swap the format, lint and test commands, declare a tier selector, a coverage threshold with its arguments, an architecture-map mode and a project step from a named stage; list the coverage profile at a covered tier and at the smoke tier; and list the plan with the profile, a section and a key absent.
+
+## SR-009 — Conditional scaffold profiles
+
+> **Requirement.** The delivered scaffold generator shall seed only the artifacts a chosen profile uses, omitting Python-only files for a non-Python stack.
+
+> **Rationale.** Realizes SN-003 (portability) and SN-012 (right-sizing — a repo gets only what it uses).
+
+
+### LLR LLR-009
+- **Detail**
+  - before: Selects the file/skill set per stack+domain scope; omits Python-only artifacts and seeds files-mode arch-map for a non-Python stack.
+  - after: Selects the file and skill set per stack and domain scope; omits Python-only artifacts and seeds the architecture map's files mode for a non-Python stack. The scaffold records the profile it resolved, and a region a profile omits keeps its heading and a stub saying it was omitted.
+
+### TC TC-009
+_accepted — re-acceptance owed_
+- **Expected**
+  - before: Satisfies SR-009 AcceptanceCriteria
+  - after: Satisfies SR-009 AcceptanceCriteria: the file and skill sets follow the stack and the domain; the non-Python scaffold omits the Python-only files and its stack profile seeds the architecture map's files mode; the record names the resolved profile; each omitted region keeps its heading and a stub saying so.
+- **Method**
+  - before: Run the profile suite; a non-Python profile omits Python-only files and seeds files-mode arch-map.
+  - after: Scaffold with each stack and domain profile: a Python and a non-Python stack, a declared domain and none; match skills to a stack and a domain; read the resolved profile's record, the regions each profile omits, and the non-Python scaffold's stack profile.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_profile.py
+  - after: tests/test_profile.py; tests/test_bootstrap.py::test_domain_skills_require_matching_explicit_opt_in; tests/test_bootstrap.py::test_knowledge_library_is_opt_in_by_declared_domain; tests/test_bootstrap.py::test_scope_matcher_is_tag_intersection; tests/test_stack_profile.py::test_non_python_stack_seeds_files_mode_and_starts_fresh
+
+## SR-011 — Idempotent re-runnable scaffold
+
+> **Requirement.** The delivered scaffold generator shall skip an existing file on a re-run unless an explicit overwrite is requested.
+
+> **Rationale.** Realizes SN-001 (a re-sync onto an existing repo never clobbers the repo's own files) — an adopter picking up kit updates must not lose their own edits, and a scaffolder that overwrites cannot be run twice, so it stops being run at all. Overwrite-always with a backup copy was rejected: it leaves the repo carrying a second copy of every file it touched. The deliberate kit-vs-project merge is a separate, operator-driven process (SR-036).
+
+
+### LLR LLR-011
+- **Detail**
+  - before: Skips an existing file unless --force.
+  - after: Skips an existing file unless the overwrite is requested, and the overwrite never replaces the id watermark.
+
+### TC TC-011
+_accepted — re-acceptance owed_
+- **Expected**
+  - before: Satisfies SR-011 and SR-111 AcceptanceCriteria
+  - after: Satisfies SR-011 and SR-111 AcceptanceCriteria: a re-run leaves every existing file unchanged and the overwrite replaces them, but never the id watermark; the record holds the kit's short commit and its date, marked dirty for the changed checkout, and unknown, with a warning, for the copy that is not a checkout.
+- **Method**
+  - before: Run the bootstrap suite; a re-run leaves existing files unchanged, --force overwrites, and docs/kit-version is stamped.
+  - after: Scaffold twice, then again with the overwrite requested, over a project holding filled files and an id watermark; read the kit-version record a scaffold writes; derive the stamp from a clean and from a changed kit checkout; and scaffold from a kit copy that is not a git checkout.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_bootstrap.py
+  - after: tests/test_bootstrap.py; tests/test_id_watermark_driven.py::test_force_never_overwrites_a_live_repos_marks
 
 ## SR-017 — Always-on secrets floor
 
@@ -203,6 +253,26 @@ _other trace cell — owes no act_
   - before: Run the check-vendored suite; a drifted vendored copy is a finding.
   - after: Run the vendored-copy check, against a local upstream, over a matching copy; a drifted copy, plain and in its strict mode, reading the project's files before and after the plain run; a missing copy, plain and strict; an unreachable source; a project with no manifest; and one whose manifest declares no copy.
 
+## SR-024 — Permutation case generation
+
+> **Requirement.** The delivered permutation-case generator shall expand a Permutations spec into concrete dimensional cases.
+
+> **Rationale.** Realizes SN-002 — dimensional coverage is generated from the SR's declared inputs, not hand-listed. Systematic expansion reduces the risk that a dimensional combination is omitted, which is the charter's coverage half. Generation does NOT answer the charter's second half: showing that an enforcer fails when it should is demonstrated by negative or planted-failure tests, and a hand-listed negative case can demonstrate it. Those negative tests remain a separate obligation, not this row's.
+
+
+### LLR LLR-024
+- **Detail**
+  - before: Parses the Permutations grammar (range/set/bool with @full|@pairwise|@boundaries) and emits the concrete case set.
+  - after: Parses the Permutations grammar (range/set/bool with @full|@pairwise|@boundaries) and emits the concrete case set. A range contributes its bounds and any interior points it lists, a set one value per class, and a boolean both values; with no strategy declared, more than two dimensions combine pairwise and fewer in full, and the same spec always yields the same cases.
+
+### TC TC-024
+- **Expected**
+  - before: Satisfies SR-024 AcceptanceCriteria
+  - after: Satisfies SR-024 AcceptanceCriteria: the range gives its bounds and its interior point, the set one value per class, a boolean both; each strategy parses and expands, the full product, the all-pairs cover and the boundary corners; with none declared three dimensions combine pairwise and two in full, and the repeated run gives the same cases.
+- **Method**
+  - before: Run the gen-cases suite; the spec grammar expands to the expected case set.
+  - after: Parse and expand specs: a range with an interior point, a set of three, booleans, each strategy declared, and three and two dimensions with none declared, the three run twice; and emit cases in the registry's format.
+
 ## SR-031 — Declared-policy readers agree
 
 > **Requirement.** Every delivered enforcer of a declared policy dial shall read the same value for that dial as every other enforcer — one parse, one answer, across the hooks, the loop and the checkers alike.
@@ -228,6 +298,26 @@ _other trace cell — owes no act_
   - before: tests/test_process_config.py::test_valid_toml_policy_shapes_reach_every_reader; tests/test_process_config.py::test_a_privacy_key_under_another_table_fails_closed_in_every_reader; tests/test_process_config.py::test_an_unreadable_policy_file_is_refused; tests/test_process_config.py::test_every_hook_refuses_an_unreadable_policy_file; tests/test_process_config.py::test_a_mixed_config_is_refused_by_name; tests/test_process_config.py::test_every_hook_refuses_a_mixed_config_with_one_text; tests/test_gate_policy.py; tests/test_push_policy.py; tests/test_pre_push_hook.py::test_the_review_posture_follows_the_one_parse; tests/test_shell_portability.py::test_no_hook_reads_the_policy_as_text
   - after: tests/test_process_config.py::test_valid_toml_policy_shapes_reach_every_reader; tests/test_process_config.py::test_a_privacy_key_under_another_table_fails_closed_in_every_reader; tests/test_process_config.py::test_an_unreadable_policy_file_is_refused; tests/test_process_config.py::test_every_hook_refuses_an_unreadable_policy_file; tests/test_process_config.py::test_a_mixed_config_is_refused_by_name; tests/test_process_config.py::test_every_hook_refuses_a_mixed_config_with_one_text; tests/test_gate_policy.py; tests/test_push_policy.py; tests/test_pre_push_hook.py::test_the_review_posture_follows_the_one_parse; tests/test_shell_portability.py::test_no_hook_reads_the_policy_as_text; tests/test_process_config.py::test_declared_policy_prefers_the_toml_then_the_legacy_file_then_the_default; tests/test_process_config.py::test_the_hook_answer_and_the_checker_agree_in_process
 
+## SR-032 — Onboarding and dev-setup scaffold
+
+> **Requirement.** The onboarding and dev-setup templates shall scaffold and run to a passing developer setup.
+
+> **Rationale.** Realizes SN-001 — a new contributor who cannot reach a working setup from the repo alone is blocked on whoever set it up last, and onboarding prose that is never executed drifts from the commands that work. A README checklist was rejected: nothing fails when it goes stale.
+
+
+### LLR LLR-320
+- **Detail**
+  - before: Dev-setup's readiness operation for a bare run reports workstation readiness first, querying a workstation tool only once it is found present and reporting an absent one as missing, so an absent tool never ends the report before its runtime result; it then offers each missing setup item only at an interactive terminal, and without one it offers nothing and does not consume menu input. Its runtime is the interpreter the launcher hands it, never one it searches for: it exits 0 when that interpreter satisfies the runtime floor and otherwise, including when none is handed, exits 1 with the step to take. The standalone readiness check reports only, performs no offer or write, and exits 0.
+  - after: Dev-setup's readiness operation for a bare run reports workstation readiness first, querying a workstation tool only once it is found present and reporting an absent one as missing, so an absent tool never ends the report before its runtime result; it then offers each missing setup item only at an interactive terminal, and without one it offers nothing and does not consume menu input. Its runtime is the interpreter the launcher hands it, never one it searches for: it exits 0 when that interpreter satisfies the runtime floor and otherwise, including when none is handed, exits 1 with the step to take. The standalone readiness check reports only, performs no offer or write, and exits 0. Its POSIX and PowerShell forms answer alike.
+
+### TC TC-343
+- **Expected**
+  - before: The operation reports before offering, offers nothing without a terminal, preserves piped menu input, and exits with guidance when the runtime remains missing; standalone check is read-only and exits 0. At a terminal each missing item is offered consent-first, while standalone check offers and writes nothing. Without a handed interpreter it reports the runtime missing and exits 1 although a Python 3.11+ interpreter is on PATH; with one that satisfies the floor it exits 0. Without Git, the operation reports git missing and still exits 0 with a runtime, and the standalone check exits 0.
+  - after: The operation reports before offering, offers nothing without a terminal, preserves piped menu input, and exits with guidance when the runtime remains missing; standalone check is read-only and exits 0. At a terminal each missing item is offered consent-first, while standalone check offers and writes nothing. Without a handed interpreter it reports the runtime missing and exits 1 although a Python 3.11+ interpreter is on the search path; with one that satisfies the floor it exits 0, both forms answering alike. Without Git, the operation reports git missing and still exits 0 with a runtime, and the standalone check exits 0.
+- **Method**
+  - before: Run the readiness operation with interactive and non-interactive input, a missing runtime, and piped menu input; also run the standalone check. At a terminal, drive each missing-item offer through consent; drive standalone check at a terminal. Run the readiness operation with and without a handed interpreter while a Python 3.11+ interpreter is on PATH. Run it, and the standalone check, with a working runtime and no Git on PATH.
+  - after: Run the readiness operation with interactive and non-interactive input, a missing runtime, and piped menu input; also run the standalone check. At a terminal, drive each missing-item offer through consent; drive standalone check at a terminal. Run the readiness operation, in its POSIX and its PowerShell form, with and without a handed interpreter while a Python 3.11+ interpreter is on the search path. Run it, and the standalone check, with a working runtime and no Git on the search path.
+
 ## SR-043 — Subagent spawn gate
 
 > **Requirement.** While an unattended run is in progress, the delivered subagent-spawn gate shall refuse or defer subagent spawns per the declared subagent-gate dial in the single policy declaration home (off|ask|deny; absent=off; the legacy one-word file is still read through the migration window), honor a launcher-set SUBAGENT_GATE=allow override the model cannot set, and fail open on any error so a broken gate never wedges the tools.
@@ -252,6 +342,66 @@ _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_subagent_gate.py
   - after: tests/test_subagent_gate.py; tests/test_rule_sync.py::test_the_shipped_template_declares_every_checks_dial_at_todays_default
+
+## SR-070 — Generated views are offline, deterministic and drift-checkable
+
+> **Requirement.** The delivered generator set shall derive each artifact it produces from the tracked registries alone — self-contained and usable without network access, byte-stable across regeneration from unchanged sources, and carrying a freshness contract that fails when the committed copy has drifted from those sources — omitting a view whose source registries the adopting repository does not carry rather than emitting an empty one.
+
+> **Rationale.** Realizes SN-010 and the dissolved edge expectation that a generated artifact drifting from its source fails its --check, by isolating one independently reviewable obligation formerly carried by SR-038; with SN-012, since a repository that carries no source registry pays nothing for the view that registry would have fed. ONE DECISION PER ROW: the INTEGRITY of a generated artifact and what the state view must SHOW are two unrelated obligations, and this row holds the first alone. They fail independently: a view can be perfectly offline, deterministic and drift-checkable while showing nothing about the work in flight or how the parts connect. The content half sheds along the conjunction SN-023 itself draws ("progress AND how its parts connect") to SR-168 and SR-169; this row keeps the artifact-integrity contract alone. The subject is "each artifact the generator set produces" rather than "each view" deliberately: the knowledge-export bundle is not a view, and a fourth row minted to hold it would be the filler tier the ruling forbids. The child/parent phase spread is untouched and is intended — this split is by observable class, not by phase, a partition that was considered and rejected.
+
+
+### LLR LLR-039
+- **Detail**
+  - before: The bundle generator builds one file per real registry row, sorted and deterministic with no timestamp: each file's front matter carries the row's cells as JSON-quoted strings, which YAML reads as scalars, and its body the row's prose with links up and down the spine, beside per-tier and root indexes and a pin of the bundle format's specification. Its write mode writes a file only when its content changed and prunes a file the bundle no longer holds. A process-guides tier gives each present guide document a title and summary taken from its first heading and paragraph, inline links stripped so nothing dangles, and points at its source document, which is left unmodified; guides are emitted only alongside a real spine, so a fresh scaffold stays vacuous. Every link in the bundle resolves within it. The freshness check fails after a registry edit, after an edit that changes a guide's derived title or summary, on a missing bundle file and on a hand-added extra file, and passes again after regeneration. The process settings' bundle opt-out silences the step; where the process settings declare no bundle choice, a legacy one-word opt-out file reading off silences it too, and a declared choice overrides that file. A registry holding only example rows passes silently, and a registry the repository does not carry contributes no file and no index entry for its tier, the run going on without it.
+  - after: The bundle generator builds one file per real registry row, sorted and deterministic with no timestamp: each file's front matter carries the row's cells as JSON-quoted strings, which YAML reads as scalars, and its body the row's prose with links up and down the spine, beside per-tier and root indexes and a pin of the bundle format's specification. Its write mode writes a file only when its content changed and prunes a file the bundle no longer holds. A process-guides tier gives each present guide document a title and summary taken from its first heading and paragraph, inline links stripped so nothing dangles, and points at its source document, which is left unmodified; guides are emitted only alongside a real spine, so a fresh scaffold stays vacuous. Every link in the bundle resolves within it. The freshness check fails after a registry edit, after an edit that changes a guide's derived title or summary, on a missing bundle file and on a hand-added extra file, and passes again after regeneration. The process settings' bundle opt-out silences the step; where the process settings declare no bundle choice, a legacy one-word opt-out file reading off silences it too, and a declared choice overrides that file. A registry holding only example rows passes silently, and a registry the repository does not carry contributes no file and no index entry for its tier, the run going on without it. The freshness check writes nothing and names each differing, missing or extra file on the error stream. Its write mode exits 0 and removes a directory its pruning empties.
+
+### LLR LLR-199
+- **Detail**
+  - before: The component view is derived from the component, design-row, system-requirement, interface and test-case registries and the files' component headers, and no example row of those registries enters it. The component registry declares the components, and each file's header places that file in one. Each design row is placed where LLR-403 places it, and a design row placed in no component is listed and counted in the unplaced table as LLR-403 states; a system requirement reaches the components its placed design rows sit in. The interface registry gives each seam's owner and far side. The view is written to the generated component file, which opens with a header saying it is generated and not to be edited by hand, that the spine registries are what to cite instead, and the command that regenerates it; a freshness check compares the file with a regeneration, failing when they differ. The kit's stack profile declares the file a generated artifact, and the trunk's regeneration step re-derives it. For each component the view lists its member design rows, the requirements they decompose, the perspectives in effect on those members, its files, and its seams split into internal and boundary. A requirement reaching no component appears once in the counted unplaced table. A requirement in several components appears in each and in each component's shared list. A seam appears in each component its endpoint cells name: internal to the lowest component enclosing every endpoint through the part-of chain, internal to none when an endpoint is an external party or no component encloses them all, and boundary to every other; a seam naming no declared component stays in the unplaced table. No acceptance or maturity cell appears in the view. With no real component row and no view on disk, the generator exits 0 and writes nothing.
+  - after: The component view is derived from the component, design-row, system-requirement, interface and test-case registries and the files' component headers, and no example row of those registries enters it. The component registry declares the components, and each file's header places that file in one. Each design row is placed where LLR-403 places it, and a design row placed in no component is listed and counted in the unplaced table as LLR-403 states; a system requirement reaches the components its placed design rows sit in. The interface registry gives each seam's owner and far side. The view is written to the generated component file, which opens with a header saying it is generated and not to be edited by hand, that the spine registries are what to cite instead, and the command that regenerates it; a freshness check compares the file with a regeneration, failing when they differ. A plain run writes the view with LF line ends and exits 0, saying where it wrote the view or that the view was already current. The freshness check writes nothing, fails when the committed view is missing, naming the command that regenerates it, and passes when the view is current. The view is read from the project root a run is given and written where it is told, else to its default location. Every list in the view is sorted, and two renders of one tree are identical. The kit's stack profile declares the file a generated artifact, and the trunk's regeneration step re-derives it. For each component the view lists its member design rows, the requirements they decompose, the perspectives in effect on those members, its files, and its seams split into internal and boundary. A requirement reaching no component appears once in the counted unplaced table. A requirement in several components appears in each and in each component's shared list. A seam appears in each component its endpoint cells name: internal to the lowest component enclosing every endpoint through the part-of chain, internal to none when an endpoint is an external party or no component encloses them all, and boundary to every other; a seam naming no declared component stays in the unplaced table. No acceptance or maturity cell appears in the view. With no real component row and no view on disk, the generator exits 0 and writes nothing.
+
+### TC TC-042
+- **Expected**
+  - before: Typed linked concepts with resolvable graph links and JSON-quoted front-matter scalars, and derived Process Guides, emit with sources unmodified; regeneration is byte-stable; the freshness check fails on a registry edit, an edit changing a guide's derived title or summary, a missing file and an extra, and passes after regeneration; extras are pruned; placeholder-only is vacuous; the declared opt-out silences it, and with no declared choice so does the legacy opt-out file.
+  - after: Typed linked concepts with resolvable graph links and JSON-quoted front-matter scalars, and derived Process Guides, emit with sources unmodified; regeneration is byte-stable; the freshness check fails on a registry edit, an edit changing a guide's derived title or summary, a missing file and an extra, and passes after regeneration; extras are pruned; placeholder-only is vacuous; the declared opt-out silences it, and with no declared choice so does the legacy opt-out file; the check writes nothing and names each stale file; the write mode exits 0 and prunes emptied directories; every link resolves; and the index is sorted.
+- **Method**
+  - before: Run the bundle generator's suite: typed linked concepts generate, a registry cell holding a double quote, a backslash and a non-ASCII letter reading back from its front-matter line as a JSON string; Process Guide concepts emit for present documents with derived summaries and unmodified sources (and none on a vacuous scaffold); regeneration is byte-stable; the freshness check fails after a registry edit, after an edit that changes a guide's derived title and after one that changes its derived summary, on a deleted bundle file and on a hand-added extra, and passes after regeneration; extras are pruned; a registry of example rows only is vacuous; the declared opt-out silences the step, with no declared choice a legacy opt-out file reading off silences it, and a declared choice overrides that file; and the bundle step is wired at DevStg-Impl.
+  - after: Run the bundle generator's suite: typed linked concepts generate, a registry cell holding a double quote, a backslash and a non-ASCII letter reading back from its front-matter line as a JSON string; Process Guide concepts emit for present documents with derived summaries and unmodified sources (and none on a vacuous scaffold); regeneration is byte-stable; the freshness check fails after a registry edit, after an edit that changes a guide's derived title and after one that changes its derived summary, on a deleted bundle file and on a hand-added extra, and passes after regeneration; extras are pruned; a registry of example rows only is vacuous; the declared opt-out silences the step, with no declared choice a legacy opt-out file reading off silences it, and a declared choice overrides that file; and the bundle step is wired at DevStg-Impl. The freshness check over a stale bundle missing a file writes nothing and names the files on the error stream; the write mode exits 0 and removes a tier directory its pruning empties; every link in a generated bundle resolves inside it; and a tier's index lists its rows in id order.
+
+### TC TC-195
+_accepted — re-acceptance owed_
+- **Method**
+  - before: The join, the three coverage edges, the standing constraint and the freshness contract, each driven against a two-component spine small enough to reason about by hand. THE JOIN: assert the design rows are placed where the derived placement puts them, through an interface a design row constrains and through the interfaces its verifying test cases name, and the requirement tier is reached through them, while the files come from their component headers. DERIVED NEVER COPIED: a design row carrying no hat cell still contributes its SR parent's perspectives, and re-ruling that one requirement moves the view with no design cell edited. EDGE 1: a requirement with no design child appears in the unplaced table, is counted there, and appears in no component section - visible rather than dropped. EDGE 2: a requirement reaching two components appears in both and is marked shared in both, while one reaching a single component is not. EDGE 3: seams enter the view, an interface with both endpoints inside a component is internal to it while one crossing two is a boundary of BOTH, an interface is placed by the components its endpoint cells name, and one naming no component is reported as unplaced. NO ACCEPTANCE: with one Accepted and one Drafted component declared in the hand file, no maturity key and neither word appears in any emitted cell. FRESHNESS, DRIVEN BOTH WAYS: the freshness check passes on a fresh view, fails after a registry row moves, and passes again once regenerated; a missing view fails; the written bytes carry no CRLF and two renders agree. THE HEADER: the written view opens with the generated-file header naming it generated and not to be edited by hand, the registries to cite instead and the command that regenerates it. THE TRUNK WIRING: the kit's shipped stack profile declares the view a generated artifact, and the trunk's regeneration step rewrites a stale view so the freshness check passes. VACUITY: a repo whose only CMP row is the inert example row writes nothing and exits zero on both paths.
+  - after: The join, the three coverage edges, the standing constraint and the freshness contract, each driven against a two-component spine small enough to reason about by hand. THE JOIN: assert the design rows are placed where the derived placement puts them, through an interface a design row constrains and through the interfaces its verifying test cases name, and the requirement tier is reached through them, while the files come from their component headers. DERIVED NEVER COPIED: a design row carrying no hat cell still contributes its SR parent's perspectives, and re-ruling that one requirement moves the view with no design cell edited. EDGE 1: a requirement with no design child appears in the unplaced table, is counted there, and appears in no component section - visible rather than dropped. EDGE 2: a requirement reaching two components appears in both and is marked shared in both, while one reaching a single component is not. EDGE 3: seams enter the view, an interface with both endpoints inside a component is internal to it while one crossing two is a boundary of BOTH, an interface is placed by the components its endpoint cells name, and one naming no component is reported as unplaced. NO ACCEPTANCE: with one Accepted and one Drafted component declared in the hand file, no maturity key and neither word appears in any emitted cell. FRESHNESS, DRIVEN BOTH WAYS: the freshness check passes on a fresh view, fails after a registry row moves, and passes again once regenerated; a missing view fails; the written bytes carry no CRLF and two renders agree. THE HEADER: the written view opens with the generated-file header naming it generated and not to be edited by hand, the registries to cite instead and the command that regenerates it. THE TRUNK WIRING: the kit's shipped stack profile declares the view a generated artifact, and the trunk's regeneration step rewrites a stale view so the freshness check passes. VACUITY: a repo whose only CMP row is the inert example row writes nothing and exits zero on both paths. THE RUNS: a plain run says where it wrote the view, then that it was already current; the freshness check over a missing and over a hand-edited view writes nothing and names the regeneration command; a run told another location writes there alone; and every list in a render is sorted, the components in id order.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_gen_components.py::test_membership_and_the_requirement_reach; tests/test_gen_components.py::test_the_hat_union_is_DERIVED_from_the_parent_not_copied; tests/test_gen_components.py::test_a_parent_re_ruling_moves_the_view_with_no_design_cell_edited; tests/test_gen_components.py::test_a_childless_requirement_is_listed_ONCE_and_never_dropped; tests/test_gen_components.py::test_a_shared_requirement_appears_in_EVERY_component_it_reaches; tests/test_gen_components.py::test_seams_enter_the_view_split_internal_from_boundary; tests/test_gen_components.py::test_a_seam_is_placed_by_the_components_its_endpoints_name; tests/test_gen_components.py::test_an_unplaceable_seam_is_REPORTED_not_silently_excluded; tests/test_gen_components.py::test_the_generated_view_carries_NO_acceptance_cell; tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated; tests/test_gen_components.py::test_check_reds_when_the_view_is_missing_entirely; tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible; tests/test_gen_components.py::test_a_repo_with_no_real_component_is_VACUOUS; tests/test_gen_components.py::test_the_cli_runs_out_of_process; tests/test_gen_components.py::test_a_design_row_sits_where_the_interface_it_constrains_is_owned; tests/test_gen_components.py::test_the_view_is_declared_generated_and_the_trunk_regeneration_re_derives_it; tests/test_gen_components.py::test_the_view_opens_with_the_generated_file_header; tests/test_gen_components.py::test_the_example_rows_never_enter_the_view
+  - after: tests/test_gen_components.py::test_membership_and_the_requirement_reach; tests/test_gen_components.py::test_the_hat_union_is_DERIVED_from_the_parent_not_copied; tests/test_gen_components.py::test_a_parent_re_ruling_moves_the_view_with_no_design_cell_edited; tests/test_gen_components.py::test_a_childless_requirement_is_listed_ONCE_and_never_dropped; tests/test_gen_components.py::test_a_shared_requirement_appears_in_EVERY_component_it_reaches; tests/test_gen_components.py::test_seams_enter_the_view_split_internal_from_boundary; tests/test_gen_components.py::test_a_seam_is_placed_by_the_components_its_endpoints_name; tests/test_gen_components.py::test_an_unplaceable_seam_is_REPORTED_not_silently_excluded; tests/test_gen_components.py::test_the_generated_view_carries_NO_acceptance_cell; tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated; tests/test_gen_components.py::test_check_reds_when_the_view_is_missing_entirely; tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible; tests/test_gen_components.py::test_a_repo_with_no_real_component_is_VACUOUS; tests/test_gen_components.py::test_the_cli_runs_out_of_process; tests/test_gen_components.py::test_a_design_row_sits_where_the_interface_it_constrains_is_owned; tests/test_gen_components.py::test_the_view_is_declared_generated_and_the_trunk_regeneration_re_derives_it; tests/test_gen_components.py::test_the_view_opens_with_the_generated_file_header; tests/test_gen_components.py::test_the_example_rows_never_enter_the_view; tests/test_gen_components.py::test_a_plain_run_says_where_it_wrote_or_that_the_view_was_current; tests/test_gen_components.py::test_every_list_in_the_view_is_sorted; tests/test_gen_components.py::test_the_check_writes_nothing_and_names_the_regeneration; tests/test_gen_components.py::test_the_view_is_written_where_the_run_is_told; tests/test_llr_trace_cells.py::test_the_views_show_where_each_design_row_sits
+
+## SR-111 — Kit-version stamp
+
+> **Requirement.** The delivered scaffold generator shall record a kit-version stamp carrying the kit commit SHA and date, marked -dirty on an uncommitted kit tree.
+
+> **Rationale.** Contributes to SN-001's re-sync clause (a re-sync onto an existing repo never clobbers the repo's own files) by supplying the kit base that re-sync diffs from — without a recorded origin an adopter cannot tell which kit version they are on, so a re-sync degrades from a diff into a guess and the ADOPTING.md re-sync procedure has no baseline to diff against. Deriving the version from file hashes was rejected: it reports that something differs without saying from what. The stamp is what lets a maintainer identify the upstream version a scaffold came from and compute a re-sync diff.
+
+
+### LLR LLR-121
+- **Detail**
+  - before: write_kit_version stamps docs/kit-version (SHA + date, -dirty on an uncommitted kit tree) so a re-sync is diffable.
+  - after: The scaffold writer stamps the kit-version record with the kit's short commit and its date, marked dirty on an uncommitted kit tree, and unknown for a kit that is not a git checkout, so a re-sync is diffable.
+
+### TC TC-011
+_accepted — re-acceptance owed_
+- **Expected**
+  - before: Satisfies SR-011 and SR-111 AcceptanceCriteria
+  - after: Satisfies SR-011 and SR-111 AcceptanceCriteria: a re-run leaves every existing file unchanged and the overwrite replaces them, but never the id watermark; the record holds the kit's short commit and its date, marked dirty for the changed checkout, and unknown, with a warning, for the copy that is not a checkout.
+- **Method**
+  - before: Run the bootstrap suite; a re-run leaves existing files unchanged, --force overwrites, and docs/kit-version is stamped.
+  - after: Scaffold twice, then again with the overwrite requested, over a project holding filled files and an id watermark; read the kit-version record a scaffold writes; derive the stamp from a clean and from a changed kit checkout; and scaffold from a kit copy that is not a git checkout.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_bootstrap.py
+  - after: tests/test_bootstrap.py; tests/test_id_watermark_driven.py::test_force_never_overwrites_a_live_repos_marks
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 

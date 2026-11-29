@@ -62,7 +62,7 @@ _directory declares (process.md §8; rows of record in interfaces.toml)._
 
 **IF-021** — the requirement spine as one joinable registry set. One id-keyed TOML file per tier, one table per row (`[requirement.SR-137]` and its siblings), where the id is the TABLE KEY — so a duplicate id is a decode error, a refs cell is a typed array rather than a split string, and an unset cell is an absent key rather than an empty one. Rows are handed back under the registries' own column names, and a `-000` example row is inert. The tiers join by id into the traceability graph, together with the off-spine registries kept beside them.
 
-**IF-033** — the same registries read as the source of a typed-concept export — one concept per row per tier plus a per-tier index, joined with the derived summaries of the process documents. Every tier is absent-tolerant, so a repo missing a registry contributes no concepts for it rather than failing.
+**IF-033** — the spine registries read as the source of a typed-concept export
 
 **IF-034** — the registries read as the release checklist's source — the stakeholder needs and their acceptance intent, the system requirements whose verification is a human method, the release-tier and manual test cases, the declared interface seams, and the performance budgets whose warn tier never fails a gate. Each optional registry is absent-tolerant and simply contributes no section.
 
@@ -135,7 +135,7 @@ _Pre-push hook — the privacy-review backstop for privacy-checked repos._
 ### `project-trajectory/registries/README.md`
 _row of record in the adopting repo's interfaces registry)._
 
-**IF-039** — the blank registry TEMPLATES a scaffold is built from — one `*.template.toml` or `*.template.csv` per tier, copied VERBATIM into the target repo's own registry paths. The copy is write-once: an existing destination is skipped rather than overwritten, so re-running the scaffold over a live repo never clobbers authored content. A force flag overrides that for every destination except the id watermark, whose whole content is history and which nothing in the tree could rebuild. Each template ships a `-000` example row, which every loader skips, so a freshly scaffolded registry reads empty and nothing gates on the example.
+**IF-039** — the blank registry templates a scaffold is built from: one TOML or comma-separated template per tier, each holding an example row, copied byte for byte to the project's registry paths
 
 ### `project-trajectory/scripts/README.md`
 _(process.md §8; rows of record in the adopting repo's interfaces registry)._
@@ -247,7 +247,7 @@ _bookkeeping.py — the ONE trunk bookkeeping commit: build it away from the_
 ### `scripts/bootstrap`
 _Scaffold a new project from this trajectory kit._
 
-**IF-014** — SR-010's obligation delivered as a CLI here — the kit's crossing into a downstream repo. It copies the templates into the destination under their working names, renaming `*.template.*` and creating the layout the process expects, and is IDEMPOTENT without `--force`: an existing file is never overwritten, so re-running to pick up kit updates cannot clobber a filled-in registry. Every run STAMPS what it wrote — the kit's committed identity and the resolved profile — and refuses to stamp a real revision from a dirty or non-checkout kit tree, so a scaffold's provenance is either true or plainly unknown. Omission never renumbers: an omitted section keeps its heading and a resolvable stub, so a citation to a numbered section means the same thing in every adopted repo.
+**IF-014** — the kit's templates and files written into the destination root, each template under its working name, the .template part of its name dropped
 
 ### `scripts/check`
 _The check harness — one command that runs every quality gate locally and in CI._
@@ -403,9 +403,9 @@ _Derive the EFFECTIVE STAGE from artifact states and cache it to `docs/stage`._
 ### `scripts/dev-setup.template.sh`
 _dev-setup (Linux/macOS) — provision the *developer workstation* rung of the_
 
-**IF-292** — a bare run invokes this script as --for-run from the repository root once before its menu, handing it as --python the interpreter it resolved for the menu (omitted when it resolved none); the PowerShell twin, dev-setup.ps1, takes the same call as -ForRun and -Python.
+**IF-292** — --for-run, then --python and an interpreter path when the launcher resolved one; the PowerShell twin spells them -ForRun and -Python
 
-**IF-293** — exit 0 says that handed interpreter satisfies the runtime floor; nonzero leaves the menu unopened after setup guidance. Both twins answer alike.
+**IF-293** — 0 the handed interpreter meets the runtime floor · nonzero it does not, or none was handed
 
 ### `scripts/flag_axis`
 _flag_axis.py — the flag-axis count: boolean switches that could be one state._
@@ -439,21 +439,21 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 ### `scripts/gen_cases`
 _Generate test-case combinations from a requirement's input dimensions._
 
-**IF-017** — LLR-024's obligation delivered as a CLI here, and a crossing out of the kit. Given one `--spec` string it derives the values worth testing per dimension — a range contributes its bounds plus any listed interior points, a set one representative per class, a bool both — and combines them by the declared strategy, defaulting to pairwise above two dimensions. The cases are printed on stdout in the requested format and nothing is written: the output is text for a human or a registry to take up. The spec grammar is the one the requirement registry's permutations cell uses, so a cell lifts straight into `--spec`, and the same spec always yields the same cases.
+**IF-017** — the generated cases on standard output, in the requested format: table, params, toml or csv
 
 ### `scripts/gen_components`
 _The component view, GENERATED (WI-484 phase 3; OI-32 ruled option (d))._
 
-**IF-139** — the derived view's generator, delivered as a CLI. A plain run writes the view with explicit LF endings and exits 0, printing where it wrote or that the file was already current. `--check` writes nothing and exits 1 when the committed view is missing or stale — naming the command that regenerates it — and 0 when it is current. A repo that declares no real `CMP-###` row and carries no view is VACUOUS: exit 0, nothing written, so an optional layer nobody opted into can never fail a gate. `--root` and `--out` relocate the read and the write.
+**IF-139** — 0 current or vacuous · 1 stale or missing
 
-**IF-140** — the derived view itself — a TOML document carrying one `[derived]` census table, one `[component_view.CMP-###]` table per declared component (`name`, `sr_refs`, `sr_shared_refs`, `llr_refs`, `hat_refs`, `modules`, `seam_internal_refs`, `seam_boundary_refs`) and one `[unplaced]` table naming the requirements, design rows and seams that reach no component; the census counts the unplaced design rows too. Every collection is sorted and nothing reads a clock or the environment, so the byte-compare behind `--check` is stable in any clone. It carries no maturity, standing or acceptance cell, ever, and nothing in it may be cited as evidence that an operator blessed anything.
+**IF-140** — the component view, TOML: one [derived] census table; one [component_view.CMP-###] table per declared component, keys name, sr_refs, sr_shared_refs, llr_refs, hat_refs, modules, seam_internal_refs and seam_boundary_refs; one [unplaced] table
 
 ### `scripts/gen_okf`
 _OKF export — the traceability graph as a portable knowledge bundle (Thread 48)._
 
-**IF-012** — the freshness verdict `--check` returns to the harness. It regenerates the bundle in memory, writes nothing, and byte-compares against the tree: a differing file, a missing one and an EXTRA file under the output dir each exit 1, naming the first twenty on stderr; every byte matching exits 0. 0 is also the answer when the export is opted out (`docs/process.toml` `[checks] okf_export`, or the legacy `docs/okf-export` carrying the word `off`) and when there are no real registry rows and no bundle on disk, so a fresh scaffold and a non-adopter pay nothing. The write mode returns 0 whatever it wrote or pruned.
+**IF-012** — 0 current, vacuous or opted out · 1 a differing, missing or extra bundle file, under the freshness check
 
-**IF-149** — `docs/okf/`, the bundle this module is the sole writer of — one markdown file per concept under a per-tier directory, with JSON-scalar YAML frontmatter, the spine links rendered as ordinary markdown links, per-tier `index.md` tables, a root `index.md`, and `UPSTREAM.md` pinning the targeted spec version. Every file opens with a GENERATED banner naming it a reference copy, its source registry and the regen command, so no bundle file can be mistaken for the reviewed truth. Sorted rows and no clock or timestamp field, so an unchanged tree reproduces the bytes exactly; the write mode prunes files the registries no longer produce and removes any directory they empty.
+**IF-149** — the knowledge bundle, a directory of Markdown files: one per concept under its tier's directory, each carrying a generated banner (a reference copy, its source registry, its regeneration command) and JSON-scalar YAML front matter, its spine links as Markdown links; a table index per tier, a root index and a pin of the targeted format version
 
 ### `scripts/gen_open_items`
 _The operator decision surface, generated (WI-322, OI-10 ruled option (b))._
@@ -734,7 +734,7 @@ _The requirement spine's registry CARRIER (OI-12 / docs/repo-lock.md D-5)._
 
 **IF-133** — the hats audit worksheet reads the stakeholder-need tier through load_needs(), resolve(), NEED_CARRIERS, stem() and folded(), so each need arrives under today's column names whichever of TOML or legacy markdown is live. An ABSENT registry is [] and the audit prints VACUOUS; a carrier that exists and will not parse raises SystemExit, never zero rows. The roster read beside it goes to tomllib directly and is no tier of this carrier's.
 
-**IF-142** — gen_components reads all four of its source registries — components, system-requirements, low-level-requirements and interfaces — through load(), so each answers whichever carrier is live and the rows arrive under today's column names. The placement view passes keep_examples=False so a scaffold's inert `-000` rows never enter it; the "does this repo name any component at all" probe keeps them and filters by id itself.
+**IF-142** — request: the components, system-requirement, design-row or interface registry's path, and whether its example rows are kept; answer: that registry's rows under today's column names
 
 **IF-178** — `resolve(path, suffixes=CARRIERS) -> Path | None`, the live carrier file for a registry named under either suffix, read by the consolidation's spine digest so it hashes the same bytes every other spine reader loads. None when neither carrier exists, which the digest hashes as an empty registry; both carriers present is REFUSED by raising, never resolved by precedence, so a half-finished migration cannot be read.
 

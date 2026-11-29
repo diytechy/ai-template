@@ -406,7 +406,9 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["CMP-007", "CMP-008"]
 channel = "exit-code"
-data = "0 clean, vacuous or opted out · 1 stale, missing or extra bundle file under --check"
+data = """
+0 current, vacuous or opted out · 1 a differing, missing or
+extra bundle file, under the freshness check"""
 version = "v1"
 status = "Drafted"
 
@@ -414,7 +416,12 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["CMP-009", "external:downstream adopter"]
 channel = "file"
-data = "docs/okf/ — one GENERATED-bannered file per concept, sorted, clockless; extras pruned on write"
+data = """
+the knowledge bundle, a directory of Markdown files: one per
+concept under its tier's directory, each carrying a generated banner (a
+reference copy, its source registry, its regeneration command) and
+JSON-scalar YAML front matter, its spine links as Markdown links; a table
+index per tier, a root index and a pin of the targeted format version"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -434,7 +441,10 @@ bridged_by = ["DA-001", "DA-002"]
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "bytes"
-data = "the scaffolded template tree written under the destination root"
+data = """
+the kit's templates and files written into the destination
+root, each template under its working name, the .template part of its name
+dropped"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -469,7 +479,9 @@ coincident = """The drift lines name each vendored file that no longer matches i
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "stdout"
-data = "cases as table | params | toml | csv"
+data = """
+the generated cases on standard output, in the requested
+format: table, params, toml or csv"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -749,6 +761,9 @@ status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
 notes = """Published contract, not a single consumer: same population as IF-021 - 14+ kit scripts join the SR registry, and every downstream adopter fills in their own copy. Ties to B-05 as the template's own delivered spine-registry format."""
+data = """
+the spine registries read as the source of a typed-concept
+export"""
 
 [interface.IF-034]
 owner = "CMP-006"
@@ -832,7 +847,10 @@ notes = """Published contract, not a single consumer: 9 kit scripts read docs/pr
 owner = "CMP-009"
 consumers = ["CMP-009"]
 channel = "bytes"
-data = "one template file per registry tier"
+data = """
+the blank registry templates a scaffold is built from: one
+TOML or comma-separated template per tier, each holding an example row,
+copied byte for byte to the project's registry paths"""
 version = "v1"
 status = "Drafted"
 
@@ -1644,7 +1662,11 @@ status = "Drafted"
 owner = "CMP-009"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "docs/requirements/components.derived.toml — [derived], [component_view.CMP-###] and [unplaced] tables"
+data = """
+the component view, TOML: one [derived] census table; one
+[component_view.CMP-###] table per declared component, keys name, sr_refs,
+sr_shared_refs, llr_refs, hat_refs, modules, seam_internal_refs and
+seam_boundary_refs; one [unplaced] table"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1664,7 +1686,10 @@ notes = """cross-component crossing declared per the architecture rule: this mod
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "spine_carrier.load over components, system-requirements, low-level-requirements and interfaces; keep_examples off for the placement view"
+data = """
+request: the components, system-requirement, design-row or
+interface registry's path, and whether its example rows are kept; answer:
+that registry's rows under today's column names"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
@@ -2498,7 +2523,10 @@ rationale = "A bare actions-menu launch needs one readiness invocation before it
 owner = "CMP-009"
 requestors = ["external:run.* launcher templates"]
 channel = "cli"
-data = "bare run invokes --for-run/-ForRun once from the repository root, passing --python/-Python its menu interpreter when one resolves"
+data = """
+--for-run, then --python and an interpreter path when the
+launcher resolved one; the PowerShell twin spells them -ForRun and
+-Python"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -2509,7 +2537,9 @@ rationale = "A bare actions-menu launcher needs a readiness result separate from
 owner = "CMP-009"
 consumers = ["external:run.* launcher templates"]
 channel = "exit-code"
-data = "0 says the handed interpreter meets the runtime floor; nonzero, including none handed, leaves the bare-run menu unopened after guidance"
+data = """
+0 the handed interpreter meets the runtime floor · nonzero
+it does not, or none was handed"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"

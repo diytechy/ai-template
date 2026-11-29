@@ -427,3 +427,54 @@ def test_okf_step_wired_at_g3(scaffold):
     # held to its regeneration.
     threshold = next(s[3] for s in allg if s[0] == "okf")
     assert threshold == "DevStg-Impl"
+
+
+# --- WI-1025: the bundle bodies' clauses, moved to LLR-039 --------------------
+
+
+def _bundle_bytes(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(bundle(root).rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_the_freshness_check_writes_nothing(scaffold):
+    make_minimal_project(scaffold)
+    assert okf(scaffold).returncode == 0
+    (bundle(scaffold) / "system-requirements" / "SR-001.md").unlink()
+    srs = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    srs.write_text(
+        srs.read_text(encoding="utf-8").replace("Addition", "Summation"),
+        encoding="utf-8",
+    )
+    before = _bundle_bytes(scaffold)
+    stale = okf(scaffold, "--check")
+    assert stale.returncode == 1, stale.stdout + stale.stderr
+    assert _bundle_bytes(scaffold) == before, "the check wrote to the bundle"
+
+
+def test_every_link_resolves_and_an_index_lists_its_rows_sorted(scaffold):
+    import re
+
+    make_minimal_project(scaffold)
+    srs = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    head, first = srs.read_text(encoding="utf-8").splitlines()[:2]
+    later = first.replace("SR-001", "SR-010").replace("Addition", "Subtraction")
+    srs.write_text("\n".join([head, later, first]) + "\n", encoding="utf-8")
+    assert okf(scaffold).returncode == 0
+    root = bundle(scaffold)
+    dangling = []
+    for page in sorted(root.rglob("*.md")):
+        for target in re.findall(
+            r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text(encoding="utf-8")
+        ):
+            if "://" in target:
+                continue
+            if not (page.parent / target).resolve().exists():
+                dangling.append("{} -> {}".format(page.relative_to(root), target))
+    assert dangling == [], dangling
+    index = (root / "system-requirements" / "index.md").read_text(encoding="utf-8")
+    listed = re.findall(r"\]\((SR-\d+)\.md\)", index)
+    assert listed == ["SR-001", "SR-010"], listed

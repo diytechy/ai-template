@@ -1983,6 +1983,438 @@ were broken by group 1's commit and are repaired in this group's commit: group
   built or a fact about this repository, and testing the four that are
   behaviour, is the builder's proposal.
 
+## 6. Group 5: the scaffold, the dev-setup operation and the generators
+
+### 6.1 The bodies
+
+#### IF-039 (bytes, CMP-009; LLR-171) in `project-trajectory/registries/README.md`
+
+Old body:
+
+    the blank registry TEMPLATES a scaffold is built from — one
+    `*.template.toml` or `*.template.csv` per tier, copied VERBATIM into the
+    target repo's own registry paths. The copy is write-once: an existing
+    destination is skipped rather than overwritten, so re-running the scaffold
+    over a live repo never clobbers authored content. A force flag overrides
+    that for every destination except the id watermark, whose whole content is
+    history and which nothing in the tree could rebuild. Each template ships a
+    `-000` example row, which every loader skips, so a freshly scaffolded
+    registry reads empty and nothing gates on the example.
+
+New form (the generated cell, joined): the blank registry templates a scaffold is built from: one TOML or comma-separated template per tier, each holding an example row, copied byte for byte to the project's registry paths
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the blank registry TEMPLATES a scaffold is built from — one `*.template.toml` or `*.template.csv` per tier," | F | stays: the form |
+| "copied VERBATIM" | F | stays: the form; the identity rule of the bytes |
+| "into the target repo's own registry paths." | B | E, LLR-010: "Writes the mapped kit files into the destination root" |
+| "The copy is write-once: an existing destination is skipped rather than overwritten," | B | E, LLR-011: "Skips an existing file unless the overwrite is requested" |
+| "so re-running the scaffold over a live repo never clobbers authored content." | C | leaves the body; rationale |
+| "A force flag overrides that for every destination" | B | E, LLR-011: "Skips an existing file unless the overwrite is requested" |
+| "except the id watermark," | B | A-T, LLR-011 gains "the overwrite never replaces the id watermark"; driven by `tests/test_id_watermark_driven.py::test_force_never_overwrites_a_live_repos_marks`; untagged: the test gains TC-011's tag |
+| "whose whole content is history and which nothing in the tree could rebuild." | C | leaves the body; rationale |
+| "Each template ships a `-000` example row," | F | stays: the form |
+| "which every loader skips," | B | E, LLR-166: "with every example row unless the caller asks for them left out" |
+| "so a freshly scaffolded registry reads empty and nothing gates on the example." | C | leaves the body; rationale |
+
+#### IF-014 (bytes, CMP-009; LLR-010) in `project-trajectory/scripts/bootstrap.py`
+
+Old body:
+
+    SR-010's obligation delivered as a CLI here — the kit's
+    crossing into a downstream repo. It copies the templates into the
+    destination under their working names, renaming `*.template.*` and creating
+    the layout the process expects, and is IDEMPOTENT without `--force`: an
+    existing file is never overwritten, so re-running to pick up kit updates
+    cannot clobber a filled-in registry. Every run STAMPS what it wrote — the
+    kit's committed identity and the resolved profile — and refuses to stamp a
+    real revision from a dirty or non-checkout kit tree, so a scaffold's
+    provenance is either true or plainly unknown. Omission never renumbers: an
+    omitted section keeps its heading and a resolvable stub, so a citation to a
+    numbered section means the same thing in every adopted repo.
+
+New form (the generated cell, joined): the kit's templates and files written into the destination root, each template under its working name, the .template part of its name dropped
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "SR-010's obligation delivered as a CLI here — the kit's crossing into a downstream repo." | C | leaves the body; a requirement citation; what the seam is |
+| "It copies the templates into the destination" | B | M, LLR-010: "Writes the mapped kit files into the destination root" |
+| "under their working names, renaming `*.template.*`" | F | stays: the form |
+| "and creating the layout the process expects," | B | M, LLR-010: "Writes the mapped kit files into the destination root so the generated harness passes out of the box" |
+| "and is IDEMPOTENT without `--force`: an existing file is never overwritten," | B | E, LLR-011: "Skips an existing file unless the overwrite is requested" |
+| "so re-running to pick up kit updates cannot clobber a filled-in registry." | C | leaves the body; rationale |
+| "Every run STAMPS what it wrote — the kit's committed identity" | B | E, LLR-121: "stamps the kit-version record with the kit's short commit and its date, marked dirty on an uncommitted kit tree" |
+| "and the resolved profile —" | B | A-T, LLR-009 gains "The scaffold records the profile it resolved"; driven by `tests/test_profile.py::test_node_scaffold_gates_python_artifacts_and_appends_checklist` |
+| "and refuses to stamp a real revision from a dirty" | B | E, LLR-121: "marked dirty on an uncommitted kit tree" |
+| "or non-checkout kit tree," | B | A-T, LLR-121 gains "and unknown for a kit that is not a git checkout"; driven by `tests/test_bootstrap.py::test_non_git_kit_copy_warns_that_the_scaffold_has_no_resync_anchor` |
+| "so a scaffold's provenance is either true or plainly unknown." | C | leaves the body; rationale |
+| "Omission never renumbers: an omitted section keeps its heading and a resolvable stub," | B | A-T, LLR-009 gains "a region a profile omits keeps its heading and a stub saying it was omitted"; driven by `tests/test_profile.py::test_every_profile_permutation_scaffolds_and_passes` |
+| "so a citation to a numbered section means the same thing in every adopted repo." | C | leaves the body; rationale |
+
+#### IF-292 (cli, CMP-009; LLR-320) in `project-trajectory/scripts/dev-setup.template.sh`
+
+Old body:
+
+    a bare run invokes this script as --for-run from the repository
+    root once before its menu, handing it as --python the interpreter it
+    resolved for the menu (omitted when it resolved none); the PowerShell
+    twin, dev-setup.ps1, takes the same call as -ForRun and -Python.
+
+New form (the generated cell, joined): --for-run, then --python and an interpreter path when the launcher resolved one; the PowerShell twin spells them -ForRun and -Python
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "a bare run invokes this script" | B | E, LLR-047: "invoke the development setup's readiness operation for a bare run once before the menu" |
+| "as --for-run" | F | stays: the form |
+| "from the repository root" | B | E, LLR-047: "The no-argument launchers change to the repository root" |
+| "once before its menu," | B | E, LLR-047: "invoke the development setup's readiness operation for a bare run once before the menu" |
+| "handing it as --python the interpreter it resolved for the menu (omitted when it resolved none);" | B | E, LLR-047: "handing it that interpreter when one resolves" |
+| "the PowerShell twin, dev-setup.ps1, takes the same call as -ForRun and -Python." | F | stays: the form; the twin's file name is dropped |
+
+#### IF-293 (exit-code, CMP-009; LLR-320) in `project-trajectory/scripts/dev-setup.template.sh`
+
+Old body:
+
+    exit 0 says that handed interpreter satisfies the runtime
+    floor; nonzero leaves the menu unopened after setup guidance. Both twins
+    answer alike.
+
+New form (the generated cell, joined): 0 the handed interpreter meets the runtime floor · nonzero it does not, or none was handed
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "exit 0 says that handed interpreter satisfies the runtime floor; nonzero" | F | stays: the form |
+| "leaves the menu unopened" | B | E, LLR-047: "a nonzero result prints guidance and leaves the menu unopened" |
+| "after setup guidance." | B | M, LLR-320: "otherwise, including when none is handed, exits 1 with the step to take" |
+| "Both twins answer alike." | B | A-T, LLR-320 gains "Its POSIX and PowerShell forms answer alike."; driven by `tests/test_run_devsetup.py::test_the_check_for_run_checks_only_the_interpreter_it_is_handed` |
+
+#### IF-017 (stdout, CMP-009; LLR-024) in `project-trajectory/scripts/gen_cases.py`
+
+Old body:
+
+    LLR-024's obligation delivered as a CLI here, and a crossing
+    out of the kit. Given one `--spec` string it derives the values worth
+    testing per dimension — a range contributes its bounds plus any listed
+    interior points, a set one representative per class, a bool both — and
+    combines them by the declared strategy, defaulting to pairwise above two
+    dimensions. The cases are printed on stdout in the requested format and
+    nothing is written: the output is text for a human or a registry to take up.
+    The spec grammar is the one the requirement registry's permutations cell
+    uses, so a cell lifts straight into `--spec`, and the same spec always
+    yields the same cases.
+
+New form (the generated cell, joined): the generated cases on standard output, in the requested format: table, params, toml or csv
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "LLR-024's obligation delivered as a CLI here, and a crossing out of the kit." | C | leaves the body; a requirement citation |
+| "Given one `--spec` string" | F | stays: the form |
+| "it derives the values worth testing per dimension —" | B | M, LLR-024: "Parses the Permutations grammar" |
+| "a range contributes its bounds plus any listed interior points," | B | A-T, LLR-024 gains "A range contributes its bounds and any interior points it lists,"; driven by `tests/test_gen_cases.py::test_range_interior_points_are_not_boundaries` |
+| "a set one representative per class," | B | A-N, LLR-024 gains "a set one value per class"; driven by `tests/test_gen_cases.py::test_a_set_contributes_one_value_per_class`; see the breakage table |
+| "a bool both —" | B | A-T, LLR-024 gains "and a boolean both values;"; driven by `tests/test_gen_cases.py::test_boundary_corners_localize_dimensions` |
+| "and combines them by the declared strategy," | B | M, LLR-024: "(range/set/bool with @full\|@pairwise\|@boundaries) and emits the concrete case set" |
+| "defaulting to pairwise above two dimensions." | B | A-N, LLR-024 gains "with no strategy declared, more than two dimensions combine pairwise and fewer in full, and the same spec always yields the same cases."; driven by `tests/test_gen_cases.py::test_no_strategy_above_two_dimensions_is_pairwise_and_repeatable`; see the breakage table |
+| "The cases are printed on stdout in the requested format" | F | stays: the form |
+| "and nothing is written:" | B | D7 proposed (docstring prose outside the body, pending the coordinator): that the generator writes no file, where it has nothing to write (the plan's own example of a docstring exception: "writes nothing" where nothing could be written) |
+| "the output is text for a human or a registry to take up." | C | leaves the body; who reads it |
+| "The spec grammar is the one the requirement registry's permutations cell uses," | B | M, LLR-024: "Parses the Permutations grammar" |
+| "so a cell lifts straight into `--spec`," | C | leaves the body; rationale |
+| "and the same spec always yields the same cases." | B | A-N, LLR-024 (the default clause, above); driven by `tests/test_gen_cases.py::test_no_strategy_above_two_dimensions_is_pairwise_and_repeatable`; see the breakage table |
+
+#### IF-139 (exit-code, CMP-009; LLR-199) in `project-trajectory/scripts/gen_components.py`
+
+Old body:
+
+    the derived view's generator, delivered as a CLI. A plain run
+    writes the view with explicit LF endings and exits 0, printing where it
+    wrote or that the file was already current. `--check` writes nothing and
+    exits 1 when the committed view is missing or stale — naming the command
+    that regenerates it — and 0 when it is current. A repo that declares no
+    real `CMP-###` row and carries no view is VACUOUS: exit 0, nothing written,
+    so an optional layer nobody opted into can never fail a gate. `--root` and
+    `--out` relocate the read and the write.
+
+New form (the generated cell, joined): 0 current or vacuous · 1 stale or missing
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the derived view's generator, delivered as a CLI." | C | leaves the body; what the seam is |
+| "A plain run writes the view" | B | M, LLR-199: "The view is written to the generated component file" |
+| "with explicit LF endings" | B | A-T, LLR-199 gains "A plain run writes the view with LF line ends and exits 0,"; driven by `tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible` |
+| "and exits 0," | B | A-T, LLR-199 (the plain-run clause, above); driven by `tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated` |
+| "printing where it wrote or that the file was already current." | B | A-N, LLR-199 gains "saying where it wrote the view or that the view was already current."; driven by `tests/test_gen_components.py::test_a_plain_run_says_where_it_wrote_or_that_the_view_was_current`; see the breakage table |
+| "`--check` writes nothing" | B | A-N, LLR-199 gains "The freshness check writes nothing,"; driven by `tests/test_gen_components.py::test_the_check_writes_nothing_and_names_the_regeneration`; see the breakage table |
+| "and exits 1 when the committed view is missing" | B | A-T, LLR-199 gains "fails when the committed view is missing,"; driven by `tests/test_gen_components.py::test_check_reds_when_the_view_is_missing_entirely` |
+| "or stale" | B | M, LLR-199: "a freshness check compares the file with a regeneration, failing when they differ" |
+| "— naming the command that regenerates it —" | B | A-N, LLR-199 gains "naming the command that regenerates it,"; driven by `tests/test_gen_components.py::test_the_check_writes_nothing_and_names_the_regeneration`; see the breakage table |
+| "and 0 when it is current." | B | A-T, LLR-199 gains "and passes when the view is current."; driven by `tests/test_gen_components.py::test_check_reds_on_a_stale_view_and_greens_once_regenerated` |
+| "A repo that declares no real `CMP-###` row and carries no view is VACUOUS: exit 0, nothing written," | B | M, LLR-199: "With no real component row and no view on disk, the generator exits 0 and writes nothing." |
+| "so an optional layer nobody opted into can never fail a gate." | C | leaves the body; rationale |
+| "`--root` and `--out` relocate the read and the write." | B | A-N, LLR-199 gains "The view is read from the project root a run is given and written where it is told, else to its default location."; driven by `tests/test_gen_components.py::test_the_view_is_written_where_the_run_is_told`; see the breakage table |
+
+#### IF-140 (file, CMP-009; LLR-199) in `project-trajectory/scripts/gen_components.py`
+
+Old body:
+
+    the derived view itself — a TOML document carrying one
+    `[derived]` census table, one `[component_view.CMP-###]` table per declared
+    component (`name`, `sr_refs`, `sr_shared_refs`, `llr_refs`, `hat_refs`,
+    `modules`, `seam_internal_refs`, `seam_boundary_refs`) and one `[unplaced]`
+    table naming the requirements, design rows and seams that reach no
+    component; the census counts the unplaced design rows too. Every
+    collection is sorted and nothing reads a clock or the environment, so the
+    byte-compare behind `--check` is stable in any clone. It carries no
+    maturity, standing or acceptance cell, ever, and nothing in it may be cited
+    as evidence that an operator blessed anything.
+
+New form (the generated cell, joined): the component view, TOML: one [derived] census table; one [component_view.CMP-###] table per declared component, keys name, sr_refs, sr_shared_refs, llr_refs, hat_refs, modules, seam_internal_refs and seam_boundary_refs; one [unplaced] table
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the derived view itself — a TOML document carrying one `[derived]` census table, one `[component_view.CMP-###]` table per declared component (`name`, `sr_refs`, `sr_shared_refs`, `llr_refs`, `hat_refs`, `modules`, `seam_internal_refs`, `seam_boundary_refs`) and one `[unplaced]` table" | F | stays: the form |
+| "naming the requirements, design rows and seams that reach no component;" | B | M, LLR-199: "A requirement reaching no component appears once in the counted unplaced table" |
+| "the census counts the unplaced design rows too." | B | E, LLR-403: "each unplaced row in its unplaced table, counted in its census" |
+| "Every collection is sorted" | B | A-N, LLR-199 gains "Every list in the view is sorted, and two renders of one tree are identical."; driven by `tests/test_gen_components.py::test_every_list_in_the_view_is_sorted`; `tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible`; N for the sorting; the reproducing test drives the second half |
+| "and nothing reads a clock or the environment," | B | A-T, LLR-199 (the sorted clause, above); driven by `tests/test_gen_components.py::test_the_written_file_is_LF_and_reproducible` |
+| "so the byte-compare behind `--check` is stable in any clone." | C | leaves the body; rationale |
+| "It carries no maturity, standing or acceptance cell, ever," | B | M, LLR-199: "No acceptance or maturity cell appears in the view." |
+| "and nothing in it may be cited as evidence that an operator blessed anything." | C | leaves the body; rationale |
+
+#### IF-142 (call, CMP-006; LLR-199) in `project-trajectory/scripts/spine_carrier.py`
+
+Old body:
+
+    gen_components reads all four of its source registries —
+    components, system-requirements, low-level-requirements and interfaces —
+    through load(), so each answers whichever carrier is live and the rows
+    arrive under today's column names. The placement view passes
+    keep_examples=False so a scaffold's inert `-000` rows never enter it; the
+    "does this repo name any component at all" probe keeps them and filters by
+    id itself.
+
+New form (the generated cell, joined): request: the components, system-requirement, design-row or interface registry's path, and whether its example rows are kept; answer: that registry's rows under today's column names
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "gen_components reads all four of its source registries — components, system-requirements, low-level-requirements and interfaces —" | F | stays: the form |
+| "through load()," | S | a binding name: docstring prose outside the body |
+| "so each answers whichever carrier is live" | B | E, LLR-166: "A registry named under either suffix resolves to its live carrier file" |
+| "and the rows arrive under today's column names." | F | stays: the form |
+| "The placement view passes keep_examples=False" | S | a binding name: docstring prose outside the body |
+| "so a scaffold's inert `-000` rows never enter it;" | B | M, LLR-199: "no example row of those registries enters it" |
+| "the "does this repo name any component at all" probe keeps them and filters by id itself." | B | M, LLR-199: "With no real component row and no view on disk, the generator exits 0 and writes nothing." |
+
+#### IF-012 (exit-code, CMP-009; LLR-039) in `project-trajectory/scripts/gen_okf.py`
+
+Old body:
+
+    the freshness verdict `--check` returns to the harness. It
+    regenerates the bundle in memory, writes nothing, and byte-compares against
+    the tree: a differing file, a missing one and an EXTRA file under the
+    output dir each exit 1, naming the first twenty on stderr; every byte
+    matching exits 0. 0 is also the answer when the export is opted out
+    (`docs/process.toml` `[checks] okf_export`, or the legacy `docs/okf-export`
+    carrying the word `off`) and when there are no real registry rows and no
+    bundle on disk, so a fresh scaffold and a non-adopter pay nothing. The
+    write mode returns 0 whatever it wrote or pruned.
+
+New form (the generated cell, joined): 0 current, vacuous or opted out · 1 a differing, missing or extra bundle file, under the freshness check
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the freshness verdict `--check` returns to the harness." | C | leaves the body; who calls it |
+| "It regenerates the bundle in memory," | C | leaves the body; how the check compares |
+| "writes nothing," | B | A-N, LLR-039 gains "The freshness check writes nothing"; driven by `tests/test_gen_okf.py::test_the_freshness_check_writes_nothing`; see the breakage table |
+| "and byte-compares against the tree: a differing file," | B | M, LLR-039: "The freshness check fails after a registry edit" |
+| "a missing one" | B | M, LLR-039: "on a missing bundle file" |
+| "and an EXTRA file under the output dir each exit 1," | B | M, LLR-039: "and on a hand-added extra file" |
+| "naming" | B | A-T, LLR-039 gains "and names each differing, missing or extra file on the error stream."; driven by `tests/test_gen_okf.py::test_check_trips_on_a_guide_edit_and_a_missing_bundle_file` |
+| "the first twenty" | B | D7 proposed (docstring prose outside the body, pending the coordinator): how many names the error lists before it stops (the plan's own example of a docstring exception) |
+| "on stderr;" | B | A-T, LLR-039 (the naming clause, above); driven by `tests/test_gen_okf.py::test_check_trips_on_a_guide_edit_and_a_missing_bundle_file` |
+| "every byte matching exits 0." | B | M, LLR-039: "and passes again after regeneration" |
+| "0 is also the answer when the export is opted out (`docs/process.toml` `[checks] okf_export`," | B | M, LLR-039: "The process settings' bundle opt-out silences the step" |
+| "or the legacy `docs/okf-export` carrying the word `off`)" | B | M, LLR-039: "where the process settings declare no bundle choice, a legacy one-word opt-out file reading off silences it too" |
+| "and when there are no real registry rows and no bundle on disk," | B | M, LLR-039: "A registry holding only example rows passes silently" |
+| "so a fresh scaffold and a non-adopter pay nothing." | C | leaves the body; rationale |
+| "The write mode returns 0 whatever it wrote or pruned." | B | A-T, LLR-039 gains "Its write mode exits 0"; driven by `tests/test_gen_okf.py::test_write_mode_prunes_and_check_flags_extras` |
+
+#### IF-149 (file, CMP-009; LLR-039) in `project-trajectory/scripts/gen_okf.py`
+
+Old body:
+
+    `docs/okf/`, the bundle this module is the sole writer of —
+    one markdown file per concept under a per-tier directory, with JSON-scalar
+    YAML frontmatter, the spine links rendered as ordinary markdown links,
+    per-tier `index.md` tables, a root `index.md`, and `UPSTREAM.md` pinning
+    the targeted spec version. Every file opens with a GENERATED banner naming
+    it a reference copy, its source registry and the regen command, so no
+    bundle file can be mistaken for the reviewed truth. Sorted rows and no
+    clock or timestamp field, so an unchanged tree reproduces the bytes
+    exactly; the write mode prunes files the registries no longer produce and
+    removes any directory they empty.
+
+New form (the generated cell, joined): the knowledge bundle, a directory of Markdown files: one per concept under its tier's directory, each carrying a generated banner (a reference copy, its source registry, its regeneration command) and JSON-scalar YAML front matter, its spine links as Markdown links; a table index per tier, a root index and a pin of the targeted format version
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`docs/okf/`, the bundle this module is the sole writer of —" | C | leaves the body; the path: becomes the class; who writes it |
+| "one markdown file per concept under a per-tier directory, with JSON-scalar YAML frontmatter, the spine links rendered as ordinary markdown links, per-tier `index.md` tables, a root `index.md`, and `UPSTREAM.md` pinning the targeted spec version. Every file opens with a GENERATED banner naming it a reference copy, its source registry and the regen command," | F | stays: the form; file names become classes |
+| "so no bundle file can be mistaken for the reviewed truth." | C | leaves the body; rationale |
+| "Sorted rows and no clock or timestamp field," | B | M, LLR-039: "sorted and deterministic with no timestamp" |
+| "so an unchanged tree reproduces the bytes exactly;" | C | leaves the body; rationale |
+| "the write mode prunes files the registries no longer produce" | B | M, LLR-039: "and prunes a file the bundle no longer holds" |
+| "and removes any directory they empty." | B | A-T, LLR-039 gains "and removes a directory its pruning empties."; driven by `tests/test_gen_okf.py::test_prune_removes_emptied_tier_directory` |
+
+#### IF-033 (file, CMP-006; LLR-039) in `docs/requirements/README.md`
+
+Old body:
+
+    the same registries read as the source of a typed-concept
+    export — one concept per row per tier plus a per-tier index, joined with the
+    derived summaries of the process documents. Every tier is absent-tolerant, so
+    a repo missing a registry contributes no concepts for it rather than failing.
+
+New form (the generated cell, joined): the spine registries read as the source of a typed-concept export
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same registries" | C | leaves the body; a pointer to the header's other bodies |
+| "read as the source of a typed-concept export —" | F | stays: the form |
+| "one concept per row per tier" | B | M, LLR-039: "builds one file per real registry row" |
+| "plus a per-tier index," | B | M, LLR-039: "beside per-tier and root indexes" |
+| "joined with the derived summaries of the process documents." | B | M, LLR-039: "A process-guides tier gives each present guide document a title and summary taken from its first heading and paragraph" |
+| "Every tier is absent-tolerant, so a repo missing a registry contributes no concepts for it rather than failing." | B | M, LLR-039: "a registry the repository does not carry contributes no file and no index entry for its tier, the run going on without it" |
+
+### 6.2 Group 5's rows and cases
+
+**LLR-011** (CLARITY; 38 to 108). Gains "the overwrite never replaces the id
+watermark"; "unless --force" becomes "unless the overwrite is requested" (a
+flag's name scrubbed). IF-039's and IF-014's write-once clauses are E to it.
+Clause to test (TC-011; `tests/test_bootstrap.py` module-tagged): skips unless
+the overwrite (`test_knowledge_pack_materialization_is_write_once_and_forceable`,
+`test_rerun_skips_existing_files`, `test_force_overwrites_existing_files`);
+never the watermark
+(`tests/test_id_watermark_driven.py::test_force_never_overwrites_a_live_repos_marks`,
+which gains TC-011's tag); the title's stamp (`test_scaffold_stamps_kit_version`).
+
+**LLR-121** (MEANING; 115 to 208). An E row for IF-014's non-checkout clause,
+touched for the first time: "write_kit_version stamps docs/kit-version (SHA +
+date, -dirty on an uncommitted kit tree) so a re-sync is diffable" becomes "The
+scaffold writer stamps the kit-version record with the kit's short commit and
+its date, marked dirty on an uncommitted kit tree, and unknown for a kit that
+is not a git checkout, so a re-sync is diffable" (a function's and a file's
+names scrubbed). Clause to test (TC-011): the record written
+(`test_scaffold_stamps_kit_version`); the short commit, the date and the dirty
+mark (`test_the_kit_stamp_is_the_short_sha_and_date_marked_dirty_for_a_changed_tree`,
+new: no test had driven the date or the dirty mark); unknown off a checkout
+(`test_non_git_kit_copy_warns_that_the_scaffold_has_no_resync_anchor`).
+
+**LLR-009** (CLARITY; 132 to 281). An E row for IF-014's profile record and
+omission stub, touched for the first time: gains "The scaffold records the
+profile it resolved, and a region a profile omits keeps its heading and a stub
+saying it was omitted"; "file/skill set per stack+domain scope" and
+"files-mode arch-map" are reworded without code shapes. Clause to test
+(TC-009; `tests/test_profile.py` module-tagged): the file set per stack
+(`test_python_and_default_scaffolds_keep_pytest_ini`); per domain, and the
+skill set per stack and domain (`tests/test_bootstrap.py::test_knowledge_library_is_opt_in_by_declared_domain`,
+`::test_scope_matcher_is_tag_intersection`,
+`::test_domain_skills_require_matching_explicit_opt_in`, each gaining TC-009's
+tag); the Python-only files omitted
+(`test_node_scaffold_gates_python_artifacts_and_appends_checklist`); the files
+mode seeded (`tests/test_stack_profile.py::test_non_python_stack_seeds_files_mode_and_starts_fresh`,
+gains TC-009's tag); the profile record
+(`test_node_scaffold_gates_python_artifacts_and_appends_checklist`); the
+omitted region's heading and stub (`test_every_profile_permutation_scaffolds_and_passes`).
+
+**LLR-320** (CLARITY; 692 to 737). Gains "Its POSIX and PowerShell forms answer
+alike." Clause to test (TC-343; per-test tags): the 13 clauses the read-only
+pass tabled, and the new one by
+`tests/test_run_devsetup.py::test_the_check_for_run_checks_only_the_interpreter_it_is_handed`
+(parametrized over both forms). **Undriven existing clauses** (section 16):
+"querying a workstation tool only once it is found present"; a handed
+interpreter below the floor exiting 1 (every test hands the running
+interpreter or none).
+
+**LLR-024** (CLARITY; 114 to 369). Gains: a range's bounds and interior points,
+a set's one value per class, a boolean's two values; with no strategy, more
+than two dimensions pairwise and fewer in full; the same spec, the same cases.
+Clause to test (TC-024; `tests/test_gen_cases.py` module-tagged): the range
+(`test_range_interior_points_are_not_boundaries`); the set
+(`test_a_set_contributes_one_value_per_class`, new); the boolean
+(`test_boundary_corners_localize_dimensions`); the full and boundaries
+strategies' parse and the full product
+(`test_the_full_and_boundaries_strategies_parse_and_expand`, new: the read-only
+pass found neither driven); the pairwise cover
+(`test_pairwise_covers_all_pairs_with_documented_count`); the default and the
+repetition (`test_no_strategy_above_two_dimensions_is_pairwise_and_repeatable`,
+new); the case set emitted (`test_toml_format_matches_the_shipped_registry_schema`).
+
+**LLR-199** (CLARITY; 1,836 to 2,310: over 2,000). Gains: a plain run writes LF
+and exits 0, saying where it wrote or that the view was current; the freshness
+check writes nothing, fails on a missing view naming the regeneration command,
+passes when current; the view is read from the root given and written where
+told; every list is sorted and two renders are identical. Clause to test
+(TC-195, TC-460, TC-465): the 28 clauses the read-only pass tabled, the one
+untagged (an unplaced design row listed and counted) driven by
+`tests/test_llr_trace_cells.py::test_the_views_show_where_each_design_row_sits`,
+which gains TC-195's tag; the new ones by
+`test_the_written_file_is_LF_and_reproducible`,
+`test_check_reds_on_a_stale_view_and_greens_once_regenerated`,
+`test_check_reds_when_the_view_is_missing_entirely`,
+`test_a_plain_run_says_where_it_wrote_or_that_the_view_was_current`,
+`test_the_check_writes_nothing_and_names_the_regeneration`,
+`test_the_view_is_written_where_the_run_is_told` and
+`test_every_list_in_the_view_is_sorted` (four new).
+
+**LLR-039** (CLARITY; 1,404 to 1,576). Gains: the freshness check writes
+nothing and names each stale file on the error stream; the write mode exits 0
+and removes a directory its pruning empties. Clause to test (TC-042;
+`tests/test_gen_okf.py` module-tagged): the 28 clauses the read-only pass
+tabled, two of its gaps now driven by
+`test_every_link_resolves_and_an_index_lists_its_rows_sorted` (new: every link
+resolves inside the bundle; the rows sorted), and the new clauses by
+`test_the_freshness_check_writes_nothing` (new),
+`test_check_trips_on_a_guide_edit_and_a_missing_bundle_file`,
+`test_write_mode_prunes_and_check_flags_extras` and
+`test_prune_removes_emptied_tier_directory`. **Undriven existing clauses**
+(section 16): "which YAML reads as scalars" (a fact about YAML; the tests parse
+the values as JSON); "its body the row's prose"; "inline links stripped so
+nothing dangles" (the bundle's links all resolve, but no guide in the fixture
+carries an inline link in its first paragraph).
+
+**Cases amended** (text only): TC-011 (the watermark, the stamp's commit,
+date, dirty mark and unknown; "--force" and the record's path scrubbed);
+TC-009 (each clause; "files-mode arch-map" reworded); TC-343 (both forms;
+"PATH" written as the search path); TC-024 (each clause; it said only "the
+spec grammar expands to the expected case set"); TC-195 (the runs); TC-042
+(the check, the write mode, the links, the sort).
+
+### 6.3 Group 5's new tests, red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the stamp drops the dirty mark | `test_the_kit_stamp_is_the_short_sha_and_date_marked_dirty_for_a_changed_tree` | `AssertionError: assert ('abc1234 2026-11-29', True) == ('abc1234-dir...-11-29', True)` | 1 failed in 0.27s |
+| the set grammar is dropped | `test_a_set_contributes_one_value_per_class` | `SystemExit: unrecognized dimension type: 'enc=set{utf8,utf16,latin1}'` | 1 failed in 0.31s |
+| the full strategy is not recognized | `test_the_full_and_boundaries_strategies_parse_and_expand` | `AssertionError: # Dimensional analysis` | 1 failed in 0.46s |
+| no strategy is pairwise at any size | `test_no_strategy_above_two_dimensions_is_pairwise_and_repeatable` | `AssertionError: assert 'strategy: full' in '# Dimensional analysis\n  - a (2 values): *true*, *false*   (* = boundary)\n  - b (3 values): x, y, z\n  s` | 1 failed in 0.76s |
+| a plain run says nothing | `test_a_plain_run_says_where_it_wrote_or_that_the_view_was_current` | `AssertionError: assert '' == 'gen_componen....derived.toml'` | 1 failed in 0.30s |
+| the check writes the missing view | `test_the_check_writes_nothing_and_names_the_regeneration` | `AssertionError: assert 0 == 1` | 1 failed in 0.25s |
+| a given location is ignored | `test_the_view_is_written_where_the_run_is_told` | `AssertionError: assert False` | 1 failed in 0.27s |
+| components are written in reverse order | `test_every_list_in_the_view_is_sorted` | `AssertionError: ['CMP-002', 'CMP-001']` | 1 failed in 0.27s |
+| the check regenerates the bundle | `test_the_freshness_check_writes_nothing` | `AssertionError: gen_okf: wrote 2 / pruned 0 -> docs/okf (17 file(s) total).` | 1 failed in 6.16s |
+| rows are emitted in file order | `test_every_link_resolves_and_an_index_lists_its_rows_sorted` | `AssertionError: ['SR-010', 'SR-001']` | 1 failed in 5.98s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 5 commit" -->
+
+### 6.4 Group 5's items for the coordinator
+
+- **D7 proposals**: IF-017's "nothing is written"; IF-012's "the first twenty"
+  (section 15).
+- **Two E rows touched for the first time** (LLR-009, LLR-121): each was read
+  whole, scrubbed of code names, and given a test for every clause.
+- **Undriven clauses in touched rows** (section 16): LLR-320's two; LLR-039's
+  three.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the items for the coordinator and found-not-fixed) follow in the slice's later commits.

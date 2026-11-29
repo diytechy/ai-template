@@ -202,3 +202,50 @@ def test_csv_format_stays_available_for_the_legacy_carrier(tmp_path):
     assert rows, proc.stdout
     for row in rows:
         assert len(row) == len(header.split(",")), row
+
+
+# --- WI-1025: the cases body's clauses, moved to LLR-024 ----------------------
+
+
+def test_a_set_contributes_one_value_per_class():
+    dims, strategy = gen_cases.parse_spec("enc=set{utf8,utf16,latin1}")
+    ((_name, values, _flags),) = dims
+    assert values == ["utf8", "utf16", "latin1"] and strategy is None
+
+
+def test_the_full_and_boundaries_strategies_parse_and_expand(tmp_path):
+    _dims, full = gen_cases.parse_spec("a=bool; b=set{x,y}; @full")
+    assert full == "full"
+    dims, boundaries = gen_cases.parse_spec(
+        "n=range[0..10]; m=range[0..5]; @boundaries"
+    )
+    assert boundaries == "boundaries"
+    argv = [
+        SCRIPTS / "gen_cases.py",
+        "--spec",
+        "a=bool; b=set{x,y}; @full",
+        "--format",
+        "params",
+    ]
+    proc = run_py(argv, tmp_path)
+    rows = [ln for ln in proc.stdout.splitlines() if ln.startswith("a=")]
+    assert sorted(rows) == sorted(
+        "a={}; b={}".format(a, b) for a in ("true", "false") for b in ("x", "y")
+    ), proc.stdout
+
+
+def test_no_strategy_above_two_dimensions_is_pairwise_and_repeatable(tmp_path):
+    three = "a=bool; b=set{x,y,z}; c=set{p,q}"
+    two = "a=bool; b=set{x,y,z}"
+
+    def run(spec):
+        proc = run_py(
+            [SCRIPTS / "gen_cases.py", "--spec", spec, "--format", "params"], tmp_path
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        return proc.stdout
+
+    first = run(three)
+    assert "strategy: pairwise" in first, first
+    assert run(three) == first, "the same spec must yield the same cases"
+    assert "strategy: full" in run(two)
