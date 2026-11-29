@@ -7,68 +7,86 @@ reading before starting.
 
 **Where the drill stands.** Waves A and B are merged, and WI-1036 and
 WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
-its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023) and
-F-7 (WI-1027) are merged, and so are F-4's slices 1 to 4 (WI-1024), with
-the rows beside them (WI-1045, WI-1070 to WI-1073 in the seventh session;
-WI-1075, WI-1077 and WI-1078 in the eighth). Twelve adjudication sittings
-have run; the tenth to twelfth (WI-1076, WI-1079, WI-1080, eighth session)
-judged slices 3 and 4 and the checker-census rows, and no spine row differs
-from its recorded copy. `Drafted` spine rows left: LLR-421, LLR-422,
-TC-531, TC-532 (slice 5) and TC-639 (returned; WI-1081). Next: WI-1081,
-then F-4's slice 5. **Start at §0.**
+its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
+(WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
+are merged, with the rows beside them (through WI-1085). The interface
+coverage and repeat checks fail `trace.py --strict` on trunk. Thirteen
+adjudication sittings have run; the thirteenth (WI-1086, ninth session)
+blessed all 11 amendments and accepted 4 rows, and no spine row differs from
+its recorded copy. The one `Drafted` spine row is TC-532 (returned; WI-1087).
+Next: the four rows in flight (§0), the fourteenth sitting, then F-5
+(WI-1025). **Start at §0.**
 
-## 0. Resume here (2026-11-28, end of the eighth session)
+## 0. Resume here (2026-11-28, the ninth session, four builders in flight)
 
-Trunk `refactor_again` is clean at this hand-off's commit. One drill
-worktree is open, `D:/ai-template-wt-wi1024` (F-4, `maint/wi-1024` at
-`9b8691df1`, clean, merged into trunk at `4fa830b8a`, nothing unmerged); no
-builder is running. **First run `git log --oneline -3` and `git status
---short` in it.** The eighth session ran from `C:\Projects`, not the
-repository root, at the operator's wish (so the repository's root files
-are not the session's own instructions); commands ran through absolute
-paths and subshells.
+Trunk `refactor_again` is clean at this hand-off's commit. Four drill
+worktrees are open, each cut from `5c89676de` (WI-1083's from `b912c3250`),
+each with a builder sub-agent that may still be running or may have
+stopped: `D:/ai-template-wt-wi1083` (plan phase), `-wi1087` (direct
+build), `-wi1088` (plan phase), `-wi1089` (plan phase). **First run `git
+log --oneline -4` and `git status --short` in each**: a plan committed and
+a clean tree means the plan waits for approval; a close-out commit means
+the branch waits for review. The ninth session, like the eighth, ran from
+`C:\Projects`, not the repository root, at the operator's wish; commands ran
+through absolute paths and subshells (a `cd` into the repository that
+persists loads its root files: end every such command with `cd
+/c/Projects`).
 
-1. **WI-1081** (TC-639's follow-up, filed at WI-1079's close, not yet
-   critiqued): TC-639 names the assumption gate's four steps and verifies
-   the rows its tests drive (LLR-516's absent-input protocol and the steps'
-   design rows, LLR-242 to LLR-244 as the code confirms). Critique it (Sol
-   and Hydrogen; expect `planmode`), build, review, merge; TC-639 then goes
-   to the next sitting with whatever else is owed. Ranges at launch: TC
-   from 640 (no LLR expected).
-2. **F-4's slice 5** (the strictness): fast-forward the branch to trunk
-   (`git -C D:/ai-template-wt-wi1024 merge --ff-only refactor_again`) and
-   brief it from `brief-1024-s4.md` and the plan's slice-5 entry. Slice 4's
-   §6 carries: IF-075 stays reached through its naming case TC-161 (ruled,
-   option (b)), as do IF-271 to IF-275; the repeat check names five strips
-   (TC-301's IF-054, IF-073, IF-264, IF-265; TC-253's IF-176); LLR-421,
-   LLR-422, TC-531 and TC-532 turn their warn-first sentence strict and go
-   to the sitting after the slice. Ranges at launch: LLR from 542, TC from
-   642.
-3. **The smoke tier's membership** is at 4,053 of `max-tests = 4060`
-   (`docs/stack.ini`); slice 5 or WI-1081 will likely cross it. Re-stamp
-   with the reason and about 4% headroom (§9), not current+1.
-4. **To file** (found in the eighth session; critique each before a
-   build): the carrier migration's interface-shape arm writes two channel
-   lines for a row carrying both a channel and retired cells, so the run
-   raises a TOML error and writes nothing (`slice-4.md` §6 item 19), and a
-   carrier-migration run that finds a loss has already written the lossy
-   file (§6's design smells): one row on the carrier migrator; a gated
-   acceptance-record finding also prints as `FINDING (integrity)`
-   (WI-1077's Deliverable, "found, not fixed"); `spec_move.py` relinks a
-   Deliverable link written for the spec's final location one directory
-   too deep (WI-1077's Deliverable).
-5. **Then:** WI-1039 on a quiet box; F-5 (WI-1025) after F-4 closes. Brief
-   every builder from the scratchpad's briefs (`brief-1075.md` for a
-   planned row, `brief-1024-s4.md` for a slice) or `common-rules.md`.
-6. **For the operator:**
+1. **WI-1083** (a gated acceptance-record finding prints once, not again as
+   `FINDING (integrity)`; critiqued `11b29c30f`): approve its plan, build,
+   review (code: Sol; prose: Hydrogen), merge. Trunk shows the defect at
+   every first-acceptance act's pre-snapshot `trace.py --strict`. Ranges:
+   LLR 553 to 555, TC 653 to 655 (none expected).
+2. **WI-1087** (TC-532's positive requirement case; `planmode = "none"`,
+   the code already reads a requirement's constrains cell): review, merge;
+   TC-532 then goes to the next sitting. Range: TC 659 to 660 (none
+   expected).
+3. **WI-1088** (IF-075 and IF-271 to IF-275, each reached through a naming
+   case alone, gain a constraining design row; closes WI-1024's recorded
+   deviation from its fourth Done-when): approve its plan (the LLR-300
+   re-cut question and IF-075's parent SR are the calls), build cluster by
+   cluster, review, merge. Ranges: LLR 564 to 570, TC 664 to 670.
+4. **WI-1089** (the carrier converter refuses a row with an empty id and
+   compares an integer cell as the emitter trims it): approve its plan,
+   build, review, merge. Ranges: LLR 561 to 563, TC 661 to 663 (none
+   expected).
+5. **The fourteenth sitting**, once those land: TC-532 (first acceptance)
+   and every row WI-1083, WI-1088 and WI-1089 owe; recipe below and §3.7.
+6. **Then:** F-5 (WI-1025; F-4 has closed, so it is claimable; re-read its
+   critique, `docs/reviews/2026-11-21-scope-critiques/WI-1025.md`, and
+   re-measure before briefing, since F-4 moved much under it) and WI-1039
+   on a quiet box. Brief every builder from the scratchpad's briefs
+   (`brief-1083.md`/`brief-1089.md` for a planned row, `brief-1087.md` for a
+   direct one, `brief-1024-s5.md` for a slice; the shared tail is
+   `brief-tail.md`).
+7. **Reviewers** (§6, with the ninth session's ruling): when Sol's codex
+   usage is exhausted, code reviews and the code critic run on GPT-6 Luna
+   (`opencode-go/gpt-6-luna --variant low --agent plan`, one self-contained
+   brief by file reference, one opencode run at a time; scratch `mkluna.py`
+   turns a Sol brief into one), the record naming it as a stand-in for Sol
+   (operator, 2026-11-28). Sol's codex limit reset at 23:23 that night;
+   use Sol again when it answers.
+8. **For the operator:**
    - A push: the remote is at `ae0d328e2` (the seventh session's end);
-     trunk is ahead of it by the eighth session's commits (52 at this
-     hand-off's commit).
+     trunk is ahead of it by the eighth and ninth sessions' commits (106 at
+     this hand-off's commit).
    - Scratch folders to delete by hand: `D:/rt*` (`D:/rt1024`, `D:/rt1072`,
-     `D:/rt1075`, `D:/rt1077`, `D:/rt1078`, `D:/rtm` among them) and
-     `D:/review-tmp/2026-11-23-wi1060`, `D:/review-tmp/2026-11-24-wi1070`.
+     `D:/rt1075`, `D:/rt1077`, `D:/rt1078`, `D:/rt1081` to `D:/rt1089`,
+     `D:/rtm` among them) and `D:/review-tmp/2026-11-23-wi1060`,
+     `D:/review-tmp/2026-11-24-wi1070`.
+   - The operator's later call WI-1024 left: whether `dimensions` and
+     `out_of_domain` become required. No design row carries either; the
+     counts by channel are in WI-1024's Deliverable (138 constraining rows,
+     all without).
 
-Done in the eighth session, kept as the recipe for the next ones:
+Not filed from the ninth session, for WI-1018's list or a later row: F-4's
+slice 4 §6 item 10 (nine interface contracts' stale wording: IF-001,
+IF-009, IF-031, IF-034, IF-059, IF-089, IF-145, IF-146, IF-150), and TC-301's
+and TC-080's tests asserting behaviour their text no longer states (WI-1024's
+"Found, not fixed").
+
+The sitting recipe (the eighth session's; the ninth's thirteenth sitting
+ran it unchanged):
 
 1. **The tenth sitting** (WI-1076, §10; every row blessed, none left
    owed); the eleventh and twelfth (WI-1079, WI-1080) ran the same way,
