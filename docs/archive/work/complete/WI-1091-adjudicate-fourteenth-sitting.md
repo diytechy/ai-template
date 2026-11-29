@@ -2,7 +2,7 @@
 id = "WI-1091"
 title = "adjudicate: the fourteenth sitting, WI-1087 to WI-1089's rows: 4 amended rows, 5 first acceptances"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1088-six-naming-case-ifs.md"
+specref = ""
 sr_refs = ["SR-146", "SR-147", "SR-156", "SR-157", "SR-203", "SR-229", "SR-237"]
 needs = ["WI-1087", "WI-1088", "WI-1089"]
 buildtier = "medium"
@@ -11,6 +11,44 @@ brief = "combined"
 adjudicates = ["amendment:LLR-165", "amendment:LLR-300", "amendment:TC-159", "amendment:TC-317", "first-acceptance:TC-532", "first-acceptance:LLR-564", "first-acceptance:LLR-565", "first-acceptance:TC-664", "first-acceptance:TC-665"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-29. The
+fourteenth combined adjudication sitting judged the 9 rows its
+`adjudicates` names (Gemini Neon, 401 seconds, one session, on a
+291,275-character brief composed at `e7b262c22`). Its verdict
+(`docs/reviews/wi-1091-adjudicate-fourteenth-sitting/001-ADJUDICATE-e7b262c.md`,
+`664f5f7a4`) was recorded by `record_outcome` (`1a33506ab`), and the act
+it derives is taken whole. No operator ruling was needed: the act's first
+snapshot was tested read-only and read no refusal, and `trace.py --strict`
+passes after the flips.
+
+- **Re-accepted (`f0f09299b`, act seq 207), 4 rows**, every amendment
+  blessed: LLR-165 and TC-159 (WI-1089: the carrier conversion refuses a
+  row with an empty id cell and compares an integer cell trimmed as it is
+  written), MEANING+BLESS; LLR-300 (WI-1088: the re-cut, the blackout
+  pause moved out, its constrains cell naming IF-271, IF-274 and IF-275),
+  MEANING+BLESS; TC-317's verifies link to SR-237 (WI-1088), CLARITY.
+  Nothing left owed by this act.
+- **Accepted (`a467a0b10`, act seq 208), 3 rows:** LLR-565 and TC-664
+  (IF-075's acceptance model, WI-1088) and TC-532 (WI-1087's answer to the
+  thirteenth sitting's RETURN).
+- **RETURN: LLR-564 and TC-665** (the blackout pause and its test case).
+  LLR-564's window check states only the nonzero exit inside an armed
+  window, so an implementation that always exits nonzero satisfies it;
+  TC-665 does not assert LLR-564's denial reasons or drive a subagent's
+  call, checks the window check only inside a window, and carries
+  claim-refusal and drain-latch clauses that belong to LLR-300. Follow-up
+  filed with this close: WI-1092, carrying the verdict's Dispositions
+  draft (including its third item, TC-339's duplication of the moved
+  obligations). Both stay `Drafted`.
+- **MEANING, not blessed: none.**
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
+  `Drafted` interface rows).
+
+No spine row now differs from its recorded copy; LLR-564 and TC-665 are
+the two `Drafted` spine rows.
 
 ## Context
 
@@ -59,11 +97,11 @@ session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1091-adjudicate-fourteenth-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, each part in its own commit;
+- [x] The act `compose_act` derives is taken, each part in its own commit;
       a row the act leaves owed is listed. A refusal of any other kind goes
       to the operator.
-- [ ] Each MEANING amendment and RETURN row is listed in the Deliverable
+- [x] Each MEANING amendment and RETURN row is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
