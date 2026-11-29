@@ -538,7 +538,7 @@ def _located_in_process(root, monkeypatch, capsys, *argv):
 def test_a_leak_in_a_commit_message_file_is_located_at_its_message_line(
     tmp_path, monkeypatch, capsys
 ):
-    """Untagged until a design row states this location (WI-1025 slice 2)."""
+    """Implements: TC-586"""
     # The commit being written has no id yet, so a leak in its message file is
     # located at the message and its line, one line per leak.
     msg = tmp_path / "MSG.txt"

@@ -56,21 +56,19 @@ def test_drift_warns_and_strict_fails(tmp_path):
     assert strict.stdout.strip().splitlines()[-1].startswith("check_vendored: FAIL")
 
 
-def test_offline_degrades_to_skip(tmp_path):
-    # An unreachable base must skip (exit 0), not fail — no egress in CI.
-    repo = tmp_path / "repo"
-    g = repo / "docs" / "guardrails"
-    g.mkdir(parents=True)
-    (g / "core.md").write_text("x\n", encoding="utf-8")
-    (g / "UPSTREAM").write_text(
-        "base = http://127.0.0.1:9/nope\ndocs/guardrails/core.md = CLAUDE.md\n",
-        encoding="utf-8",
-    )
-    proc = run_py(
-        [SCRIPTS / "check_vendored.py", "--root", repo, "--timeout", "1"], cwd=repo
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "skipped" in proc.stdout
+def test_offline_degrades_to_skip(tmp_path, monkeypatch, capsys):
+    # An upstream that cannot be reached skips (exit 0), never fails: no egress
+    # in CI. The failure is injected, so no socket opens and no timeout runs.
+    cv = load_script("check_vendored")
+
+    def unreachable(url, timeout):
+        raise cv.urllib.error.URLError("unreachable")
+
+    monkeypatch.setattr(cv.urllib.request, "urlopen", unreachable)
+    repo = _vendored_repo(tmp_path, "https://upstream.invalid/raw", "x\n")
+    code, lines = _run_in_process(cv, repo, monkeypatch, capsys)
+    assert code == 0, lines
+    assert any(ln.startswith("check_vendored: skipped ") for ln in lines), lines
 
 
 def test_missing_vendored_file_warns(tmp_path):

@@ -430,6 +430,27 @@ def test_only_a_sibling_sharing_a_need_exempts_a_requirement_at_the_gate(
     assert exempt == joint == {"SR-003"}, (classes, out)
 
 
+def test_with_no_assumptions_registry_a_joint_requirement_still_passes_the_gate(
+    tmp_path, capsys
+):
+    """Implements: TC-639"""
+    # LLR-242: a frame with no assumptions registry fails every requirement
+    # neither recorded coincident nor joint; the joint one still passes there.
+    root = tmp_path / "project"
+    files = {NEEDS_REL: NEEDS_TWO, FRAME_REL: FRAME, SR_REL: SIBLING_SRS}
+    for rel, text in files.items():
+        _write(root, rel, text)
+    _policy(root, True)
+    assert GATE.main(["--step", "assumption-gate", "--root", str(root)]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    failing = {
+        sid
+        for sid in ("SR-001", "SR-002", "SR-003", "SR-004")
+        if any(ln.startswith("FAIL") and "SR " + sid in ln for ln in lines)
+    }
+    assert failing == {"SR-001", "SR-002", "SR-004"}, lines
+
+
 def test_a_frame_with_no_assumptions_registry_fails_every_non_coincident_requirement(
     scaffold,
 ):
