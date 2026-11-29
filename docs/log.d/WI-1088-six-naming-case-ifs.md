@@ -49,6 +49,22 @@ the acts owed.
   - TC-664's level is Integration;
   - 17 existing drivers carry TC-664, not fourteen.
 - **Byte deltas on budgeted files:** none.
+- **Review round 1** (over 5c89676de..8d66458f9): OpenAI Sol (gpt-6.1-sol,
+  low, via codex exec) VERDICT: CHANGES-REQUESTED findings=1 (the MINOR
+  below, fixed in e6f866e0a); Gemini Hydrogen (prose) VERDICT: APPROVE
+  findings=0.
+  - **The finding:** the blackout code's implementing tags still named
+    LLR-300.
+  - **The fix:** the moved code now names SR-237 and LLR-564. The hook
+    entry point and the blackout handler name both rows, and the rest of
+    the guard keeps LLR-300. Only tags changed, no behaviour.
+  - **What moved:** only the implements index. No registry cell,
+    placement or act did.
+  - **The RESYNC entry:** both files ship, so one entry is anchored
+    `[since 5c89676de]`.
+  - **Tests:** the importer, index, placement, ratchet and pack modules
+    gave `902 passed, 18 skipped, 16 warnings in 257.86s (0:04:17)`; smoke
+    gave `4073 passed, 3 skipped, 16 warnings in 150.63s (0:02:30)`.
 - **Tests:** each new test or assertion was shown red against a one-line breakage,
   13 breakage runs, every node failing and every file restored. Cluster 2's
   modules gave `503 passed, 1 skipped, 16 warnings in 109.18s (0:01:49)`;

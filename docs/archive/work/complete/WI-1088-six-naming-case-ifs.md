@@ -20,16 +20,19 @@ The coordinator answered it on 2026-11-29: D1's alternative was taken, so
 cluster 1 (LLR-270 for IF-272 and IF-273) moved to WI-1090, and D5 to D14
 were confirmed. Revision 2 records that answer. The build then met a
 blocker in cluster 2, and the coordinator's ruling on it is revision 3. No
-status moved, no snapshot was taken, and no shipped file changed, so there
-is no RESYNC entry. There is no decisions record: LLR-300, LLR-564 and
-LLR-565 state every choice.
+status moved and no snapshot was taken. The build changed no shipped file.
+Review round 1's fix retagged two shipped scripts, so `RESYNC_PACK.md`
+gains one entry anchored `[since 5c89676de]`. There is no decisions
+record: LLR-300, LLR-564 and LLR-565 state every choice.
 
 - `54a0bc559`: the plan (revision 1).
 - `334f22e92`: the plan (revision 2), the coordinator's rulings, with the
   spec narrowed to the four interfaces.
 - `6b2488058`: cluster 2, with the plan's revision 3.
 - `68ebf4226`: cluster 3.
-- The commit after it: this close-out.
+- `8d66458f9`: the close-out.
+- `e6f866e0a`: review round 1's fix.
+- The commit after it: review round 1's record.
 
 **1. Each of the four interfaces is named by a constraining design row
 (Done-when 1).**
@@ -260,6 +263,56 @@ Tags:
 7. Optional: TC-317 and TC-339 may gain LLR-564 once it is accepted. TC-665
    already verifies it, and both reach the blackout through SR-237, so the
    link would be tidiness, not coverage (revision 3).
+
+**Review round 1** (over 5c89676de..8d66458f9): OpenAI Sol (gpt-6.1-sol,
+low, via codex exec) VERDICT: CHANGES-REQUESTED findings=1 (the MINOR
+below, fixed in e6f866e0a); Gemini Hydrogen (prose) VERDICT: APPROVE
+findings=0.
+
+- **The finding.** The blackout rules moved out of LLR-300, but the code
+  realizing them still tagged LLR-300 as its implementing row.
+- **The fix (`e6f866e0a`), tags only, no behaviour:**
+  - In the coordinator guard, the launch reading, its assignment reading,
+    the model-CLI names, the command-name and command-word readers and the
+    window check now name SR-237 and LLR-564 in place of SR-229 and
+    LLR-300. So do the shell-line reader's word, refusal and segments.
+  - The hook entry point and the blackout handler keep LLR-300 and gain
+    SR-237 and LLR-564.
+  - The blackout claim refusal and every other guard symbol keep LLR-300.
+- **What moved.** The implements index now gives LLR-564 the coordinator
+  guard and the shell-line reader, where it had none. LLR-300 and SR-229
+  drop the shell-line reader, and SR-237 gains both files. Nothing else
+  moved:
+  - no registry cell or evidence cell;
+  - not `components.derived.toml`, whose placement stays at 179 placed and
+    199 unplaced;
+  - not the coverage line or the advisory list.
+  No accepted row's routed cells change, and no act is added.
+- **The RESYNC entry.** Both files ship, so `RESYNC_PACK.md` gains
+  "The blackout code's implementing tags name the blackout pause's own
+  design row [since 5c89676de]": overwrite the two files, nothing else to
+  do. The resync check reports `OK, 2 shipped path(s) changed; entry
+  anchored at 5c89676de2e43df367dafc8737e86ae199472260`.
+- **The tests.** The modules ran together with `-n 6`:
+  - the importers of the two files: `tests/test_coordinator_guard.py`,
+    `tests/test_coordinator_guard_e2e.py`, `tests/test_blackout_window.py`,
+    `tests/test_session_keep.py`, `tests/test_hooks_on_census.py`,
+    `tests/test_hooks_on_routes.py`, `tests/test_overnight_legs_git.py`,
+    `tests/test_run_devsetup.py` and `tests/test_commit_hooks.py`;
+  - the implements-index and placement readers:
+    `tests/test_evidence_join.py`, `tests/test_llr_trace_cells.py`,
+    `tests/test_gen_arch_map.py`, `tests/test_gen_components.py`,
+    `tests/test_components_registry.py` and
+    `tests/test_if_owner_component.py`;
+  - the layers, dogfood sync and ratchets;
+  - the RESYNC pack's readers.
+
+  Result: `902 passed, 18 skipped, 16 warnings in 257.86s (0:04:17)`.
+  `trace.py --strict` exits 0, unchanged. `run_menu.py smoke`: exit 0, the
+  smoke tier `4073 passed, 3 skipped, 16 warnings in 150.63s (0:02:30)` (CPU
+  727.1 s over 540, reported only).
+
+  <!-- fig: cmd="python -m pytest -q -p no:cacheprovider -n 6 --basetemp D:/rt1088/bt-r1 <the 24 modules above>; python project-trajectory/scripts/run_menu.py smoke" rev="e6f866e0a's tree" -->
 
 **Byte deltas on budgeted files:** none (no budgeted file touched).
 
