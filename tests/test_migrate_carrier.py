@@ -1361,3 +1361,131 @@ def test_each_corruption_class_sr_147_names_is_refused_exit_1_writing_nothing(
     ]
     assert not src.with_suffix(".toml").exists()
     assert src.read_text(encoding="utf-8") == SR_147_CSV
+
+
+# A row with an empty id cell, on the spine and off it, and the one line each
+# branch prints for it. Each follows a keyed row whose quoted cell spans two
+# lines and a line of nothing but separators, and spans two lines itself, so
+# the line named is the file's line the row starts on (the spine's after a
+# preamble line its reader cuts).
+EMPTY_ID = {
+    "docs/requirements/system-requirements.csv": (
+        "# a preamble line\n"
+        "SR-ID,Title,Status\n"
+        'SR-001,"Adder\nsecond line",Accepted\n'
+        ",,\n"
+        ',"Orphan\nsecond line",Accepted\n',
+        "line 6: a row with an empty SR-ID cell",
+    ),
+    "docs/requirements/open-items.csv": (
+        "OI-ID,Title,Status\n"
+        'OI-1,"t\nsecond line",pending\n'
+        ",,\n"
+        ',"orphan\nsecond line",pending\n',
+        "line 5: a row with an empty OI-ID cell",
+    ),
+}
+
+
+def test_a_row_with_an_empty_id_cell_is_refused_on_both_branches_and_a_line_of_separators_is_skipped(
+    tmp_path, capsys
+):
+    """A row whose id cell is empty while another of its cells holds text is
+    a LOSSY finding naming the registry and the line the row starts on, worded
+    the same on the spine as off it, and the run exits 1 writing nothing: each
+    branch keyed only the rows carrying an id, so the row and its cells were
+    dropped with no finding. A line of nothing but separators is still no row
+    and no finding."""
+    for index, (rel, (text, lost)) in enumerate(EMPTY_ID.items()):
+        root = tmp_path / str(index)
+        (root / rel).parent.mkdir(parents=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="")
+        assert mc.main(["--root", str(root)]) == 1, rel
+        captured = capsys.readouterr()
+        assert "{} -> ".format(rel) in captured.out and "(1 rows, " in captured.out
+        assert captured.err.splitlines() == [
+            "migrate_carrier: LOSSY - {}: {}".format(rel, lost),
+            "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip",
+        ], rel
+        assert list(root.rglob("*.toml")) == [], rel
+        assert (root / rel).read_text(encoding="utf-8") == text, rel
+
+
+# An integer column's padded cells, an integer and a text that does not read as
+# one, and what the conversion writes for them: each without its padding.
+PADDED_CSV = (
+    "SR-ID,Title,Phase,Status\n"
+    "SR-001,Adder, 3 ,Accepted\n"
+    "SR-002,Later, later ,Accepted\n"
+)
+PADDED_TOML = (
+    '[requirement.SR-001]\ntitle = "Adder"\nphase = 3\nstatus = "Accepted"\n\n'
+    '[requirement.SR-002]\ntitle = "Later"\nphase = "later"\nstatus = "Accepted"\n\n'
+)
+
+
+def test_a_padded_integer_cell_converts_without_its_padding_and_no_finding(
+    tmp_path, capsys
+):
+    """The conversion writes an integer column's cell without the whitespace
+    around it, as an integer or as its text, and the comparison trims the
+    source cell the same way, so a padded cell that survives is no finding:
+    the run reports the round trip clean and writes the registry."""
+    src = tmp_path / "docs" / "requirements" / "system-requirements.csv"
+    src.parent.mkdir(parents=True)
+    src.write_text(PADDED_CSV, encoding="utf-8")
+    assert mc.main(["--root", str(tmp_path)]) == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert "migrate_carrier: round-trip clean." in captured.out
+    assert src.with_suffix(".toml").read_text(encoding="utf-8") == PADDED_TOML
+
+
+# The same padded cells with the emitted value changed: (the emitted text, what
+# it becomes, the finding after the registry). The comparison quotes the source
+# cell as it compared it, trimmed, and trims the source side only.
+PADDED_LOSSES = {
+    "changed": ("phase = 3\n", "phase = 4\n", "SR-001.phase: '3' -> '4'"),
+    "dropped": ("phase = 3\n", "", "SR-001.phase: '3' -> ''"),
+    "retyped": (
+        "phase = 3\n",
+        'phase = "3"\n',
+        "SR-001.phase: re-typed, expected an integer and re-read a string '3'",
+    ),
+    "truncated": (
+        'phase = "later"',
+        'phase = "late"',
+        "SR-002.phase: 'later' -> 'late'",
+    ),
+    "repadded": (
+        'phase = "later"',
+        'phase = " later "',
+        "SR-002.phase: 'later' -> ' later '",
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    "emitted,planted,lost", list(PADDED_LOSSES.values()), ids=list(PADDED_LOSSES)
+)
+def test_a_padded_integer_cell_whose_value_does_not_survive_is_still_refused(
+    tmp_path, monkeypatch, capsys, emitted, planted, lost
+):
+    """A padded integer cell whose value is changed, dropped, re-typed,
+    truncated or re-read with whitespace around it is refused: one LOSSY line
+    naming the registry, the row and the cell, the source quoted trimmed, the
+    refusal counting it, exit 1, nothing written."""
+    src = tmp_path / "docs" / "requirements" / "system-requirements.csv"
+    src.parent.mkdir(parents=True)
+    src.write_text(PADDED_CSV, encoding="utf-8")
+    real = mc.rows_to_toml
+    monkeypatch.setattr(
+        mc, "rows_to_toml", lambda *a, **k: real(*a, **k).replace(emitted, planted)
+    )
+    assert mc.main(["--root", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.splitlines() == [
+        "migrate_carrier: LOSSY - docs/requirements/system-requirements.csv " + lost,
+        "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip",
+    ]
+    assert not src.with_suffix(".toml").exists()
+    assert src.read_text(encoding="utf-8") == PADDED_CSV
