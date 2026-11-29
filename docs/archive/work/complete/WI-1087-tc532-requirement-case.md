@@ -21,7 +21,8 @@ states the one choice, and the rest is about conducting the run.
 
 - `8d43248f5`: the test, TC-532's method, expected and regenerated
   evidence, and the regenerated views, in one commit.
-- The commit after it: the close-out.
+- `ab993852e`: the close-out.
+- The commit after it: review round 1's record.
 
 **Done-when 1: TC-532's text.** Every clause the method and expected
 stated before is kept word for word; each cell gains one sentence. The
@@ -102,6 +103,10 @@ LLR-001)", and that the strict check exits 1 with those two its only
   evidence changed).
 
 No `Accepted` row is amended: LLR-422 and SR-157 are not touched.
+
+**Review round 1** (over `5c89676de..ab993852e`): OpenAI Sol
+(`gpt-6.1-sol`, low, via `codex exec`) `VERDICT: APPROVE findings=0`;
+Gemini Hydrogen (prose) `VERDICT: APPROVE findings=0`.
 
 ## Context
 

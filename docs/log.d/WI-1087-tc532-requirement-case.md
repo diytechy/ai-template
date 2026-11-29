@@ -32,3 +32,4 @@ TC-532. The spec's Deliverable holds the per-item record and the act owed.
 <!-- fig: cmd="python -m pytest -q -n 4 -p no:cacheprovider --basetemp D:/rt1087/pt/modules tests/test_constrains.py tests/test_import_layers.py tests/test_module_size_ratchet.py tests/test_complexity_ratchet.py tests/test_dogfood_sync.py; python project-trajectory/scripts/run_menu.py smoke" rev="the build tree committed as 8d43248f5 (modules) and the close-out tree (smoke), 2026-11-28" -->
 - Deferred open items: none — the operator owes no decision from this row;
   TC-532 goes to the next sitting as an owed first acceptance.
+- **Review round 1:** Sol and Hydrogen APPROVE, findings=0.
