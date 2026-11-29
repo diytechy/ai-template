@@ -47,11 +47,19 @@ and the repository's root files load.
    `15a6d1ac5`); the close-out may be missing. Next: close-out, review,
    merge. Brief: `brief-1089.md`. Ranges: LLR 561 to 563, TC 661 to 663.
 3. **WI-1088** (`D:/ai-template-wt-wi1088`, `maint/wi-1088`): IF-075 and
-   IF-271 to IF-275 gain constraining design rows. In its plan phase; no
-   plan commit at the hand-off. Next: the plan (or re-launch the builder
-   from `brief-1088.md` if none), approval (the calls: LLR-300's re-cut and
-   IF-075's parent SR), build cluster by cluster, review, merge. Ranges:
-   LLR 564 to 570, TC 664 to 670.
+   IF-271 to IF-275 gain constraining design rows. Plan `54a0bc559`
+   committed, **awaiting the coordinator's answer** (D1 to D15 in its
+   section on decisions). The call that matters: cluster 1 (LLR-270 for
+   IF-272 and IF-273) is far larger than slice 3 estimated, since touching
+   LLR-270 puts its whole text under the row rules and 36 of its 81 clauses
+   have no driving test (about 36 new tests). The ninth session's
+   recommendation, not yet given: take D1's alternative, moving cluster 1
+   to its own work item (file and critique it), and build clusters 2 and 3
+   here (LLR-300 split, the blackout pause to a new LLR-564 under SR-237;
+   IF-075's new LLR-565 under SR-146 and SR-203 with TC-664, D8's departure
+   from linking LLR-271 accepted, since the spec left the row to the plan).
+   Re-launch the builder from `brief-1088.md` with the answer. Ranges: LLR
+   564 to 570, TC 664 to 670.
 4. **The fourteenth sitting**, once those land: TC-532 (first acceptance,
    WI-1087 merged `6569e83b9`) and every row WI-1083, WI-1088 and WI-1089
    owe (WI-1089: LLR-165 and TC-159 again). Recipe below and §3.7; scratch
