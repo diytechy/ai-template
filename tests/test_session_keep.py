@@ -1493,25 +1493,34 @@ def test_the_run_end_waits_out_a_ping_still_in_flight(tmp_path, monkeypatch):
     """A ping still running when the run ends is waited out, then recorded
     over a clean trunk."""
     root = claimed_lane(tmp_path)  # a claimed lane commits its log (WI-960)
-    committed = []
+    waiting, committed, alive = threading.Event(), [], []
     monkeypatch.setattr(
-        svc.agent_common, "commit_telemetry", lambda *a, **k: committed.append(1)
+        svc.agent_common,
+        "commit_telemetry",
+        lambda *a, **k: committed.append(waiting.is_set()),
     )
     _adjudicate(root, ON, _claude_stream(10))
     minted = _state(root)["session_id"]
-    started, release = threading.Event(), threading.Event()
 
     def slow(argv, root, timeout, **kw):
-        started.set()
-        release.wait(10)
+        assert waiting.wait(10)  # the run's end is waiting on this ping
         return 0, _claude_stream(11, sid=minted), False
 
     warmer = _warmer(root, slow)
     warmer.tick(work_pending=True)
-    assert started.wait(10) and warmer.thread.is_alive()  # in flight
-    threading.Timer(0.3, release.set).start()
+    thread = warmer.thread
+    real_join = thread.join
+
+    def join(timeout=None):
+        alive.append(thread.is_alive())
+        waiting.set()  # only now may the ping finish
+        return real_join(timeout)
+
+    thread.join = join
     warmer.finish()
-    assert committed == [1] and not warmer.thread.is_alive()
+    assert alive == [True]  # the ping was still in flight when the wait began
+    assert committed == [True]  # recorded after the wait began
+    assert not thread.is_alive()
 
 
 def test_a_keep_warm_ping_from_the_primary_checkout_spools_its_log(
@@ -3519,15 +3528,19 @@ def test_markers_fold_in_publication_order(tmp_path, short_apply, monkeypatch):
 
     Implements: TC-267
     """
+    import dataclasses
+
     _adjudicate(tmp_path, ON, _claude_stream(10))
-    held = _keep(tmp_path, ON, wi="WI-2")
+    # Fixed publishers, chosen so the retirement's marker name sorts BEFORE
+    # the bookkeeping's although it is published after it.
+    holder, publisher = "adjudicate:the-call", "scope-retire:later"
     identity = ("ANTHROPIC", "ANTHROPIC-ROUTE", "", "")
-    own = keep._marker_name(identity, held.holder)
-    publisher = next(  # a retirement whose marker's name sorts first
-        name
-        for name in ("scope-retire:{}".format(i) for i in range(1000))
-        if keep._marker_name(identity, name) < own
-    )
+    assert keep._marker_name(identity, publisher) < keep._marker_name(identity, holder)
+    held = dataclasses.replace(_keep(tmp_path, ON, wi="WI-2"), holder=holder)
+    with keep.store_lock(tmp_path):  # the call's lease, under its fixed holder
+        record = _state(tmp_path)
+        record["lease"]["holder"] = holder
+        keep.store_save(tmp_path, record)
     with keep.store_lock(tmp_path):
         late = _launch(_claude_stream(30, sid=held.session_id))
         out = svc.act(_call(tmp_path, "ANTHROPIC", held, late))
