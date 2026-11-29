@@ -84,3 +84,4 @@ record, the red-first lines and the acts owed.
 - **Green:** `20 runs of N39: 20 passed, 0 failed`;
   `tests/test_session_keep.py` whole, `213 passed in 28.02s`.
 - Only the one test changed; no row, tag or evidence cell moved.
+- **Review round 3** (narrow, over c9308bf6e..dce205dd0): Sol APPROVE, findings=0.
