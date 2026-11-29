@@ -5054,3 +5054,47 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_accepted_risk.py::test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses; tests/test_accepted_risk.py::test_two_identical_re_acceptances_on_one_day_are_two_acts; tests/test_baseline_snapshot.py::test_a_ledger_entry_may_name_the_verdict_that_ruled_it; tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole; tests/test_baseline_snapshot.py::test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN; tests/test_baseline_snapshot.py::test_a_malformed_ledger_refuses_the_act_before_the_record_moves; tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order; tests/test_baseline_snapshot.py::test_an_act_that_copies_nothing_adds_no_ledger_entry; tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted; tests/test_snapshot_readers.py::test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it"
+
+[test.TC-691]
+verifies = ["SR-159", "LLR-581"]
+level = "Unit"
+method = "Read the forms of a project's interfaces: one with a data cell and no body, one with neither, one whose body a file of its owner states over three wrapped and indented lines, one owned by an external party whose body a far-side component's file states, and one whose body two files state; then the same project in the scan profile's files mode. Compare texts differing only in line endings, indentation, empty lines and wrapping, and two differing in one word. Render the interface reference, and the adjudication brief for a row linking the interface with a body and the one without."
+tier = "Smoke"
+expected = "The first reads its cell, the second has no form, the third reads its body's three lines with their breaks and without the indentation, the external one reads its far-side body and the twice-stated one has no form; in files mode each reads its cell. The texts differing only in layout are the same form and the two differing in a word are not. The reference lists the bodies under their files and the cell-homed interfaces in their own section; the brief shows each linked interface's form as read."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_contract_home.py::test_the_brief_shows_a_linked_interface_form_as_read; tests/test_contract_home.py::test_the_reader_takes_the_row_until_one_file_states_the_body; tests/test_contract_home.py::test_the_reference_lists_each_body_and_each_cell_homed_interface; tests/test_contract_home.py::test_two_texts_are_one_form_when_only_their_layout_differs"
+
+[test.TC-692]
+verifies = ["SR-157", "LLR-582"]
+level = "Unit"
+method = "Regenerate the forms of a project whose registry holds a row with a stale cell over a two-line body, a row whose cell is already its body's form, a row with no body, a comment and a byte-order mark; regenerate again; then over the legacy carrier, and over a rewrite forced not to read back. Run the trajectory check, plain and strict, over the stale project."
+tier = "Smoke"
+expected = "The first run writes the stale row's cell as the body's two lines and changes no other byte, and names that row; the second says every cell is current. The legacy carrier and the forced rewrite are refused with nothing written. The check names the stale interface and its file as a warning, and its strict run still exits 0."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_contract_handover_git.py::test_the_regeneration_command_and_the_trajectory_checks_stale_warning; tests/test_contract_home.py::test_a_stale_cell_is_reported_naming_the_interface_and_its_file; tests/test_contract_home.py::test_the_regeneration_refuses_the_legacy_carrier_and_a_rewrite_that_will_not_read_back; tests/test_contract_home.py::test_the_regeneration_writes_only_the_stale_cells_with_their_line_breaks"
+
+[test.TC-693]
+verifies = ["SR-157", "LLR-583"]
+level = "Integration"
+method = "Over two trees, and over git repositories committing and staging in turn: a cell change with no body; a body edit leaving the cell stale; the same edit with the cell regenerated; a body moved to another file of the owner; a body introduced equal to the parent's cell, unequal to it, and equal to it while the cell changes; a row added with its body and its generated cell; a body removed while the row stays, and removed with the row retired. Judge the index, a merge in progress and a lane's commits through the merge slot's walk; judge a root commit and an interface two files state; judge with the changed-path list made to fail; and run the commit hook's step."
+tier = "Full"
+expected = "The authored cell change, the regenerated edit, the move, the matching introduction, the added row and the retirement pass; the stale cell, the unmatched introduction, the introduction with a cell change and the unmoved removal are each one line naming its tree, interface and state with its remedy; the merge parent and each lane commit are judged; the root commit and the twice-stated interface are not; the failed list is a refusal naming it; the hook's step prints each line as a warning and exits 0, and the merge slot's rider refuses no lane."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_contract_handover_git.py::test_a_change_list_git_cannot_produce_is_a_refusal_naming_it; tests/test_contract_handover_git.py::test_a_merge_in_progress_is_judged_against_both_parents; tests/test_contract_handover_git.py::test_each_lane_commit_is_judged_and_the_rider_waits_for_the_strict_switch; tests/test_contract_handover_git.py::test_each_state_is_judged_over_the_index; tests/test_contract_handover_git.py::test_the_hook_step_prints_each_line_as_a_warning_and_admits_the_commit; tests/test_contract_home.py::test_each_hand_over_line_names_its_tree_interface_state_and_remedy; tests/test_contract_home.py::test_each_transition_state_is_judged_over_two_trees; tests/test_contract_home.py::test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone; tests/test_contract_home.py::test_the_hand_over_runs_in_the_commit_floor_and_on_the_merge_slots_walk"
+
+[test.TC-694]
+verifies = ["SR-157", "LLR-584"]
+level = "Unit"
+method = "Over a project whose scripts define a function, a class with a method, a module constant and a nested function, check crossing call forms: one in the grammar naming none; one with the parts reversed, one lacking its answer, one with an empty request; one naming the function backticked, one naming the constant, one naming the class with its capital, one naming the method followed by a parenthesis, one naming the nested function and one naming a code-shaped word no script defines; an internal call row breaking both rules; then the same project in files mode; and run the strict traceability check over a crossing row breaking the grammar."
+tier = "Smoke"
+expected = "The grammatical form passes; the three malformed ones are each reported for the grammar; the four defined names are each reported naming the token and its shape; the nested function's name and the undefined word are not; the internal row is not judged; in files mode only the grammar is judged; and the strict check prints the finding as a warning and exits 0."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_contract_home.py::test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code; tests/test_contract_home.py::test_the_name_reader_takes_module_and_class_definitions_and_bindings; tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_warns_without_failing; tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line"

@@ -525,30 +525,20 @@ def _load_tier(root, rel, id_col):
 def _stated_contracts(root, ids):
     """`{interface id: contract}` for each of `ids` whose `Contract IF-###:`
     body exactly one file on the declared surface states, read through the
-    kit's own harvest (`arch_interfaces.contract_homes`, then that file's
-    `gen_arch_map.file_contracts`). An id with no such file is absent, so its
-    `Data` cell, the contract's home until code states one, stands in: no
-    surface (files mode, no scan root), no body, two bodies, or a header the
-    grammar refuses. Imported here, so the harvest runs only when a link names
-    an interface.
+    effective-contract reader (`contract_home.effective_contracts`, WI-1025).
+    An id with no such file is absent, so its `Data` cell, the contract's home
+    until code states one, stands in: no surface (files mode, no scan root), no
+    body, two bodies, or a header the grammar refuses. Imported here, so the
+    harvest runs only when a link names an interface.
 
     Implements: SR-146, LLR-167"""
-    import arch_interfaces
-    import gen_arch_map
+    import contract_home
 
-    homes = arch_interfaces.contract_homes(Path(root)) or {}
-    bodies, out = {}, {}
-    for iid in sorted(i for i in ids if i in homes):
-        rel = homes[iid]
-        if rel not in bodies:
-            try:
-                bodies[rel] = gen_arch_map.file_contracts(Path(root) / rel)[1]
-            except (OSError, UnicodeDecodeError, SyntaxError, ValueError):
-                # ValueError covers the grammar's refusal (ContractsGrammarError).
-                bodies[rel] = {}
-        if bodies[rel].get(iid):
-            out[iid] = bodies[rel][iid]
-    return out
+    return {
+        iid: c.form
+        for iid, c in contract_home.effective_contracts(Path(root)).items()
+        if iid in ids and c.home is not None
+    }
 
 
 def _listed_row(rid, namers, rows, shown):

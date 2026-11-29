@@ -237,6 +237,31 @@ def evidence_regen(root, tests_dir):
     return out
 
 
+def write_evidence(root, tests_dir):
+    """Write each changed cell `evidence_regen` returns into the test-case
+    registry, and return the ids written, sorted, through the carrier's one
+    cell writer (`write_cells`, below): only those `evidence` lines
+    move, every other byte kept; a cell that becomes empty leaves its key and
+    a case with none gains one after its last key; the rewrite is re-read and
+    refused, writing nothing, unless it parses to the same rows with exactly
+    those cells changed; and it replaces the registry whole through
+    `write_atomic` (IF-315).
+
+    Implements: SR-251, LLR-406"""
+    changed = evidence_regen(root, tests_dir)
+    if not changed:
+        return []
+    values = {tc: after for tc, (_before, after) in changed.items()}
+    return write_cells(
+        root / TC_CSV, "TC-ID", "evidence", "Evidence", values, who="arch_tags"
+    )
+
+
+# --- THE ONE CELL WRITER (WI-1025) ----------------------------------------------
+# A generated column in a TOML registry is written here, so the evidence column
+# (LLR-406) and an interface's generated form (LLR-582) share one line-span
+# rewrite and one read-back refusal. Here and not in `spine_carrier`, whose
+# reader holds no write (LLR-166, TC-160).
 _TOML_DELIMS = ('"""', "'''")
 
 
@@ -270,28 +295,24 @@ def _table_spans(lines):
     return tables, keys
 
 
-def write_evidence(root, tests_dir):
-    """Write each changed cell `evidence_regen` returns into the test-case
-    registry, and return the ids written, sorted. Only those `evidence` lines
-    move; every other byte, comments, order, newline style and a leading
-    byte-order mark included, is kept: the mark is set aside before the lines
-    are read and written back in front of them. A cell that becomes empty leaves its key (an empty cell is an absent
-    key); a case with none gains one after its last key, and only when its
-    declarations supply a part, since an unchanged cell is not returned. The
-    rewrite is re-read and refused, writing nothing, unless it parses to the
-    same rows with exactly those cells changed. It then replaces the registry
-    whole through `write_atomic` (IF-315), which keeps the text's own line ends,
-    so an interrupted write leaves the old registry or the new one, never part.
+def write_cells(path, id_col, key, column, values, who="arch_tags"):
+    """Write `values` (`{row id: text}`) as each row's `key` cell into the TOML
+    registry at `path`, and nothing else: every other byte, comments, order,
+    newline style and a leading byte-order mark included, is kept. A text that
+    is empty removes its key (an empty cell is an absent key); a row with no
+    such key gains one after its last key. A text holding a line break is
+    written as a multi-line string (`kitlib.spine.toml_text`). The rewrite is
+    re-read and refused, writing nothing, unless it parses to the same rows
+    with exactly those `column` cells changed; a registry in another carrier
+    is refused too. It then replaces the registry whole through `write_atomic`
+    (IF-315), so an interrupted write leaves the old registry or the new one.
 
-    Implements: SR-251, LLR-406"""
-    changed = evidence_regen(root, tests_dir)
-    if not changed:
-        return []
-    path = spine_carrier.resolve(root / TC_CSV)
-    if path.suffix != ".toml":
+    Implements: SR-251, LLR-406, SR-157, LLR-582"""
+    path = spine_carrier.resolve(Path(path))
+    if path is None or path.suffix != ".toml":
         raise SystemExit(
-            "arch_tags: the evidence column is written into the TOML carrier "
-            "only; convert {} first (scripts/migrate_carrier.py)".format(path)
+            "{}: a generated column is written into the TOML carrier only; "
+            "convert {} first (scripts/migrate_carrier.py)".format(who, path)
         )
     with open(path, "r", encoding="utf-8", newline="") as fh:
         read = fh.read()
@@ -301,28 +322,28 @@ def write_evidence(root, tests_dir):
     lines = raw.split(eol)
     tables, keys = _table_spans(lines)
     edits = []
-    for tc, (_before, after) in changed.items():
-        header = "[{}.{}]".format(spine_carrier.REGISTRY_TABLE["TC-ID"], tc)
-        new = ["evidence = " + _kitspine.toml_string(after)] if after else []
-        if (header, "evidence") in keys:
-            edits.append(keys[(header, "evidence")] + (new,))
+    for rid, after in values.items():
+        header = "[{}.{}]".format(spine_carrier.REGISTRY_TABLE[id_col], rid)
+        new = (key + " = " + _kitspine.toml_text(after)).split("\n") if after else []
+        if (header, key) in keys:
+            edits.append(keys[(header, key)] + (new,))
         elif header in tables:
             edits.append((tables[header][1], tables[header][1], new))
     for start, end, new in sorted(edits, reverse=True):
         lines[start:end] = new
     text = eol.join(lines)
-    expected = spine_carrier.rows_from_text(raw, "TC-ID", ".toml") or {}
-    for tc, (_before, after) in changed.items():
-        expected[tc].pop("Evidence", None)
+    expected = spine_carrier.rows_from_text(raw, id_col, ".toml") or {}
+    for rid, after in values.items():
+        expected[rid].pop(column, None)
         if after:
-            expected[tc]["Evidence"] = after
-    if spine_carrier.rows_from_text(text, "TC-ID", ".toml") != expected:
+            expected[rid][column] = after
+    if spine_carrier.rows_from_text(text, id_col, ".toml") != expected:
         raise SystemExit(
-            "arch_tags: REFUSED - the evidence rewrite of {} did not re-read as "
-            "the generated cells and nothing else; nothing written".format(path)
+            "{}: REFUSED - the rewrite of {} did not re-read as the generated "
+            "cells and nothing else; nothing written".format(who, path)
         )
     write_atomic(path, bom + text)
-    return sorted(changed)
+    return sorted(values)
 
 
 def evidence_regen_report(root, tests_dir):

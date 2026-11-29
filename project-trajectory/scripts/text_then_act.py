@@ -186,11 +186,21 @@ def commit_text_then_act_lines(root, rev):
 # fourth, each carrying its own remedy. The merge slot walks every rider; each
 # hook step's squash path walks only its own rule (`squash_walk`), and the
 # parent-first step has none: a squash's staged tree is judged like any other.
+def commit_handover_lines(root, rev):
+    """The contract hand-over's rider (WI-1025): `contract_home`'s judgement of
+    one lane commit, imported here so a walk that never reaches it loads none
+    of the contract scan."""
+    import contract_home
+
+    return contract_home.commit_handover_lines(root, rev)
+
+
 LANE_COMMIT_RIDERS = (
     commit_text_then_act_lines,
     adoption_record.commit_adoption_record_lines,
     commit_parent_first_lines,
     commit_held_acceptance_lines,
+    commit_handover_lines,
 )
 
 

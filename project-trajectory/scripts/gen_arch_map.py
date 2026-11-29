@@ -616,7 +616,10 @@ def _contract_bodies(lines, declared):
     def flush():
         if not current:
             return
-        text = " ".join(part.strip() for part in buf if part.strip())
+        # The body keeps its line breaks, each line stripped (WI-1025): the
+        # row's generated data cell keeps them, and a reader wanting one
+        # paragraph takes `kitlib.spine.normal_form`.
+        text = "\n".join(part.strip() for part in buf if part.strip())
         if not text:
             raise ContractsGrammarError(
                 "{} opens a contract body and states nothing — write the "
@@ -688,12 +691,19 @@ def header_lines(path, forms=None):
     opens with anything else — a header is the first thing in the file or it
     is not a header."""
     try:
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return []
-    if path.suffix.lower() in _MARKDOWN_SUFFIXES:
+    return header_text_lines(text, path.suffix, forms)
+
+
+def header_text_lines(text, suffix, forms=None):
+    """`header_lines` over a file's TEXT already in hand and its suffix, so a
+    blob read from a git tree is read through the same carriers (WI-1025)."""
+    lines = text.removeprefix("﻿").splitlines()
+    if suffix.lower() in _MARKDOWN_SUFFIXES:
         return _markdown_header(lines)
-    line_re, block = (forms or _HEADER_FORMS).get(path.suffix.lower(), _HASH_FORM)
+    line_re, block = (forms or _HEADER_FORMS).get(suffix.lower(), _HASH_FORM)
     if lines and _PREAMBLE_RE.match(lines[0].strip()):
         lines = lines[1:]
     out, closer = [], None
@@ -744,10 +754,25 @@ def file_contracts(path):
     """
     path = Path(path)
     if path.suffix.lower() == ".py":
-        text = path.read_text(encoding="utf-8")
+        return text_contracts(path.read_text(encoding="utf-8"), ".py")
+    return _declared_bodies(header_lines(path))
+
+
+def text_contracts(text, suffix):
+    """`file_contracts` over a file's TEXT and its suffix: the same grammar for
+    a blob read from a git tree as for a file on disk (WI-1025). A Python text
+    is read through its docstring; any other through its comment header.
+
+    Implements: SR-159, LLR-583
+    """
+    if suffix.lower() == ".py":
         tree, lines = ast.parse(text), text.splitlines()
         return module_contracts(tree, lines), module_contract_bodies(tree, lines)
-    lines = header_lines(path)
+    return _declared_bodies(header_text_lines(text, suffix))
+
+
+def _declared_bodies(lines):
+    """`(ids, bodies)` a non-Python header's marker and body lines declare."""
     ids = set()
     for i, line in enumerate(lines):
         found = _marker_ids(line)
@@ -1442,9 +1467,12 @@ def _header_summary(path):
     return next((ln for ln in lines if not COMPONENT_RE.match(ln)), "")
 
 
-def build_contract_reference(src_roots, header_files=()):
+def build_contract_reference(src_roots, header_files=(), rows=()):
     """The rendered interface-reference block: the contracts modules STATE, then
-    a compact list of the seams they declare and do not state.
+    a compact list of the seams they declare and do not state, then each
+    interface of `rows` whose form's home is its row (WI-1025: no file states
+    its body), with its `Data` cell, chosen by `kitlib.spine.effective_forms`,
+    the home selection the effective-contract reader makes.
 
     Stated contracts lead because they are what the document is for. The
     unstated ones are one line per module rather than a placeholder paragraph
@@ -1495,7 +1523,9 @@ def build_contract_reference(src_roots, header_files=()):
             sections.append("_{}_".format(_md_safe(summary)))
         for iid in ids:
             if iid in bodies:
-                sections.append("\n**{}** — {}".format(iid, bodies[iid]))
+                sections.append(
+                    "\n**{}** — {}".format(iid, _kitspine.normal_form(bodies[iid]))
+                )
 
     gaps = [
         (rel, [i for i in ids if i not in bodies]) for rel, _s, ids, bodies in records
@@ -1509,7 +1539,37 @@ def build_contract_reference(src_roots, header_files=()):
         )
         for rel, missing in gaps:
             sections.append("- `{}` — {}".format(rel, ", ".join(missing)))
+    sections.extend(_row_home_section(records, rows))
     return "\n".join(sections)
+
+
+def _row_home_section(records, rows):
+    """The reference's lines for each interface whose form's home is its row:
+    no file states its body, so its `Data` cell is its form (WI-1025). `[]`
+    when every interface's body is stated or there are no rows.
+
+    Implements: SR-159, LLR-581
+    """
+    stating = {}
+    for rel, _s, _ids, bodies in records:
+        for iid, text in bodies.items():
+            stating.setdefault(iid, []).append((rel, text))
+    homed = sorted(
+        (iid, c.form)
+        for iid, c in _kitspine.effective_forms(rows, stating).items()
+        if c.home is None and c.form is not None and iid not in stating
+    )
+    if not homed:
+        return []
+    out = [
+        "\n## Forms on the row",
+        "_No file states these interfaces' contract bodies yet, so each one's "
+        "form is its row's data cell._\n",
+    ]
+    out.extend(
+        "- **{}** — {}".format(iid, _kitspine.normal_form(form)) for iid, form in homed
+    )
+    return out
 
 
 def _contracts_doc_exit(src_roots, args):
@@ -1524,7 +1584,9 @@ def _contracts_doc_exit(src_roots, args):
     # The declared header files are read relative to the repository root,
     # the registry's home `docs/requirements/` two levels under it.
     root = Path(args.interfaces).resolve().parent.parent.parent
-    generated = build_contract_reference(src_roots, header_files(root, src_roots))
+    generated = build_contract_reference(
+        src_roots, header_files(root, src_roots), load_interfaces(args.interfaces)
+    )
     stale = False
     for doc in [Path(d) for d in args.contracts_doc]:
         if not doc.exists():
@@ -2054,6 +2116,29 @@ def declaration_sites(path):
         if ids:
             sites.append((lineno, ids, enclosing_symbol(scopes, top_level, lineno)))
     return sites
+
+
+def defined_names(src_roots):
+    """THE NAME READER (WI-1025; WI-1028 reuses it): every name a `.py` module
+    under `src_roots` defines at module level or class level by `def`, `async
+    def` or `class`, and every bare name a module-level assignment binds
+    (annotated and unpacked targets included), as one frozenset. A
+    module that cannot be read or parsed contributes nothing.
+
+    Implements: SR-157, LLR-584
+    """
+    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    names = set()
+    for _root, _base, path in _walk_roots(src_roots, "*.py"):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, SyntaxError):
+            continue
+        names.update(name for _line, name in _top_level_targets(tree))
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                names.update(n.name for n in node.body if isinstance(n, defs))
+    return frozenset(names)
 
 
 def implements_report(src_roots):

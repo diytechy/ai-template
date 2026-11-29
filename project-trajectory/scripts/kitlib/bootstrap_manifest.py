@@ -535,6 +535,10 @@ MAPPING = [
     ("scripts/arch_tags.py", "scripts/arch_tags.py"),
     ("scripts/arch_seams.py", "scripts/arch_seams.py"),
     ("scripts/arch_components.py", "scripts/arch_components.py"),
+    # An interface's contract's one home (WI-1025): `check_trajectory` imports
+    # it unguarded for the stale form cell, and the commit hook's
+    # `contract-handover` step and the merge slot's rider call it.
+    ("scripts/contract_home.py", "scripts/contract_home.py"),
     # The `last_accepted` snapshot reader/writer (operator directive 2026-08-15).
     # Shipped because it is a SIBLING IMPORT of `intake.py` — the adjudication
     # flip copies the registries in the same act — and because `trace.py` reads

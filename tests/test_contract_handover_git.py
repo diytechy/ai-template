@@ -1,0 +1,211 @@
+"""The contract hand-over over real repositories (WI-1025, LLR-583): the commit
+hook's step judges the index against its parents, the merge slot's rider each
+lane commit against its own, and both read two git trees through the contract
+grammar (`contract_home.handover_lines`). The generated cell's command and the
+stale report are driven here too (LLR-582), since both need a repository on
+disk. Slow tier: every case builds and commits a repository; the in-process
+pin is `test_contract_home.py`.
+"""
+
+from conftest import SCRIPTS, fixture_commit, fixture_git, load_script, run_py
+
+contract_home = load_script("contract_home")
+text_then_act = load_script("text_then_act")
+
+REG = "docs/requirements/interfaces.toml"
+STACK = "[paths]\nsrc = scripts\n"
+COMPONENTS = "".join(
+    '[component.{0}]\nname = "{0}"\ncategory = "software"\nstatus = "Accepted"\n\n'.format(
+        c
+    )
+    for c in ("CMP-001", "CMP-002")
+)
+
+
+def _row(iid, data=None):
+    text = '[interface.{}]\nowner = "CMP-001"\nrequestors = ["CMP-002"]\nchannel = "call"\n'.format(
+        iid
+    )
+    return text + ('data = "{}"\n'.format(data) if data is not None else "") + "\n"
+
+
+def _mod(bodies):
+    """A module of CMP-001 stating `bodies` ({IF id: text})."""
+    if not bodies:
+        return '"""A module.\n\nComponent: CMP-001\n"""\nX = 1\n'
+    ids = ", ".join(sorted(bodies))
+    text = "".join(
+        "Contract {}: {}\n\n".format(i, b) for i, b in sorted(bodies.items())
+    )
+    return '"""A module.\n\nComponent: CMP-001\n\nContracts: {} — seams.\n\n{}"""\nX = 1\n'.format(
+        ids, text
+    )
+
+
+def _write(root, files):
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+
+
+def _repo(tmp_path, rows, bodies):
+    root = tmp_path / "repo"
+    root.mkdir()
+    fixture_git(root, "init", "-q", "-b", "main")
+    fixture_git(root, "config", "core.autocrlf", "false")
+    _write(
+        root,
+        {
+            "docs/stack.ini": STACK,
+            "docs/requirements/components.toml": COMPONENTS,
+            REG: rows,
+            "scripts/a.py": _mod(bodies),
+        },
+    )
+    fixture_commit(root, "base")
+    return root
+
+
+def _stage(root, files):
+    _write(root, files)
+    fixture_git(root, "add", "-A")
+
+
+def _states(lines):
+    return [ln.split(": ", 1)[1].split(":", 1)[0] for ln in lines]
+
+
+def test_each_state_is_judged_over_the_index(tmp_path):
+    """Implements: TC-693"""
+    root = _repo(
+        tmp_path, _row("IF-001", "x y") + _row("IF-002", "the form"), {"IF-001": "x y"}
+    )
+    assert contract_home.staged_handover_lines(root) == []
+    # A body edit leaving the cell stale, then the same edit regenerated.
+    _stage(root, {"scripts/a.py": _mod({"IF-001": "x z"})})
+    lines = contract_home.staged_handover_lines(root)
+    assert _states(lines) == ["IF-001 (stale)"], lines
+    assert lines[0].startswith("the index: ") and "regen-forms" in lines[0]
+    _stage(root, {REG: _row("IF-001", "x z") + _row("IF-002", "the form")})
+    assert contract_home.staged_handover_lines(root) == []
+    fixture_git(root, "reset", "-q", "--hard")
+    # An authored cell change with no body is not judged.
+    _stage(root, {REG: _row("IF-001", "x y") + _row("IF-002", "a new form")})
+    assert contract_home.staged_handover_lines(root) == []
+    fixture_git(root, "reset", "-q", "--hard")
+    # A body introduced: unlike the cell, beside a cell change, then as it.
+    _stage(root, {"scripts/a.py": _mod({"IF-001": "x y", "IF-002": "another"})})
+    assert _states(contract_home.staged_handover_lines(root)) == [
+        "IF-002 (introduced-unlike-cell)"
+    ]
+    _stage(
+        root,
+        {
+            "scripts/a.py": _mod({"IF-001": "x y", "IF-002": "the form"}),
+            REG: _row("IF-001", "x y") + _row("IF-002", "the forms"),
+        },
+    )
+    assert _states(contract_home.staged_handover_lines(root)) == [
+        "IF-002 (introduced-with-cell-change)"
+    ]
+    _stage(root, {REG: _row("IF-001", "x y") + _row("IF-002", "the form")})
+    assert contract_home.staged_handover_lines(root) == []
+    fixture_git(root, "reset", "-q", "--hard")
+    # A body removed while its row stays, then with the row retired; a move.
+    _stage(root, {"scripts/a.py": _mod({})})
+    assert _states(contract_home.staged_handover_lines(root)) == [
+        "IF-001 (removed-unmoved)"
+    ]
+    _stage(root, {REG: _row("IF-002", "the form")})
+    assert contract_home.staged_handover_lines(root) == []
+    fixture_git(root, "reset", "-q", "--hard")
+    _stage(
+        root, {"scripts/a.py": _mod({}), "scripts/b.py": _mod({"IF-001": "x\n    y"})}
+    )
+    assert contract_home.staged_handover_lines(root) == []
+
+
+def test_each_lane_commit_is_judged_and_the_rider_waits_for_the_strict_switch(tmp_path):
+    """Implements: TC-693"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    first = fixture_git(root, "rev-parse", "HEAD")
+    assert contract_home.commit_lines(root, first) == []  # a root commit
+    _write(root, {"scripts/a.py": _mod({"IF-001": "x z"})})
+    fixture_commit(root, "a stale cell")
+    sha = fixture_git(root, "rev-parse", "HEAD")
+    lines = contract_home.commit_lines(root, sha)
+    assert lines and lines[0].startswith(
+        "commit {}: IF-001 (stale)".format(sha[:10])
+    ), lines
+    # Warn-first: the merge slot's rider refuses no lane.
+    assert text_then_act.commit_handover_lines(root, sha) == []
+    # A later commit regenerating the cell passes, and the stale commit is
+    # still judged on its own trees, not on the checkout's.
+    _write(root, {REG: _row("IF-001", "x z")})
+    fixture_commit(root, "the cell regenerated")
+    fresh = fixture_git(root, "rev-parse", "HEAD")
+    assert contract_home.commit_lines(root, fresh) == []
+    assert contract_home.commit_lines(root, sha) == lines
+
+
+def test_a_merge_in_progress_is_judged_against_both_parents(tmp_path, monkeypatch):
+    """Implements: TC-693"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    fixture_git(root, "checkout", "-q", "-b", "side")
+    _write(root, {"scripts/b.py": _mod({})})
+    fixture_commit(root, "side")
+    fixture_git(root, "checkout", "-q", "main")
+    _write(root, {"docs/other.md": "x\n"})
+    fixture_commit(root, "main")
+    fixture_git(root, "merge", "--no-commit", "--no-ff", "-q", "side")
+    seen = []
+    monkeypatch.setattr(
+        contract_home,
+        "handover_lines",
+        lambda r, bases, head=None: seen.append(bases) or [],
+    )
+    contract_home.staged_handover_lines(root)
+    assert len(seen) == 1 and len(seen[0]) == 2, seen
+
+
+def test_a_change_list_git_cannot_produce_is_a_refusal_naming_it(tmp_path, monkeypatch):
+    """Implements: TC-693"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    monkeypatch.setattr(contract_home, "_changed_paths", lambda *a: None)
+    (line,) = contract_home.staged_handover_lines(root)
+    assert line.startswith("the index: ") and "cannot be listed" in line
+
+
+def test_the_hook_step_prints_each_line_as_a_warning_and_admits_the_commit(tmp_path):
+    """Implements: TC-693"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    _stage(root, {"scripts/a.py": _mod({"IF-001": "x z"})})
+    proc = run_py([SCRIPTS / "check.py", "--contract-handover"], root)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "WARN  contract-handover  the index: IF-001 (stale)" in proc.stdout
+
+
+def test_the_regeneration_command_and_the_trajectory_checks_stale_warning(tmp_path):
+    """Implements: TC-692"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x\n    z"})
+    # The fixture's components carry no derivation record; that check is not
+    # this one's, so it is opted out and the stale warning stands alone.
+    _write(root, {"docs/process.toml": "[checks]\ncomponents_check = false\n"})
+    proc = run_py(
+        [SCRIPTS / "check_trajectory.py", "--root", str(root), "--strict"], root
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (
+        "WARN - IF IF-001's data cell is not the form its body in 'scripts/a.py' states"
+        in proc.stderr
+    )
+    proc = run_py([SCRIPTS / "trace.py", "--root", str(root), "--regen-forms"], root)
+    assert (
+        proc.returncode == 0 and "trace: forms regenerated for IF-001" in proc.stdout
+    ), proc.stdout
+    assert 'data = """\nx\nz"""' in (root / REG).read_text(encoding="utf-8")
+    proc = run_py(
+        [SCRIPTS / "check_trajectory.py", "--root", str(root), "--strict"], root
+    )
+    assert "data cell is not the form" not in proc.stderr

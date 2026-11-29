@@ -84,11 +84,15 @@
 # A dial read from a config file is `file` (the medium is the file; `data`
 # names the key). A source tree walked by AST is `file`.
 #
-# data — OPTIONAL: the finite alphabet when there is one (`0 pass · 1 fail · 2
-# usage`, `off | ask | deny`) or a one-clause schema pointer. 160 characters at
-# most; no work-item id, no decision citation, no rationale connective; a named
-# symbol or path must resolve (warn-first). The row's typed summary — not the
-# definition, which lives in the header.
+# data — OPTIONAL: the interface's FORM, what both sides must agree on to
+# connect (an exit-code alphabet, `0 pass · 1 fail · 2 usage`; a schema; for a
+# crossing `call` row, `request: <what is passed>; answer: <what returns>`,
+# naming no symbol); its behaviour belongs to the requirement rows that
+# constrain it. No work-item id, no decision citation, no rationale
+# connective; a named symbol or path must resolve (warn-first). ONE HOME AT A
+# TIME: you write it until a file states the interface's `Contract IF-###:`
+# body; from then the body is the form and `trace.py --regen-forms` writes this
+# cell from it, line breaks kept (process.md §8).
 #
 # rationale — OPTIONAL: WHY the seam is drawn here. It takes the ARGUMENT,
 # never the CITATION — no work-item id, ruling, review-round or open-item
@@ -155,7 +159,7 @@ owner = "CMP-000"
 requestors = ["CMP-000"]
 consumers = ["external:EXAMPLE - a component that takes what the owner emits, or a declared party; set THIS or requestors, never both"]
 channel = "exit-code"
-data = "0 pass | 1 fail | 2 usage - the alphabet when finite, else a schema pointer, 160 chars at most"
+data = "0 pass | 1 fail | 2 usage - the form: the alphabet when finite, else the schema; generated from the body once code states one"
 rationale = """WHY the seam is drawn here - the argument, never the citation: what breaks without the seam and which alternative lost, in prose that stands alone, with no work-item id, ruling, sitting, review-round or open-item reference, decision id, edit verb or date stamp - that history belongs in the log (process.md section 3). Empty is allowed; delete the key rather than leaving it blank."""
 verified_by = "TC-000"
 carried_by = "IF-000"

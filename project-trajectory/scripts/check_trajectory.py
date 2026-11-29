@@ -295,6 +295,7 @@ try:
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import trajectory_arch as _trajectory_arch
+import contract_home as _contract_home  # the stale form cell (WI-1025)
 
 _first_declared_line = _trajectory_arch._first_declared_line
 _process_check = _trajectory_arch._process_check
@@ -3346,9 +3347,11 @@ def main():
     # change has already landed, so it asks for an operator's look, never a failure.
     # ...and the count of IF rows the definition gate below passed unjudged
     # rides it too: it names a vacuous pass, and changes no verdict.
+    # ...and each stale generated form cell (WI-1025), warn-first.
     for w in (
         interface_findings(root)
         + unchecked_contract_rows(root)
+        + _contract_home.stale_contract_rows(root)
         + loop_held_status_findings(root)
         + observation_rubric_findings(
             spine_carrier.load(root / "docs/test/test-cases.toml", "TC-ID")

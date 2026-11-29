@@ -125,6 +125,7 @@ Contracts (interfaces): IF-013, IF-040, IF-144, IF-197, IF-267
 | `--ruling-sync` | run ONLY the 'ruling-sync' step's body and exit (WI-790): refuse a staged tree that rules an open item without updating the Done-when of each row citing it, or closing or removing the row |
 | `--text-then-act` | run ONLY the 'text-then-act' step's body and exit (WI-806): refuse a staged tree that writes the acceptance record while changing a spine cell other than Status, or adding or removing a row |
 | `--parent-first` | run ONLY the 'parent-first' step's body and exit (WI-850): refuse a staged tree that moves a status so an accepted spine row sits under a cited parent that is not accepted |
+| `--contract-handover` | run ONLY the 'contract-handover' step's body and exit (WI-1025): judge each interface whose contract the staged tree moves between its row and its body against the transition rules, warn-first |
 | `--loop-trailer` | the commit-msg hook's loop floor (SR-209): under the loop marker, exit 1 unless the message carries this run's Loop-Session trailer |
 | `--jobs` | run the plan's steps concurrently on N workers (0 = one per step); every step is read-only or writes a distinct artifact, except the two trace.py steps, which share a lane. Default 1: sequential, with each step's output streamed live exactly as before |
 
@@ -762,6 +763,7 @@ Contracts (interfaces): IF-001, IF-042, IF-075, IF-089, IF-101, IF-141, IF-145, 
 | `--out` | with --accept, write the view to FILE (parent dirs created) instead of stdout, so a brief can link a stable path |
 | `--tests-for` | print the test files the spine links to MODULE (a file an Implements: tag names, a trailing part of its path, or a stem) and exit; runs no checks |
 | `--regen-evidence` | write each test case's evidence cell as the test files' tags generate it (other parts kept) and exit; runs no checks |
+| `--regen-forms` | write each interface's data cell as the one file stating its contract body generates it, line breaks kept, and exit; runs no checks |
 | `--root` | repo root (default: .) |
 | `--docs` | docs directory path, used as-is (default: <root>/docs) |
 

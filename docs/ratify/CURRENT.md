@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-147, SR-157</summary>
+<summary>Waiting for automated adjudication — 3 chain(s): SR-147, SR-157, SR-159</summary>
 
 ## SR-147 — One machine-parseable carrier for the requirement spine
 
@@ -62,6 +62,36 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
 
 
+### LLR LLR-582 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-582
+- **SR-Refs**: SR-157
+- **Title**: An interface's data cell is generated from its body, and a stale cell is reported
+- **Detail**: Where exactly one file states an interface's contract body, the form regeneration writes the row's data cell as the body's form with its line breaks, writing no other cell, row or byte of the registry and leaving a cell already equal to it unwritten, and prints the interfaces it wrote or that every cell is current. It refuses, writing nothing, a registry kept in a carrier other than the keyed-table form, and a rewrite that does not read back as exactly those cells changed. An interface whose body exists and whose data cell is not the same form as that body is stale, and the trajectory check reports each stale interface, naming it and the file stating its body, as a warning that changes no exit code.
+- **Rationale**: Once code states a contract the row's cell is a copy, and a hand-kept copy drifts; generating it from the body keeps the row readable where reviewers look while the body stays the one statement.
+- **TestRefs**: TC-692
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-583 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-583
+- **SR-Refs**: SR-157
+- **Title**: A commit hands an interface's contract between its two homes only as the transition states allow
+- **Detail**: For each interface whose body, body presence, data cell or row differs between a commit and a parent, the hand-over judgement compares the two trees, a body existing in a tree when exactly one file on that tree's declared scan surface states it. With no body in either tree the data cell is authored and not judged. With a body in both, the commit's data cell must be the same form as the commit's body, or the cell is stale. A body the commit introduces must be the same form as the parent's data cell, or, for a row the commit adds, as the commit's data cell; and a commit that changes the data cell's form while it introduces the body is refused. A body the commit removes must be stated by another file in the same commit, or its row retired in it, or the removal is refused. Each refusal names the tree, the interface and its state, with its remedy. The commit hook judges the index against its parent, and against the merge parent during a merge; the merge slot judges every lane commit against each of its parents. A tree with no parent is not judged, nor is an interface two or more files state on either side. A changed path list git cannot produce is a refusal naming it. Each refusal is printed as a warning and admits the commit and the lane.
+- **Rationale**: Presence alone is an incomplete rule: deleting the last body would silently make the generated cell authored again, and a body introduced unlike the agreed cell would change the contract unseen. Judging each commit against its parent catches both where they are made.
+- **TestRefs**: TC-693
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-584 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-584
+- **SR-Refs**: SR-157
+- **Title**: A crossing call interface's form is a typed request and answer that names no code
+- **Detail**: The form of each live interface whose channel is call and whose far side names a component other than its owner, or an external party, reads, once its lines are joined, as request: then what is passed, then a semicolon and answer: then what returns, both parts non-empty and in that order. No token of the form is a name the shipped scripts define written as code: a name a source module defines at module or class level by a function or class definition, or binds at module level by assignment, counts when it is backticked, contains an underscore, carries a capital after its first letter, or is followed by an opening parenthesis. Each form breaking either rule is reported, naming the interface and the rule, and the token for the second, as a warning that changes no exit code. An internal call interface is not judged; with no scan surface the name rule is not judged.
+- **Rationale**: A form that names a function couples the row to a spelling the code may change, and a crossing is agreed between components, so its form states what is passed and what returns in the words both sides share.
+- **TestRefs**: TC-694
+- **Status**: Drafted
+- **Phase**: 6
+
 ### TC TC-532, Drafted — never accepted
 - **Expected**
   - before: Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0.
@@ -72,5 +102,70 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Evidence**
   - before: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair
   - after: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair; tests/test_constrains.py::test_a_name_a_verified_requirement_already_constrains_is_reported
+
+### TC TC-692 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-692
+- **Verifies**: SR-157;LLR-582
+- **Level**: Unit
+- **Method**: Regenerate the forms of a project whose registry holds a row with a stale cell over a two-line body, a row whose cell is already its body's form, a row with no body, a comment and a byte-order mark; regenerate again; then over the legacy carrier, and over a rewrite forced not to read back. Run the trajectory check, plain and strict, over the stale project.
+- **Tier**: Smoke
+- **Expected**: The first run writes the stale row's cell as the body's two lines and changes no other byte, and names that row; the second says every cell is current. The legacy carrier and the forced rewrite are refused with nothing written. The check names the stale interface and its file as a warning, and its strict run still exits 0.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_contract_handover_git.py::test_the_regeneration_command_and_the_trajectory_checks_stale_warning; tests/test_contract_home.py::test_a_stale_cell_is_reported_naming_the_interface_and_its_file; tests/test_contract_home.py::test_the_regeneration_refuses_the_legacy_carrier_and_a_rewrite_that_will_not_read_back; tests/test_contract_home.py::test_the_regeneration_writes_only_the_stale_cells_with_their_line_breaks
+
+### TC TC-693 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-693
+- **Verifies**: SR-157;LLR-583
+- **Level**: Integration
+- **Method**: Over two trees, and over git repositories committing and staging in turn: a cell change with no body; a body edit leaving the cell stale; the same edit with the cell regenerated; a body moved to another file of the owner; a body introduced equal to the parent's cell, unequal to it, and equal to it while the cell changes; a row added with its body and its generated cell; a body removed while the row stays, and removed with the row retired. Judge the index, a merge in progress and a lane's commits through the merge slot's walk; judge a root commit and an interface two files state; judge with the changed-path list made to fail; and run the commit hook's step.
+- **Tier**: Full
+- **Expected**: The authored cell change, the regenerated edit, the move, the matching introduction, the added row and the retirement pass; the stale cell, the unmatched introduction, the introduction with a cell change and the unmoved removal are each one line naming its tree, interface and state with its remedy; the merge parent and each lane commit are judged; the root commit and the twice-stated interface are not; the failed list is a refusal naming it; the hook's step prints each line as a warning and exits 0, and the merge slot's rider refuses no lane.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_contract_handover_git.py::test_a_change_list_git_cannot_produce_is_a_refusal_naming_it; tests/test_contract_handover_git.py::test_a_merge_in_progress_is_judged_against_both_parents; tests/test_contract_handover_git.py::test_each_lane_commit_is_judged_and_the_rider_waits_for_the_strict_switch; tests/test_contract_handover_git.py::test_each_state_is_judged_over_the_index; tests/test_contract_handover_git.py::test_the_hook_step_prints_each_line_as_a_warning_and_admits_the_commit; tests/test_contract_home.py::test_each_hand_over_line_names_its_tree_interface_state_and_remedy; tests/test_contract_home.py::test_each_transition_state_is_judged_over_two_trees; tests/test_contract_home.py::test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone; tests/test_contract_home.py::test_the_hand_over_runs_in_the_commit_floor_and_on_the_merge_slots_walk
+
+### TC TC-694 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-694
+- **Verifies**: SR-157;LLR-584
+- **Level**: Unit
+- **Method**: Over a project whose scripts define a function, a class with a method, a module constant and a nested function, check crossing call forms: one in the grammar naming none; one with the parts reversed, one lacking its answer, one with an empty request; one naming the function backticked, one naming the constant, one naming the class with its capital, one naming the method followed by a parenthesis, one naming the nested function and one naming a code-shaped word no script defines; an internal call row breaking both rules; then the same project in files mode; and run the strict traceability check over a crossing row breaking the grammar.
+- **Tier**: Smoke
+- **Expected**: The grammatical form passes; the three malformed ones are each reported for the grammar; the four defined names are each reported naming the token and its shape; the nested function's name and the undefined word are not; the internal row is not judged; in files mode only the grammar is judged; and the strict check prints the finding as a warning and exits 0.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_contract_home.py::test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code; tests/test_contract_home.py::test_the_name_reader_takes_module_and_class_definitions_and_bindings; tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_warns_without_failing; tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line
+
+## SR-159 — Declared-architecture connectivity gaps are reported
+
+> **Requirement.** The delivered harness shall report declared-architecture connectivity gaps — an unresolvable interface row, an undeclared endpoint or direction, a cross-component import no declared interface covers, an invalid spec interface citation, and a top view past its declared bound — warn-first with --strict gating, vacuous where the optional inventories are absent.
+
+> **Rationale.** Realizes SN-023 (the parts' connections are as much of the truth as the requirement tree, checked mechanically warn-first — the need's own words), SN-002 (interface rows stay resolvable) and SN-012 (opt-out and vacuity keep the layer free for non-users). One row: the delivered contract is one connectivity verdict; the checkers below it are its decomposition.
+
+
+### LLR LLR-581 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-581
+- **SR-Refs**: SR-159
+- **Title**: An interface's form is read from one home: its body once one file states it, its row's data cell before
+- **Detail**: An interface's form is read from one of two homes. While no file on the declared scan surface states the interface's contract body, its form is the row's data cell, and it has none when the row carries no data cell. Once exactly one file states the body, its form is the whole body, from the text after its opener to the next opener, a blank line or the end of the header, each line's surrounding whitespace dropped and its line breaks kept; an interface an external party owns is read the same way from the file stating its body. An interface whose body two or more files state has no form. With no scan surface, every interface's form is its data cell. Two forms are the same when they are equal after their line endings become line feeds, each line is stripped, the empty lines are dropped and the rest are joined with single spaces. The interface reference lists every stated body under its file and every interface whose form is its data cell in a section of its own, and the adjudication brief shows a linked interface's form as read.
+- **Rationale**: A contract stated twice drifts, so it lives in one place at a time: the row until code states it, then the code, and every reader takes it from whichever home holds it. One comparison rule keeps a re-wrapped or re-indented form from reading as a changed one.
+- **TestRefs**: TC-691
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-691 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-691
+- **Verifies**: SR-159;LLR-581
+- **Level**: Unit
+- **Method**: Read the forms of a project's interfaces: one with a data cell and no body, one with neither, one whose body a file of its owner states over three wrapped and indented lines, one owned by an external party whose body a far-side component's file states, and one whose body two files state; then the same project in the scan profile's files mode. Compare texts differing only in line endings, indentation, empty lines and wrapping, and two differing in one word. Render the interface reference, and the adjudication brief for a row linking the interface with a body and the one without.
+- **Tier**: Smoke
+- **Expected**: The first reads its cell, the second has no form, the third reads its body's three lines with their breaks and without the indentation, the external one reads its far-side body and the twice-stated one has no form; in files mode each reads its cell. The texts differing only in layout are the same form and the two differing in a word are not. The reference lists the bodies under their files and the cell-homed interfaces in their own section; the brief shows each linked interface's form as read.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_contract_home.py::test_the_brief_shows_a_linked_interface_form_as_read; tests/test_contract_home.py::test_the_reader_takes_the_row_until_one_file_states_the_body; tests/test_contract_home.py::test_the_reference_lists_each_body_and_each_cell_homed_interface; tests/test_contract_home.py::test_two_texts_are_one_form_when_only_their_layout_differs
 
 </details>

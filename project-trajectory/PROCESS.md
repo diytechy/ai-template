@@ -1356,9 +1356,9 @@ take what the owner emits (they read the file, the exit code, the stdout). A
 call is one row; a CLI's arguments and its exit code are two; a module that
 reads one file and writes another is two. `Channel` is closed — `cli` ·
 `exit-code` · `stdout` · `file` · `call` · `env` · `git` · `bytes` — and
-`Data` is the optional short alphabet or schema pointer (≤160 characters; no
-work-item id, no decision citation, no rationale connective; a named symbol or
-path must resolve). The owner is the producing component: the writer's for a
+`Data` is the interface's form (no work-item id, no decision citation, no
+rationale connective; a named symbol or path must resolve), authored until a
+file states its contract and generated from that body after (below). The owner is the producing component: the writer's for a
 generated file, the one a hand-edited file's header declares. A seam may
 name the bundle that carries it (`CarriedBy` — a constituent is still one
 owner and one channel), and a low-level seam may say the parent's tests cover
@@ -1401,7 +1401,14 @@ An LLR names no file, symbol or component: code points up with `Implements:`,
 and an LLR is placed at the owner of each IF its verifying TCs name (none:
 unplaced, counted, never refused). `gen_arch_map.py --contracts-doc` harvests them
 into a committed `interface-reference.md`, freshness-gated like the CLI
-reference; a declared seam with no body is listed there as unstated. The row
+reference; a declared seam with no body is listed there as unstated. **One
+home at a time:** until one file states its body, the row's `Data` cell is the
+contract; after, the whole body is the form and `trace.py --regen-forms`
+writes the cell from it, line breaks kept. The commit hook's
+`contract-handover` step and the merge slot report a stale cell, a body
+introduced unlike the cell or beside a cell change, and a body removed with no
+move or retirement; a crossing `call` row's form reads `request: ...; answer:
+...` and names no symbol (all warn-first). The row
 is the cross-validated link: it declares the seam and stops. **Mint
 header-first.** A work item that creates a module mints its seam rows and the
 module's stub header — marker and bodies — BEFORE any code, so a worker
