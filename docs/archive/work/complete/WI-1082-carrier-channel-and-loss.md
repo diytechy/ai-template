@@ -30,7 +30,9 @@ contract state every choice.
   RESYNC entry's first half.
 - `d6e7d0383`: Done-when 2, the write order, with LLR-165, TC-159, IF-103's
   contract sentence and the RESYNC entry completed.
-- The commit after it: this close-out.
+- `465ae411f`: this close-out.
+- `2bcc840da`: review round 1's fix; `0adeb66e4`: round 1's record.
+- The commit after it: round 2's record.
 
 **1. The channel fix (Done-when 1).** The interface-shape migration
 (`project-trajectory/scripts/migrate_carrier.py --if-shape`) rewrote a row
@@ -266,8 +268,11 @@ entry anchored at 11b29c30f...", `check_docs.py` reported no broken link,
 and the six modules reading the pack (`tests/test_resync_pack.py`,
 `tests/test_check_resync.py`, `tests/test_kit_path_invariant.py`,
 `tests/test_generated_newlines.py`, `tests/test_held_rung_doctrine.py`,
-`tests/test_migrate_carrier.py`) ran `96 passed in 56.84s`. A narrow round 2
-over the fix is the coordinator's.
+`tests/test_migrate_carrier.py`) ran `96 passed in 56.84s`.
+
+**Review round 2** (narrow, over `465ae411f..0adeb66e4`, round 1's finding
+and the coordinator's ruling prepended): OpenAI Sol `VERDICT: APPROVE
+findings=0`; Gemini Hydrogen `VERDICT: APPROVE findings=0`.
 
 ## Context
 

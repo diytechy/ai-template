@@ -56,6 +56,8 @@ record, the red-first lines, the breakage runs and the acts owed.
   list those files from a `--check` run's `<source> -> <file>` lines, move
   each aside, rerun clean, and diff each against its kept copy. Nothing
   else changed. `check_resync` OK; the pack-reading modules `96 passed in
-  56.84s`. A narrow round 2 is the coordinator's.
+  56.84s`.
+- **Review round 2** (narrow, over the fix): Sol and Hydrogen APPROVE,
+  findings=0.
 - Deferred open items: none — the operator owes no decision from this row;
   the four amended rows go to the next sitting as owed acts.
