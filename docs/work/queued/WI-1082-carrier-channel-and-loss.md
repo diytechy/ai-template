@@ -8,6 +8,7 @@ needs = []
 buildtier = "medium"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -45,10 +46,29 @@ likeliest.
 **Choices settled at filing.** A row carrying a channel and a retired cell
 keeps its own channel and gains no seeded one; its retired cells go and its
 owner is derived as for a row with no channel, and its report line says
-which channel it kept. A writing run converts and compares every registry
-in memory first and writes none of them when any comparison finds a loss,
-so a repository is never left with some registries converted and others
-not; the run's findings and exit code are as today.
+which channel it kept. A writing run of the default converting mode
+converts and compares every registry it converts in memory first, and
+writes none of them when any comparison finds a loss, so a loss found by
+that comparison never leaves some registries converted and others not;
+the run's findings and exit code are as today.
+
+**One row, two deliverables, in this order** (critique, 2026-11-28): (1)
+the interface-shape mode's channel fix, first, since one such row stops
+every other row's migration; (2) the default converting mode's write
+order. They stay one row because both are modes of the one carrier
+migration command, in one module with one test module and one RESYNC
+entry; split, they would be two branches serialized on the same file.
+
+**Coverage bound** (PROCESS.md §6, "Review threat model"): the promises
+cover registries a supported workflow or an earlier kit version wrote,
+and those an adopter wrote by hand in a shape the kit's templates
+describe, as an adoption or re-sync run meets them. A registry
+hand-edited into a shape no template or kit version wrote, and a write
+that fails part-way (the disk, the permissions), are outside it.
+
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1082.md`): `planmode` is
+`single`.
 
 ## Done-when
 
@@ -60,10 +80,11 @@ not; the run's findings and exit code are as today.
       registry reads back without error, and a registry mixing all three
       row kinds (no channel, a channel with retired cells, the current
       shape) migrates every row, red first against today's duplicate key.
-- [ ] A writing conversion run that finds a loss in any registry writes no
-      registry, and its findings and exit code are unchanged; a run that
-      finds none writes every converted registry as today. Red first:
-      today's run leaves the lossy file written.
+- [ ] A writing run of the default converting mode whose in-memory
+      comparison finds a loss in any registry it converts writes none of
+      them, and its findings and exit code are unchanged; a run that finds
+      none writes every converted registry as today. Red first: today's
+      run leaves the lossy file written.
 - [ ] LLR-531 and LLR-165 state the new behaviour, amended in text only
       under the row rules, every clause they state kept unless the code no
       longer enforces it; TC-629 and TC-159 state the new cases and name

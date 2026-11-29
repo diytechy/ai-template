@@ -8,6 +8,7 @@ needs = ["WI-1077"]
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -37,10 +38,22 @@ which record to fix; the integrity class still counts it, so the summary's
 counts, the exit code and what each flag gates are unchanged. Only the
 duplicate line goes.
 
+**Coverage bound** (critique, 2026-11-28; PROCESS.md §6, "Review threat
+model"): a run gates the acceptance record when its arguments carry
+`--strict`, `--strict-integrity`, or both; every other argument set the
+harness, the hook or the documented commands pass keeps WI-1077's output.
+The promise covers acceptance records a supported workflow writes and the
+kit's own routes; a hand-edited record is outside it beyond printing each
+finding once.
+
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1083.md`): `planmode` is
+`single`.
+
 ## Done-when
 
-- [ ] Under each flag that gates the acceptance record, each of its
-      findings prints exactly one line, `FINDING (acceptance record)`
+- [ ] On a run carrying `--strict`, `--strict-integrity` or both, each
+      acceptance-record finding prints exactly one line, `FINDING (acceptance record)`
       followed by its message, and no `FINDING (integrity)` line repeats
       it; every other integrity finding still prints as `FINDING
       (integrity)`. The summary line's counts and the exit code are

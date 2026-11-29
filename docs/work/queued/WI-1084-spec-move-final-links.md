@@ -8,6 +8,7 @@ needs = []
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 4
+planmode = "single"
 +++
 
 ## Context
@@ -45,6 +46,18 @@ and one that resolves from neither is rebased as today too (the link check
 then reports it). The alternative, a close-out rule that Deliverable links
 be written for the spec's current location, leaves the trap for every
 closing session and is not taken.
+
+**Coverage bound** (critique, 2026-11-28; PROCESS.md §6, "Review threat
+model"): a target resolves from a directory when the path it names exists
+on the filesystem the move runs on. The promise covers moves the kit's
+routes and its command line make, over links a session writes in a spec.
+A link that resolves only through a case-insensitive match or a symbolic
+link, a link hand-edited between the check and the move, and a target
+created or deleted while the move runs are outside it.
+
+Critiqued 2026-11-28 (Sol and Hydrogen;
+`docs/reviews/2026-11-28-scope-critiques/WI-1084.md`): `planmode` is
+`single`.
 
 ## Done-when
 
