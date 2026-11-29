@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-11-16 (db12d3857)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-11-24 (86cb4f806)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (674816165)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-11-28 (674816165)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-11-28 (1642abda7)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-11-28 (1642abda7)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 205, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 206, dated 2026-11-28; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,27 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 3 chain(s): SR-006, SR-157, SR-205</summary>
-
-## SR-006 — Gate/tier harness enforces required steps
-
-> **Requirement.** The delivered harness shall run the required steps of the gate that must next be passed (the strictness selector cached in docs/stage) and fail that gate when a required tool is missing, reporting SKIP(missing) rather than silently passing — and, on a claimed work branch (one whose history holds a docs/work/active/<branch>/ claim), SKIP its generated-artifact freshness steps with a stated trunk-lane reason, generated artifacts being trunk-only, while every non-freshness step still runs.
-
-> **Rationale.** Realizes SN-004 (gates enforce their stage's checks), SN-008 (no false pass) and the dissolved edge expectation that a missing tool fails, never skips. A sanctioned SKIP class of this harness's own step plan is not a second crossing observable, it is the same one qualified. The skip is not a weakening: a work branch cannot commit generated artifacts at all (concurrency-restructure §5.2), so demanding their freshness there would force the very conflict the rule deletes; the skip is reported, never silent, and any signal ambiguity resolves toward the full trunk checks.
-
-
-### TC TC-639 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-639
-- **Verifies**: LLR-242;LLR-516;IF-230
-- **Level**: Integration
-- **Method**: Run each of the assumption gate's four steps in process: the boundary half's step, the boundary arm's step, the architecture arm's step and the release half's step. Run each on an empty project tree, and on a tree holding only the policy file, which turns the gate on; then, for each registry a step reads, on a tree holding every other registry that step reads and none it does not read; then on a tree holding every registry the step reads and none it does not read, each present but holding no row, the needs file under its markdown carrier and the requirements under their comma-separated carrier. Run the boundary half's step as a process on a tree holding the needs file, a frame declaring one crossing and one requirement neither recorded coincident nor citing an assumption, and no assumptions registry, first with the gate's setting absent and then with the policy file turning the gate on.
-- **Tier**: Full
-- **Expected**: On the empty tree, and with the gate on, each step exits 0, prints no failure label, leaves the tree's files as they were, and prints before its summary line one line naming every registry it reads; that line is no finding. With one registry the step reads lacking, the line names that registry alone; with every registry the step reads present, each holding no row, the step exits 0 and prints no such line. The boundary half's step prints the requirement's finding as an advisory and exits 0 with the gate's setting absent, and as a failure line exiting 1 with the gate on; each run prints, between the finding and the summary line naming the step that ends it, one line naming the assumptions registry alone, and no other line.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_assumption_gate_absent.py; tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict
+<summary>Waiting for automated adjudication — 1 chain(s): SR-157</summary>
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 
@@ -58,41 +38,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 
 > **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
 
-
-### LLR LLR-421 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-421
-- **SR-Refs**: SR-157
-- **Title**: An interface whose reach through the rows constraining it and the cases naming it holds no executable test case is reported
-- **Detail**: An interface's reach is the design rows and system requirements whose constrains cell names it, the design rows and requirements a test case naming it verifies, and every test case naming it or verifying one of those rows, a constraining design row's cases including those of the design rows below it in the requirement tree, as a constraining requirement's include those of the design rows decomposing it. Each live interface whose reach holds no test case the harness runs, an observation case being one it does not run, is reported on a line of its own naming it, and each whose reach holds observation cases alone is reported as reached by observation alone. A count line gives the interfaces reached through a constraining design row, through a constraining requirement, through a naming test case alone, by observation alone, and not at all. The process settings' interface-check opt-out silences the findings and the count line, and with no live interface row there is neither. Each reported interface is a finding that fails the strict check.
-- **Rationale**: Every interface is pointed at by a requirement stating its behaviour or by a test case observing it, and reaches a test the harness runs that way; an interface no such test reaches is a contract nothing runs, so the strict check fails on it.
-- **TestRefs**: TC-531
-- **Status**: Drafted
-- **Phase**: 6
-
-### LLR LLR-422 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-422
-- **SR-Refs**: SR-157
-- **Title**: A test case naming an interface every row it verifies already constrains is reported
-- **Detail**: For each interface a test case's verifies cell names, the name repeats each verified design row or system requirement whose constrains cell includes that interface. The name is reported, naming the case, the interface and the rows, only when it repeats every design row and system requirement the case verifies: a case verifying neither repeats nothing, and a case verifying one row that constrains the interface beside a row or requirement that does not repeats nothing. Each reported name is a finding that fails the strict check, and the integrity check the commit hook runs does not report it.
-- **Rationale**: A test case names an interface only where it observes the behaviour at a different interface from the one its rows constrain; per pair, a row that constrains nothing still needs the name for its placement.
-- **TestRefs**: TC-532
-- **Status**: Drafted
-- **Phase**: 6
-
-### TC TC-531 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-531
-- **Verifies**: SR-157;LLR-421
-- **Level**: Integration
-- **Method**: Derive the reach and the route of six interfaces: one a design row constrains, one a requirement constrains whose design row a case verifies, one a case names beside the row it verifies, one only an observation case names, one no row or case reaches, and one that only a design row verified by an observation case constrains; then derive the reach of an interface only an observation case names beside a requirement a run case verifies; then run the strict check over the six-interface project. Run the strict check over a project neither of whose two interfaces any row or case reaches, again with the interface-check opt-out set, and over a project with no interface row. Run it over a project whose one interface a design row's run case reaches, then with a second interface nothing reaches, and over a project whose second interface only an observation case names beside an inspected requirement. Over two top-level design rows with children, derive the reach and the route of an interface the first constrains, whose only run case verifies its child, and of one the second constrains, whose only run case verifies its grandchild, each top-level row's own case being an observation case, and run the strict check; then, over a three-level tree, derive the reach and the route of an interface its top-level row constrains, its child and grandchild each verified by a run case, and of an interface an observation case names beside that row and its requirement, neither of which constrains it.
-- **Tier**: Smoke
-- **Expected**: Each interface's reach holds its constraining or observed rows and the cases verifying them; the routes are design row, requirement, case, observation, unreached and observation; the count line reads one, one, one, two and one; the unreached interface and then the two observation-only interfaces are each one finding naming it, the latter two as reached by observation alone, and the check exits 1; the interface the observation case names beside a requirement a run case verifies is reached through that case. The project whose two interfaces nothing reaches fails naming each, while its opted-out run and the project with no interface row print no coverage line and exit 0. The one-interface project passes with no finding; the added unreached interface, and the interface only an observation case names, are each the one finding, and the check exits 1. Over the two top-level rows, each interface holds in its reach the run case of the child or grandchild and is reached through a constraining design row, the count line reads two through a constraining design row and none by any other route, neither interface is a finding, and the check exits 0; over the three-level tree, the constrained interface holds the child's and grandchild's run cases and its route is design row, while the interface where the row and its requirement are only observed holds the observation case alone, not the run cases of the rows below, and its route is observation.
-- **Automated**: Yes
-- **Evidence**: tests/test_constrains.py::test_each_interface_reaches_a_run_case_through_a_constraining_row_or_a_naming_case; tests/test_constrains.py::test_the_interface_check_opt_out_silences_coverage; tests/test_constrains.py::test_a_requirement_a_naming_case_verifies_brings_its_run_cases_into_the_reach; tests/test_constrains.py::test_a_constraining_design_row_brings_the_cases_of_the_design_rows_below_it; tests/test_constrains.py::test_a_row_only_observed_at_an_interface_brings_its_own_cases_alone; tests/test_constrains.py::test_an_interface_reached_by_observation_alone_fails_the_strict_check; tests/test_constrains.py::test_an_unreached_interface_alone_fails_the_strict_check
-- **Status**: Drafted
-- **Phase**: 6
 
 ### TC TC-532 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
@@ -106,25 +51,5 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Evidence**: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair
 - **Status**: Drafted
 - **Phase**: 6
-
-## SR-205 — With the assumption gate on, the boundary rung requires accepted, active assumptions that reach their stakeholders
-
-> **Requirement.** Where the assumption gate is enabled, the delivered harness shall fail the boundary gate for each system requirement not recorded as coincident and not delivered jointly with a sibling that shares one of its needs, that cites no assumption, and for each requirement that cites an assumption which is not accepted, not active, does not reach the stakeholders of its needs, or is a fidelity assumption naming a surrogate that is not accepted.
-
-> **Rationale.** Without a gate the assumption rows are optional documentation: a requirement could cite a draft, a falsified premise or one landing nowhere its stakeholders are, and still pass. At the boundary rung only maturity can be judged, because test results do not exist until the harness has run; evidence is the release rung's question. The gate is opt-in because it asks for a written argument behind every requirement, a cost a small project may rightly decline.
-
-
-### TC TC-639 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-639
-- **Verifies**: LLR-242;LLR-516;IF-230
-- **Level**: Integration
-- **Method**: Run each of the assumption gate's four steps in process: the boundary half's step, the boundary arm's step, the architecture arm's step and the release half's step. Run each on an empty project tree, and on a tree holding only the policy file, which turns the gate on; then, for each registry a step reads, on a tree holding every other registry that step reads and none it does not read; then on a tree holding every registry the step reads and none it does not read, each present but holding no row, the needs file under its markdown carrier and the requirements under their comma-separated carrier. Run the boundary half's step as a process on a tree holding the needs file, a frame declaring one crossing and one requirement neither recorded coincident nor citing an assumption, and no assumptions registry, first with the gate's setting absent and then with the policy file turning the gate on.
-- **Tier**: Full
-- **Expected**: On the empty tree, and with the gate on, each step exits 0, prints no failure label, leaves the tree's files as they were, and prints before its summary line one line naming every registry it reads; that line is no finding. With one registry the step reads lacking, the line names that registry alone; with every registry the step reads present, each holding no row, the step exits 0 and prints no such line. The boundary half's step prints the requirement's finding as an advisory and exits 0 with the gate's setting absent, and as a failure line exiting 1 with the gate on; each run prints, between the finding and the summary line naming the step that ends it, one line naming the assumptions registry alone, and no other line.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_assumption_gate_absent.py; tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict
 
 </details>

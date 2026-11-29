@@ -3195,7 +3195,7 @@ title = "An interface whose reach through the rows constraining it and the cases
 detail = "An interface's reach is the design rows and system requirements whose constrains cell names it, the design rows and requirements a test case naming it verifies, and every test case naming it or verifying one of those rows, a constraining design row's cases including those of the design rows below it in the requirement tree, as a constraining requirement's include those of the design rows decomposing it. Each live interface whose reach holds no test case the harness runs, an observation case being one it does not run, is reported on a line of its own naming it, and each whose reach holds observation cases alone is reported as reached by observation alone. A count line gives the interfaces reached through a constraining design row, through a constraining requirement, through a naming test case alone, by observation alone, and not at all. The process settings' interface-check opt-out silences the findings and the count line, and with no live interface row there is neither. Each reported interface is a finding that fails the strict check."
 rationale = "Every interface is pointed at by a requirement stating its behaviour or by a test case observing it, and reaches a test the harness runs that way; an interface no such test reaches is a contract nothing runs, so the strict check fails on it."
 test_refs = "TC-531"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-422]
@@ -3204,7 +3204,7 @@ title = "A test case naming an interface every row it verifies already constrain
 detail = "For each interface a test case's verifies cell names, the name repeats each verified design row or system requirement whose constrains cell includes that interface. The name is reported, naming the case, the interface and the rows, only when it repeats every design row and system requirement the case verifies: a case verifying neither repeats nothing, and a case verifying one row that constrains the interface beside a row or requirement that does not repeats nothing. Each reported name is a finding that fails the strict check, and the integrity check the commit hook runs does not report it."
 rationale = "A test case names an interface only where it observes the behaviour at a different interface from the one its rows constrain; per pair, a row that constrains nothing still needs the name for its placement."
 test_refs = "TC-532"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-423]

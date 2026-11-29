@@ -4821,7 +4821,7 @@ tier = "Smoke"
 expected = "Each interface's reach holds its constraining or observed rows and the cases verifying them; the routes are design row, requirement, case, observation, unreached and observation; the count line reads one, one, one, two and one; the unreached interface and then the two observation-only interfaces are each one finding naming it, the latter two as reached by observation alone, and the check exits 1; the interface the observation case names beside a requirement a run case verifies is reached through that case. The project whose two interfaces nothing reaches fails naming each, while its opted-out run and the project with no interface row print no coverage line and exit 0. The one-interface project passes with no finding; the added unreached interface, and the interface only an observation case names, are each the one finding, and the check exits 1. Over the two top-level rows, each interface holds in its reach the run case of the child or grandchild and is reached through a constraining design row, the count line reads two through a constraining design row and none by any other route, neither interface is a finding, and the check exits 0; over the three-level tree, the constrained interface holds the child's and grandchild's run cases and its route is design row, while the interface where the row and its requirement are only observed holds the observation case alone, not the run cases of the rows below, and its route is observation."
 automated = "Yes"
 evidence = "tests/test_constrains.py::test_each_interface_reaches_a_run_case_through_a_constraining_row_or_a_naming_case; tests/test_constrains.py::test_the_interface_check_opt_out_silences_coverage; tests/test_constrains.py::test_a_requirement_a_naming_case_verifies_brings_its_run_cases_into_the_reach; tests/test_constrains.py::test_a_constraining_design_row_brings_the_cases_of_the_design_rows_below_it; tests/test_constrains.py::test_a_row_only_observed_at_an_interface_brings_its_own_cases_alone; tests/test_constrains.py::test_an_interface_reached_by_observation_alone_fails_the_strict_check; tests/test_constrains.py::test_an_unreached_interface_alone_fails_the_strict_check"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [test.TC-532]
@@ -5018,7 +5018,7 @@ method = "Run each of the assumption gate's four steps in process: the boundary 
 tier = "Full"
 expected = "On the empty tree, and with the gate on, each step exits 0, prints no failure label, leaves the tree's files as they were, and prints before its summary line one line naming every registry it reads; that line is no finding. With one registry the step reads lacking, the line names that registry alone; with every registry the step reads present, each holding no row, the step exits 0 and prints no such line. The boundary half's step prints the requirement's finding as an advisory and exits 0 with the gate's setting absent, and as a failure line exiting 1 with the gate on; each run prints, between the finding and the summary line naming the step that ends it, one line naming the assumptions registry alone, and no other line."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_assumption_gate_absent.py; tests/test_checker_census_driven.py::test_the_assumption_gate_names_its_absent_registry_and_keeps_its_verdict"
 
