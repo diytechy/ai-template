@@ -13,62 +13,68 @@ are merged, with the rows beside them (through WI-1085). The interface
 coverage and repeat checks fail `trace.py --strict` on trunk. Thirteen
 adjudication sittings have run; the thirteenth (WI-1086, ninth session)
 blessed all 11 amendments and accepted 4 rows, and no spine row differs from
-its recorded copy. The one `Drafted` spine row is TC-532 (returned; WI-1087).
-Next: the four rows in flight (§0), the fourteenth sitting, then F-5
+its recorded copy. The one `Drafted` spine row is TC-532 (returned; WI-1087 has merged its
+answer).
+Next: the three rows in flight (§0), the fourteenth sitting, then F-5
 (WI-1025). **Start at §0.**
 
-## 0. Resume here (2026-11-28, the ninth session, four builders in flight)
+## 0. Resume here (2026-11-28, end of the ninth session, three builders in flight)
 
-Trunk `refactor_again` is clean at this hand-off's commit. Four drill
-worktrees are open, each cut from `5c89676de` (WI-1083's from `b912c3250`),
-each with a builder sub-agent that may still be running or may have
-stopped: `D:/ai-template-wt-wi1083` (plan phase), `-wi1087` (direct
-build), `-wi1088` (plan phase), `-wi1089` (plan phase). **First run `git
-log --oneline -4` and `git status --short` in each**: a plan committed and
-a clean tree means the plan waits for approval; a close-out commit means
-the branch waits for review. The ninth session, like the eighth, ran from
-`C:\Projects`, not the repository root, at the operator's wish; commands ran
-through absolute paths and subshells (a `cd` into the repository that
-persists loads its root files: end every such command with `cd
-/c/Projects`).
+Trunk `refactor_again` is clean at this hand-off's commit. Three drill
+worktrees are open; their builder sub-agents belonged to the ninth session
+and may have stopped mid-step when it ended, so **first run `git log
+--oneline -5` and `git status --short` in each**, and treat uncommitted
+work as unreviewed (finish it from the brief, or discard it and redo the
+step). The briefs are in the ninth session's scratchpad (below). The
+ninth session, like the eighth, ran from `C:\Projects`, not the repository
+root, at the operator's wish; end every command that `cd`s into the
+repository with `cd /c/Projects`, or the session's working directory moves
+and the repository's root files load.
 
-1. **WI-1083** (a gated acceptance-record finding prints once, not again as
-   `FINDING (integrity)`; critiqued `11b29c30f`): approve its plan, build,
-   review (code: Sol; prose: Hydrogen), merge. Trunk shows the defect at
-   every first-acceptance act's pre-snapshot `trace.py --strict`. Ranges:
-   LLR 553 to 555, TC 653 to 655 (none expected).
-2. **WI-1087** (TC-532's positive requirement case; `planmode = "none"`,
-   the code already reads a requirement's constrains cell): review, merge;
-   TC-532 then goes to the next sitting. Range: TC 659 to 660 (none
-   expected).
-3. **WI-1088** (IF-075 and IF-271 to IF-275, each reached through a naming
-   case alone, gain a constraining design row; closes WI-1024's recorded
-   deviation from its fourth Done-when): approve its plan (the LLR-300
-   re-cut question and IF-075's parent SR are the calls), build cluster by
-   cluster, review, merge. Ranges: LLR 564 to 570, TC 664 to 670.
-4. **WI-1089** (the carrier converter refuses a row with an empty id and
-   compares an integer cell as the emitter trims it): approve its plan,
-   build, review, merge. Ranges: LLR 561 to 563, TC 661 to 663 (none
-   expected).
-5. **The fourteenth sitting**, once those land: TC-532 (first acceptance)
-   and every row WI-1083, WI-1088 and WI-1089 owe; recipe below and §3.7.
-6. **Then:** F-5 (WI-1025; F-4 has closed, so it is claimable; re-read its
+1. **WI-1083** (`D:/ai-template-wt-wi1083`, `maint/wi-1083`): the gated
+   acceptance-record finding prints once, not again as `FINDING
+   (integrity)`. Plan `b3d09366b` approved, D1 to D8 as proposed (the fix
+   in the gating printer; no row amended; the size ratchet re-stamped with
+   its measured figure). Building when the session ended. Next: close-out
+   if missing, review (code: Sol; prose: Hydrogen), merge. Brief:
+   `brief-1083.md`. Ranges: LLR 553 to 555, TC 653 to 655 (none expected).
+2. **WI-1089** (`D:/ai-template-wt-wi1089`, `maint/wi-1089`): the carrier
+   converter refuses a row with an empty id and compares an integer cell as
+   the emitter trims it. Plan `137ea2e7f`, rulings `319e76d68` (D1 to D13
+   confirmed; N-a, the need tier's id-less row, folded in only if its
+   reader exposes the row as the comma-separated readers do, else
+   recorded; N-b to N-d recorded). Both build commits are in (`05f8986aa`,
+   `15a6d1ac5`); the close-out may be missing. Next: close-out, review,
+   merge. Brief: `brief-1089.md`. Ranges: LLR 561 to 563, TC 661 to 663.
+3. **WI-1088** (`D:/ai-template-wt-wi1088`, `maint/wi-1088`): IF-075 and
+   IF-271 to IF-275 gain constraining design rows. In its plan phase; no
+   plan commit at the hand-off. Next: the plan (or re-launch the builder
+   from `brief-1088.md` if none), approval (the calls: LLR-300's re-cut and
+   IF-075's parent SR), build cluster by cluster, review, merge. Ranges:
+   LLR 564 to 570, TC 664 to 670.
+4. **The fourteenth sitting**, once those land: TC-532 (first acceptance,
+   WI-1087 merged `6569e83b9`) and every row WI-1083, WI-1088 and WI-1089
+   owe (WI-1089: LLR-165 and TC-159 again). Recipe below and §3.7; scratch
+   `sit/` tools (`scope.py`, `mkspec.py`, `prepare_sit.py`,
+   `record_sit.py`, `flip.py`, `close_1086.py`).
+5. **Then:** F-5 (WI-1025; F-4 has closed, so it is claimable; re-read its
    critique, `docs/reviews/2026-11-21-scope-critiques/WI-1025.md`, and
    re-measure before briefing, since F-4 moved much under it) and WI-1039
-   on a quiet box. Brief every builder from the scratchpad's briefs
-   (`brief-1083.md`/`brief-1089.md` for a planned row, `brief-1087.md` for a
-   direct one, `brief-1024-s5.md` for a slice; the shared tail is
-   `brief-tail.md`).
-7. **Reviewers** (§6, with the ninth session's ruling): when Sol's codex
-   usage is exhausted, code reviews and the code critic run on GPT-6 Luna
-   (`opencode-go/gpt-6-luna --variant low --agent plan`, one self-contained
-   brief by file reference, one opencode run at a time; scratch `mkluna.py`
-   turns a Sol brief into one), the record naming it as a stand-in for Sol
-   (operator, 2026-11-28). Sol's codex limit reset at 23:23 that night;
-   use Sol again when it answers.
+   on a quiet box.
+6. **Reviewers** (§6, with the ninth session's ruling): Sol answers again
+   (its codex limit ran out at 20:57 and reset at 23:23; WI-1087's review
+   ran on it). When Sol's usage is exhausted, code reviews and the code
+   critic run on GPT-6 Luna (`opencode-go/gpt-6-luna --variant low --agent
+   plan`, one self-contained brief by file reference, one opencode run at a
+   time; scratch `mkluna.py` turns a Sol brief into one), the record naming
+   it as a stand-in for Sol (operator, 2026-11-28).
+7. **Smoke after WI-1087's merge was not run on trunk.** The branch's
+   smoke passed (`4068 passed, 3 skipped`) and the merge changed only a
+   test and TC-532's text; run `run_menu.py smoke` once before the next
+   merge. Membership: 4,071 of `max-tests = 4235`.
 8. **For the operator:**
    - A push: the remote is at `ae0d328e2` (the seventh session's end);
-     trunk is ahead of it by the eighth and ninth sessions' commits (106 at
+     trunk is ahead of it by the eighth and ninth sessions' commits (110 at
      this hand-off's commit).
    - Scratch folders to delete by hand: `D:/rt*` (`D:/rt1024`, `D:/rt1072`,
      `D:/rt1075`, `D:/rt1077`, `D:/rt1078`, `D:/rt1081` to `D:/rt1089`,
@@ -78,6 +84,17 @@ persists loads its root files: end every such command with `cd
      `out_of_domain` become required. No design row carries either; the
      counts by channel are in WI-1024's Deliverable (138 constraining rows,
      all without).
+
+Scratch tools: the ninth session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/9b510dab-b02d-46f7-973c-76aa7275ec55/scratchpad`,
+which may be cleared; it holds copies of the eighth's tools too). New in
+the ninth: `rows_live.py <repo> <rev> <heading> <bundle>[,...] ID...`
+(append live rows to a review bundle), `mkluna.py` (a Sol brief made
+self-contained for Luna), `join_resync_1084.py`/`join_resync_1085.py` (a
+RESYNC keep-both join restoring the shared closing line), `brief-tail.md`
+(the briefs' shared row rules, close-out and builder rules), the briefs
+`brief-1081.md` to `brief-1089.md` and `brief-1024-s5.md`, and
+`crit8/write_crit8.py` (a critique record naming Luna for Sol).
 
 Not filed from the ninth session, for WI-1018's list or a later row: F-4's
 slice 4 §6 item 10 (nine interface contracts' stale wording: IF-001,
@@ -1699,3 +1716,10 @@ Append one line per step taken: the item, what happened, the commit.
   (the converter's empty-id row and padded integer) `b912c3250`; WI-1087 to
   WI-1089 critiqued by Luna and Hydrogen `5c89676de`. Building: WI-1083,
   WI-1088, WI-1089 (plans), WI-1087 (direct).
+- 2026-11-28 (ninth session, end): WI-1087 built (no code change; the new
+  test failed against a breakage that reads no requirement's constrains
+  cell), Sol (back after its reset) and Hydrogen APPROVE, merged
+  `6569e83b9`, regen `37040d7ed`. WI-1089 planned (`137ea2e7f`), rulings
+  sent, both build commits in; WI-1083's plan approved (`b3d09366b`);
+  WI-1088 in its plan phase. Hand-off written with the three builders in
+  flight.
