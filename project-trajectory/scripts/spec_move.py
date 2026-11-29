@@ -39,6 +39,12 @@ checkout is not silently relaid to LF (the WI-234/WI-337 lesson). The per-link
 DECISION is split out of each traversal (`_redirected_link_target` /
 `_rebased_link_target`) — the C901 lesson WI-288 paid for at complexity 11.
 
+The rebase half has one exception (WI-1084): a link that does not resolve
+from the moved file's old directory but does from its new one is left as
+written, since a closing session writes its Deliverable for the spec's final
+location. "Resolves" asks the tree the move runs on (`path_resolver`), the
+`#fragment` set aside, a path the same move vacated counting as existing.
+
 `expected_relink` is the pure oracle of the inbound half: what a file WOULD say
 after the redirect. `exact_relink` is the one exact reading over it, bytes
 against bytes: `integrate._abandoned_claim` uses it to recognise the relink
@@ -115,7 +121,39 @@ def _redirected_link_target(target, doc_dir, remap):
     return posixpath.relpath(dest, doc_dir or ".") + sep + frag
 
 
-def _rebased_link_target(target, old_dir, new_dir):
+def path_resolver(root, vacated=()):
+    """`resolves(rel) -> bool`: does the repo-relative posix path `rel` exist
+    in the tree at `root`, a path in `vacated` counting as existing (WI-1084)?
+
+    The existence question the rebase asks of a link's two resolutions, for
+    the move (`_rebase_moved_spec_links`, its sources as `vacated`) and for a
+    caller predicting it (`expected_rebase`). A file or a directory exists,
+    as the link check reads one; the path is taken literally (no
+    percent-decoding, no confinement to `root`). A path the same move vacated
+    counts because the question is "did this link resolve before the move?"
+    and the rebase runs after it: the file it names is gone from its old path
+    only because the ritual moved it, and the inbound half takes such a link
+    on to the new path. A lookup that raises (an odd name, an embedded NUL)
+    reads as not resolving, so one odd link is rebased as before and never
+    aborts the ritual.
+
+    Implements: SR-156, LLR-145
+    """
+    gone = {str(rel).replace("\\", "/") for rel in vacated}
+    base = Path(root)
+
+    def resolves(rel):
+        if rel in gone:
+            return True
+        try:
+            return (base / rel).exists()
+        except (OSError, ValueError):
+            return False
+
+    return resolves
+
+
+def _rebased_link_target(target, old_dir, new_dir, resolves=None):
     """The rewritten target for ONE link inside a file that MOVED, or None to
     leave it alone (WI-353).
 
@@ -129,12 +167,28 @@ def _rebased_link_target(target, old_dir, new_dir):
     Same exclusions as its mirror plus the root-relative one (see
     `_resolvable_link`). Everything else is resolved against the OLD directory
     and re-relativised against the NEW one; the `#fragment` and the link TEXT
-    survive untouched."""
+    survive untouched.
+
+    THE ONE EXCEPTION (WI-1084), asked only when `resolves` (a
+    `path_resolver`) is given: a link that does not resolve from the old
+    directory but does from the new one is left as written. A closing session
+    writes its Deliverable before the move and naturally for the spec's final
+    location, one directory deeper; resolving that link from the old directory
+    pushed it one deeper still, broken from both places (WI-1077's close). The
+    old directory is asked first, so a link resolving from both is rebased as
+    before, and one resolving from neither is rebased as before for the link
+    check to report. Without `resolves`, every such link is rebased."""
     parts = _resolvable_link(target, skip_absolute=True)
     if parts is None:
         return None
     base, sep, frag = parts
     resolved = posixpath.normpath(posixpath.join(old_dir, base))
+    if (
+        resolves is not None
+        and not resolves(resolved)
+        and resolves(posixpath.normpath(posixpath.join(new_dir, base)))
+    ):
+        return None
     new = posixpath.relpath(resolved, new_dir or ".")
     if new == base:
         return None
@@ -192,8 +246,15 @@ def _rebase_moved_spec_links(root, moves):
     short — demonstrated 2026-07-28 archiving WI-328's spec by hand
     (`check_docs` went from OK to SIX broken links on the spot) and again by
     WI-391 REVIEW-A after the machinery died. Runs on the destination file,
-    after the move. Returns the destination paths rewritten."""
+    after the move. Returns the destination paths rewritten.
+
+    Every decision asks the tree at `root` through one `path_resolver`, with
+    every source of `moves` counted as existing (WI-1084): asked after the
+    move, the old-directory question then sees all the pre-move tree held, so
+    a link to the moved file itself, or to a sibling moved in the same call,
+    is rebased as before and the inbound half redirects it."""
     touched = []
+    resolves = path_resolver(root, [src for src, _dest in moves])
     for src, dest in moves:
         old_dir = posixpath.dirname(src)
         new_dir = posixpath.dirname(dest)
@@ -202,7 +263,7 @@ def _rebase_moved_spec_links(root, moves):
         changed = _rewrite_md_links(
             Path(root) / dest,
             lambda target, _old=old_dir, _new=new_dir: _rebased_link_target(
-                target, _old, _new
+                target, _old, _new, resolves
             ),
         )
         if changed:
@@ -329,20 +390,29 @@ def exact_relink(old, new, rel, remap):
     return want != text and want.encode("utf-8") == new
 
 
-def expected_rebase(text, old_dir, new_dir):
+def expected_rebase(text, old_dir, new_dir, resolves=None):
     """What `text`, moved from posix directory `old_dir` to `new_dir`, WOULD say
     after the outbound rebase — the pure oracle of that half, the mirror of
     `expected_relink`.
 
+    Handed the move's own existence answers (`resolves`, a `path_resolver`
+    over the tree the move ran on with its source counted), it returns exactly
+    what the ritual's rebase writes, the destination-only exception included
+    (WI-1084); it asks nothing of disk unless the predicate does. Handed none,
+    it is the rule without a tree: every rebasable link is rebased.
+
     Text-in, text-out, so a caller that moves CONTENT rather than a file uses
     the same per-link decision the ritual does: `trunk_step.rebase_links`
-    lands a `docs/log.d/` fragment in `docs/log.md` through it (WI-821; it was
-    a local copy of `_rebased_link_target` and `rewrite_text`).
+    lands a `docs/log.d/` fragment in `docs/log.md` through it, with no
+    predicate (WI-821; it was a local copy of `_rebased_link_target` and
+    `rewrite_text`). A fragment is link-checked where it is written, so its
+    links are right from `docs/log.d/` and need no tree.
 
     Implements: SR-156, LLR-145
     """
     return rewrite_text(
-        text, lambda target: _rebased_link_target(target, old_dir, new_dir)
+        text,
+        lambda target: _rebased_link_target(target, old_dir, new_dir, resolves),
     )
 
 

@@ -403,7 +403,9 @@ def test_claim_runs_the_link_aware_move_ritual(tmp_path):
     the backlog plan's inbound row links, and WI-391 REVIEW-A measured a bare
     move reproducing both halves of the defect. The move, the inbound redirect
     and the outbound rebase land in the ONE claim commit, so no two-thirds
-    state can reach trunk."""
+    state can reach trunk.
+
+    Implements: TC-139"""
     root = claim_repo(tmp_path)
     spec = root / "docs" / "work" / "queued" / "WI-401-widget.md"
     spec.write_text(
@@ -467,7 +469,9 @@ def test_a_crashed_claim_that_relinked_docs_is_still_re_cut(tmp_path):
     M-status markdown path whose new content is EXACTLY the redirect this claim
     would make. Without that clause the ritual would break the crashed-claim
     re-cut, and a crash between `git branch` and the trunk advance would be
-    back to hand repair."""
+    back to hand repair.
+
+    Implements: TC-139"""
     root = claim_repo(tmp_path)
     (root / "docs" / "log.md").write_text(
         "planned: [WI-401](work/queued/WI-401-widget.md)\n",
@@ -489,7 +493,9 @@ def test_a_crashed_claim_that_relinked_docs_is_still_re_cut(tmp_path):
 def test_an_md_edit_that_is_not_the_relink_still_convicts(tmp_path):
     """The narrowing that keeps the new clause honest: an .md modification the
     relink oracle cannot reproduce byte-for-byte is somebody's WORK, and the
-    branch holding it is a collision, never an abandoned claim to delete."""
+    branch holding it is a collision, never an abandoned claim to delete.
+
+    Implements: TC-139"""
     root = claim_repo(tmp_path)
     (root / "docs" / "log.md").write_text(
         "planned: [WI-401](work/queued/WI-401-widget.md)\n",

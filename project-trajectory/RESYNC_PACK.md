@@ -13078,6 +13078,39 @@ Nothing to do if every converting run you kept ended `round-trip clean.`
 
 **Project-owned files — edit:** none.
 
+### The spec move leaves a moved spec's own link that resolves only from its destination as written [since 11b29c30f]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** `scripts/spec_move.py` still re-relativises a moved
+file's own relative links against its new directory, except a link that
+does not resolve from the old directory but does from the new one: that
+link is now left as written. A link resolves when the path it names, its
+`#fragment` set aside, exists in the tree the move runs on; a path the same
+move vacates counts as existing, so a link to the moved file itself or to a
+sibling it moves still ends at that file's new path. A link resolving from
+the old directory, or from neither, is rebased exactly as before, so a spec
+whose links were all written for where it sat moves as it did. Your closing
+sessions see it at a close: a `## Deliverable` link written for
+`docs/archive/work/complete/`, one directory deeper than
+`docs/work/queued/`, which the close move used to push one directory deeper
+still (broken from both places), now survives the move and passes the link
+check. `spec_move.expected_rebase` takes an optional `resolves` predicate;
+without one it rebases every link as before, which is what
+`scripts/trunk_step.py`'s log compile still does. The inbound redirect is
+unchanged.
+
+**What to do.** Nothing. A closing session that wrote its Deliverable links
+for the spec's queued location, or fixed them by hand after the move, may
+keep doing so; links written for the final location now work too. A script
+of yours that predicts a move's own rewrite with `spec_move.expected_rebase`
+passes `resolves=spec_move.path_resolver(root, [src])` over the tree the
+move ran on.
+
+**Kit-owned files — overwrite:** `scripts/spec_move.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

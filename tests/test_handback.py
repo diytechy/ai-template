@@ -372,7 +372,9 @@ def test_the_return_move_runs_the_link_aware_ritual(tmp_path):
     archival run (WI-288/WI-353, rehomed in spec_move.py). `partial/` is one
     directory SHALLOWER than active/<branch>/, so a closed spec's own links
     must shorten, and every inbound link written against the active path must
-    follow it back — in the same close commit, never as residue."""
+    follow it back — in the same close commit, never as residue.
+
+    Implements: TC-139"""
     # The link sits in the Deliverable section: the registry loaders drop a
     # spec whose body prose lives under no recognised heading.
     body = spec_text("WI-401", deliverable="See [the log](../../log.md).")
