@@ -5,6 +5,9 @@ cut from `refactor_again` at `11b29c30f`. `planmode = "single"`: this commit
 carries the plan alone, and nothing else changes until the coordinator's
 go-ahead.
 
+**Coordinator's rulings:** decisions 1 to 11 (section 8) confirmed as
+proposed, 2026-11-28; the build proceeds from this revision.
+
 Read in full: the spec `docs/work/queued/WI-1084-spec-move-final-links.md`,
 its coverage bound included; its scope critique
 `docs/reviews/2026-11-28-scope-critiques/WI-1084.md`; its specref, WI-1077's

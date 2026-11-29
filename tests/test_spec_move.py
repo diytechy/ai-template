@@ -218,6 +218,189 @@ def test_the_rebase_preserves_crlf(tmp_path):
     assert "\n" not in out.replace("\r\n", ""), "a lone LF was introduced"
 
 
+# --- a link written for the destination (WI-1084) -------------------------------
+
+QUEUED = "docs/work/queued/WI-1-x.md"
+COMPLETE = "docs/archive/work/complete/WI-1-x.md"
+# Written for the spec's FINAL location: from complete/ these reach docs/plans/,
+# from queued/ (one directory shallower) they climb out of docs/ altogether.
+_FINAL = (
+    "- final: [a](../../../plans/WI-1/plan.md)\n"
+    "- final with fragment: [b](../../../plans/WI-1/plan.md#p)\n"
+)
+# Written for where the spec sits, resolving from both directories, and from
+# neither.
+_ASIDE = (
+    "- source: [c](../../plans/WI-1/plan.md)\n"
+    "- source with fragment: [d](../../plans/WI-1/plan.md#p)\n"
+    "- both: [e](../../log.md)\n"
+    "- neither: [f](../../plans/WI-9/gone.md)\n"
+)
+
+
+def _closing_tree(root, body):
+    """A queued spec carrying `body`, the plan its links name, a log linking the
+    spec, and an archive log so `../../log.md` resolves from both queued/
+    (docs/log.md) and complete/ (docs/archive/log.md)."""
+    (root / "docs" / "plans" / "WI-1").mkdir(parents=True)
+    (root / "docs" / "plans" / "WI-1" / "plan.md").write_text("# P\n", encoding="utf-8")
+    (root / "docs" / "archive").mkdir(parents=True)
+    (root / "docs" / "archive" / "log.md").write_text(
+        "# Archive log\n", encoding="utf-8"
+    )
+    (root / "docs" / "log.md").write_text(
+        "# Log\n\nsee [the row](work/queued/WI-1-x.md)\n", encoding="utf-8"
+    )
+    (root / "docs" / "work" / "queued").mkdir(parents=True)
+    (root / QUEUED).write_text("# WI-1\n\n" + body, encoding="utf-8")
+
+
+def _raw(path):
+    """A file's text with its line endings as written."""
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        return fh.read()
+
+
+def test_a_link_written_for_the_destination_is_left_as_written(tmp_path):
+    """WI-1084, the WI-1077 close: a closing session writes its Deliverable
+    before the move, naturally for the spec's final location, one directory
+    deeper than queued/. Such a link does not resolve from queued/ but does
+    from complete/, so the move leaves it as written, fragment and all; it
+    used to be rebased one directory deeper still, broken from both places.
+    The real link check then finds nothing broken, and the inbound half is
+    unchanged: the log's link follows the spec."""
+    _closing_tree(tmp_path, _FINAL)
+    touched, err = sm.move_spec(tmp_path, QUEUED, COMPLETE)
+    assert err is None, err
+    text = (tmp_path / COMPLETE).read_text(encoding="utf-8")
+    assert "[a](../../../plans/WI-1/plan.md)" in text, text
+    assert "[b](../../../plans/WI-1/plan.md#p)" in text, text
+    log = (tmp_path / "docs" / "log.md").read_text(encoding="utf-8")
+    assert "[the row](archive/work/complete/WI-1-x.md)" in log, log
+    proc = run_py([SCRIPTS / "check_docs.py", "--root", tmp_path], cwd=tmp_path)
+    assert "0 broken" in proc.stdout + proc.stderr, proc.stdout + proc.stderr
+
+
+def test_a_link_resolving_from_the_source_or_from_neither_is_rebased_as_today(
+    tmp_path,
+):
+    """WI-1084: only a link that resolves from the destination ALONE is left.
+    One resolving from the source is rebased as before, fragment carried; one
+    resolving from both is rebased too, because the source is asked first
+    (asking the destination first would leave `../../log.md` pointing at
+    docs/archive/log.md); one resolving from neither is rebased as before and
+    left for the link check to report."""
+    _closing_tree(tmp_path, _ASIDE)
+    touched, err = sm.move_spec(tmp_path, QUEUED, COMPLETE)
+    assert err is None, err
+    text = (tmp_path / COMPLETE).read_text(encoding="utf-8")
+    assert "[c](../../../plans/WI-1/plan.md)" in text, text
+    assert "[d](../../../plans/WI-1/plan.md#p)" in text, text
+    assert "[e](../../../log.md)" in text, text
+    assert "[f](../../../plans/WI-9/gone.md)" in text, text
+
+
+def test_the_rebase_oracle_agrees_with_the_move_over_the_same_tree(tmp_path):
+    """WI-1084: `expected_rebase`, handed the move's own existence answers
+    (`path_resolver` over the tree the move ran on, the vacated source
+    counted), returns exactly what the rebase wrote, in each case: the
+    destination-only links left, the others rebased, and a self link whose
+    old path, read from the new directory, names another existing file.
+    Handed none, it is the rule without a tree: no link is left for
+    resolving from the destination alone."""
+    root = tmp_path / "close"
+    _closing_tree(root, _FINAL + _ASIDE)
+    source = _raw(root / QUEUED)
+    touched, err = sm.move_spec(root, QUEUED, COMPLETE)
+    assert err is None, err
+    moved = _raw(root / COMPLETE)
+    old, new = "docs/work/queued", "docs/archive/work/complete"
+    resolves = sm.path_resolver(root, [QUEUED])
+    assert sm.expected_rebase(source, old, new, resolves=resolves) == moved
+    blind = sm.expected_rebase(source, old, new)
+    differ = [(b, m) for b, m in zip(blind.splitlines(), moved.splitlines()) if b != m]
+    assert differ == [
+        (
+            "- final: [a](../../../../plans/WI-1/plan.md)",
+            "- final: [a](../../../plans/WI-1/plan.md)",
+        ),
+        (
+            "- final with fragment: [b](../../../../plans/WI-1/plan.md#p)",
+            "- final with fragment: [b](../../../plans/WI-1/plan.md#p)",
+        ),
+    ], differ
+
+    # The vacated source counts: placed by hand, then the rebase alone, so the
+    # oracle is compared with what the rebase wrote before any redirect.
+    root = tmp_path / "archival"
+    (root / "docs" / "specs").mkdir(parents=True)
+    (root / "docs" / "archive" / "specs").mkdir(parents=True)
+    (root / "docs" / "archive" / "specs" / "X.md").write_text(
+        "# An older archive\n", encoding="utf-8"
+    )
+    src, dest = "docs/specs/X.md", "docs/archive/specs/X.2026-01-01.md"
+    (root / src).write_text("- self: [me](X.md)\n", encoding="utf-8")
+    source = _raw(root / src)
+    (root / src).replace(root / dest)
+    assert sm._rebase_moved_spec_links(root, [(src, dest)]) == [dest]
+    want = sm.expected_rebase(
+        source,
+        "docs/specs",
+        "docs/archive/specs",
+        resolves=sm.path_resolver(root, [src]),
+    )
+    assert want == _raw(root / dest)
+    assert "[me](../../specs/X.md)" in want, want
+
+
+def test_a_link_to_a_path_the_move_vacates_counts_as_resolving_from_the_source(
+    tmp_path,
+):
+    """WI-1084: a link to the moved file itself, or to a sibling the same call
+    moves, resolves from the old directory to a path the move vacated, which
+    counts as existing, so it is rebased as before and the inbound half takes
+    it to the destination. Asked of the after-move tree alone, the dated
+    archival's self link `X.md` would resolve from the new directory only, to
+    an OLDER archive of the same stem, and be left pointing at the wrong
+    file."""
+    root = tmp_path / "archival"
+    (root / "docs" / "specs").mkdir(parents=True)
+    (root / "docs" / "archive" / "specs").mkdir(parents=True)
+    (root / "docs" / "archive" / "specs" / "X.md").write_text(
+        "# An older archive\n", encoding="utf-8"
+    )
+    (root / "docs" / "specs" / "X.md").write_text(
+        "- self: [me](X.md)\n", encoding="utf-8"
+    )
+    dest = "docs/archive/specs/X.2026-01-01.md"
+    touched, err = sm.move_spec(root, "docs/specs/X.md", dest)
+    assert err is None, err
+    text = (root / dest).read_text(encoding="utf-8")
+    assert "[me](X.2026-01-01.md)" in text, text
+
+    # Two siblings moved in one call: both placed, then the rebase and the
+    # redirect over the pair, as the ritual runs them.
+    root = tmp_path / "siblings"
+    (root / "docs" / "work" / "queued").mkdir(parents=True)
+    (root / "docs" / "archive" / "work" / "complete").mkdir(parents=True)
+    a_src, a_dest = QUEUED, COMPLETE
+    b_src = "docs/work/queued/WI-2-b.md"
+    b_dest = "docs/archive/work/complete/WI-2-b.md"
+    (root / a_src).write_text(
+        "- sibling: [b](WI-2-b.md)\n- again: [b2](./WI-2-b.md#x)\n",
+        encoding="utf-8",
+    )
+    (root / b_src).write_text("# B\n\n## X\n", encoding="utf-8")
+    (root / a_src).replace(root / a_dest)
+    (root / b_src).replace(root / b_dest)
+    moves = [(a_src, a_dest), (b_src, b_dest)]
+    sm._rebase_moved_spec_links(root, moves)
+    sm._relink_inbound_links(root, moves)
+    text = (root / a_dest).read_text(encoding="utf-8")
+    assert "[b](WI-2-b.md)" in text, text
+    assert "[b2](WI-2-b.md#x)" in text, text
+
+
 # --- the guard and its mutation twin (the WI-393 deliverable's own checks) ---------
 
 
@@ -452,11 +635,19 @@ def _seeded_repo(repo):
 def test_inside_a_git_repo_the_move_is_a_staged_git_mv(tmp_path):
     """`git mv` inside the worktree so the caller's `git add -A` (or the CLI
     user's closing commit) stages the move as a move; a plain rename is the
-    fallback for an untracked file or a non-repo tree (the WI-287 shape)."""
+    fallback for an untracked file or a non-repo tree (the WI-287 shape).
+
+    Every file the ritual rewrote is staged with the move (WI-1084, the
+    LLR-145 clause "every rewritten file is staged with the move"): the log's
+    redirected link and the moved file's rebased links sit in the index, and
+    nothing the ritual wrote is left unstaged beside it."""
     skip_without_env_gates("git")
     repo = tmp_path
     _git = _seeded_repo(repo)
     _spec_with_links(repo)
+    (repo / "docs" / "log.md").write_text(
+        "# Log\n\n## Anchor\n\nsee [spec](specs/WI-001.md)\n", encoding="utf-8"
+    )
     _git("add", "-A")
     _git("commit", "-qm", "seed")
     touched, err = sm.move_spec(repo, "docs/specs/WI-001.md", ARCHIVED)
@@ -464,6 +655,10 @@ def test_inside_a_git_repo_the_move_is_a_staged_git_mv(tmp_path):
     tracked = _git("ls-files").split()
     assert ARCHIVED in tracked
     assert "docs/specs/WI-001.md" not in tracked
+    assert "docs/log.md" in touched
+    staged = _git("diff", "--cached", "--name-only").split()
+    assert "docs/log.md" in staged and ARCHIVED in staged, staged
+    assert _git("diff", "--name-only").split() == [], "ritual residue left unstaged"
 
 
 def test_the_move_stages_the_working_tree_content_not_the_stale_index_blob(tmp_path):
