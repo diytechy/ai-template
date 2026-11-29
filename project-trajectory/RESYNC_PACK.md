@@ -13218,12 +13218,12 @@ cell in its column's type, so a conversion it made holds none.
 
 **Project-owned files — edit:** none.
 
-### The carrier conversion refuses a row with an empty id cell [since 5c89676de]
+### The carrier conversion refuses a row with an empty id cell, and no longer refuses a padded integer cell [since 5c89676de]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
 **What changed.** The default converting mode of `scripts/migrate_carrier.py`,
-`--check` and writing alike, refuses a loss it passed.
+`--check` and writing alike, changes two verdicts.
 
 **A row with an empty id cell is now refused.** A row of a comma-separated
 registry, on the spine (`system-requirements.csv`,
@@ -13238,6 +13238,17 @@ cell`, for example `LOSSY - docs/requirements/system-requirements.csv: line
 line of nothing but commas is still skipped. A row with an empty id cell
 and cells past its header prints both lines.
 
+**A padded integer cell is no longer refused.** The script writes an
+integer column's cell (`Phase`, `MaxAge`, `SampleSize`, `MinWorkItems`)
+without the whitespace around it, `phase = 3` for ` 3 ` and `phase =
+"later"` for ` later `, but its round-trip comparison held the untrimmed
+cell and refused the conversion: `LOSSY - <registry> SR-001.phase: ' 3 ' ->
+'3'`. It now trims the source cell the same way before comparing, so such
+a cell converts clean. A value that does not survive is still refused, and
+its line now quotes the source cell trimmed (`'3' -> '4'`, where it printed
+`' 3 ' -> '4'`). A text cell's whitespace is still content, and a change to
+it is still refused.
+
 **What to do.** If a converting run now reports a row with an empty id
 cell, open that registry's `.csv` at the line it names. Give the row the id
 it should have, or delete the line if the registry should not hold it. Run
@@ -13251,7 +13262,9 @@ any: in a scratch copy of the repository, bring back each registry's `.csv`
 and run `python <kit>/scripts/migrate_carrier.py --root <scratch copy>
 --check`. Each `a row with an empty ... cell` line names a row your `.toml`
 lacks; carry its cells into the registry by hand, under the id it should
-have had. Nothing to do if no such line appears.
+have had. Nothing to do if no such line appears. A padded integer cell owes
+nothing: a conversion that went through held none, and one refused for its
+padding alone now converts.
 
 **Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
 

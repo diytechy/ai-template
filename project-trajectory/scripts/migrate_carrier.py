@@ -709,7 +709,15 @@ def _cell_finding(key, before, value):
     ref array and its joined string, re-derive the same text, so a comparison
     of text alone passed both. Otherwise its content is compared. An absent
     key is the empty cell, so a dropped value is a content change, never a
-    re-typing."""
+    re-typing.
+
+    An integer column's source cell is held trimmed, exactly as the emitter
+    trims it (WI-1089): the whitespace around such a cell is separator syntax,
+    written neither into the integer nor into the text it keeps when the cell
+    does not read as one. Compared untrimmed, ` 3 ` -> `3` was refused although
+    nothing was lost. A text cell's whitespace is content and stays."""
+    if key in INT_KEYS:
+        before = before.strip()
     after = _kitspine.value_to_cell(value)
     want, got = _declared_type(key, before), _toml_type(value)
     if value is not None and got != want:
