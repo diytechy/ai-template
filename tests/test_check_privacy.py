@@ -519,6 +519,63 @@ def test_an_author_identity_git_cannot_resolve_is_not_judged(
     assert "could not resolve the commit author identity" in err, err
 
 
+# A private key header, split so this file's own line is not a match.
+KEY_HEADER = "-----BEGIN RSA " + "PRIVATE KEY-----"
+
+
+def _located_in_process(root, monkeypatch, capsys, *argv):
+    """Run the scan's main in-process over `root` (secrets floor on, privacy
+    off, as an undeclared repo reads); return its exit code and the location
+    each finding line names."""
+    cp = load_script("check_privacy")
+    monkeypatch.setattr(cp, "_utf8_console", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["check_privacy.py", "--root", str(root), *argv])
+    code = cp.main()
+    out = capsys.readouterr().out
+    return code, [ln.split(": [", 1)[0] for ln in out.splitlines() if ": [" in ln]
+
+
+def test_a_leak_in_a_commit_message_file_is_located_at_its_message_line(
+    tmp_path, monkeypatch, capsys
+):
+    """Untagged until a design row states this location (WI-1025 slice 2)."""
+    # The commit being written has no id yet, so a leak in its message file is
+    # located at the message and its line, one line per leak.
+    msg = tmp_path / "MSG.txt"
+    body = "add config\n\n{0}\nwhy it changed\n{0}\n".format(KEY_HEADER)
+    msg.write_text(body, encoding="utf-8")
+    code, located = _located_in_process(
+        tmp_path, monkeypatch, capsys, "--message", str(msg)
+    )
+    assert code == 1
+    assert located == ["commit message:3", "commit message:5"], located
+
+
+@needs_git
+def test_a_leak_in_an_outgoing_commit_message_names_that_commit(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-586"""
+    # Each of two outgoing commits carries a leak in its message alone: each
+    # finding names its own commit (newest first, as git lists the range),
+    # not a file and line, and not the range.
+    init_repo(tmp_path)
+    stage(tmp_path, "a.txt", "clean\n")
+    assert git(tmp_path, "commit", "-m", "base").returncode == 0
+    base = git(tmp_path, "rev-parse", "HEAD").stdout.strip()
+    shas = []
+    for name in ("b.txt", "c.txt"):
+        stage(tmp_path, name, "clean\n")
+        message = "add {}\n\n{}\n".format(name, KEY_HEADER)
+        assert git(tmp_path, "commit", "-m", message).returncode == 0
+        shas.append(git(tmp_path, "rev-parse", "HEAD").stdout.strip())
+    code, located = _located_in_process(
+        tmp_path, monkeypatch, capsys, "--range", base + "..HEAD"
+    )
+    assert code == 1
+    assert located == ["commit " + shas[1][:9], "commit " + shas[0][:9]], located
+
+
 def test_the_sweep_off_a_checkout_skips_binary_files_and_tool_directories(scaffold):
     """Implements: TC-586"""
     set_privacy(scaffold)

@@ -49,8 +49,8 @@ Contract IF-018: the release checklist, Markdown: items - [ ] <ID> — <what to
 The default is `docs/release-checklist.md`; `--version` writes
 `docs/releases/checklist-<X>.md`, `--out` overrides the path, and `--phase`
 narrows the phases. What it collects is LLR-033's (the assumptions LLR-296's,
-the hygiene item LLR-255's). One statement stays here as prose pending the
-coordinator's ruling (WI-1025 slice 2, D7): the hygiene item says why the due
+the hygiene item LLR-255's). One statement stays here as prose granted by
+the coordinator (WI-1025 slice 2, D7): the hygiene item says why the due
 count could not be read when it cannot.
 """
 

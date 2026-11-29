@@ -61,3 +61,31 @@ def test_the_delivery_inventory_lists_a_skills_companion_file(tmp_path, monkeypa
         for rel in ("SKILL.md", COMPANION):
             pair = ("skills/two/" + rel, "{}/two/{}".format(spec["skills_dir"], rel))
             assert pair in conditional, pair
+
+
+def test_the_agent_layer_copy_is_write_once(tmp_path):
+    """Implements: TC-289"""
+    # LLR-279: "The agent layer's write-once copy for the chosen agents". In
+    # the code, write-once is `copy_if_new`: a destination already present is
+    # left as it stands and not reported created, while an absent one is
+    # copied byte for byte; a second materialization after the source moved
+    # rewrites nothing.
+    boot = load_script("bootstrap")
+    skill = _plant_skill(tmp_path / "kit")
+    dest = tmp_path / "dest"
+    landed = dest / ".claude" / "skills" / "two"
+    landed.mkdir(parents=True)
+    (landed / "SKILL.md").write_bytes(b"the project's own edit\n")
+    first = boot.materialize_agent_layer(
+        dest, ["claude"], [("two", skill / "SKILL.md")], False, False
+    )
+    assert ".claude/skills/two/SKILL.md" not in first, first
+    assert ".claude/skills/two/" + COMPANION in first, first
+    assert (landed / "SKILL.md").read_bytes() == b"the project's own edit\n"
+    assert (landed / COMPANION).read_bytes() == b"cited\n"
+    (skill / COMPANION).write_bytes(b"moved since\n")
+    again = boot.materialize_agent_layer(
+        dest, ["claude"], [("two", skill / "SKILL.md")], False, False
+    )
+    assert again == [], again
+    assert (landed / COMPANION).read_bytes() == b"cited\n"

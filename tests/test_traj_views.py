@@ -2011,3 +2011,24 @@ def test_a_needs_assumptions_come_in_the_order_its_requirements_first_cite_them(
     )
     view = load_script("traj_parse").need_assumptions(root)
     assert [a["id"] for a in view["SN-001"]["assumptions"]] == ["DA-002", "DA-001"]
+
+
+def test_a_falsified_assumption_keeps_its_colour_beside_its_label(tmp_path):
+    """Implements: TC-251"""
+    # WI-1025: LLR-258's "a falsified assumption carries a text label as well
+    # as its colour", the colour half. In SN-001's block the falsified DA-002's
+    # label sits in the flag element the page's style colours with the danger
+    # token, and the active DA-001 carries no flag at all.
+    from rendering import traj_views
+
+    by_need = load_script("traj_parse").need_assumptions(_view_repo(tmp_path))
+    details = {"SN-001": {}}
+    style, _script = traj_views.need_assumption_hooks(details, by_need)
+    items = {
+        item.split("</strong>", 1)[0]: item
+        for item in details["SN-001"]["assumptions"].split("<li><strong>")[1:]
+    }
+    assert '<strong class="da-flag">FALSIFIED</strong>' in items["DA-002"]
+    assert "da-flag" not in items["DA-001"] and "FALSIFIED" not in items["DA-001"]
+    (rule,) = re.findall(r"\.da-flag\{([^}]*)\}", style)
+    assert "color:var(--danger)" in rule, style

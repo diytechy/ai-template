@@ -69,8 +69,8 @@ Contract IF-170: the gate's decision log under the kit's output cache, UTF-8,
     word and the reason, tab-separated; a cache, never tracked
 
 The log is `subagent-gate.log` under the kit's `out/` cache. What is decided,
-printed and logged when is LLR-040's. One statement stays here as prose pending
-the coordinator's ruling (WI-1025 slice 2, D7): a payload's reason names the
+printed and logged when is LLR-040's. One statement stays here as prose granted
+by the coordinator (WI-1025 slice 2, D7): a payload's reason names the
 dial and the value it read (an override's names the override, an unparseable
 configuration's the parse failure).
 """

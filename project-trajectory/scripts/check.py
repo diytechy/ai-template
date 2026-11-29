@@ -138,7 +138,7 @@ IF-040 is the floor the pre-commit hook reads (`--run-steps a,b,...`, or
 `--run-step NAME` for one step); IF-197 is the commit-msg hook's, and its rule
 is `kitlib.provenance`'s. What each code means when is the constraining
 design rows' (LLR-006, LLR-516, LLR-247). Two statements stay here as prose
-pending the coordinator's ruling (WI-1025 slice 2, D7): the named steps run
+granted by the coordinator (WI-1025 slice 2, D7): the named steps run
 concurrently; and a finding names its location (the at-fault row and cell,
 `file:line`, or the module) unless it is population-level, the part of the
 reporting protocol LLR-516's rationale leaves to review.

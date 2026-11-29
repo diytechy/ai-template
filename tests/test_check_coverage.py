@@ -119,6 +119,30 @@ def test_module_percent_matches_exact_suffix_and_backslash(tmp_path):
     assert check.module_percent(percents, MOD) is None
 
 
+def test_report_keys_with_backslashes_or_a_leading_dot_match_the_census(tmp_path):
+    """Implements: TC-101"""
+    # coverage.py writes a file key in the platform's own form: backslash
+    # separators on Windows, a leading `./` (or `.\`) when the source was named
+    # relatively. The census declares forward-slash module paths, and each such
+    # key still matches its module once the report is read.
+    config = "project-trajectory/scripts/kitlib/config.py"
+    keyed = {
+        MOD.replace("/", "\\"): 80.0,
+        "./" + GATE: 45.0,
+        ".\\" + config.replace("/", "\\"): 60.0,
+    }
+    report = tmp_path / "c.json"
+    files = {k: {"summary": {"percent_covered": v}} for k, v in keyed.items()}
+    report.write_text(json.dumps({"files": files}), encoding="utf-8")
+    census = "{} 74\n{} 40\n{} 50\n".format(MOD, GATE, config)
+    floors = check.load_floors(_floors(tmp_path / "f", census))
+    assert check.evaluate(floors, check.load_report(report)) == [
+        (MOD, 74.0, 80.0, "OK"),
+        (GATE, 40.0, 45.0, "OK"),
+        (config, 50.0, 60.0, "OK"),
+    ]
+
+
 def test_evaluate_ok_fail_and_missing():
     floors = [(MOD, 74.0, 1), (GATE, 40.0, 2), ("gone.py", 50.0, 3)]
     percents = {MOD: 74.0, GATE: 39.9}  # gate just below, MOD exactly at floor

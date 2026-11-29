@@ -9,6 +9,7 @@ Implements: TC-014
 
 import json
 import re
+import sys
 
 from conftest import load_script, make_minimal_project, run_py
 
@@ -281,6 +282,76 @@ def test_the_no_budgets_no_metrics_and_baseline_update_runs_write_no_report(
     compared = run_py(["scripts/check_perf.py", "--tier", "full"], cwd=scaffold)
     assert compared.returncode == 0, compared.stdout + compared.stderr
     assert report.exists()
+
+
+# --- the comparison's lines, in-process -----------------------------------------
+
+
+def _docs_tree(root):
+    """The two directories the comparator reads under `--root`, and nothing
+    else: no scaffold is needed for a comparison's console lines."""
+    (root / "docs" / "requirements").mkdir(parents=True)
+    (root / "docs" / "test").mkdir(parents=True)
+    return root
+
+
+def _compare(root, monkeypatch, capsys, tier="full"):
+    """Run the comparator's main in-process over `root`; return its exit code
+    and its console lines."""
+    perf = load_script("check_perf")
+    monkeypatch.setattr(perf, "_utf8_console", lambda: None)
+    argv = ["check_perf.py", "--root", str(root), "--tier", tier]
+    monkeypatch.setattr(sys, "argv", argv)
+    try:
+        perf.main()
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    return code, capsys.readouterr().out.strip().splitlines()
+
+
+def test_a_warn_level_regression_beyond_tolerance_warns_and_does_not_fail(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-014"""
+    # Under its absolute budget but +20% over its baseline against a 10% band:
+    # the regression is judged at the row's own level, so a warn-level budget
+    # prints its WARN line naming the regression and the run exits 0.
+    root = _docs_tree(tmp_path)
+    write_budgets(root, pb_row("PB-001", 1000, tol="10%", gate="warn"))
+    write_baseline(root, {"PB-001": 500})
+    write_metrics(root, {"PB-001": 600})
+    code, lines = _compare(root, monkeypatch, capsys)
+    assert code == 0, lines
+    warn = "check_perf: WARN - PB-001 Metric PB-001: regressed vs baseline 500MiB"
+    assert warn in lines, lines
+    assert lines[-1].startswith("check_perf: OK - 1 in-tier budget(s): 0 fail, 1 warn")
+
+
+def test_a_failing_run_closes_on_a_fail_summary_counting_only_in_tier_budgets(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-014"""
+    # Three budgets in the run's tier (one failing, one warning, one with no
+    # measurement) and a fail-level breach in a higher tier: the last line is
+    # the FAIL summary, counting the three in-tier budgets and not the fourth.
+    root = _docs_tree(tmp_path)
+    write_budgets(
+        root,
+        pb_row("PB-001", 500, gate="fail", tier="Full"),
+        pb_row("PB-002", 500, gate="warn", tier="Full"),
+        pb_row("PB-003", 500, gate="warn", tier="Full"),
+        pb_row("PB-004", 500, gate="fail", tier="Release"),
+    )
+    write_metrics(root, {"PB-001": 560, "PB-002": 520, "PB-004": 900})
+    code, lines = _compare(root, monkeypatch, capsys)
+    assert code == 1, lines
+    report = root / "docs" / "test" / "perf-report.md"
+    assert lines[-1] == (
+        "check_perf: FAIL - 3 in-tier budget(s): 1 fail, 1 warn, "
+        "1 skip(no metric) -> {}".format(report)
+    ), lines
+    assert not [ln for ln in lines if "PB-004" in ln], lines
 
 
 def test_harness_runs_perf_at_g3(scaffold):

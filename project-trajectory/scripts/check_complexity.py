@@ -53,8 +53,8 @@ The parts, by name: `census(root, includes)`, `functions(tree)`,
 `read_baseline(path)`, `compare(over, old)` returning `(grew, improved)`,
 `source_paths(root, includes)`, and the constants `BASELINE` and
 `DEFAULT_THRESHOLD`. The readability report and the flag-axis count call them
-(LLR-256, LLR-261). One statement stays here as prose pending the coordinator's
-ruling (WI-1025 slice 2, D7): the readability report holds no copy of the two
+(LLR-256, LLR-261). One statement stays here as prose granted by the
+coordinator (WI-1025 slice 2, D7): the readability report holds no copy of the two
 constants either.
 
 Implements: SR-183, LLR-206

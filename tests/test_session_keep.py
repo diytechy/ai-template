@@ -12,8 +12,10 @@ Implements: TC-266, TC-268, TC-303
 """
 
 import errno
+import io
 import json
 import os
+import subprocess
 import threading
 import time
 import tomllib
@@ -1442,6 +1444,94 @@ def test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it(
     assert row["role"] == "KEEP-WARM" and row["source-event"] == "keep-warm"
     assert row["outcome"] == "COMPLETED" and row["context-pct"] == "11"
     assert _state(root)["pct"] == 11 and "lease" not in _state(root)
+
+
+class _Pipe:
+    """A fake child's stdin pipe: what was written, then "EOF" once closed."""
+
+    def __init__(self):
+        self.read = []
+        self.closed = threading.Event()
+
+    def write(self, text):
+        self.read.append(text)
+
+    def close(self):
+        self.read.append("EOF")
+        self.closed.set()
+
+
+class _PipedChild:
+    """A fake child under the real launch (`agent_session.run_session`): it
+    reads its stdin pipe, when it has one, to end-of-file, then exits 0 with
+    `stream` as its output."""
+
+    pid = 4244
+
+    def __init__(self, piped, stream):
+        self.stdin = _Pipe() if piped else None
+        self.stdout = io.StringIO(stream)
+        self.returncode = None
+
+    def wait(self, timeout=None):
+        if self.stdin is not None:
+            self.stdin.closed.wait(timeout)  # the feeder's close, not a clock
+        self.returncode = 0
+        return 0
+
+
+SLOT_TEMPLATE = (
+    "claude -p {prompt} --model {model} --output-format stream-json --verbose"
+)
+
+
+@pytest.mark.parametrize(
+    "template, stdin, read, prompt_in_argv",
+    [
+        pytest.param(
+            TEMPLATES["ANTHROPIC"], subprocess.PIPE, ["ack", "EOF"], False, id="no-slot"
+        ),
+        pytest.param(SLOT_TEMPLATE, subprocess.DEVNULL, None, True, id="prompt-slot"),
+    ],
+)
+def test_the_dispatchers_keep_warm_session_takes_its_prompt_on_stdin(
+    tmp_path, monkeypatch, template, stdin, read, prompt_in_argv
+):
+    """Implements: TC-026"""
+    # The dispatcher's own session, the keep-warm ping its tick starts, goes
+    # through the same launch as a worker's, down to a fake child: with no
+    # prompt slot the prompt arrives on stdin and then end-of-file; with one
+    # the prompt rides the command line and stdin is closed (DEVNULL). The
+    # runner resolves as a native executable, so the batch-shim refusal of a
+    # prompt-carrying argv does not apply.
+    monkeypatch.setattr(
+        svc.agent_session, "_windows_batch_executable", lambda *a, **k: ""
+    )
+    _adjudicate(tmp_path, ON, _claude_stream(10))
+    stream = _claude_stream(11, sid=_state(tmp_path)["session_id"])
+    launched = []
+
+    def spawn(argv, **kwargs):
+        child = _PipedChild(kwargs["stdin"] == subprocess.PIPE, stream)
+        launched.append((argv, kwargs["stdin"], child))
+        return child
+
+    monkeypatch.setattr(svc.agent_session, "_spawn_session", spawn)
+    warmer = svc.KeepWarmer(
+        tmp_path,
+        ON,
+        svc.agent_route.Registry({"ANTHROPIC-ROUTE": _Row("ANTHROPIC", template)}),
+        entries=[svc.agent_route.entry_of("ANTHROPIC-ROUTE", "")],
+        clock=lambda: 10**10,
+        dirty=lambda: False,
+    )  # no runner: the ping takes the real launch
+    assert warmer.tick(work_pending=True) == []
+    warmer.thread.join(10)
+    ((argv, given, child),) = launched
+    assert given == stdin
+    assert (child.stdin and child.stdin.read) == read
+    assert ("ack" in argv) == prompt_in_argv
+    assert warmer.finished[0][3] == "COMPLETED"
 
 
 def test_a_finished_ping_waits_for_a_clean_trunk_to_be_recorded(tmp_path, monkeypatch):

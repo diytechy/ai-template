@@ -9,15 +9,20 @@ on stdin): the fixed prompt is written then stdin is closed, so the child reads
 it and sees EOF — never an interactive wait.
 """
 
+import io
 import json
+import math
 import os
+import subprocess
 import sys
+import threading
 import time
+import tomllib
 import types
 
 import pytest
 
-from conftest import claimed_lane, fixture_git, hooked_checkout, load_script
+from conftest import KIT, claimed_lane, fixture_git, hooked_checkout, load_script
 
 al = load_script("agent_loop")
 adapters = load_script("session_adapters")
@@ -677,3 +682,340 @@ def test_a_raising_renderer_never_stops_the_pump(tmp_path):
     )
     assert code == 0 and not timed_out, output[-300:]
     assert output.count("line") == 20000
+
+
+# --- the launch over fakes: no real child, and a virtual clock, never a wait --
+
+
+def test_both_provider_tools_default_templates_deliver_the_prompt_on_stdin():
+    """Implements: TC-026"""
+    # The shipped registry template is every adopter's default (bootstrap
+    # copies it to docs/agents.toml): its claude and codex rows carry no
+    # {prompt} slot, so the launch hands the prompt to the child's stdin.
+    rows = tomllib.loads((KIT / "agents.template.toml").read_text(encoding="utf-8"))
+    defaults = {}
+    for row in rows["agent"].values():
+        runner = agent_session.split_cmd(row["cmd_template"])[0]
+        if runner in ("claude", "codex"):
+            defaults[runner] = row["cmd_template"]
+    assert sorted(defaults) == ["claude", "codex"]
+    for tool, template in defaults.items():
+        assert "{prompt}" not in template, tool
+        argv, stdin_input = agent_session.build_argv(template, "m5", "THE-PROMPT")
+        assert stdin_input == "THE-PROMPT", tool
+        assert "THE-PROMPT" not in argv, tool
+
+
+class _RecordingStdin:
+    """A child's stdin pipe that records each act on it and the thread that
+    made it; `closed` is set once it is closed."""
+
+    def __init__(self):
+        self.acts = []
+        self.closed = threading.Event()
+
+    def write(self, text):
+        self.acts.append(("write", text, threading.get_ident()))
+
+    def flush(self):
+        pass
+
+    def close(self):
+        self.acts.append(("close", None, threading.get_ident()))
+        self.closed.set()
+
+
+class _StdinChild:
+    """A fake session child that reads its stdin to end-of-file and exits 0
+    (at once when its stdin is not a pipe)."""
+
+    pid = 4243
+
+    def __init__(self, stdin):
+        self.stdin = stdin
+        self.stdout = io.StringIO("")
+        self.returncode = None
+
+    def wait(self, timeout=None):
+        if self.stdin is not None:
+            self.stdin.closed.wait(timeout)  # the feeder's close, not a clock
+        self.returncode = 0
+        return 0
+
+
+def test_the_prompt_is_written_from_a_background_thread_then_stdin_closes(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-026"""
+    spawned = []
+
+    def spawn(argv, **kwargs):
+        child = _StdinChild(_RecordingStdin())
+        spawned.append((kwargs["stdin"], child))
+        return child
+
+    monkeypatch.setattr(agent_session, "_spawn_session", spawn)
+    result = agent_session.run_session(
+        ["fake-agent"], tmp_path, 30, stdin_input="THE-PROMPT"
+    )
+    assert result == (0, "", False)
+    ((stdin, child),) = spawned
+    assert stdin == subprocess.PIPE
+    acts = child.stdin.acts
+    assert [(act, text) for act, text, _ in acts] == [
+        ("write", "THE-PROMPT"),
+        ("close", None),
+    ]
+    caller = threading.get_ident()
+    assert all(thread != caller for _, _, thread in acts), "fed on the caller"
+
+
+def test_the_dispatcher_launches_each_worker_with_stdin_closed(tmp_path, monkeypatch):
+    """Implements: TC-026"""
+    # The dispatcher's own launch path (`dispatch._launch` with no injected
+    # worker -> `lane.spawn_worker`): the worker loop it starts gets a closed
+    # stdin, so no prompt can wedge the run.
+    dispatch = load_script("dispatch")
+    popened = []
+    monkeypatch.setattr(dispatch.ac, "git", lambda root, *args: (0, "HEAD-SHA"))
+    monkeypatch.setattr(
+        dispatch.lane, "ensure_worktree", lambda root, branch: (tmp_path, None)
+    )
+    monkeypatch.setattr(
+        dispatch.lane,
+        "worker_argv",
+        lambda root, wt, branch, wi_id, args: ["worker", wi_id],
+    )
+    monkeypatch.setattr(
+        dispatch.lane,
+        "subprocess",
+        types.SimpleNamespace(
+            DEVNULL=subprocess.DEVNULL,
+            Popen=lambda argv, **kwargs: popened.append((argv, kwargs)) or "PROC",
+        ),
+    )
+    table = []
+    dispatch._launch(tmp_path, table, "wi-1", "WI-1", False, None, None)
+    assert popened == [
+        (["worker", "WI-1"], {"cwd": str(tmp_path), "stdin": subprocess.DEVNULL})
+    ]
+    assert table[0].proc == "PROC"
+
+
+def _interrupt(*args, **kwargs):
+    raise KeyboardInterrupt
+
+
+class _InterruptedChild:
+    """A launched child whose supervision an interruption ends."""
+
+    pid = 4245
+    wait = staticmethod(_interrupt)
+
+    def __init__(self):
+        self.stdout = io.StringIO("")
+
+
+@pytest.mark.parametrize(
+    "launched, tree_ended",
+    [
+        pytest.param(False, False, id="during-the-launch"),
+        pytest.param(True, True, id="under-supervision"),
+    ],
+)
+def test_an_interruption_ends_the_tree_only_once_the_session_is_supervised(
+    tmp_path, monkeypatch, launched, tree_ended
+):
+    """Implements: TC-026"""
+    child = _InterruptedChild()
+    ended = []
+    monkeypatch.setattr(agent_session, "_kill_tree", ended.append)
+    monkeypatch.setattr(
+        agent_session,
+        "_spawn_session",
+        (lambda argv, **kwargs: child) if launched else _interrupt,
+    )
+    with pytest.raises(KeyboardInterrupt):
+        agent_session.run_session(["fake-agent"], tmp_path, 30)
+    assert ended == ([child] if tree_ended else [])
+
+
+class _FakeTree:
+    """A session tree on a virtual clock: a direct child that never exits on
+    its own and, behind it, a process group (POSIX) or job (Windows) whose
+    last member outlives the tree kill by `lifetime` virtual seconds. It
+    stands in for agent_session's `time` module, so nothing waits for real."""
+
+    PID = 4242
+    JOB = "JOB-4242"
+
+    def __init__(self, lifetime=0.0):
+        self.ms = 0
+        self.lifetime = lifetime
+        self.child_dead = False
+        self.ended_at = None  # virtual ms at which the group or job was ended
+        self.kills = []  # (how, virtual seconds)
+        self.probes = []  # virtual seconds at which a survivor was probed for
+
+    def time(self):
+        return self.ms / 1000
+
+    monotonic = time
+
+    def sleep(self, seconds):
+        self.ms += round(seconds * 1000)
+
+    def end(self, how):
+        """The group or job is ended, and the direct child with it."""
+        self.kills.append((how, self.time()))
+        self.child_dead = True
+        if self.ended_at is None:
+            self.ended_at = self.ms
+
+    def member_alive(self):
+        self.probes.append(self.time())
+        if self.ended_at is None:
+            return True
+        return self.ms < self.ended_at + self.lifetime * 1000
+
+
+class _TreeChild:
+    """The direct child of a `_FakeTree`: each wait on it passes virtual time
+    until the tree kill has ended it."""
+
+    def __init__(self, tree):
+        self.tree = tree
+        self.pid = tree.PID
+        self.session_job = tree.JOB
+        self.stdout = io.StringIO("")
+        self.returncode = None
+        self.waits = 0
+
+    def wait(self, timeout=None):
+        if self.tree.child_dead:
+            self.returncode = -9
+            return -9
+        assert timeout is not None, "an unbounded wait on a child that never exits"
+        self.waits += 1
+        assert self.waits < 100, "no deadline ended the session"
+        self.tree.sleep(timeout)
+        raise subprocess.TimeoutExpired("fake-agent", timeout)
+
+
+class _OsAs:
+    """The `os` agent_session sees on a simulated platform: its own `name`,
+    the group signals reaching a `_FakeTree`, every other name the real
+    module's."""
+
+    def __init__(self, name, tree):
+        self.name = name
+        self.tree = tree
+
+    def __getattr__(self, attr):
+        return getattr(os, attr)
+
+    def killpg(self, pgid, sig):
+        if pgid != self.tree.PID:
+            raise ProcessLookupError(pgid)
+        if sig:
+            self.tree.end(("killpg", pgid))
+        elif not self.tree.member_alive():
+            raise ProcessLookupError(pgid)
+
+    def kill(self, pid, sig):
+        if pid == self.tree.PID:
+            self.tree.child_dead = True  # the direct child alone, not its group
+
+
+class _JobKernel32:
+    """The kernel32 calls the Windows kill makes, over a `_FakeTree`'s job."""
+
+    def __init__(self, tree):
+        self.tree = tree
+
+    def QueryInformationJobObject(self, job, info_class, info, size, returned):
+        return 1  # an empty member list: the job's count is the probe
+
+    def TerminateJobObject(self, job, code):
+        self.tree.end(("terminate", job))
+        return 1
+
+    def WaitForSingleObject(self, handle, millis):
+        return 0
+
+    def CloseHandle(self, handle):
+        return 1
+
+
+def _simulate(monkeypatch, tree, platform):
+    """Run agent_session's launch and kill as on `platform`, over `tree` and
+    on its virtual clock."""
+    monkeypatch.setattr(agent_session, "time", tree)
+    monkeypatch.setattr(agent_session, "os", _OsAs(platform, tree))
+    monkeypatch.setattr(agent_session, "signal", types.SimpleNamespace(SIGKILL=9))
+    monkeypatch.setattr(agent_session, "_win32", lambda: (_JobKernel32(tree), None))
+    monkeypatch.setattr(
+        agent_session, "_job_active_processes", lambda job: int(tree.member_alive())
+    )
+
+
+TREE_KILL = {"posix": ("killpg", _FakeTree.PID), "nt": ("terminate", _FakeTree.JOB)}
+DEADLINES = [
+    pytest.param(platform, *deadline[1:], id="{}-{}".format(deadline[0], platform))
+    for deadline in (
+        ("wall", 3, None, True, "session timed out after 3s", 3.0),
+        ("idle", 55, 2, "idle", "session idle-timed out after 2s of silence", 2.0),
+    )
+    for platform in ("posix", "nt")
+]
+
+
+@pytest.mark.parametrize("platform, timeout, idle, kind, said, at", DEADLINES)
+def test_a_deadline_ends_the_sessions_group_or_job_on_a_virtual_clock(
+    tmp_path, monkeypatch, platform, timeout, idle, kind, said, at
+):
+    """Implements: TC-026"""
+    tree = _FakeTree()
+    child = _TreeChild(tree)
+    _simulate(monkeypatch, tree, platform)
+    monkeypatch.setattr(agent_session, "_spawn_session", lambda argv, **kw: child)
+    code, output, timed_out = agent_session.run_session(
+        ["fake-agent"], tmp_path, timeout, idle_timeout=idle
+    )
+    assert (code, timed_out) == (-1, kind)
+    assert output.startswith("\ncoordinator: " + said), output
+    # The whole group or job is ended at the deadline, the direct child is
+    # reaped, then the tree is polled until empty.
+    assert tree.kills == [(TREE_KILL[platform], at)]
+    assert child.returncode == -9
+    assert tree.probes and not tree.member_alive()
+
+
+SURVIVOR = {
+    "posix": "a process still in the session's process group 4242",
+    "nt": "1 processes still in the session's job",
+}
+
+
+@pytest.mark.parametrize("platform", ["posix", "nt"])
+def test_the_kill_waits_out_a_survivor_for_ten_seconds_then_raises_naming_it(
+    monkeypatch, platform
+):
+    """Implements: TC-026"""
+    # Within the bound polling goes on: a member that ends at 9.95 s after
+    # the kill is waited out.
+    inside = _FakeTree(lifetime=9.95)
+    _simulate(monkeypatch, inside, platform)
+    agent_session._kill_tree(_TreeChild(inside))
+    assert inside.probes[-1] == 9.95
+    # Past it the kill raises, naming the survivor: the last probe is the
+    # one at 10 s, the one before it still inside the bound.
+    past = _FakeTree(lifetime=math.inf)
+    child = _TreeChild(past)
+    _simulate(monkeypatch, past, platform)
+    with pytest.raises(agent_session.TreeNotEnded) as raised:
+        agent_session._kill_tree(child)
+    assert SURVIVOR[platform] in str(raised.value)
+    assert "10.0s after the kill" in str(raised.value)
+    assert past.probes[-2:] == [9.95, 10.0]
+    assert child.returncode == -9

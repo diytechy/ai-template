@@ -12,7 +12,7 @@ Contract IF-035: one skill, a directory holding its entry document, whose
 
 The entry document is `SKILL.md`; the flat index is `INDEX.csv`. Selecting and
 indexing skills is LLR-009's and LLR-025's, materializing them LLR-279's. One
-statement stays here as prose pending the coordinator's ruling (WI-1025 slice
+statement stays here as prose granted by the coordinator (WI-1025 slice
 2, D7): only that front-matter shape is parsed, so a skill needing richer YAML
 is out of scope for both readers.
 -->

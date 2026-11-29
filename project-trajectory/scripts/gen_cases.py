@@ -57,7 +57,7 @@ Contract IF-017: the generated cases on standard output, in the requested
 
 Given one `--spec` string in the requirement registry's permutations grammar.
 What the generator derives is LLR-024's. One statement stays here as prose
-pending the coordinator's ruling (WI-1025 slice 2, D7): the generator writes no
+granted by the coordinator (WI-1025 slice 2, D7): the generator writes no
 file.
 """
 

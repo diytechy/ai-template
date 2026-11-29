@@ -175,8 +175,8 @@ Contract IF-199: request: one line of text; answer: the spine ids that line
 
 The bindings: `backlink_ids(line)`, `IMPLEMENTS_MARKER` and `BACKLINK_EXTS`,
 the one back-link grammar the coverage scan, the map and the test-first history
-read (LLR-204, LLR-257). One statement stays here as prose pending the
-coordinator's ruling (WI-1025 slice 2, D7): the function is pure.
+read (LLR-204, LLR-257). One statement stays here as prose granted by
+the coordinator (WI-1025 slice 2, D7): the function is pure.
 """
 
 import argparse

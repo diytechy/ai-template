@@ -37,13 +37,12 @@ Contract IF-016: one line per missing or drifted copy, check_vendored: WARN -
 
 Contract IF-036: our reading of the upstream sources: the manifest's base =
     <raw URL base> line and one <local path> = <upstream path> line per
-    vendored copy; each upstream fetched over HTTPS from the base and its path,
-    and compared with the local copy by content digest, a text file's line
-    endings made canonical first, a binary file's bytes exact
+    vendored copy; each upstream fetched over HTTPS from the base and its path
 
 IF-016's default manifest is `docs/guardrails/UPSTREAM`. What is printed and
-which code is returned when is LLR-022's. One statement stays here as prose
-pending the coordinator's ruling (WI-1025 slice 2, D7): each upstream is
+which code is returned when, and how a copy is compared with its upstream,
+are LLR-022's. One statement stays here as prose
+granted by the coordinator (WI-1025 slice 2, D7): each upstream is
 fetched with a timeout.
 """
 

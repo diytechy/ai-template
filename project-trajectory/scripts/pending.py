@@ -60,13 +60,13 @@ Contracts: IF-088 — the seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
 Contract IF-088: request: a repository root; answer: the operator cards, the
-    pending items less the pause, each with its kind, spine or pause, and its
-    rendered line
+    pending items less the pause, each with its kind, spine, and its rendered
+    line
 
 IF-088 is `operator_cards(root)`, over the `pending_items(root)` read model,
 each a `PendingItem(kind, line)`; the dispatcher's exit banner imports it
 lazily. Its source and purity are LLR-198's. One statement stays here as prose
-pending the coordinator's ruling (WI-1025 slice 2, D7): the items are sorted.
+granted by the coordinator (WI-1025 slice 2, D7): the items are sorted.
 
 Stdlib only, cross-platform, deterministic (sorted rows, no clocks) so every
 gated region derived from it is byte-stable.

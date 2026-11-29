@@ -405,6 +405,42 @@ def test_a_child_the_loops_main_entry_starts_sees_the_marker(tmp_path):
     assert MARK not in os.environ
 
 
+class _ReachedTheDials(Exception):
+    """Raised by the stand-in dial resolver: the loop's main entry has passed
+    the point where it marks its run, and nothing after it needs to run."""
+
+
+def test_the_loops_main_entry_marks_its_process_only_outside_interactive_mode(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-242"""
+    # An interactive sitting is a person at the keyboard, so the loop's main
+    # entry leaves its process unmarked there and the sitting's commits read as
+    # the person's. Driven in-process up to the dial resolver, the first step
+    # after the marking, which reads the marker and stops the run. The
+    # non-interactive launch is the control proving the stop lies past the
+    # marking (its child-process side is the subprocess test above).
+    loop = load_script("agent_loop")
+    seen = []
+
+    def stop_at_the_dials(args, docs):
+        seen.append(os.environ.get(MARK))
+        raise _ReachedTheDials
+
+    monkeypatch.setattr(loop, "_utf8_console", lambda: None)
+    monkeypatch.setattr(loop.kcommit_hooks, "hooks_refusal", lambda root: None)
+    monkeypatch.setattr(loop.agent_common, "LAUNCHED_SCRIPTS_FINGERPRINT", "launch")
+    monkeypatch.setattr(loop, "resolve_coordinator_dials", stop_at_the_dials)
+    for flags, marked in ((["--interactive"], False), ([], True)):
+        monkeypatch.delenv(MARK, raising=False)
+        argv = ["agent_loop.py", "--root", str(tmp_path), *flags]
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(_ReachedTheDials):
+            loop.main()
+        assert (seen[-1] is not None) == marked, (flags, seen)
+        assert (MARK in os.environ) == marked, flags
+
+
 def test_the_launcher_scripts_never_set_the_marker():
     # The marker is set by the loop's own process, once per run. A launcher
     # that exported it would leave it in a PERSON's shell (the .command and

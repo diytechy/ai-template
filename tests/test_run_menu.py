@@ -7,9 +7,13 @@ these also cover Windows/POSIX quoting.
 """
 
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+import types
+from pathlib import Path
 
 import pytest
 
@@ -361,6 +365,93 @@ def test_the_posix_shim_runs_exactly_the_interpreter_it_names(tmp_path, name):
     executable, prefix = proc.stdout.splitlines()
     assert os.path.samefile(executable, exe), (executable, exe)
     assert os.path.samefile(prefix, venv), (prefix, venv)
+
+
+# --- a launch's search path under a simulated platform (LLR-047) --------------
+
+
+def _shim_seen(path, modes):
+    """One file of a launch's first PATH directory, as the line would find it:
+    (is a link, the mode the menu gave it, its text when it is no link)."""
+    link = path.is_symlink()
+    return link, modes.get(str(path), 0), None if link else path.read_text("utf-8")
+
+
+def _menu_seen_as(monkeypatch, tmp_path, os_name):
+    """run_menu with its platform test reading `os_name` and its shell launch
+    recorded instead of run, so either platform's branch runs here without the
+    other OS. Temporary directories go under `tmp_path/tmp`. Returns the module
+    and the list each launch appends to: the PATH entries handed to the child
+    and, read while the child would be running, the files of the first entry
+    when that entry is a temporary directory (name -> `_shim_seen`)."""
+    run_menu = load_script("run_menu")
+    seen_os = types.SimpleNamespace(**vars(os))
+    seen_os.name = os_name
+    monkeypatch.setattr(run_menu, "os", seen_os)
+    scratch_root = tmp_path / "tmp"
+    scratch_root.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(scratch_root))
+    modes = {}
+    real_chmod = Path.chmod
+
+    def chmod(path, mode, **kw):
+        modes[str(path)] = mode
+        return real_chmod(path, mode, **kw)
+
+    monkeypatch.setattr(Path, "chmod", chmod)
+    children = []
+
+    def run(line, shell, env):
+        path = env["PATH"].split(os.pathsep)
+        first = Path(path[0])
+        files = {}
+        if first.parent == scratch_root:
+            files = {p.name: _shim_seen(p, modes) for p in first.iterdir()}
+        children.append({"line": line, "path": path, "files": files})
+        return types.SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(run_menu, "subprocess", types.SimpleNamespace(run=run))
+    return run_menu, children
+
+
+def test_on_windows_a_launch_puts_the_interpreters_own_directory_first(
+    monkeypatch, tmp_path
+):
+    """Implements: TC-047"""
+    # Simulated Windows: the directory first on the line's PATH is the one
+    # holding the interpreter the menu runs on, ahead of the inherited PATH.
+    run_menu, children = _menu_seen_as(monkeypatch, tmp_path, "nt")
+    rest = str(tmp_path / "rest")
+    monkeypatch.setenv("PATH", rest)
+    assert run_menu.launch("python -V", []) == 0
+    (child,) = children
+    assert child["path"] == [os.path.dirname(sys.executable), rest], child["path"]
+
+
+def test_on_posix_each_launch_puts_a_fresh_directory_of_exact_shims_first(
+    monkeypatch, tmp_path
+):
+    """Implements: TC-047"""
+    # Simulated POSIX (no shell is run): each launch puts first on its line's
+    # PATH a new temporary directory, gone once the line has run, holding
+    # executable `python` and `python3` files, not links, each exec'ing the
+    # menu interpreter by its exact path.
+    run_menu, children = _menu_seen_as(monkeypatch, tmp_path, "posix")
+    rest = str(tmp_path / "rest")
+    monkeypatch.setenv("PATH", rest)
+    assert [run_menu.launch("python3 -V", []) for _ in range(2)] == [0, 0]
+    firsts = [child["path"][0] for child in children]
+    assert len(set(firsts)) == 2, firsts
+    for child in children:
+        first = Path(child["path"][0])
+        assert child["path"][1:] == [rest], child["path"]
+        assert first.parent == tmp_path / "tmp" and not first.exists(), first
+        assert sorted(child["files"]) == ["python", "python3"], child["files"]
+        for link, mode, text in child["files"].values():
+            assert not link and mode & 0o111, (link, oct(mode))
+            head, line = text.splitlines()
+            assert head == "#!/bin/sh", head
+            assert shlex.split(line) == ["exec", sys.executable, "$@"], line
 
 
 # --- WI-1025: the run menu's bodies, moved to LLR-047 -------------------------

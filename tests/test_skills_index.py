@@ -264,3 +264,24 @@ def test_the_floor_is_one_hundred_characters(tmp_path, monkeypatch, capsys):
     level = _one_skill(tmp_path / "level", "x" * 100)
     _main(gen, monkeypatch, "--skills", str(level))
     assert _main(gen, monkeypatch, "--skills", str(level), "--check") == 0
+
+
+def test_a_stale_index_fails_the_check_naming_its_path_and_a_fresh_one_passes(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-291"""
+    gen = load_script("gen_skills_index")
+    skills = _one_skill(tmp_path, "x" * gen.DESCRIPTION_FLOOR)
+    assert _main(gen, monkeypatch, "--skills", str(skills)) == 0
+    capsys.readouterr()
+    assert _main(gen, monkeypatch, "--skills", str(skills), "--check") == 0
+    assert "index fresh" in capsys.readouterr().out
+    # Every description clears the floor, so only the comparison speaks.
+    skill = skills / "one" / "SKILL.md"
+    skill.write_text(
+        skill.read_text(encoding="utf-8").replace("x", "y"), encoding="utf-8"
+    )
+    assert _main(gen, monkeypatch, "--skills", str(skills), "--check") == 1
+    stale = [ln for ln in capsys.readouterr().err.splitlines() if "STALE" in ln]
+    assert len(stale) == 1, stale
+    assert str(skills / "INDEX.csv") in stale[0], stale

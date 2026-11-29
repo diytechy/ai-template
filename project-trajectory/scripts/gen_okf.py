@@ -48,7 +48,7 @@ Contract IF-149: the knowledge bundle, a directory of Markdown files: one per
 
 The bundle is `docs/okf/`, its indexes `index.md`, its pin `UPSTREAM.md`; this
 module is its sole writer. What the check and the write mode do is LLR-039's.
-One statement stays here as prose pending the coordinator's ruling (WI-1025
+One statement stays here as prose granted by the coordinator (WI-1025
 slice 2, D7): the check names the first twenty stale files.
 """
 

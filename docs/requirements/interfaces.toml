@@ -806,9 +806,7 @@ channel = "bytes"
 data = """
 our reading of the upstream sources: the manifest's base =
 <raw URL base> line and one <local path> = <upstream path> line per
-vendored copy; each upstream fetched over HTTPS from the base and its path,
-and compared with the local copy by content digest, a text file's line
-endings made canonical first, a binary file's bytes exact"""
+vendored copy; each upstream fetched over HTTPS from the base and its path"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back, and the gap is in the FRAME rather than in this row: the far side is a network source the locked boundary table names no entity for, so there is no crossing id this row could honestly point at. The `external:` marker therefore records only that the endpoint is outside this tree. Whether a vendored-source upstream is a party the frame should carry is a live question for the operator; until it is answered this row must not manufacture a tie-back to a crossing that describes something else."""
@@ -1328,8 +1326,8 @@ requestors = ["CMP-008"]
 channel = "call"
 data = """
 request: a repository root; answer: the operator cards, the
-pending items less the pause, each with its kind, spine or pause, and its
-rendered line"""
+pending items less the pause, each with its kind, spine, and its rendered
+line"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the banner renders what the read model derives; a scheduling composer reaching through a render family for two private functions is a crossing a seam registry can only record, never make sound, so the derivation sits below all three of its readers. The crossing, the CMP-008 to CMP-009 pair and the never-disagree contract are unchanged by that siting"""

@@ -361,7 +361,7 @@ _Drift check for vendored third-party docs (stdlib only, network-gated, warn-fir
 
 **IF-016** — one line per missing or drifted copy, check_vendored: WARN - vendored file missing: <path> or a line naming the local path and the upstream it was compared with; one check_vendored: skipped <path> line per copy whose source could not be fetched, giving the reason; then one summary line, OK, a finding count, or FAIL under the strict flag
 
-**IF-036** — our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path, and compared with the local copy by content digest, a text file's line endings made canonical first, a binary file's bytes exact
+**IF-036** — our reading of the upstream sources: the manifest's base = <raw URL base> line and one <local path> = <upstream path> line per vendored copy; each upstream fetched over HTTPS from the base and its path
 
 ### `scripts/coordinator_adjudicate`
 _The coordinator's adjudication entry point: one retained session, the loop's._
@@ -591,7 +591,7 @@ _Observation cadence: closed-work history and declared checkpoint triggers._
 ### `scripts/pending`
 _pending.py — the pending-operator-action read model: what the OPERATOR still owes._
 
-**IF-088** — request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine or pause, and its rendered line
+**IF-088** — request: a repository root; answer: the operator cards, the pending items less the pause, each with its kind, spine, and its rendered line
 
 ### `scripts/plan_coverage`
 _The plan gate: make a plan's coverage of what it must deliver a checkable_
