@@ -1,9 +1,43 @@
-# WI-1085 plan, revision 1: the carrier converter refuses a re-typed value and a spine cell past its header, each corruption class tested
+# WI-1085 plan, revision 2: the carrier converter refuses a re-typed value and a spine cell past its header, each corruption class tested
 
 Written in the worktree `D:/ai-template-wt-wi1085`, branch `maint/wi-1085`,
-cut from `refactor_again` at `274dd611e`. `planmode = "single"`: this
-revision carries the plan alone, and the build waits for the coordinator's
-answer.
+cut from `refactor_again` at `274dd611e`. `planmode = "single"`: revision 1
+(`245f24ed2`) carried the plan alone. Revision 2 records the coordinator's
+rulings, and the build follows it.
+
+## Coordinator's rulings (2026-11-28, on revision 1)
+
+- **Approved, with two changes.** D1 to D8, D10, D11 and D12 are confirmed as
+  proposed.
+- **D2:** the RESYNC entry says plainly that a spine row with a trailing comma
+  is now refused, and quotes the line naming the row, as the off-spine branch
+  already does (section 5).
+- **D11:** `max-tests` is re-stamped at about 4% over the count the branch
+  measures, with the reason. The coordinator reconciles it with the sibling
+  branches at the merges.
+- **D9: changed.** LLR-165 is amended here and its next sitting reads it
+  whole, so it must not carry a clause the code does not do. "Counting the
+  lost cells" is reworded to what the refusal line counts: its findings,
+  printed as "cell(s) did not survive the round-trip". The printed line does
+  not change. Both halves of the past-header test now carry two stray cells,
+  so a test drives the count: one LOSSY line for two cells, and `REFUSED - 1
+  cell(s)` (sections 3 and 4).
+- **N2: folded in.** The spec's settled choice says a reference column must
+  re-read as "an array of the source's references in their order". So the
+  typed comparison now judges a reference cell element by element. Its
+  declared type is an array of references, each element one reference (text
+  holding no `;`, `,` or whitespace). An element merging two references
+  (`["SN-001 SN-002"]`) is re-typed, and an array of references is compared
+  element by element with the source's references, in order (section 2). The
+  merged element is a seventh case of the class test, red first (section 3),
+  and LLR-165 and TC-159 state it with the other reference case (section 4).
+  Re-measured on the prototype: the class drafts give `5 failed, 44 passed in
+  2.77s` against today's module and `49 passed in 2.43s` against the
+  prototype. Every legacy registry in the kit's history, 1,292 rows, converts
+  with 0 findings under both, the same lists. Every LOSSY line today's module
+  prints is still printed in the same words.
+- **N1 and N3** are recorded in the Deliverable's "Found, not fixed", not
+  fixed here. **N4** is answered by D9.
 
 Read in full: the spec `docs/work/queued/WI-1085-carrier-retype-and-stray.md`
 (its two fixes and their order, its settled choices, its coverage bound); its
@@ -277,7 +311,7 @@ the type its column declares for the source's text:
 
 | The cell's key | Declared type | A clean cell |
 |---|---|---|
-| a reference key | an array of strings | `sn_refs = ["SN-001", "SN-002"]` |
+| a reference key | an array of references, each element one reference (revision 2) | `sn_refs = ["SN-001", "SN-002"]` |
 | an integer key, its source reading as an integer | an integer | `phase = 3` |
 | an integer key, its source not reading as one | a string (the text kept) | `phase = "later"` |
 | any other key | a string | `priority = "1"`, `version = "4.8"` |
@@ -290,23 +324,33 @@ source.
 **What the finding names.** A value of another type is a finding whatever its
 text: `<registry> <id>.<key>: re-typed, expected <declared> and re-read
 <type> <value>`. The `<type>` word is one of a string, an integer, a float,
-a boolean, an array of strings, an array holding a non-string, a table, or
-the name of a date or time type. The `<value>` is the value's `repr`, cut at
-60 characters. So the finding names the registry, the row id and the cell,
-as SR-147's criterion asks, and the two types (M5's lines).
+a boolean, an array of references, an array holding a string that is not one
+reference, an array holding a non-string, a table, or the name of a date or
+time type. The `<value>` is the value's `repr`, cut at 60 characters. So the
+finding names the registry, the row id and the cell, as SR-147's criterion
+asks, and the two types. With revision 2 the reference lines read `expected
+an array of references and re-read a string 'SN-001;SN-002'` and, for a
+merged element, `expected an array of references and re-read an array
+holding a string that is not one reference ['SN-001 SN-002']`.
 
-**Otherwise as today.** A value of the declared type goes on to today's text
-comparison, unchanged: `_cells_differ`, ref cells compared on their token
-list, and today's `'<before>' -> '<after>'` finding. An absent key is not
-judged for type. It is the empty cell, a dropped value, and the text
-comparison reports it as today. One cell gives at most one finding. So
-every finding today's comparison raises it still raises, in the same words,
-and the only new findings are re-typed ones (M5, "Additive"). A value the
-source and the emitted text agree on in type and content compares clean.
+**Then the content** (revision 2). A reference cell's array is compared
+element by element with the source's references, split on today's
+separators, in order. Any other cell's text is compared as today. A
+mismatch gives today's `'<before>' -> '<after>'` finding. Once the type
+stage has passed, every element is one reference, so the element comparison
+agrees with today's token comparison of the re-joined text on every array
+that reaches it, and a lost or re-ordered reference prints today's words. An
+absent key is not judged for type. It is the empty cell, a dropped value,
+and the content comparison reports it as today. One cell gives at most one
+finding. So every finding today's comparison raises it still raises, in the
+same words, and the only new findings are re-typed ones (M5, "Additive",
+re-measured for revision 2). A value the source and the emitted text agree
+on in type and content compares clean.
 
 **It cannot raise a finding on a clean conversion.** By construction:
 for every cell the emitter writes, `cell_to_value` returns exactly the
-declared type of the table above. `toml_scalar` writes a list of strings as
+declared type of the table above. A reference cell's elements come from a
+split on `[;,\s]+` with the empty pieces dropped, so each is one reference. `toml_scalar` writes a list of strings as
 an array of basic strings, an `int` bare (a `bool` never reaches it) and any
 string as a basic or multi-line basic string. `tomllib` reads each back as
 the same Python type. An empty cell is an absent key, and the oracle skips
@@ -328,8 +372,9 @@ pass.
 value)`, which returns the finding's text or `None`. It first re-derives the
 cell's text through `value_to_cell`, as today. It then judges the type with
 `_declared_type(key, before)` and `_toml_type(value)`, and compares the
-text with today's `_cells_differ`, which is unchanged. `compare` keeps its
-cognitive 10, and the three helpers score 3 to 5. LLR-382's detail says the
+content with `_cells_differ(key, before, value)`. With revision 2 that
+function takes the value and compares a reference cell element by element.
+`compare` keeps its cognitive 10, and the helpers stay under the threshold. LLR-382's detail says the
 comparison "re-derives each converted cell through" the one value-to-cell
 home, and that stays true; LLR-382 and TC-438 are not touched.
 
@@ -352,21 +397,23 @@ on the module's `Implements: TC-159` tag, as WI-1082's did, so TC-159's
 | `...[truncated]` (new) | 3 | no, a guard (M3) |
 | `...[retyped-integer]` (new) | 1, 3 | yes: `assert 0 == 1` |
 | `...[retyped-reference]` (new) | 1, 3 | yes: `assert 0 == 1` |
+| `...[merged-reference]` (new, revision 2) | 1, 3 | yes: `assert 0 == 1` |
 | `...[retyped-text]` (new) | 1, 3 | yes: `assert 0 == 1` |
 | `...[reordered]` (new) | 3 | no, a guard (M3) |
 | `test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts` (WI-1082's; its tree extended) | 1 | no, a guard |
 
 **The past-header test** (Done-when 2, landed first, its own commit). Two
 trees in one function, to hold the smoke count down: a
-`system-requirements.csv` holding `SR-001,Adder,Accepted,a stray cell past
-the header` under `SR-ID,Title,Status`, and an `open-items.csv` holding
-`OI-1,t,pending,a stray cell past the header` under `OI-ID,Title,Status`. For
-each, the writing `main` exits 1. The error stream is exactly the two lines
-`LOSSY - <registry>: '<id>': 1 cell(s) past the 3-column header` and
-`REFUSED - 1 cell(s) did not survive the round-trip`, both literal. No
-`.toml` is left anywhere in the tree, and the source's bytes are unchanged.
-The off-spine half passes today. It is a guard, and its literal line beside
-the spine's pins the one wording.
+`system-requirements.csv` holding `SR-001,Adder,Accepted,a stray
+cell,another` under `SR-ID,Title,Status`, and an `open-items.csv` holding
+`OI-1,t,pending,a stray cell,another` under `OI-ID,Title,Status`. Each row
+carries two stray cells (revision 2, D9). For each, the writing `main` exits
+1. The error stream is exactly the two lines `LOSSY - <registry>: '<id>': 2
+cell(s) past the 3-column header` and `REFUSED - 1 cell(s) did not survive
+the round-trip`, both literal: one finding for two cells, so the refusal
+counts findings. No `.toml` is left anywhere in the tree, and the source's
+bytes are unchanged. The off-spine half passes today. It is a guard, and its
+literal line beside the spine's pins the one wording.
 
 **The class test** (Done-when 1 and 3), parametrized over the plants of one
 spine registry, `SR-ID,Title,Requirement,SN-Refs,Phase,Priority,Status` /
@@ -378,7 +425,8 @@ Each plant wraps `rows_to_toml`, as the existing command test does:
 | `dropped` | dropped | the `title = "Addition"` line removed | `title: 'Addition' -> ''` |
 | `truncated` | truncated | `add two numbers.` to `add two` | `requirement: 'The system shall add two numbers.' -> 'The system shall add two'` |
 | `retyped-integer` | re-typed | `phase = 3` to `phase = "3"` | `phase: re-typed, expected an integer and re-read a string '3'` |
-| `retyped-reference` | re-typed | `sn_refs = ["SN-001", "SN-002"]` to `sn_refs = "SN-001;SN-002"` | `sn_refs: re-typed, expected an array of strings and re-read a string 'SN-001;SN-002'` |
+| `retyped-reference` | re-typed | `sn_refs = ["SN-001", "SN-002"]` to `sn_refs = "SN-001;SN-002"` | `sn_refs: re-typed, expected an array of references and re-read a string 'SN-001;SN-002'` |
+| `merged-reference` (revision 2) | re-typed (mangled) | `sn_refs = ["SN-001", "SN-002"]` to `sn_refs = ["SN-001 SN-002"]` | `sn_refs: re-typed, expected an array of references and re-read an array holding a string that is not one reference ['SN-001 SN-002']` |
 | `retyped-text` | re-typed | `priority = "1"` to `priority = 1` | `priority: re-typed, expected a string and re-read an integer 1` |
 | `reordered` | re-ordered | `sn_refs = ["SN-001", "SN-002"]` to `sn_refs = ["SN-002", "SN-001"]` | `sn_refs: 'SN-001;SN-002' -> 'SN-002;SN-001'` |
 
@@ -388,14 +436,16 @@ which covers the refusal, the registry, the row, the cell and, for a
 re-typed cell, both types. No converted file may exist, and the source's
 bytes must be unchanged. Each re-typed plant is one whose text matches,
 `value_to_cell` reading the same on both sides, so only the type judgment
-can catch it. Red today: the three re-typed cases. The three guards pass
+can catch it. Red today: the four re-typed cases. The three guards pass
 today, and each was shown failing against a breakage (M5); the build records
 them again.
 
 The re-typed class has three cases, one per declared type (decision D3):
 the integer and reference kinds the spec names, and the text kind, a string
 re-read as an integer. The text kind is the `Version` trap, and LLR-165's
-clause covers every column, so rule 2 wants it driven.
+clause covers every column, so rule 2 wants it driven. Revision 2 adds a
+fourth, the reference array with an element merging two references (N2,
+folded in).
 
 **The clean run** (Done-when 1, "still compares clean"). WI-1082's
 every-tier test keeps its shape. Its `CLEAN_TREE` gains two cells (decision
@@ -414,10 +464,11 @@ tests, and `test_a_cell_past_the_header_is_a_finding_not_a_silent_truncation`.
 **Smoke tier membership.** At this base the tier collects 4056 of
 `max-tests = 4060`.
 fig: cmd="python -m pytest -q -m smoke --collect-only" rev="274dd611e"
-The branch adds seven items: the past-header test in the first commit
-(4057), then the six class cases in the second (4063), past the ceiling. So
-the second commit re-stamps `[smoke-budget] max-tests` with the reason and
-about 4% headroom over the count it measures then (about 4225 over 4063),
+The branch adds eight items (revision 2): the past-header test in the first
+commit (4057), then the seven class cases in the second (4064), past the
+ceiling. So the second commit re-stamps `[smoke-budget] max-tests` with the
+reason and about 4% headroom over the count it measures then (about 4225
+over 4064),
 in the stamp history's form with its `fig:` line, never current+1. The
 coordinator reconciles the siblings' stamps at the merges.
 
@@ -439,7 +490,9 @@ IF-103's row and IF-103's contract body are not touched.
 ### LLR-165 (`Accepted`, SR-147; `detail` amended, `rationale` gains two sentences)
 
 Three places in the detail change. Every other sentence is kept word for
-word.
+word. The first commit lands the past-header half ((b)'s third sentence,
+(c)'s past-header clause and the reworded count, the rationale's second
+sentence); the second lands the rest.
 
 (a) The typing sentence. Today:
 
@@ -456,38 +509,49 @@ becomes (decision D6):
 > string - this is a carrier change, not a schema change.
 
 (b) After the comparison sentence ("... so ONE comparison serves both
-instead of a second copy that drifts."), two sentences are inserted:
+instead of a second copy that drifts."), three sentences are inserted. The
+first two are the typed comparison, with revision 2's element-by-element
+reference judgment (N2); the third is the past-header loss:
 
-> It judges each cell's type before its text: a cell re-read in a type other
-> than the one its column gives it is a loss even where its text matches, so
-> an integer re-read as a string, a reference array re-read as one string
-> and a string re-read as an integer are each refused. A row of a
-> comma-separated registry, on the spine or off it, that carries more cells
-> than its header is a loss too, since no column receives the cells past it.
+> It judges each cell's type before its content, so a cell re-read in a type
+> other than the one its column gives it is a loss even where its text
+> matches: an integer re-read as a string, a string re-read as an integer,
+> and a reference cell re-read as one string or as an array holding an
+> element that merges two references are each refused, since a reference
+> column gives an array whose every element is one reference. A reference
+> array is then compared element by element with the source's references, in
+> their order. A row of a comma-separated registry, on the spine or off it,
+> that carries more cells than its header is a loss too, since no column
+> receives the cells past it.
 
-(c) The command sentence. Today:
+(c) The command sentence's tail. Today:
 
 > ... each cell that does not survive the round trip is printed on the error
 > stream as a LOSSY line naming the registry, the row and the cell, and the
 > run then prints that it refused, counting the lost cells, and exits 1,
-> having written nothing; ...
+> having written nothing; a clean run says the round trip is clean and exits
+> 0.
 
-becomes:
+becomes (revision 2 rewords the count, D9: the refusal line counts its
+findings, printed as `REFUSED - <n> cell(s) did not survive the
+round-trip`, and that printed line does not change):
 
 > ... each cell that does not survive the round trip is printed on the error
 > stream as a LOSSY line naming the registry, the row and the cell, a
 > re-typed cell's line naming the type its column gives and the type it was
 > re-read as, and each row carrying cells past its header as a LOSSY line
 > naming the registry, the row and how many cells lie past the header; the
-> run then prints that it refused, counting the lost cells, and exits 1,
-> having written nothing; ...
+> run then prints that it refused, giving the number of LOSSY lines it
+> printed as the number of cell(s) that did not survive the round-trip, and
+> exits 1, having written nothing; a clean run says the round trip is clean
+> and exits 0.
 
 The whole amended detail, for the sitting:
 
 > The converter walks the four spine tiers and the off-spine registries
-> beside them and returns its findings and the files it wrote; it writes only
-> when its caller asks it to, so its check mode converts and compares in
-> memory and writes nothing. A writing run, too, converts and compares in
+> beside them and returns its findings and the files it wrote; it writes
+> only when its caller asks it to, so its check mode converts and compares
+> in memory and writes nothing. A writing run, too, converts and compares in
 > memory every registry it converts, the spine tiers and the off-spine
 > registries alike, before it writes any: when any cell of any of them does
 > not survive the round trip it writes none of them, and when every cell
@@ -496,44 +560,50 @@ The whole amended detail, for the sitting:
 > RETAINED and the key BARE, since TOML allows a hyphen in a bare key,
 > because about 6,400 hand-authored citations use the prefixed token and a
 > numeric key buys no type change: TOML keys are always strings, and a
-> zero-padded number and the plain number are two legal DIFFERENT keys, which
-> is a near-miss the prefixed form does not have. A cell is typed by its
-> COLUMN, not by guessing: a reference column becomes an array, an integer
-> column an integer, or its text where the cell does not read as one, an
-> empty cell an absent key, and everything else stays a string - this is a
-> carrier change, not a schema change. A long or newline-bearing value is
-> written as a multi-line basic string; the standard TOML reader is
+> zero-padded number and the plain number are two legal DIFFERENT keys,
+> which is a near-miss the prefixed form does not have. A cell is typed by
+> its COLUMN, not by guessing: a reference column becomes an array, an
+> integer column an integer, or its text where the cell does not read as
+> one, an empty cell an absent key, and everything else stays a string -
+> this is a carrier change, not a schema change. A long or newline-bearing
+> value is written as a multi-line basic string; the standard TOML reader is
 > read-only by design, so the kit writes its own TOML, as its work-item
 > converter and its scaffold's policy writer already do. The need tier's
-> conversion keeps the edge-case table's own lifecycle, scenario and expected
-> cells as THEMSELVES and writes each need's status from its heading, a
-> draft heading giving Drafted and any other Accepted, retiring
+> conversion keeps the edge-case table's own lifecycle, scenario and
+> expected cells as THEMSELVES and writes each need's status from its
+> heading, a draft heading giving Drafted and any other Accepted, retiring
 > section-as-state. The comparison re-reads what was emitted and compares it
 > with a projection of each row's cells built from the raw source under
-> either carrier, so ONE comparison serves both instead of a second copy that
-> drifts. It judges each cell's type before its text: a cell re-read in a
-> type other than the one its column gives it is a loss even where its text
-> matches, so an integer re-read as a string, a reference array re-read as
-> one string and a string re-read as an integer are each refused. A row of a
-> comma-separated registry, on the spine or off it, that carries more cells
-> than its header is a loss too, since no column receives the cells past it.
-> A status word the converter does not recognise is copied, never mapped.
-> Run as a command, it prints one line per registry it converts, naming the
-> source, the converted file, the row count and the size; each cell that
-> does not survive the round trip is printed on the error stream as a LOSSY
-> line naming the registry, the row and the cell, a re-typed cell's line
-> naming the type its column gives and the type it was re-read as, and each
-> row carrying cells past its header as a LOSSY line naming the registry,
-> the row and how many cells lie past the header; the run then prints that
-> it refused, counting the lost cells, and exits 1, having written nothing;
-> a clean run says the round trip is clean and exits 0.
+> either carrier, so ONE comparison serves both instead of a second copy
+> that drifts. It judges each cell's type before its content, so a cell
+> re-read in a type other than the one its column gives it is a loss even
+> where its text matches: an integer re-read as a string, a string re-read
+> as an integer, and a reference cell re-read as one string or as an array
+> holding an element that merges two references are each refused, since a
+> reference column gives an array whose every element is one reference. A
+> reference array is then compared element by element with the source's
+> references, in their order. A row of a comma-separated registry, on the
+> spine or off it, that carries more cells than its header is a loss too,
+> since no column receives the cells past it. A status word the converter
+> does not recognise is copied, never mapped. Run as a command, it prints
+> one line per registry it converts, naming the source, the converted file,
+> the row count and the size; each cell that does not survive the round trip
+> is printed on the error stream as a LOSSY line naming the registry, the
+> row and the cell, a re-typed cell's line naming the type its column gives
+> and the type it was re-read as, and each row carrying cells past its
+> header as a LOSSY line naming the registry, the row and how many cells lie
+> past the header; the run then prints that it refused, giving the number of
+> LOSSY lines it printed as the number of cell(s) that did not survive the
+> round-trip, and exits 1, having written nothing; a clean run says the
+> round trip is clean and exits 0.
 
 The rationale gains, at its end (decision D8):
 
-> Each cell is judged in its column's type before its text because cell
-> text hides a type: an integer and the string of its digits, or a reference
-> array and its joined string, read back as the same text. A cell past its
-> header is a loss on the spine as off it, because the emitter and the
+> Each cell is judged in its column's type before its content because the
+> cell text hides a type: an integer and the string of its digits, or a
+> reference array and its joined string, read back as the same text, and an
+> element merging two references splits back into the same two. A cell past
+> its header is a loss on the spine as off it, because the emitter and the
 > comparison both walk the header and neither sees the cell.
 
 Clause accounting:
@@ -544,26 +614,40 @@ Clause accounting:
   reason; the multi-line strings and the kit's own writer; the need tier's
   cells and status; the one comparison from the raw source; the copied
   status word; the per-registry line; the LOSSY line naming registry, row
-  and cell; the refusal line "counting the lost cells" (decision D9); exit
-  1 having written nothing; the clean line and exit 0.
+  and cell; exit 1 having written nothing; the clean line and exit 0. The
+  rationale's token-list sentence stays true: the source's token list is
+  what each reference array is compared with, element by element.
 - Kept, widened by one clause: the typing sentence (a), "or its text where
   the cell does not read as one", which states what the emitter already
   does (`phase = "later"`).
-- New: the type judgment, the past-header loss on both branches (b), and
-  the two LOSSY-line contents (c). ", and the run then prints" becomes ";
-  the run then prints", for the inserted list. No clause goes.
+- **Reworded (D9, revision 2):** "the run then prints that it refused,
+  counting the lost cells" becomes "the run then prints that it refused,
+  giving the number of LOSSY lines it printed as the number of cell(s) that
+  did not survive the round-trip". The code counts findings: two cells past
+  one header are one finding and `REFUSED - 1 cell(s)`, and so is a decode
+  error that loses a whole registry. The old clause claimed a count the code
+  does not make.
+- New: the type judgment and the element-by-element reference comparison,
+  the past-header loss on both branches (b), and the two LOSSY-line
+  contents (c). ", and the run then prints" becomes "; the run then
+  prints", for the inserted list. No clause goes.
 
 Row rules:
 
-1. No code name. "LOSSY line" names a printed word, and "TOML", "CSV" and
-   "markdown" are formats. "Comma-separated registry" is a carrier, not a
-   symbol. Nothing inherited needed a scrub.
+1. No code name. "LOSSY line" names a printed word, and "cell(s) did not
+   survive the round-trip" is printed text. "TOML", "CSV" and "markdown"
+   are formats, and "comma-separated registry" is a carrier, not a symbol.
+   Nothing inherited needed a scrub.
 2. Each new clause is driven by a test TC-159 names. The type judgment is
-   driven by the three re-typed cases, each with matching text. "Its text
-   where the cell does not read as one" is driven by the clean run's `phase
-   = "later"`. The past-header loss on the spine and off it is driven by the
-   past-header test's two halves. The two LOSSY-line contents are driven by
-   the exact error streams. Every inherited clause keeps the tests it had.
+   driven by the four re-typed cases, each with matching text (the merged
+   element included). The element-by-element comparison in order is driven
+   by the re-ordered case and the compare-level lost reference. "Its text
+   where the cell does not read as one" is driven by the clean run's
+   `phase = "later"`. The past-header loss on the spine and off it is
+   driven by the past-header test's two halves. The reworded count is
+   driven by the same test: two cells past the header, one LOSSY line,
+   `REFUSED - 1 cell(s)`. The two LOSSY-line contents are driven by the
+   exact error streams. Every inherited clause keeps the tests it had.
 3. Against SR-147: refusing a re-typed cell, and a cell past the header (a
    dropped cell), with exit 1 and a finding naming the registry and the row,
    is that criterion's refusal. A re-typed cell's line names its field as
@@ -581,15 +665,15 @@ Row rules:
 > cell-for-cell identical to the source for every row of every tier; run the
 > check mode over the live repository, whose registries are already
 > converted, and assert it reports no finding. Then DRIVE the loss detector
-> against corruption classes (a dropped row, a dropped field, a changed prose
-> value, a changed integer value, a reference lost from a ref list) and
-> assert each is REFUSED with a finding naming the dropped row or the changed
-> field, so the clean result is evidence rather than a check that cannot
-> fail. Run the conversion writing over a tree holding a spine registry that
-> loses a cell beside an off-spine registry that converts clean, and over a
-> tree holding the reverse.
+> against corruption classes (a dropped row, a dropped field, a changed
+> prose value, a changed integer value, a reference lost from a ref list)
+> and assert each is REFUSED with a finding naming the dropped row or the
+> changed field, so the clean result is evidence rather than a check that
+> cannot fail. Run the conversion writing over a tree holding a spine
+> registry that loses a cell beside an off-spine registry that converts
+> clean, and over a tree holding the reverse.
 
-Amended `method`:
+Amended `method` (the first commit inserts only the past-header run):
 
 > Convert, writing, a tree holding the need, spine and off-spine registries,
 > among their cells reference arrays, an integer, an integer column's
@@ -604,39 +688,43 @@ Amended `method`:
 > finding naming the dropped row or the changed field, so the clean result
 > is evidence rather than a check that cannot fail. Run the conversion as a
 > command, writing, over a spine registry whose emitted text carries in turn
-> each class of corruption SR-147 names: a dropped cell, a truncated value, a
-> re-typed value (an integer re-read as a string, a reference array re-read
-> as one string, a string re-read as an integer) and a re-ordered reference
-> array; and over a spine registry, then an off-spine registry, holding a
-> row with one cell past its header. Run the conversion writing over a tree
-> holding a spine registry that loses a cell beside an off-spine registry
-> that converts clean, and over a tree holding the reverse.
+> each class of corruption SR-147 names: a dropped cell, a truncated value,
+> a re-typed value (an integer re-read as a string, a reference array
+> re-read as one string, a reference array holding an element that merges
+> two references, a string re-read as an integer) and a re-ordered reference
+> array. Run the conversion writing over a spine registry, then an off-spine
+> registry, holding a row with two cells past its header. Run the conversion
+> writing over a tree holding a spine registry that loses a cell beside an
+> off-spine registry that converts clean, and over a tree holding the
+> reverse.
 
 `expected` today (WI-1082's):
 
 > The tree's conversion reports no finding and writes every converted
 > registry beside its source, each holding the text its conversion emits and
 > each re-parsing; the check mode over the live repository reports no
-> finding. Each corruption class is refused with a finding naming the dropped
-> row or the changed field. Each writing run over a registry that loses a
-> cell beside one that converts clean reports the loss, exits 1 and writes
-> neither converted registry.
+> finding. Each corruption class is refused with a finding naming the
+> dropped row or the changed field. Each writing run over a registry that
+> loses a cell beside one that converts clean reports the loss, exits 1 and
+> writes neither converted registry.
 
-Amended `expected`:
+Amended `expected` (the first commit inserts only the past-header sentence):
 
 > The tree's conversion reports no finding and writes every converted
 > registry beside its source, each holding the text its conversion emits and
 > each re-parsing; the check mode over the live repository reports no
-> finding. Each corruption class is refused with a finding naming the dropped
-> row or the changed field. Each class SR-147 names is refused: the run
-> prints one LOSSY line naming the registry, the row and the cell, a
+> finding. Each corruption class is refused with a finding naming the
+> dropped row or the changed field. Each class SR-147 names is refused: the
+> run prints one LOSSY line naming the registry, the row and the cell, a
 > re-typed cell's line naming the type its column gives and the type it was
-> re-read as, then prints that it refused one cell, exits 1 and writes
-> nothing, its source unchanged. Each row past its header is refused alike,
-> its LOSSY line naming the registry, the row and how many cells lie past
-> the header, worded the same on the spine as off it. Each writing run over a
-> registry that loses a cell beside one that converts clean reports the
-> loss, exits 1 and writes neither converted registry.
+> re-read as, then prints that it refused, counting that one line, exits 1
+> and writes nothing, its source unchanged. Each row carrying two cells past
+> its header is refused: its one LOSSY line names the registry, the row and
+> the two cells past the header, worded the same on the spine as off it; the
+> run prints that it refused, counting that one line, exits 1 and writes
+> nothing, its source unchanged. Each writing run over a registry that loses
+> a cell beside one that converts clean reports the loss, exits 1 and writes
+> neither converted registry.
 
 Clause accounting, each driven clause with the test that drives it (all in
 `tests/test_migrate_carrier.py`, which the module's `Implements: TC-159`
@@ -653,15 +741,16 @@ names; the test names stay out of the row, rule 1):
   `[mangled-prose]`, `[changed-int]` and `[lost-ref]`.
 - **SR-147's four classes, restored** (WI-1082 cut the truncated and re-typed
   classes, and named no re-ordered one, because no test drove them), each at
-  the command with exit 1, the exact LOSSY line and nothing written:
+  the command with exit 1, the exact LOSSY line, the refusal counting it and
+  nothing written:
   - a dropped cell: `test_each_corruption_class_sr_147_names_is_refused_exit_1_writing_nothing[dropped]`;
   - a truncated value: `...[truncated]`;
   - a re-typed value: `...[retyped-integer]`, `...[retyped-reference]`,
-    `...[retyped-text]`;
+    `...[merged-reference]` (revision 2), `...[retyped-text]`;
   - a re-ordered reference array: `...[reordered]`.
 - The past-header case, new:
   `test_a_spine_row_carrying_a_cell_past_its_header_is_refused_as_the_off_spine_branch_refuses_it`,
-  both halves, with literal lines for each branch.
+  both halves, two stray cells each, with literal lines for each branch.
 - The two lossy writing runs, kept:
   `test_a_writing_run_that_finds_a_loss_writes_no_registry_it_converts`.
 - "So the clean result is evidence rather than a check that cannot fail":
@@ -675,66 +764,73 @@ run is driven only in process, with no finding, not as the command's exit
 
 Row rules. (1) No code name; nothing inherited to scrub. (2) Every
 observable is an assertion of a test named above. (3) Nothing it states goes
-beyond LLR-165 amended: the type judgment, the past-header loss on both
-branches, the LOSSY lines, the refusal and the write rule. Nothing goes
-beyond SR-147 either: its four classes refused, with exit 1 and a finding
-naming registry, row and field.
+beyond LLR-165 amended: the type judgment, the element-by-element reference
+comparison, the past-header loss on both branches, the LOSSY lines, the
+refusal counting them and the write rule. Nothing goes beyond SR-147 either:
+its four classes refused, with exit 1 and a finding naming registry, row and
+field.
 
 ## 5. The RESYNC entry (Done-when 3)
 
 Appended after WI-1082's entry, before "## 5. Promotion". The first commit
-writes the title's first half and the first paragraph of each part, since
-`check_resync.py` refuses a shipped change from the base with no entry. The
-second commit completes it to this:
+writes the past-header half (its title, the spine paragraph, the what-to-do
+paragraphs less the re-typed sentence), since `check_resync.py` refuses a
+shipped change from the base with no entry. The second commit completes it to
+this. Revision 2 says plainly that a spine row with a trailing comma is now
+refused and quotes the line naming the row (D2), counts the refusal line's
+`LOSSY` lines (D9) and names the merged element (N2):
 
 > ### The carrier conversion refuses a spine row carrying a cell past its header, and a cell the conversion re-typed [since 274dd611e]
 >
-> *(Anchored at the preceding commit: the change lands in the commits after
-> it.)*
+> *(Anchored at the preceding commit: the change lands in the commits after it.)*
 >
-> **What changed.** The default converting mode of
-> `scripts/migrate_carrier.py`, `--check` and writing alike, refuses two
-> losses it passed.
+> **What changed.** The default converting mode of `scripts/migrate_carrier.py`,
+> `--check` and writing alike, refuses two losses it passed.
 >
 > A row of a spine registry (`system-requirements.csv`,
-> `low-level-requirements.csv`, `test-cases.csv`) carrying more cells than
-> its header converted with no finding, and the cells past the header were
-> gone from the converted file, which a writing run wrote. Such a row is now
-> a finding worded as the off-spine registries' always was, `LOSSY -
-> <registry>: '<first cell>': N cell(s) past the M-column header`, and the
-> run exits 1 writing nothing. That includes a trailing comma: a row ending
-> in an empty cell past the header (`SR-001,Adder,Accepted,`) is refused, as
-> such a row in `open-items.csv` or `agents.csv` always was. A line of nothing
-> but commas is still skipped.
+> `low-level-requirements.csv`, `test-cases.csv`) carrying more cells than its
+> header converted with no finding, and the cells past the header were gone
+> from the converted file, which a writing run wrote. Such a row is now a
+> finding worded as the off-spine registries' always was, `LOSSY - <registry>:
+> '<first cell>': N cell(s) past the M-column header`, and the run exits 1
+> writing nothing. **A spine row with a trailing comma is now refused.** A row
+> ending in an empty cell past its header, such as `SR-001,Adder,Accepted,`
+> under a three-column header, prints `LOSSY -
+> docs/requirements/system-requirements.csv: 'SR-001': 1 cell(s) past the
+> 3-column header`, naming the row, as such a row in `open-items.csv` or
+> `agents.csv` always was. A line of nothing but commas is still skipped. The
+> `REFUSED - N cell(s) did not survive the round-trip` line counts the `LOSSY`
+> lines, so a row with two cells past its header counts once.
 >
 > The round-trip comparison judged each cell by its text alone, so a cell
-> re-emitted in another type compared clean: an integer as a string
-> (`phase = "3"`), a reference array as one string (`sn_refs =
-> "SN-001;SN-002"`), a string as a number (`version = 4.8`). Each cell is now
-> judged in its column's type first: `LOSSY - <registry> <id>.<key>:
-> re-typed, expected <type> and re-read <type> <value>`. The script emits
-> every cell in its column's type, so this line appears only when something
-> altered the conversion. Every finding a run printed before it still prints,
-> in the same words, and a clean run's output and files are unchanged.
+> re-emitted in another type compared clean: an integer as a string (`phase =
+> "3"`), a reference array as one string (`sn_refs = "SN-001;SN-002"`) or with
+> two references merged into one element (`sn_refs = ["SN-001 SN-002"]`), a
+> string as a number (`version = 4.8`). Each cell is now judged in its column's
+> type first, a reference cell element by element: `LOSSY - <registry>
+> <id>.<key>: re-typed, expected <type> and re-read <type> <value>`. The script
+> emits every cell in its column's type, so this line appears only when
+> something altered the conversion. Every finding a run printed before it
+> still prints, in the same words, and a clean run's output and files are
+> unchanged.
 >
-> **What to do.** If a converting run now reports a row past its header,
-> open that registry's `.csv` at the row it names. A cell past the header is
-> a comma inside an unquoted cell (quote the cell), a column nobody declared
-> (add it to the header, or move its content into a declared cell), or a
-> trailing comma (delete it). Run `python <kit>/scripts/migrate_carrier.py
-> --root . --check` until it reports `round-trip clean.`, then run it without
-> `--check`.
+> **What to do.** If a converting run now reports a row past its header, open
+> that registry's `.csv` at the row it names. A cell past the header is a comma
+> inside an unquoted cell (quote the cell), a column nobody declared (add it to
+> the header, or move its content into a declared cell), or a trailing comma
+> (delete it). Run `python <kit>/scripts/migrate_carrier.py --root . --check`
+> until it reports `round-trip clean.`, then run it without `--check`.
 >
 > If your spine registries were converted before this change, a row past its
 > header lost its stray cells from the converted `.toml` with no finding. To
 > find any: in a scratch copy of the repository, bring back each spine
-> registry's `.csv` (`git show <commit before the conversion>:<source path>
-> > <source path>`) and run the same command with `--check` and `--root
-> <scratch copy>`. Each `past the M-column header` line names a row whose
-> stray cells your `.toml` lacks; carry their content into that row by hand.
-> Nothing to do if no such line appears. A re-typed line owes nothing: the
-> script emits every cell in its column's type, so a conversion it made
-> holds none.
+> registry's `.csv` (`git show <commit before the conversion>:<source path> >
+> <source path>`) and run `python <kit>/scripts/migrate_carrier.py --root
+> <scratch copy> --check`. Each `past the M-column header` line names a row;
+> where that row's cells past the header hold text, your `.toml` lacks it, so
+> carry it into that row by hand. A trailing comma lost nothing. Nothing to do
+> if no such line appears. A re-typed line owes nothing: the script emits every
+> cell in its column's type, so a conversion it made holds none.
 >
 > **Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
 >
@@ -745,15 +841,15 @@ second commit completes it to this:
 1. `WI-1085: the spine branch refuses a row carrying a cell past its
    header`. The past-header test first, run and recorded red. Then section
    1's code, `convert`'s complexity row re-stamped down, LLR-165's
-   past-header clauses ((b)'s second sentence, (c)'s past-header clause and
-   the rationale's second sentence), TC-159's past-header clauses (the
+   past-header clauses ((b)'s third sentence, (c)'s past-header clause and
+   reworded count (D9), the rationale's second sentence), TC-159's past-header clauses (the
    method's past-header run, the expected's past-header sentence), the RESYNC
    entry's first half, and `trunk_step.py --root . --regen` staged.
 2. `WI-1085: the carrier comparison refuses a re-typed cell, each of
    SR-147's classes tested`. The class test and the clean tree's two cells
-   first, run and recorded red (the three re-typed cases). Then section 2's
-   code, the breakage runs recorded, LLR-165 completed ((a), (b)'s first
-   sentence, (c)'s re-typed clause, the rationale's first sentence), TC-159
+   first, run and recorded red (the four re-typed cases). Then section 2's
+   code, the breakage runs recorded, LLR-165 completed ((a), (b)'s first two
+   sentences, (c)'s re-typed clause, the rationale's first sentence), TC-159
    completed, the RESYNC entry completed, the smoke re-stamp, and regen
    staged.
 3. `WI-1085: close out`. The spec's `## Deliverable`, the Done-when ticks,
@@ -809,13 +905,16 @@ already owed from WI-1082:
   clean** (`["SN-001 SN-002"]`, M4). The ref comparison splits the re-joined
   text, so the merged element splits back into two tokens. None of SR-147's
   four classes names it, so it is outside the coverage bound. Recorded only.
+  *(Ruled: folded in. The typed comparison judges a reference cell element
+  by element, and the merged element is a class case; see the rulings.)*
 - **N3. A row with an empty id cell is dropped with no finding**, on the
   spine and off it (M4). A row the kit cannot key is not one SR-147's cell
   classes name. Recorded only.
 - **N4. The refusal line counts findings, not cells.** Two cells past one
   header print one finding and `REFUSED - 1 cell(s)` (M4), as the off-spine
   branch always has; so does a decode error that loses a whole registry.
-  LLR-165's "counting the lost cells" is kept (D9).
+  LLR-165's "counting the lost cells" is kept (D9). *(Ruled: answered by
+  D9's change; the clause now says what the line counts.)*
 - Two rows written in the reverse order compare clean (M4). Rows are keyed
   by id and SR-147's classes are of cells, so this is not a finding.
 
@@ -857,13 +956,18 @@ already owed from WI-1082:
 - **D9. "Counting the lost cells" is kept verbatim** (N4). It is true of
   every finding the tests drive, each one cell. The alternative restates it
   as "counting its LOSSY lines", which is exact but changes a clause the code
-  has not changed.
+  has not changed. *(Ruled: changed. LLR-165 says the refusal gives the
+  number of LOSSY lines it printed as the number of cell(s) that did not
+  survive the round-trip; the printed line is unchanged.)*
 - **D10. TC-159 does not restore "Satisfies SR-147 AcceptanceCriteria"**:
   its observables are stated, and the criterion's live-registries exit 0 is
   not driven as a command.
 - **D11. Seven smoke items, none slow.** The second commit re-stamps
   `max-tests` to about 4% over the count it measures (about 4225 over 4063).
+  *(Revision 2: eight items, the merged element added; about 4225 over
+  4064.)*
 - **D12. `convert`'s cognitive row is re-stamped down, 21 to 16**, in the
   first commit, which the census requires of an improvement.
 - **D13. N1 to N4 are recorded here, not fixed**, for the coordinator to
-  file or dismiss.
+  file or dismiss. *(Ruled: N1 and N3 go to the Deliverable's "Found, not
+  fixed"; N2 is folded in; N4 is answered by D9.)*
