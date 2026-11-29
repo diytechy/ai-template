@@ -221,7 +221,7 @@ def test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding(scaffold
     and a need with no `status`, each fail the integrity floor naming the row
     and the cell; the acceptance brief lists every one of them as owing an act.
 
-    Implements: TC-270
+    Implements: TC-270, TC-664
     """
     root = scaffold
     _append(root, SR_REL, _SR.format(rid="SR-001", title="the phased row"))
@@ -292,7 +292,7 @@ def _two_copy_scaffold(root):
 
 
 def test_the_operators_brief_and_open_items_name_each_registrys_own_copy(scaffold):
-    """Implements: TC-271"""
+    """Implements: TC-271, TC-664"""
     root = scaffold
     seeded, later = _two_copy_scaffold(root)
     proc = _script(root, "trace.py", "--accept", "modified")

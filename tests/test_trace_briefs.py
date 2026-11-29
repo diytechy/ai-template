@@ -124,6 +124,7 @@ def _reaccept_repo(root):
 
 
 def test_reaccept_brief_shows_before_after_and_added_rows(tmp_path):
+    """Implements: TC-664"""
     # The brief diffs the live tree against the snapshot and shows the
     # Requirement's before/after, the ADDED LLR — and NOT the Status cell, which
     # `split_changed_cells` excludes structurally (the marker is not the
@@ -203,6 +204,7 @@ def test_reaccept_brief_reads_a_bommed_baseline(tmp_path):
 
 
 def test_reaccept_brief_empty_when_nothing_is_modified(scaffold):
+    """Implements: TC-664"""
     # Nothing drifted, nothing Drafted -> the explicit nothing-owed line (and
     # --out still writes). The selector read `Modified` until D-9 step 7.
     make_minimal_project(scaffold)
@@ -225,7 +227,10 @@ def test_reaccept_brief_owes_a_drafted_llr_under_an_accepted_undrifted_sr(tmp_pa
     alone: `is_drafted(sr)` never looked at the chain, and `sr_chain_drifts`
     cannot see a `Drafted` child either (it has made no claim to fall from the
     snapshot). Widened so the brief an operator accepts from actually shows the
-    row."""
+    row.
+
+    Implements: TC-664
+    """
     import shutil as _sh
     import subprocess as _sp
 
@@ -335,7 +340,10 @@ def test_reaccept_brief_never_labels_a_drafted_rows_cells_accepted(tmp_path):
     `Method` change under `accepted — re-acceptance owed` — asserting an
     acceptance window that never opened, since the row was never accepted. The
     row owes a FIRST acceptance wholesale, which its own section heading already
-    states."""
+    states.
+
+    Implements: TC-664
+    """
     run_git = _git_repo(tmp_path)
     req = tmp_path / "docs" / "requirements"
     req.mkdir(parents=True)
@@ -432,7 +440,10 @@ def test_reaccept_brief_shows_a_long_changed_cell_whole(tmp_path):
 def test_reaccept_brief_stays_silent_for_an_accepted_undrifted_chain(tmp_path):
     """The negative half: an `Accepted` LLR under an `Accepted`, undrifted SR
     owes nothing. The widening asks the chain the `Drafted` question; it must
-    not turn every settled row into a false positive."""
+    not turn every settled row into a false positive.
+
+    Implements: TC-664
+    """
     import shutil as _sh
     import subprocess as _sp
 
@@ -1216,6 +1227,7 @@ def _amended_split_tree(root):
 def test_a_released_rungs_re_acceptance_renders_its_diff_in_the_collapsed_block(
     tmp_path,
 ):
+    """Implements: TC-664"""
     _amended_split_tree(tmp_path)
     proc = _brief(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -1566,7 +1578,10 @@ def test_a_brief_with_no_assumption_owing_is_byte_identical_to_the_golden(tmp_pa
 
     Regenerate the golden (only when a change to the brief's output is intended
     and reviewed) with:
-    UPDATE_BRIEF_GOLDEN=1 python -m pytest tests/test_trace_briefs.py"""
+    UPDATE_BRIEF_GOLDEN=1 python -m pytest tests/test_trace_briefs.py
+
+    Implements: TC-664
+    """
     import os
 
     template = (

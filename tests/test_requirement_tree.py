@@ -511,6 +511,7 @@ def test_an_srs_chain_holds_every_row_below_it():
 
 
 def test_the_re_acceptance_model_owes_a_drafted_grandchilds_first_acceptance(tmp_path):
+    """Implements: TC-664"""
     trace = load_script("trace")
     llrs = fx.llrs(**{fx.GRAND: "Drafted"})
     model = trace.reaccept_model(tmp_path, fx.srs(), llrs, fx.tcs(), snapshot=None)

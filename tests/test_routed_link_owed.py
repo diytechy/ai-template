@@ -36,7 +36,7 @@ def _moved(tmp_path):
     ids=lambda k: "{}:{}".format(k[0].split("/")[-1], k[1]),
 )
 def test_a_link_moved_alone_puts_its_chain_in_the_model(tmp_path, key):
-    """Implements: TC-571"""
+    """Implements: TC-571, TC-664"""
     root = tmp_path / "repo"
     rows = fx.seed(root)
     assert fx.model(root) == []  # the premise: nothing owes before the move
@@ -71,7 +71,7 @@ def test_a_row_moving_only_unjudged_trace_cells_lists_no_chain(tmp_path):
 
 
 def test_the_model_lists_the_moved_chains_and_not_the_unjudged_one(tmp_path):
-    """Implements: TC-571"""
+    """Implements: TC-571, TC-664"""
     entries = fx.model(_moved(tmp_path))
     assert [e["id"] for e in entries] == ["SR-001", "SR-002", "SR-003"]
 

@@ -67,7 +67,7 @@ def _block(rows, rid):
 
 
 def test_the_brief_shows_each_moved_link_beside_its_accepted_cells(tmp_path):
-    """Implements: TC-161"""
+    """Implements: TC-161, TC-664"""
     rows = _values(_moved(tmp_path), "LLR-001;LLR-002;LLR-003")["rows"]
     assert _SHOWN.findall(rows) == ["LLR-001", "LLR-002", "LLR-003"], rows
     only_text = _block(rows, "LLR-001")
