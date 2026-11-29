@@ -4827,11 +4827,11 @@ phase = 6
 [test.TC-532]
 verifies = ["SR-157", "LLR-422"]
 level = "Integration"
-method = "Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped."
+method = "Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped. In a second project, where a requirement constrains an interface, report the repeated names over two cases naming it, one verifying that requirement alone and one verifying it beside a design row that constrains the interface too; then run the strict check over that project."
 tier = "Smoke"
-expected = "Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0."
+expected = "Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0. In the second project both cases' names are reported, each naming its case, the interface and the rows it verifies (the requirement, then the requirement and the design row), and the strict check exits 1 with those two names its only findings."
 automated = "Yes"
-evidence = "tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair"
+evidence = "tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair; tests/test_constrains.py::test_a_name_a_verified_requirement_already_constrains_is_reported"
 status = "Drafted"
 phase = 6
 

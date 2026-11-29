@@ -39,17 +39,15 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
 
 
-### TC TC-532 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-532
-- **Verifies**: SR-157;LLR-422
-- **Level**: Integration
-- **Method**: Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped.
-- **Tier**: Smoke
-- **Expected**: Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0.
-- **Automated**: Yes
-- **Evidence**: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair
-- **Status**: Drafted
-- **Phase**: 6
+### TC TC-532, Drafted — never accepted
+- **Expected**
+  - before: Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0.
+  - after: Only the first case's name is reported, naming the case, the interface and both rows; the other cases and the interface-only case report nothing; the strict check exits 1 with that name its one finding, the integrity check exits 0 without reporting it, and with the name dropped the strict check exits 0. In the second project both cases' names are reported, each naming its case, the interface and the rows it verifies (the requirement, then the requirement and the design row), and the strict check exits 1 with those two names its only findings.
+- **Method**
+  - before: Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped.
+  - after: Report the repeated names over three test cases each naming an interface: one verifying two design rows that both constrain it, one verifying a row that constrains it and one that does not, and one verifying a requirement that constrains nothing beside a row that constrains it; and over a case naming only an interface; then run the strict check and the integrity check over the project, and the strict check again with the first case's name dropped. In a second project, where a requirement constrains an interface, report the repeated names over two cases naming it, one verifying that requirement alone and one verifying it beside a design row that constrains the interface too; then run the strict check over that project.
+- **Evidence**
+  - before: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair
+  - after: tests/test_constrains.py::test_a_name_every_verified_row_already_constrains_is_reported_per_pair; tests/test_constrains.py::test_a_name_a_verified_requirement_already_constrains_is_reported
 
 </details>

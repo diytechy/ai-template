@@ -661,6 +661,39 @@ def test_a_name_every_verified_row_already_constrains_is_reported_per_pair(
     assert "repeat:" not in out
 
 
+def test_a_name_a_verified_requirement_already_constrains_is_reported(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-532"""
+    # The requirement constrains IF-001, as does the design row below it: a
+    # case verifying the requirement alone, and one verifying it beside the
+    # row, each repeat every row they verify.
+    srs = {"SR-001": dict(SR, constrains=["IF-001"])}
+    llrs = {"LLR-001": _llr(constrains=["IF-001"])}
+    tcs = {
+        "TC-001": _tc(["SR-001", "IF-001"]),
+        "TC-002": _tc(["SR-001", "LLR-001", "IF-001"]),
+    }
+    _project(tmp_path, llrs, tcs, ifs={"IF-001": _if()}, srs=srs)
+    srs_, llrs_ = _rows(tmp_path, SR_REL, "SR-ID"), _rows(tmp_path, LLR_REL, "LLR-ID")
+    tcs_ = _rows(tmp_path, TC_REL, "TC-ID")
+    found = coherence.repeat_findings(srs_, llrs_, tcs_)
+    assert found == [
+        "TC-001 names IF-001, which every row it verifies already constrains "
+        "(SR-001): a test case names an interface only where it differs from "
+        "its rows'",
+        "TC-002 names IF-001, which every row it verifies already constrains "
+        "(SR-001, LLR-001): a test case names an interface only where it "
+        "differs from its rows'",
+    ]
+    # Each repeated name is a finding of its own and fails the strict check.
+    code, out = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 1, out
+    assert [x for x in out.splitlines() if x.startswith("FINDING")] == [
+        "FINDING (interface): repeat: " + f for f in found
+    ], out
+
+
 # --- LLR-403: placement reads the cell --------------------------------------
 
 
