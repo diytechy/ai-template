@@ -112,9 +112,19 @@ names the repeat check reported.
   both findings fail `trace.py --strict`, never `--strict-integrity`.
 - The interface registry header, live and template: "`trace.py` reports one
   that does not" becomes "`trace.py --strict` fails one that does not".
-- Not changed: the spine questions and the spine-authoring and
-  registry-hygiene skills describe neither the direct check nor the
-  allowlist; section 6, item 6.
+- Review round 1 (section 7) carried the rest of plan section 12: the spine
+  questions' §0 asks of each `constrains` link whether the named interface
+  carries what the row constrains and states the naming rule and the reach
+  once, pointing at `docs/process.md` §8, and §3's placement sentence names
+  the `constrains` cell; the spine-authoring skill says where an interface's
+  behaviour is stated and points at the §0 question; the registry-hygiene
+  skill reads the two findings and their fixes; each skill byte-equal in its
+  three copies. The root README's interfaces row says a requirement stating
+  an interface's behaviour names it in its own `constrains` cell, and its
+  last sentence states the derived rule in place of "Every interface is
+  backed by a contract test a TC's `verifies` cites". No watched file
+  changed, so no byte-budget stamp moved; the prompt catalogue is
+  regenerated.
 
 ## 2. The tests added and run
 
@@ -303,7 +313,27 @@ gap and each contract declaration naming no interface row warns ... and the
 strict run exits 0", and "no finding holds a row to where its contract body
 sits" states the kept LLR clause. Nothing beyond LLR-042 is stated. Its
 `evidence` is regenerated (traced): the renamed test and the newly tagged
-vacuity test.
+vacuity test. Round 1 names the no-interface-row case in its method and
+expects that one connectivity-undeclared warning for the whole inventory and
+the strict run's finding printed as a warning.
+
+**LLR-042, review round 1** (section 7, ruling 1). The row now opens "Reports
+SR-159's connectivity-undeclared class as warnings: one marked connectivity
+undeclared for each component holding an inventory module by its header that
+no interface row names, or, when no interface row exists, that one warning
+alone, for the whole inventory; ..." and its exit sentence reads "The
+trajectory check prints each as a warning in its strict mode as in its plain
+one, and none changes its exit status." Read in the code: `interface_findings`
+returns warn strings, and the trajectory check prints them in its warning
+loop, never adding them to its error list, so none fails the strict check;
+with no interface row it returns the one warning alone. Every clause of the
+table above stays. Driving tests: `test_interface_coverage_warns` now asserts
+the whole-inventory warning, `test_interface_warns_never_fail_strict` that the
+strict run prints it as a warning and not an error (both TC-080), and
+TC-467's test that the per-component warning carries the marker. SR-159's
+"undeclared endpoints ... warn plain and fail --strict" is LLR-041's class
+(an endpoint naming no live component or declared party is a strict finding
+of the traceability check), not LLR-042's.
 
 **LLR-421** (`Drafted`; plan section 8's slice-5 wording). Recorded: "... is
 named on one warning line, and those whose reach holds observation cases
@@ -351,7 +381,11 @@ strip leaves no promise its remaining row does not state.
 dropped. Method: "a historical wi_refs pointer that holds nothing" becomes "an
 open item's historical work-item reference cell naming a row (it holds
 nothing)", and "a -000 example item" becomes "an example item". Expected
-unchanged. What the strip leaves promised beyond LLR-288 is section 6, item 4.
+unchanged. Review round 1 (ruling 2) removed three promises LLR-288 does not
+state: "(blocked as unknown and reported as a dangling edge)" keeps only
+"(blocked as unknown)", and "an open item's historical work-item reference
+cell naming a row (it holds nothing)" and "an example item (never a real
+item)" leave; the tests still assert them.
 
 ## 5. Acts owed to the next sitting
 
@@ -390,27 +424,20 @@ TC-646) are unused, so there was no mint for `trace.py --bump-ids` to follow.
 4. **TC-301's text after the strip** (answer 2). Its remaining rows are
    LLR-288 and IF-164's naming. LLR-288 states the readiness record, its
    holding items and titles, the pending and absent items, mixed edges and the
-   release by ruling. Not stated by LLR-288, about the work-item and
-   open-item forms the stripped names carried: an absent item "reported as a
-   dangling edge" (LLR-299's), "an open item's historical work-item reference
-   cell ... holds nothing", and "an example item (never a real item)". About
-   other surfaces, as before this slice: the frontier and the simulation
-   (LLR-058's), the worker brief, and the status snapshot's Blocked list and
-   Next-work card (IF-164, kept). No row was widened (answer 2).
-5. **LLR-042 under SR-159, a tension the row carried before this slice.**
-   LLR-042's findings never change the trajectory check's exit status, strict
-   or plain, while SR-159's criterion says undeclared endpoints "warn plain
-   and fail --strict". The clause is kept (answer 6); a sitting may raise it.
-6. **Plan section 12's other documents.** The brief's work item 4 names the
-   documents still describing the direct check or the allowlist; the spine
-   questions and the spine-authoring and registry-hygiene skills describe
-   neither, so they are unchanged. The plan's section 12 also named a sitting
-   question for a `constrains` link in `prompts/spine-questions.md` and lines
-   in those two skills, which no slice carried. The spine questions still say
-   a design row's placement is derived from the interfaces its verifying test
-   cases name (true but partial since slice 1), and the root README's
-   interfaces row says the requirement is reached through the owner (stale
-   since slice 1). Listed in the Deliverable's "Found, not fixed".
+   release by ruling. The three promises LLR-288 did not state (the
+   dangling-edge report, the historical work-item reference, the example
+   item) left its text in review round 1. What stays: the frontier, the
+   simulation and the worker brief, readers of the shared readiness
+   predicate LLR-288 states, and the status snapshot's Blocked list and
+   Next-work card, observed at IF-164, which TC-301 names. No row was
+   widened (answer 2).
+5. **LLR-042 under SR-159** (answered in review round 1, ruling 1): LLR-042
+   names SR-159's connectivity-undeclared class and says its findings print
+   as warnings under the strict flag; SR-159's strict-failing undeclared
+   endpoints are LLR-041's (section 4).
+6. **Plan section 12's other documents** (carried in review round 1,
+   rulings 3 and 4): the spine questions, the spine-authoring and
+   registry-hygiene skills and the root README (section 1.2).
 7. **TC-080's `evidence` holds three re-export tests** its text does not
    describe (as before this slice); neither LLR-042 nor TC-080 states the
    re-export, so the text does not add it.
@@ -433,4 +460,60 @@ TC-646) are unused, so there was no mint for `trace.py --bump-ids` to follow.
 
 ## 7. Review record
 
-None yet.
+**Round 1** (over `38c34ddcb..71a5ca311`): Gemini Hydrogen (prose) `VERDICT:
+APPROVE findings=0`; OpenAI GPT-6 Luna (code, standing in for Sol, whose
+usage was exhausted; operator, 2026-11-28) `VERDICT: CHANGES-REQUESTED
+findings=4`. The coordinator adopted all four, re-graded the first MINOR and
+widened the last two; the fix is one commit, `d40bccd97`.
+
+1. `[MAJOR]` LLR-042 says its connectivity findings never change the strict
+   exit status while SR-159 says undeclared endpoints fail `--strict`.
+   **Ruling:** adopted, re-graded MINOR (a row-text tension a sitting would
+   judge): LLR-042 names the SR-159 class it decomposes in SR-159's own term
+   and states what the code does under the strict flag; the row SR-159's
+   strict-failing class belongs to is named in the Deliverable. **Fix:**
+   section 4, "LLR-042, review round 1"; SR-159's undeclared endpoints are
+   LLR-041's. TC-080's text follows.
+2. `[MINOR]` TC-301 still promises a dangling-edge report, an inert
+   historical work-item reference and an example item never being real,
+   which LLR-288 does not state. **Ruling:** adopted; removed unless a row
+   TC-301 verifies states them. **Fix:** all three removed (section 4); none
+   is stated by LLR-288 or by IF-164's naming.
+3. `[MINOR]` The Deliverable does not name the omitted spine-authoring and
+   registry-hygiene skill lines. 4. `[MINOR]` It does not name the README as
+   a shipped document still contradicting the derived rule. **Ruling:**
+   adopted and widened: carry the plan's section 12 documents no slice
+   carried. **Fix:** section 1.2's round-1 bullet. The README's two stale
+   claims ("the requirement is reached through the owner", "Every interface
+   is backed by a contract test a TC's `verifies` cites") are replaced; the
+   Deliverable records the documents as done.
+
+The coordinator's rulings on the build report's open items, with the round:
+the interface row tests' coverage dial off stands (it silences the coverage
+finding only), and TC-080's three undescribed re-export tests stay as they
+are, listed under the Deliverable's "Found, not fixed".
+
+**Round 1's checks**, over the fix: `tests/test_trajectory_arch.py`,
+`tests/test_open_item_readiness.py` and `tests/test_if_owner_component.py`
+(TC-080's, TC-301's and TC-467's tests), the modules reading the spine
+questions, the prompt catalogue or the skills (`test_prompts`,
+`test_architecture_decomposition_rubric`, `test_generated_freshness_wiring`,
+`test_routing_and_prompts`, `test_adjudicate_brief`, `test_skills_sync`,
+`test_skills_index`, `test_hats`), the dogfood sync and byte-budget tests
+(`test_dogfood_sync`, `test_bootstrap`), the RESYNC pack's
+(`test_resync_pack`, `test_check_resync`), `test_kit_path_invariant` and
+`test_rule_sync`, `-n 6`: `4 failed, 800 passed, 1 skipped in 397.43s
+(0:06:37)`. The four were the spine-questions pin of §3's placement sentence
+(`test_prompts`), which now pins the new sentence, and the prompt catalogue
+left stale by the spine-questions change (`test_routing_and_prompts` and two
+`test_generated_freshness_wiring` cases), regenerated
+(`gen_prompt_catalog: fresh (14 prompts).`); those three modules rerun: `141
+passed in 9.81s`. `trace.py --root . --strict`: exit 0, the coverage line
+unchanged (233, 0, 6, 0, 0), no interface finding. `check_trajectory.py --root
+. --strict`: `check_trajectory: clean (1078 work item(s), 953 done (88%), 37
+cancelled, graph acyclic).` `check_docs.py --root .`: `check_docs: OK - 3750
+doc(s), 3866 intra-repo link(s), 0 broken.` `scripts/check_resync.py`:
+`check_resync: OK, 13 shipped path(s) changed; entry anchored at
+38c34ddcb...` (slice 5's entry names the spine questions and the two skills).
+Every `evidence` cell already current; the views were regenerated before the
+fix commit, which the hook passed. No watched file changed.

@@ -5,6 +5,17 @@ companion cells (2026-11-21) stands: the line stays a warning, and whether the
 cells become required is the operator's later call on the counts the
 Deliverable records. The acts owed go to automated adjudication.
 
+Review: slice 5's round 1, Gemini Hydrogen (prose) APPROVE; OpenAI GPT-6 Luna
+(code, standing in for Sol, whose usage was exhausted; operator, 2026-11-28)
+four findings, all adopted by the coordinator (the first re-graded MINOR, the
+last two widened) and fixed in `d40bccd97`: LLR-042 names SR-159's
+connectivity-undeclared class and says its findings print as warnings under
+the strict flag (SR-159's strict-failing undeclared endpoints are LLR-041's);
+TC-301 drops three promises LLR-288 does not state; and plan section 12's
+remaining documents are carried (the spine questions' question for a
+`constrains` link, the spine-authoring and registry-hygiene skills, the root
+README's interfaces row).
+
 Variant F's fourth row (F-4), built in five slices on the maintenance branch
 `maint/wi-1024`, each merged in turn and judged by sittings A to D2 (WI-1068,
 WI-1074, WI-1076, WI-1079, WI-1080). The record is the row's Deliverable

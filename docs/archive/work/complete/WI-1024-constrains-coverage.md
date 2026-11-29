@@ -73,6 +73,22 @@ retirement). This section points at them rather than repeating them.
    for the strict findings and OI-43's retirement (slice 5 §2); every importer
    of a changed module ran green (each record's §2).
 
+**The documents (plan §12), done.** `PROCESS.md` §4 states the LLR's
+`dimensions` and `out_of_domain` (slice 1) and §8 the derived coverage rule
+and the repeat rule (slice 5); `PROCESS_OPTIONS.md`'s seam-TC paragraph
+became the derived rule; the registry machinery reference and the
+enforcement audit carry the cells, the reach and the two findings; the
+interface registry header (live and template), `EXAMPLE.md` and the
+byte-budget skill's stamps follow. In slice 5's review round 1 the rest of
+§12 was carried: the spine questions' §0 asks of each `constrains` link
+whether the interface carries what the row constrains (and §3's placement
+sentence names the cell), the spine-authoring and registry-hygiene skills
+state the relation and the two findings (each in its three byte-equal
+copies), and the root README's interfaces row no longer says the
+requirement is reached through the owner or that every interface is backed
+by a contract test a TC cites. Each states the rule once and points at
+`PROCESS.md` §8.
+
 **The interface coverage at the close** (slice 5's tip):
 
     interface coverage: 239 interface(s): 233 through a constraining design row, 0 through a constraining requirement, 6 through a naming test case, 0 by observation alone, 0 unreached
@@ -154,7 +170,27 @@ LLR-421, LLR-422, TC-531 and TC-532 were held out of every sitting (D11).
 - First acceptance of the `Drafted` rows LLR-421, LLR-422, TC-531 and TC-532,
   their warn-first sentences now strict.
 
-Eight rows. No id was minted in slice 5.
+Eight rows. No id was minted in slice 5. Review round 1 amended LLR-042's
+`detail`, TC-080's `method` and `expected` and TC-301's `method` again; the
+cells owed are the same.
+
+**Slice 5's review round 1** (over `38c34ddcb..71a5ca311`): Gemini Hydrogen
+(prose) `APPROVE findings=0`; OpenAI GPT-6 Luna (code, standing in for Sol,
+whose usage was exhausted; operator, 2026-11-28) `CHANGES-REQUESTED
+findings=4`. The coordinator adopted all four and widened the last two; the
+fix is `d40bccd97` (slice 5 §7).
+
+1. LLR-042 against SR-159 (re-graded MINOR). LLR-042 now names the SR-159
+   class it decomposes in SR-159's own term, connectivity undeclared, and
+   says the trajectory check prints each of its findings as a warning in its
+   strict mode as in its plain one, none changing the exit status (the code:
+   they ride the check's warning loop, never its error list). SR-159's
+   "undeclared endpoints ... warn plain and fail --strict" is LLR-041's class:
+   an interface row's endpoint naming no live component or declared party is
+   a strict finding of the traceability check.
+2. TC-301 no longer states the dangling-edge report, the historical
+   work-item reference or the example item, which LLR-288 does not state.
+3. and 4. The plan's §12 documents no slice had carried are carried (above).
 
 **Found, not fixed.**
 
@@ -162,24 +198,11 @@ Eight rows. No id was minted in slice 5.
   the follow-up).
 - No design row carries `dimensions` or `out_of_domain`; whether the cells
   become required is the operator's later call, on the counts above.
-- LLR-042 says the connectivity warnings never change the trajectory check's
-  exit status, strict or plain, while SR-159's criterion says undeclared
-  endpoints "warn plain and fail --strict": a tension the row carried before
-  this item, its clause kept (slice 5 §6).
-- TC-301, its four repeated names dropped, still promises behaviours
-  LLR-288's text does not state: an absent item reported as a dangling edge,
-  an open item's historical work-item reference holding nothing, and an
-  example item never being a real one (the open-item and work-item forms), as
-  well as the frontier, the simulation, the worker brief and the status
-  snapshot (other surfaces). No row was widened to keep a name (slice 5 §6).
+- TC-301's tests still assert the dangling-edge report, the historical
+  work-item reference and the example item, which no row TC-301 verifies
+  states; round 1 removed them from its text, and no row was widened.
 - TC-080's `evidence` holds three re-export tests its text does not describe,
   as before this item; neither LLR-042 nor TC-080 states the re-export.
-- The plan's §12 named a sitting question for a `constrains` link in
-  `prompts/spine-questions.md` and lines in the spine-authoring and
-  registry-hygiene skills; no slice carried them. The spine questions still
-  say a design row's placement derives from its verifying test cases'
-  interfaces alone, and the root README's interfaces row says a requirement
-  is reached through the owner; both predate `constrains`.
 - Slice 4 §6 items 10, 11 and 19 (stale interface rows, two design smells, a
   carrier-migration defect) and item 18 (TC-153, TC-160, TC-229 and TC-246
   keep inherited code names) stay for the coordinator to file.
