@@ -1178,10 +1178,10 @@ CLEAN_TREE = {
         "| SN-001 | a need | matters | M | works |\n"
     ),
     "docs/requirements/system-requirements.csv": (
-        "SR-ID,Title,SN-Refs,Status\nSR-001,Adder,SN-001,Accepted\n"
+        "SR-ID,Title,SN-Refs,Phase,Status\nSR-001,Adder,SN-001,3,Accepted\n"
     ),
     "docs/requirements/low-level-requirements.csv": (
-        "LLR-ID,SR-Refs,Title,Status\nLLR-001,SR-001,Core,Accepted\n"
+        "LLR-ID,SR-Refs,Title,Phase,Status\nLLR-001,SR-001,Core,later,Accepted\n"
     ),
     "docs/test/test-cases.csv": (
         "TC-ID,Verifies,Method,Status\nTC-001,SR-001;LLR-001,run,Accepted\n"
@@ -1204,10 +1204,11 @@ CLEAN_TREE_CONVERTED = {
         'priority = "M"\nacceptance = "works"\n\n'
     ),
     "docs/requirements/low-level-requirements.toml": (
-        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "Core"\nstatus = "Accepted"\n\n'
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "Core"\nphase = "later"\n'
+        'status = "Accepted"\n\n'
     ),
     "docs/requirements/system-requirements.toml": (
-        '[requirement.SR-001]\ntitle = "Adder"\nsn_refs = ["SN-001"]\n'
+        '[requirement.SR-001]\ntitle = "Adder"\nsn_refs = ["SN-001"]\nphase = 3\n'
         'status = "Accepted"\n\n'
     ),
     "docs/test/test-cases.toml": (
@@ -1232,7 +1233,10 @@ def test_a_writing_run_that_finds_no_loss_writes_every_registry_it_converts(
     """A tree whose need, spine and off-spine registries all convert clean:
     the writing run reports no finding and writes every converted registry
     beside its source, in the order it converts them, each holding the text
-    its conversion emits and each re-read by the standard TOML reader."""
+    its conversion emits and each re-read by the standard TOML reader. Its
+    cells hold every type a column gives (WI-1085): reference arrays, an
+    integer, an integer column's non-integer text and a string that reads as
+    a number, each compared in its column's type and passing."""
     for rel, text in CLEAN_TREE.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding="utf-8", newline="")
@@ -1279,3 +1283,81 @@ def test_a_spine_row_carrying_a_cell_past_its_header_is_refused_as_the_off_spine
         ], rel
         assert list(root.rglob("*.toml")) == [], rel
         assert (root / rel).read_text(encoding="utf-8") == text, rel
+
+
+# Each class of corruption SR-147 names, planted into the emitted text of one
+# spine registry: (the emitted text, what it becomes, the cell, the finding).
+# Each re-typed plant keeps the cell's text, so only the type judgment sees it.
+SR_147_CSV = (
+    "SR-ID,Title,Requirement,SN-Refs,Phase,Priority,Status\n"
+    "SR-001,Addition,The system shall add two numbers.,SN-001;SN-002,3,1,Accepted\n"
+)
+SR_147_CLASSES = {
+    "dropped": ('title = "Addition"\n', "", "title", "'Addition' -> ''"),
+    "truncated": (
+        "add two numbers.",
+        "add two",
+        "requirement",
+        "'The system shall add two numbers.' -> 'The system shall add two'",
+    ),
+    "retyped-integer": (
+        "phase = 3\n",
+        'phase = "3"\n',
+        "phase",
+        "re-typed, expected an integer and re-read a string '3'",
+    ),
+    "retyped-reference": (
+        'sn_refs = ["SN-001", "SN-002"]',
+        'sn_refs = "SN-001;SN-002"',
+        "sn_refs",
+        "re-typed, expected an array of references and re-read a string "
+        "'SN-001;SN-002'",
+    ),
+    "merged-reference": (
+        'sn_refs = ["SN-001", "SN-002"]',
+        'sn_refs = ["SN-001 SN-002"]',
+        "sn_refs",
+        "re-typed, expected an array of references and re-read an array holding a "
+        "string that is not one reference ['SN-001 SN-002']",
+    ),
+    "retyped-text": (
+        'priority = "1"',
+        "priority = 1",
+        "priority",
+        "re-typed, expected a string and re-read an integer 1",
+    ),
+    "reordered": (
+        'sn_refs = ["SN-001", "SN-002"]',
+        'sn_refs = ["SN-002", "SN-001"]',
+        "sn_refs",
+        "'SN-001;SN-002' -> 'SN-002;SN-001'",
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    "emitted,planted,cell,lost", list(SR_147_CLASSES.values()), ids=list(SR_147_CLASSES)
+)
+def test_each_corruption_class_sr_147_names_is_refused_exit_1_writing_nothing(
+    tmp_path, monkeypatch, capsys, emitted, planted, cell, lost
+):
+    """A cell dropped, truncated, re-typed (an integer re-read as a string, a
+    reference array re-read as one string or with an element merging two
+    references, a string re-read as an integer) or re-ordered is refused: one
+    LOSSY line naming the registry, the row and the cell (a re-typed cell's
+    naming both types), the refusal counting it, exit 1, nothing written."""
+    src = tmp_path / "docs" / "requirements" / "system-requirements.csv"
+    src.parent.mkdir(parents=True)
+    src.write_text(SR_147_CSV, encoding="utf-8")
+    real = mc.rows_to_toml
+    monkeypatch.setattr(
+        mc, "rows_to_toml", lambda *a, **k: real(*a, **k).replace(emitted, planted)
+    )
+    assert mc.main(["--root", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.splitlines() == [
+        "migrate_carrier: LOSSY - docs/requirements/system-requirements.csv "
+        "SR-001.{}: {}".format(cell, lost),
+        "migrate_carrier: REFUSED - 1 cell(s) did not survive the round-trip",
+    ]
+    assert not src.with_suffix(".toml").exists()
+    assert src.read_text(encoding="utf-8") == SR_147_CSV

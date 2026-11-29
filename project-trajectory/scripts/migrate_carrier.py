@@ -618,20 +618,83 @@ def raw_id_findings(rel, table, raw, text):
 # them, which put ~40 spurious "cell changed" entries into the re-acceptance
 # brief the operator is about to work — the carrier migration manufacturing
 # amendments in the one view that must show only real ones. The separator is
-# not the meaning (`_cells_differ` compares token lists either way), which is
-# exactly why the conversion has no licence to change it.
+# not the meaning (`_cells_differ` compares a ref cell element by element with
+# the source's references), which is exactly why the conversion has no
+# licence to change it.
 
 REF_KEYS = {KEY[c] for c in REF_COLS}
+INT_KEYS = {KEY[c] for c in INT_COLS}
+# One reference: the text between two separators of the ref split.
+_ONE_REF = re.compile(r"[^;,\s]+")
+_TOML_TYPES = (
+    (bool, "a boolean"),
+    (int, "an integer"),
+    (float, "a float"),
+    (str, "a string"),
+    (dict, "a table"),
+)
 
 
-def _cells_differ(key, before, after):
-    """Did this cell survive? Ref cells compare on the TOKEN LIST, because the
-    conversion re-joins them with the canonical separator and the original
-    spacing is not part of the meaning."""
+def _declared_type(key, before):
+    """The type this cell's column declares for its source text, as the
+    emitter types it: a reference column an array of references, each element
+    one reference; an integer column an integer where the source reads as one,
+    and its text where it does not; every other cell a string. Read off the
+    raw source here rather than through `cell_to_value`, so the oracle is not
+    the emitter."""
     if key in REF_KEYS:
-        split = lambda t: [x for x in re.split(r"[;,\s]+", t) if x]  # noqa: E731
-        return split(before) != split(after)
-    return before != after
+        return "an array of references"
+    if key in INT_KEYS:
+        try:
+            int(before.strip())
+            return "an integer"
+        except ValueError:
+            pass
+    return "a string"
+
+
+def _toml_type(value):
+    """A re-read value's type, in `_declared_type`'s words."""
+    if isinstance(value, list):
+        if not all(isinstance(item, str) for item in value):
+            return "an array holding a non-string"
+        if all(_ONE_REF.fullmatch(item) for item in value):
+            return "an array of references"
+        return "an array holding a string that is not one reference"
+    return next(
+        (word for kind, word in _TOML_TYPES if isinstance(value, kind)),
+        type(value).__name__,
+    )
+
+
+def _cells_differ(key, before, value):
+    """Did this cell's content survive? A ref cell is compared ELEMENT BY
+    ELEMENT with the source's references, in their order: the conversion
+    re-joins them with the canonical separator, and the original separator and
+    spacing are not part of the meaning. Any other cell is compared as text."""
+    if key in REF_KEYS:
+        return [x for x in re.split(r"[;,\s]+", before) if x] != (value or [])
+    return before != _kitspine.value_to_cell(value)
+
+
+def _cell_finding(key, before, value):
+    """Why one cell did not survive the round trip, or None (WI-1085).
+
+    A value re-read in a type other than its column declares is RE-TYPED even
+    when its cell text matches: an integer and the string of its digits, or a
+    ref array and its joined string, re-derive the same text, so a comparison
+    of text alone passed both. Otherwise its content is compared. An absent
+    key is the empty cell, so a dropped value is a content change, never a
+    re-typing."""
+    after = _kitspine.value_to_cell(value)
+    want, got = _declared_type(key, before), _toml_type(value)
+    if value is not None and got != want:
+        return "re-typed, expected {} and re-read {} {}".format(
+            want, got, repr(value)[:60]
+        )
+    if _cells_differ(key, before, value):
+        return "{!r} -> {!r}".format(before[:60], after[:60])
+    return None
 
 
 # Every markdown line that IS a need row, read off the RAW source with no
@@ -683,13 +746,9 @@ def compare(rel, table, expected, text):
             findings.append("{}: {} missing after conversion".format(rel, rid))
             continue
         for key, before in cells.items():
-            after = _kitspine.value_to_cell(got[rid].get(key))
-            if _cells_differ(key, before, after):
-                findings.append(
-                    "{} {}.{}: {!r} -> {!r}".format(
-                        rel, rid, key, before[:60], after[:60]
-                    )
-                )
+            lost = _cell_finding(key, before, got[rid].get(key))
+            if lost:
+                findings.append("{} {}.{}: {}".format(rel, rid, key, lost))
     return findings
 
 

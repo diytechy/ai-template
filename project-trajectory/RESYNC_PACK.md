@@ -13078,12 +13078,12 @@ Nothing to do if every converting run you kept ended `round-trip clean.`
 
 **Project-owned files — edit:** none.
 
-### The carrier conversion refuses a spine row carrying a cell past its header [since 274dd611e]
+### The carrier conversion refuses a spine row carrying a cell past its header, and a cell the conversion re-typed [since 274dd611e]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
 **What changed.** The default converting mode of `scripts/migrate_carrier.py`,
-`--check` and writing alike, refuses a loss it passed.
+`--check` and writing alike, refuses two losses it passed.
 
 A row of a spine registry (`system-requirements.csv`,
 `low-level-requirements.csv`, `test-cases.csv`) carrying more cells than its
@@ -13100,6 +13100,18 @@ docs/requirements/system-requirements.csv: 'SR-001': 1 cell(s) past the
 `REFUSED - N cell(s) did not survive the round-trip` line counts the `LOSSY`
 lines, so a row with two cells past its header counts once.
 
+The round-trip comparison judged each cell by its text alone, so a cell
+re-emitted in another type compared clean: an integer as a string (`phase =
+"3"`), a reference array as one string (`sn_refs = "SN-001;SN-002"`) or with
+two references merged into one element (`sn_refs = ["SN-001 SN-002"]`), a
+string as a number (`version = 4.8`). Each cell is now judged in its column's
+type first, a reference cell element by element: `LOSSY - <registry>
+<id>.<key>: re-typed, expected <type> and re-read <type> <value>`. The script
+emits every cell in its column's type, so this line appears only when
+something altered the conversion. Every finding a run printed before it
+still prints, in the same words, and a clean run's output and files are
+unchanged.
+
 **What to do.** If a converting run now reports a row past its header, open
 that registry's `.csv` at the row it names. A cell past the header is a comma
 inside an unquoted cell (quote the cell), a column nobody declared (add it to
@@ -13115,7 +13127,8 @@ registry's `.csv` (`git show <commit before the conversion>:<source path> >
 <scratch copy> --check`. Each `past the M-column header` line names a row;
 where that row's cells past the header hold text, your `.toml` lacks it, so
 carry it into that row by hand. A trailing comma lost nothing. Nothing to do
-if no such line appears.
+if no such line appears. A re-typed line owes nothing: the script emits every
+cell in its column's type, so a conversion it made holds none.
 
 **Kit-owned files — overwrite:** `scripts/migrate_carrier.py`.
 
