@@ -1513,14 +1513,19 @@ def test_the_run_end_waits_out_a_ping_still_in_flight(tmp_path, monkeypatch):
 
     def join(timeout=None):
         alive.append(thread.is_alive())
-        waiting.set()  # only now may the ping finish
+        if timeout is None or timeout > 0:  # a real wait: only now may it finish
+            waiting.set()
         return real_join(timeout)
 
     thread.join = join
-    warmer.finish()
-    assert alive == [True]  # the ping was still in flight when the wait began
-    assert committed == [True]  # recorded after the wait began
-    assert not thread.is_alive()
+    try:
+        warmer.finish()
+        assert alive == [True]  # the ping was still in flight when the wait began
+        assert committed == [True]  # recorded after the wait began
+        assert not thread.is_alive()
+    finally:  # never leave the ping's thread blocked behind the test
+        waiting.set()
+        real_join(10)
 
 
 def test_a_keep_warm_ping_from_the_primary_checkout_spools_its_log(
