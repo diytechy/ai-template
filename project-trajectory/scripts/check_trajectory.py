@@ -161,7 +161,8 @@ exit-code change, at any stage); vacuous on a single-phase repo with no anchors
 (the meta case) or where the stage axis cannot be read.
 
 Usage:  python scripts/check_trajectory.py [--root .] [--strict] [--staged]
-Exit codes: 0 clean / vacuous / opted-out, 1 a hard error, 2 usage/environment.
+Exit codes: 0 clean / vacuous / opted-out, 1 a hard error, 2 a command line the
+parser refuses.
 
 Component: CMP-006
 
@@ -190,7 +191,7 @@ Contract IF-056: request: a repository root; a work-item registry location and,
 IF-056 is what `gen_trajectory` takes from this module:
 `read_trajectory_enabled`, `read_registry_rows`, `load_wis`, `load_known_srs`,
 `load_known_ois`, `validate` and `WI_CSV`. Importing this module has no side
-effects (a docstring exception, pending the coordinator's ruling).
+effects.
 
 Contract IF-082: request: a repository root, a registry path, a reference cell,
     or an interface row; answer: the system-requirement registry's location,
@@ -228,8 +229,7 @@ Contract IF-177: request: the work items, each with its id, title, status,
 
 IF-177 is `queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`,
 which the consolidation census reads as its cluster seeds; `wis` is `load_wis`'
-row shape (`id`, `title`, `status`, `srs`, `specref`). It does no I/O (a
-docstring exception, pending the coordinator's ruling).
+row shape (`id`, `title`, `status`, `srs`, `specref`). It does no I/O.
 """
 
 import argparse

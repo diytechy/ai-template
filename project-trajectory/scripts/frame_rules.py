@@ -52,7 +52,7 @@ IF-180 is `frame_system_findings(bifs)`, `sr_system_advisories(srs, bifs)`,
 `mediation_findings(exts)`; the needs are `load_needs`' rows. The rules are
 LLR-212's, LLR-213's, LLR-216's, LLR-217's and LLR-226's. Rows in, findings
 out, and nothing else: no I/O, no git, no filesystem, no argv, and no function
-writes to a row it is handed (pending the coordinator's ruling).
+writes to a row it is handed.
 """
 
 try:

@@ -145,12 +145,11 @@ IF-131 is `scan_inventory(src_roots)`; `contracts_grammar_findings`,
 `ContractsGrammarError` (the contracts marker, the body grammar and the scan
 surface); `resolve_import(token, importer, modules, packages)` and
 `package_paths(src_roots)`, whose resolution is LLR-374's; and
-`read_test_tags(root, tests_dir, live_tcs)`, whose reading is LLR-365's. Two
-statements stay here as prose, pending the coordinator's ruling (WI-1025 slice
-3, D7): every entry point but `read_test_tags` is optional at its call site, so
-an absent or older copy of this module degrades those rules to silence; and the
-test-tag rule's caller keeps no guard for an older copy, so a stale module
-fails loudly rather than reading as a tree with no tags.
+`read_test_tags(root, tests_dir, live_tcs)`, whose reading is LLR-365's. Every
+entry point but `read_test_tags` is optional at its call site, so an absent or
+older copy of this module degrades those rules to silence; and the test-tag
+rule's caller keeps no guard for an older copy, so a stale module fails loudly
+rather than reading as a tree with no tags.
 
 Contract IF-132: request: the declared source roots; answer: one record per
     module of the source tree, its path, summary, imports, contract

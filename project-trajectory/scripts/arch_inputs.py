@@ -27,9 +27,8 @@ IF-316 is `load_ifs(rows)`, `load_seams(root)`, `load_cmps(rows)`,
 `arch_inventory(root)`, `_arch_scan_profile(root)`,
 `read_interfaces_check_enabled(root)`, `read_components_check_enabled(root)`,
 `component_headers(root)` and `implements_index(root)`, beside the
-repository-relative registry path constants. Two statements stay here as prose,
-pending the coordinator's ruling (WI-1025 slice 3, D7): the inventory is empty
-where `gen_arch_map` is not beside this script, and no reader writes.
+repository-relative registry path constants. The inventory is empty where
+`gen_arch_map` is not beside this script, and no reader writes.
 """
 
 import re

@@ -160,8 +160,7 @@ Contract IF-217: request: a repository root and an assumption's id; answer: the
 IF-217's calls: `risk_acceptance_act(root, da_id)` and
 `risk_acceptance_view(root, da_id)`, whose view
 `assumption_rules.accepted_risk_state` compares. What the anchor is, and when
-there is none, is LLR-239's. Both are read-only (pending the coordinator's
-ruling: a docstring exception).
+there is none, is LLR-239's. Both are read-only.
 
 Contract IF-220: the act ledger, TOML: an array of act tables in file order,
     one per act that copied a registry, each holding seq, an integer; date, an

@@ -108,7 +108,7 @@ their data read `reaching_parties(needs, stks, exts)`; `needs` are
 `spine_carrier.load_needs`' rows. What each returns when is LLR-219's and
 LLR-223's, the surrogate, form and report rules' own rows (LLR-221, LLR-224,
 LLR-228, LLR-227, LLR-214). Rows in, findings out, and nothing else: no I/O, no
-git, no filesystem, no argv (pending the coordinator's ruling).
+git, no filesystem, no argv.
 
 Contract IF-200: request: the test-case rows; or one test case; or one declared
     input; answer: the declaration failures and advisories, each naming its
@@ -121,14 +121,14 @@ IF-200 is `observation_tc_findings(tcs) -> (failures, advisories)` with the
 reads `is_observation_tc(tc)`, `sampling_model_declared(tc)`,
 `input_escape(name)` and `input_path(name)`; which finding is which, and when,
 is LLR-233's. The observation writer and the checkpoint re-judge apply the same
-escape rule. No I/O (pending the coordinator's ruling).
+escape rule. No I/O.
 
 Contract IF-201: request: the requirement rows; answer: each assumption the
     rows cite, with the requirements citing it
 
 IF-201 is `da_citing_srs(srs) -> {assumption id: [requirement ids]}`, read by
 the stage derivation and the evidence-gap census; the derivation is LLR-223's.
-Pure (pending the coordinator's ruling).
+Pure.
 
 Contract IF-208: request: the interface and assumption rows; or the assumption
     rows with the roster's perspective names, none where there is no roster;
@@ -160,9 +160,9 @@ public rules `record_policy_problem(tid, tc, observed_at, expires)`,
 `accepted_risk_state` (`RISK_COVERED` or `RISK_UNPROVEN` with reasons, or
 `(None, [])`); a view is `baseline_snapshot.risk_acceptance_view`'s dict. The
 record check is LLR-236's, the worklist LLR-238's, the accepted-risk reading
-LLR-239's and the release gate LLR-243's. With no I/O and no git (pending the
-coordinator's ruling). `record_policy_problem` is the writer's refusal and the
-checker's finding, one statement (pending the coordinator's ruling).
+LLR-239's and the release gate LLR-243's. With no I/O and no git.
+`record_policy_problem` is the writer's refusal and the checker's finding, one
+statement.
 
 Contract IF-226: request: an assumption or surrogate id and the rows already
     read, the requirements, needs, assumptions, surrogates, entities, crossings
@@ -178,7 +178,7 @@ IF-226 is `assumption_chain(da_id, reg)`, `reg` keyed `srs`, `needs`, `das`,
 `surs`, `exts`, `bifs` and `tcs`; an assumption's chain carries `citing`,
 `needs`, `landing`, `cases`, `falsifier` and `surrogate`, a surrogate's
 `emulates` and `named_by`, and both `row`. What the chain gathers is LLR-240's.
-It reads no file (pending the coordinator's ruling).
+It reads no file.
 
 Contract IF-231: request: the requirement, assumption and surrogate rows, each
     assumption's reach reasons and whether a frame is declared; or, for the
@@ -204,8 +204,7 @@ index, tcs)` and `module_srs(llrs, index)`, `index` the Implements index;
 `release_gate_findings(das, srs, risks)` (SR-206), `risks` each assumption's
 `accepted_risk_state` pair; and `held_until_agreed(lines, stks, what)`. Read by
 the gate's check step (`check_assumption_gate.py`). The rules are LLR-242's,
-LLR-243's, LLR-244's and LLR-227's. With no I/O (pending the coordinator's
-ruling). A `-000` row is never judged (pending the coordinator's ruling).
+LLR-243's, LLR-244's and LLR-227's. With no I/O. A `-000` row is never judged.
 """
 
 import datetime

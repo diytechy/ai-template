@@ -27,7 +27,8 @@ case's tag), **A-N** (written into the row, with a new test shown red against
 a one-line breakage), **X** (false of the code: dropped, the code's real
 behaviour stated beside it, listed for the coordinator) or **D7** (proposed
 to the coordinator as a docstring exception, kept as plain prose outside the
-body "pending the coordinator's ruling"; section 17 batches them).
+body "pending the coordinator's ruling"; section 17 batches them, and section
+22 records the coordinator's rulings on them).
 
 Every crossing `call` form is now `request: ...; answer: ...` naming no
 symbol, and the 8 internal `call` rows take the same shape (D10); every slice
@@ -1056,8 +1057,8 @@ New form (the generated cell, joined): request: a documentation directory, then 
 | "`load_registries(docs)` then `analyze(reg, AnalysisFlags(...))`" | S | a binding name: docstring prose outside the body |
 | "— the single orphan/status engine offered as a library call." | C | leaves the body; what the seam is |
 | "`load_registries` loads and analyses nothing;" | B | M, LLR-001: "The loading and the judging are also offered as two library calls: loading returns the registries' rows" |
-| "`analyze` is pure over the loaded bag," | B | M, LLR-001: "judging returns the findings from what was loaded" |
-| "does no I/O," | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity: the judging call's result is stated as the findings from what was loaded (LLR-001), and no consumer observes whether it reads a file; slice 2's IF-199 "The function is pure" was granted |
+| "`analyze` is pure over the loaded bag," | B | X (section 22, item 1, by extension of the coordinator's ruling on the clause below, for the coordinator to confirm): `analyze` reads files beyond the loaded bag (section 22.3). Classed M on LLR-001's "judging returns the findings from what was loaded" before the ruling; that clause is true read as the findings over the loaded rows, and states no purity |
+| "does no I/O," | B | X (the coordinator refused it as a docstring exception, section 22, item 1): `analyze` reads the interface registry's columns, the knowledge packs' presence, the source surface and more (section 22.3). Proposed as D7 before the ruling, as purity |
 | "and returns the findings bag whose `orphans` and `status_findings` name the registry gaps." | B | M, LLR-001: "the orphans and the status findings among them" |
 | "Absent optional registries load empty," | B | M, LLR-001: "an absent optional registry loading empty" |
 | "so a scaffold with no spine yields no findings rather than an error." | B | M, LLR-001: "so a tree holding no registry has no finding" |
@@ -1452,10 +1453,11 @@ restored in the same process):
 
 ### 4.4 Group 3's items for the coordinator
 
-- **D7 proposed**: IF-089's "`analyze` ... does no I/O" (purity: the judging
-  call's result is stated as the findings from what was loaded, LLR-001's
-  words; no consumer observes a read; slice 2's IF-199 purity clause was
-  granted). Kept as docstring prose pending the ruling.
+- **D7 proposed, refused**: IF-089's "`analyze` ... does no I/O" (purity: the
+  judging call's result is stated as the findings from what was loaded,
+  LLR-001's words; no consumer observes a read; slice 2's IF-199 purity clause
+  was granted). The coordinator refused it as false of the code: it is X,
+  with "is pure over the loaded bag" beside it (section 22).
 - **X (false of the code, dropped)**: IF-145's "having still printed every
   finding" (without a strict flag): the gating printer prints nothing without a
   strict flag; only the advisories and the three always-printed classes print,
@@ -1942,7 +1944,8 @@ New form (the generated cell, joined): 0 the record current, or the placeholder,
 
 ### 5.2 Group 4's rows and cases
 
-**LLR-058** (CLARITY; detail 1,857 to 2,218 characters: over 2,000). Gains: the
+**LLR-058** (CLARITY; detail 1,857 to 2,218 characters: over 2,000; 2,207 once the
+coordinator's ruling cut "protected", section 22). Gains: the
 command reads the project root it is given, else the working directory, and
 simulates over the worker count it is given, else two; a worker count below
 one, an unknown command or option and a root given after the command are each
@@ -4352,7 +4355,8 @@ body, and its whole clause-to-test table is in section 8.2); this group's quotes
 are read against that text. Each amended row is `Accepted`, amended in its `detail`, text
 only, and drifts.
 
-**LLR-158** (CLARITY; detail 5,175 to 4,259 characters; over 2,000). Gains, from IF-091's
+**LLR-158** (CLARITY; detail 5,175 to 4,259 characters; over 2,000; 4,584 once the
+coordinator's ruling narrowed one clause, section 22). Gains, from IF-091's
 lane refusal: "the lane's acceptance refusal instead refuses when the record's delta cannot
 be read, so an unread delta never reads as one that wrote nothing, and it refuses a lane
 that writes the record with no acceptance act behind it, naming each file the lane wrote"
@@ -4967,13 +4971,13 @@ restored in the same process):
 | S (a binding name, docstring prose) | 146 |
 | C (commentary, leaves) | 218 |
 | B (behaviour) | 658 |
-| B: M (the constraining row states it) | 452 |
+| B: M (the constraining row states it) | 451 |
 | B: E (another row states it) | 117 |
 | B: A-T (added; an existing test drives it) | 22 |
 | B: A-N (added; a new test, red first) | 26 |
-| B: X (false of the code; dropped, section 19) | 13 |
-| B: D7 (docstring exceptions proposed, section 17) | 24 |
-| B: brought back, kept as docstring prose pending a ruling (section 18.1, item 3) | 4 |
+| B: X (false of the code; dropped, sections 19 and 22) | 15 |
+| B: D7 (docstring exceptions granted, sections 17 and 22) | 23 |
+| B: brought back, kept as docstring prose pending slice 4 (sections 18.1 and 22) | 4 |
 | design rows amended (all `Accepted`, text only) | 22 |
 | system requirements amended | 0 |
 | test cases with text amended (all `Accepted`) | 22 |
@@ -5025,9 +5029,9 @@ Each is `Accepted`, amended in its `detail`, text only; each drifts and is owed 
 | LLR-002 | IF-042, IF-145 (3) | CLARITY | 648 to 795 |
 | LLR-023 | IF-010, IF-025, IF-150 (6) | CLARITY | 1,714 to 1,648 |
 | LLR-034 | IF-009 (5) | CLARITY | 771 to 1,032 |
-| LLR-058 | IF-054, IF-071, IF-085, IF-171, IF-172, IF-176 (4) | CLARITY | 1,857 to 2,218 |
+| LLR-058 | IF-054, IF-071, IF-085, IF-171, IF-172, IF-176 (4) | CLARITY; MEANING by the coordinator's ruling (section 22) | 1,857 to 2,207 |
 | LLR-069 | IF-057, IF-060, IF-152, IF-153 (6) | CLARITY | 2,424 to 2,452 |
-| LLR-158 | IF-091, IF-129 (8) | CLARITY | 5,175 to 4,259 |
+| LLR-158 | IF-091, IF-129 (8) | CLARITY; MEANING by the coordinator's ruling (section 22) | 5,175 to 4,584 |
 | LLR-173 | IF-123, IF-124, IF-125 (8) | CLARITY | 3,150 to 2,719 |
 | LLR-205 | IF-314 (7) | MEANING (looser on four classes, not three) | 1,177 to 1,120 |
 | LLR-219 | IF-190 (7) | CLARITY | 1,058 to 1,122 |
@@ -5044,7 +5048,7 @@ Each is `Accepted`, amended in its `detail`, text only; each drifts and is owed 
 | LLR-534 | IF-220 (8) | CLARITY | 1,169 to 1,255 |
 | LLR-565 | IF-075 (3) | CLARITY | 2,035 to 2,067 |
 
-**Over 2,000 characters**: LLR-158 (4,259), LLR-173 (2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,218), LLR-234 (2,199), LLR-239 (2,119), LLR-565 (2,067).
+**Over 2,000 characters**: LLR-158 (4,584), LLR-173 (2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199), LLR-239 (2,119), LLR-565 (2,067).
 The constraining rows the slice did **not** amend (every clause of their bodies M, E, F, S, C, X or D7, or A in another row): LLR-035, LLR-071, LLR-078, LLR-136, LLR-160, LLR-165, LLR-166, LLR-183, LLR-186, LLR-213, LLR-223, LLR-240, LLR-243, LLR-244, LLR-245, LLR-249, LLR-263, LLR-271, LLR-273, LLR-274, LLR-286, LLR-288, LLR-299, LLR-359, LLR-363, LLR-365, LLR-367, LLR-369, LLR-388, LLR-393, LLR-397, LLR-407, LLR-526, LLR-531. No system requirement is amended: no row the slice corrected to the code had a parent stating the old behaviour (LLR-205's parents, SR-017 and SR-176, state no count).
 
 **Hat-Refs.** The trajectory check warns, for each amended row, that its `detail` moved while its `Hat-Refs` stayed put. Each is left deliberately, as in slice 2: every amendment states behaviour of a surface the row already constrained (or, for LLR-236 and LLR-239, a check the row already owned), so no perspective is gained or lost; the sitting reads the hats with the row.
@@ -5116,13 +5120,13 @@ commit's changes in the tree:
 commit's changes in the tree: exit 0. Both strict checks printed the lines above, then `check_docs: OK - 3805 doc(s), 3883 intra-repo link(s), 0 broken.`, then `check_resync: OK, 24 shipped path(s) changed; entry anchored at 57a7cbd7226dab2145818c1df564973f9e4eee63`, and the tier: `4206 passed, 3 skipped, 15 warnings in 138.93s (0:02:18)` (membership 4209, under `max-tests = 4235`, so no re-stamp; 26 places are left for slice 4's new tests). The report-only line: `smoke budget: CPU 841.0 s vs 540 s cpu-seconds; wall 139.9 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER` (slice 2 measured 698.6 s).
 <!-- fig: cmd="python -m pytest -q -n 6 <the closing set>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; run_menu.py smoke" rev="the worktree at a68398fe0 with the closing commit's changes, before that commit" -->
 
-## 17. D7 proposals, for the coordinator
+## 17. D7 proposals, ruled
 
-Each clause below is kept as plain docstring prose outside its body, worded "pending the coordinator's ruling", claimed by no row. None is decided by this builder. Most are the kinds slice 2's section 15 shows granted (purity, a line's wording, a design note no consumer observes); the reason is the sub-pass's, checked by this builder.
+The coordinator granted 23 and refused one, IF-089's, as false of the code (section 22). Each clause below was kept as plain docstring prose outside its body, worded "pending the coordinator's ruling", claimed by no row; each granted one now reads as ordinary prose. None was decided by this builder. Most are the kinds slice 2's section 15 shows granted (purity, a line's wording, a design note no consumer observes); the reason is the sub-pass's, checked by this builder.
 
 | Group | Interface | Clause | Why it is proposed |
 |---|---|---|---|
-| 3 | IF-089 | "does no I/O," | purity: the judging call's result is stated as the findings from what was loaded (LLR-001), and no consumer observes whether it reads a file; slice 2's IF-199 "The function is pure" was granted |
+| 3 | IF-089 | "does no I/O," | REFUSED, X (section 22): purity: the judging call's result is stated as the findings from what was loaded (LLR-001), and no consumer observes whether it reads a file; slice 2's IF-199 "The function is pure" was granted |
 | 5 | IF-056 | "The loaders are importable without side effects" | an import-hygiene note, the module's purity at import (slice 2's IF-199 "The function is pure" was granted); no test drives it, and importing the module from an empty directory was seen to print and write nothing |
 | 5 | IF-177 | "Pure and warn-only: no I/O," | purity (slice 2's IF-199 "The function is pure" was granted); LLR-160 already states the answer is "computed from the rows it passes", and no test drives the absence of I/O |
 | 6 | IF-131 | "(the inventory, contract-grammar and scan-surface entry points) Every entry point is optional at the call site: an absent or older copy of this module degrades those rules to silence" | a mixed-version copy of the kit's own scripts, which ship and resync together, is outside the supported workflows; no consumer relies on the degradation and no test drives it (the import resolution's half is LLR-374's, above) |
@@ -5147,7 +5151,7 @@ Each clause below is kept as plain docstring prose outside its body, worded "pen
 | 8 | IF-129 | "serialized as sorted JSON." | how the identity's input is serialized: no consumer recomputes it (each reads it through this one call) and no test pins a value; the plan's design-note kind |
 | 8 | IF-217 | "Read-only;" | purity: a reader of git writes nothing where nothing could be written; no consumer relies on it and no test drives it (slice 2's IF-199 kind) |
 
-24 proposals. The four IF-196 clauses classed D7 with "brought back" are section 18.1's item 3.
+24 proposals: 23 granted, one refused. The four IF-196 clauses classed D7 with "brought back" are section 18.1's item 3, ruled to slice 4.
 
 ## 18. Clauses brought back, judgements to confirm, and the CLARITY cuts
 
@@ -5156,7 +5160,8 @@ Each clause below is kept as plain docstring prose outside its body, worded "pen
 Each is an obligation a touched row (or a body) states that the code does
 not meet, or a clause with no row to land in that this slice could not
 settle without reaching outside its scope. None is cut, corrected or stated
-by this builder; each waits for the coordinator's ruling.
+by this builder; each waited for the coordinator's ruling, given in section
+22.
 
 1. **LLR-058's "protected" exclusion** (group 4). The row says the frontier
    excludes "terminally closed, deferred, reserved, protected and
@@ -5190,6 +5195,8 @@ by this builder; each waits for the coordinator's ruling.
    held claim while the marked arm grants none (the code agrees with the body).
 
 ### 18.2 Judgements for the coordinator to confirm
+
+All six confirmed as classed (section 22).
 
 1. **IF-145's acceptance-brief freshness check is A-T in LLR-001**, not E in
    LLR-565 as plan 3.3 (entry 1) expected: no row stated the check's exit
@@ -5236,7 +5243,7 @@ by this builder; each waits for the coordinator's ruling.
 Each cut removes a purpose, a rationale, a convention, history, a statement
 about another row, or a fact about this repository, and no obligation; each
 is made in the row's text and listed here so the coordinator can restore one.
-Thirty-five in thirteen rows:
+Thirty-five in thirteen rows, all confirmed (section 22):
 
 | Row (group) | Cut |
 |---|---|
@@ -5256,8 +5263,10 @@ Thirty-five in thirteen rows:
 
 ## 19. Found, not fixed
 
-1. **Body clauses dropped as false of the code (X)**, thirteen, each stated
-   beside its clause in its group's table and none given to a row:
+1. **Body clauses dropped as false of the code (X)**, fifteen: the thirteen
+   the coordinator confirmed and IF-089's two after the ruling (section 22),
+   each stated beside its clause in its group's table and none given to a
+   row:
 
    | Group | Interface | Clause | The code |
    |---|---|---|---|
@@ -5265,6 +5274,8 @@ Thirty-five in thirteen rows:
    | 1 | IF-161 | "and is skipped by every reader." | the carrier's live loader returns the example row unless its caller asks for it left out, and its text readers keep it (LLR-166: "with every example row unless the caller asks for them left out"); each consumer leaves it out itself |
    | 2 | IF-023 | "rather than being skipped" | the one parse refuses such a spec, and the registry's row reader then reports it to its caller's error sink, where one is given, and skips it (silently with none), as LLR-388 states: "reports a spec the parse refuses to the error sink its caller gives, if any, and skips it"; tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed asserts the report and the empty row list |
    | 3 | IF-145 | "having still printed every finding," | without a strict flag no finding line prints on standard output: the gating printer prints nothing, only the advisories and the three always-printed classes print as warning lines, and the report lists every finding |
+   | 3 | IF-089 | "`analyze` is pure over the loaded bag," | `analyze` reads files beyond the loaded bag (section 22.3); classed M before the ruling, X by its extension, for the coordinator to confirm |
+   | 3 | IF-089 | "does no I/O," | `analyze` reads the interface registry's columns, the knowledge packs' presence, the source surface and more (section 22.3); the coordinator refused it as a docstring exception |
    | 4 | IF-165 | "alone." | a malformed command line is the argument parser's usage error, exit 2, which the form now lists |
    | 5 | IF-009 | "or environment." | no environment condition exits 2: the check's only exit 2 is the argument parser's refusal of a command line it does not accept; a missing or unreadable input reads vacuous or is a finding (the Usage line's "2 usage/environment", docstring prose outside the body, says the same and is left: found, not fixed) |
    | 5 | IF-056 | "and `TOP_VIEW_MAX` from it," | the dashboard's main module names the bound only in a comment and takes no bound through this surface; the software view takes it through IF-083's |
@@ -5281,8 +5292,9 @@ Thirty-five in thirteen rows:
    as a body; either its opener was lost or it belongs to a baseline-snapshot
    interface. Left as it is.
 3. **The trajectory check's Usage line** (group 5), docstring prose outside
-   IF-009's body, still says "2 usage/environment"; IF-009's "or environment"
-   was dropped as false (item 1).
+   IF-009's body, said "2 usage/environment"; IF-009's "or environment" was
+   dropped as false (item 1). Corrected by the coordinator's ruling: it now
+   says "2 a command line the parser refuses" (section 22).
 4. **TC-158 verifies SR-174 and IF-101 but no design row** (group 3); nine of
    its tests now also carry TC-401's tag (two TC-002's), since they held the
    only drivers of three LLR-362 clauses.
@@ -5333,8 +5345,8 @@ IF-042, IF-054, IF-057, IF-060, IF-071, IF-075, IF-085, IF-089, IF-091,
 IF-101, IF-123, IF-124, IF-125, IF-129, IF-145, IF-146, IF-150, IF-152,
 IF-153, IF-166, IF-171, IF-172, IF-176, IF-190, IF-200, IF-208, IF-214,
 IF-215, IF-216, IF-217, IF-220, IF-314, IF-315). No system requirement is
-owed. The touched rows over 2,000 characters: **LLR-158 (4,259), LLR-173
-(2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,218), LLR-234 (2,199),
+owed. The touched rows over 2,000 characters: **LLR-158 (4,584), LLR-173
+(2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199),
 LLR-239 (2,119) and LLR-565 (2,067)**. The untouched long rows of the slice
 (LLR-369 at 8,172, LLR-245 at 4,191, LLR-165 at 3,953, LLR-286 at 3,511,
 LLR-166 at 3,149) owe nothing. The coordinator dry-composes the brief and
@@ -5372,3 +5384,228 @@ What it claims was checked against the scripts the slice changes:
   and the plan-coverage gate print fixed help, unchanged; the other changed
   modules have no command line.
 - `scripts/check_resync.py --root .`: section 16.
+
+The entry was amended with the coordinator's rulings (section 22.4).
+
+## 22. The coordinator's rulings (2026-11-29)
+
+The coordinator ruled on sections 17 to 19, and this builder applied the
+rulings in the commit that carries this section, on top of `14587e254`. The
+changes are to docstrings, comments, two rows' text, the RESYNC entry and
+this record. No status moved, no id was minted and no snapshot was taken. The
+spec stays in `docs/work/queued/` until slice 5 (D8).
+
+### 22.1 The rulings
+
+| # | Ruling | Applied |
+|---|---|---|
+| 1 | D7 (section 17): 23 granted, one refused. IF-089's "does no I/O" is false: `analyze` calls `interface_findings(..., docs.parent)`, which reads the interface registry through `spine_carrier.resolve` and `columns`, and `knowledge_pack_advisories` checks pack files. Class it X and count it so; correct `analyze`'s own docstring and the comment before the watermark rules, which state it too, to say what it reads without inventing a new promise; remove trace.py's sentence "`analyze` does no I/O". The other 23 stay as plain prose with "pending the coordinator's ruling" removed, on one condition: each purity or read-only clause is first checked true of the code it describes, and a false one is X | IF-089's clause is X (sections 4.1, 4.4, 17 and 19, item 1; the counts in section 11). The sentence is gone from trace.py's IF-089 paragraph. `analyze`'s docstring now lists what it reads, and the watermark comment says those rules run outside `analyze`, whose own reads its docstring lists (22.3). Seven more places said `analyze` is pure or reads no file, and each is corrected the same way (22.3). The 23 granted clauses read as ordinary prose in ten modules. The fifteen purity and read-only clauses were each checked against their functions and everything those call, and each is true (22.2), so none is X. One more clause is reclassed by extension of this ruling, for the coordinator to confirm: IF-089's "`analyze` is pure over the loaded bag", M on LLR-001 before the ruling, is X (22.3) |
+| 2 | LLR-058: cut "protected" (MEANING), as proposed; check that TC-058 stays true | Cut: the frontier now "excludes terminally closed, deferred, reserved and exclusive-conflicting work with reason codes". TC-058 stays true: its exclusions are the terminally closed, deferred, reserved and exclusive-key-conflicting work items, and it never named a protected one. Its tests in `tests/test_schedule.py` pass in the run below (22.5) |
+| 3 | LLR-158: narrow "a row that no reader saw is unrepresentable" to the statuses the readers do take, stated to the code (MEANING). No code change in this slice; the coordinator records the Founded-amendment gap as a finding outside the slice | The clause now reads: "A row the walk pairs reaches a row reader only in one of three states: claiming acceptance on its after side, having claimed none before or being new there, for the acceptance-act reader; reading Accepted on both sides with a cell moved, for the amendment reader; or, in the spine set, reading Drafted on its after side and new there or changed, for the drafted-row reader." Each state is the code's. `_acceptance_act`: `claims_acceptance` on the after side, with the before side absent or claiming nothing. `_amended_cells`: the same accepted-text status (`_ACCEPTED_TEXT`, `accepted`) on both sides, with an accepted or traced cell moved. `staged_drafted_rows`: `is_drafted` on the after side, added, or with a cell changed or the status newly Drafted, over the default `SPINE_CSVS`. The walk leaves the `-000` rows out (`_spine_rows_at`). No case states the old clause |
+| 4 | IF-196's four clauses go to slice 4, which gives IF-196 a `constrains` link from LLR-246, states the four there and corrects LLR-246's CLARITY-exception clause to the marked arm's code. Until then they stay docstring prose worded "pending slice 4 (LLR-246)" | `held_status.py`'s paragraph now reads "Pending slice 4 (LLR-246): a delta git cannot read is `[]`; a list git cannot produce and a search git cannot run are lines naming them; a base side that fails counts every accepting row as a claim; and the marked arm's refusal has no exception." The granted line-wording clause that sat among them, "Each held claim's line names the tree, the row, its rung and the dial", moved into the paragraph above as ordinary prose |
+| 5 | The six judgements of section 18.2 confirmed as classed. Item 6: no SR is amended; the coordinator mentions SR-201 and SR-202 in the sitting's preface | none needed |
+| 6 | The 35 CLARITY cuts of section 18.3 confirmed | none needed |
+| 7 | The 13 X drops of section 19, item 1, confirmed | none needed |
+| 8 | Section 19, item 3: correct the trajectory check's Usage line to what the code does. Item 2, the orphan paragraph: leave it | The line now reads "Exit codes: 0 clean / vacuous / opted-out, 1 a hard error, 2 a command line the parser refuses." `main` returns 0 or 1, and 2 comes only from `argparse` refusing a command line. Item 2's paragraph is left as it was |
+
+### 22.2 The purity and read-only clauses, checked
+
+Each clause's functions, and everything those call, were checked two ways:
+
+- **Statically.** A call-closure walk (`purity_static.py`, a scratch driver
+  outside the repository) through the kit's own modules. It follows calls by
+  name, module-qualified calls and module-level aliases, and flags any file,
+  filesystem, git, subprocess, environment, argv, print or write call on the
+  way. Two clauses also promise that no argument is written to: for those,
+  every function in the module was searched for an item or attribute
+  assignment, a deletion or a mutating method call on a parameter.
+- **Dynamically.** A tracer loaded at interpreter start (a scratch
+  `sitecustomize.py` on `PYTHONPATH`, so pytest's workers and the scripts
+  that tests start as subprocesses carry it too). While a clause's function
+  is on the stack, it records every audit event for a file open, a directory
+  listing, a glob, a subprocess, a removal, a rename, a directory creation or
+  an environment change, and every `os.stat`, `os.lstat`,
+  `os.path.realpath` and `nt._getfinalpathname` call. For IF-180 it also
+  deep-copies each call's arguments on entry and compares them on return. It
+  ran over `trace.py --root . --strict`, the assumption gate's four steps and
+  `check_trajectory.py --root . --strict` on this tree, and over 22 test
+  modules that exercise the functions: `1153 passed, 15 warnings in 1944.04s (0:32:24)`, 677 traced processes, no write-mode open and no argument changed.
+- The two import clauses were checked by importing the module in a fresh
+  interpreter, from an empty directory and from the repository root, under
+  the same hook with stat and realpath wrapped, and comparing `sys.path`,
+  the environment, the working directory, the console streams and atexit's
+  callbacks before and after.
+
+| Interface | Clause, as kept | What was checked | Result |
+|---|---|---|---|
+| IF-056 | "Importing this module has no side effects." (`check_trajectory`) | The fresh-interpreter import opened no file but Python sources, printed nothing and changed none of `sys.path`, the environment, the working directory, the console streams or atexit; the only events were the import system's own directory listings. Statically, its module-level statements are imports, constants and compiled patterns; the `sys.path` inserts sit in `ImportError` fallbacks a kit import does not reach (the unguarded `from kitlib.config import ...` above them needs the scripts directory already on the path) | true |
+| IF-177 | "It does no I/O." (`queue_conflict_pairs`) | Closure `_clip_title`, `_title_tokens`, `kitlib.spine.clip_line`, `kitlib.registry.shared_spec`: no flagged call. Traced: 57 calls, no event | true |
+| IF-316 | "no reader writes" (`arch_inputs`' nine readers) | Closures through `spine_carrier`, `gen_arch_map`'s scanners and `kitlib.config`: reads only (`read_text`, `is_file`, `exists`, `rglob`, `resolve`); no write, rename, directory creation, removal or subprocess. Traced: 8,497 calls, only read-mode opens, stats, directory scans, globs and path resolution | true |
+| IF-190 | "Rows in, findings out, and nothing else: no I/O, no git, no filesystem, no argv." (`assumption_tier_findings`, its six rules, `da_citing_srs`, `classify_srs`, the two reach reports and `reaching_parties`) | Closures through `kitlib.spine`: no flagged call, no `sys.argv`. Traced: 1,532 calls, no event | true |
+| IF-200 | "No I/O." (`observation_tc_findings`, `is_observation_tc`, `sampling_model_declared`, `input_escape`, `input_path`) | `input_path` normalizes with `posixpath.normpath` and resolves no link; no flagged call. Traced: 1,902 calls, no event | true |
+| IF-201 | "Pure." (`da_citing_srs`) | No flagged call; it builds a new mapping and assigns into, deletes from or mutates no argument. Traced: 387 calls, no event | true |
+| IF-216 | "With no I/O and no git." (`observation_evidence_findings`, `record_policy_problem`, `observation_record_findings`, `falsification_worklist`, `accepted_risk_state`) | Closures through `kitlib.observation`'s pure helpers (`parse_utc`, `format_utc`, `latest`, `problem`, `record_name`) and `kitlib.spine`, none of that module's readers or its writer; the records, record files and views arrive already read. Traced in `trace.py`'s run, the gate's evidence step and the tests: 602 calls, no event | true |
+| IF-226 | "It reads no file." (`assumption_chain`) | Closure (`_surrogate_chain`, `_named`, `_citing_cas`, `da_citing_srs`, `kitlib.spine`): no flagged call. Traced: 7 calls, no event | true |
+| IF-231 | "With no I/O." (`boundary_gate_findings`, `reach_gaps`, `crossing_gate_findings`, `interface_form_gate_findings`, `if_reached_srs`, `module_srs`, `release_gate_findings`, `held_until_agreed`) | Each interface's body file arrives as a name and is compared as text (`kitlib.spine.norm_module`), never opened; closures through `kitlib.spine`'s tree and seam readers: no flagged call. Traced in the gate's four steps and the tests: 563 calls, no event | true |
+| IF-180 | "no I/O, no git, no filesystem, no argv" (the seven frame rules) | `need_source_findings` takes the anchors its caller read (`trace.need_source_anchors`); closures through `kitlib.spine`: no flagged call. Traced: 1,618 calls, no event | true |
+| IF-180 | "no function writes to a row it is handed" | No function in `frame_rules.py` assigns into, deletes from or mutates a parameter (its one `setdefault` is on a local mapping). Traced: on each of the 1,618 calls the arguments equalled their entry copy on return | true |
+| IF-314 | "importing the module reads no file" (`kitlib.secret_classes`) | The fresh-interpreter import opened no file but Python sources, printed nothing and changed no state; its module-level code builds the tuple and the `MappingProxyType` | true |
+| IF-252 | "Rows in, advisories out, and nothing else: no I/O, no git, no filesystem, no argv." (`absolute_advisories`, `absolute_summary`, `absolute_report_lines`, `absolutes`) | Closures: no flagged call. Traced: 1,990 calls, no event | true |
+| IF-091 | "The readers read git and write nothing, and the tier lookup and the constant read nothing at all." | The readers' closures (through `kitlib.git`, `kitlib.sitting` and `spine_carrier`) call git as `cat-file`, `hash-object -t tree --stdin` (no `-w`: no object is written), `diff`, `show`, `ls-files` and `ls-tree`, and read no file outside git; `_tier_of` calls nothing and `PARENT_FIRST_CSVS` is a tuple. Traced: 5,650 reader calls ran `show`, `ls-tree`, `ls-files`, `cat-file` and `diff` only, with their pipes; `_tier_of`'s 78 calls, no event (`_snapshot_copy_rows` and `_empty_tree` ran in no traced test: static only) | true |
+| IF-217 | "Both are read-only." (`risk_acceptance_act`, `risk_acceptance_view`) | Closures: git `show`, `log`, `ls-tree` and `rev-parse --git-path shallow`, and a read of the shallow file that last names; no write. Traced: 46 calls ran `show`, `log`, `ls-tree` and `rev-parse` only | true |
+
+The granted clauses outside the condition were read against the code too:
+IF-129's input "serialized as sorted JSON" (`json.dumps(cells,
+sort_keys=True, ...)`), IF-314's read-only lookup (`SECRET_CLASSES_BY_NAME`
+is a `MappingProxyType`) and IF-231's "A `-000` row is never judged" (each
+gate rule reads its rows through `_real`, `held_until_agreed` through
+`_agreed_parties`). Each holds.
+
+### 22.3 IF-089: what `analyze` reads, and where its purity was stated
+
+Both ways of 22.2, over `trace.py --root . --strict` on this tree, agree:
+`analyze` opened files 122 times there, all for reading, and started no
+process. Beyond the loaded rows and the flags, it reads:
+
+- each registry CSV under the documentation directory's `requirements/` and
+  `test/` folders, for row structure (`integrity_sweep`);
+- the interface registry's columns (`_retired_cell_findings`, through
+  `spine_carrier.resolve` and `columns`) and its rows again
+  (`contract_home.effective_contracts`);
+- whether each `docs/knowledge/` pack a component cites exists
+  (`coherence.knowledge_pack_advisories`);
+- for the interface data advisories (`if_data_advisories`): the stack profile
+  and the process settings, the declared absences, the source tree's names
+  and modules, the contract bodies of each scanned file (hooks, templates and
+  Markdown among them), and whether each path a data cell names exists.
+
+Besides trace.py's IF-089 paragraph, these places stated the purity, and
+each now says only what holds, with no new promise:
+
+1. `analyze`'s docstring: "Pure — reads reg + flags, returns a Findings bag.
+   No I/O." now lists the reads above. The function's span, docstring
+   included, is held at 240 lines by
+   `tests/test_trace_coherence.py::test_analyze_is_a_composer_and_stays_one`
+   (TC-197), and the list first took it to 246 (22.5). The budget is not
+   moved. Instead the list is one line tighter, and a stale comment inside
+   `analyze` is gone: two comments on the hats-roster resolution stood one
+   above the other. The first said the resolution rides the frame bundle;
+   the second said it is its own class, which the code bears out
+   (`hat_dangling` is never added to the frame findings). The first went.
+2. The comment in `main` before the watermark rules (the ruling's "~7096"):
+   the rules "read the filesystem and git, and run here rather than in
+   analyze(), whose own reads its docstring lists".
+3. The comment on `Findings.watermark_advisories`: "which analyze()'s pure
+   contract forbids" dropped.
+4. and 5. The two comments in `load_registries` on the provenance allow file
+   and the hats roster: "analyze is the pure pass over loaded rows" dropped;
+   the reason that stays is that each is an input to load.
+6. The comment before the need-source rule in `main`: "because analyze()
+   reads no file" now reads "and handed to the rule, which reads no file" (the
+   frame rules read none, 22.2), and the next comment's "for the same reason"
+   reads "and handed over too".
+7. `coherence.py`'s module docstring ("`analyze`'s docstring has always said
+   "no I/O" and this call has always been inside it") and
+   `knowledge_pack_advisories`' docstring ("It is `analyze`'s single
+   I/O-shaped rule and it was already inside the function whose docstring
+   says "no I/O""): each now says that `analyze`'s docstring lists the read
+   among its own, or drops the sentence. Both became false the moment
+   `analyze`'s docstring changed. `coherence.py` thus joins the slice's
+   changed modules, 25 in all.
+8. A history comment in `tests/test_module_size_ratchet.py`: "that
+   function's contract is "Pure … No I/O" and it stays true" dropped.
+
+**"`analyze` is pure over the loaded bag"**, the clause beside "does no I/O"
+in IF-089's old body, was classed M on LLR-001's "judging returns the
+findings from what was loaded". Read as the findings over the loaded rows,
+which is how this builder reads it, LLR-001's clause is true (each finding
+names a loaded row) and states no purity, so the body clause was not M. Read
+as computed from the loaded rows alone, LLR-001's clause would be false in
+the same way as IF-089's. This builder reclasses the body clause X by
+extension of ruling 1, for the coordinator to confirm. If the coordinator
+reads LLR-001 the second way, its clause is a MEANING item for a sitting; it
+is unchanged here.
+
+### 22.4 The RESYNC entry
+
+Amended so it holds after the rulings:
+- The help paragraphs carry "the statements the kit's coordinator granted as
+  docstring exceptions", not proposals.
+- The help prose around them is unchanged "but for the trajectory check's
+  usage line, which now gives its exit 2 as what it always was, a command
+  line the parser refuses".
+- The granted statements stay as plain prose, and four held-status
+  statements stay as prose until the kit's next slice states them.
+- The kit-owned files are overwritten for "their docstrings and comments
+  only".
+
+Each of the three docstring-built scripts this commit touches was run with
+`--help`, from a copy of the closing commit's scripts (`git archive
+14587e254`) and from the tree. The traceability check's help differs only by
+the removed IF-089 sentence. The trajectory check's differs by the usage line
+and its two reworded docstring-exception sentences. The architecture-map
+generator's differs by the reworded IF-131 paragraph.
+
+### 22.5 The checks
+
+With this commit's changes in the tree, the generated views regenerated
+(`trunk_step.py --regen`):
+
+- `astsame.py 57a7cbd72`: `same with docstrings removed: 25`, `DIFFERENT:
+  []`; the non-Python shipped paths changed are `RESYNC_PACK.md` and
+  `scripts/README.md`.
+- `trace.py --root . --strict`: exit 0. `interface coverage: 239
+  interface(s): 239 through a constraining design row, 0 through a
+  constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`; `Traceability: SN=31 SR=141 LLR=382 TC=459 orphans=0
+  integrity=0 verified-mechanized=134 verified-demonstrated=7
+  verified-vouched=0 drafts=8 budgets=4 budget-findings=0 components=4
+  component-findings=0 interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.` The cut lines are unchanged: 191 call-form
+  advisories and 67 stale form cells, none on a slice 3 interface.
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1092 work item(s), 968 done (89%), 37 cancelled, graph acyclic).`
+- `scripts/check_resync.py --root .`: exit 0, `check_resync: OK, 25 shipped
+  path(s) changed; entry anchored at
+  57a7cbd7226dab2145818c1df564973f9e4eee63` (24 before `coherence.py`
+  joined).
+- The tests: builder rule 5's set for the changed modules (trace,
+  check_trajectory, gen_arch_map, coherence, held_status, absolute_terms,
+  acceptance_record, arch_inputs, assumption_rules, baseline_snapshot,
+  frame_rules and secret_classes), the modules holding the tests tagged with
+  TC-001, TC-058, TC-153, TC-241, TC-253 and TC-331 (the cases of LLR-058,
+  LLR-158, IF-089 and IF-196), the always-run set, the stage producer's
+  module and the RESYNC pack's. 145 modules, `-n 6`: `1 failed, 4958 passed, 4 skipped, 15 warnings in 3960.25s (1:06:00)`.
+  The one failure, `tests/test_trace_coherence.py::test_analyze_is_a_composer_and_stays_one`,
+  measured `analyze` at 246 lines against the composer budget of 240; the
+  fix is 22.3, item 1. Then the modules that read trace.py's text or shape
+  (`test_trace_coherence`, `test_complexity_ratchet`,
+  `test_module_size_ratchet`, `test_language_neutral_scheme`,
+  `test_import_layers`, `test_contract_home`, `test_generated_newlines`)
+  and the RESYNC pack's two: `137 passed in 13.04s`; and `astsame.py`
+  again: 25 same, none different.
+<!-- fig: cmd="astsame.py 57a7cbd72; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the 145 modules>" rev="the worktree at 14587e254 with this commit's changes, before that commit" -->
+
+### 22.6 Found, not fixed
+
+1. **A row the delta removes reaches none of the three row readers** either:
+   each walks the after side's rows. The narrowed LLR-158 says so by
+   omission. It is in the class of the Founded-amendment gap the coordinator
+   records outside the slice.
+
+### 22.7 The counts as they stand
+
+| What | Count |
+|---|---:|
+| B: D7 granted | 23 |
+| B: D7 refused (IF-089's "does no I/O", now X) | 1 |
+| B: X | 15 |
+| of which: confirmed in section 19, item 1 | 13 |
+| of which: IF-089's "does no I/O", by ruling 1 | 1 |
+| of which: IF-089's "is pure over the loaded bag", by its extension, to confirm | 1 |
+| B: M | 451 |
+| B: brought back, to slice 4 (IF-196) | 4 |
+| design rows amended (LLR-058's and LLR-158's new text is in the same amendment, section 15) | 22 |
+| test cases amended | 22 |
+
+Without the extension still to be confirmed, X is 14 and M is 452.

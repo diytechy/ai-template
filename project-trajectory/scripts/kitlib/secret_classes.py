@@ -64,8 +64,7 @@ IF-314 is `SECRET_CLASSES`, a tuple of `SecretClass(name, scan_pattern,
 redact_pattern)`, and `SECRET_CLASSES_BY_NAME`; `check_privacy` builds `KEY_RE`
 and `TOKEN_RES` from the scan side and `agent_common` builds `_SECRET_RES` from
 the redact side, so a class added or dropped here reaches both. The table is
-LLR-205's. The lookup is read-only, and importing the module reads no file
-(pending the coordinator's ruling).
+LLR-205's. The lookup is read-only, and importing the module reads no file.
 """
 
 from __future__ import annotations

@@ -682,7 +682,7 @@ BASELINE = {
     # runs at every gate. In check_trajectory they would sit behind
     # `docs/trajectory-check: off`; as a DevStg-Impl step they would never run in a DevStg-Reqs
     # repo like this one. Note the check is appended in main(), NOT in
-    # analyze() — that function's contract is "Pure … No I/O" and it stays true.
+    # analyze().
     # 3222 -> 3248 in the same reviewed bump: the complexity ratchet refused
     # `live_max_ids` at 18 ("simplify these, do not bump"), so it decomposed into
     # four small readers (_csv_ids / _sn_ids / _wi_ids / _dp_ids) and `--bump-ids`

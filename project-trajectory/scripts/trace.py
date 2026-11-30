@@ -131,8 +131,7 @@ Contract IF-089: request: a documentation directory, then the registries loaded
 
 IF-089 is `load_registries(docs)` then `analyze(reg, AnalysisFlags(...))`; the
 findings bag names the registry gaps in `orphans` and `status_findings`. What
-the two calls return is LLR-001's. `analyze` does no I/O (kept as docstring
-prose, pending the coordinator's ruling).
+the two calls return is LLR-001's.
 
 Contract IF-101: request: a repository root, to read or bump the watermark or
     fold the carrier into it; a repository root, a work item and per-space
@@ -5314,7 +5313,7 @@ class Findings:
     schema: list = field(default_factory=list)
     advisories: list = field(default_factory=list)
     # Filled after analyze() returns: the id-watermark rules read the
-    # filesystem and git, which analyze()'s pure contract forbids.
+    # filesystem and git.
     watermark_advisories: list = field(default_factory=list)
     # Filled after analyze() returns, for the same reason: the snapshot's
     # unanchored rule reads the `docs/archive/last_accepted/` tree. INTEGRITY
@@ -5537,12 +5536,12 @@ def load_registries(docs):
         sn_needs=sn_needs,
         sn_integrity=sn_integrity,
         # The citation-frame advisory's reviewed exception list, read HERE rather
-        # than in analyze(): analyze is the pure pass over loaded rows, and an
-        # exception file is an input to load, not a finding.
+        # than in analyze(): an exception file is an input to load, not a
+        # finding.
         provenance_allow=load_provenance_allow(docs.parent),
         # The hats ROSTER's name set, read here for the same reason the allow file
-        # is: analyze() is the pure pass over loaded rows, and a registry a cell
-        # resolves AGAINST is an input to load, not a finding (WI-484). Each
+        # is: a registry a cell resolves AGAINST is an input to load, not a
+        # finding (WI-484). Each
         # hat's `speaks_for` rides the same read (SR-213).
         hat_names=hat_names,
         hat_speaks_for=hat_speaks_for,
@@ -5766,7 +5765,12 @@ def analyze(reg, args):
     """The whole checker pass over loaded registries: orphan rules, off-spine
     back-link/membership checks, the --require-verified status criterion
     (phase-scoped), the integrity/placeholder/schema sweeps, and the always-on
-    advisories. Pure — reads reg + flags, returns a Findings bag. No I/O.
+    advisories, returned as a Findings bag. Beyond `reg` and the flags it
+    reads files in the tree: each registry CSV's row structure, the interface
+    registry's columns and rows, which knowledge packs exist and, for the
+    interface advisories, the stack profile and process settings, the declared
+    absences, the source tree's names, each scanned file's contract bodies and
+    whether each path a data cell names exists.
 
     THE COMPOSER, since WI-483 (program shape item 5). Each rule family above
     states what it IS; this function states which ones RUN, on what, and where
@@ -5806,11 +5810,6 @@ def analyze(reg, args):
     # them out by name and "Interface findings: relationship REL-002 From
     # references unknown EXT-009" would be a label lying about its contents.
     sr_frame, sr_frame_advisories = sr_boundary_findings(srs, bifs, ifs)
-    # The SR/LLR -> hats-roster resolution (WI-484 / OI-32 phase 1). It rides the
-    # frame bundle rather than a sixth pipe on the same argument the frame rules
-    # took: this is a row citing a declared row in a NON-SPINE registry, resolved
-    # by existence, and the report reads the bundle out by name. The coverage and
-    # unattributed-hat halves are advisories and never gate.
     # The SR/LLR -> hats-roster resolution (WI-484 / OI-32 phase 1). ITS OWN CLASS
     # rather than folded into the frame bundle below, on that bundle's own stated
     # rule: the report reads these lists out by NAME, and "Frame findings: SR-146
@@ -7075,12 +7074,12 @@ def main():
 
     findings = analyze(reg, args)
     # A need's source pointers (SR-190): the documents they name are read HERE,
-    # once each, because analyze() reads no file; the rule itself is pure.
+    # once each, and handed to the rule, which reads no file.
     findings.frame_backlink_findings += need_source_findings(
         reg.sn_needs, need_source_anchors(docs.parent, reg.sn_needs)
     )
     # The observation records and what they can falsify (SR-199, SR-201,
-    # SR-202): the records and acts are read here, once, for the same reason; a
+    # SR-202): the records and acts are read here, once, and handed over too; a
     # malformed or out-of-policy record joins the integrity floor, the rest the
     # warn pipe.
     # With the assumption gate on, a falsified assumption fails through the
@@ -7092,11 +7091,10 @@ def main():
     )
     findings.integrity += observed
     findings.interface_advisories += observed_advisories
-    # The id-watermark rules read the FILESYSTEM and GIT, so they cannot live in
-    # analyze() — that function's contract is "Pure … No I/O", and the whole
-    # value of the contract is that it stays true. Integrity-class all the same:
-    # appended here so --strict-integrity (the always-on pre-commit floor) gates
-    # on it exactly like a duplicated id.
+    # The id-watermark rules read the filesystem and git, and run here rather
+    # than in analyze(), whose own reads its docstring lists. Integrity-class
+    # all the same: appended here so --strict-integrity (the always-on
+    # pre-commit floor) gates on it exactly like a duplicated id.
     # Follow --docs. `WATERMARK` is docs-relative, so a run pointed at another
     # docs tree must read THAT tree's mark; using args.root regardless would
     # check an unrelated (often empty) tree and then report integrity=0 about a

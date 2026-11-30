@@ -13436,10 +13436,12 @@ scheduler, the work-item converter, the observation writer and the retirement
 command) build their `--help` text from their docstring: the contract
 paragraphs in that help text now state forms alone, each followed by a short
 plain paragraph carrying what left the body (the binding names, commentary
-kept for a reader, and the statements proposed to the kit's coordinator as
-docstring exceptions); the help prose around them is unchanged. The statements
-proposed as docstring exceptions stay as plain prose beside the bodies,
-claimed by no design row, until the coordinator rules on them.
+kept for a reader, and the statements the kit's coordinator granted as
+docstring exceptions); the help prose around them is unchanged, but for the
+trajectory check's usage line, which now gives its exit 2 as what it always
+was, a command line the parser refuses. The granted statements stay as plain
+prose beside the bodies, claimed by no design row; four statements of the
+held-status rule stay as prose until the kit's next slice states them.
 
 **What to do.** Nothing is required. A project that copied a kit body's text
 into its own registry's `data` cell regenerates that cell (variant F's fifth
@@ -13447,7 +13449,7 @@ entry, step 1). Read the behaviour a kit script's contract paragraphs used to
 state in the kit's design rows or its interface reference.
 
 **Kit-owned files — overwrite:** the changed files under `scripts/` (their
-docstrings only) and `scripts/README.md`.
+docstrings and comments only) and `scripts/README.md`.
 
 **Project-owned files:** none.
 

@@ -26,9 +26,8 @@ here is reachable except through the engine that always ran it.
 THE ONE I/O EXCEPTION IS NAMED, NOT BURIED. `knowledge_pack_advisories`
 resolves a `docs/knowledge/` ref to a real file, so it touches the filesystem —
 the single rule in this module that does. It cannot move to the loader: the
-paths come out of the rows. `analyze`'s docstring has always said "no I/O" and
-this call has always been inside it; the extraction states the exception rather
-than leaving a reader to find it.
+paths come out of the rows. `analyze`'s docstring lists this read among its
+own.
 
 Stdlib only. A PLAIN SIBLING and deliberately not a `kitlib` module: this
 package must stay import-clean of the rest of `scripts/`
@@ -387,10 +386,9 @@ def knowledge_pack_advisories(cmps, docs):
     else is left alone. Takes `docs` (not root) so a custom --docs still resolves.
 
     The one rule here that touches the filesystem — `is_file` on a resolved pack
-    path. It is `analyze`'s single I/O-shaped rule and it was already inside the
-    function whose docstring says "no I/O"; extracting it outward at WI-483
-    names the exception instead of burying it (the read is existence-only, and
-    the loader cannot pre-resolve it because the paths come from the rows).
+    path. Extracting it outward at WI-483 names the exception instead of
+    burying it (the read is existence-only, and the loader cannot pre-resolve
+    it because the paths come from the rows).
     """
     knowledge_advisories = []
     kn_prefix = "docs/knowledge/"

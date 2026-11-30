@@ -98,8 +98,7 @@ rev, question, first=False)` and `_empty_tree(root)`. `AMENDMENT_CSVS` and
 `ACCEPTANCE_ACT_CSVS` name the walk's two universes. What each answers when is
 LLR-158's; the scope arms are LLR-278's; a held rung is the lane rule's
 (`held_status`, IF-196). The readers read git and write nothing, and the tier
-lookup and the constant read nothing at all (pending the coordinator's ruling:
-a docstring exception).
+lookup and the constant read nothing at all.
 
 Contract IF-129: request: a registry, its id column and one row's two sides, or
     a registry, its id column and one row; answer: the row's changed cells
@@ -111,9 +110,8 @@ IF-129's two calls: `split_changed_cells(registry_path, id_col, before_row,
 live_row)` and `accepted_text_digest(registry_path, id_col, row)`, which
 classes cells by `spine_cell_class` and takes the routed links from
 `record_rows.routed_cells`. The comparison basis is LLR-158's and the identity
-LLR-359's. The identity's input is serialized as sorted JSON (pending the
-coordinator's ruling: a docstring exception). The dependency runs one way:
-nothing in this module imports the readers that call it.
+LLR-359's. The identity's input is serialized as sorted JSON. The dependency
+runs one way: nothing in this module imports the readers that call it.
 
 WHAT LEFT, AND WHERE (WI-1045). The rules the coordinator's landing runs on top
 of this comparison live in `landing_rules.py` (CMP-008, IF-308's home): the

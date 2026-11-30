@@ -41,10 +41,10 @@ registry)`, `held_claims(after, before, held)`, `held_acceptance_lines(root,
 bases, head, dial)`, `commit_held_acceptance_lines(root, rev)` (the rider of
 the merge slot's lane-commit walk), `marked_refusal(root, base, head, dial,
 paths)` and `HELD_PATHS`. The history check's moves are LLR-249's; the refusal
-and the held-rung rule LLR-246's.
+and the held-rung rule LLR-246's. Each held claim's line names the tree, the
+row, its rung and the dial.
 
-Pending the coordinator's ruling: a delta git cannot read is `[]`; each held
-claim's line names the tree, the row, its rung and the dial; a list git cannot
+Pending slice 4 (LLR-246): a delta git cannot read is `[]`; a list git cannot
 produce and a search git cannot run are lines naming them; a base side that
 fails counts every accepting row as a claim; and the marked arm's refusal has
 no exception.

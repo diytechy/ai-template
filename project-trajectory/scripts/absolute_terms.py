@@ -99,8 +99,7 @@ IF-252 is `absolute_advisories(needs, srs, llrs)`,
 `absolute_summary(advisories)`, `absolute_report_lines(advisories)`,
 `absolutes(cell)` (the tokenization and predicate above) and `ABSOLUTE_CELLS`;
 the needs are `spine_carrier.load_needs`' rows. The rule is LLR-274's. Rows in,
-advisories out, and nothing else: no I/O, no git, no filesystem, no argv
-(pending the coordinator's ruling).
+advisories out, and nothing else: no I/O, no git, no filesystem, no argv.
 """
 
 import re
