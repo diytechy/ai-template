@@ -4,14 +4,14 @@ Component: CMP-006
 Contracts: IF-025, IF-026 — the interface seams this directory declares
 (process.md §8; rows of record in the adopting repo's interfaces registry).
 
-Contract IF-025: the declared source root read as the AST-INVENTORY surface.
-    Every `*.py` beneath it offers, from its own syntax tree, a module summary,
-    its public symbols with their signatures, the in-tree modules it imports and
-    the seam ids its `Contracts:` marker declares — the material for the symbol
-    map and the internal-import diagram. A file that cannot be decoded fails the
-    generating pass loudly and is dropped from the advisory readers rather than
-    silently mis-reported; a module contributing no summary, import, contract or
-    symbol is skipped instead of rendered empty.
+Contract IF-025: the declared source root read as the syntax-tree inventory
+    surface: each Python file beneath it offers, from its own syntax tree, a
+    module summary, its public symbols with their signatures, the in-tree
+    modules it imports and the interface ids its contracts marker declares
+
+Which modules the map keeps, and what an undecodable file does to it, is
+LLR-023's.
+
 Contract IF-026: the source root read as the stub-detection surface: each
     Python file offers its public functions and methods
 

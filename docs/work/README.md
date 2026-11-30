@@ -5,56 +5,44 @@ Contracts: IF-023, IF-024, IF-054, IF-079, IF-159 — the interface seams this
 directory declares (process.md §8; rows of record in
 ../requirements/interfaces.toml).
 
-Contract IF-023: the work-item registry as the validated registry. One row is
-    one Markdown spec file whose `+++` frontmatter carries `id`, `title`,
-    `workstream`, `sr_refs`, `needs` and the optional scheduling keys, and whose
-    `## Deliverable` body is the backward-only record; the filename repeats the
-    id. STATUS IS THE DIRECTORY, so a spec under a directory outside the
-    declared set RAISES rather than being skipped — inventing a folder takes
-    rows out of the registry instead of adding a state to it. This directory
-    holds the rows still in flight and `../archive/work/` the four terminal
-    states; both are read as ONE registry, so a closed row is still a
-    predecessor, a trace link and a counted row.
-Contract IF-024: the same registry read as the roadmap DAG — each row's id,
-    title and `needs` edges, with status taken from the directory — so a
-    rendered roadmap shows what is queued, claimed, deferred and closed without
-    a second statement of state anywhere.
-Contract IF-054: the same registry read for READINESS. A row offers its status,
-    its `needs` edges (an entry prefixed `~` is a SOFT edge and never blocks)
-    and the optional `priority`, `exclusive`, `est_tokens` and
-    `safety_class` keys. An absent optional key reads as its documented default,
-    and the defaults are chosen to fail closed: an absent safety class is
-    `unclassified` and is never scheduled, an absent priority is 0, an absent
-    exclusive is empty. A hard edge is satisfied only by an integrated `done`
-    predecessor — a cancelled one never satisfies it. An `OI-###` entry in
-    `needs` is the row's edge to an open item (IF-073,
-    requirements/open-items.toml): satisfied once the item leaves `pending`,
-    and until then the row reads `blocked`, the item named. A placeholder row
-    may hold nothing but its item — a title, a safety class, the `OI-###`
-    edge and a `specref` naming the item's registry record. RULING an item
-    updates every open row citing it in the same commit: its Done-when gains
-    the decided criteria citing the item (a gate on a person's act gets a
-    confirmation criterion), its `specref` names a real spec, and its title,
-    build tier, `sr_refs` and safety class move where the ruling changes them
-    — or the row closes. A commit that rules an item while a citing row's
-    Done-when stays untouched is refused, at the pre-commit hook and for every
-    lane commit at the merge slot.
-Contract IF-079: the registry as one of the two interchangeable FORMS. The
-    frontmatter keys, the filename rule and the status-by-directory bijection
-    are this format's definition, and the legacy row-per-line CSV is the other
-    form, kept for migrating in and exporting out. The verify mode round-trips
-    the whole registry through a temporary directory and compares cell-exact,
-    writing to neither live home; byte identity is reported, never asserted.
-Contract IF-159: the WRITE side of this directory, and the format's single
-    writer — one registry row rendered as one spec file under the row's status
-    directory, the filename repeating the id, UTF-8 with LF endings on every
-    platform. The file is RE-READ and re-parsed before its path is returned: a
-    spec whose frontmatter does not reconstruct its source row cell-exact, the
-    order key included, raises — the mismatching file stays where the caller
-    can inspect it, and no path is returned for it. Bulk conversion
-    and single-item filing both go through it, so no spec is produced by a path
-    that skips that check. Moving a file between the status directories is a
-    state change, not a write of this format.
+Contract IF-023: the work-item registry: one Markdown spec file per row, named
+    for its id, opening with TOML front matter between two fence lines that
+    carries id, title, workstream, sr_refs, needs and the optional scheduling
+    keys, then a body that is empty or one Deliverable section; a row's status
+    is the directory holding it, the work folder holding the rows in flight and
+    its archive the four terminal states
+
+What the one spec parse refuses, and how the registry's readers report a
+refused spec, is LLR-388's.
+
+Contract IF-024: the work-item registry read as the roadmap graph: each row's
+    id, title and needs edges, its status the directory its spec file sits in
+Contract IF-054: the work registry read for readiness: each row's status; its
+    needs edges, each a work-item or open-item id, a tilde marking a soft edge;
+    the optional priority (an integer, absent 0), exclusive keys (absent
+    empty), estimated tokens and safety class (absent unclassified); a
+    placeholder row holding a title, a safety class, its open-item edge and a
+    spec reference
+
+What the readiness read does with these keys is LLR-058's and LLR-288's. Ruling
+an item updates every open row citing it in the same commit (LLR-298): its
+Done-when gains the decided criteria citing the item (a gate on a person's act
+gets a confirmation criterion), its `specref` names a real spec (LLR-299), and
+its title, build tier, `sr_refs` and safety class move where the ruling changes
+them, or the row closes.
+
+Contract IF-079: the work-item registry in two interchangeable forms: the spec
+    folder, one Markdown file per row with TOML frontmatter between fence lines
+    and the deliverable in its body, its filename the row's id and a slug of
+    its title, its status the directory it sits in; and the legacy
+    comma-separated form, one row per line
+Contract IF-159: one work item's spec file under its status directory: TOML
+    frontmatter between fence lines, the deliverable in the body, the filename
+    the row's id and a slug of its title, UTF-8 with LF line ends on every
+    platform
+
+Moving a file between the status directories is a state change, not a write of
+this format.
 -->
 
 # The work-item registry (`docs/work/`)

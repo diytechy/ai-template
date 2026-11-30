@@ -531,6 +531,48 @@ def test_the_example_rows_are_inert(rules):
     assert rules.surrogate_findings([sur], [example], EXTS, BIFS) == ([], [])
 
 
+def test_with_no_crossing_declared_an_assumption_with_no_falsifier_reports_nothing(
+    rules,
+):
+    """The falsifier rule is one the tier composes beside the assumption row
+    rule: beside a declared crossing an assumption declaring no falsifier is
+    one advisory, and with no crossing declared the same row reports nothing.
+
+    Implements: TC-217
+    """
+    bare = _da("DA-001")
+    del bare["Falsifier"]
+    srs = [_sr("SR-001", Form="interface", **{"DA-Refs": "DA-001"})]
+    _frame, _integrity, framed = rules.assumption_tier_findings(
+        srs, [bare], [], EXTS, BIFS
+    )
+    assert _named(framed, "DA-001", "Falsifier"), framed
+    assert rules.assumption_tier_findings(srs, [bare], [], EXTS, []) == ([], [], [])
+
+
+def test_no_rule_of_the_tier_judges_a_template_example_row(rules):
+    """Beside a real, cited assumption, so the tier is adopted and every rule
+    runs, the template's example requirement, assumption and surrogate are
+    never judged: a form outside the three, an undeclared citation, a missing
+    falsifier, a status outside the vocabulary and an undeclared party raise
+    nothing naming them.
+
+    Implements: TC-217
+    """
+    example = _da("DA-000", EffectAt="B-000", Status="Bananas")
+    del example["Falsifier"]
+    srs = [
+        _sr("SR-001", Form="interface", **{"DA-Refs": "DA-001"}),
+        _sr("SR-000", Form="behavioural", **{"DA-Refs": "DA-404"}),
+    ]
+    surs = [_sur("SUR-000", Emulates="EXT-000", Status="Bananas")]
+    frame, integrity, advisories = rules.assumption_tier_findings(
+        srs, [_da("DA-001"), example], surs, EXTS, BIFS
+    )
+    lines = frame + integrity + advisories
+    assert not [line for line in lines if "-000" in line], lines
+
+
 # --- the reach frame the TC-223 and TC-214 cases share -------------------------
 # EXT-001 is an operator's session with an operation crossing of its own; EXT-002
 # the delivered package, crossed by the delivery system alone; EXT-003 an
@@ -779,6 +821,7 @@ def test_an_uncited_assumption_is_not_judged(rules):
 
 
 def test_the_reach_check_is_silent_with_no_crossing_declared(rules):
+    """Implements: TC-217"""
     das = [_da("DA-001", EffectAt="B-05")]
     srs = [_citing("SR-001", "SN-001;SN-003")]
     assert (
@@ -1198,6 +1241,28 @@ def test_the_template_example_case_ships_every_declaration_key():
     assert columns == set(DECLARATION_CELLS)
 
 
+def test_only_the_automated_cell_marks_an_observation_case(rules):
+    """The level and verification-method cells are not read: an automated case
+    at the inspection level is no observation, and a unit-level case recorded
+    as not automated is one."""
+    assert not rules.is_observation_tc(
+        {
+            "TC-ID": "TC-001",
+            "Automated": "Yes",
+            "Level": "Inspection",
+            "VerificationMethod": "Inspection",
+        }
+    )
+    assert rules.is_observation_tc(
+        {
+            "TC-ID": "TC-001",
+            "Automated": "No",
+            "Level": "Unit",
+            "VerificationMethod": "Test",
+        }
+    )
+
+
 # --- an assumption's obstacle perspectives (SR-214; TC-246) --------------------
 # `ObstacleHats` records which declared perspective raised the obstacle, a list
 # kept apart from `Hat-Refs` (attribution). It resolves against the roster's
@@ -1249,6 +1314,53 @@ def test_with_no_roster_an_empty_cell_still_produces_nothing(rules, cell):
 def test_the_example_row_is_never_judged_for_its_perspectives(rules):
     example = _da("DA-000", ObstacleHats="NO-SUCH-HAT")
     assert rules.obstacle_hat_findings([example], set()) == []
+
+
+def test_the_obstacle_rule_reads_its_own_cell_and_never_the_attribution_cell(rules):
+    """An undeclared perspective in the attribution cell is not an obstacle
+    perspective, and a declared one there excuses no undeclared obstacle
+    perspective."""
+    attributed = [_da("DA-001", **{"Hat-Refs": "NO-SUCH-HAT"})]
+    assert rules.obstacle_hat_findings(attributed, ROSTER) == []
+    both = [_da("DA-001", ObstacleHats="NO-SUCH-HAT", **{"Hat-Refs": "SECURITY"})]
+    failures = rules.obstacle_hat_findings(both, ROSTER)
+    assert len(failures) == 1 and _named(failures, "DA-001", "NO-SUCH-HAT"), failures
+
+
+def test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing(
+    trace, tmp_path
+):
+    """None of the three waits for the frame: with no crossing declared, as
+    beside one, a malformed observation declaration joins the always-on
+    integrity class, a boundary interface naming an undeclared assumption the
+    interface class and one with neither cell the warn pipe, and an obstacle
+    perspective the roster lacks the dangling-hat class.
+
+    Implements: TC-244
+    """
+    ifs = [
+        {"IF-ID": "IF-001", "InterfaceFromExternal": "B-01", "BridgedBy": "DA-404"},
+        {"IF-ID": "IF-002", "InterfaceToExternal": "B-01"},
+    ]
+    das = [_da("DA-001", ObstacleHats="NO-SUCH-HAT")]
+    tcs = [_obs("TC-001", MaxAge="6")]
+    for bifs in ([], BIFS):
+        found = _analyzed(
+            trace, tmp_path, ifs=ifs, das=das, tcs=tcs, exts=EXTS, bifs=bifs
+        )
+        assert _named(found.integrity, "TC TC-001", "MaxAge"), (bifs, found.integrity)
+        assert _named(found.interface_backlink_findings, "IF-001", "DA-404"), (
+            bifs,
+            found.interface_backlink_findings,
+        )
+        assert _named(found.interface_advisories, "IF-002", "BridgedBy"), (
+            bifs,
+            found.interface_advisories,
+        )
+        assert _named(found.hat_dangling, "DA-001", "NO-SUCH-HAT"), (
+            bifs,
+            found.hat_dangling,
+        )
 
 
 # --- no evidence ladder (operator ruling 2026-10-02, WI-771) ----------------------
@@ -1545,6 +1657,32 @@ def test_with_the_gate_on_a_falsified_assumption_is_not_listed_twice(rules):
     assert _worklist(rules, [_da(Standing="falsified")], gate=True) == []
     lines = _worklist(rules, [_da()], [_record("TC-001", outcome="fail")], gate=True)
     assert len(lines) == 1 and "DA-001" in lines[0]
+
+
+def test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared(
+    rules,
+):
+    """Beside a declared crossing a falsified assumption is on the worklist and
+    an accepted risk no act could be read for is reported unproven; with no
+    crossing declared neither is reported.
+
+    Implements: TC-234
+    """
+    das = [
+        _da("DA-001", Standing="falsified"),
+        _da("DA-002", AcceptedRisk="The operator accepts the gap until the survey."),
+    ]
+    srs = [_sr("SR-001", **{"DA-Refs": "DA-001;DA-002"})]
+
+    def observed(bifs):
+        return rules.observation_evidence_findings(
+            srs, das, [], [], bifs, records=[], raw_files={}, views={}
+        )
+
+    _integrity, framed = observed(BIFS)
+    assert _named(framed, "DA-001", "falsified"), framed
+    assert _named(framed, "DA-002", "unproven"), framed
+    assert observed([]) == ([], [])
 
 
 # --- the architecture arm reads the requirement tree (LLR-244, WI-1027) -------

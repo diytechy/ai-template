@@ -321,6 +321,7 @@ def test_the_report_is_immutable_and_a_refused_close_leaves_no_residue(tmp_path)
 
 
 def test_the_closed_spec_leaves_the_ready_frontier(tmp_path):
+    """Implements: TC-058"""
     # THE ANTI-LIVELOCK PROPERTY, asserted where it actually bites — and it is
     # now STRUCTURAL rather than bought with a blockref. The old contract put
     # the row back in `queued/`, the ready state, so only a `blockref` stopped

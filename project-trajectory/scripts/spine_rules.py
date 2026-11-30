@@ -79,16 +79,19 @@ Component: CMP-006
 Contracts: IF-325 — the seam this module declares (process.md §8; the row of
 record in docs/requirements/interfaces.toml).
 
-Contract IF-325: the dashboard's source module reads which tiers hold each
-    rung, and the rows those tiers hold, from here rather than restating them.
-    `RUNG_TIERS` maps every rung of the stage ladder, and only those, to a
-    tuple of `(tier, keyword)` pairs: the tier's id prefix (or, for the one
-    input that is not a row set, its name) and the `spine_stage` keyword that
-    carries its rows. A tier is named at one rung only; `DevStg-Release` maps
-    to an empty tuple. `load_spine(docs)` returns, under those keywords, the
-    rows the derivation reads, example rows dropped; `evidence_passed` is the
-    one keyword it does not return, because `derive_stage` supplies the
-    harness verdict itself. Neither call writes anything.
+Contract IF-325: request: nothing for the rung table, or a documentation root
+    for the rows; answer: the rung table, mapping each rung of the stage ladder
+    to the tiers that hold it, each tier named by its id prefix, or by its name
+    for the evidence record, beside the input name that carries its rows; or,
+    under those input names, the rows each tier holds, the need tier as its set
+    of ids, with the need tier's drafted set and whether the boundary frame's
+    registry and the component registry exist, the evidence record never among
+    them
+
+IF-325 is `RUNG_TIERS`, each pair a tier and its `spine_stage` keyword, and
+`load_spine(docs, declared=True)`, which returns exactly the keyword arguments
+`spine_stage` takes but `evidence_passed`; `traj_parse` reads both for the
+dashboard's lifecycle panel. What the table and the loader hold is LLR-393's.
 """
 
 import sys

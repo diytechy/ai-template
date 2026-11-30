@@ -23,6 +23,8 @@ import pytest
 
 from conftest import KIT, SCRIPTS, record_ids, run_py
 from conftest import make_minimal_project as _make_minimal_project
+import tomllib
+from conftest import load_script
 
 
 # --- WI-056: the IF-### interface-seam tier (process.md §8) ---------------------
@@ -1207,6 +1209,25 @@ def test_a_requirement_reference_on_an_interface_is_still_refused(bridge_project
     report = _report(bridge_project)
     assert "carries the retired `req_refs` cell (set on IF-001)" in report, report
     assert _bridge_lines(proc.stdout) == [], proc.stdout
+
+
+def test_the_interface_tier_ships_its_bridging_and_coincident_cells():
+    """The bridging cell is a list of assumption ids under its column, among
+    the carrier converter's reference columns; the coincident cell is the one
+    the requirement tier carries too; the template's example interface row
+    ships both."""
+    carrier = load_script("spine_carrier")
+    template = tomllib.loads(
+        (KIT / "registries" / "interfaces.template.toml").read_text(encoding="utf-8")
+    )
+    example = template["interface"]["IF-000"]
+    assert {"bridged_by", "coincident"} <= set(example), sorted(example)
+    assert isinstance(example["bridged_by"], list), example["bridged_by"]
+    assert {"bridged_by", "coincident"} <= set(carrier.REGISTRY_KEYS["IF-ID"])
+    assert "coincident" in carrier.REGISTRY_KEYS["SR-ID"]
+    assert carrier.REGISTRY_COLUMN["bridged_by"] == "BridgedBy"
+    assert carrier.REGISTRY_COLUMN["coincident"] == "Coincident"
+    assert "BridgedBy" in load_script("migrate_carrier").REF_COLS
 
 
 # --- the IF-208 seam's hat half, through the delivered checker ----------------

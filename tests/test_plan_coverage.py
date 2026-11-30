@@ -104,6 +104,24 @@ def test_out_writes_the_report_file(tmp_path):
     assert "## Coverage diff: plan-A.md vs plan-B.md" in report
 
 
+def test_the_report_file_leaves_out_the_ok_and_note_lines(tmp_path):
+    """A clean run with no registries prints its report, two notes and the OK
+    line; the report file holds the printed report and none of those lines.
+
+    Implements: TC-069
+    """
+    names = write_inputs(tmp_path, plans=GATED, registries=False)
+    report = tmp_path / "coverage.md"
+    proc = run(tmp_path, names, extra=["--out", report])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    printed = proc.stdout.replace("\r\n", "\n")
+    assert "plan_coverage: note - " in printed and "plan_coverage: OK - " in printed
+    text = report.read_text(encoding="utf-8")
+    assert "# Plan coverage report" in text
+    assert "plan_coverage:" not in text, text
+    assert printed.startswith(text), (text, printed)
+
+
 def test_unknown_clause_and_sr_refs_fail(tmp_path):
     """Implements: TC-069"""
     bad = PLAN_A.replace("C2; SR-001", "C9; SR-999")
@@ -136,6 +154,7 @@ def test_empty_interfaces_cell_without_escape_fails(tmp_path):
 
 
 def test_predecessor_cycle_and_unknown_pred_fail(tmp_path):
+    """Implements: TC-069"""
     bad = PLAN_A.replace(
         "| P1 | Launch planner sessions | C1 | IF-001 | |",
         "| P1 | Launch planner sessions | C1 | IF-001 | P2 |",
@@ -147,6 +166,7 @@ def test_predecessor_cycle_and_unknown_pred_fail(tmp_path):
 
 
 def test_unknown_predecessor_fails(tmp_path):
+    """Implements: TC-069"""
     bad = PLAN_B.replace("| Q1 |\n", "| Q9 |\n")
     names = write_inputs(tmp_path, plans=(bad,))
     proc = run(tmp_path, names)
@@ -155,6 +175,7 @@ def test_unknown_predecessor_fails(tmp_path):
 
 
 def test_duplicate_plan_wi_id_fails(tmp_path):
+    """Implements: TC-069"""
     bad = PLAN_A.replace("| P2 |", "| P1 |")
     names = write_inputs(tmp_path, plans=(bad,))
     proc = run(tmp_path, names)
@@ -169,6 +190,30 @@ def test_absent_registries_degrade_to_notes_not_findings(tmp_path):
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "no system-requirements.csv; SR refs unvalidated" in proc.stdout
     assert "no interfaces.toml; IF refs unvalidated" in proc.stdout
+
+
+def test_with_no_root_given_references_resolve_in_the_working_directory(tmp_path):
+    """With no repository root given, the registries are read from the working
+    directory: there a clean plan draws no note and an unknown SR is a finding,
+    while the same run started elsewhere finds no registry.
+
+    Implements: TC-069
+    """
+    names = write_inputs(tmp_path, plans=GATED)
+    argv = [SCRIPT, "--goal", tmp_path / "goal.md"] + [tmp_path / n for n in names]
+    clean = run_py(argv, cwd=tmp_path)
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+    assert "unvalidated" not in clean.stdout, clean.stdout
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    away = run_py(argv, cwd=elsewhere)
+    assert away.returncode == 0, away.stdout + away.stderr
+    assert "no system-requirements.csv; SR refs unvalidated" in away.stdout
+    bad = PLAN_A_GATED.replace("C2; SR-001", "C2; SR-999")
+    (tmp_path / names[0]).write_text(bad, encoding="utf-8")
+    proc = run_py(argv, cwd=tmp_path)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "cites unknown SR-999" in proc.stdout, proc.stdout
 
 
 def test_goal_without_clauses_is_a_malformed_input(tmp_path):
@@ -260,7 +305,10 @@ def write_single(tmp_path, plan=SINGLE_PLAN, item=ITEM, findings=None, tcs=None)
 
 
 def test_single_plan_covering_or_excluding_every_clause_passes(tmp_path):
-    """An excluded clause with a reason passes; a Tier column is allowed."""
+    """An excluded clause with a reason passes; a Tier column is allowed.
+
+    Implements: TC-069
+    """
     proc = write_single(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "Goal: item.md - 3 clause(s): D1 D2 D3" in proc.stdout
@@ -271,6 +319,7 @@ def test_single_plan_covering_or_excluding_every_clause_passes(tmp_path):
 
 
 def test_single_plan_missing_a_done_when_item_exits_1_naming_it(tmp_path):
+    """Implements: TC-069"""
     plan = SINGLE_PLAN.replace(
         "Excludes: D3 — the verdict writer lands with the dual pickup row.\n", ""
     )
@@ -283,6 +332,7 @@ def test_single_plan_missing_a_done_when_item_exits_1_naming_it(tmp_path):
 
 
 def test_an_exclusion_without_a_reason_is_a_finding(tmp_path):
+    """Implements: TC-069"""
     plan = SINGLE_PLAN.replace(
         "Excludes: D3 — the verdict writer lands with the dual pickup row.",
         "Excludes: D3",
@@ -294,6 +344,7 @@ def test_an_exclusion_without_a_reason_is_a_finding(tmp_path):
 
 
 def test_an_exclusion_of_an_undeclared_clause_is_a_finding(tmp_path):
+    """Implements: TC-069"""
     plan = SINGLE_PLAN.replace("Excludes: D3 —", "Excludes: D3; D7 —")
     proc = write_single(tmp_path, plan=plan)
     assert proc.returncode == 1, proc.stdout + proc.stderr
@@ -301,6 +352,7 @@ def test_an_exclusion_of_an_undeclared_clause_is_a_finding(tmp_path):
 
 
 def test_single_sr_tc_diff_names_an_uncovered_sr_and_an_unnamed_tc(tmp_path):
+    """Implements: TC-069"""
     plan = SINGLE_PLAN.replace("D1; SR-001; TC-001", "D1").replace("D2; TC-002", "D2")
     proc = write_single(tmp_path, plan=plan)
     assert proc.returncode == 1, proc.stdout + proc.stderr
@@ -316,11 +368,24 @@ def test_single_sr_tc_diff_names_an_uncovered_sr_and_an_unnamed_tc(tmp_path):
 
 
 def test_single_tc_excluded_with_a_reason_passes(tmp_path):
+    """Implements: TC-069"""
     plan = SINGLE_PLAN.replace("D2; TC-002", "D2") + (
         "Excludes: TC-002 — its fixture is unchanged by this item.\n"
     )
     proc = write_single(tmp_path, plan=plan)
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_single_plan_citing_an_unknown_tc_is_a_finding(tmp_path):
+    """A single plan's test-case references resolve against the registry: a
+    test case it lacks is a finding, named.
+
+    Implements: TC-069
+    """
+    plan = SINGLE_PLAN.replace("D2; TC-002", "D2; TC-002; TC-999")
+    proc = write_single(tmp_path, plan=plan)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "cites unknown TC-999" in proc.stdout, proc.stdout
 
 
 def test_open_review_findings_are_clauses_on_a_replan(tmp_path):
@@ -335,6 +400,7 @@ def test_open_review_findings_are_clauses_on_a_replan(tmp_path):
 
 
 def test_an_item_without_done_when_is_a_malformed_input(tmp_path):
+    """Implements: TC-069"""
     item = ITEM.split("## Done-when")[0]
     proc = write_single(tmp_path, item=item)
     assert proc.returncode == 2
@@ -413,7 +479,10 @@ def test_a_dual_gap_fails_naming_only_its_plan(tmp_path):
 
 
 def test_an_item_sr_cannot_be_excluded_only_cited(tmp_path):
-    """ch.3 §4.5: every item SR is cited by a row; only a TC may be excluded."""
+    """ch.3 §4.5: every item SR is cited by a row; only a TC may be excluded.
+
+    Implements: TC-069
+    """
     plan = SINGLE_PLAN.replace("D1; SR-001; TC-001", "D1; TC-001") + (
         "Excludes: SR-001 — deferred to another item.\n"
     )
@@ -440,7 +509,10 @@ def test_a_bold_exclusion_label_is_an_exclusion(tmp_path):
 
 def test_a_tc_verifying_only_a_non_item_sr_stays_out_of_the_single_diff(tmp_path):
     """The SR/TC diff asks only for the TCs that verify one of the item's own
-    SRs; a TC on another SR is not this plan's to name or exclude."""
+    SRs; a TC on another SR is not this plan's to name or exclude.
+
+    Implements: TC-069
+    """
     other = TCS + '\n[test.TC-003]\nverifies = ["SR-002"]\nstatus = "Accepted"\n'
     proc = write_single(tmp_path, tcs=other)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -793,6 +865,40 @@ def test_a_successor_ruling_of_another_finding_refuses(tmp_path):
         proc = write_single(root, plan=plan, findings=REVIEW)
         assert proc.returncode == 1, (case, proc.stdout + proc.stderr)
         assert says in proc.stdout, (case, proc.stdout)
+
+
+def test_where_only_a_dismissal_resolves_a_successor_ruling_resolves_nothing(
+    tmp_path,
+):
+    """The plan cap reads a cited verdict as the ruling reader does by default,
+    DISMISS-only: a recorded SUCCESSOR of the same finding, which resolves the
+    rework gate's exclusion, resolves nothing there, and the refusal names the
+    dismissal alone; a recorded dismissal of the same finding resolves it.
+
+    Implements: TC-069
+    """
+    import plan_coverage
+
+    cite = plan_coverage.RULING_CITE_RE.search(DISPUTE_VERDICT + "#F2")
+    successor = tmp_path / "successor"
+    write_dispute(
+        successor,
+        "RULING: F2 SUCCESSOR file a row that rewords the brief",
+        findings=[findings_toml({"F2": WORDING})],
+    )
+    refused = plan_coverage.ruling_problem(successor, cite, "F2", WORDING)
+    assert refused and "rules F2 SUCCESSOR; only a DISMISS resolves" in refused, refused
+    rework = plan_coverage.ruling_problem(
+        successor, cite, "F2", WORDING, resolving=plan_coverage.RESOLVING
+    )
+    assert rework is None, rework
+    dismissed = tmp_path / "dismissed"
+    write_dispute(
+        dismissed,
+        "RULING: F2 DISMISS refuted the wording matches",
+        findings=[findings_toml({"F2": WORDING})],
+    )
+    assert plan_coverage.ruling_problem(dismissed, cite, "F2", WORDING) is None
 
 
 def test_a_real_dispute_verdict_ruling_FIX_refuses_its_exclusion(tmp_path):

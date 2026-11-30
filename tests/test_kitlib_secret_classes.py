@@ -264,3 +264,55 @@ UNKNOWN_SHAPES = (
 def test_a_token_of_an_unknown_shape_passes_both_sides(text):
     assert _redactor_catches(text) is False, text
     assert _scanner_catches(text) is False, text
+
+
+# --- 5. Per class, the redactor is never tighter than the floor ----------------
+#
+# Not the list containment section 1 refuses: per class, over the probes above.
+
+_BOTH_SIDES = sorted(
+    name
+    for name in _PROBES
+    if secret_classes.SECRET_CLASSES_BY_NAME[name].scan_pattern is not None
+    and secret_classes.SECRET_CLASSES_BY_NAME[name].redact_pattern is not None
+)
+# One more probe beside the table above: an AKIA run right after an upper-case
+# letter, which the floor's boundary refuses and the redactor still catches.
+_BOUNDARY_PROBES = {"aws access key id": ["Z" + "AKIA" + "A" * 16]}
+
+
+def _probes(name):
+    return _PROBES[name] + _BOUNDARY_PROBES.get(name, [])
+
+
+@pytest.mark.parametrize("name", _BOTH_SIDES, ids=_BOTH_SIDES)
+def test_where_both_sides_declare_a_class_the_redactor_matches_whatever_the_floor_does(
+    name,
+):
+    """The redactor's pattern may be looser than the floor's, never tighter, so
+    every probe the floor matches the redactor matches too."""
+    cls = secret_classes.SECRET_CLASSES_BY_NAME[name]
+    caught = [p for p in _probes(name) if cls.scan_pattern.search(p)]
+    assert caught, name  # a class the probes never trip would pass vacuously
+    for probe in caught:
+        assert cls.redact_pattern.search(probe), (name, probe)
+
+
+def test_the_redactor_is_looser_on_four_classes_and_equal_on_the_rest():
+    """Of the classes both sides declare, a probe the floor misses and the
+    redactor catches exists for exactly four; on the other two the probes give
+    the same verdict on both sides."""
+    looser = set()
+    for name in _BOTH_SIDES:
+        cls = secret_classes.SECRET_CLASSES_BY_NAME[name]
+        if any(
+            cls.redact_pattern.search(p) and not cls.scan_pattern.search(p)
+            for p in _probes(name)
+        ):
+            looser.add(name)
+    assert looser == {
+        "github token",
+        "github fine-grained token",
+        "aws access key id",
+        "api secret key",
+    }, sorted(looser)

@@ -4,30 +4,26 @@ Component: CMP-006
 Contracts: IF-021, IF-033, IF-034, IF-051, IF-059 — the interface seams this
 directory declares (process.md §8; rows of record in interfaces.toml).
 
-Contract IF-021: the requirement spine as one joinable registry set. One
-    id-keyed TOML file per tier, one table per row (`[requirement.SR-137]` and
-    its siblings), where the id is the TABLE KEY — so a duplicate id is a decode
-    error, a refs cell is a typed array rather than a split string, and an unset
-    cell is an absent key rather than an empty one. Rows are handed back under
-    the registries' own column names, and a `-000` example row is inert. The
-    tiers join by id into the traceability graph, together with the off-spine
-    registries kept beside them.
+Contract IF-021: the requirement spine: one id-keyed TOML file per tier, one
+    table per row inside the tier's table, the row's id its table key; a
+    reference cell a typed array; an unset cell an absent key
 Contract IF-033: the spine registries read as the source of a typed-concept
     export
 Contract IF-034: the registries read as the release checklist's source
-Contract IF-051: the registries read as MATURITY evidence. Each SR, LLR and TC
-    row offers its `status`, and the stakeholder needs offer their section
-    state, and those together decide which ladder rung a row set stands at.
-    `-000` example rows are dropped, and an ABSENT registry and an EMPTY one are
-    deliberately different answers, so the applies-when flag travels with the
-    rows it qualifies.
-Contract IF-059: the two registries a planning brief may embed, and nothing
-    else. The system requirements offer id, title and requirement text; the
-    interface rows offer id, owner, far side, channel and data. Both are handed
-    to a planner VERBATIM as authority, so each cell is written as a link list
-    and never as narrative. The two-file read IS the redaction boundary: the
-    status blackboard, the log and every self-assessment are unreachable from it
-    by construction.
+Contract IF-051: the requirement registries read as maturity evidence: each
+    system-requirement, design-row and test-case row's status, and each need's
+    status, or under the markdown carrier the section holding it
+
+Which rung the statuses decide, and what an absent registry answers, is
+LLR-393's.
+
+Contract IF-059: the two registries a planning brief embeds: each system
+    requirement's id, title and requirement text; each interface row's id,
+    owner, far side (its requestors and consumers), channel and data
+
+What the briefs embed, and what they never reach, is LLR-071's. Each cell is
+written as a link list, never as narrative, because a planner takes it as
+authority.
 -->
 
 # `docs/requirements/` — the requirement spine and its off-spine registries

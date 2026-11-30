@@ -984,6 +984,7 @@ def test_a_lane_that_mints_a_row_born_accepted_is_refused(tmp_path):
 
 
 def test_a_lane_that_writes_the_acceptance_snapshot_is_refused(tmp_path):
+    """Implements: TC-153"""
     # The third: the copy under `docs/archive/last_accepted/` IS the signature
     # since the mechanical writer retired (OI-45 ruled (b)), so a lane that
     # writes it has accepted whatever text was live at that moment — which is

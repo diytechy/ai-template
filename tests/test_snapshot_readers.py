@@ -339,7 +339,12 @@ def test_the_off_spine_census_cites_the_rulings_since_each_registrys_own_copy(
     _commit(run_git, "the seeding signature")
     if_rel = "docs/requirements/interfaces.toml"
     data = (root / if_rel).read_bytes()
-    m = re.search(rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = ".*?)"$', data)
+    # IF-001's `data` cell, a one-line string or the multi-line form its body
+    # generates: the amendment goes before its closing quotes.
+    m = re.search(
+        rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = (?:"{3}.*?(?="{3}$)|"[^\n]*?(?="$)))',
+        data,
+    )
     assert m, "fixture: IF-001's data cell not found"
     (root / if_rel).write_bytes(data.replace(m.group(1), m.group(1) + b" (amended)", 1))
     _commit(run_git, "WI-901: the interface's data amended")

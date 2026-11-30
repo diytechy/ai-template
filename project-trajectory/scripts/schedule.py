@@ -62,14 +62,15 @@ Contracts: IF-071, IF-085, IF-094, IF-171, IF-172, IF-264 — the interface
 seams this module declares (process.md §8; rows of record in
 docs/requirements/interfaces.toml).
 
-Contract IF-264: `_load(root)` reads the work registry and the IF-073 operator
-    registry together; `load_wis(rows, open_items=())` attaches to each row the
-    id and title of every open item its `needs` cites. `hard_preds_satisfied`
-    is the shared readiness predicate, used by disposition and mutex selection:
-    an open-item edge is met once the item leaves `pending`. `evaluate` reads a
-    row held by an unmet open-item edge as `blocked`, its record's
-    `open_items` naming each item that holds it. Neither registry is mutated.
-    The open item carries no pointer to the row; the row cites the item.
+Contract IF-264: request: a repository root, or work rows with the open items
+    they cite; then a work item with the work items' statuses and the open-item
+    states; answer: the work items, each carrying the id and title of every
+    open item its needs cite; whether the work item's every hard edge is met;
+    and each work item's readiness record, naming the open items that hold it
+
+IF-264 is `_load(root)`, `load_wis(rows, open_items=())`,
+`hard_preds_satisfied` and the `open_items` key of `evaluate`'s records. The
+readiness hold is LLR-288's.
 
 SR-148's obligation delivered here as a pure library its
 siblings import. `load_wis(rows)` (over `load_registry_rows`, or `_load`
@@ -90,17 +91,21 @@ without stopping disjoint classified work. The library derives and stops:
 the claim commit and the branch cut belong to the caller, because this side
 writes nothing.
 
-Contract IF-071: the frontier read a generated surface projects. The same
-    loaders and `frontier`/`evaluate` give a renderer the ordering an integrator
-    acts on, so the ranking is derived ONCE here and never recomputed in a
-    second ranker that could disagree. OPTIONAL by construction: this module may
-    be absent from a scaffold, and a guarded import that yields nothing must
-    degrade to an empty frontier block rather than an error.
-Contract IF-085: the same frontier read held at ONE import site for a family of
-    readers. Importing this module has no side effects — it defines constants
-    and functions and runs nothing, its CLI entry sitting behind the main guard
-    — so a single guarded import may be shared by siblings that read it through
-    that one home, and the absent case is a plain `None` every reader can test.
+Contract IF-071: request: a repository root, then the work items read from it
+    with the open-item states and, optionally, the reserved work items; answer:
+    the work items, then each work item's readiness record in the deterministic
+    order, or the ready ones alone
+
+IF-071 is `load_registry_rows`, `load_wis`, `_load`, `evaluate` and `frontier`:
+the ranking is derived once here and never recomputed by a second ranker. What
+the frontier holds, and the generated block drawn from it, are LLR-058's.
+
+Contract IF-085: request: one import of the scheduler, shared by its readers;
+    answer: the scheduler, or none where the kit carries no scheduler
+
+IF-085 is the one guarded import of this module a generator's readers share;
+the absent case is `None`. That importing it runs nothing is LLR-058's.
+
 Contract IF-094: the classification TABLES as read-only vocabulary.
     `_KIND_CONCURRENCY` maps a declared kind to `parallel` or
     `CONCURRENCY_EXCLUSIVE` and `_KIND_RANK` maps the same kinds to their
@@ -108,27 +113,25 @@ Contract IF-094: the classification TABLES as read-only vocabulary.
     caller can derive the exclusive kinds in rank order instead of restating the
     list. Constants only: no call, no write, and a re-ruled kind moves every
     derived rendering with no second edit.
-Contract IF-171: the argv surface of the derivation, one required subcommand
-    deep. `--root` (default the cwd) belongs to the top-level parser and is
-    accepted ONLY before the subcommand; `ready` takes `--explain` (every WI
-    with its disposition and reason codes, not only the frontier) and
-    `--format text|json`; `simulate` takes `--jobs N` (default 2) and the same
-    `--format`. Nothing here writes, spawns or touches git — the surface
-    loads the work registry, derives, prints and exits. With no subcommand it
-    prints help and returns 2, the code an unknown subcommand or an unknown
-    flag also returns; a `--jobs` below 1 is refused with 2 like any malformed
-    flag.
-Contract IF-172: what the derivation PRINTS, two shapes over one computation.
-    `--format json` emits the same records the library returns: `ready` a JSON
-    array of per-WI objects keyed `id`, `status`, `concurrency`, `rank`,
-    `disposition`, `priority`, `downstream`, `hard_path`, `exclusive_keys` and
-    `reasons`, two-space indent with sorted keys, and `simulate` one object
-    carrying `jobs` and `rounds`, each round a list of WI ids. `--format text`
-    emits one fixed-width line per record — id, concurrency, rank, priority,
-    downstream count, hard-path length, with `--explain` adding the
-    disposition and the `;`-joined reason codes — or one `round N (k): ids`
-    line per simulated round. An empty answer is a printed sentence, never a
-    silent empty stream.
+Contract IF-171: [--root DIR] before one required command: ready [--explain]
+    [--format text|json], or simulate [--jobs N] [--format text|json], N an
+    integer of at least 1
+
+What each command and option does, its defaults and its refusals are LLR-058's.
+
+Contract IF-172: ready, JSON: an array of per-work-item objects keyed id,
+    status, concurrency, rank, disposition, priority, downstream, hard_path,
+    exclusive_keys, reasons and open_items (each holding item's id and title),
+    two-space indented with sorted keys; simulate, JSON: one object carrying
+    jobs and rounds, each round a list of work-item ids, two-space indented;
+    text: one fixed-width line per record giving its id, concurrency, rank=, P
+    and its priority, down= and path=, the explained line adding its
+    disposition after the id and its semicolon-joined reason codes last; one
+    round N (k): ids line per simulated round; an empty text answer is one
+    line: schedule: no ready work items, schedule: (empty registry) or
+    schedule: nothing to schedule
+
+Which lines are printed when is LLR-058's.
 """
 
 import argparse

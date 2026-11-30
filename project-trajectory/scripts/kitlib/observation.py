@@ -46,32 +46,31 @@ Component: CMP-006
 Contracts: IF-214, IF-315 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-214: the observation record, as a file and as a call.
-    One TOML file per result under `OBSERVATIONS_DIR`, named
-    `record_name(tc, observed_at)`, holding exactly the `FIELDS` as strings:
-    `tc`, `outcome` (one of `OUTCOMES`), `observed_at` and `expires` (the
-    canonical `YYYY-MM-DDTHH:MM:SSZ`, `expires` not earlier, which
-    `parse_utc(text)` reads to an aware datetime or None), `provenance`
-    (non-blank) and `judged` (the inputs digest, `""` for a case declaring no
-    inputs). `render(record)` writes one and `write_atomic(path, text)` puts
-    it in place; `problem(text, name=None)` names why a text is not a record,
-    judging the file `name` against `record_name` when one is given, and
-    `parse(text, name=None)` returns the record or None. `read_files(root)` returns
-    `{name: text}` for every `*.toml` file in the directory whose name does not
-    start with a dot, `read_records(root, files=None)` the parsed records of
-    those files whose names are their own, each carrying its `file` name, and `latest(records, tc)` the
-    newest by `observed_at`. No reader raises on a bad file; an absent
-    directory reads as no records.
+Contract IF-214: the observation records: one TOML file per result, named by
+    its test case's id and its observation instant in UTC with the colons
+    removed, holding exactly six text keys: tc, outcome (pass or fail),
+    observed_at and expires (each the canonical UTC instant
+    YYYY-MM-DDTHH:MM:SSZ), provenance and judged (an inputs digest)
 
-Contract IF-315: the atomic write, as a call any writer may make whose file
-    another process can read at any moment. `write_atomic(path, text)` writes
-    `text` as UTF-8 with LF line ends to a leading-dot name beside `path`,
-    flushes it to disk and moves it into place with one replace, so a reader
-    sees the old file or the new one and never part of either. A replace
-    refused with PermissionError (Windows, while another process holds the
-    target) is retried a bounded number of times and then raised. The
-    temporary file is removed whenever the write fails. The caller's file
-    need not be an observation record.
+The module names it in code: the directory `OBSERVATIONS_DIR`, the fields
+`FIELDS` and the outcomes `OUTCOMES`; `record_name(tc, observed_at)` gives a
+record's file name, `parse_utc(text)` reads a canonical instant to an aware
+datetime or None, `render(record)` writes a record's text and
+`write_atomic(path, text)` (IF-315) puts it in place; `problem(text,
+name=None)` names why a text is not a record, `parse(text, name=None)` returns
+the record or None, `read_files(root)` the directory's record files by name,
+`read_records(root, files=None)` the whole records, each carrying its `file`
+name, and `latest(records, tc)` a case's newest. What makes a text a record,
+and what the readers do, is LLR-234's.
+
+Contract IF-315: request: a target file's path and the text to put there;
+    answer: nothing once the text stands under that path, or the error that
+    stopped the write, a refused replace's permission error raised only after
+    its bounded retries
+
+The call is `write_atomic(path, text, *, replace=os.replace,
+attempts=REPLACE_ATTEMPTS, pause=REPLACE_PAUSE)`; `replace`, `attempts` and
+`pause` are the seams a test substitutes. What the write does is LLR-234's.
 """
 
 import datetime

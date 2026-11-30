@@ -671,6 +671,7 @@ def _check(tmp_path, *extra):
 
 
 def test_a_current_brief_passes_the_check(tmp_path):
+    """Implements: TC-001"""
     _acceptance_repo(tmp_path)
     assert _brief(tmp_path).returncode == 0
     proc = _check(tmp_path)
@@ -683,7 +684,10 @@ def test_a_SNAPSHOT_README_ONLY_commit_leaves_the_brief_FRESH(tmp_path):
     the brief went STALE on a commit that moved no row it renders — the snapshot's
     README, a `.gitignore`, anything that touches the snapshot directory or a
     registry's status line. A guard that fires on every commit is learned as
-    noise, and the read it exists to force is the first thing dropped."""
+    noise, and the read it exists to force is the first thing dropped.
+
+    Implements: TC-001
+    """
     run_git, _rev, _write = _acceptance_repo(tmp_path)
     assert _brief(tmp_path).returncode == 0
     assert _check(tmp_path).returncode == 0
@@ -723,7 +727,10 @@ def test_the_brief_states_what_the_stamp_IS_and_names_acceptance_provenance(tmp_
 def test_a_row_added_after_the_brief_makes_it_stale(tmp_path):
     """Drift direction 1 — the 121-CRITIQUE shape: chain rows added to the
     registry after the brief was written, so an operator blesses fewer rows than
-    exist."""
+    exist.
+
+    Implements: TC-001
+    """
     _run_git, _rev, write = _acceptance_repo(tmp_path)
     assert _brief(tmp_path).returncode == 0
     req = tmp_path / "docs" / "requirements"
@@ -739,7 +746,10 @@ def test_a_row_added_after_the_brief_makes_it_stale(tmp_path):
 
 
 def test_a_changed_cell_makes_it_stale(tmp_path):
-    """Drift direction 2 — the same row, different content."""
+    """Drift direction 2 — the same row, different content.
+
+    Implements: TC-001
+    """
     _run_git, _rev, write = _acceptance_repo(tmp_path)
     assert _brief(tmp_path).returncode == 0
     write("Accepted", sr_req="The system shall do the RE-AMENDED thing.")
@@ -749,7 +759,10 @@ def test_a_changed_cell_makes_it_stale(tmp_path):
 
 
 def test_a_missing_brief_is_a_no_op_not_a_failure(tmp_path):
-    """The arming idiom: a downstream repo with no docs/ratify/ pays nothing."""
+    """The arming idiom: a downstream repo with no docs/ratify/ pays nothing.
+
+    Implements: TC-001
+    """
     _acceptance_repo(tmp_path)
     proc = _check(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -770,7 +783,10 @@ def test_a_closed_window_is_a_no_op(tmp_path):
     the one the authority gate makes an operator declare, because it is
     indistinguishable from laundering without the declaration. Since SR-207 the
     declaration names the ROW (`--reaccepts`); the registry's ref alone clears
-    none of its rows."""
+    none of its rows.
+
+    Implements: TC-001
+    """
     _run_git, _rev, write = _acceptance_repo(tmp_path)
     assert _brief(tmp_path).returncode == 0
     write("Accepted", sr_req="The system shall do the AMENDED thing.")
@@ -981,9 +997,12 @@ def test_offspine_census_names_the_interfaces_registry_after_an_IF_cell_changes(
     data = if_path.read_bytes()
     # The prose `contract` cell left the row at OI-67; the typed `data` cell is
     # the one a census amendment is driven through now.
-    # Keyed on the cell's SHAPE (the `data = "..."` line of IF-001's block),
-    # never on its text: a re-worded cell must not fail a census test.
-    m = re.search(rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = ".*?")$', data)
+    # Keyed on the cell's SHAPE (IF-001's `data` cell, a one-line string or the
+    # multi-line form its body generates), never on its text: a re-worded cell
+    # must not fail a census test.
+    m = re.search(
+        rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = (?:"{3}.*?"{3}|"[^\n]*?"))$', data
+    )
     assert m, "fixture: IF-001's data cell not found"
     needle = m.group(1)
     if_path.write_bytes(

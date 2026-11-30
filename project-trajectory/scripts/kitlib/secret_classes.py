@@ -55,17 +55,16 @@ Component: CMP-006
 Contracts: IF-314 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-314: the credential class table, as data its two readers derive
-    their patterns from. `SECRET_CLASSES` is a tuple of `SecretClass` entries,
-    each a `name`, a `scan_pattern` the commit floor matches and a
-    `redact_pattern` the transcript redactor matches, either a compiled pattern
-    or None for a class that side deliberately leaves alone. The redact pattern
-    may be looser than the scan pattern, never tighter.
-    `SECRET_CLASSES_BY_NAME` is a read-only mapping from each name to its
-    entry. `check_privacy` builds `KEY_RE` and `TOKEN_RES` from the scan side
-    and `agent_common` builds `_SECRET_RES` from the redact side, so a class
-    added or dropped here reaches both. Importing the module reads no file and
-    imports no sibling.
+Contract IF-314: request: none, the table is read as data; answer: one entry
+    per credential class, each its name, the pattern the commit floor scans for
+    and the pattern the transcript redactor removes, either absent where that
+    side leaves the class alone, and a lookup from each name to its entry
+
+IF-314 is `SECRET_CLASSES`, a tuple of `SecretClass(name, scan_pattern,
+redact_pattern)`, and `SECRET_CLASSES_BY_NAME`; `check_privacy` builds `KEY_RE`
+and `TOKEN_RES` from the scan side and `agent_common` builds `_SECRET_RES` from
+the redact side, so a class added or dropped here reaches both. The table is
+LLR-205's. The lookup is read-only, and importing the module reads no file.
 """
 
 from __future__ import annotations

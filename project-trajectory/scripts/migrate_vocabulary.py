@@ -105,13 +105,14 @@ Component: CMP-006
 Contracts: IF-312 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-312: `spellings_owed(root)` for `check_vocab`, which reports what
-    a repository still stores in an earlier spelling. The answer is a list of
-    lines, one per value owed and one per file that cannot be rewritten
-    safely, worded as `--check` words them, with the record's copies left
-    out; over a row-by-row record that still stores an earlier spelling,
-    the refusal's lines alone. It writes nothing. The requestor reports each
-    line unchanged as a finding and adds the fix.
+Contract IF-312: request: a repository root; answer: one line per value the
+    repository still stores in an earlier spelling and one per file that cannot
+    be rewritten safely, the acceptance record's copies left out; or, over an
+    acceptance record that refuses the rewrite, the refusal's lines alone
+
+IF-312 is `spellings_owed(root)`, which `check_vocab` calls; the requestor
+reports each line unchanged as a finding at its own severity and names the
+migrator as the fix (LLR-369, SR-247).
 
 Usage:
     python scripts/migrate_vocabulary.py [--root .] [--check]

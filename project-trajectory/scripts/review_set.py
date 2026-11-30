@@ -22,14 +22,16 @@ Component: CMP-008
 Contracts: IF-309 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-309: `derive(lane, branch)` answers `(ReviewSet, None)` or `(None,
-    refusal)` and never raises for a bad input: a refusal is a value, opening
-    with its kind (`names no SR`, `malformed`, `empty`, `partial`), so the loop
-    can route it as a failure. `ReviewSet` supplies `files` (the sorted test paths,
-    the list a record digests), `listed` (evidence beside the set, never run),
-    `gaps` (reported on a row touching no code), `code_touching`, and the
-    printed `lines()` and `notes()`. Requestors do not interpret the derivation
-    or take a hand list.
+Contract IF-309: request: a lane checkout and the branch it is on; answer: the
+    lane's review test set, holding its test files sorted, the evidence listed
+    beside it, its gaps, whether the row touches code, and its printed lines
+    and notes; or no set and a refusal opening with its kind: names no SR,
+    malformed, empty or partial
+
+IF-309 is `derive(lane, branch)`, answering `(ReviewSet, None)` or `(None,
+refusal)`; `ReviewSet` carries `files` (the list a record digests), `listed`,
+`gaps`, `code_touching`, `lines()` and `notes()`. The loop routes a refusal as
+a failure. What the set holds, and when it refuses, is LLR-367's.
 """
 
 import dataclasses

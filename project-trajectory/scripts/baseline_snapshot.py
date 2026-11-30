@@ -91,139 +91,92 @@ Component: CMP-006
 Contracts: IF-123, IF-124, IF-125, IF-126, IF-217, IF-220 — the seams this module
 declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-123: the `last_accepted` baseline, write side and whole read side.
-    `copy_live(root, seed=False, accepts=None, reaccepts=None, verdict=None)`
-    writes into `docs/archive/last_accepted/` ONLY the registries an act
-    authorises — the seed copies the whole tree once, a refresh writes the
-    registry a `Status` move happened in, every registry `accepts` names and
-    every registry holding a row `reaccepts` names, and leaves the rest
-    byte-identical to what they were (WI-571). It writes each ROW BY ROW
-    (WI-1060, `record_rows`): the rows the act names (its acceptances and the
-    rows `reaccepts` names, a named row gone from live retired) and the rows
-    that follow live are taken byte for byte from live, and every other row
-    keeps its recorded bytes and is reported as owed in the act's summary and
-    its ledger entry (`kept`), so an act never carries a row it does not name
-    and a drifted row beside it no longer refuses it. It composes and re-reads
-    every copy before writing any, and writes nothing unless each reads as the
-    rule requires. It deletes any other-carrier copy of the same stem for a
-    registry it copies, and returns the sorted repo-relative paths written.
-    It REFUSES to create the directory without `seed=True`, and refuses an act
-    whose write set is empty while accepted text stands drifted, listing every
-    such row and cell, uncapped, rather than exiting 0 in silence.
-    `accepts` is `{registry rel: ref}`
-    (`parse_accepts` builds it from a `REGISTRY=REF` CLI value) and `reaccepts`
-    a set of row ids (`parse_reaccepts`, from comma-joined ids of the
-    `SNAPSHOT_TIERS` tiers); `verdict` is the repo path of the verdict file
-    that ruled the re-accepted rows, refused without `reaccepts` or when no
-    such file is in the tree. Before every copy, a seed included, an id naming
-    neither a live row nor a recorded one is refused, and so is any id at all
-    on a first signing, which copies the whole tree and writes no stamp. The
-    refs and re-accepted ids land in the snapshot's prose stamp, every act that
-    copied a registry appends its entry to the act ledger (IF-220), and
-    `act_summary` is the one line the CLI prints for the act. `load_all(root)`
-    parses the snapshot into
-    `{(stem, id column): {id: row}}`, returns None — never `{}` — when there is
-    no snapshot, and RAISES on a file that exists and will not parse;
-    `rows_for` is the ONE place that None collapses to `{}`. `exists`, `stamp`,
-    `is_drifted`/`drifted_cells` over accepted cells only, and
-    `unanchored_findings` complete the read side. Nothing may wire `copy_live`
-    into a freshness step: the snapshot is deliberately behind live while an
-    amendment is pending, and that lag IS the signal.
-Contract IF-124: the anchor read a composed brief takes — `exists`, `stamp` and
-    `SNAPSHOT_DIR` — so an amendment is measured against text that is not the
-    text under judgement. `exists` answers the vacuous case truthfully rather
-    than conveniently: before the first signing there is no anchor at all, and
-    the honest response is a held first-acceptance question, never a before/after
-    rendered with an empty before. `stamp` is ADVISORY and derived from git; off
-    a checkout it returns empty strings rather than raising, so a missing date
-    costs a reader one line and nothing more. Named a registry, it answers for
-    that registry's copy alone, because a refresh copies only what its act
-    authorises and the directory's newest write is one copy's provenance, not
-    every copy's; named a row of it too, it answers for the act that accepted
-    that row, whose author is the row's acting reviewer (SR-140).
-Contract IF-125: the drift read — `load_all`, `rows_for`, `is_drifted` and
-    `SNAPSHOT_DIR`, and never `copy_live`. Drift is asked only of a row that
-    CLAIMS acceptance-or-above and is present in the snapshot; a row below
-    acceptance answers False because it has made no claim to fall from, and a
-    claiming row absent from the snapshot answers False because that is the
-    harder unanchored finding, owned elsewhere. With no snapshot `load_all`
-    returns None and `rows_for` collapses it to `{}`, so a reader reports
-    nothing accepted rather than everything drifted.
-Contract IF-126: the stamp read — `registry_stamps(root)` and `SNAPSHOT_DIR` —
-    and the needs read, `needs_owing(root)`: one `(id, why, cells, row)` per
-    stakeholder need or stakeholder owing an act, the rows the operator page's
-    acceptance and re-acceptance section lists. The stamp lets a generated
-    surface name WHICH baseline the reader is being shown and where it lives:
-    each registry the record holds a committed copy of, with the commit that
-    last wrote THAT copy, since a refresh copies only what its act authorises
-    and the copies were written at different commits. Advisory and read-only in
-    both directions: the stamp is derived from git and degrades to empty
-    strings off a checkout, and this side never calls `copy_live`, because a
-    generator that refreshed the baseline would erase the very lag it exists to
-    report.
-Contract IF-217: the accepted risk's anchor, read from history.
-    `risk_acceptance_act(root, da_id)` returns `(commit, reason)`: the latest
-    commit whose acceptance act names the assumption — an act ledger entry that
-    commit added listing it accepted or re-accepted (IF-220) — while the
-    record's copy of the row there carries a non-empty `accepted_risk`.
-    `(None, reason)` when no anchor can be read: history too shallow
-    (the repository is a shallow clone and the window holds no such act), acts
-    naming the row with no risk recorded, no act naming the row at all (the
-    risk is unanchored: the reason names the assumption and the act it owes,
-    and no history of the live registry is walked), or no git.
-    `risk_acceptance_view(root, da_id)` adds what the pure rule
-    (`assumption_rules.accepted_risk_state`) compares, as a dict: `act`,
-    `reason`, and at that commit the `assumption` row, the requirement rows
-    `srs`, the `needs` keyed by id and the `known` observation record names;
-    with no anchor, `act`, `reason` and `unaccepted`, true only when the whole
-    history and every act ledger on it were read and no act there accepted the
-    risk (acts naming the row with no risk recorded, or no act naming it).
-    Read-only; no clock is read, and ancestry, not a timestamp, orders a record.
-Contract IF-220: the act ledger, `ACTS` under `SNAPSHOT_DIR`. A TOML file of
-    `[[act]]` entries, one appended by each `copy_live` that copied a registry
-    (the seed included) and none by an act that copied nothing: `seq`, an
-    integer one above the highest already present, so identical acts stay
-    distinct; `date`, the ISO day; `accepted`, the sorted ids of the compared
-    tiers' rows the act carried into acceptance (a live row claiming acceptance
-    whose prior recorded copy did not, or that the record did not hold), the
-    needs file's need and stakeholder tiers among them (`NEED_TIERS`); and
-    `reaccepted`, the sorted ids its `reaccepts` named; and, only when the act
-    named one, `verdict`, the verdict file that ruled those rows — the record a
-    held rung's CLARITY re-acceptance carries (OI-100, WI-791); and `copied`,
-    the sorted canonical `SNAPSHOTTED` paths of the registries the act
-    actually wrote, so a traced re-anchor naming no row, a mixed act and a
-    re-seed each name every file they copied. A copied file is no evidence
-    that its rows were judged. `kept`, the sorted ids of the rows of those
-    files the act left at a recorded text differing from live (or that live no
-    longer carries), `[]` when none: the rows it left owed (WI-1060). An entry
-    written before `copied` existed is a legacy entry: it parses unchanged,
-    with no `copied` key, and its copy set is unknown, never empty, never
-    inferred or backfilled; an entry without `kept` was written before acts
-    wrote row by row, and the first entry carrying it is where the record's
-    mirror rules start judging every later write at the row. FAILS CLOSED:
-    `acts_problems(text)` lists every fault (text that does not parse, a field
-    missing or mistyped, an id not of the kit's syntax, a `verdict` that is
-    not a non-empty string, a `copied` that is not a non-empty sorted list of
-    distinct paths, a `kept` that is not a sorted list of distinct ids, an
-    entry omitting `copied` or `kept` after one that carries it, `seq` values
-    not unique and increasing in file order), and `parse_acts(text)` returns the
-    entries as dicts in file order, `[]` for no text, or raises
-    `ActLedgerError` — it never returns the entries it could read.
-    The commit is the boundary for the rest: `added_acts_problems(text,
-    parent_texts)` judges only the entries a commit adds (their `seq` in no
-    parent's ledger, against HEAD and MERGE_HEAD during a merge, as
-    `added_acts_findings(root)` reads the index), which must carry `copied`
-    naming only `SNAPSHOTTED` files, and `kept`. A malformed parent and a hand-edited
-    ledger are outside the coverage bound (PROCESS.md §6): no supported route
-    produces either.
-    `read_acts(root)` reads the working tree's; `acts_findings(root)` reports
-    its faults as integrity findings, which `record_findings(root)` joins to
-    the unanchored ones and the added-entry ones for
-    `trace.py --strict-integrity`; a
-    snapshot act on a malformed ledger is refused before it moves any byte of
-    the record, `risk_acceptance_act` reads no anchor through one, and the
-    test-first order reads what its commit carries as unread. The README
-    beside it stays prose; nothing parses it.
+Contract IF-123: request: a repository root and, for an act, whether it seeds,
+    the registries it accepts each paired with a reference, the row ids it
+    re-accepts and the verdict file that ruled them; or a command line's
+    accepts or re-accepts value; or, for a read, a repository root, the record
+    read, given tiers, or a live row with its tier's recorded rows; answer: the
+    sorted repository-relative paths of the copies the act wrote and the one
+    summary line that counts them and names the act's accepted references,
+    re-accepted rows, verdict and kept rows, or a refusal naming why nothing
+    was written; the registry-reference pairs or the row ids, or a refusal
+    naming the malformed value; each compared tier's recorded rows by id, none
+    when there is no record, or a refusal naming a copy that does not parse;
+    each owing row of the given tiers with its id, why, its moved cells and the
+    row; whether the live row's accepted text drifted from its copy, and the
+    cells that did; and the unanchored findings
+
+IF-123's calls: `copy_live(root, seed=False, accepts=None, reaccepts=None,
+verdict=None)` writes the record under `SNAPSHOT_DIR`; `parse_accepts` and
+`parse_reaccepts` read the command line's values, `act_summary` is the line the
+snapshot command prints, and `load_all`, `rows_for`, `tier_owing`,
+`is_drifted`/`drifted_cells` and `unanchored_findings` are the read side. What
+the act writes is LLR-245's, the record's reads LLR-173's, the owing rows
+LLR-271's and the ledger entry LLR-534's. Nothing wires `copy_live` into a
+freshness step: the record is deliberately behind live while an amendment is
+pending, and that lag is the signal.
+
+Contract IF-124: request: a repository root, optionally a registry, and a row
+    of it; answer: whether the record exists; the short id and date of the
+    commit that last wrote the record, that registry's copy, or the act that
+    accepted that row, both empty when there is none or no checkout; the
+    record's directory; the compared tiers; and a command line's accepts value
+    composed from registry-reference pairs
+
+IF-124's names: `exists`, `stamp(root, registry=None, row=None)`,
+`SNAPSHOT_DIR`, `SNAPSHOT_TIERS` and `format_accepts`. What each answers is
+LLR-173's; with no record the brief holds a first-acceptance question rather
+than a before and after with an empty before (LLR-565).
+
+Contract IF-125: request: a repository root; or the record read with a tier's
+    registry and id column; or a tier's registry and id column, a live row and
+    that tier's recorded rows; answer: each compared tier's recorded rows by
+    id, or none when there is no record; one tier's recorded rows, empty when
+    there is no record; whether the live row's accepted text drifted from its
+    recorded copy; and the record's directory
+
+IF-125's names: `load_all`, `rows_for`, `is_drifted` and `SNAPSHOT_DIR`, and
+never `copy_live`. What drift is, and when it is asked, is LLR-173's; with no
+record a reader reports nothing accepted rather than everything drifted.
+
+Contract IF-126: request: a repository root; answer: each registry the record
+    holds a committed copy of, with the short id and date of the commit that
+    last wrote that copy; each need or stakeholder owing an act, with its id,
+    why, its moved cells and the row; and the record's directory
+
+IF-126's names: `registry_stamps(root)`, `needs_owing(root)` and
+`SNAPSHOT_DIR`. The stamp read is LLR-273's and the owing rule LLR-271's; the
+stamp lets a generated surface name which baseline its reader is shown, and
+this side never calls `copy_live` (LLR-173).
+
+Contract IF-217: request: a repository root and an assumption's id; answer: the
+    commit whose acceptance act anchors the assumption's accepted risk, and a
+    reason, the commit none when no anchor can be read; or, as a view, that
+    commit, the reason and, at that commit, the assumption row, the requirement
+    rows, the needs by id and the observation record names the tree held, or,
+    with no anchor, the commit, the reason and whether the history and every
+    act ledger on it were read whole with no act accepting the risk
+
+IF-217's calls: `risk_acceptance_act(root, da_id)` and
+`risk_acceptance_view(root, da_id)`, whose view
+`assumption_rules.accepted_risk_state` compares. What the anchor is, and when
+there is none, is LLR-239's. Both are read-only.
+
+Contract IF-220: the act ledger, TOML: an array of act tables in file order,
+    one per act that copied a registry, each holding seq, an integer; date, an
+    ISO day; accepted and reaccepted, sorted lists of row ids; verdict, a path,
+    only when the act named one; copied, a non-empty sorted list of distinct
+    registry paths, absent on a legacy entry; and kept, a sorted list of row
+    ids, absent on an entry written before acts wrote row by row
+
+IF-220's file is `ACTS` under `SNAPSHOT_DIR`, appended by `copy_live`;
+`acts_problems(text)` and `parse_acts(text)` (raising `ActLedgerError`) read it
+whole, `added_acts_problems(text, parent_texts)` and
+`added_acts_findings(root)` judge the entries a commit adds, `read_acts(root)`
+reads the working tree's, and `acts_findings(root)` and `record_findings(root)`
+join the integrity floor. The ledger's rules are LLR-534's and LLR-361's; the
+verdict it records is for audit, and the README beside it is prose nothing
+parses.
 """
 
 from __future__ import annotations

@@ -14,6 +14,9 @@ import json
 import pytest
 
 from conftest import SCRIPTS, load_script, run_py
+import subprocess
+import runpy
+import sys
 
 sched = load_script("schedule")
 
@@ -778,6 +781,139 @@ def test_no_command_prints_the_usage_and_an_empty_text_answer_says_so(tmp_path, 
     assert capsys.readouterr().out.splitlines() == ["schedule: (empty registry)"]
     assert sched.main(["--root", str(tmp_path), "simulate"]) == 0
     assert capsys.readouterr().out.splitlines() == ["schedule: nothing to schedule"]
+
+
+def test_the_command_reads_the_working_directory_and_two_workers_when_given_neither(
+    tmp_path, monkeypatch, capsys
+):
+    # Run with no root it reads the working directory's registry, and simulated
+    # with no worker count it fills two workers a round.
+    _write_registry(tmp_path, [row("WI-001"), row("WI-002"), row("WI-003")])
+    monkeypatch.chdir(tmp_path)
+    assert sched.main(["ready"]) == 0
+    assert [ln.split()[0] for ln in capsys.readouterr().out.splitlines()] == [
+        "WI-001",
+        "WI-002",
+        "WI-003",
+    ]
+    assert sched.main(["simulate"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "round 1   (2): WI-001 WI-002",
+        "round 2   (1): WI-003",
+    ]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        pytest.param(["bogus"], id="unknown-command"),
+        pytest.param(["ready", "--bogus"], id="unknown-option"),
+        pytest.param(["simulate", "--root", "."], id="root-after-the-command"),
+    ],
+)
+def test_an_unknown_command_or_option_or_a_root_after_the_command_is_a_usage_error(
+    tmp_path, monkeypatch, capsys, argv
+):
+    # Each is refused as a usage error, exit 2, like a worker count below one.
+    _write_registry(tmp_path, [row("WI-001")])
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        sched.main(argv)
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert "usage:" in captured.err
+    assert captured.out == ""
+
+
+def _tree(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_the_derivation_and_its_command_write_no_file_and_start_no_process(
+    tmp_path, monkeypatch, capsys
+):
+    # Every arm of the command, over a registry whose rows cite open items:
+    # nothing on disk changes and no process is started.
+    _write_registry(
+        tmp_path,
+        [row("WI-001"), row("WI-002", preds="WI-001"), row("WI-003", preds="OI-7")],
+    )
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True, exist_ok=True)
+    (req / "open-items.toml").write_text(
+        '[open_item.OI-7]\ntitle = "Owed"\nstatus = "pending"\n', encoding="utf-8"
+    )
+    before = _tree(tmp_path)
+    started = []
+
+    def refuse(*args, **kwargs):
+        started.append(args)
+        raise AssertionError("the scheduler started a process: {!r}".format(args))
+
+    monkeypatch.setattr(subprocess, "Popen", refuse)
+    root = str(tmp_path)
+    for argv in (
+        ["ready"],
+        ["ready", "--explain"],
+        ["ready", "--format", "json"],
+        ["ready", "--explain", "--format", "json"],
+        ["simulate", "--jobs", "1"],
+        ["simulate", "--format", "json"],
+    ):
+        assert sched.main(["--root", root] + argv) == 0, argv
+    assert capsys.readouterr().out
+    assert started == []
+    assert _tree(tmp_path) == before
+
+
+def test_importing_the_scheduler_runs_nothing(tmp_path, monkeypatch, capsys):
+    # The module defines its vocabulary and its calls; its command runs only
+    # when the scheduler is invoked, so an import prints, writes and exits
+    # nothing even with a command line that would run.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["schedule.py", "ready"])
+    names = runpy.run_path(str(SCRIPTS / "schedule.py"), run_name="schedule")
+    assert callable(names["frontier"]) and callable(names["main"])
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", "")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_readiness_is_derived_from_the_registry_never_from_prose(tmp_path):
+    # A row whose title and prose say it waits on another, with no needs edge,
+    # is ready; a row whose prose says it is ready, with an unmet hard edge,
+    # waits. Only the registry's edges count.
+    _write_registry(
+        tmp_path,
+        [
+            row("WI-001"),
+            row("WI-002", title="Starts after WI-001 lands"),
+            row("WI-003", preds="WI-001", title="Ready to start now"),
+        ],
+    )
+    work = tmp_path / "docs" / "work" / "queued"
+    for spec, prose in (
+        ("WI-002", "Blocked: this needs WI-001 first.\n"),
+        ("WI-003", "Nothing holds this; it is ready.\n"),
+    ):
+        [path] = list(work.glob(spec + "-*.md"))
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n## Context\n\n" + prose,
+            encoding="utf-8",
+            newline="\n",
+        )
+    records = {r["id"]: r for r in sched.evaluate(sched._load(tmp_path))}
+    assert [r["id"] for r in sched.frontier(sched._load(tmp_path))] == [
+        "WI-001",
+        "WI-002",
+    ]
+    assert records["WI-002"]["reasons"][-1] == "ready"
+    assert records["WI-003"]["disposition"] == "waiting"
+    assert records["WI-003"]["reasons"] == ["waiting:hard-preds-not-done:WI-001"]
 
 
 def test_a_generated_view_projects_the_frontier_and_omits_it_without_the_scheduler(

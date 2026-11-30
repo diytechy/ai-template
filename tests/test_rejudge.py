@@ -1192,3 +1192,29 @@ def test_a_directory_link_to_itself_is_harmless(tmp_path):
     sha = _commit(root, "the plain file moved")
     (due,) = rejudge.due_cases(root, sha, NOW)
     assert (due["why"], due["changed"]) == (rejudge.WHY_CHANGED, ["lnk"])
+
+
+def test_a_path_git_records_as_a_link_is_a_link_whatever_the_checkout_wrote(tmp_path):
+    """With no link set handed in, the digest reads git's index for the links:
+    a path git records as a link is not content even where the checkout holds a
+    plain file in its place, as a platform that cannot create links writes one,
+    while a caller handing in an empty link set reads that file.
+
+    Implements: TC-230
+    """
+    import hashlib
+
+    root = git_repo(tmp_path)
+    _commit_symlink(root, "lnk/link.txt", "../src/a.txt")
+    path = root / "lnk" / "link.txt"
+    if path.is_symlink() or path.exists():
+        path.unlink()
+    path.write_text("a plain file where git records a link\n", encoding="utf-8")
+    assert not path.is_symlink()
+    name = b"lnk/link.txt\0"
+    absent = "sha256:" + hashlib.sha256(name + b"(absent)\n").hexdigest()
+    assert record_observation.inputs_digest(root, ["lnk/link.txt"]) == absent
+    assert (
+        record_observation.inputs_digest(root, ["lnk/link.txt"], links=frozenset())
+        != absent
+    )

@@ -52,21 +52,19 @@ Component: CMP-006
 Contracts: IF-195 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-195: the acceptance-authority vocabulary, by importer.
-    `ACCEPTANCE_RUNGS` (off-spine registry stem -> rung) and
-    `SPINE_ACCEPTANCE_RUNGS` (spine registry path stem -> rung) are the one pair
-    of tables; `rung_for(registry)` maps a registry path, stem or bare name to
-    its rung - the needs file, both of its tiers, to `DevStg-Needs` - or None
-    when nothing maps it, which every caller reads as held.
-    `dial_from_config(policy)` returns the `[authority]
-    operator_accepts_through` rung of a parsed policy, `DevStg-Below` included,
-    or the most-held rung for anything absent, wrong-typed or unrecognised,
-    printing nothing; `dial_at(root, rev="HEAD")` returns that rung for `rev`'s
-    tree, or the index's when `rev` is None, printing nothing, and the
-    most-held rung when nothing is declared or git cannot answer.
-    `holds_under(dial, rung)` is True when the dial holds the rung for an
-    operator: never at `DevStg-Below`, always for an unrecognised dial or rung,
-    otherwise when the rung sits at or below the dial on the ladder.
+Contract IF-195: request: a registry's path, path stem or bare name; or a
+    parsed policy; or a repository root with a revision, or none for the index;
+    or a dial and a rung; answer: the registry's rung, or none when no map
+    names it; the dial the policy declares, a rung or below the ladder, else
+    the most-held rung; that dial for the revision's tree or the index, else
+    the most-held rung; or whether the dial holds the rung for an operator;
+    with the two rung maps, an off-spine registry's stem and a spine registry's
+    path stem each to its rung
+
+IF-195 is `ACCEPTANCE_RUNGS` and `SPINE_ACCEPTANCE_RUNGS`,
+`rung_for(registry)`, `dial_from_config(policy)`, `dial_at(root, rev="HEAD")`
+and `holds_under(dial, rung)`. The dial and its comparison are LLR-249's; the
+live reader and the held-status refusal's use of the maps LLR-246's.
 """
 
 import tomllib

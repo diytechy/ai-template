@@ -56,136 +56,186 @@ in docs/requirements/interfaces.toml).
 
 Contracts: IF-270 — the registry column vocabulary used by the case generator.
 
-Contract IF-270: SPINE_COLUMN maps TOML registry keys to legacy column names. Together
-    with kitlib.spine.REGISTRY_KEYS it supplies the complete ordered header of a
-    registry tier, including cells a generated automated case leaves blank.
+Contract IF-270: request: a key of a spine tier's declared schema; answer: the
+    column name its cell is presented under, every declared key mapped
 
-Contract IF-265: `load(path, "OI-ID")` supplies the scheduler's IF-073
-    operator-registry rows under carrier-neutral column names. An absent file
-    returns no rows; malformed content raises rather than publishing an empty
-    queue. Both TOML and legacy CSV use the same load boundary.
-Contract IF-102: the carrier's whole read surface, as trace.py imports it — and
-    as the spine readers that JOINED it read it rather than each restating the
-    vocabulary: acceptance_record, check_trajectory, gen_arch_map,
-    plan_coverage, spine_rules, traj_status through check_trajectory's module
-    attribute, check_test_first, rejudge, and retire. SPINE_TABLE maps an id
-    column to its TOML tier table
-    (SR-ID -> requirement, LLR-ID -> design, TC-ID -> test) and SPINE_COLUMN
-    maps a carrier key to today's column name. rows_from_text(text, id_col,
-    carrier) returns {id: row} under those names, or None — never {} — when a
-    TOML text does not parse (the file-order, duplicates-kept read is the
-    model registry's own row). stem(rel) strips the suffix and carriers(rel)
-    names both suffixed paths, for an applicability test that has to span the
-    cutover commit. resolve(path) returns the live carrier file and
-    RAISES when a stem exists under both, rather than resolving by precedence;
-    load(path, id_col) returns rows in file order, the shape csv.DictReader
-    returns, [] when the registry is absent and SystemExit when it exists and
-    will not parse, or when a requirement tier's row sets a key the tier does
-    not declare (`declared=False` reads the approval snapshot without that
-    rule). status_cells(text, tables=None) returns {row id: status}
-    for every row of every table of a TOML text (or of the named tables only)
-    that carries a `status` cell, or None when it does not parse. The `-000`
-    example filter is NOT applied here.
+IF-270 is `SPINE_COLUMN`, read with `kitlib.spine.REGISTRY_KEYS` by the case
+generator for a tier's ordered header.
 
-Contract IF-104: check_doc_refs reads the spine through resolve() and load()
-    for its Evidence-class pointer scan. resolve() is asked first, so an absent
-    tier SKIPs cleanly instead of reporting every pointer in it as dangling;
-    load() then hands back the TC and LLR rows under today's column names
-    (Evidence, TestRefs) whichever carrier is live, and raises rather than
-    returning [] on a registry that exists and will not parse.
+Contract IF-265: request: the open-items registry's path under either carrier's
+    spelling; answer: its rows under the carrier-neutral column names, no rows
+    when neither carrier exists, or a refusal naming a registry that does not
+    parse or stands under both carriers
 
-Contract IF-105: check_flows needs id UNIVERSES, not cells. load(path, id_col)
-    supplies the SR/LLR/SN/TC keys a runtime-flow diagram's citations are
-    validated against — under TOML an id is the table key, so this is the one
-    consumer that needs no column vocabulary at all — and
-    resolve(path, NEED_CARRIERS) says which need carrier is live, so a
-    markdown-era needs registry is still found.
+IF-265 is `load(path, "OI-ID")`; what the scheduler does with the rows is
+LLR-288's.
 
-Contract IF-106: gen_okf exports the SR, LLR, TC and IF tiers through load()
-    and the need tier through needs_for_root(root), which folds each need onto
-    the core four with the `-000` examples dropped and the rows id-sorted.
-    resolve(), stem(), CARRIERS and NEED_CARRIERS give each emitted source
-    pointer the live carrier's own suffix, so a bundle file names the registry
-    that exists rather than the one the migration is heading for.
+Contract IF-102: request: a registry's path under either carrier suffix with
+    its tier's id column, or a registry's text with its id column and the
+    carrier it was read under, or a TOML text and the tables to read, or a
+    registry's path alone, or an id column or a carrier key; answer: the live
+    registry's rows in file order under today's column names, its example rows
+    kept unless asked to leave them out, none when it is absent, refused naming
+    the file when it will not parse, a cell breaks the carrier's rules, or a
+    requirement tier's row sets a key the tier does not declare unless asked to
+    read without that rule; the text's rows keyed by id, example rows kept, or
+    none when TOML text does not parse; each row's id with its status across
+    every table or the tables named, or none when the text does not parse; the
+    live carrier file, or none when neither carrier exists, refused when both
+    do; the path less its carrier suffix and both carrier paths it can appear
+    under; the tier table an id column is read from and the column name a
+    carrier key is presented under
 
-Contract IF-107: gen_release_checklist groups the SR, TC, LLR and IF rows it
-    lists by phase through load(), and reads the need tier through
-    folded_needs(). Phase arrives as an int from the TOML carrier and as a
-    string from CSV; value_to_cell renders both to the same cell text, so the
-    grouping is identical either side of the carrier cutover.
+IF-102 is the carrier's read surface: `load(path, id_col, keep_examples=True,
+declared=True)`, `resolve(path, suffixes=CARRIERS)`, `stem(rel)`,
+`carriers(rel)`, `rows_from_text(text, id_col, carrier)`, `rows_seq_from_text`,
+`status_cells(text, tables=None)`, `tier_carriers`, `tier_rows_from_text`, and
+the `SPINE_TABLE` and `SPINE_COLUMN` maps. `declared=False` is the approval
+snapshot's read (LLR-404). Its requestors are trace.py, acceptance_record,
+check_trajectory, gen_arch_map, plan_coverage, spine_rules, traj_status,
+check_test_first, rejudge and retire. What each call returns, and when it
+refuses, is LLR-166's.
 
-Contract IF-108: plan_briefs reads the system-requirements and interfaces
-    registries through load(root / rel, id_col) — the rows a dual-plan planning
-    brief embeds VERBATIM. They arrive in file order under today's column names
-    under either carrier; an absent registry is [], and one that exists and
-    will not parse raises instead of quietly narrowing what the planner is told.
+Contract IF-104: request: a spine registry's path under either carrier suffix
+    and its tier's id column; answer: the live carrier file, or none when
+    neither carrier exists, refused when both do; then the registry's rows in
+    file order under today's column names, none when it is absent, refused
+    naming the file when it will not parse or a cell breaks the carrier's
+    rules, example rows included
 
-Contract IF-109: agent_brief reads SR and TC rows through load() for two
-    purposes at once — the SR VerificationMethod cell decides whether a critique
-    round is owed, and SR/TC prose is lifted verbatim into the session brief.
-    Both take the same rows under the same column names, so a gate decision and
-    the brief beside it can never be drawn from different vocabularies;
-    agent_loop re-exports the behavior surface.
+IF-104 is `resolve()` then `load()`, read by check_doc_refs's evidence-class
+pointer scan.
 
-Contract IF-110: the unified mint reads the LLR, TC, IF, CMP and open-item
-    registries through load() to decide what already exists before it places a
-    new row; resolve(), stem(), CARRIERS and NEED_CARRIERS name the live
-    carrier of each registry it reports on, and SPINE_TABLE names a tier's TOML
-    table. This is the READ half of a read-modify-write — the mint also writes
-    Status back — so the carrier must answer the read and the write about the
-    same file.
+Contract IF-105: request: a spine registry's path under either carrier suffix
+    and its tier's id column, or the needs registry's path with the need
+    carriers; answer: the registry's rows in file order under today's column
+    names, none when it is absent, refused naming the file when it will not
+    parse or a cell breaks the carrier's rules, example rows included; or the
+    live need carrier file, or none when neither exists, refused when both do
 
-Contract IF-111: traj_parse renders the dashboard's need tier from
-    needs_for_root(root) — folded onto the core four, `-000` rows dropped,
-    id-sorted, markdown emphasis stripped — and its row and off-spine tiers
-    from load(root / rel, col). The fold has one home here, so two renderers
-    cannot disagree about which needs exist.
+IF-105 is `load(path, id_col)` and `resolve(path, NEED_CARRIERS)`, read by
+check_flows for the id sets a runtime-flow diagram's citations are checked
+against.
 
-Contract IF-112: check_docs holds the root README to the need tier through
-    needs_or_refuse(path, text) and is_draft_need(need): the Must/Should
-    coverage floor reads each need's own priority and status fields rather than
-    a table's header text, under the carrier the file's suffix names, and a
-    `.toml` file that does not parse refuses the run naming the file rather
-    than reading as markdown. resolve(path, NEED_CARRIERS) decides whether there
-    is a registry to hold the README to at all. The same module reads the
-    open-items registry through resolve() and load() for its deferred-decision
-    detector. Existence checking of cited ids stays check_docs' own whole-file
-    scrape; only the floor and the open-items read cross this seam.
+Contract IF-106: request: a registry's path under either carrier suffix and its
+    tier's id column, a registry's path with the row or the need carriers, or
+    the repository root; answer: the registry's rows in file order under
+    today's column names, none when it is absent, refused naming the file when
+    it will not parse or a cell breaks the carrier's rules, example rows
+    included; the live carrier file, or none when neither carrier exists,
+    refused when both do; the path less its carrier suffix; every need folded
+    onto its id and four core cells, the example need left out, markdown
+    emphasis stripped, in id order
 
-Contract IF-114: adjudicate_brief lists an evidence-gap brief's cases from
-    load(root / rel, id_col): the TC rows (Verifies, Status, Method, Expected,
-    Evidence) and the SR Requirement / LLR Detail text naming the obligation
-    each case covers. Every cell it lists is REQUIRED — a row missing one
-    refuses rather than rendering a dash. Read-only: nothing on this seam
-    writes a registry.
+IF-106 is `load()`, `needs_for_root(root)`, `resolve()`, `stem()`, `CARRIERS`
+and `NEED_CARRIERS`, read by gen_okf for its tiers and its source pointers.
 
-Contract IF-118: the operator decision view reads docs/requirements/open-items
-    through resolve() and load(), so it answers whichever carrier is live and
-    the rows arrive under today's column names. load() returns [] only when the
-    registry is genuinely absent and raises on one that exists and will not
-    parse, so an unreadable decision queue can never be published as "0 pending
-    decisions".
+Contract IF-107: request: a registry's path under either carrier suffix and its
+    tier's id column, or the needs registry's path; answer: the registry's rows
+    in file order under today's column names, none when it is absent, refused
+    naming the file when it will not parse or a cell breaks the carrier's
+    rules, example rows included, each cell the text the legacy carrier held,
+    an integer phase among them; every need folded onto its id and four core
+    cells, the example need left out, markdown emphasis stripped, in id order
 
-Contract IF-119: agent_route reads the model registry docs/agents through
-    resolve() and rows_seq_from_text(text, id_col, carrier), so a pair row
-    arrives under today's column names whichever carrier is live; the CSV
-    branch keeps its own declared-header check, which TOML answers as a decode
-    failure instead. An unparseable registry is an ERROR here, never an empty
-    routing pool. The `# tag-rank:` line the router parses survives as an
-    ordinary TOML comment.
+IF-107 is `load()` and `folded_needs()`, read by gen_release_checklist; a
+cell's text is `kitlib.spine.value_to_cell`'s (LLR-382).
 
-Contract IF-120: trunk_step asks the carrier one question — resolve(path):
-    which carrier of a registry is live — as the applicability predicate for
-    its components and open-items freshness steps. None means the registry is
-    absent and the step is inapplicable; a stem present under both carriers
-    raises rather than being resolved by precedence.
+Contract IF-108: request: the system-requirement or interface registry's path
+    under either carrier suffix, its tier's id column, and whether its example
+    rows are kept; answer: the registry's rows in file order under today's
+    column names, none when it is absent, refused naming the file when it will
+    not parse or a cell breaks the carrier's rules
 
-Contract IF-122: check_need_form scans the need tier through load_needs(path),
-    with resolve(path, NEED_CARRIERS) as its presence test, so it reads
-    whichever of TOML or legacy markdown is live. Three outcomes stay distinct:
-    an unreadable carrier REFUSES loudly (SystemExit), a registry present but
-    yielding zero scannable need cells is VACUOUS, and an absent registry is
-    the pre-scaffold clean skip.
+IF-108 is `load(root / rel, id_col)`, read by plan_briefs for the rows a
+planning brief embeds.
+
+Contract IF-109: request: the system-requirement or test-case registry's path
+    under either carrier suffix and its tier's id column; answer: the
+    registry's rows in file order under today's column names, none when it is
+    absent, refused naming the file when it will not parse or a cell breaks the
+    carrier's rules, example rows included
+
+IF-109 is `load()`, read by agent_brief (agent_loop re-exports it).
+
+Contract IF-110: request: a registry's path under either carrier suffix and its
+    tier's id column, a registry's path with the row or the need carriers, or a
+    tier's id column; answer: the registry's rows in file order under today's
+    column names, none when it is absent, refused naming the file when it will
+    not parse or a cell breaks the carrier's rules, example rows included; the
+    live carrier file, or none when neither carrier exists, refused when both
+    do; the path less its carrier suffix; the table the tier is read from
+
+IF-110 is `load()`, `resolve()`, `stem()`, `CARRIERS`, `NEED_CARRIERS` and
+`SPINE_TABLE`, read by the unified mint before it places a row.
+
+Contract IF-111: request: the repository root, or a registry's path under
+    either carrier suffix, its tier's id column and whether its example rows
+    are kept; answer: every need folded onto its id and four core cells, the
+    example need left out, markdown emphasis stripped, in id order; the
+    registry's rows in file order under today's column names, none when it is
+    absent, refused naming the file when it will not parse or a cell breaks the
+    carrier's rules
+
+IF-111 is `needs_for_root(root)` and `load(root / rel, col)`, read by
+traj_parse for the dashboard's tiers.
+
+Contract IF-112: request: a needs registry's path with the need carriers, its
+    text with the path that names its carrier, one need, or the open-items
+    registry's path under either carrier suffix; answer: the live carrier file,
+    or none when neither carrier exists, refused when both do; every need of
+    the text read under the carrier its path's suffix names, refused naming the
+    file when that carrier is TOML and will not parse or is no need carrier;
+    whether the need is drafted; the open-items registry's rows in file order
+    under today's column names, example rows included, none when it is absent,
+    refused naming the file when it will not parse or a cell breaks the
+    carrier's rules
+
+IF-112 is `needs_or_refuse(path, text)`, `is_draft_need(need)`, `resolve(path,
+NEED_CARRIERS)` and, for the open-items registry, `resolve()` and `load()`,
+read by check_docs; the README floor is LLR-012's.
+
+Contract IF-114: request: a test-case, system-requirement or design-row
+    registry's path under either carrier suffix and its tier's id column;
+    answer: the registry's rows in file order under today's column names, none
+    when it is absent, refused naming the file when it will not parse or a cell
+    breaks the carrier's rules, example rows included
+
+IF-114 is `load(root / rel, id_col)`, read by adjudicate_brief's evidence-gap
+brief (LLR-167).
+
+Contract IF-118: request: the open-items registry's path under either carrier
+    suffix; answer: the live carrier file, or none when neither carrier exists,
+    refused when both do; then the registry's rows in file order under today's
+    column names, none when it is absent, refused naming the file when it will
+    not parse or a cell breaks the carrier's rules, example rows included
+
+IF-118 is `resolve()` and `load()`, read by the operator decision view.
+
+Contract IF-119: request: the model registry's path under either carrier
+    suffix, then its text with its id column and the carrier it was read under;
+    answer: the live carrier file, or none when neither carrier exists, refused
+    when both do; then the text's rows in file order under today's column
+    names, duplicates and example rows kept, or none when TOML text does not
+    parse
+
+IF-119 is `resolve()` and `rows_seq_from_text(text, id_col, carrier)`, read by
+agent_route for the model registry.
+
+Contract IF-120: request: a registry's path under either carrier suffix;
+    answer: the live carrier file, or none when neither carrier exists, refused
+    when both do
+
+IF-120 is `resolve(path)`, trunk_step's applicability predicate.
+
+Contract IF-122: request: the needs registry's path under either need carrier
+    suffix; answer: every need with its fields, read through whichever need
+    carrier is live, none when the registry is absent, refused naming the file
+    when a TOML carrier will not parse; the live need carrier file, or none
+    when neither exists, refused when both do
+
+IF-122 is `load_needs(path)` and `resolve(path, NEED_CARRIERS)`, read by
+check_need_form (LLR-170).
 
 `baseline_snapshot` resolves and reads every snapshotted
 registry through resolve(), carriers(), stem(), load(), load_needs(),
@@ -195,13 +245,15 @@ and read under another joins on the carrier-STRIPPED stem. Two refusals
 ride this seam: resolve() raises on a stem present under both carriers,
 load() on a file that exists and will not parse.
 
-Contract IF-133: the hats audit worksheet reads the stakeholder-need tier
-    through load_needs(), resolve(), NEED_CARRIERS, stem() and folded(), so
-    each need arrives under today's column names whichever of TOML or legacy
-    markdown is live. An ABSENT registry is [] and the audit prints VACUOUS; a
-    carrier that exists and will not parse raises SystemExit, never zero rows.
-    The roster read beside it goes to tomllib directly and is no tier of this
-    carrier's.
+Contract IF-133: request: the needs registry's path under either need carrier
+    suffix, or one need; answer: the live need carrier file, or none when
+    neither exists, refused when both do; the path less its carrier suffix;
+    every need with its fields, read through whichever need carrier is live,
+    none when the registry is absent, refused naming the file when a TOML
+    carrier will not parse; one need folded onto its id and four core cells
+
+IF-133 is `load_needs()`, `resolve()`, `NEED_CARRIERS`, `stem()` and
+`folded()`, read by the hats audit worksheet.
 
 Contract IF-142: request: the components, system-requirement, design-row or
     interface registry's path, and whether its example rows are kept; answer:
@@ -210,18 +262,23 @@ Contract IF-142: request: the components, system-requirement, design-row or
 IF-142 is `load()`: the placement view passes `keep_examples=False`, and the
 probe for any real component keeps them and filters by id itself (LLR-199).
 
-Contract IF-311: `review_set` reads the SR, LLR and TC tiers of a lane checkout
-    through `resolve(path)` then `load(live, id_col, keep_examples=False)`, the
-    live rows with the examples left out. An absent carrier is the requestor's
-    refusal, and the `SystemExit` a carrier that does not parse raises is its
-    refusal too, so a broken registry never reads as an empty one.
+Contract IF-311: request: a system-requirement, design-row or test-case
+    registry's path in a lane checkout; answer: the live carrier's path, or
+    none when neither carrier exists; then that registry's rows, its example
+    rows left out, or a refusal naming a registry that does not parse or stands
+    under both carriers
 
-Contract IF-178: `resolve(path, suffixes=CARRIERS) -> Path | None`, the live
-    carrier file for a registry named under either suffix, read by the
-    consolidation's spine digest so it hashes the same bytes every other spine
-    reader loads. None when neither carrier exists, which the digest hashes as
-    an empty registry; both carriers present is REFUSED by raising, never
-    resolved by precedence, so a half-finished migration cannot be read.
+IF-311 is `resolve(path)` then `load(live, id_col, keep_examples=False)`, as
+`review_set` reads the SR, LLR and TC tiers of a lane checkout; an absent
+carrier and the `SystemExit` of one that does not parse are its refusals
+(LLR-367).
+
+Contract IF-178: request: a spine registry's path under either carrier suffix;
+    answer: the live carrier file, or none when neither carrier exists, refused
+    when both do
+
+IF-178 is `resolve(path, suffixes=CARRIERS) -> Path | None`, read by the
+consolidation's spine digest.
 
 Requirements: SR-147 (one machine-parseable carrier for the spine).
 """

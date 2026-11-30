@@ -394,6 +394,24 @@ def test_an_unrelated_needs_amendment_does_not_reopen_it(repo):
     assert _state(root) == (RULES.RISK_COVERED, [])
 
 
+def test_a_need_served_at_the_act_stays_bound_by_its_need_and_acceptance_cells(repo):
+    """The needs bound are those the assumption served at the act, read through
+    that commit's requirements: re-pointing a requirement away from SN-001 after
+    the act frees nothing, so a later change to SN-001's need text still
+    reopens the risk, naming SN-001 and its need cell."""
+    root, _act = repo
+    _edit(root, SR_REL, 'sn_refs = ["SN-001"]', 'sn_refs = ["SN-009"]')
+    _commit(root, "re-point SR-001 at SN-009")
+    assert _state(root) == (RULES.RISK_COVERED, [])
+    _edit(
+        root, NEEDS_REL, "A reviewer can tell which", "A reviewer can always tell which"
+    )
+    _commit(root, "amend SN-001's need")
+    state, reasons = _state(root)
+    assert state == RULES.RISK_UNPROVEN
+    assert any("SN-001's need changed" in r for r in reasons), reasons
+
+
 def test_amending_the_assumptions_own_text_reads_unproven(repo):
     root, _act = repo
     _edit(
@@ -407,6 +425,22 @@ def test_amending_the_assumptions_own_text_reads_unproven(repo):
     assert state == RULES.RISK_UNPROVEN
     assert any("DA-001" in r and "Assumption" in r for r in reasons), reasons
     _restorations(root)
+
+
+def test_the_status_and_accepted_risk_cells_bind_nothing(repo):
+    """The act binds the assumption's other cells, not its status or its
+    accepted risk: rewording the risk and moving the status after the act
+    reopen nothing."""
+    root, _act = repo
+    _edit(
+        root,
+        DA_REL,
+        "proceeding on the operator's say-so.",
+        "proceeding on the operator's word.",
+    )
+    _edit(root, DA_REL, 'status = "Accepted"', 'status = "Drafted"')
+    _commit(root, "reword DA-001's accepted risk and move its status")
+    assert _state(root) == (RULES.RISK_COVERED, [])
 
 
 def test_a_failing_record_added_after_the_act_reads_unproven_whatever_its_timestamp(

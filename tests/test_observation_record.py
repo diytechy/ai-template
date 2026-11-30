@@ -13,6 +13,9 @@ on disk are pinned in `tests/test_observation_writer.py`.
 Implements: TC-229
 """
 
+import os
+from pathlib import Path
+
 import pytest
 
 from conftest import load_script
@@ -190,6 +193,18 @@ def test_a_leading_dot_file_is_never_read(tmp_path):
     assert [r["tc"] for r in OBS.read_records(tmp_path)] == ["TC-002"]
 
 
+def test_the_directory_reader_reads_only_its_toml_files(tmp_path):
+    """A record is a TOML file, and the directory reader reads the
+    directory's TOML files alone: a file of any other kind, a whole record's
+    text saved under another extension included, is never read (LLR-234)."""
+    good = OBS.record_name("TC-001", "2026-09-01T10:15:00Z")
+    _write(tmp_path, good, _text())
+    _write(tmp_path, good[: -len(".toml")] + ".txt", _text())
+    _write(tmp_path, "notes.md", "a note beside the records\n")
+    assert list(OBS.read_files(tmp_path)) == [good]
+    assert [r["file"] for r in OBS.read_records(tmp_path)] == [good]
+
+
 def test_a_file_that_does_not_parse_is_read_but_is_never_a_result(tmp_path):
     _write(tmp_path, "TC-001.2026-09-01T101500Z.toml", _text()[:40])
     _write(
@@ -313,6 +328,45 @@ def test_the_write_takes_any_text_as_utf8_with_lf_line_ends(tmp_path):
     OBS.write_atomic(target, text)
     assert target.read_bytes() == text.encode("utf-8")
     assert [p.name for p in tmp_path.iterdir()] == ["lease.json"]
+
+
+def test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace(
+    tmp_path, monkeypatch
+):
+    """The atomic write puts the text under a leading-dot name beside the
+    target, the name the directory reader never reads, flushes it to disk, and
+    only then moves it over the target with one replace, the target holding its
+    old text until then (LLR-234)."""
+    target = tmp_path / "TC-001.2026-09-01T101500Z.toml"
+    target.write_text("the old record\n", encoding="utf-8")
+    events = []
+    real_fsync = OBS.os.fsync
+
+    def fsync(fd):
+        events.append("flushed")
+        real_fsync(fd)
+
+    def replace(src, dst):
+        src, dst = Path(src), Path(dst)
+        events.append(
+            (
+                "replaced",
+                src.parent,
+                src.name,
+                dst,
+                src.read_text(encoding="utf-8"),
+                dst.read_text(encoding="utf-8"),
+            )
+        )
+        os.replace(src, dst)
+
+    monkeypatch.setattr(OBS.os, "fsync", fsync)
+    OBS.write_atomic(target, _text(), replace=replace, pause=0)
+    assert events == [
+        "flushed",
+        ("replaced", tmp_path, "." + target.name, target, _text(), "the old record\n"),
+    ]
+    assert target.read_text(encoding="utf-8") == _text()
 
 
 def test_the_record_module_imports_only_the_standard_library_and_its_package():

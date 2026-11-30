@@ -78,25 +78,26 @@ Component: CMP-006
 
 Contracts: IF-078, IF-092 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-078: plan_artifacts files a selected Plan-WI as a spec through this
-    module's write side — `work_dir_for(csv_path)` and `spec_paths(work_dir)`
-    to find the folder and what is already in it, then
-    `write_spec_file(work_dir, row)` to materialize the row. The filing home is
-    resolved from the row's own Status by `status_dir`, so a selected plan row
-    lands under `docs/work/queued/`; an unrecognized Status raises ConvertError
-    rather than being filed under a catch-all. Every write self-verifies —
-    the file is read back and reconstructed against the source row before the
-    relative path is returned — so a caller never receives the path of a spec
-    that does not read back as what it was given.
+Contract IF-078: request: the work-item registry's legacy location, a work
+    folder, or a work folder and one registry row; answer: the work folder
+    beside that location, the spec files under the folder's status directories,
+    or the written spec's path relative to the folder, refused when the row's
+    status has no directory or the written file does not read back as the row
 
-Contract IF-092: the unified mint builds its row against COLUMNS, the
-    schema this module owns, with AuthoringTags (the authoring tags,
-    `;`-joined, or empty), and materializes it with
-    `write_spec_file(work_dir, row)` — the format's single writer, so no spec
-    can be produced by a path that skips the read-back verification. A row this
-    module cannot file raises ConvertError, which is the mint's
-    all-or-nothing refusal input: nothing partially written, nothing filed
-    under a status the format does not know.
+IF-078 is `work_dir_for(csv_path)`, `spec_paths(work_dir)` and
+`write_spec_file(work_dir, row)`, through which `plan_artifacts` files a
+selected plan row; the refusal is `ConvertError`, raised by `status_dir` or by
+the read-back.
+
+Contract IF-092: request: the converter's column list, then a work folder and
+    one registry row keyed by it, its authoring-tags cell the tags joined by
+    semicolons or empty; answer: the column list, then the written spec's path
+    relative to the folder, refused when the row's status has no directory or
+    the written file does not read back as the row
+
+IF-092 is `COLUMNS`, with its `AuthoringTags` column, and
+`write_spec_file(work_dir, row)`, through which the unified mint files its
+rows; the mint turns a `ConvertError` into its all-or-nothing restore.
 """
 
 import argparse

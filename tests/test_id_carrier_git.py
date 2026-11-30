@@ -141,6 +141,20 @@ def test_first_reservation_seeds_the_carrier_from_trunk(tmp_path):
     assert WATERMARK in fixture_git(lane, "status", "--porcelain")
 
 
+def test_each_reservation_is_one_commit_on_the_carrier(tmp_path):
+    """Implements: TC-401"""
+    # Two reservations from one lane: the carrier holds two commits, the
+    # second parented on the tip the first left.
+    root = _trunk(tmp_path)
+    lane = _lane(root, 1)
+    _reserved(lane, "WI-001", "SR=1")
+    first = _tip(root)
+    _reserved(lane, "WI-001", "TC=1")
+    second = _tip(root)
+    assert fixture_git(root, "rev-list", "--count", second) == "2"
+    assert fixture_git(root, "rev-parse", second + "^") == first
+
+
 @pytest.mark.parametrize("first_use", [False, True], ids=["moved", "first-use"])
 def test_a_lost_race_refuses_with_nothing_written(
     tmp_path, monkeypatch, capsys, first_use

@@ -869,13 +869,17 @@ def test_offspine_census_names_the_interfaces_registry_in_the_html_view(tmp_path
     data = if_path.read_bytes()
     # The prose `contract` cell left the row at OI-67; the typed `data` cell is
     # the one a census amendment is driven through now.
-    # Keyed on the cell's SHAPE (the `data = "..."` line of IF-001's block),
-    # never on its text: a re-worded cell must not fail a census test.
-    m = re.search(rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = ".*?")$', data)
+    # Keyed on the cell's SHAPE (IF-001's `data` cell, a one-line string or the
+    # multi-line form its body generates), never on its text: a re-worded cell
+    # must not fail a census test. The amendment goes before the closing quotes.
+    m = re.search(
+        rb'(?ms)^\[interface\.IF-001\]\n.*?^(data = (?:"{3}.*?"{3}|"[^\n]*?"))$', data
+    )
     assert m, "fixture: IF-001's data cell not found"
     needle = m.group(1)
+    close = 3 if needle.endswith(b'"' * 3) else 1
     if_path.write_bytes(
-        data.replace(needle, needle[:-1] + b" (amended)" + needle[-1:], 1)
+        data.replace(needle, needle[:-close] + b" (amended)" + needle[-close:], 1)
     )
     proc = gen(root)
     assert proc.returncode == 0, proc.stdout + proc.stderr
