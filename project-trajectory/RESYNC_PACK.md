@@ -13503,6 +13503,72 @@ docstrings only).
 
 **Project-owned files:** none.
 
+### The contract hand-over, the stale cell and the crossing `call` form fail their checks, and a design row constraining an interface is discharged only while its contract is stated in its component [since 5e31dceb7]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's fifth entry, last part; apply it after the four entries above,
+and only once the first one's steps are done: this entry makes their
+warnings failures.)*
+
+**What changed.** Every finding the first part of this entry introduced as a
+warning now fails its check, and the discharge rule gains an interface half.
+
+- The commit hook's `contract-handover` step (`check.py --contract-handover`)
+  prints each hand-over refusal as a `FAIL` line and exits 1, so the commit is
+  refused: a stale cell, a body introduced unlike the parent's cell or while
+  the cell changes, a body removed with no move to another file and no
+  retirement of its row, or a change list git cannot produce. With none it
+  prints `ok` and exits 0. The merge slot asks the same of each lane commit
+  and refuses the lane at the first commit with a refusal.
+- `trace.py --strict` reports a stale `data` cell, and a crossing `call` row
+  (its far side another component or an external party) whose form is not
+  `request: <what is passed>; answer: <what returns>` or writes as code a name
+  the shipped scripts define, as interface findings: they count in
+  `interface-findings=` and fail the run. Its report lists each under
+  "Interface seams"; its console prints the first ten interface findings and
+  one line counting the rest. The console cut the warnings used is gone.
+- `check_trajectory.py` prints its one line counting the stale cells as a
+  `WARN` on a plain run and as an `ERROR` under `--strict`, which then exits 1.
+- A design row past `Drafted` whose `constrains` cell names a live interface
+  is discharged only while exactly one file on the scan surface states that
+  interface's `Contract IF-###:` body and that file's `Component:` header
+  names the interface's owner (for an `external:` owner, a component on its
+  far side). Otherwise `trace.py` reports an orphan, `LLR <id> constrains
+  <IF>, whose contract no single file of the component answering for it
+  states ...`, and `--strict` fails. A `Drafted` row is not reported, and
+  nothing is judged in `[arch-map] mode = files`, with the `[paths] src` root
+  absent, or under `[checks] interfaces_check = false`.
+
+**What to do.**
+
+1. Finish the first part's steps: run `python scripts/trace.py --regen-forms`
+   and commit the registry, so every cell is its body's form; shrink each body
+   to its form; put each crossing `call` form in the grammar, naming no
+   symbol; give a `file` form its artifact's class.
+2. For each accepted design row whose `constrains` names an interface, make
+   sure one file of the interface's owner states its body (mint the header
+   first, `PROCESS.md` section 8), move a body stated in another component's
+   file into the owner's, or remove a second copy. A row whose interface has
+   no code yet stays `Drafted` until one file of the owner states its body.
+3. Find what fails before you upgrade: `python scripts/trace.py --strict`
+   (exit 1 when any fails) lists the stale cells and the call forms under
+   "Interface seams" and the constrained interfaces whose contract no file of
+   their component states under "Orphans" in `docs/test/report.md`;
+   `python scripts/check_trajectory.py --strict` prints the stale count;
+   `python scripts/check.py --contract-handover` judges what you have staged.
+4. From then on, commit a body edit with its regenerated cell, change a row's
+   cell and introduce its body in separate commits, and move a body or retire
+   its row in the commit that deletes it.
+
+**Kit-owned files — overwrite:** every changed file under `scripts/`,
+`hooks/pre-commit` (its step comment), `PROCESS.md`, `INTERFACES.template.md`
+(its `Data` row now states the form, the call grammar and the one home, and no
+longer the retired 160-character ceiling), `README.md`.
+
+**Project-owned files — edit:** your interface registry's cells (step 1), your
+bodies (steps 1 and 2) and your design rows' `constrains` and statuses
+(step 2); your `docs/interfaces.md`'s `Data` row if you keep the template's.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

@@ -474,3 +474,29 @@ modules, `-n 6`: `307 passed, 1 skipped in 135.71s (0:02:15)`.
 `trace.py --root . --strict` exit 0 with no form finding on the eight rows;
 `check_trajectory.py --root . --strict` exit 0.
 <!-- fig: cmd="python -m pytest -q -n 6 <the 10 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict" rev="2aa45bf5d with commit 3's changes" -->
+
+## 4. The second RESYNC entry (commit 4)
+
+"The contract hand-over, the stale cell and the crossing `call` form fail
+their checks, and a design row constraining an interface is discharged only
+while its contract is stated in its component [since 5e31dceb7]", after slice
+4's entry in the kit's RESYNC pack (Done-when 8's second part; slice 1's entry
+gave the one-home rule and the migration steps). It says what becomes strict
+(the hook's step and its exit, the merge slot's lane refusal, `trace.py
+--strict`'s interface findings and their report section and console cut,
+`check_trajectory.py`'s count line as an `ERROR` under `--strict`, and the
+discharge rule with its three exemptions), what an adopter must have done
+first (the first part's steps; each accepted constraining row's interface
+stated in one file of its owner, or the row kept `Drafted`), how to find what
+fails (`trace.py --strict` and the report's "Interface seams" and "Orphans"
+sections, `check_trajectory.py --strict`, `check.py --contract-handover`), and
+the commit habits that keep it passing. Each claim was read against the code:
+the step's `FAIL`/`ok` lines and exits (`check._contract_handover_mode`), the
+merge slot's first refusal ending the walk with "nothing was merged"
+(`integrate._text_then_act_refusal`), the report's section names
+(`trace.render_report`), the gating printer's cut (`trace._print_gating`),
+the definition gate's block for the count line, and `realized_interfaces`'
+three exemptions. `scripts/check_resync.py --root .`: `check_resync: OK, 11
+shipped path(s) changed; entry anchored at
+5e31dceb7167b7f62b93918b4e38490726b760b7`.
+<!-- fig: cmd="python scripts/check_resync.py --root ." rev="5af9bca93 with the entry" -->
