@@ -500,3 +500,19 @@ three exemptions. `scripts/check_resync.py --root .`: `check_resync: OK, 11
 shipped path(s) changed; entry anchored at
 5e31dceb7167b7f62b93918b4e38490726b760b7`.
 <!-- fig: cmd="python scripts/check_resync.py --root ." rev="5af9bca93 with the entry" -->
+
+## 5. The unfiltered suite, and the smoke tier's membership
+
+The unfiltered suite on the branch at `f998ae8a0` (the brief's override of
+the shared rule), `-n 6`: `1 failed, 9109 passed, 31 skipped, 15 warnings in
+7175.10s (1:59:35)`. The one failure is the smoke tier's membership ratchet,
+`tests/test_smoke_budget.py::test_smoke_tier_stays_within_its_membership_budget`:
+`smoke tier collects 4238 tests, over its 4235-test membership budget`.
+Slice 4 left three places (4232 of 4235); commit 1 took two (4234), so
+commits 2 to 4 (`2aa45bf5d`, `5af9bca93`, `f998ae8a0`) carry this one ratchet
+red: the re-stamp belonged in commit 2 (builder rule 16) and was found by the
+suite. The re-stamp commit sets `max-tests = 4405`, about 4% over the measured
+4238, with its reason in `docs/stack.ini`; the ratchet then passes (`48
+passed, 1 skipped` with the dogfood sync). No other module failed, so no
+module needed a re-run at the base.
+<!-- fig: cmd="python -m pytest -q -n 6 -p no:cacheprovider --basetemp D:/rt1025/s5/full; python -m pytest -q -m smoke --collect-only" rev="f998ae8a0" -->
