@@ -2,7 +2,7 @@
 id = "WI-1098"
 title = "adjudicate: the nineteenth sitting, SR-201 and SR-202 (WI-1097) with LLR-238, LLR-239, TC-233 and TC-234"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1097-sr-201-202-frame-scope.md"
+specref = ""
 sr_refs = ["SR-201", "SR-202"]
 needs = ["WI-1097"]
 buildtier = "medium"
@@ -11,6 +11,31 @@ brief = "combined"
 adjudicates = ["amendment:SR-201", "amendment:SR-202", "amendment:LLR-238", "amendment:LLR-239", "amendment:TC-233", "amendment:TC-234"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-30. The nineteenth
+adjudication sitting (a combined brief carrying amendments only) judged the
+six rows its `adjudicates` names (Gemini Neon, 146 seconds, one session, on
+a 39,021-character brief composed at `ec28eb72f`). Its verdict
+(`docs/reviews/wi-1098-adjudicate-19th-sitting/001-ADJUDICATE-ec28eb7.md`,
+`782531a9a`) was recorded by `record_outcome` (`a05b48fd8`), and the act
+it derives is taken whole. No operator ruling was needed: the act's
+snapshot was tested read-only and read no refusal.
+
+- **Re-accepted (`fba35b5aa`, act seq 214), 6 rows**, each MEANING+BLESS:
+  SR-201 and SR-202 (WI-1097: each report is made only where the project's
+  frame declares a crossing for an assumption to land on), and LLR-238,
+  TC-233, LLR-239 and TC-234 (WI-1025's slice 3), which the eighteenth
+  sitting had left owed for want of that parent condition. Nothing left
+  owed.
+- **MEANING, not blessed: none.**
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
+  `Drafted` interface rows).
+
+`trace.py --strict` exits 0 after the act. No spine row now differs from
+its recorded copy; LLR-581 to LLR-584 and TC-691 to TC-694 are the eight
+`Drafted` spine rows, held for WI-1025's slice 5.
 
 ## Context
 
@@ -53,10 +78,10 @@ fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1098-adjudicate-19th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken; a row the act leaves owed is
+- [x] The act `compose_act` derives is taken; a row the act leaves owed is
       listed. A refusal of any other kind goes to the operator.
-- [ ] Each MEANING amendment left unblessed is listed in the Deliverable
+- [x] Each MEANING amendment left unblessed is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
