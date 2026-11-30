@@ -25,16 +25,35 @@ building. Next: slice 5's review, merge and sitting, which closes F-5.
 
 **Next, in order** (the twelfth session closed out here at the operator's
 word, with context full):
-1. **F-5 slice 5's builder was launched at `5e31dceb7` and was still
-   running at this close-out.** First check whether it still runs
-   (`ListAgents` lists it as this session's sub-agent; `SendMessage`
-   resumes it), then `git -C D:/ai-template-wt-wi1025 log --oneline -8` and
-   `git status --short`; its brief is `brief-1025-s5.md` (twelfth session's
-   scratchpad). Do not launch a second builder beside a live one. When it
-   reports: rule on its items (record `slice-5.md`), review it (Sol in two
-   halves with `build_review.py --part code|docs` and a record summary,
-   Neon low on the prose bundle, checks in `checks-1025s4.md` adapted to
-   slice 5), merge it (generated views from trunk, regenerate), smoke.
+1. **F-5 slice 5 is built and WI-1025 closed out on the branch** (six
+   commits on `5e31dceb7`, tip `2b09521b4`, tree clean; record
+   `docs/plans/WI-1025/slice-5.md`, spec moved to `complete/`). It finished
+   just after this close-out; nothing is ruled or reviewed yet. The
+   unfiltered suite on the branch gave `1 failed, 9109 passed, 31 skipped`
+   (the smoke `max-tests` limit, then re-stamped 4235 -> 4405 in
+   `bfb12e109`; commits 2 to 4 carry that one red, unsquashed); smoke at the
+   end `4235 passed, 3 skipped`; strict checks clean after every commit; no
+   live row reported by the new discharge rule. **Rule first** (record
+   section "for the coordinator"): (1) the builder added an exemption from
+   the discharge rule under `interfaces_check = false` (SN-012's opt-out),
+   stated in LLR-408 and SR-248 and tested; SR-248 cites only SN-002, so
+   adding SN-012 to its `sn_refs` is offered, not made (the coordinator's
+   leaning: accept, and add SN-012 so the sitting does not read it as
+   narrowing); (2) three fail-open git reads in the now-strict hand-over (a
+   failed blob read or listing reads as an empty side; an unreadable stack
+   profile reads as defaults; an unresolvable `HEAD` reads as a first
+   commit), reported, not fixed, not stated in LLR-583 (per slice 4's
+   ruling, never accept a fail-open as an obligation: record for a later
+   fail-closed row with §3.8's R1/R2); (3) a second source scan per
+   `trace.py` run, about 1 s; (4) trunk has moved three commits (none
+   touching the slice's files). Then review it (Sol in two halves with
+   `build_review.py --part code|docs` and a record summary, Neon low on the
+   prose bundle, checks from `checks-1025s4.md` adapted to slice 5: the
+   strict switch's red-first tests, the discharge clause, the new rows'
+   strict wording, the close-out and both RESYNC entries), merge it
+   (generated views from trunk, regenerate), smoke. Acts owed: LLR-408,
+   SR-248, TC-485 (amendments); LLR-581 to 584 and TC-691 to 694 (first
+   acceptance, parents SR-159 and SR-157 unchanged).
 2. **WI-1100** (SN-026 and LLR-044; the operator's ruling of the twentieth
    sitting) is filed and critiqued (both APPROVE), not built. Its builder
    brief is ready: `brief-1100.md` (fill `{BASE}`), worktree
