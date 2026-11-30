@@ -314,7 +314,9 @@ The `Module`/`CodeSymbol` binding this section once described (WI-429, OI-20)
 retired with the cells, and with it `check_doc_refs.symbol_findings` and its
 oracle `gen_arch_map.module_bindings` (SR-180, LLR-180 and TC-175 retired to
 SR-248, LLR-403 and TC-480). A design row is discharged by the evidence of its
-kind: a test case verifying it, which the orphan rules require. It is
+kind: a test case verifying it, which the orphan rules require, and, for each
+live interface its `Constrains` cell names, that interface's contract stated
+in the component answering for it (rule 8a below, WI-1025). It is
 **placed** at the owner component of each interface its `Constrains` cell names
 and of each interface a test case verifying it names
 (`kitlib.spine.llr_placement`); one placed nowhere is listed and counted
@@ -423,6 +425,7 @@ gate-scoped orphan set.
 | 6 | every top-level **LLR** has ≥1 SR parent; a child names none | — (never) | orphan |
 | 7 | every **LLR** SR-Ref resolves; a `Parent` names one live design row, on no cycle, and a chain reaches a top-level row | — (never) | orphan |
 | 8 | every **LLR** has a TC (a parent's own integration TC: its children's do not discharge it) | LLR is Drafted | orphan |
+| 8a | every live IF an **LLR** constrains has its contract stated in its component: exactly one file of the scan surface states the body, and that file's `Component:` header names the IF's owner (an `external:` owner: a component on its far side); `arch_interfaces.realized_interfaces`, read at load (WI-1025) | LLR is Drafted; no scan surface (`[arch-map] mode = files`, an absent source root); `[checks] interfaces_check = false` | orphan |
 | 9 | every **TC** verifies something | — | orphan |
 | 10 | every **TC** ref resolves (SR/LLR/IF) | — | orphan |
 | 11 | a **TC** citing only IF ids also names a spine id | — | orphan |

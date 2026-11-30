@@ -155,3 +155,184 @@ Where both sides read empty the commit passes unjudged; where one side does,
 the judgement can refuse the wrong state; and a head-side body whose row
 cannot be read passes as the connectivity check's. LLR-583 states only the
 change-list refusal, and its strict wording adds none of these.
+
+## 2. The discharge clause (commit 2)
+
+Done-when 7 and D14: a design row constraining an interface is discharged only
+while that interface's contract is stated in the component answering for it.
+
+**The code.** `arch_interfaces.realized_interfaces(root)` returns the ids of
+the interface rows whose body exactly one file on the scan surface states and
+whose file's `Component:` header names the owner or, for an `external:`-owned
+row, a component on its far side: the definition gate's own reading (its
+`_external_body_findings` header rule, and one stating map,
+`_stating`, now shared with `contract_homes`). It returns None, judging
+nothing, with no surface (files mode, an absent source root) or under the
+`[checks] interfaces_check` opt-out. `trace.load_registries` reads it into the
+registries bag (`realized`), the scan surface being an input to load as the
+allow file and the hats roster are, and the orphan pass
+(`coherence.spine_orphan_findings`, its new keyword `realized`) reports, for
+each design row past Drafted and each live interface its `Constrains` cell
+names that is not in the set, `LLR <row> constrains <IF>, whose contract no
+single file of the component answering for it states (its owner, or for an
+external party a component on its far side)`, at fault the row. The finding
+joins the orphans, so `--strict` fails on it and the rendered views mark the
+row. A `Constrains` id naming no interface row is the cell's own finding and
+is not reported again. The pass stays pure: the realization arrives as data.
+To keep `analyze` inside its 240-line composer budget, its call to the pass
+moves into `trace._orphan_pass(reg, sr_ids, llr_ids)` (`analyze` shrinks by
+three lines).
+
+**The opt-out (for the coordinator to confirm).** The plan exempts only "no
+scan surface". The build also exempts the interfaces-check opt-out, because
+under it the definition gate, the stale report and interface coverage are all
+off: judging where a contract is stated there would fail the strict check of a
+project that declared it keeps no interface checks, against SN-012 ("opt-in
+layers cost a repo that doesn't use them nothing"). LLR-408 and SR-248 state
+the exemption and a test drives it. SR-248 cites SN-002 alone; the exemption
+rests on SN-012, which SR-248 does not cite. Adding SN-012 to its `sn_refs`
+(a traced cell) is offered, not made.
+
+**Trunk.** All 239 live interfaces have their contract stated in their
+component, so the 262 `constrains` links of the live design rows owe nothing:
+`trace.py --root . --strict` exits 0 with `orphans=0`. Read before the change
+(`realize.py`, a scratch driver over `arch_interfaces._declaration_sites` and
+the registries): 239 of 239 realized, no `constrains` id unknown; and after,
+`arch_interfaces.realized_interfaces` returns 239 ids. No unrealized row is
+hidden.
+
+**The cost.** The realization reads the declaration sites a second time per
+traceability run (the form findings read them through the reader): about 1.2 s
+on this tree under load (`declaration sites: 1.21s, 108 files`), and the
+strict check took 13 s against 12.8 s at the base on the same loaded box. One
+scan shared between the two would mean handing the reader's sites through
+`interface_findings`; not done.
+<!-- fig: cmd="realize.py and a timing driver over arch_interfaces._declaration_sites; trace.py --root . --strict" rev="5e31dceb7, then the worktree with commit 2's changes" -->
+
+### 2.1 Red first
+
+The three TC-485 tests were written before the code and run against commit 1:
+
+    E       TypeError: spine_orphan_findings() got an unexpected keyword argument 'realized'
+    E       AttributeError: module 'arch_interfaces' has no attribute 'realized_interfaces'
+    E       AssertionError: assert (0, []) == (1, ['FINDING...s far side)'])
+    3 failed, 1 passed, 24 deselected in 1.01s
+<!-- fig: cmd="python -m pytest -q tests/test_llr_trace_cells.py -k 'constrained_contract or contract_is_stated or discharged'" rev="8c89f9ce1 with the TC-485 tests" -->
+
+With the code, the module: `27 passed, 1 failed` (the failure the repository's
+evidence cells, regenerated for TC-485 next: `trace: evidence regenerated for
+TC-485`).
+
+### 2.2 The rows amended (text only, each `Accepted`, drifting, owed to a sitting)
+
+**LLR-408** (`title`, `detail`, `rationale`). Its `detail` now reads:
+
+> A design row is discharged when a live test case's verifies cell names it,
+> whatever that case's verification kind, and while the contract of each live
+> interface its constrains cell names is stated in the component answering for
+> that interface: exactly one file on the declared scan surface states the
+> interface's contract body, and that file's component declaration names the
+> interface's owner or, for an interface an external party owns, a component
+> the interface lists on its far side. This is what the design tier requires
+> in the cross-row orphan pass LLR-201 places ('an LLR its SR parent and TC'):
+> the pass reports a design row past Drafted that no live case verifies,
+> naming the row, and, naming the row and the interface, each live interface a
+> design row past Drafted constrains whose contract is not so stated; the
+> strict check fails on either, and a Drafted design row is reported for
+> neither while it stays Drafted. Where there is no scan surface (the scan
+> profile in its files mode, or the declared source root absent), or the
+> process settings turn the interface checks off, where a contract is stated
+> is not judged and no row is reported for it.
+
+Title: "A design row past Drafted is discharged by a test case verifying it and
+by each constrained interface's contract stated in its component; a Drafted
+one owes neither yet". The rationale keeps its sentences and adds two: the
+evidence of a row stating behaviour across an interface includes that
+interface's contract stated in the component answering for it, where the
+process mints a seam's contract before its code; and with no scan surface, or
+the interface checks off, nothing reads where a contract is stated.
+
+The word "realized" (the plan's) is not used in the row: SR-248 already says
+"which files realize it" of SR-250's back-link reading, a different relation.
+
+| Clause | Kept or added | Test (`tests/test_llr_trace_cells.py` unless named) |
+|---|---|---|
+| discharged when a live case verifies it, any kind | kept | `test_a_design_row_is_discharged_by_a_case_of_any_kind` |
+| and while each live constrained interface's contract is stated in its component | added | `test_a_design_row_is_discharged_only_while_each_constrained_contract_is_stated` |
+| stated: exactly one file on the scan surface (none, or two, is not) | added | `test_a_contract_is_stated_by_one_file_of_the_component_answering_for_it` (IF-002, IF-004) |
+| that file's component is the owner (another's is not) | added | same (IF-001; IF-003) |
+| for an external party's interface, a component on its far side (one off it is not) | added | same (IF-005; IF-006) |
+| the pass reports a design row past Drafted no case verifies, naming it | kept | `test_a_design_row_is_discharged_by_a_case_of_any_kind`; `tests/test_trace.py::test_draft_llr_is_exempt_from_tc_rule` |
+| and each live interface a row past Drafted constrains whose contract is not so stated, naming the row and the interface | added | `test_a_design_row_is_discharged_only_while_each_constrained_contract_is_stated` (LLR-002; IF-404 is not live and not reported); `test_the_strict_check_fails_on_a_constrained_contract_no_file_states` |
+| the strict check fails on either | kept, extended | `tests/test_trace.py::test_draft_llr_is_exempt_from_tc_rule`; `test_the_strict_check_fails_on_a_constrained_contract_no_file_states` |
+| a Drafted row is reported for neither | kept, extended | `test_a_design_row_is_discharged_by_a_case_of_any_kind`; `test_a_design_row_is_discharged_only_while_each_constrained_contract_is_stated` (LLR-004) |
+| not judged with no scan surface (files mode; the source root absent) | added | `test_a_contract_is_stated_by_one_file_of_the_component_answering_for_it`; `test_the_strict_check_fails_on_a_constrained_contract_no_file_states` (files mode) |
+| not judged under the interfaces-check opt-out | added | the same two |
+
+**SR-248** (`title`, `requirement`, `acceptance_criteria`, `rationale`; rule 3).
+The requirement now ends "... that no live test case verifies, or that
+constrains an interface whose contract is not stated by exactly one of the
+files the project's scan profile reads, a file of the component answering
+for that interface." The acceptance criteria keep their three clauses, the
+first now "... is discharged and is not reported, unless it constrains an
+interface whose contract is not stated as the next sentence requires", and add:
+"A design row past Drafted that constrains a live interface is reported,
+naming the row and the interface, unless, of the files the project's scan
+profile reads, exactly one states that interface's contract and that file
+belongs to the interface's owner component or, for an interface an external
+party owns, to a component on its far side; the strict check exits nonzero for
+it; a Drafted row is not reported for it, and a project whose scan profile
+reads no source, or whose process settings turn the interface checks off, is
+not judged for it." The rationale adds the delivered-claim sentence and the
+two exemptions. Title: "A design row past Drafted is discharged by a test
+case verifying it and by the contracts of the interfaces it constrains".
+
+Rule 3, both ways. LLR-408 and SR-248 now state the same rule: one file of
+those the profile reads (LLR-408's scan surface, which is what the profile
+reads), in the owner's or a far-side component, reported naming row and
+interface, strict nonzero, Drafted exempt, files mode and the opt-out not
+judged. An earlier draft of SR-248 said "exactly one file of the owner
+component", which a body quoted in a second component's file would satisfy
+while LLR-408 reports it; the text above closes that gap. LLR-408 is
+SR-248's one design row; TC-485 and TC-566 verify both, and TC-566's
+parent-row scenarios constrain no interface, so its text holds unchanged and
+is not amended. Up the chain: SN-002
+("mechanically verified ... zero orphans") is SR-248's need; the realization
+findings are orphan findings, so the need's acceptance still reads as the
+goal, and the two exemptions narrow only the clause this slice adds, not
+anything SN-002 states. The opt-out's grounds are SN-012's (above).
+
+**TC-485** (`method`, `expected`). Both keep their text and gain the three new
+tests' scenarios: the orphan rules over rows constraining a stated, an
+unstated and an unknown interface, a Drafted row, and nothing to judge; which
+interfaces a six-interface project states (owner's file; none; another
+component's file; two owner files; a far-side component; a component off the
+far side), then files mode, no source root and the opt-out; and the strict
+check over a project failing on one unstated interface, then passing with it
+stated, in files mode and under the opt-out. Its `evidence` is regenerated
+from the tags.
+
+### 2.3 The runs
+
+- The modules importing `coherence`, `arch_interfaces`, the composer
+  (`trajectory_arch`) or the assumption gate, those holding a `constrains`
+  fixture, `test_trace`, `test_trace_golden`, `test_trace_briefs`,
+  `test_bootstrap`, `test_kitlib_stage`, `test_checker_census` and the four
+  ratchet and sync modules, 29 modules, `-n 6`: `1 failed, 1262 passed, 2
+  skipped in 515.39s (0:08:35)`. The one was the composer's own pin
+  (`test_the_composer_exposes_every_public_name_of_the_modules_it_composes`):
+  `trajectory_arch` now re-exports `realized_interfaces`, as slice 1's
+  `write_cells` had to be.
+- After it, `test_trajectory_arch`, `test_llr_trace_cells`, `test_bootstrap`
+  and the four ratchet and sync modules: `320 passed, 1 skipped in 112.87s
+  (0:01:52)`.
+- `trace.py --root . --strict`: exit 0, `orphans=0`, `interfaces=239
+  interface-findings=0`; `check_trajectory.py --root . --strict`: exit 0.
+  The amended rows' text was scanned for the requirement-form rules' words by
+  the strict check itself: no form finding.
+- `PROCESS.md` 103,592 -> 103,855 bytes (+263 over commits 1 and 2: the
+  strict severities, and the discharge sentence after "A row no file states
+  yet is valid"), re-stamped in the byte-budget skill (all three copies; the
+  skill's own size 4,648 -> 4,714, under its 5,000 cap). `trace.py` 3885 ->
+  3898, re-stamped with its reason.
+<!-- fig: cmd="python -m pytest -q -n 6 <the 29 modules>; python -m pytest -q -n 6 <the 7 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; wc -c PROCESS.md" rev="8c89f9ce1 with commit 2's changes" -->
