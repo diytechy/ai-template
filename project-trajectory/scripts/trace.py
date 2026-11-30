@@ -126,8 +126,9 @@ Contract IF-089: request: a documentation directory, then the registries loaded
     from it with the analysis switches (the phase scope, whether verification
     is required, whether example rows are findings, whether the schema is
     checked); answer: the loaded registries, each tier's rows raw and with its
-    example rows left out; then the findings judged from them, the orphans and
-    the status findings among them
+    example rows left out; then the findings judged from the loaded registries
+    and the tree they were loaded from, the orphans and the status findings
+    among them
 
 IF-089 is `load_registries(docs)` then `analyze(reg, AnalysisFlags(...))`; the
 findings bag names the registry gaps in `orphans` and `status_findings`. What

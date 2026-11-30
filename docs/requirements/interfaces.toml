@@ -1495,8 +1495,9 @@ request: a documentation directory, then the registries loaded
 from it with the analysis switches (the phase scope, whether verification
 is required, whether example rows are findings, whether the schema is
 checked); answer: the loaded registries, each tier's rows raw and with its
-example rows left out; then the findings judged from them, the orphans and
-the status findings among them"""
+example rows left out; then the findings judged from the loaded registries
+and the tree they were loaded from, the orphans and the status findings
+among them"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the census consumes the validator's one orphan/status engine; deferred import inside gap_census so the tick loop never pays it. The endpoint is the census module rather than the dispatcher because the derivation has three readers and two of them sit below the dispatcher; the crossing, the component pair and the contract are the same ones the seam always carried"""

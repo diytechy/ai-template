@@ -642,8 +642,9 @@ def test_the_status_class_is_cut_at_ten_lines_too(scaffold):
 def test_the_engine_is_a_load_call_then_a_judging_call(scaffold):
     # The orphan and status engine is offered as two library calls: loading
     # returns the registries' rows, an absent optional registry loading empty,
-    # and judging returns the findings from what was loaded. A docs tree with no
-    # registry at all loads and judges to no finding.
+    # and judging returns the findings over the loaded rows and the repository
+    # files and settings its checks read. A docs tree with no registry at all
+    # loads and judges to no finding.
     trace = load_script("trace")
     empty = trace.load_registries(scaffold / "nothing-here" / "docs")
     assert (empty.srs, empty.llrs, empty.tcs, empty.ifs) == ([], [], [], [])

@@ -1293,7 +1293,8 @@ New form (the generated cell, joined): --tests-for MODULE, MODULE an indexed fil
 
 ### 4.2 Group 3's rows and cases
 
-**LLR-001** (CLARITY; detail 1,966 to 2,523 characters: over 2,000). Gains four
+**LLR-001** (CLARITY; detail 1,966 to 2,523 characters: over 2,000; 2,577 once
+review round 1 amended one clause, section 22.8). Gains four
 clauses: an example row (its id ending -000) is never part of the join and is
 no orphan (IF-001); without a strict flag a run that judges the registries
 exits 0 whatever it holds (IF-145); a writer arm or the test listing does only
@@ -5025,7 +5026,7 @@ Each is `Accepted`, amended in its `detail`, text only; each drifts and is owed 
 
 | Row | Bodies (group) | Kind | Size |
 |---|---|---|---:|
-| LLR-001 | IF-001, IF-089, IF-145, IF-146, IF-166 (3) | CLARITY | 1,966 to 2,523 |
+| LLR-001 | IF-001, IF-089, IF-145, IF-146, IF-166 (3) | CLARITY; MEANING by review round 1 (section 22.8) | 1,966 to 2,577 |
 | LLR-002 | IF-042, IF-145 (3) | CLARITY | 648 to 795 |
 | LLR-023 | IF-010, IF-025, IF-150 (6) | CLARITY | 1,714 to 1,648 |
 | LLR-034 | IF-009 (5) | CLARITY | 771 to 1,032 |
@@ -5048,7 +5049,7 @@ Each is `Accepted`, amended in its `detail`, text only; each drifts and is owed 
 | LLR-534 | IF-220 (8) | CLARITY | 1,169 to 1,255 |
 | LLR-565 | IF-075 (3) | CLARITY | 2,035 to 2,067 |
 
-**Over 2,000 characters**: LLR-158 (4,584), LLR-173 (2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199), LLR-239 (2,119), LLR-565 (2,067).
+**Over 2,000 characters**: LLR-158 (4,584), LLR-173 (2,719), LLR-001 (2,577), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199), LLR-239 (2,119), LLR-565 (2,067).
 The constraining rows the slice did **not** amend (every clause of their bodies M, E, F, S, C, X or D7, or A in another row): LLR-035, LLR-071, LLR-078, LLR-136, LLR-160, LLR-165, LLR-166, LLR-183, LLR-186, LLR-213, LLR-223, LLR-240, LLR-243, LLR-244, LLR-245, LLR-249, LLR-263, LLR-271, LLR-273, LLR-274, LLR-286, LLR-288, LLR-299, LLR-359, LLR-363, LLR-365, LLR-367, LLR-369, LLR-388, LLR-393, LLR-397, LLR-407, LLR-526, LLR-531. No system requirement is amended: no row the slice corrected to the code had a parent stating the old behaviour (LLR-205's parents, SR-017 and SR-176, state no count).
 
 **Hat-Refs.** The trajectory check warns, for each amended row, that its `detail` moved while its `Hat-Refs` stayed put. Each is left deliberately, as in slice 2: every amendment states behaviour of a surface the row already constrained (or, for LLR-236 and LLR-239, a check the row already owned), so no perspective is gained or lost; the sitting reads the hats with the row.
@@ -5346,7 +5347,7 @@ IF-101, IF-123, IF-124, IF-125, IF-129, IF-145, IF-146, IF-150, IF-152,
 IF-153, IF-166, IF-171, IF-172, IF-176, IF-190, IF-200, IF-208, IF-214,
 IF-215, IF-216, IF-217, IF-220, IF-314, IF-315). No system requirement is
 owed. The touched rows over 2,000 characters: **LLR-158 (4,584), LLR-173
-(2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199),
+(2,719), LLR-001 (2,577), LLR-069 (2,452), LLR-058 (2,207), LLR-234 (2,199),
 LLR-239 (2,119) and LLR-565 (2,067)**. The untouched long rows of the slice
 (LLR-369 at 8,172, LLR-245 at 4,191, LLR-165 at 3,953, LLR-286 at 3,511,
 LLR-166 at 3,149) owe nothing. The coordinator dry-composes the brief and
@@ -5524,7 +5525,8 @@ as computed from the loaded rows alone, LLR-001's clause would be false in
 the same way as IF-089's. This builder reclasses the body clause X by
 extension of ruling 1, for the coordinator to confirm. If the coordinator
 reads LLR-001 the second way, its clause is a MEANING item for a sitting; it
-is unchanged here.
+is unchanged here. (Review round 1 since amended that clause to name the
+repository files and settings the checks read, 22.8.)
 
 ### 22.4 The RESYNC entry
 
@@ -5609,3 +5611,72 @@ With this commit's changes in the tree, the generated views regenerated
 | test cases amended | 22 |
 
 Without the extension still to be confirmed, X is 14 and M is 452.
+
+### 22.8 Review round 1 (2026-11-29)
+
+The round covered the slice through `688e9a495`. Three reviewers: Sol on the
+code half, Sol on the registry and document half, and Neon (low) on the
+prose. Each returned the same one MINOR finding and nothing else.
+LLR-001's "judging returns the findings from what was loaded", and IF-089's
+form ("then the findings judged from them"), still read as though judging
+reads nothing beyond the loaded rows, which 22.3 shows to be false. The
+coordinator adopted the finding. The fix is the commit that carries this
+subsection:
+
+- **LLR-001** (MEANING): the clause now reads "judging returns the findings
+  over the loaded rows and the repository files and settings its checks
+  read, the orphans and the status findings among them, so a tree holding no
+  registry has no finding". The last part was kept because it is still true
+  once judging's own reads are counted. Trees holding no registry were judged
+  through the two library calls, under the default switches and with every
+  switch on (`noreg_check.py`, a scratch driver). The trees were an empty
+  documentation directory; one with the kit's settings files (the stack
+  profile, the process settings, the declared absences); one with those and
+  the kit's whole scripts and hooks tree (source, `Implements:` tags,
+  component headers and contract bodies); and one with those plus a
+  knowledge pack and notes in the requirements and test folders. Every field
+  of the findings bag came back empty in all eight runs. Detail 2,523 to
+  2,577 characters (section 13). The comment in
+  `tests/test_trace.py::test_the_engine_is_a_load_call_then_a_judging_call`
+  that paraphrased the old clause now paraphrases the new one; no test
+  asserts the row's text.
+- **IF-089's form**: its answer now ends "then the findings judged from the
+  loaded registries and the tree they were loaded from, the orphans and the
+  status findings among them". The cell was regenerated through the kit's
+  one cell writer, for IF-089 alone (`regen3.py IF-089`), leaving the 67
+  stale cells outside the slice as they are. The row is `Drafted`, so its
+  cell owes no act.
+- The extension in 22.3 still waits for the coordinator's confirmation. The
+  amended LLR-001 now names the files judging reads, so the body clause
+  "`analyze` is pure over the loaded bag" plainly has no row stating it.
+
+The checks, with the fix's changes in the tree and the generated views
+regenerated (`trunk_step.py --regen`; the interface reference moved with
+IF-089's cell):
+
+- `astsame.py 57a7cbd72`: `same with docstrings removed: 25`, `DIFFERENT:
+  []`.
+- `trace.py --root . --strict`: exit 0, `interface coverage: 239
+  interface(s): 239 through a constraining design row, 0 through a
+  constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`; `Traceability: SN=31 SR=141 LLR=382 TC=459 orphans=0
+  integrity=0 verified-mechanized=134 verified-demonstrated=7
+  verified-vouched=0 drafts=8 budgets=4 budget-findings=0 components=4
+  component-findings=0 interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.` The cut lines are unchanged (191 call-form
+  advisories, 67 stale form cells), none on a slice 3 interface.
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1092 work item(s), 968 done (89%), 37 cancelled, graph acyclic).`
+- `scripts/check_resync.py --root .`: exit 0, `check_resync: OK, 25 shipped
+  path(s) changed; entry anchored at
+  57a7cbd7226dab2145818c1df564973f9e4eee63`.
+- The traceability check's `--help`, from a copy of `688e9a495`'s scripts
+  and from the tree, compared with all whitespace removed (the help text is
+  refilled): the one difference is IF-089's answer, so the RESYNC entry
+  holds as written.
+- The tests: the modules that read trace.py's docstrings or the interface
+  registry's cells, the modules holding TC-001's tests (LLR-001's case),
+  the modules that read the live registries' text, and the always-run set.
+  25 modules, `-n 6`: `1009 passed, 2 skipped, 15 warnings in 314.64s
+  (0:05:14)`.
+<!-- fig: cmd="astsame.py 57a7cbd72; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the 25 modules>" rev="the worktree at 688e9a495 with the round 1 fix, before its commit" -->
