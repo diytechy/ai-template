@@ -1389,7 +1389,10 @@ def test_operator_accepts_spine_is_DERIVED_and_fails_safe(tmp_path):
     Arm 2 is the load-bearing one: at `DevStg-Reqs` the SR tier is HELD and the
     LLR/TC tiers below it are RELEASED — the MIXED dial, which is the state that
     makes "who may accept this row" a per-row question rather than a per-repo
-    one, and the state the first-acceptance brief got wrong."""
+    one, and the state the first-acceptance brief got wrong.
+
+    Implements: TC-252
+    """
     srs = "docs/requirements/system-requirements"
     llrs = "docs/requirements/low-level-requirements"
     tcs = "docs/test/test-cases"

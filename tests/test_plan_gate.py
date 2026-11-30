@@ -188,6 +188,26 @@ def test_the_gate_command_prints_fail_and_exits_1_then_ok_and_exits_0(tmp_path):
     assert step.split()[0] == "ok"
 
 
+def test_the_gate_command_judges_the_checkout_it_is_given_else_the_working_directory(
+    tmp_path,
+):
+    """Run as a command, the gate judges the commit being made in the checkout
+    it is given, wherever it is run from, and in the working directory when it
+    is given none.
+
+    Implements: TC-367
+    """
+    trunk, lane = make_lane(tmp_path)
+    (line,) = build(lane)
+    gate_cmd = [SCRIPTS / "plan_gate.py"]
+    proc = run_py(gate_cmd + ["--root", str(lane)], trunk)
+    assert proc.returncode == 1 and WI in proc.stdout, proc.stdout + proc.stderr
+    proc = run_py(gate_cmd, lane)
+    assert proc.returncode == 1 and WI in proc.stdout, proc.stdout + proc.stderr
+    proc = run_py(gate_cmd, trunk)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
 _EARLIER_RUNGS = (
     "_close_record_refusal",
     "_done_when_refusal",
@@ -320,6 +340,55 @@ def test_absent_unreadable_and_malformed_records_hold(tmp_path, monkeypatch):
     assert "cannot be read" in line
 
 
+def _refusing(real, refuses):
+    """A git reader answering None where `refuses(args)` holds, else as `real`."""
+
+    def reader(root, args, *rest, **kw):
+        return None if refuses(args) else real(root, args, *rest, **kw)
+
+    return reader
+
+
+def _unread_at_the_hook(monkeypatch, unread):
+    """Make the hook's read of `unread` fail; the text its line then names."""
+    if unread == "diff":
+        diff = _refusing(gate._kitgit.git_bytes, lambda args: args[0] == "diff")
+        monkeypatch.setattr(gate._kitgit, "git_bytes", diff)
+        return "cannot read the diff"
+    folder = "docs/work/active/{}/".format(BRANCH)
+    refuses = {
+        "listing": lambda args: args[0] == "ls-tree" and args[-1] == folder,
+        "claim copy": lambda args: args[0] == "show" and args[1].endswith(SPEC_REL),
+    }[unread]
+    monkeypatch.setattr(pp, "git_out", _refusing(pp.git_out, refuses))
+    return "cannot be read"
+
+
+@pytest.mark.parametrize("unread", ["listing", "claim copy", "diff", "parents"])
+def test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds(
+    tmp_path, monkeypatch, unread
+):
+    """What the gate cannot read holds, naming it, and is never read as
+    nothing to judge: the claim folder's listing, a claim copy and the diff of
+    the commit being made at the hook, and a lane commit's parents at the
+    landing.
+
+    Implements: TC-367
+    """
+    trunk, lane = make_lane(tmp_path)
+    if unread == "parents":
+        write(lane, "src/app.py", "x = 1\n")
+        commit(lane, "build")
+        monkeypatch.setattr(gate, "_parents", lambda root, rev: None)
+        refusal = gate.landing_refusal(trunk, git(trunk, "rev-parse", "HEAD"), BRANCH)
+        assert refusal and "its parents cannot be read" in refusal, refusal
+        assert "nothing was merged" in refusal
+        return
+    expected = _unread_at_the_hook(monkeypatch, unread)
+    lines = build(lane)
+    assert lines and any(expected in ln for ln in lines), lines
+
+
 def test_a_record_naming_another_row_or_digest_holds(tmp_path):
     """Implements: TC-367"""
     _trunk, lane = make_lane(tmp_path)
@@ -383,6 +452,23 @@ def test_a_pass_record_whose_digests_its_parent_does_not_support_is_refused(tmp_
         pp.render({**fields, "done_when": "sha256:" + "2" * 16}),
     )
     assert any("Done-when digest" in ln for ln in staged(lane))
+
+
+def test_a_pass_record_whose_delta_is_not_the_plans_line_is_refused(tmp_path):
+    """A changed pass record whose delta is not the plan's own DELTA line is
+    refused, though both are passing values.
+
+    Implements: TC-367
+    """
+    _trunk, lane = make_lane(tmp_path)
+    write(lane, pp.plan_path(WI), PLAN)
+    sha = commit(lane, "plan")
+    rb.file_plan_critique(lane, WI, critique_text(sha), sha)
+    commit(lane, "critique")
+    fields = rb.pass_fields(lane, WI)
+    assert fields["delta"] == "none"
+    write(lane, pp.record_path(WI), pp.render({**fields, "delta": "within"}))
+    assert any("delta is not the plan's" in ln for ln in staged(lane))
 
 
 def test_a_pass_record_whose_critique_reviewed_another_plan_is_refused(tmp_path):

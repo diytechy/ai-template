@@ -97,61 +97,47 @@ Component: CMP-008
 Contracts: IF-175 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-175: the verdict record, as functions two independent readers call
-    to reach ONE answer. `tree_identity` (and its pure half `fold_listing`)
-    gives the non-record tree identity a verdict names, and
-    `governing_identity` — over `governing_rev` / `refresh_passed_checks` — gives
-    the rev that identity is measured at, so neither reader chooses its own
-    (`work_tip` is the tip-only peel the `reset --hard` shares, deliberately
-    NOT the same walk);
-    `format_trailer` / `parse_trailer` the `Review-Verdict:` machine half;
-    `round_file` / `session_log` the two name grammars `docs/reviews/` and
-    `docs/iteration/`
-    carry, and `ROLLUP_DIR` the one directory under `docs/reviews/` that is no
-    review scope; `branch_paths` / `log_history` / `review_logs` / `logged_rounds` /
-    `round_entries`
-    the round evidence a branch holds, restricted to FULL-LANE rounds a fresh
-    logged reviewer session produced over the lane's claim base to its reviewed
-    commit (`format_scope` / `gating_span`, WI-884), or in persisted-final-
-    reviewer mode a `final` round the loop drew under the final reviewer's
-    own stage (WI-887), and COMMITTED, read as it
-    committed them, and to the tree under judgement, a round the filing check
-    (`filing_refusal`) refuses read as invalid evidence; `parse_range` /
-    `session_range` / `range_paths` a session's
-    recorded range and what it changed, and `scope_offenders` /
-    `session_scope_offenders` / `review_scope_refusal` what a REVIEW session
-    may change - its own verdict file and nothing else, one rule for the live
-    loop and the merge slot; `declared_phases` / `phases_owed` the phase span
-    a review policy declares and which of those phases a tree has no verdict
-    for (never drawn, or whose latest round is invalid evidence) — the resume's
-    question, weaker than the gate's demand for an APPROVE only on a dissent,
-    so the two readers share a span without pretending to share a threshold;
-    `branch_trailers` the verified trailers on
-    the branch's own commits, in commit order;
-    `read_passed_checks` / `passed_checks` / `tests_digest` the passed-checks
-    record's grammar, its verifier and the one tests digest; and
-    `commit_passed_checks` the review walk: a verified `commit` record whose
-    tests digest matches, at the commit or beneath it through commits whose
-    non-record identity is unchanged (the step `governing_rev` takes), the
-    first verified record deciding, so another set or another digest refuses
-    rather than being walked past; `format_failed_record` / `parse_failed_record`
-    the failed-checks record a build's session log header carries, keyed by the build
-    sha a failed run of the commit checks refused, `failed_record` whether a build already has
-    one, and `failed_rounds` the count: the distinct failed builds since the last
-    verified `commit` record, an unreadable log counting toward the cap,
-    never away from it; and `mechanical_close` the one close-shape reader,
-    whose optional relink oracle (injected by the adoption-record rule)
-    admits only the close's byte-exact inbound relinks outside `docs/work/`,
-    while the peel (`mechanical_close_peel`) calls it without that
-    oracle. Pure functions plus thin reads through
-    `kitlib.git`, so nothing here writes and nothing imports a sibling service —
-    the verdict parser arrives as an ARGUMENT rather than an import, which is
-    what keeps this leaf free of an edge back into the scoring layer. Every
-    function answers `None` where git had nothing to say and NEVER decides what
-    that means: the merge slot reads it as a refusal, the loop's review-owed
-    derivation as "assume a round is owed", and both directions are toward more
-    review. The contract this row exists to hold is the SINGULARITY — a second
-    reader of round evidence anywhere else is a finding against this row.
+Contract IF-175: request: a repository root with, depending on the reading, a
+    revision, a branch and its claim base, a verdict text, a session log's
+    text, a set of test paths, the declared review count, or a verdict parser
+    the caller supplies; answer: the non-record tree identity a verdict names
+    and the revision it is measured at; the review-verdict trailer's text and
+    its reading; a round file's and a session log's name fields; the round
+    evidence a branch holds, as phase, ordinal and verdict entries at the
+    identity under judgement, a round the filing check refuses an entry with no
+    verdict; a session's recorded range and the paths it changed, and the paths
+    a review session changed beyond its own verdict file; the declared review
+    phases and those a tree still owes; the branch's verified trailers in
+    commit order; the passed-checks record's fields, its verification and a
+    test set's digest; the verified commit-checks record standing for a
+    reviewed commit, or why none does; the failed-checks record's fields,
+    whether a build has one, and the count of failed builds since the last
+    verified commit record; whether a commit is the machinery's own mechanical
+    close; and a verdict text's row rulings and the rows it blesses; none where
+    git has nothing to say
+
+The calls: `tree_identity` and its listing fold `fold_listing`, which is pure;
+`governing_identity` over `governing_rev` and `refresh_passed_checks`, beside
+`work_tip`, the tip-only peel the `reset --hard` shares; `format_trailer` /
+`parse_trailer`; `round_file` / `session_log`, and `ROLLUP_DIR`; `branch_paths`
+/ `log_history` / `review_logs` / `logged_rounds` / `round_entries`, with
+`format_scope` / `gating_span` and `filing_refusal`; `parse_range` /
+`session_range` / `range_paths`; `scope_offenders` / `session_scope_offenders`
+/ `review_scope_refusal`; `declared_phases` / `phases_owed`; `branch_trailers`;
+`read_passed_checks` / `passed_checks` / `tests_digest`;
+`commit_passed_checks`, whose walk takes the step `governing_rev` takes;
+`format_failed_record` / `parse_failed_record`, `failed_record` and
+`failed_rounds`; and `mechanical_close`, the one close-shape reader, which
+`mechanical_close_peel` calls without the relink oracle the adoption-record
+rule injects. Two independent readers, the merge slot and the loop, call these
+to reach one answer, so neither chooses its own measure. Nothing here writes,
+nothing imports a sibling service, and the verdict parser arrives as an
+argument rather than an import, which keeps this leaf free of an edge back into
+the scoring layer. The merge slot reads an absent answer as a refusal and the
+loop's review-owed derivation as a round owed, both toward more review; and a
+second reader of round evidence anywhere else is a finding against this seam.
+What each reading decides is LLR-207's, with LLR-262's, LLR-341's, LLR-343's
+and LLR-345's.
 """
 
 import hashlib

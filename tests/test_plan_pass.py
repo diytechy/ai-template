@@ -240,12 +240,35 @@ def test_the_planner_brief_refuses_an_unfilled_slot(tmp_path, monkeypatch):
         rb.render_plan(root, WI, "p.md")
 
 
+def test_the_planner_brief_refuses_a_spec_declaring_no_done_when(tmp_path):
+    """Implements: TC-333"""
+    root = _lane(tmp_path)
+    spec = next((root / "docs" / "work" / "active" / "wi-950").glob("*.md"))
+    spec.write_text(SPEC.split("## Done-when")[0], encoding="utf-8")
+    with pytest.raises(rb.BriefError, match="declares no Done-when items"):
+        rb.render_plan(root, WI, "p.md")
+
+
 def test_the_command_writes_nothing_when_the_brief_refuses(tmp_path):
     """Implements: TC-333"""
     out = tmp_path / "out" / "brief.md"
     argv = ["plan", "--root", str(tmp_path), "--wi", WI]
     assert rb.main(argv + ["--scratch", str(tmp_path), "--out", str(out)]) == 2
     assert not out.exists()
+
+
+def test_the_plan_command_names_the_planners_output_under_its_scratch_area(
+    tmp_path, capsys
+):
+    """Implements: TC-333"""
+    root = _lane(tmp_path)
+    out = tmp_path / "out" / "brief.md"
+    scratch = tmp_path / "scratch"
+    argv = ["plan", "--root", str(root), "--wi", WI]
+    assert rb.main(argv + ["--scratch", str(scratch), "--out", str(out)]) == 0
+    plan_out = "{}/WI-950-plan.md".format(scratch.as_posix())
+    assert "`{}`".format(plan_out) in out.read_text(encoding="utf-8")
+    assert plan_out in capsys.readouterr().out
 
 
 def test_the_shipped_planner_template_names_the_architecture_skill_by_its_agent_paths_and_no_row_of_this_repo():

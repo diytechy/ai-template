@@ -349,6 +349,26 @@ def test_the_slot_no_longer_runs_a_loop_lane_held_status_rung():
     assert "_held_status_refusal" not in ladder
 
 
+def _no_git(*_args, **_kwargs):
+    """Git answering nothing: the failure, injected."""
+    return None
+
+
+def test_a_list_git_cannot_produce_is_a_line_naming_its_base(tmp_path, monkeypatch):
+    """Implements: TC-241"""
+    # The lane rule cannot tell whether the tree touches a held carrier: one
+    # line names the base it could not list, and the marked arm refuses on it.
+    monkeypatch.setattr(held_status._kitgit, "git_paths", _no_git)
+    base = "0123456789abcdef"
+    line = "git cannot list what it changes against 0123456789"
+    got = held_status.held_acceptance_lines(tmp_path, [base], None, "DevStg-Release")
+    assert got == ["the index: " + line], got
+    monkeypatch.setattr(held_status.acceptance_record, "_git", _no_git)
+    monkeypatch.setattr(held_status, "_git", _no_git)
+    refusal = held_status.marked_refusal(tmp_path, base, None, "DevStg-Release")
+    assert refusal and line in refusal, refusal
+
+
 def test_the_ledger_clarity_arm_is_retired():
     """Implements: TC-278"""
     # The held CLARITY exception reads the bound identity, never the ledger.

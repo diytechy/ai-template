@@ -373,6 +373,32 @@ def test_an_unreadable_parent_side_counts_every_status_as_moved(tmp_path, monkey
     assert "LLR-001 (Accepted) is accepted under SR-001 (Drafted)" in lines[0], lines
 
 
+def test_a_row_absent_from_a_comparison_tree_counts_as_moved_against_it(
+    tmp_path, monkeypatch
+):
+    """A row the commit adds is absent from its comparison tree, and an absent
+    row counts as moved: a design row filed Accepted under a Drafted
+    requirement the comparison tree already holds, in a design registry that
+    tree also holds, is one line naming the index. Adequacy witness: a
+    judgement comparing only the rows present on both sides finds nothing
+    moved, and passes.
+
+    Implements: TC-397
+    """
+    base = registries(("SR-001", "Drafted"), ("LLR-009", "Drafted", "SR-001"))
+    index = registries(
+        ("SR-001", "Drafted"),
+        ("LLR-009", "Drafted", "SR-001"),
+        ("LLR-001", "Accepted", "SR-001"),
+    )
+    _fake_git(monkeypatch, {"BASE:": base, ":": index}, [LLR_PATH])
+    assert pf.parent_first_lines(tmp_path, ["BASE"]) == [
+        "the index: LLR-001 (Accepted) is accepted under SR-001 (Drafted), which "
+        "is not: accept SR-001 in its own acceptance act, or return LLR-001 to "
+        "Drafted"
+    ]
+
+
 def test_an_example_parent_and_a_boundary_id_raise_no_finding():
     """A child citing a `-000` example row, and a parent column naming a `B-##`
     boundary id, are not judged. Adequacy witness: a rule that kept `-000` rows

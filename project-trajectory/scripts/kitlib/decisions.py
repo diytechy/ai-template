@@ -69,55 +69,51 @@ Component: CMP-008
 Contracts: IF-255, IF-256 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-255: the delegated-decisions record, as a FILE. One TOML file per
-    delegated run at `docs/decisions/<run>.toml`, a `/` in the run's name
-    becoming `-` and no other character rewritten (a name carrying `#` or a
-    character git refuses has no record), committed on the lane's branch by the
-    session that made the calls and read off that branch's tree by the merge
-    slot. A top-level `high_risk` list of entry ids names the entries the
-    writer judges deserve the operator's eyes first (empty when none). Each
-    decision is a table
-    `[decision.D-<digits>]` carrying `decided`, `alternative`, `reversal_cost`
-    and `why_not_escalated` as non-blank text and `review` as text, empty until
-    the operator writes a note in place, and may carry `operator`, the operator's
-    verdict: `confirmed` or `overruled`, absent meaning not yet seen
-    (`operator_state` reads it). An overruled entry's `review` note states the
-    direction instead and is not blank. `reviewed` is retired: a format
-    finding wherever it appears, never read, and the entry carrying it reads
-    as not yet seen. A work item cites an entry as
-    `docs/decisions/<run>.toml#D-<digits>`. Other keys are the writer's and
-    are not judged; an entry id ending `-000` is inert.
+Contract IF-255: the delegated-decisions record, TOML, one file per delegated
+    run under the decisions directory, named for the run: a top-level high_risk
+    list of entry ids, empty when none; one decision table per entry, keyed by
+    an id of the shape D, a hyphen and digits, carrying decided, alternative,
+    reversal_cost and why_not_escalated as text, review as text, and optionally
+    operator, confirmed or overruled; a work item cites an entry as the
+    record's path, a hash and the entry's id
 
-Contract IF-256: the delegated-decisions record, as a CALL. `MODES` is the
-    dial's alphabet (`off`, `record`, `escalate-first`); `REQUIRED_KEYS` the
-    entry's required keys; `record_path(run)` the file's repo-relative path,
-    raising `ValueError` for a run name no record can carry (`#` or a
-    character git refuses);
-    `record_findings(text)` one finding per defect IF-255 names, `[]` for a
-    sound record, never raising; `owed(mode, outcomes)` whether a close under
-    the dial `mode`, with at least one claimed row closed, owes a record;
-    `missing_record_refusal(mode, run)` the merge slot's refusal of such a
-    close with no record at its run's path, or with a run name no record
-    can carry;
-    `session_note(mode, run)` the instruction a delegated session is handed,
-    `""` under `off`; `operator_state(value)` `confirmed`, `overruled`, `""` for
-    the absent key (not yet seen), or None for a value it does not recognize;
-    `review_queue(text)` the entries not yet seen and the entries overruled,
-    each high-risk first, and the count confirmed; `citation(rel, entry_id)`
-    the token a work item cites an entry by and `citations(text)` every such
-    token in a text; `newly_overruled(before, after)` the entries overruled in
-    `after` and not in `before`, raising `ValueError` when `after` does not
-    parse; `overrule_sync_lines(changed, before, after)` one refusal line per
-    entry a diff (`changed`, its paths) newly overrules with no queued or
-    active work item spec among `changed` citing it in its `after` text, and
-    one per changed record whose `after` text does not parse, `before(path)`
-    and `after(path)` reading the parent and resulting tree (None for an absent
-    path); `migrate_text(text)` the record with the retired key rewritten
-    (complete top-level assignments only, the result re-parsed and refused
-    unless only the verdict keys changed), and the ids it could not rewrite.
-    Pure functions of
-    their arguments: no file, git or environment read (the readers
-    `overrule_sync_lines` is handed are the caller's).
+The record lives at `docs/decisions/<run>.toml` and is committed on the lane's
+branch by the session that made the calls; `high_risk` names the entries the
+writer judges deserve the operator's eyes first; `review` stays empty until the
+operator writes a note in place, and an overruled entry's note states the
+direction instead; `operator_state` reads the verdict. A work item cites an
+entry as `docs/decisions/<run>.toml#D-<digits>`. The format findings and their
+readings are LLR-283's.
+
+Contract IF-256: request: a run's name; or a record's text; or the recording
+    dial with a close's outcomes, or the dial with a run's name; or an operator
+    value; or a record's path with an entry id; or a text to search; or a
+    record's text before and after; or a diff's changed paths with readers of
+    each path's text in the parent and the resulting tree, none for an absent
+    path; answer: the record's path, refused for a run name no record can
+    carry; or one format finding per defect, none for a sound record; or
+    whether the close owes a record, the merge slot's refusal of an owed close
+    with no record, or the instruction a delegated session is handed, empty
+    under the off dial; or the operator's reading, confirmed, overruled, empty
+    for an absent value or none for a value it does not recognize; or the
+    entries not yet seen and those overruled, hoisted entries first, with the
+    count confirmed; or an entry's citation, or every citation in the text; or
+    the entries newly overruled, refused when the after text does not parse; or
+    one refusal line per newly overruled entry no changed open work item cites
+    and per changed record that does not parse; or the record's text with the
+    retired key rewritten and the ids left unrewritten, refused for a text that
+    does not parse or a rewrite that changes more than the verdict keys; and
+    the dial's values, off, record and escalate-first, and the entry's required
+    keys
+
+`MODES`, `REQUIRED_KEYS`, `record_path(run)` (raising `ValueError`),
+`record_findings(text)`, `owed(mode, outcomes)`, `missing_record_refusal(mode,
+run)`, `session_note(mode, run)`, `operator_state(value)`,
+`review_queue(text)`, `citation(rel, entry_id)`, `citations(text)`,
+`newly_overruled(before, after)` (raising `ValueError`),
+`overrule_sync_lines(changed, before, after)`, the readers `before(path)` and
+`after(path)` being the caller's, and `migrate_text(text)`. What each answers
+is LLR-283's; the overrule sync is LLR-303's and the migration LLR-304's.
 """
 
 import re

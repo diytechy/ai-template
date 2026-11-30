@@ -111,11 +111,13 @@ one checkout — a worker and an --interactive sitting both take it (one
 coordinator per checkout; the OS releases it on process death).
 
 Exit codes: 0 DONE · 2 preflight/config failure (incl. the inert unfilled
-slot) · 3 BLOCKED · 4 stall abort (work stall or an all-ERROR agent-unavailable
-run — the banner distinguishes them) · 5 WAITING on a rate limit · 6 iteration
-budget exhausted while still RUNNING · 7 NEEDS-OPERATOR (act, then re-run) · 8
-paused (the tracked docs/work/pause present — unpause and re-run to resume) · 9
-REVIEW-OWED · 11 RESTART with freshly imported coordinator code.
+slot), or a command line the parser refuses · 3 BLOCKED · 4 stall abort (work
+stall or an all-ERROR agent-unavailable run — the banner distinguishes them) ·
+5 WAITING on a rate limit · 6 iteration budget exhausted while still RUNNING ·
+7 NEEDS-OPERATOR (act, then re-run) · 8 paused (the tracked docs/work/pause
+present — unpause and re-run to resume) · 9 REVIEW-OWED · 11 RESTART with
+freshly imported coordinator code · 12 the lane's commit checks failed for the
+declared number of consecutive rounds.
 
 Preflight refuses to start iteration 1 when: the AGENT_CMD executable is
 missing (report, never a hang); the working directory is not a git repo; or
@@ -128,35 +130,21 @@ Component: CMP-008
 Contracts: IF-015, IF-253 — the interface seams this module declares (process.md
 §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-015: the unattended coordinator's effect on the repository it runs
-    in. A plain launch drives the claim / work / merge cycle by COMMITTING to
-    its own checkout and never pushing while the declared push policy is
-    `operator`, which is what ships — advancing the remote stays an operator act. A
-    per-checkout kernel advisory lock refuses a second coordinator in the same
-    worktree rather than letting two of them interleave commits. The stop is
-    always named by an exit code: 0 DONE, 2 preflight or config failure, 3
-    BLOCKED, 4 stall abort, 5 WAITING on a rate limit, 6 iteration budget
-    exhausted while still running, 7 NEEDS-OPERATOR, 8 paused on the tracked pause
-    file, 9 REVIEW-OWED, 11 RESTART after the imported Python source moves, 12
-    the commit-check failure cap when the lane's consecutive failed rounds reach
-    it, checked at run start for a resumed lane and after each recorded failure (10 remains
-    retired). A restart stops at the session/admission boundary and
-    preserves the branch evidence for a fresh launcher invocation. Preflight
-    refuses to start iteration 1 — rather than hanging or committing under a
-    wrong identity — when the agent executable is missing, the working directory
-    is not a git repository, or a privacy-checked repo's effective author email
-    is not in the exempt allowlist.
+Contract IF-015: the checkout the coordinator runs in, which it advances by its
+    own commits; the coordinator's stop, named by one exit code: 0 done · 2 a
+    preflight, configuration or command-line refusal · 3 blocked · 4 stall · 5
+    waiting on a usage limit · 6 iteration budget exhausted while still running
+    · 7 needs the operator · 8 paused · 9 review owed · 11 restart for moved
+    coordinator code · 12 the commit-check failure cap
 
-Contract IF-253: the per-model guardrails payloads a repository may vendor
-    beside its default core. A file `docs/guardrails/core.<substring>.md`, the
-    substring one or more characters, is a payload for every model whose name
-    contains that substring, matched case-insensitively as the guardrails policy
-    matches. When several match, the longest substring wins and equal lengths
-    fall to name order. The payload replaces `core.md` for that session: its
-    BEGIN/END KIT CORE block is injected when it carries one, else the whole
-    file. A session the policy does not guard reads no payload, and an
-    unreadable chosen file is treated as an absent core. The kit ships no
-    payload and names no model; the file names are the repository's.
+Contract IF-253: per-model guardrails payloads a repository may vendor beside
+    its default guardrails core: Markdown files, each named as the default core
+    is with a model-name substring of one or more characters before its
+    extension, each optionally carrying a block between KIT CORE begin and end
+    markers
+
+The payload file names, `docs/guardrails/core.<substring>.md`, are the
+repository's: the kit ships no payload and names no model (SR-223).
 """
 
 import argparse

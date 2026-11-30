@@ -96,41 +96,34 @@ Component: CMP-008
 Contracts: IF-296 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-296: the act assembler's call surface, which the coordinator's
-entry point consumes.
-    `owed_acts(root, verdict, rev="HEAD")` returns `(acts, None)`, where
-    `acts` is `{"amendment": {"reaccepts": [ids], "verdict": bool},
-    "first-acceptance": {"accepts": {registry: [ids]}}}` in that order, each
-    part present only when something is owed there, the amendment part also
-    carrying `"retires": [ids]`, the re-accepted ids absent from the committed
-    registries, only when one is owed, and the first-acceptance part
-    `"waiting": {id: [(parent, status)]}`, the owed flips that wait on an
-    unaccepted parent (never in `accepts`, which is empty only when every
-    flip waits beside an owed amendment), only when one waits, or
-    `(None, reason)` for
-    a verdict that is not committed at `rev`, has no binding there, records
-    a pending or failed outcome, is not valid against its binding, is of a
-    class that owes no act, owes no act, owes no act that can be taken
-    because every flip it still owes waits (each named with its parents),
-    or judged a row whose committed
-    state is inconsistent (named), a parent-first registry that cannot be
-    read or does not parse at `rev` (named) while a flip is owed,
-    or a held CLARITY row whose accepted text
-    differs from the identity the verdict's binding records for it - the
-    binding has no identity cell, a malformed one, does not name the row, or
-    names another digest (the row, the bound digest and the committed digest
-    named); `act_values(root, verdict, wi,
-    rev="HEAD")` is the act brief's slot values from it, and
-    `compose_act(root, verdict, wi, prompt_templates=None)` the act brief
-    filled from them at HEAD, an operator override under `ADJUDICATE-ACT`
-    winning, or `(None, reason)`; `left_owed(root, verdict, rev="HEAD")` is
-    None when `rev` carries every act the verdict authorizes in full, else
-    the acts still owed there, each waiting flip marked `waiting on` its
-    parents, or the derivation's refusal, and
-    `bound_brief(root, verdict, rev="HEAD")` the brief class a recorded,
-    actable verdict's binding records, or None. Reads git, the shipped
-    template and the repository's scripts layout (`agent_brief.scripts_dir`)
-    only; writes nothing.
+Contract IF-296: request: a repository root, a verdict path and a commit, the
+    head by default, and, for the act brief and its slot values, the work item
+    its commit trailer names; answer: the acts the verdict authorizes that the
+    commit does not carry in full, an amendment part, its rows to re-accept,
+    the retirements among them and whether the act names the verdict, before a
+    first-acceptance part, its rows to flip by registry and the owed flips that
+    wait on an unaccepted parent, each with its parents and their status, each
+    part present only when something is owed there; or the act brief's slot
+    values; or the act brief filled from them at the head; each of these, or a
+    refusal naming why; or none when the commit carries every authorized act in
+    full, else the acts still owed there, each waiting flip marked with its
+    parents, or the derivation's refusal; or the brief class a recorded,
+    actable verdict's binding records, or none
+
+The calls: `owed_acts(root, verdict, rev="HEAD")`, whose acts are
+`{"amendment": {"reaccepts": [ids], "verdict": bool, "retires": [ids]},
+"first-acceptance": {"accepts": {registry: [ids]}, "waiting": {id: [(parent,
+status)]}}}`; `act_values(root, verdict, wi, rev="HEAD")`; `compose_act(root,
+verdict, wi, prompt_templates=None)`; `left_owed(root, verdict, rev="HEAD")`;
+and `bound_brief(root, verdict, rev="HEAD")`. What each derives and refuses is
+LLR-338's. They read git, the shipped act template, whether the scripts
+directory holds the scaffold's check script (`agent_brief.scripts_dir`), and,
+for an absolute verdict path, that path and the root as the file system
+resolves them.
+
+An operator override wired under `ADJUDICATE-ACT`, when one is passed, wins
+over the shipped act template. They write
+nothing.
 """
 
 from __future__ import annotations

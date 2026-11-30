@@ -239,6 +239,47 @@ def test_an_empty_claim_refuses_before_the_lock(tmp_path, capsys):
         _assert_no_claim_state(root, head, "x", worktrees)
 
 
+def test_the_command_line_runs_each_command_at_its_root_with_its_defaults(
+    tmp_path, monkeypatch
+):
+    # One command against the root it is given, else the working directory;
+    # the refresh and the merge queue check at the tier they are given, else
+    # the full gate checks; the audit takes its window's base revision. The
+    # commands themselves are replaced, so only the command line is driven.
+    seen = []
+
+    def refresh(root, branch, tier):
+        seen.append(("refresh", root, branch, tier))
+        return "sha", None
+
+    def integrate(root, tier):
+        seen.append(("integrate", root, tier))
+        return 0
+
+    def audit(root, since):
+        seen.append(("audit", root, since))
+        return 0
+
+    monkeypatch.setattr(integ, "refresh", refresh)
+    monkeypatch.setattr(integ, "integrate", integrate)
+    monkeypatch.setattr(integ, "audit", audit)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    assert integ.main(["refresh", "--branch", "wi-401"]) == 0
+    assert integ.main(["--root", str(elsewhere), "integrate"]) == 0
+    assert integ.main(["integrate", "--tier", "smoke"]) == 0
+    assert integ.main(["audit", "--since", "abc1234"]) == 0
+    here = tmp_path.resolve()
+    assert seen == [
+        ("refresh", here, "wi-401", "all"),
+        ("integrate", elsewhere.resolve(), "all"),
+        ("integrate", here, "smoke"),
+        ("audit", here, "abc1234"),
+    ]
+
+
 def test_the_claim_subject_composes_one_id_only():
     # The claim writer composes one work item's subject; a list is a caller
     # error that fails loudly instead of writing a joined subject.
@@ -367,6 +408,37 @@ def test_claim_refuses_a_wi_that_is_not_on_the_ready_frontier(tmp_path, capsys):
     assert "not on the ready frontier" in capsys.readouterr().err
     assert (root / "docs" / "work" / "queued" / "WI-401-widget.md").is_file()
     assert "wi-401" not in _branches(root)
+
+
+@pytest.mark.parametrize("shape", ["none", "two", "no-frontmatter"])
+def test_the_claim_refuses_a_queued_spec_that_is_not_one_file_with_readable_frontmatter(
+    tmp_path, capsys, shape
+):
+    # The ladder's spec rung: the claimed id has exactly one queued spec and
+    # its frontmatter reads. None queued, two queued and one with no
+    # frontmatter each refuse by name, before anything is written.
+    root = claim_repo(tmp_path)
+    queued = root / "docs" / "work" / "queued"
+    wid, why = "WI-401", None
+    if shape == "none":
+        wid, why = "WI-402", "0 queued spec(s) match WI-402"
+    elif shape == "two":
+        twin = queued / "WI-401-copy.md"
+        twin.write_bytes((queued / "WI-401-widget.md").read_bytes())
+        why = "2 queued specs carry WI-401"
+    else:
+        (queued / "WI-401-widget.md").write_text(
+            "no frontmatter here\n", encoding="utf-8", newline="\n"
+        )
+        why = "no +++ frontmatter"
+    if shape != "none":
+        _commit(root, "the queued spec, " + shape, when=T_VERDICT)
+    head = _rev(root, "HEAD")
+
+    assert integ.claim(root, wid, wid.lower()) == 1
+    assert why in capsys.readouterr().err
+    assert _rev(root, "HEAD") == head
+    assert wid.lower() not in _branches(root)
 
 
 def test_claim_moves_the_spec_commits_the_trunk_and_cuts_the_branch(tmp_path, capsys):
@@ -1077,3 +1149,68 @@ def test_the_git_dependency_is_declared_for_this_module():
     # declared gate (conftest.ENV_GATES) is what makes that skip COUNTED in the
     # terminal summary rather than invisible (WI-326).
     assert shutil.which("git"), "the module-level env gate should have skipped"
+
+
+def test_the_landing_checks_run_every_step_concurrently_and_read_fail_closed(
+    tmp_path, monkeypatch
+):
+    # The declared checks run at the tier asked for with their independent
+    # steps concurrent, and are read fail-closed: a clean exit passes, while a
+    # nonzero exit or any skipped step refuses. The checks' own process is
+    # replaced, so only the command and its reading are under test.
+    argvs = []
+    answers = iter(
+        [
+            (0, "  PASS  lint  0.1s\n"),
+            (0, "  PASS  lint  0.1s\n  SKIP  okf  absent\n"),
+            (1, "  FAIL  lint  exit 1\n"),
+        ]
+    )
+
+    def run(argv, where):
+        argvs.append(list(argv))
+        return next(answers)
+
+    monkeypatch.setattr(integ, "_run", run)
+    monkeypatch.setattr(
+        integ, "_branch_tree_script", lambda wt, root, name: tmp_path / name
+    )
+    monkeypatch.setattr(integ.ac, "harness_python", lambda root: "python")
+
+    ok, _out, why = integ._run_landing_checks(tmp_path, tmp_path, "smoke")
+    assert ok and why == "checks PASS (1 steps, tier smoke)", why
+    assert argvs[0][2:6] == ["--jobs", "0", "--tier", "smoke"], argvs[0]
+    ok, _out, why = integ._run_landing_checks(tmp_path, tmp_path, "smoke")
+    assert not ok and "SKIP" in why and "okf" in why, why
+    ok, _out, why = integ._run_landing_checks(tmp_path, tmp_path, "smoke")
+    assert not ok and why == "checks exit 1", why
+
+
+def test_a_refused_branch_stops_the_queue_before_the_next(
+    tmp_path, monkeypatch, capsys
+):
+    # The queue takes every finished claimed branch in turn, and a branch the
+    # slot refuses stops it there: the next branch is never composed and the
+    # window audit never runs. In process, with the slot's lock, its reads and
+    # each branch's merge replaced, so no lock descriptor is taken.
+    calls, refusing = [], []
+    monkeypatch.setattr(integ._kitcommit_hooks, "hooks_refusal", lambda root: None)
+    monkeypatch.setattr(integ.ac, "substantive_working_tree_dirty", lambda root: False)
+    monkeypatch.setattr(integ.ac, "release_lock", lambda: None)
+    monkeypatch.setattr(integ, "_slot", lambda root: None)
+    monkeypatch.setattr(integ, "_head", lambda root: "base")
+    monkeypatch.setattr(integ, "finished_branches", lambda root: ["wi-401", "wi-402"])
+    monkeypatch.setattr(integ, "audit", lambda root, since: calls.append("audit") or 0)
+
+    def one(root, branch, tier, held=None):
+        calls.append(branch)
+        return "{} refused".format(branch) if branch in refusing else None
+
+    monkeypatch.setattr(integ, "integrate_one", one)
+    assert integ.integrate(tmp_path, "smoke") == 0
+    assert calls == ["wi-401", "wi-402", "audit"]
+    calls.clear()
+    refusing.append("wi-401")
+    assert integ.integrate(tmp_path, "smoke") == 1
+    assert calls == ["wi-401"]
+    assert "wi-401 refused" in capsys.readouterr().err

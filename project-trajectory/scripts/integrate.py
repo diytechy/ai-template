@@ -118,58 +118,32 @@ verdict's last commit on the branch must be no older than the branch's last
 non-review, non-fragment WORK commit (the disposable refresh is peeled off
 first — mechanical bookkeeping must not stale an honest APPROVE).
 
-Never pushes; the trunk only ever moves inside the slot, to a branch whose
-own checks passed on this exact tree.
+Never pushes. The claim's bookkeeping commit advances the trunk under the
+dispatch lock, outside the slot; inside the slot the trunk moves only to a
+branch whose own checks passed on this exact tree, then by the intake mint
+that follows it.
 
 Component: CMP-008
 
 Contracts: IF-080, IF-154 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-080: this module's CLI is the local integration seam, and each
-    subcommand's refusal is the contract. `claim` performs the serial trunk
-    claim — a queued spec moves to `docs/work/active/<branch>/` in one
-    bookkeeping commit and the branch is cut from that commit — refusing
-    before it writes anything on a declared pause, a dirty path it must write,
-    an existing branch, an unsafe branch name, a non-ordinary spec or an
-    off-frontier row. The operator's notes (the operator-only paths) are never
-    rewritten: the move's relink passes them by, so they are never a path the
-    claim must write and never a reason it refuses.
-    `refresh` runs the station refresh on a claimed branch, refusing before
-    its checks an undeclared expected-failure marker or a tree whose test files hold it, naming
-    each file and its count. `record-checks` commits a
-    lane's staged work carrying a `commit` record, refusing before any
-    checks run on missing hooks, an undeclared commit checks or expected-failure marker, a
-    worktree that holds work the index does not, or a test file whose expected-failure
-    marker count rose outside the round's test set or fell without the lane's
-    last commit record over the same set naming it, and committing nothing on
-    failing checks or a named test's failure. `integrate` is the
-    serial fail-closed merge queue: a `--no-ff` merge onto a candidate
-    worktree, the trunk step folded in, then the DECLARED checks on the composed
-    tree — a missing or empty declaration, or any SKIP in it, refuses — and
-    the verdict gate with git-derived freshness before the fast-forward-only
-    trunk advance; a lane whose changed Done-when no verdict or operator ruling
-    binds is refused (WI-841). `done-when-hold` refuses a staged close of such
-    a lane (the pre-commit hook's step), and on trunk any staged change of a
-    claim copy's Done-when no verdict or ruling binds (WI-921); an index
-    delta or a current branch git cannot read is refused too, naming why.
-    `audit` is the non-merge
-    product-commit window check. The
-    trunk only ever moves inside the slot, to a branch whose own checks passed on
-    exactly the tree being advanced, and nothing here ever pushes. Every
-    subcommand exits nonzero on refusal with the reason named; the caller
-    needs no other channel to know what happened.
-Contract IF-154: the argv surface, one required subcommand deep. `--root`
-    (default the cwd) precedes the subcommand; `claim` requires `--wi` (exactly
-    one id; an empty value or a list in any separator is refused by name) and
-    `--branch`; `refresh` requires `--branch` and
-    takes `--tier` (default `all`, the full gate checks); `record-checks` requires
-    `--branch` and `--checks commit` and takes `--message-file`, and its tests are
-    the row's derived set, never an argument; `integrate` takes
-    `--tier` alone and drains every finished claimed branch there is;
-    `done-when-hold` takes nothing and judges the index; `audit`
-    requires `--since`, the window's base revision. Nothing here accepts a
-    remote, push or force option: the only repository it can move is `--root`.
+Contract IF-080: each command (claim, refresh, record-checks, integrate,
+    done-when-hold, audit): 0 done, or nothing to do · 1 refused, flagged or
+    left incomplete, the reason named on the error stream · 2 a command line
+    the parser refuses
+
+What each command does and when it refuses is LLR-140's; the record-checks
+route's refusals are LLR-207's and LLR-368's, and the Done-when hold's
+LLR-307's and LLR-309's.
+
+Contract IF-154: [--root DIR] before one required command: claim --wi ID
+    --branch NAME, ID one work-item id; refresh --branch NAME [--tier TIER];
+    record-checks --branch NAME --checks commit [--message-file PATH];
+    integrate [--tier TIER]; done-when-hold, taking no argument; or audit
+    --since REV; no remote, push or force option
+
+What each command and option does, and the defaults, are LLR-140's.
 
 This module as the library its three siblings drive
 in-process, the same ladder the CLI drives with no argv between. The

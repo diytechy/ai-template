@@ -44,24 +44,28 @@ Component: CMP-008
 Contracts: IF-303, IF-304 - the seams this module declares (process.md §8;
 rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-303: the adoption record, as calls the close and the lane-commit
-    walk make. `tree_specs(root, rev)` lists the work specs in the tree of
-    `rev` as `(relpath, read)` entries, `read()` the spec's strict UTF-8
-    text; `validate_at(root, rev, title, owes, adoptions)` returns
-    `(record, refusal)`, the record the request's validated ids in block
-    order, validated in the tree of `rev`; `commit_adoption_record_lines(root,
-    rev)` returns one refusal line per record change the commit `rev` makes
-    against its parents that only the close may make, `[]` when it makes
-    none. The operator reads named git trees and writes nothing.
+Contract IF-303: request: a repository root and a commit; or a root, a commit,
+    a row's title, whether it is a disposition row's and its adoption requests;
+    or a root and one commit; answer: the work specifications in that commit's
+    tree, each a path with a reader of its strict UTF-8 text; or the request's
+    ids validated in that tree, in block order, as the record, none with no
+    adoption, or a refusal; or one refusal line per adoption-record change the
+    commit makes against its parents that only the close may make, none when it
+    makes none
 
-Contract IF-304: the adoption-record step, as a command.
-    `adoption_record.py [--root <dir>]` judges the commit being made in the
-    checkout at `<dir>` (default: the working directory): the index against
-    HEAD, and against MERGE_HEAD while a merge is in progress, and, on a
-    squash landing, each lane commit it carries. It prints one step line,
-    `FAIL` with each refusal or `ok`, and exits 1 when any record change is
-    refused, else 0. It writes nothing. `check.py` runs it as the built-in
-    `adoption-record` step.
+`tree_specs(root, rev)`, `validate_at(root, rev, title, owes, adoptions)` and
+`commit_adoption_record_lines(root, rev)`: the calls the close and the
+lane-commit walk make. They read named git trees and write nothing. What a
+record change may be is LLR-345's; what an adoption validates against is
+LLR-335's.
+
+Contract IF-304: invoked with an optional root option taking a checkout
+    directory: 0 no record change is refused · 1 a record change is refused · 2
+    a command line the parser refuses
+
+Usage: `adoption_record.py [--root <dir>]`; `check.py` runs it as the built-in
+`adoption-record` step. It writes nothing.
+What it judges and refuses is LLR-345's.
 
 Usage:
     python scripts/adoption_record.py [--root DIR]

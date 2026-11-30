@@ -140,6 +140,20 @@ def test_a_plan_the_coverage_gate_fails_never_passes(tmp_path):
     assert not (lane / pp.record_path(WI)).exists()
 
 
+def test_a_pass_record_is_refused_once_the_plans_delta_reads_beyond(tmp_path):
+    """Implements: TC-333"""
+    # The pass form applies the plan gate's own record checks: a plan whose
+    # delta reads beyond never passes, whatever its critique said.
+    lane, sha = planned(tmp_path)
+    rb.file_plan_critique(lane, WI, critique_text(sha), sha)
+    commit(lane, "critique")
+    write(lane, pp.plan_path(WI), PLAN.replace("DELTA: none", "DELTA: beyond"))
+    commit(lane, "beyond")
+    with pytest.raises(rb.BriefError, match="which never passes"):
+        rb.write_pass(lane, WI)
+    assert not (lane / pp.record_path(WI)).exists()
+
+
 def test_a_minor_only_change_request_passes(tmp_path):
     """Implements: TC-333"""
     lane, sha = planned(tmp_path)
@@ -212,7 +226,7 @@ def blocking(text):
 
 
 def test_at_the_cap_a_recorded_dismissal_of_every_blocking_finding_passes(tmp_path):
-    """Implements: TC-333"""
+    """Implements: TC-333, TC-367"""
     lane, _sha = cap(tmp_path)
     assert rb.write_pass(lane, WI, VERDICT).is_file()
     assert staged(lane) == []
@@ -287,7 +301,7 @@ def test_at_the_cap_a_major_after_a_minor_is_disputed_under_its_own_number(tmp_p
 
 
 def test_at_the_cap_two_blocking_findings_with_one_dismissed_are_refused(tmp_path):
-    """Implements: TC-333"""
+    """Implements: TC-333, TC-367"""
     ruling = "RULING: F1 DISMISS refuted yes\nRULING: F2 FIX the plan needs it"
     lane, _sha = cap(tmp_path, ruling, second=(MAJOR, MAJOR2))
     with pytest.raises(rb.BriefError, match="F2: the dispute verdict rules it FIX"):
@@ -351,6 +365,18 @@ def test_the_plan_critique_renders_over_the_committed_plan_and_its_coverage(tmp_
     assert "Plan decomposition" in brief
 
 
+def test_the_first_plan_critique_refuses_a_plan_the_coverage_gate_fails(tmp_path):
+    """Implements: TC-333"""
+    lane, sha = planned(tmp_path, PLAN.replace("| D2 |", "| SR-001 |"))
+    out = tmp_path / "out" / "brief.md"
+    argv = ["critique", "--plan", "--root", str(lane), "--wi", WI, "--sha", sha]
+    argv += ["--rubric", RUBRIC, "--scratch", str(tmp_path / "s"), "--out", str(out)]
+    assert rb.main(argv) == 2
+    assert not out.exists()
+    with pytest.raises(rb.BriefError, match="coverage gate"):
+        rb.render_plan_critique(lane, WI, RUBRIC, sha, str(tmp_path / "s"))
+
+
 # The reachability gate every severity site states in one wording, after its
 # own BLOCKER-or-MAJOR clause; its home is PROCESS.md §6 "Review threat model".
 REACH_GATE = (
@@ -374,6 +400,19 @@ def test_the_plan_critique_brief_ties_severity_to_reachability(tmp_path):
         "a BLOCKER or MAJOR states a defect in the plan that would reasonably "
         "cost a build or review round in normal use, and " + REACH_GATE
     ) in flat
+
+
+def test_the_plan_critique_writes_its_coverage_report_under_the_scratch_area(
+    tmp_path,
+):
+    """Implements: TC-333"""
+    lane, sha = planned(tmp_path)
+    scratch = tmp_path / "s"
+    brief, verdict = rb.render_plan_critique(lane, WI, RUBRIC, sha, str(scratch))
+    report = scratch / "WI-950-plan-coverage-1.md"
+    assert report.is_file()
+    assert report.read_text(encoding="utf-8").strip() in brief
+    assert verdict == "{}/WI-950-plan-critique-1.md".format(scratch.as_posix())
 
 
 def test_the_second_plan_critique_is_in_convergence_and_never_sees_the_first(tmp_path):

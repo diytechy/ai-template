@@ -26,16 +26,27 @@ Contracts: IF-294 - adoption request, record and listing calls from intake,
 handback and adoption_record (process.md §8; row of record in
 docs/requirements/interfaces.toml).
 
-Contract IF-294: `parse_block(data, at)`, `disposed_id(title,
-    disposition=True)` and `record_ids(data, where)` return `(value,
-    refusal)`; `row_refusal(specs, adopted, disposed)` judges a
-    caller-supplied listing of `(relpath, read)` entries and returns a
-    refusal string or None; `record_change(parents, record, request, moved,
-    close, invalid)`, `parents` one `(record, request)` pair per parent,
-    returns a refusal string or None for one spec's record across one
-    commit. These calls parse the adoption block, the event identity and the
-    record, and judge caller-supplied open specifications. They write no state and invoke no git; LLR-335 owns the
-    eligibility rule and LLR-345 the commit rule they serve.
+Contract IF-294: request: an adoption block's parsed data and where it sits; or
+    a row's title and whether it is a disposition row's; or a specification's
+    parsed front matter and where it sits; or a listing of specifications, each
+    a path and a reader of its text, with an adopted id and the disposed row;
+    or one record and request per parent with the commit's record and request,
+    whether the specification moved into the completed-work folder, whether the
+    commit is the close's own and the validation's refusal; answer: the adopted
+    id, the disposed row's id or the recorded ids, none where no record is
+    held, or a refusal in its place; or a refusal, or none when the listing
+    accepts the adoption; or the refusal for that specification's record across
+    the commit, or none
+
+`parse_block(data, at)`, `disposed_id(title, disposition=True)` and
+`record_ids(data, where)` return `(value, refusal)`; `row_refusal(specs,
+adopted, disposed)` judges a caller-supplied listing of `(relpath, read)`
+entries; `record_change(parents, record, request, moved, close, invalid)` takes
+one `(record, request)` pair per parent. They write no state and invoke no git
+themselves; the `read` a caller supplies in the listing may (the adoption
+record's validation supplies one that reads a spec out of a commit's tree with
+`git show`). LLR-335 owns the eligibility rule and LLR-345 the commit rule they
+serve.
 """
 
 import re

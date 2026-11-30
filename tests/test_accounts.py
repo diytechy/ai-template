@@ -819,6 +819,30 @@ def test_the_signin_probe_names_an_ambient_or_unresolved_entry(tmp_path, capsys)
     assert lines[0].startswith("signin [-] unresolved: unknown (")
 
 
+def test_the_sign_in_reading_creates_no_home_and_launches_no_session(
+    tmp_path, config_dir, monkeypatch, capsys
+):
+    """The sign-in reading, for a token account and for a login account whose
+    home is absent, launches no model session and creates no account home.
+
+    Implements: TC-365
+    """
+    _docs(tmp_path, enabled=["CLAUDE-A@TOK", "CLAUDE-A@HOME2"])
+    monkeypatch.delenv("TEST_TOKEN_FILE_798", raising=False)
+
+    def launched(*args, **kwargs):
+        raise AssertionError("the sign-in reading launched a session")
+
+    # The service module the coordinator's command itself reaches (the
+    # suite's loaded copy is another instance).
+    monkeypatch.setattr(coord.session_service, "run_session", launched)
+    monkeypatch.setattr(coord.session_service, "call", launched)
+    for entry, account in (("CLAUDE-A@TOK", "TOK"), ("CLAUDE-A@HOME2", "HOME2")):
+        lines = _signin(tmp_path, entry, capsys)
+        assert lines[0].startswith("signin [{}] ".format(account)), lines
+        assert not _home(config_dir, account).exists(), account
+
+
 @pytest.mark.parametrize(
     "code,text,expected",
     [

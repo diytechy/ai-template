@@ -2467,6 +2467,42 @@ def test_the_census_mints_gap_rows_and_dedupes_on_rerun(tmp_path):
     assert again == []
 
 
+def test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout(
+    tmp_path, monkeypatch
+):
+    """The mint is all or nothing: when the converter refuses its second row,
+    the first row, written beside it, is not filed either, no commit is made
+    and the checkout is left as it was.
+
+    Implements: TC-145
+    """
+    root = git_repo(tmp_path)
+    write_sr(root)
+    (root / "docs" / "work" / "queued").mkdir(parents=True)
+    head = _rev(root)
+    status = _git(root, "status", "--porcelain")
+    real = intake.wi_convert.write_spec_file
+    written = []
+
+    def refusing(work_dir, row):
+        if written:
+            raise intake.wi_convert.ConvertError("a row the converter refuses")
+        written.append(row["WI-ID"])
+        return real(work_dir, row)
+
+    monkeypatch.setattr(intake.wi_convert, "write_spec_file", refusing)
+    census = [
+        "SR-001 is not Accepted (Status=Drafted)",
+        "SN SN-002 is a draft need (unaccepted)",
+    ]
+    minted, refusal = intake.mint_gap_rows(root, census)
+    assert minted == [] and refusal and "could not write" in refusal, refusal
+    assert written, "the first row was written before the second was refused"
+    assert _rev(root) == head
+    assert queued_rows(root) == {}
+    assert _git(root, "status", "--porcelain") == status
+
+
 # --- the gate-policy arms (ruled decision 2, operator 2026-07-31; §A8) ------------
 
 
@@ -3106,6 +3142,7 @@ def test_a_range_sweep_run_twice_mints_nothing_the_second_time(tmp_path, capsys)
 
 
 def test_with_terminal_asks_the_terminal_scan_back(tmp_path):
+    """Implements: TC-261"""
     root, before, after = sweep_repo(tmp_path)
     assert _sweep(root, "--before", before, "--after", after, "--with-terminal") == 0
     assert len(_adjudications(root)) == 2
@@ -3125,6 +3162,30 @@ def test_a_bare_sweep_still_walks_the_terminal_folders(tmp_path, capsys):
     assert _sweep(root) == 0
     assert "sweep minted 1 row(s)." in capsys.readouterr().out
     assert any("work/partial/WI-005" in ref for ref in _minted_specrefs(root))
+
+
+def test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why(
+    tmp_path, capsys
+):
+    """A range sweep whose mint refuses (an uncommitted edit to a path the
+    mint must write) mints nothing and exits 1, its reason on standard error
+    after the intake's name, as a refused named-row sweep's reason is.
+
+    Implements: TC-261
+    """
+    root, before, after = sweep_repo(tmp_path)
+    head = _rev(root)
+    mark = root / "docs" / "id-watermark"
+    mark.write_text(mark.read_text(encoding="utf-8") + "# edit\n", encoding="utf-8")
+    capsys.readouterr()
+    assert _sweep(root, "--before", before, "--after", after) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("intake: ") and "id-watermark" in err, err
+    assert _rev(root) == head and _adjudications(root) == []
+    assert _sweep(root, "--branch", "wi-005", "--merged", "WI-005") == 1
+    err = capsys.readouterr().err
+    assert err.startswith("intake: ") and "--merged" in err, err
+    assert _rev(root) == head
 
 
 # --- `sweep --merged`: the merge-slot intake for a merge the slot did not make --

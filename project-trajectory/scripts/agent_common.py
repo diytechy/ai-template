@@ -24,7 +24,7 @@ surface is unchanged. Stdlib only, Python 3.11+, Windows/POSIX.
 
 Component: CMP-008
 
-Contracts: IF-189, IF-224 — the interface seams this module declares
+Contracts: IF-179, IF-189, IF-224 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
 The shared coordinator primitives the session engine and the
@@ -47,19 +47,31 @@ run-state write. The names
 were extracted verbatim and `agent_loop` re-exports every historical one, so
 this layer adds a home without changing a public surface.
 
-Contract IF-189: `default_base(root)`, the integration base a claimed branch's
-    change is read from by the per-change readability report: the merge base of
-    HEAD with the declared trunk, in a single checkout as in a linked worktree;
-    HEAD on an unrelated history, None on an unborn HEAD — which the caller
-    treats as an unreadable change rather than an empty one; and
-    `TrunkUndeclared` when the trunk's declaration cannot be read.
-Contract IF-224: `operator_accepts_spine(docs, registry)`, read by the operator's
-    acceptance brief to set apart the owing chains the operator-acceptance dial
-    releases to an adjudicator: True (held) for a spine registry whose rung the
-    dial holds and for one no rung map names, False for a released one. The
-    brief asks it once per spine tier per rendering and keeps no rung table of
-    its own. The intake mint asks it once per row a sitting ruled MEANING, so
-    each row is read at its own rung.
+Contract IF-179: request: a repository root and a git argument list, or a
+    repository root alone; answer: git's exit code and its output, git's error
+    output joined after it when the exit code is not zero; or the declared
+    trunk's name, or a refusal naming the declaration and the line to write
+
+`git(root, *args)` runs git in the repository and returns `(returncode, text)`;
+`trunk_name(root)` returns the declared trunk's name or raises
+`TrunkUndeclared`.
+
+Contract IF-189: request: a repository root; answer: the commit the checkout's
+    tip last shares with the declared trunk, the checkout's own tip when they
+    share none, or none on a checkout with no commit; or a refusal naming the
+    trunk's declaration
+
+`default_base(root)`; the per-change readability report reads a claimed
+branch's change from it and treats None as an unreadable change rather than an
+empty one. `TrunkUndeclared` is the refusal.
+
+Contract IF-224: request: a documentation directory and a spine registry's path
+    or name; answer: whether the declared operator-acceptance level holds that
+    registry's rows for the operator, held or released
+
+`operator_accepts_spine(docs, registry)`, True meaning held. The intake mint
+asks it once per row a sitting ruled MEANING, so each row is read at its own
+rung.
 """
 
 import hashlib

@@ -148,6 +148,20 @@ def test_a_named_input_that_is_not_there_refuses(tmp_path):
         rb.render_review(root, rb.dataclasses.replace(_round(), wi="WI-901"))
 
 
+def test_a_named_review_rubric_renders_in_the_brief(tmp_path):
+    """Implements: TC-333"""
+    root = _lane(tmp_path)
+    rubric = root / "docs" / "rubrics" / "review.md"
+    rubric.parent.mkdir(parents=True)
+    rubric.write_text(
+        "# Rubric\n\nR1 - each finding names its anchor.\n", encoding="utf-8"
+    )
+    text, _verdict = rb.render_review(root, _round(rubric="docs/rubrics/review.md"))
+    assert "review rubric for this round: `docs/rubrics/review.md`" in text
+    plain, _verdict = rb.render_review(root, _round())
+    assert "review rubric for this round" not in plain
+
+
 def _derives_a_set(monkeypatch):
     """The row's set as a stand-in: the real derivation is pinned in
     `tests/test_review_brief_git.py` and `tests/test_review_set.py`."""
@@ -633,6 +647,31 @@ def test_the_critique_render_refuses_a_missing_spec(tmp_path):
     rubric.write_text("# Rubric\n\nS1 - one.\n", encoding="utf-8")
     with pytest.raises(rb.BriefError, match="no spec for WI-901"):
         rb.render_critique(root, "WI-901", "docs/rubric.md", "C:/scratch/c.md")
+
+
+def test_the_scope_critique_refuses_an_unfilled_slot_and_writes_no_brief(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-333"""
+    # The critique render is as strict as the review render: a template slot
+    # it does not fill stops the brief.
+    root = _lane(tmp_path)
+    rubric = root / "docs" / "rubric.md"
+    rubric.write_text("# Rubric\n\nS1 - one.\n", encoding="utf-8")
+    real = rb.prompts.load
+
+    def with_extra_slot(key, override=None):
+        return real(key, override) + "\n{critic_budget}"
+
+    monkeypatch.setattr(rb.prompts, "load", with_extra_slot)
+    with pytest.raises(rb.prompts.PromptError, match="unfilled slot.*critic_budget"):
+        rb.render_critique(root, "WI-900", "docs/rubric.md", "C:/scratch/c.md")
+    out = tmp_path / "brief.md"
+    argv = ["critique", "--root", str(root), "--wi", "WI-900"]
+    argv += ["--rubric", "docs/rubric.md", "--scratch", "C:/scratch", "--out", str(out)]
+    assert rb.main(argv) == 2
+    assert "critic_budget" in capsys.readouterr().err
+    assert not out.exists()
 
 
 def test_the_reviewer_prompts_trunk_slot_renders_the_declared_name(tmp_path):

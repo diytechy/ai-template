@@ -121,6 +121,33 @@ def test_a_session_with_nested_agents_yields_four_invocations_with_their_identit
     assert read.refusals == () and read.absent == ()
 
 
+def _home_tree(home):
+    """Every path under `home` with whether it is a directory and its bytes."""
+    return {
+        p.relative_to(home).as_posix(): (
+            p.is_dir(),
+            b"" if p.is_dir() else p.read_bytes(),
+        )
+        for p in sorted(home.rglob("*"))
+    }
+
+
+def test_reading_a_session_writes_nothing_under_the_claude_home(tmp_path):
+    """Both fixture sessions are read, the nested one and the chain, so every
+    path of the reader runs (the session's own transcript, sub-agent
+    transcripts and metas, finish notices); afterwards the home holds the same
+    files and directories with the same bytes, and nothing beside them.
+
+    Implements: TC-386
+    """
+    home = fx.home_copy(tmp_path)
+    before = _home_tree(home)
+    assert len(_read(home).invocations) == 4
+    assert len(_read(home, fx.CHAIN).invocations) == 4
+    assert _home_tree(home) == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["claude-home"]
+
+
 def test_each_invocation_usage_is_its_unique_message_sum(tmp_path):
     """Implements: TC-387"""
     home = fx.home_copy(tmp_path)
@@ -169,6 +196,31 @@ def test_a_repeated_record_adds_nothing(tmp_path):
     inv = _inv(home, fx.A23)
     assert fx.four(_usage(inv)) == NESTED_USAGE[fx.A23][0]
     assert len(inv.messages) == 5
+
+
+def test_messages_are_ordered_by_their_first_appearance(tmp_path):
+    """The first message's stop record is moved to the end of the transcript,
+    after every later message: by first appearance the message still comes
+    first, by last appearance it would come last, and it is still counted
+    once, at its last record.
+
+    Implements: TC-387
+    """
+    home = fx.home_copy(tmp_path)
+    path = fx.transcript(home, fx.NESTED, fx.A23)
+    order = [m.id for m in _inv(home, fx.A23).messages]
+    lines = fx.read_lines(path)
+    at = next(
+        i
+        for i, line in enumerate(lines)
+        if json.loads(line).get("type") == "assistant"
+        and json.loads(line)["message"]["id"] == order[0]
+        and json.loads(line)["message"]["stop_reason"]
+    )
+    fx.write_lines(path, lines[:at] + lines[at + 1 :] + [lines[at]])
+    inv = _inv(home, fx.A23)
+    assert [m.id for m in inv.messages] == order
+    assert fx.four(_usage(inv)) == NESTED_USAGE[fx.A23][0]
 
 
 def test_the_parents_tool_result_summary_is_never_read(tmp_path):

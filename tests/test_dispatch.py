@@ -1572,6 +1572,7 @@ def test_a_preflight_refusal_parks_the_lane_instead_of_committing_its_residue(
 def test_a_code_restart_parks_the_assignment_without_a_handback(
     tmp_path, capfd, monkeypatch
 ):
+    """Implements: TC-028"""
     root = parked_repo(tmp_path)
     worker = Recorder(outcomes=(drv.ac.EXIT_RESTART,))
     monkeypatch.setattr(drv.ac, "running_scripts_moved", lambda: False)
@@ -1587,6 +1588,7 @@ def test_a_code_restart_parks_the_assignment_without_a_handback(
 
 
 def test_code_drift_stops_before_a_new_claim(tmp_path, monkeypatch):
+    """Implements: TC-028"""
     root = git_repo(tmp_path)
     queued = write_spec(root, "queued", "WI-401", specref="seed.txt")
     _commit(root, "file WI-401", when=T_CODE)
@@ -1604,6 +1606,7 @@ def test_code_drift_stops_before_a_new_claim(tmp_path, monkeypatch):
 def test_restart_drain_preserves_other_finished_lane_for_fresh_code(
     tmp_path, monkeypatch
 ):
+    """Implements: TC-028"""
     root = git_repo(tmp_path)
     for wid in ("WI-401", "WI-402"):
         write_spec(root, "queued", wid, specref="seed.txt")

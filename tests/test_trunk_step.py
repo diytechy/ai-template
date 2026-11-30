@@ -20,6 +20,7 @@ Implements: TC-060
 import subprocess
 
 from conftest import load_script, pin_autocrlf
+import pytest
 
 ts = load_script("trunk_step")
 
@@ -278,6 +279,34 @@ def test_the_step_runs_the_operations_it_is_asked_for_compile_first(tmp_path, ca
     captured = capsys.readouterr()
     assert "WI-13-uncommitted.md" in captured.err
     assert "regen" not in captured.out
+
+
+def test_given_no_root_the_step_runs_in_the_working_directory(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-130"""
+    # The step runs against the repository root it is given, else the working
+    # directory: no root is given here, and the working directory's committed
+    # fragment is the one the compile plans.
+    root = repo(tmp_path)
+    fragment(root, "WI-16-here.md", "## WI-16 — here\n", when=1_000_100)
+    monkeypatch.chdir(root)
+    assert ts.main(["--dry-run", "--compile-log"]) == 0
+    assert "WI-16-here.md" in capsys.readouterr().out
+
+
+def test_a_command_line_the_step_cannot_parse_exits_2(tmp_path, capsys):
+    """Implements: TC-130"""
+    # A command line the parser refuses is a usage error, exit 2, apart from
+    # an operation's failure (exit 1): nothing is compiled or regenerated.
+    root = repo(tmp_path)
+    fragment(root, "WI-17-kept.md", "## WI-17 — kept\n", when=1_000_100)
+    with pytest.raises(SystemExit) as exc:
+        ts.main(["--root", str(root), "--compile-only"])
+    assert exc.value.code == 2
+    assert "usage:" in capsys.readouterr().err
+    assert log_text(root) == SEED_LOG
+    assert len(ts.fragment_paths(root)) == 1
 
 
 def test_fragments_added_by_one_commit_fold_in_file_name_order(tmp_path):

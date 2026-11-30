@@ -60,18 +60,16 @@ Component: CMP-008
 Contracts: IF-093 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-093: the terminal-outcome vocabulary as CONSTANTS a render may
-    import. `OUTCOME_DIRS` is the immutable mapping of declaring `docs/work/`
-    status directory to the outcome it asserts — `complete` -> MERGED,
-    `cancelled` -> CANCELLED, `partial` -> PARTIAL — and only those three: the
-    open folders are absent on purpose, so a lane closing into one names no
-    outcome and the merge slot refuses it. `CHECKS_PASSED` is the passed-checks
-    record's label the refresh and `record-checks` share. Constants only — no call into a
-    service, no write — and the module depends on nothing else in `scripts/`, which is what
-    lets a view read the vocabulary without importing the coordinator that
-    claims lanes, merges branches and moves specs. It is the same table the
-    merge slot classifies a finished lane by, so the picture and the decision
-    cannot drift apart.
+Contract IF-093: request: one import of the station's outcome vocabulary;
+    answer: a read-only mapping from each of the three terminal status
+    directories to the outcome it asserts (complete to merged, cancelled to
+    cancelled, partial to partial), no open directory among them, and the
+    passed-checks record's label
+
+The two names are `OUTCOME_DIRS` and `CHECKS_PASSED`. How the merge slot
+classifies a finished lane by the mapping is LLR-140's; that the package
+imports no sibling is LLR-181's. Importing the vocabulary calls no service and
+writes nothing.
 """
 
 from __future__ import annotations

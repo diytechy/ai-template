@@ -16,49 +16,47 @@ Component: CMP-008
 Contracts: IF-287 - the seam this module declares (process.md §8; row of
 record in docs/requirements/interfaces.toml).
 
-Contract IF-287: a combined sitting's grammar. `SITTING` is the brief class and
-    `KINDS` the kinds it composes, in section order; `scopes(tokens)` returns
-    `({kind: [ids]}, [malformed tokens])` for `<kind>:<id>` tokens;
-    `sections(text)` returns `[(kind, section text)]` in file order for a
-    verdict's `## <kind>` headings, `[]` for a single-kind verdict;
-    `claim_scope(meta)` is the ONE reader of a claimed row's brief and scope,
-    `(brief, {kind: [ids]}, [malformed tokens])`, normalized by
-    `declared_brief`/`scope_tokens` exactly as the adjudication route reads
-    them; `brief_scope(meta, kind)` is its ids for one kind, `bounds_acts(meta)`
-    whether the row bounds its lane's acts, and `malformed_refusal(metas)` the
-    merge's refusal of a malformed combined scope; `own_section(text,
-    kind, keyword)` is one kind's own part of a verdict, or None when that is
-    ambiguous; `GRAMMAR` holds the machine line of each kind it composes
-    and its own `SITTING:` line; `parse(text, brief, kinds)` is the ONE
-    parser of a verdict file into `{kind: (label, fields)}` (exactly one
-    complete machine line per kind; a combined sitting judged against its
-    requested kinds), which the coordinator's verdict check and the Done-when
-    holds both consume; `requested_path`/`render_requested`/`read_requested`
-    are the binding of a sitting's requested kinds beside its verdict;
-    `write_binding` is its one writer and `recorded`/`recorded_at` the one
-    reader every consumer of a verdict goes through (round 11). A binding may
-    also carry the identity cell, `rows = <ID>=sha256:<16 lowercase hex>`
-    joined by `;`, naming each row its brief showed with the digest of that
-    row's accepted text: `render_requested(..., identities)` and
-    `write_binding(..., identities)` write it only when identities are given,
-    `read_requested` ignores it, `read_identities(text)` returns
-    `({id: digest}, None)`, or `(None, reason)` for no cell, a malformed
-    token or a repeated id, and `recorded_identities(root, rev, verdict)` is
-    the one reader of a RECORDED verdict's bound identities, `(None,
-    reason)` for a verdict `recorded_at` does not read as recorded. A dispute
-    binding may also carry the findings-file record cell, `findings_file =
-    <repo-relative path>`, naming the findings file its brief was composed
-    over: `render_requested(..., findings_file)` and `write_binding(...,
-    findings_file)` write it only when a path is given, `read_requested`
-    ignores it, and `read_findings_file(text)` returns the path, or None for
-    no cell or an empty one; `judged_rows(parsed)` is the ONE reader of the
-    rows a recorded verdict authorizes an act on - an ACCEPT row, a CLARITY
-    row, and a MEANING row only with its bless mark - which the merge's
-    backing checks and the act assembler both read. `review_line(text)`
-    is the ONE reader of a review round's `VERDICT:` line, which the attended
-    filing boundary and the merge gate's round reader both consume. Pure
-    functions over text, except `write_binding` (one file) and `recorded_at`
-    (git reads).
+Contract IF-287: request: a combined row's scope tokens; a verdict's text; a
+    claimed row's front matter, with a kind or without one; the claimed rows'
+    front matter; a verdict's text, a kind and that kind's machine keyword; a
+    verdict's text, its brief class and its requested kinds; a verdict path; a
+    verdict path, a brief class, its kinds, an outcome, whether the binding is
+    to be created and, optionally, the judged rows' identities and a dispute's
+    findings file; a binding's text; a verdict and its binding, as texts or
+    read at a commit or the index; a recorded verdict's parts; or a review
+    round's text; answer: the combined brief class, the kinds it composes in
+    section order, and each kind's machine line with the sitting line; the
+    scope's row ids by kind and its malformed tokens; the verdict's kind
+    sections in file order, none for a single-kind verdict; the row's brief,
+    its row ids by kind and its malformed tokens, read as the adjudication
+    route reads them, or its ids for that kind or none, and whether it bounds
+    its lane's acts; the merge's refusal of a malformed combined scope, or
+    none; that kind's own part of the verdict, or none when that is ambiguous;
+    each judged kind's label and fields, or a refusal; the binding's path
+    beside the verdict; the binding written, its brief class, kinds and
+    outcome, then, when given, its findings file and its identity cell naming
+    each judged row's id with its digest, sha256 and 16 lowercase hex digits,
+    the entries semicolon-joined, refused as the file system refuses the write,
+    a binding that exists among them when it is to be created; the binding's
+    brief class, kinds and outcome, pending when it records none, or none when
+    the text is no binding, its judged rows' digests or a refusal for no
+    identity cell, more than one, a malformed entry or a repeated row, and its
+    findings file, or none for no record or an empty one; each part of a
+    verdict whose binding records it recorded and that parses against that
+    binding, with its label, fields, text and row rulings, or none, and the
+    identities such a verdict's binding records, or a refusal; each kind and
+    row an accepting, clarity or blessed meaning ruling authorizes an act on;
+    or the round's verdict label and finding count, or a refusal
+
+The names, in the form's order: `scopes(tokens)`, `sections(text)`,
+`claim_scope(meta)`, `brief_scope(meta, kind)`, `bounds_acts(meta)`,
+`malformed_refusal(metas)`, `own_section(text, kind, keyword)`, `parse(text,
+brief, kinds)`, `requested_path`, `write_binding` (beside `render_requested`),
+`read_requested`, `read_identities(text)`, `read_findings_file(text)`,
+`recorded`/`recorded_at`, `recorded_identities(root, rev, verdict)`,
+`judged_rows(parsed)` and `review_line(text)`; the constants `SITTING`, `KINDS`
+and `GRAMMAR`. Who reads which reader, and the rules each applies, is LLR-310's
+and LLR-359's.
 """
 
 import re
