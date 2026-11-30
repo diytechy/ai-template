@@ -2532,9 +2532,9 @@ phase = 6
 [test.TC-233]
 verifies = ["SR-201", "LLR-238"]
 level = "Unit"
-method = "falsification_worklist called on in-memory rows. A falsified assumption cited by two requirements serving three needs, with two cases that can falsify it, lists each requirement, need and case exactly once. An active assumption with a failing latest record is listed as falsification evidence and its standing cell is unchanged. An active assumption with no failing record produces nothing. With the gate setting on, a falsified assumption is not listed a second time beside the boundary gate's failure."
+method = "The worklist rule called on in-memory rows. A falsified assumption cited by two requirements serving three needs, with two cases that can falsify it, lists each requirement, need and case exactly once. An active assumption with a failing latest record is listed as falsification evidence and its standing cell is unchanged. An active assumption with no failing record produces nothing. With the gate setting on, a falsified assumption is not listed a second time beside the boundary gate's failure. Composed with the observation results, a falsified assumption is listed beside a declared crossing and nothing is listed with none declared."
 tier = "Smoke"
-expected = "Satisfies SR-201's acceptance: the falsified assumption's requirements, needs and cases each listed once; a failing result reported without changing validity; no failure, no report."
+expected = "Satisfies SR-201's acceptance: the falsified assumption's requirements, needs and cases each listed once; a failing result reported without changing validity; no failure, no report; nothing listed where the frame declares no crossing."
 automated = "Yes"
 evidence = "tests/test_assumption_rules.py"
 status = "Accepted"
@@ -2543,11 +2543,11 @@ phase = 6
 [test.TC-234]
 verifies = ["SR-202", "LLR-239", "IF-217", "IF-220"]
 level = "Integration"
-method = "Driven on a real git repository, in a module registered as slow. An assumption with an accepted risk is accepted in an act; it reads covered. Amending a need it serves, then re-accepting that need in a later commit, still reads it unproven and names the need. Amending the assumption's own text reads it unproven. A failing record added in a commit after the acceptance act reads it unproven, whatever its observation timestamp says. After each of these, two restorations are checked separately: an act that re-accepts the assumption with its text unchanged re-binds the risk and it reads covered; a current passing observation for one of its cases restores nothing. Advancing the test clock by a year changes nothing. A shallow clone missing the acceptance act reads unproven with the reason stated."
+method = "Driven on a real git repository, in a module registered as slow. An assumption with an accepted risk is accepted in an act; it reads covered. Amending a need it serves, then re-accepting that need in a later commit, still reads it unproven and names the need. Amending the assumption's own text reads it unproven. A failing record added in a commit after the acceptance act reads it unproven, whatever its observation timestamp says. After each of these, two restorations are checked separately: an act that re-accepts the assumption with its text unchanged re-binds the risk and it reads covered; a current passing observation for one of its cases restores nothing. Advancing the test clock by a year changes nothing. A shallow clone missing the acceptance act reads unproven with the reason stated. Rewording the assumption's accepted risk and moving its status after the act leave it covered. Re-pointing a requirement away from a need it served at the act frees nothing: a later change to that need's own text still reads it unproven, naming the need. Composed with the observation results, an unproven risk is reported beside a declared crossing and not with none declared."
 tier = "Full"
-expected = "Satisfies SR-202's acceptance: the acceptance bound to the texts at acceptance; any later change, even one re-accepted on its own, reopens it naming the trigger; a reviewed re-acceptance restores it; a passing result does not; time alone never reopens it."
+expected = "Satisfies SR-202's acceptance: the acceptance bound to the texts at acceptance; any later change, even one re-accepted on its own, reopens it naming the trigger; a reviewed re-acceptance restores it; a passing result does not; time alone never reopens it; its status and its accepted risk bind nothing, the needs it served at the act stay bound, and an unproven risk is reported only where the frame declares a crossing."
 automated = "Yes"
-evidence = "tests/test_accepted_risk.py"
+evidence = "tests/test_accepted_risk.py; tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared"
 status = "Accepted"
 phase = 6
 
