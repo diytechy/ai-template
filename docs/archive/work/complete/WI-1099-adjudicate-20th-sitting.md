@@ -2,7 +2,7 @@
 id = "WI-1099"
 title = "adjudicate: the twentieth sitting, F-5 slice 4's amended rows: SR-154, SR-231, SR-243, 25 design rows and 28 test cases"
 workstream = "process"
-specref = "docs/plans/WI-1025/slice-4.md"
+specref = ""
 sr_refs = ["SR-028", "SR-032", "SR-139", "SR-146", "SR-148", "SR-154", "SR-156", "SR-170", "SR-173", "SR-208", "SR-209", "SR-215", "SR-220", "SR-222", "SR-223", "SR-227", "SR-228", "SR-229", "SR-230", "SR-231", "SR-235", "SR-237", "SR-238", "SR-239", "SR-240", "SR-243", "SR-244", "SR-246"]
 needs = ["WI-1025"]
 buildtier = "medium"
@@ -11,6 +11,41 @@ brief = "combined"
 adjudicates = ["amendment:LLR-028", "amendment:LLR-044", "amendment:LLR-137", "amendment:LLR-140", "amendment:LLR-246", "amendment:LLR-254", "amendment:LLR-255", "amendment:LLR-259", "amendment:LLR-264", "amendment:LLR-265", "amendment:LLR-269", "amendment:LLR-270", "amendment:LLR-280", "amendment:LLR-290", "amendment:LLR-301", "amendment:LLR-305", "amendment:LLR-306", "amendment:LLR-313", "amendment:LLR-322", "amendment:LLR-337", "amendment:LLR-340", "amendment:LLR-345", "amendment:LLR-347", "amendment:LLR-355", "amendment:LLR-358", "amendment:SR-154", "amendment:SR-231", "amendment:SR-243", "amendment:TC-028", "amendment:TC-046", "amendment:TC-130", "amendment:TC-132", "amendment:TC-145", "amendment:TC-241", "amendment:TC-247", "amendment:TC-248", "amendment:TC-252", "amendment:TC-261", "amendment:TC-265", "amendment:TC-267", "amendment:TC-290", "amendment:TC-303", "amendment:TC-318", "amendment:TC-321", "amendment:TC-330", "amendment:TC-333", "amendment:TC-345", "amendment:TC-362", "amendment:TC-365", "amendment:TC-367", "amendment:TC-370", "amendment:TC-383", "amendment:TC-384", "amendment:TC-386", "amendment:TC-394", "amendment:TC-397"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-11-30. The twentieth
+adjudication sitting (a combined brief carrying amendments only) judged the
+56 rows its `adjudicates` names (Gemini Neon, 335 seconds, one session, on a
+277,323-character brief composed at `04f4a5588`). Its verdict
+(`docs/reviews/wi-1099-adjudicate-20th-sitting/001-ADJUDICATE-04f4a55.md`,
+`e9e4701c9`) was recorded by `record_outcome` (`3cda60523`), and the act
+it derives is taken whole. The act's snapshot was tested read-only and
+read no refusal.
+
+- **Re-accepted (`b0945e972`, act seq 215), 53 rows**, each MEANING+BLESS:
+  SR-231 and SR-243, the 24 other design rows WI-1025's slice 4 amended
+  (LLR-270's and LLR-246's new `constrains` links among them) and the 27
+  other test cases.
+- **MEANING, not blessed, left owed at their recorded text: SR-154,
+  LLR-044 and TC-046.** Each now says that an enable list present but
+  holding no entry leaves managed selection off (the code's behaviour,
+  driven by a test); their need SN-026's acceptance says the consent
+  surface's presence turns managed selection on, so the sitting read the
+  chain as narrowing the need, which was not before it. Its dispositions
+  offer (a) amending SN-026 so a present surface holding at least one entry
+  turns managed selection on, and bringing SN-026 with the three rows to a
+  sitting, or (b) restoring the three rows to SN-026's trigger. Amending a
+  stakeholder need is the operator's, so the follow-up is named for the
+  operator in the queue-drill hand-off (§0) and filed once the operator
+  chooses.
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
+  `Drafted` interface rows).
+
+`trace.py --strict` exits 0 after the act. SR-154, LLR-044 and TC-046 are
+the spine rows that now differ from their recorded copies; LLR-581 to
+LLR-584 and TC-691 to TC-694 are the eight `Drafted` spine rows, held for
+WI-1025's slice 5.
 
 ## Context
 
@@ -66,10 +101,10 @@ fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1099-adjudicate-20th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken; a row the act leaves owed is
+- [x] The act `compose_act` derives is taken; a row the act leaves owed is
       listed. A refusal of any other kind goes to the operator.
-- [ ] Each MEANING amendment left unblessed is listed in the Deliverable
+- [x] Each MEANING amendment left unblessed is listed in the Deliverable
       with its finding, and its follow-up is filed or named.
