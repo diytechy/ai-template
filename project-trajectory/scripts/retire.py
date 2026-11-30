@@ -46,28 +46,27 @@ Component: CMP-006
 Contracts: IF-257, IF-258 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-257: the retirement records, as files. `docs/log.d/retired/<ID>.md`,
-    one per retired SN, SR, LLR or TC row: a `+++` TOML front matter holding
-    exactly `id` (the file's own name), `date` (a real YYYY-MM-DD date),
-    `successor` (a spine id, or empty) and `reason` (non-blank), and nothing
-    after the closing fence; a record is never rewritten.
-    `docs/log.d/retired/before-the-record.toml`: one optional key per tier, its
-    value the ids spent before the record began as comma-separated numbers and
-    `a-b` ranges. `retirement_findings(root)` and `records(root)` are the
-    readers' calls: advisory lines for the checker, and `{id, date, successor,
-    reason, commit}` per readable record, in tier then number order, for the
-    dashboard, `commit` being `unknown` where git cannot name a landing commit
-    with a parent; `recorded_at(root, rev)` the ids a git tree holds a record
-    file for, `{(space, number): relpath}`, for the landing check.
-Contract IF-258: the retirement command's arm and its exit protocol.
-    `retire.py <ID> --reason <text> [--successor <ID>] [--date <YYYY-MM-DD>]
-    [--root <dir>]` deletes the row's table from its registry and writes its
-    record; `retire.py --seed [--exclude ID[,ID...]] [--replace] [--root <dir>]`
-    writes the census, an excluded id (`ID` or `ID..N`) never declared, and
-    refuses an existing census unless `--replace` is given and it has not
-    landed. Exit 0 with one `retire:` line on stdout, or exit 1 with one line
-    starting `retire: REFUSED` on stderr and nothing written; argparse's own
-    usage errors exit 2.
+Contract IF-257: the retirement records: one Markdown file per retired
+    stakeholder-need, system-requirement, design or test-case row, named by its
+    id, holding a +++ TOML front matter of exactly four text keys, id, date,
+    successor and reason, and nothing after its closing fence; and the census
+    beside them: TOML, one optional text key per spine tier, its value
+    comma-separated numbers and low-high ranges
+
+The records live under `docs/log.d/retired/`, one `<ID>.md` per retired row,
+beside the census `before-the-record.toml`. The readers' calls are
+`retirement_findings(root)` (the checker's advisory lines), `records(root)`
+(`{id, date, successor, reason, commit}` per readable record, for the
+dashboard) and `recorded_at(root, rev)` (`{(space, number): relpath}`, for the
+landing check). What the command writes and refuses, and what the readers
+report, is LLR-286's; the landing check's use of the records is LLR-363's.
+
+Contract IF-258: <id> --reason <text> [--successor <id>] [--date <YYYY-MM-DD>]
+    [--root <directory>], or --seed [--exclude <id or id..N>[,<id or
+    id..N>...]] [--replace] [--root <directory>] · 0 done · 1 refused · 2 usage
+
+The command is `retire.py`. What each arm does and refuses, and its exit codes,
+are LLR-286's.
 
 Python 3.11+, stdlib only; Windows + POSIX.
 """

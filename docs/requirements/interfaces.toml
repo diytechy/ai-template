@@ -2420,7 +2420,12 @@ rationale = """An observation result is kept apart from its test case, one file 
 owner = "CMP-006"
 consumers = ["CMP-006", "CMP-008"]
 channel = "file"
-data = "one TOML record per result: tc, outcome pass | fail, observed_at and expires in canonical UTC, provenance, judged inputs digest"
+data = """
+the observation records: one TOML file per result, named by
+its test case's id and its observation instant in UTC with the colons
+removed, holding exactly six text keys: tc, outcome (pass or fail),
+observed_at and expires (each the canonical UTC instant
+YYYY-MM-DDTHH:MM:SSZ), provenance and judged (an inputs digest)"""
 version = "v1"
 status = "Drafted"
 notes = """source - the module consumes only the shipped package's TOML string emitter. The records live under docs/test/observations/, one file named by its case and its colon-free UTC instant, so records written on different lanes never collide; a leading-dot name is the temporary file of a write in progress and is never read. The directory is not a declared stage input and lies outside the release evidence's source surface, so recording a sample moves neither."""
@@ -2430,7 +2435,16 @@ rationale = """A result the harness cannot produce needs one sanctioned writer, 
 owner = "CMP-006"
 requestors = ["external:downstream adopter", "CMP-007", "CMP-008", "CMP-006"]
 channel = "cli"
-data = "--tc --outcome pass|fail --by [--expires] [--root]: one record or a REFUSED line and exit 1; evidence_inputs, inputs_digest for trace; inputs_digest(root, inputs, outside) and REGISTRY_DIRS for rejudge; evidence_inputs for check_assumption_gate"
+data = """
+--tc <test case id> --outcome pass|fail --by <provenance>
+[--expires <canonical UTC instant>] [--root <repository root>] · 0 written
+· 1 refused; and two calls: the inputs digest (request: a repository root,
+a case's declared inputs and optionally the paths git records as links;
+answer: the empty text, or sha256: and a hex digest) and the evidence read
+(request: a repository root, the assumptions, the frame's boundary
+crossings and optionally whether a crossing counts as declared; answer: the
+record files' texts by name, the records they parse to, and an acceptance
+view per assumption carrying an accepted risk where a crossing is declared)"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes IN from the adopter's own session, and the frame declares no IN crossing for an invocation - recording a sample is the session's own act. The command never opens the test-case registry for writing."""
@@ -2728,7 +2742,13 @@ rationale = """A retired row's record is written by the retirement and read by t
 owner = "CMP-006"
 consumers = ["CMP-006", "CMP-009", "external:downstream adopter"]
 channel = "file"
-data = "docs/log.d/retired/<ID>.md: +++ exactly id, date, successor, reason +++, no body, never rewritten; docs/log.d/retired/before-the-record.toml: <tier> = id ranges"
+data = """
+the retirement records: one Markdown file per retired
+stakeholder-need, system-requirement, design or test-case row, named by its
+id, holding a +++ TOML front matter of exactly four text keys, id, date,
+successor and reason, and nothing after its closing fence; and the census
+beside them: TOML, one optional text key per spine tier, its value
+comma-separated numbers and low-high ranges"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the reader outside the kit is the adopter's own session looking up a spent id it met, and the frame declares no crossing for a read of the repository's own files. The files are written only through the command, whose arm is its own seam. The fold of session records into the activity log reads only the directory above and never reaches these files."""
@@ -2738,7 +2758,10 @@ rationale = """Retiring a row is a person's or a session's act, and the command 
 owner = "CMP-006"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "<ID> --reason [--successor] [--date] | --seed [--exclude ID,..] [--replace]; [--root] · 0 done · 1 REFUSED, nothing written · 2 usage"
+data = """
+<id> --reason <text> [--successor <id>] [--date <YYYY-MM-DD>]
+[--root <directory>], or --seed [--exclude <id or id..N>[,<id or
+id..N>...]] [--replace] [--root <directory>] · 0 done · 1 refused · 2 usage"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes in from the adopter's own session, and the frame declares no inbound crossing for an invocation."""
@@ -3257,7 +3280,11 @@ rationale = """A file another process may read at any moment needs a write that 
 owner = "CMP-006"
 requestors = ["CMP-008", "CMP-009"]
 channel = "call"
-data = "write_atomic(path, text): a dot-named temporary beside the target, one replace, a refused replace retried a bounded number of times, then raised"
+data = """
+request: a target file's path and the text to put there;
+answer: nothing once the text stands under that path, or the error that
+stopped the write, a refused replace's permission error raised only after
+its bounded retries"""
 version = "v1"
 status = "Drafted"
 notes = """The record writer's own call to write_atomic is part of IF-214. These requestors write no observation record: the write lives in the record module because the record needed it first."""

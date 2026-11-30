@@ -4584,6 +4584,379 @@ restored in the same process):
   `tests/test_integrate_admission.py`, one in `tests/test_baseline_snapshot.py`) regenerate
   TC-153's and TC-400's generated evidence cells.
 
+## 10. Group 9: observations and retirement
+
+### 10.1 The bodies
+
+#### IF-214 (file, CMP-006; LLR-234) in `project-trajectory/scripts/kitlib/observation.py`
+
+Old body:
+
+    the observation record, as a file and as a call.
+    One TOML file per result under `OBSERVATIONS_DIR`, named
+    `record_name(tc, observed_at)`, holding exactly the `FIELDS` as strings:
+    `tc`, `outcome` (one of `OUTCOMES`), `observed_at` and `expires` (the
+    canonical `YYYY-MM-DDTHH:MM:SSZ`, `expires` not earlier, which
+    `parse_utc(text)` reads to an aware datetime or None), `provenance`
+    (non-blank) and `judged` (the inputs digest, `""` for a case declaring no
+    inputs). `render(record)` writes one and `write_atomic(path, text)` puts
+    it in place; `problem(text, name=None)` names why a text is not a record,
+    judging the file `name` against `record_name` when one is given, and
+    `parse(text, name=None)` returns the record or None. `read_files(root)` returns
+    `{name: text}` for every `*.toml` file in the directory whose name does not
+    start with a dot, `read_records(root, files=None)` the parsed records of
+    those files whose names are their own, each carrying its `file` name, and `latest(records, tc)` the
+    newest by `observed_at`. No reader raises on a bad file; an absent
+    directory reads as no records.
+
+New form (the generated cell, joined): the observation records: one TOML file per result, named by its test case's id and its observation instant in UTC with the colons removed, holding exactly six text keys: tc, outcome (pass or fail), observed_at and expires (each the canonical UTC instant YYYY-MM-DDTHH:MM:SSZ), provenance and judged (an inputs digest)
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the observation record, as a file and as a call." | C | leaves the body; what the seam is |
+| "One TOML file per result" | F | stays: the form |
+| "under `OBSERVATIONS_DIR`," | B | M, LLR-234: "One TOML file per record in the observations directory beside the test-case registry" |
+| "named `record_name(tc, observed_at)`," | F | stays: the form; the name's scheme stays in the form, in words (its case's id and its instant, colon-free); the call that builds it is named in the docstring prose |
+| "holding exactly the `FIELDS` as strings: `tc`, `outcome` (one of `OUTCOMES`), `observed_at` and `expires` (the canonical `YYYY-MM-DDTHH:MM:SSZ`," | F | stays: the form |
+| "`expires` not earlier," | B | M, LLR-234: "the expiry is not earlier than the observation" |
+| "which `parse_utc(text)` reads to an aware datetime or None)," | S | a binding name: docstring prose outside the body; the instant parser's name and answer |
+| "`provenance`" | F | stays: the form |
+| "(non-blank)" | B | M, LLR-234: "the provenance is non-empty after trimming" |
+| "and `judged`" | F | stays: the form |
+| "(the inputs digest, `""` for a case declaring no inputs)." | B | M, LLR-234: "the judged digest is the inputs digest, the empty string for a test case declaring no inputs" |
+| "`render(record)` writes one and `write_atomic(path, text)` puts it in place;" | S | a binding name: docstring prose outside the body; the renderer's and the atomic write's names (the write is IF-315's form) |
+| "`problem(text, name=None)` names why a text is not a record," | B | M, LLR-234: "The reason a text is not a record, a wrong name included, is stated" |
+| "judging the file `name` against `record_name` when one is given," | B | M, LLR-234: "a file read from the directory is a record only under the name its own test case and instant give it" |
+| "and `parse(text, name=None)` returns the record or None." | B | M, LLR-234: "A text is a record only when every field is present" |
+| "`read_files(root)` returns `{name: text}` for every `*.toml` file in the directory" | B | A-N, LLR-234 gains "The directory reader reads only the directory's TOML files"; driven by `tests/test_observation_record.py::test_the_directory_reader_reads_only_its_toml_files`; the reader globs every file, not only the TOML ones |
+| "whose name does not start with a dot," | B | M, LLR-234: "never one whose name starts with a dot" |
+| "`read_records(root, files=None)` the parsed records of those files whose names are their own," | B | M, LLR-234: "a file read from the directory is a record only under the name its own test case and instant give it" |
+| "each carrying its `file` name," | B | M, LLR-234: "each record read carries the name of its file" |
+| "and `latest(records, tc)` the newest by `observed_at`." | B | M, LLR-234: "The latest record of a test case is its newest by observation instant" |
+| "No reader raises on a bad file;" | B | M, LLR-234: "no reader raises on a file that is not a record" |
+| "an absent directory reads as no records." | B | M, LLR-234: "an absent directory reads as no records" |
+
+#### IF-315 (call, CMP-006; LLR-234) in `project-trajectory/scripts/kitlib/observation.py`
+
+Old body:
+
+    the atomic write, as a call any writer may make whose file
+    another process can read at any moment. `write_atomic(path, text)` writes
+    `text` as UTF-8 with LF line ends to a leading-dot name beside `path`,
+    flushes it to disk and moves it into place with one replace, so a reader
+    sees the old file or the new one and never part of either. A replace
+    refused with PermissionError (Windows, while another process holds the
+    target) is retried a bounded number of times and then raised. The
+    temporary file is removed whenever the write fails. The caller's file
+    need not be an observation record.
+
+New form (the generated cell, joined): request: a target file's path and the text to put there; answer: nothing once the text stands under that path, or the error that stopped the write, a refused replace's permission error raised only after its bounded retries
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the atomic write, as a call any writer may make whose file another process can read at any moment." | C | leaves the body; what the seam is and who calls it |
+| "`write_atomic(path, text)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "writes `text` as UTF-8 with LF line ends" | B | M, LLR-234: "it writes the text as UTF-8 with LF line ends" |
+| "to a leading-dot name beside `path`," | B | M, LLR-234: "to that temporary name beside the target" |
+| "flushes it to disk" | B | A-N, LLR-234 gains "flushes it to disk and only then puts it in place with one replace"; driven by `tests/test_observation_record.py::test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace`; the flush to disk removed; and the temporary name written without its leading dot |
+| "and moves it into place with one replace," | B | M, LLR-234: "puts it in place with one replace" |
+| "so a reader sees the old file or the new one and never part of either." | B | M, LLR-234: "so a reader sees the old file or the new one" |
+| "A replace refused with PermissionError (Windows, while another process holds the target) is retried a bounded number of times and then raised." | B | M, LLR-234: "a replace refused with a permission error, as Windows refuses one while another process holds the target, is retried a bounded number of times and then raised" |
+| "The temporary file is removed whenever the write fails." | B | M, LLR-234: "the temporary file is removed whenever the write fails" |
+| "The caller's file need not be an observation record." | B | M, LLR-234: "The atomic write judges nothing about the text it is given" |
+
+#### IF-215 (cli, CMP-006; LLR-235) in `project-trajectory/scripts/record_observation.py`
+
+Old body:
+
+    the observation writer, as a command and as a call.
+    `record_observation.py --tc <id> --outcome pass|fail --by <provenance>
+    [--expires <canonical UTC>] [--root <dir>]` writes one record under
+    `docs/test/observations/` through `kitlib.observation.write_atomic` and
+    exits 0, or prints a line starting `record_observation: REFUSED` to stderr,
+    writes nothing and exits nonzero. It reads the test-case registry through
+    the carrier and never writes it. `inputs_digest(root, inputs, links=None)`
+    is the digest a record's `judged` is compared with to decide whether it is
+    current (`links`: the paths git records as links, read from the index when
+    not given):
+    `""` for no inputs, else `sha256:<hex>` over each input in declared order
+    as its name, NUL, the SHA-256 of its LF-normalized bytes (a directory as
+    the fold of its files, a missing path or a link as `(absent)`, a link inside
+    a directory contributing nothing (`is_link`, the one link predicate), a
+    path outside the repository as `(outside the repository)`, never read),
+    and newline, with a
+    registry row id (`<PREFIX>-<digits>` of any tier a registry holds: the
+    carrier's tiers, the needs, the work items and the registry CSVs) digested
+    as that row's cells as its reader reads them, `(absent)` when the tier
+    holds no such row. And
+    `evidence_inputs(root, das, bifs, framed=None)` is the checker's read of
+    everything judging the records needs, returned as the keyword arguments of
+    `assumption_rules.observation_evidence_findings`: `records`, `raw_files`
+    and `views`.
+
+New form (the generated cell, joined): --tc <test case id> --outcome pass|fail --by <provenance> [--expires <canonical UTC instant>] [--root <repository root>] · 0 written · 1 refused; and two calls: the inputs digest (request: a repository root, a case's declared inputs and optionally the paths git records as links; answer: the empty text, or sha256: and a hex digest) and the evidence read (request: a repository root, the assumptions, the frame's boundary crossings and optionally whether a crossing counts as declared; answer: the record files' texts by name, the records they parse to, and an acceptance view per assumption carrying an accepted risk where a crossing is declared)
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the observation writer, as a command and as a call." | C | leaves the body; what the seam is |
+| "`record_observation.py --tc <id> --outcome pass\|fail --by <provenance> [--expires <canonical UTC>] [--root <dir>]`" | F | stays: the form; the argument grammar; the script's file name leaves the form |
+| "writes one record" | B | M, LLR-235: "The writer puts the record in place" |
+| "under `docs/test/observations/`" | B | E, LLR-234: "One TOML file per record in the observations directory beside the test-case registry" |
+| "through `kitlib.observation.write_atomic`" | B | M, LLR-235: "through the record's atomic write" |
+| "and exits 0," | B | M, LLR-235: "exits 0" |
+| "or prints a line starting `record_observation: REFUSED` to stderr," | B | M, LLR-235: "Each refusal prints one line on standard error that opens with the writer's name and the word REFUSED" |
+| "writes nothing and exits nonzero." | B | M, LLR-235: "writes nothing and exits 1" |
+| "It reads the test-case registry" | B | M, LLR-235: "It resolves the test case from the registry" |
+| "through the carrier" | C | leaves the body; the reader it reads through; a mechanism |
+| "and never writes it." | B | M, LLR-235: "never opens the test-case registry for writing" |
+| "`inputs_digest(root, inputs, links=None)`" | S | a binding name: docstring prose outside the body; the digest call's name and parameters |
+| "is the digest a record's `judged` is compared with to decide whether it is current" | C | leaves the body; what its callers do with it; the currency judgement is theirs |
+| "(`links`: the paths git records as links," | F | stays: the form; the optional link set, in the digest call's request |
+| "read from the index when not given):" | B | A-N, LLR-235 gains "a link, which is a path git records as one whatever the checkout wrote in its place"; driven by `tests/test_rejudge.py::test_a_path_git_records_as_a_link_is_a_link_whatever_the_checkout_wrote`; the default link set taken as empty instead of read from the index |
+| "`""` for no inputs," | B | M, LLR-235: "the empty string for a case declaring none" |
+| "else `sha256:<hex>`" | F | stays: the form; the digest's text, in the digest call's answer |
+| "over each input in declared order as its name, NUL, the SHA-256 of its LF-normalized bytes" | B | M, LLR-235: "a fold of each declared input in declared order as its name, a NUL, the SHA-256 of its LF-normalized bytes" |
+| "(a directory as the fold of its files," | B | M, LLR-235: "a declared directory folding each file under it by its relative name" |
+| "a missing path" | B | A-N, LLR-235 gains "a fixed token standing for a row the tier does not hold and for a declared path that names nothing"; driven by `tests/test_observation_writer.py::test_a_declared_path_naming_nothing_digests_as_the_fixed_token_until_it_exists`; a path naming nothing digests as another token than a row no registry holds |
+| "or a link as `(absent)`," | B | M, LLR-235: "are never read, so a change to a link's target or to that path moves nothing" |
+| "a link inside a directory contributing nothing" | B | M, LLR-235: "or anything reached through one" |
+| "(`is_link`, the one link predicate)," | S | a binding name: docstring prose outside the body; the link predicate's name |
+| "a path outside the repository as `(outside the repository)`, never read)," | B | M, LLR-235: "and a path outside the repository are never read" |
+| "and newline," | B | A-T, LLR-235 gains "the SHA-256 of its LF-normalized bytes and a newline"; driven by `tests/test_observation_writer.py::test_every_registry_tiers_row_id_is_digested_from_that_rows_cells`; the test recomputes the fold of one entry, its name, a NUL, its value and a newline, byte for byte |
+| "with a registry row id (`<PREFIX>-<digits>` of any tier a registry holds: the carrier's tiers, the needs, the work items and the registry CSVs) digested as that row's cells as its reader reads them," | B | M, LLR-235: "a registry row id of any tier a registry holds, the needs and the work items included, is digested as that row's cells as its reader reads them" |
+| "`(absent)` when the tier holds no such row." | B | M, LLR-235: "a fixed token standing for a row the tier does not hold" |
+| "And `evidence_inputs(root, das, bifs, framed=None)`" | S | a binding name: docstring prose outside the body; the evidence read's name and parameters |
+| "is the checker's read of everything judging the records needs," | C | leaves the body; who calls it and why |
+| "returned as the keyword arguments of `assumption_rules.observation_evidence_findings`:" | S | a binding name: docstring prose outside the body; the rule its answer is handed to |
+| "`records`, `raw_files` and `views`." | F | stays: the form; the evidence read's answer, in words |
+
+#### IF-257 (file, CMP-006; LLR-286) in `project-trajectory/scripts/retire.py`
+
+Old body:
+
+    the retirement records, as files. `docs/log.d/retired/<ID>.md`,
+    one per retired SN, SR, LLR or TC row: a `+++` TOML front matter holding
+    exactly `id` (the file's own name), `date` (a real YYYY-MM-DD date),
+    `successor` (a spine id, or empty) and `reason` (non-blank), and nothing
+    after the closing fence; a record is never rewritten.
+    `docs/log.d/retired/before-the-record.toml`: one optional key per tier, its
+    value the ids spent before the record began as comma-separated numbers and
+    `a-b` ranges. `retirement_findings(root)` and `records(root)` are the
+    readers' calls: advisory lines for the checker, and `{id, date, successor,
+    reason, commit}` per readable record, in tier then number order, for the
+    dashboard, `commit` being `unknown` where git cannot name a landing commit
+    with a parent; `recorded_at(root, rev)` the ids a git tree holds a record
+    file for, `{(space, number): relpath}`, for the landing check.
+
+New form (the generated cell, joined): the retirement records: one Markdown file per retired stakeholder-need, system-requirement, design or test-case row, named by its id, holding a +++ TOML front matter of exactly four text keys, id, date, successor and reason, and nothing after its closing fence; and the census beside them: TOML, one optional text key per spine tier, its value comma-separated numbers and low-high ranges
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the retirement records, as files." | C | leaves the body; what the seam is |
+| "`docs/log.d/retired/<ID>.md`, one per retired SN, SR, LLR or TC row:" | F | stays: the form; the artifact by its class and its name's scheme; the directory's path leaves the form |
+| "a `+++` TOML front matter holding exactly `id`" | F | stays: the form |
+| "(the file's own name)," | B | M, LLR-286: "whose id is not its file name" |
+| "`date`" | F | stays: the form |
+| "(a real YYYY-MM-DD date)," | B | M, LLR-286: "whose date is not a real YYYY-MM-DD date" |
+| "`successor`" | F | stays: the form |
+| "(a spine id, or empty)" | B | M, LLR-286: "whose successor is not a spine id" |
+| "and `reason`" | F | stays: the form |
+| "(non-blank)," | B | M, LLR-286: "whose reason is blank" |
+| "and nothing after the closing fence;" | F | stays: the form |
+| "a record is never rewritten." | B | M, LLR-286: "the id has no record file in the retirement-record directory yet" |
+| "`docs/log.d/retired/before-the-record.toml`: one optional key per tier, its value" | F | stays: the form; the census by its class; its path leaves the form |
+| "the ids spent before the record began" | B | M, LLR-286: "holding per tier the ids at or below the tier's watermark mark that are neither live nor recorded" |
+| "as comma-separated numbers and `a-b` ranges." | F | stays: the form |
+| "`retirement_findings(root)` and `records(root)` are the readers' calls:" | S | a binding name: docstring prose outside the body; the readers' names |
+| "advisory lines for the checker," | B | M, LLR-286: "which the traceability check prints as advisories and counts in no exit code" |
+| "and `{id, date, successor, reason, commit}` per readable record, in tier then number order," | B | M, LLR-286: "The record listing gives each readable record in tier then number order with its landing commit's short hash as the deleting commit" |
+| "for the dashboard," | C | leaves the body; who calls it |
+| "`commit` being `unknown` where git cannot name a landing commit with a parent;" | B | M, LLR-286: "or unknown when the record has not landed or its landing commit has no parent" |
+| "`recorded_at(root, rev)`" | S | a binding name: docstring prose outside the body; the tree reader's name |
+| "the ids a git tree holds a record file for, `{(space, number): relpath}`, for the landing check." | B | E, LLR-363: "An added identity that a retirement record in the landing tree or its parent names is refused, naming the identity and the record" |
+
+#### IF-258 (cli, CMP-006; LLR-286) in `project-trajectory/scripts/retire.py`
+
+Old body:
+
+    the retirement command's arm and its exit protocol.
+    `retire.py <ID> --reason <text> [--successor <ID>] [--date <YYYY-MM-DD>]
+    [--root <dir>]` deletes the row's table from its registry and writes its
+    record; `retire.py --seed [--exclude ID[,ID...]] [--replace] [--root <dir>]`
+    writes the census, an excluded id (`ID` or `ID..N`) never declared, and
+    refuses an existing census unless `--replace` is given and it has not
+    landed. Exit 0 with one `retire:` line on stdout, or exit 1 with one line
+    starting `retire: REFUSED` on stderr and nothing written; argparse's own
+    usage errors exit 2.
+
+New form (the generated cell, joined): <id> --reason <text> [--successor <id>] [--date <YYYY-MM-DD>] [--root <directory>], or --seed [--exclude <id or id..N>[,<id or id..N>...]] [--replace] [--root <directory>] · 0 done · 1 refused · 2 usage
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the retirement command's arm and its exit protocol." | C | leaves the body; what the seam is |
+| "`retire.py <ID> --reason <text> [--successor <ID>] [--date <YYYY-MM-DD>] [--root <dir>]`" | F | stays: the form; the argument grammar; the script's file name leaves the form |
+| "deletes the row's table from its registry" | B | M, LLR-286: "The row is cut from its registry's text, its table from its header line to the next table header" |
+| "and writes its record;" | B | M, LLR-286: "The record is then created exclusively and the registry rewritten" |
+| "`retire.py --seed [--exclude ID[,ID...]] [--replace] [--root <dir>]`" | F | stays: the form |
+| "writes the census," | B | M, LLR-286: "The census seed writes the census file in the retirement-record directory" |
+| "an excluded id" | B | M, LLR-286: "never naming an id its exclusion list names (an id, or an id with a run to a later number, comma-separated; a malformed or backwards entry refused)" |
+| "(`ID` or `ID..N`)" | F | stays: the form; the exclusion's grammar |
+| "never declared," | B | M, LLR-286: "never naming an id its exclusion list names" |
+| "and refuses an existing census unless `--replace` is given and it has not landed." | B | M, LLR-286: "refuses when the census exists unless a replacement is asked for, refusing the replacement too once the census has landed in the checkout's history" |
+| "Exit 0 with one `retire:` line on stdout," | B | M, LLR-286: "otherwise it prints one line starting retire: on standard output and exits 0" |
+| "or exit 1 with one line starting `retire: REFUSED` on stderr and nothing written;" | B | M, LLR-286: "it prints one line starting retire: REFUSED on standard error, writes nothing and exits 1" |
+| "argparse's own usage errors exit 2." | B | M, LLR-286: "a command line it cannot parse is a usage error and exits 2" |
+
+### 10.2 Group 9's rows and cases
+
+**LLR-234** (CLARITY; detail 2,189 to 2,199 characters: over 2,000). Gains two
+clauses from IF-214's and IF-315's bodies: "The directory reader reads only the
+directory's TOML files" (the existing dot-file sentence now reads "and never
+one whose name starts with a dot"), and the atomic write "flushes it to disk
+and only then puts it in place with one replace". One clause is cut as
+CLARITY: "so records written on different lanes never collide", a statement of
+purpose (the naming it explains stays, and is driven). Clause to test (TC-229;
+`tests/test_observation_record.py` module-tagged):
+
+| Clause | Test |
+|---|---|
+| the format, the strict reader and the atomic write live in one module of the shared helper package | every test of `tests/test_observation_record.py` reads all three from that one module (`import kitlib.observation`) |
+| which imports no sibling script, only the standard library and the package's own modules | `test_the_record_module_imports_only_the_standard_library_and_its_package` |
+| one TOML file per record in the observations directory beside the test-case registry | `test_the_record_declares_its_six_fields_and_two_outcomes` (the directory) |
+| named by its case's id and its UTC instant, colons removed | `test_the_record_name_carries_the_case_and_a_colon_free_utc_instant` |
+| six fields, each written as text | `test_the_record_declares_its_six_fields_and_two_outcomes`; `test_a_record_with_every_field_round_trips`; `test_a_bare_toml_datetime_is_not_the_canonical_form` (a field not written as text) |
+| the outcome is pass or fail | `test_an_outcome_outside_pass_and_fail_parses_to_nothing`; `test_both_outcomes_parse` |
+| the judged digest is the inputs digest, the empty string for a case declaring none | `tests/test_observation_writer.py::test_the_record_carries_the_digest_of_the_declared_inputs` (gains TC-229's tag); `test_an_empty_judged_digest_is_valid` |
+| both instants read only in the canonical UTC form | `test_parse_utc_accepts_only_the_canonical_form`; `test_an_observed_at_not_in_the_canonical_utc_form_parses_to_nothing`; `test_an_expires_not_in_the_canonical_utc_form_parses_to_nothing` |
+| a record only when every field is present | `test_a_record_missing_any_one_field_parses_to_nothing` |
+| the expiry not earlier than the observation | `test_an_expiry_earlier_than_the_observation_parses_to_nothing`; `test_an_expiry_at_the_observation_itself_is_valid` |
+| the provenance non-empty after trimming | `test_an_empty_or_whitespace_provenance_parses_to_nothing` |
+| a truncated or hand-mangled file is never a result | `test_a_record_cut_off_mid_file_parses_to_nothing` |
+| a record only under its own name; a whole record under another name is read but evidences nothing | `test_a_whole_record_under_any_other_name_is_never_a_result` |
+| the reason a text is not a record is stated, a wrong name included | `test_the_reason_a_text_is_not_a_record_is_stated`; `test_the_name_a_record_must_carry_is_the_stated_reason` |
+| each record read carries its file's name | `test_a_file_that_does_not_parse_is_read_but_is_never_a_result` |
+| the directory reader reads only the directory's TOML files (new) | `test_the_directory_reader_reads_only_its_toml_files` (new) |
+| and never a leading-dot file, the atomic write's temporary name | `test_a_leading_dot_file_is_never_read`; `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` (new: the temporary name) |
+| no reader raises on a file that is not a record | `test_a_file_that_does_not_parse_is_read_but_is_never_a_result` |
+| an absent directory reads as no records | `test_no_directory_reads_as_no_records` |
+| the atomic write judges nothing about its text, so any writer takes it | `test_the_write_takes_any_text_as_utf8_with_lf_line_ends` (a lease file's text, not a record) |
+| UTF-8 with LF line ends, to that temporary name beside the target | `test_the_write_takes_any_text_as_utf8_with_lf_line_ends`; `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` (new) |
+| flushed to disk and only then put in place with one replace (new) | `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` (new); `test_the_write_retries_a_refused_replace_and_then_succeeds` |
+| a reader sees the old file or the new one | `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` (new: the target holds its old text up to the replace, the new text after) |
+| a replace refused with a permission error is retried a bounded number of times, then raised | `test_the_write_retries_a_refused_replace_and_then_succeeds`; `test_the_write_raises_after_its_bounded_retries_and_leaves_no_readable_record` |
+| the temporary file removed whenever the write fails | `test_the_write_raises_after_its_bounded_retries_and_leaves_no_readable_record` |
+| the latest record is the newest by observation instant | `test_latest_returns_the_newest_record_by_observation_time` |
+
+Complete. No code name in the row (it had none).
+
+**LLR-235** (CLARITY; detail 1,902 to 1,996). Gains three clauses from IF-215's
+body: each fold entry ends in a newline ("the SHA-256 of its LF-normalized
+bytes and a newline"); the fixed token also stands "for a declared path that
+names nothing"; and a link "is a path git records as one whatever the checkout
+wrote in its place" (the digest reads git's index for the links when no link
+set is handed in). One appositive is cut as CLARITY: "the fold the stage
+fingerprint uses", a statement about another component's fold; read literally
+it is not exact either, since the stage fingerprint's fold also folds each
+resolved file's name (the shared part, the SHA-256 of LF-normalized bytes, stays
+stated and driven). Clause to test (TC-230; `tests/test_observation_writer.py`
+module-tagged, and the five `tests/test_rejudge.py` nodes its evidence names,
+each tagged):
+
+| Clause | Test |
+|---|---|
+| one command: the case, the outcome (pass or fail), the provenance, an optional expiry and an optional repository root | `test_with_no_expiry_given_the_record_expires_after_the_cases_lifetime`; `test_an_expiry_within_the_lifetime_is_written_as_given`; `test_given_a_root_the_writer_records_there_through_the_atomic_write` (new: the root) |
+| resolves the case from the registry; refuses an undeclared case or one that is not an observation case | `test_the_writer_refuses_and_writes_nothing[undeclared]`, `[the-template-example]`, `[automated]` |
+| an outcome outside the pair | `test_the_writer_refuses_and_writes_nothing[outcome]` |
+| a missing provenance | `test_the_writer_refuses_and_writes_nothing[no-provenance]`, `[blank-provenance]` |
+| a case declaring no usable lifetime | `test_the_writer_refuses_and_writes_nothing[no-lifetime]` |
+| an expiry later than the observation plus the lifetime | `test_an_expiry_later_than_the_lifetime_allows_is_refused` |
+| judged by the record's own reader: a non-canonical expiry refused | `test_an_expiry_in_a_form_other_than_canonical_utc_is_refused` |
+| a case declaring an input outside the repository refused, naming the input | `tests/test_rejudge.py::test_an_input_outside_the_repository_is_never_hashed` |
+| each refusal: one standard-error line opening with the writer's name and REFUSED, nothing written, exit 1 | `test_the_writer_refuses_and_writes_nothing` |
+| no expiry given: the observation plus the lifetime | `test_with_no_expiry_given_the_record_expires_after_the_cases_lifetime` |
+| a written record carries the digest of the declared inputs | `test_the_record_carries_the_digest_of_the_declared_inputs` |
+| the empty string for a case declaring none | `test_a_case_declaring_no_inputs_judges_the_empty_digest` |
+| a fold in declared order: name, NUL, SHA-256 of LF-normalized bytes, and a newline (new) | `test_the_inputs_digest_ignores_line_endings_and_follows_content`; `test_the_order_of_the_declared_inputs_is_part_of_the_digest`; `test_every_registry_tiers_row_id_is_digested_from_that_rows_cells` (recomputes an entry's fold, newline included, byte for byte) |
+| a declared directory folds each file under it by its relative name | `test_a_declared_directory_folds_each_file_under_it_by_its_relative_name` (new) |
+| a registry row id of any tier, the needs and the work items included, digested as that row's cells | `test_every_registry_tiers_row_id_is_digested_from_that_rows_cells`; `test_a_registry_row_id_is_digested_from_that_rows_cells`; `test_the_probes_are_exactly_the_tiers_the_writer_resolves` |
+| a fixed token for a row the tier does not hold | `test_every_registry_tiers_row_id_is_digested_from_that_rows_cells` (before each probe is planted) |
+| and for a declared path that names nothing (new) | `test_a_declared_path_naming_nothing_digests_as_the_fixed_token_until_it_exists` (new) |
+| a link, a path git records as one whatever the checkout wrote (new), or anything through one, never read | `tests/test_rejudge.py::test_a_committed_link_is_not_content`; `tests/test_rejudge.py::test_a_directory_link_to_itself_is_harmless`; `tests/test_rejudge.py::test_a_committed_symlink_leaving_the_repository_is_never_read`; `tests/test_rejudge.py::test_a_checked_out_symlink_leaving_the_repository_is_never_read`; `tests/test_rejudge.py::test_a_path_git_records_as_a_link_is_a_link_whatever_the_checkout_wrote` (new, tagged TC-230) |
+| a path outside the repository never read; a change to it moves nothing | `tests/test_rejudge.py::test_an_input_outside_the_repository_is_never_hashed` |
+| the record put in place through the record's atomic write, exit 0 | `test_given_a_root_the_writer_records_there_through_the_atomic_write` (new); `test_with_no_expiry_given_the_record_expires_after_the_cases_lifetime` (exit 0) |
+| never opens the test-case registry for writing | every writer run through the module's runner asserts the registry's bytes unchanged (e.g. `test_the_writer_refuses_and_writes_nothing`, `test_with_no_expiry_given_the_record_expires_after_the_cases_lifetime`) |
+| the scaffold ships the writer and the record's module | `test_a_fresh_scaffold_receives_the_writer_and_the_record_module` |
+| the records' directory is no stage input: a sample never stales the fingerprint or the release evidence | `test_recording_a_sample_leaves_the_fingerprint_and_the_binding_unchanged` |
+
+Complete. No code name in the row (it had none).
+
+**LLR-286** (not amended; 3,511 characters). Every clause of IF-257's and
+IF-258's bodies is form, a binding name, commentary, or M in it, but for the
+tree reader's use, which is E in LLR-363 (the landing check).
+
+**Cases amended** (text only, `method`): TC-229's, which named the instant
+fields, the latest-record call and the atomic write by their code names
+(`observed_at`, `expires`, `latest`, `write_atomic`), now states, in contract
+words, every LLR-234 clause its tests drive: the round trip, each refusal
+(missing field, cut text, outcome, non-canonical or non-text instant, early
+expiry, empty provenance), the stated reason and the wrong name, the record's
+name, the reads (another name, an unparseable file, the file name carried, the
+leading-dot and non-TOML files never read, an absent directory), the latest
+record, the empty and the writer's digest, the import rule, and the atomic
+write's retries, failure, any text as UTF-8 with LF, and its leading-dot
+temporary name flushed to disk before the one replace. TC-230's, which named
+the lifetime cell (`max_age`), now states each refusal (the blank provenance,
+the missing lifetime, the non-canonical expiry and the input outside the
+repository among them) with its line and exit 1, the root and the atomic write,
+the empty digest, the fold's entry and order, the directory, the path naming
+nothing, the fixed token for an absent row, and the link as git records it.
+TC-229's and TC-230's `expected` cells are unchanged. Neither states a clause
+another row owns (TC-229's "a record the writer writes carries its case's
+inputs digest" is LLR-234's "the judged digest is the inputs digest").
+
+### 10.3 Group 9's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the atomic write no longer flushes the text to disk before its replace | `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` | `assert [('replaced',...ld record\n')] == ['flushed', (...ld record\n')]` | 1 failed in 0.30s |
+| the atomic write's temporary name loses its leading dot | `test_the_write_flushes_the_text_under_a_leading_dot_name_before_its_one_replace` | `assert ['flushed', (...ld record\n')] == ['flushed', (...ld record\n')]` | 1 failed in 0.35s |
+| the directory reader reads every file, not only the TOML ones | `test_the_directory_reader_reads_only_its_toml_files` | `AssertionError: assert ['notes.md', ...T101500Z.txt'] == ['TC-001.2026...101500Z.toml']` | 1 failed in 0.28s |
+| the writer ignores the repository root it is given | `test_given_a_root_the_writer_records_there_through_the_atomic_write` | `SystemExit: record_observation: REFUSED — TC-002 is not a declared test case. Nothing was written.` | 1 failed in 9.02s |
+| the writer writes the record directly, not through the atomic write | `test_given_a_root_the_writer_records_there_through_the_atomic_write` | `AssertionError: assert [] == [WindowsPath(...32636Z.toml')]` | 1 failed in 8.61s |
+| a directory input folds its files' contents without their relative names | `test_a_declared_directory_folds_each_file_under_it_by_its_relative_name` | `AssertionError: assert 'sha256:cc3184c81b040cf497810faf86b2a97333315f879781c8ec27e7b47963902b3c' != 'sha256:cc3184c81b040cf497810faf86b2a97333315f8797` | 1 failed in 8.62s |
+| a declared path naming nothing digests as another token | `test_a_declared_path_naming_nothing_digests_as_the_fixed_token_until_it_exists` | `AssertionError: assert 'sha256:375b5...e6aac3ae08b54' == 'sha256:b9f96...c956e7b0bed05'` | 1 failed in 8.72s |
+| with no link set handed in, the digest takes none instead of reading git's index | `test_a_path_git_records_as_a_link_is_a_link_whatever_the_checkout_wrote` | `AssertionError: assert 'sha256:6d9c9...84108cd02419e' == 'sha256:7372e...8aa4be06f7542'` | 1 failed in 2.81s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 9 commit" -->
+
+### 10.4 Group 9's items for the coordinator
+
+- **D7 proposals**: none.
+- **X clauses**: none.
+- **CLARITY cuts made**: LLR-234 "so records written on different lanes never
+  collide" (a purpose); LLR-235 "the fold the stage fingerprint uses" (a
+  statement about another component's fold, not exact read literally: the stage
+  fingerprint also folds each resolved file's name).
+- **Obligations brought back unchanged**: none.
+- **E rows**: IF-215's "under the observations directory" is E in LLR-234 (the
+  same group); IF-257's tree reader "for the landing check" is E in LLR-363
+  (group 3's row; quoted, not amended).
+- **A tag on an existing test**: `tests/test_observation_writer.py::test_the_record_carries_the_digest_of_the_declared_inputs`
+  gains TC-229's tag (it drives LLR-234's "the judged digest is the inputs
+  digest"; its module is tagged TC-230 and TC-231, and levels union).
+- **Pins**: none found. No test pins these bodies' prose (searched `tests/` for
+  each body's phrases and the `Contract IF-...` openers); the line-number pin
+  (`tests/test_generated_newlines.py`) pins `gen_open_items.py` alone. Both
+  `record_observation.py` and `retire.py` build `--help` from their module
+  docstring, so their help text changes with the bodies; the one test reading
+  the writer's help (`test_a_fresh_scaffold_receives_the_writer_and_the_record_module`)
+  reads the usage line's flags only. No body here has a template or
+  dogfood-synced twin.
+- **Found, not fixed**: none.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

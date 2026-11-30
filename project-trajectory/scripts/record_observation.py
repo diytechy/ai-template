@@ -48,30 +48,23 @@ Component: CMP-006
 Contracts: IF-215 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-215: the observation writer, as a command and as a call.
-    `record_observation.py --tc <id> --outcome pass|fail --by <provenance>
-    [--expires <canonical UTC>] [--root <dir>]` writes one record under
-    `docs/test/observations/` through `kitlib.observation.write_atomic` and
-    exits 0, or prints a line starting `record_observation: REFUSED` to stderr,
-    writes nothing and exits nonzero. It reads the test-case registry through
-    the carrier and never writes it. `inputs_digest(root, inputs, links=None)`
-    is the digest a record's `judged` is compared with to decide whether it is
-    current (`links`: the paths git records as links, read from the index when
-    not given):
-    `""` for no inputs, else `sha256:<hex>` over each input in declared order
-    as its name, NUL, the SHA-256 of its LF-normalized bytes (a directory as
-    the fold of its files, a missing path or a link as `(absent)`, a link inside
-    a directory contributing nothing (`is_link`, the one link predicate), a
-    path outside the repository as `(outside the repository)`, never read),
-    and newline, with a
-    registry row id (`<PREFIX>-<digits>` of any tier a registry holds: the
-    carrier's tiers, the needs, the work items and the registry CSVs) digested
-    as that row's cells as its reader reads them, `(absent)` when the tier
-    holds no such row. And
-    `evidence_inputs(root, das, bifs, framed=None)` is the checker's read of
-    everything judging the records needs, returned as the keyword arguments of
-    `assumption_rules.observation_evidence_findings`: `records`, `raw_files`
-    and `views`.
+Contract IF-215: --tc <test case id> --outcome pass|fail --by <provenance>
+    [--expires <canonical UTC instant>] [--root <repository root>] · 0 written
+    · 1 refused; and two calls: the inputs digest (request: a repository root,
+    a case's declared inputs and optionally the paths git records as links;
+    answer: the empty text, or sha256: and a hex digest) and the evidence read
+    (request: a repository root, the assumptions, the frame's boundary
+    crossings and optionally whether a crossing counts as declared; answer: the
+    record files' texts by name, the records they parse to, and an acceptance
+    view per assumption carrying an accepted risk where a crossing is declared)
+
+The command is `record_observation.py`; the calls are `inputs_digest(root,
+inputs, links=None)` (its link predicate is `is_link`) and
+`evidence_inputs(root, das, bifs, framed=None)`, whose answer is the keyword
+arguments `records`, `raw_files` and `views` of
+`assumption_rules.observation_evidence_findings`. What the writer refuses,
+writes and digests is LLR-235's; the record's format and its atomic write are
+LLR-234's.
 
 Python 3.11+, stdlib only; Windows + POSIX.
 """

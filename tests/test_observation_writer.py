@@ -19,6 +19,7 @@ Implements: TC-230, TC-231
 
 import datetime
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -178,10 +179,37 @@ def test_an_expiry_within_the_lifetime_is_written_as_given(repo):
     assert record["expires"] == _utc(within)
 
 
+def test_given_a_root_the_writer_records_there_through_the_atomic_write(
+    repo, tmp_path, monkeypatch, capsys
+):
+    """Run from another directory with the repository root given, the writer
+    puts its one record under that root through the record's atomic write and
+    exits 0 (LLR-235)."""
+    writer = load_script("record_observation")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    calls = []
+    real = writer.kitobservation.write_atomic
+
+    def spy(path, text, **kw):
+        calls.append(Path(path))
+        return real(path, text, **kw)
+
+    monkeypatch.setattr(writer.kitobservation, "write_atomic", spy)
+    argv = ["--tc", "TC-002", "--outcome", "pass", "--by", "a reader"]
+    assert writer.main(argv + ["--root", str(repo)]) == 0
+    (name,) = _written(repo)
+    assert calls == [repo / OBS.OBSERVATIONS_DIR / name]
+    assert list(elsewhere.iterdir()) == []
+    assert capsys.readouterr().out.startswith("record_observation: wrote ")
+
+
 # --- TC-230: the inputs digest -------------------------------------------------
 
 
 def test_the_record_carries_the_digest_of_the_declared_inputs(repo):
+    """Implements: TC-229"""
     writer = load_script("record_observation")
     proc = _record(repo, "--tc", "TC-002", "--outcome", "pass", "--by", "a reader")
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -233,6 +261,27 @@ def test_the_order_of_the_declared_inputs_is_part_of_the_digest(repo):
     assert writer.inputs_digest(repo, ["src/demo.py", "SR-001"]) != (
         writer.inputs_digest(repo, ["SR-001", "src/demo.py"])
     )
+
+
+def test_a_declared_directory_folds_each_file_under_it_by_its_relative_name(repo):
+    """A declared directory digests as the fold of every file under it by its
+    relative name: a file's content or its name under the directory moves the
+    digest, putting it back restores it, and a line-ending change does not
+    (LLR-235)."""
+    writer = load_script("record_observation")
+    folder = repo / "docs" / "judged"
+    (folder / "inner").mkdir(parents=True)
+    (folder / "a.md").write_bytes(b"first\n")
+    (folder / "inner" / "b.md").write_bytes(b"second\n")
+    before = writer.inputs_digest(repo, ["docs/judged"])
+    (folder / "inner" / "b.md").write_bytes(b"second\r\n")
+    assert writer.inputs_digest(repo, ["docs/judged"]) == before
+    (folder / "inner" / "b.md").rename(folder / "inner" / "c.md")
+    assert writer.inputs_digest(repo, ["docs/judged"]) != before
+    (folder / "inner" / "c.md").rename(folder / "inner" / "b.md")
+    assert writer.inputs_digest(repo, ["docs/judged"]) == before
+    (folder / "a.md").write_bytes(b"first, edited\n")
+    assert writer.inputs_digest(repo, ["docs/judged"]) != before
 
 
 # --- TC-230: every registry row id is digested from its cells ------------------
@@ -372,6 +421,18 @@ def test_every_registry_tiers_row_id_is_digested_from_that_rows_cells(
         encoding="utf-8",
     )
     assert writer.inputs_digest(root, [rid]) not in (planted, _absent(rid))
+
+
+def test_a_declared_path_naming_nothing_digests_as_the_fixed_token_until_it_exists(
+    repo,
+):
+    """A declared input naming no path digests as the same fixed token a row
+    no registry holds digests as, and creating the path moves it (LLR-235)."""
+    writer = load_script("record_observation")
+    name = "docs/not-yet.md"
+    assert writer.inputs_digest(repo, [name]) == _absent(name)
+    (repo / name).write_text("now it exists\n", encoding="utf-8")
+    assert writer.inputs_digest(repo, [name]) not in ("", _absent(name))
 
 
 # --- TC-230: recording a sample moves no stage or release evidence ------------
