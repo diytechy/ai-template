@@ -89,6 +89,66 @@ def test_sr_with_no_sn_link_is_an_orphan(scaffold):
     assert "SN SN-001 has no SR" in report
 
 
+PARENTLESS_LLRS = (
+    "LLR-ID,SR-Refs,Title,Module,CodeSymbol,Detail,TestRefs,Status\n"
+    'LLR-001,SR-001,Pure adder,src/demo,add,"Pure function: two numbers -> sum.",'
+    "(see TC),Accepted\n"
+    'LLR-002,,Loose part,src/demo,add,"A part naming no requirement.",(see TC),'
+    "Accepted\n"
+)
+PARENTLESS_TCS = (
+    "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
+    'TC-001,SR-001;LLR-001;LLR-002,Unit,call add and assert the sum,Smoke,"a=1; b=2",'
+    '"Satisfies SR-001 AcceptanceCriteria",Yes,tests/test_demo.py::test_add_sr001,'
+    "Accepted\n"
+    'TC-002,,Unit,call add,Smoke,"a=1; b=2","the sum",Yes,'
+    "tests/test_demo.py::test_add_sr001,Accepted\n"
+)
+
+
+def test_a_design_row_or_a_case_with_no_parent_is_an_orphan(scaffold):
+    # The orphan set's middle clause: a design row naming no requirement and a
+    # test case verifying nothing are each an orphan the strict run fails on,
+    # the report naming each at-fault id.
+    make_minimal_project(scaffold)
+    req = scaffold / "docs" / "requirements"
+    (req / "low-level-requirements.csv").write_text(PARENTLESS_LLRS, encoding="utf-8")
+    (scaffold / "docs" / "test" / "test-cases.csv").write_text(
+        PARENTLESS_TCS, encoding="utf-8"
+    )
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "LLR LLR-002 has no SR parent" in report, report
+    assert "TC TC-002 verifies nothing" in report, report
+
+
+def test_an_example_row_joins_nothing_and_orphans_nothing(scaffold):
+    # A row whose id ends -000 is the template's example: it is never part of
+    # the join, so an example requirement with no design row or test case is
+    # no orphan, where the same row under a real id is one.
+    make_minimal_project(scaffold)
+    path = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    base = path.read_text(encoding="utf-8")
+    row = (
+        '{},Example,SN-001,"The system shall do an example.","r.","n/a",,M,Test,'
+        "Accepted\n"
+    )
+    path.write_text(base + row.format("SR-000"), encoding="utf-8")
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "SR-000 has no" not in report, report
+    path.write_text(base + row.format("SR-009"), encoding="utf-8")
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "SR SR-009 has no LLR" in report, report
+
+
 def test_strict_integrity_ignores_orphans_but_fails_bad_ids(scaffold):
     """Implements: TC-002"""
     # The pre-commit floor: orphans (a gate criterion) pass, a malformed id (an
@@ -553,6 +613,32 @@ def test_the_console_caps_each_failing_class_and_closes_on_the_summary(scaffold)
     assert len([n for n in range(101, 112) if f"SR SR-{n} has no LLR" in report]) == 11
 
 
+def test_the_status_class_is_cut_at_ten_lines_too(scaffold):
+    # Eleven requirements reading a status the verification criterion does not
+    # bless: under the strict flag the status class prints ten finding lines
+    # and one line counting the rest the report lists.
+    make_minimal_project(scaffold)
+    path = scaffold / "docs" / "requirements" / "system-requirements.csv"
+    head, first = path.read_text(encoding="utf-8").splitlines(keepends=True)[:2]
+    extra = "".join(
+        'SR-{n},Thing {n},SN-001,"The system shall do {n}.","r.","n/a",,M,Test,'
+        "Modified\n".format(n=n)
+        for n in range(101, 111)
+    )
+    path.write_text(
+        head + first.replace(",M,Test,Accepted", ",M,Test,Modified") + extra,
+        encoding="utf-8",
+    )
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict", "--require-verified"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    status = [ln for ln in lines if ln.startswith("FINDING (status): ")]
+    assert len(status) == 10, lines
+    assert "... +1 more status finding(s) in the report" in lines, lines
+    assert lines[-1].startswith("Traceability: ") and "status-findings=11" in lines[-1]
+
+
 def test_the_engine_is_a_load_call_then_a_judging_call(scaffold):
     # The orphan and status engine is offered as two library calls: loading
     # returns the registries' rows, an absent optional registry loading empty,
@@ -571,6 +657,29 @@ def test_the_engine_is_a_load_call_then_a_judging_call(scaffold):
     assert [r["SR-ID"] for r in reg.srs] == ["SR-001", "SR-002"]
     findings = trace.analyze(reg, trace.AnalysisFlags())
     assert "SR SR-002 has no test (TC)" in findings.orphans
+
+
+def test_a_writer_arm_or_the_listing_runs_no_check(scaffold):
+    # Asked for a writer arm or the test listing, the run does only that: the
+    # strict flag beside it gates nothing and no report is written, though
+    # the registries hold an orphan the same strict run fails on.
+    make_minimal_project(scaffold)
+    (scaffold / "docs" / "requirements" / "system-requirements.csv").write_text(
+        ORPHAN_SR, encoding="utf-8"
+    )
+    record_ids(scaffold)
+    report = scaffold / "docs" / "test" / "report.md"
+    assert run_py(["scripts/trace.py", "--strict"], cwd=scaffold).returncode == 1
+    report.unlink()
+    proc = run_py(["scripts/trace.py", "--strict", "--bump-ids"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert not report.exists()
+    proc = run_py(
+        ["scripts/trace.py", "--strict", "--tests-for", "no-such-file"], cwd=scaffold
+    )
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "no file an Implements: tag names" in proc.stderr, proc.stderr
+    assert "FINDING" not in proc.stdout and not report.exists()
 
 
 def test_gitignore_ignores_the_html_artifact(scaffold):

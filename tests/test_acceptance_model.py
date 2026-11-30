@@ -64,6 +64,30 @@ def test_a_requirement_the_record_lacks_awaits_its_first_acceptance_with_every_r
     ]
 
 
+def test_with_no_record_only_a_chain_owing_a_first_acceptance_is_listed_whole(
+    tmp_path,
+):
+    """With no record at all nothing is compared: only the chain holding a row
+    that owes its first acceptance is listed, its entry stating that the
+    repository has accepted nothing and listing every row of the chain, and an
+    accepted chain is not listed."""
+    root = tmp_path / "repo"
+    rows = fx.base_rows()
+    rows[fx.LLR_REL]["LLR-002"]["status"] = "Drafted"
+    fx.write(root, rows)
+    entries = fx.model(root)
+    assert [entry["id"] for entry in entries] == ["SR-002"], entries
+    (entry,) = entries
+    assert entry["kind"] == "accept"
+    assert "has accepted nothing" in entry["no_baseline_reason"], entry
+    listed = [(row["kind"], row["id"], row["state"]) for row in entry["rows"]]
+    assert listed == [
+        ("SR", "SR-002", "current"),
+        ("LLR", "LLR-002", "current"),
+        ("TC", "TC-002", "current"),
+    ]
+
+
 def _assumption_model(root):
     reg = TRACE.load_registries(root / "docs")
     return TRACE.assumption_owing_model(root, reg.srs, reg.tcs)

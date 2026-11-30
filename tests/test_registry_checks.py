@@ -5,6 +5,7 @@ Implements: TC-002, TC-003
 """
 
 from conftest import load_script, make_minimal_project, record_ids, run_py
+import pytest
 
 
 def sr_path(root):
@@ -41,6 +42,35 @@ def test_malformed_id_fails_strict(scaffold):
     proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "is malformed" in report_of(scaffold)
+
+
+ID_SPACES = ("SR", "LLR", "TC", "PB", "REPO", "MOD", "PART", "ASSET", "CMP", "IF")
+
+
+@pytest.mark.parametrize("space", ID_SPACES)
+def test_the_id_vocabulary_spans_the_ten_id_spaces(space):
+    # Each of the ten id spaces is checked against its own pattern: a
+    # well-formed id and an example row pass, a malformed id and a repeated
+    # one are findings.
+    trace = load_script("trace")
+    key = trace.id_key(space)
+    good = "{}-7".format(space)
+    assert trace.integrity_findings(space, [{key: good}, {key: space + "-000"}]) == []
+    (bad,) = trace.integrity_findings(space, [{key: space + "-x7"}])
+    assert "malformed" in bad, bad
+    (dup,) = trace.integrity_findings(space, [{key: good}, {key: good}])
+    assert "duplicated" in dup, dup
+
+
+def test_a_duplicate_id_fails_the_integrity_floor_alone(scaffold):
+    # A duplicate id is an integrity finding, so the integrity floor alone
+    # fails on it, as it does on a malformed id.
+    make_minimal_project(scaffold)
+    sr_path(scaffold).write_text(DUP_SRS, encoding="utf-8")
+    record_ids(scaffold)
+    proc = run_py(["scripts/trace.py", "--strict-integrity"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "SR id SR-001 is duplicated" in report_of(scaffold)
 
 
 # --- Structure: parsed column count must match the header (WI-1.15) ------------

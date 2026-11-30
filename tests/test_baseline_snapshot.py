@@ -371,8 +371,8 @@ LLR_REL = "docs/requirements/low-level-requirements.toml"
 TC_REL = "docs/test/test-cases.toml"
 # A non-`status` cell of the first shipped interface row — off-spine drift that
 # authorises nothing, so a spine-only act must leave its snapshot copy alone.
-_IF_DRIFT_FROM = "printed whole for the harness"
-_IF_DRIFT_TO = "printed WHOLE for the harness"
+_IF_DRIFT_FROM = "four kinds of line"
+_IF_DRIFT_TO = "four KINDS of line"
 
 
 def test_a_spine_flip_LEAVES_the_offspine_snapshot_bytes_UNTOUCHED(tmp_path):

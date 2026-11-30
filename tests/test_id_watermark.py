@@ -536,7 +536,7 @@ def test_the_mint_refuses_when_the_mark_is_missing(tmp_path):
 
 
 def test_the_rules_are_actually_WIRED_INTO_the_integrity_floor(tmp_path):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-002"""
     # THE GAP THE REVIEW FOUND. Every other test here calls `watermark_findings`
     # directly, so deleting the one line in `main()` that appends it to
     # `findings.integrity` left all of them passing — and the whole argument for
@@ -585,6 +585,7 @@ def test_a_malformed_file_does_not_let_the_writer_discard_the_record(tmp_path):
 
 
 def test_a_hand_raised_mark_is_a_finding(tmp_path):
+    """Implements: TC-401"""
     # Nothing else bounds a mark upward, so one edited digit would retire that
     # space's guard forever while passing every other rule.
     root = _repo(tmp_path, marks={s: 0 for s in TRACE.WATERMARK_SPACES} | {"SR": 5000})
@@ -732,6 +733,7 @@ def test_replacing_a_committed_record_is_refused(tmp_path):
 
 
 def test_the_sanctioned_correction_still_passes_every_arm(tmp_path):
+    """Implements: TC-401"""
     # The other direction, and the one that matters most: the REAL act — the
     # B 7 -> 8 correction OI-47 authorized — stays clean through all four arms.
     # A guard that refuses the forgery and the ruling alike has just retired the
@@ -908,7 +910,7 @@ def test_an_unchanged_committed_baseline_passes_the_floor(
 
 
 def test_bump_ids_keeps_every_reservation_record(tmp_path):
-    """Implements: TC-158, TC-624"""
+    """Implements: TC-158, TC-624, TC-401"""
     root = _repo(tmp_path, srs=("SR-001", "SR-004"))
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS))
     TRACE.bump_watermark(root)
@@ -918,7 +920,7 @@ def test_bump_ids_keeps_every_reservation_record(tmp_path):
 
 
 def test_correct_mark_keeps_every_reservation_record(tmp_path):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-401"""
     root = _repo(tmp_path, ruling=True)
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1, "B": 7, "OI": 47}, RECORDS))
     TRACE.correct_watermark(root, "B", 8, "OI-47")
@@ -928,7 +930,7 @@ def test_correct_mark_keeps_every_reservation_record(tmp_path):
 
 
 def test_a_rise_covered_by_a_reservation_record_passes(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-401"""
     root = _committed(tmp_path, {"SR": 1})
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS))
     code, out = _strict_integrity(monkeypatch, capsys, root)
@@ -936,7 +938,7 @@ def test_a_rise_covered_by_a_reservation_record_passes(tmp_path, monkeypatch, ca
 
 
 def test_a_rise_above_every_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-002, TC-401"""
     # Adequacy witness: an implementation that lets any well-formed record
     # excuse any rise in its space (rather than only up to the record's high
     # end) would pass this mark of 9 on a record ending at 3.
@@ -948,7 +950,7 @@ def test_a_rise_above_every_record_is_refused(tmp_path, monkeypatch, capsys):
 
 
 def test_an_altered_committed_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-401"""
     root = _committed(tmp_path, {"SR": 3, "TC": 1}, RECORDS)
     altered = [("SR", 2, 4, "WI-001"), RECORDS[1]]
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, altered))
@@ -958,7 +960,7 @@ def test_an_altered_committed_record_is_refused(tmp_path, monkeypatch, capsys):
 
 
 def test_a_deleted_committed_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-401"""
     root = _committed(tmp_path, {"SR": 3, "TC": 1}, RECORDS)
     _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS[1:]))
     code, out = _strict_integrity(monkeypatch, capsys, root)
@@ -967,7 +969,7 @@ def test_a_deleted_committed_record_is_refused(tmp_path, monkeypatch, capsys):
 
 
 def test_a_merge_dropping_one_parents_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158"""
+    """Implements: TC-158, TC-401"""
     # Two branches each take their own record; the merge's resolution keeps
     # only one side's. A longest-wins read across parents would miss it: the
     # committed records are a UNION over every parent.

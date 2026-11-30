@@ -238,7 +238,13 @@
 owner = "CMP-006"
 consumers = ["CMP-007"]
 channel = "stdout"
-data = "orphan, integrity, status and advisory findings, printed whole for the harness to relay"
+data = """
+four kinds of line: `WARNING (advisory): <text>`; `FINDING
+(<class>): <text>`, and `... +<n> more <class> finding(s) in the report`
+closing a class cut short; the count lines `placement: ...` and `interface
+coverage: ...`; and the summary `Traceability: SN=<n> SR=<n> LLR=<n> TC=<n>
+orphans=<n> integrity=<n>`, further `<key>=<n>` counts, then `. Report ->
+<report path>`"""
 version = "v1"
 status = "Drafted"
 
@@ -246,7 +252,10 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 clean · 1 a finding under --strict, an integrity finding under --strict-integrity, or a stale brief under --accept modified --check"
+data = """
+checking runs: 0 clean · 1 a finding under --strict, an
+integrity finding under --strict-integrity, or a stale brief under --accept
+modified --check"""
 version = "v1"
 status = "Drafted"
 
@@ -254,7 +263,14 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "docs/test/report.md — metric counts, the orphan and finding lists, the joined SN -> SR -> LLR -> TC forest"
+data = """
+the traceability report, Markdown: the metric counts, the
+requirement-to-design-to-test matrix, the orphan, integrity, status and
+advisory sections, the flag-gated off-spine, draft, area and status
+sections, the verification split (mechanized, demonstrated, vouched), and
+two renderings of one join of needs, requirements, design rows and test
+cases, an indented outline and a Mermaid graph coloured by orphan and draft
+state; a surface for reading that promises a parser no grammar"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -264,7 +280,13 @@ bridged_by = ["DA-001"]
 owner = "CMP-006"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "docs/test/report.html — a self-contained collapsible <details> tree of the SN -> SR -> LLR -> TC forest, written only under --html"
+data = """
+the traceability page, one self-contained HTML document,
+styles inline and no script: the joined forest of needs, requirements,
+design rows and test cases as a collapsible tree of details elements, every
+node labelled with its status, its orphan flag and its title, orphan and
+draft nodes coloured; a surface for reading that promises a parser no
+grammar"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -923,7 +945,9 @@ notes = """No tie-back yet, though one is owed: invoking a configured agent CLI 
 owner = "CMP-006"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 no integrity finding · 1 integrity finding"
+data = """
+--strict-integrity: 0 no integrity finding · 1 an integrity
+finding"""
 version = "v1"
 status = "Drafted"
 
@@ -1185,7 +1209,18 @@ rationale = """Split out of reaccept_lines rather than reimplemented, because a 
 owner = "CMP-006"
 requestors = ["CMP-009", "CMP-008"]
 channel = "call"
-data = "reaccept_model entries (chain rows; changed cells with each row's accepted and routed subsets; baseline; copy stamps); assumption_owing_model rows (id, why, moved cells, chain); an empty model is valid"
+data = """
+request: a repository root with the requirement, design-row
+and test-case rows, and the recorded acceptance copies to compare against
+or none; or, for the assumptions, a repository root with the requirement
+and test-case rows; answer: one entry per requirement whose chain owes an
+acceptance act, marked a first acceptance or a re-acceptance, carrying each
+registry's recorded-copy stamp and its chain rows, each row with its state
+(changed, added, removed, current or drafted), whether it owes a first
+acceptance, and its moved cells before and after, the accepted cells and
+the adjudicated links among them named; or each assumption and surrogate
+owing an acceptance with its id, why it owes, its moved cells and its
+chain; either empty when nothing is owed"""
 version = "v1"
 status = "Drafted"
 
@@ -1358,7 +1393,13 @@ notes = """sink — the banner renders what the read model derives; a scheduling
 owner = "CMP-006"
 requestors = ["CMP-008", "CMP-007"]
 channel = "call"
-data = "load_registries then analyze: orphans, status_findings and the findings bag; load_registries alone for check_assumption_gate"
+data = """
+request: a documentation directory, then the registries loaded
+from it with the analysis switches (the phase scope, whether verification
+is required, whether example rows are findings, whether the schema is
+checked); answer: the loaded registries, each tier's rows raw and with its
+example rows left out; then the findings judged from them, the orphans and
+the status findings among them"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the census consumes the validator's one orphan/status engine; deferred import inside gap_census so the tick loop never pays it. The endpoint is the census module rather than the dispatcher because the derivation has three readers and two of them sit below the dispatcher; the crossing, the component pair and the contract are the same ones the seam always carried"""
@@ -1431,7 +1472,18 @@ rationale = """Shared rather than duplicated because the mint and the checker mu
 owner = "CMP-006"
 requestors = ["CMP-008", "CMP-007"]
 channel = "call"
-data = "read_watermark, bump_watermark, reserve_ids, fold_watermark, landing_id_refusal, landing_fold_lag over docs/id-watermark and the id carrier ref"
+data = """
+request: a repository root, to read or bump the watermark or
+fold the carrier into it; a repository root, a work item and per-space
+counts, to reserve; a repository root, a landing tree, its parent tree, the
+claimed work items and where they were read, to judge a landing; or a
+repository root and a commit or index tree, to measure its lag; answer:
+each id space's mark, refused for an absent or malformed watermark; the
+marks after a bump with each raised space's old and new mark, refused for a
+malformed watermark; each reserved space's inclusive range, or a refusal
+naming why; the folded marks, or a refusal when there is nothing to fold;
+one refusal naming the ids and why, or none when the landing passes; or one
+line per way the watermark lags the carrier's fold, none when it does not"""
 version = "v1"
 status = "Drafted"
 
@@ -1864,7 +1916,10 @@ rationale = """The derivation is IMPORTED, not re-implemented: a second copy wou
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "effective_hats: one design row's sorted hat names"
+data = """
+request: one design row, the requirements by id and,
+optionally, the requirement tree's upward map; answer: the row's effective
+perspective names, sorted"""
 version = "v1"
 status = "Drafted"
 notes = """cross-component crossing declared per the architecture rule: this module is CMP-009 and trace is CMP-006. The IF-075 shape (gen_open_items -> trace), applied again"""
@@ -2203,7 +2258,11 @@ rationale = "A builder changing a module needs the tests that pin it while itera
 owner = "CMP-006"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "--tests-for MODULE: linked test files, one per line · exit 0 listed, 1 no indexed file matches, 2 several match"
+data = """
+--tests-for MODULE, MODULE an indexed file's path, a trailing
+part of one, or its stem, with the optional --docs DIR and --root DIR: the
+linked test files, one path per line · exit 0 listed, 1 no indexed file
+matches, 2 several match, naming them"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: the argv comes IN from the adopter's own session, and the frame declares no IN crossing for an invocation - asking which tests to run is the session's own act. The arm reads the back-link tags, the test-case registry and the profile, runs no check and writes nothing."
