@@ -55,16 +55,16 @@ Contract IF-303: request: a repository root and a commit; or a root, a commit,
 
 `tree_specs(root, rev)`, `validate_at(root, rev, title, owes, adoptions)` and
 `commit_adoption_record_lines(root, rev)`: the calls the close and the
-lane-commit walk make. They read named git trees and write nothing (pending the
-coordinator's ruling). What a record change may be is LLR-345's; what an
-adoption validates against is LLR-335's.
+lane-commit walk make. They read named git trees and write nothing. What a
+record change may be is LLR-345's; what an adoption validates against is
+LLR-335's.
 
 Contract IF-304: invoked with an optional root option taking a checkout
     directory: 0 no record change is refused · 1 a record change is refused · 2
     a command line the parser refuses
 
 Usage: `adoption_record.py [--root <dir>]`; `check.py` runs it as the built-in
-`adoption-record` step. It writes nothing (pending the coordinator's ruling).
+`adoption-record` step. It writes nothing.
 What it judges and refuses is LLR-345's.
 
 Usage:

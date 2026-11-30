@@ -57,14 +57,14 @@ Contract IF-295: invoked with an optional root option taking a checkout
 
 Usage: `plan_gate.py [--root <dir>]`; `check.py` runs it as the built-in
 `plan-gate` step. A hold on the build output carries the remedy, and the
-command reads git and the lane's records and writes nothing (both pending the
-coordinator's ruling). It does not judge a build commit made on a detached HEAD
-in a lane worktree, a lane merged into trunk by hand (a merge finished by
-commit, or one git commits itself, for which git runs no pre-commit hook), a
-squash whose commits only an alias branch contains, a squash after `git stash`
-has removed the squash message, or a landing made by copying files. No landing
-recipe makes any of these; under process.md §6, "Review threat model", they are
-residue. What it judges and holds is LLR-337's.
+command reads git and the lane's records and writes nothing. It does not judge
+a build commit made on a detached HEAD in a lane worktree, a lane merged into
+trunk by hand (a merge finished by commit, or one git commits itself, for which
+git runs no pre-commit hook), a squash whose commits only an alias branch
+contains, a squash after `git stash` has removed the squash message, or a
+landing made by copying files. No landing recipe makes any of these; under
+process.md §6, "Review threat model", they are residue. What it judges and
+holds is LLR-337's.
 
 Stdlib only, Python 3.11+, Windows/POSIX.
 

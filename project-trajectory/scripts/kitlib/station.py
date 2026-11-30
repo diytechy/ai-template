@@ -69,7 +69,7 @@ Contract IF-093: request: one import of the station's outcome vocabulary;
 The two names are `OUTCOME_DIRS` and `CHECKS_PASSED`. How the merge slot
 classifies a finished lane by the mapping is LLR-140's; that the package
 imports no sibling is LLR-181's. Importing the vocabulary calls no service and
-writes nothing (pending the coordinator's ruling).
+writes nothing.
 """
 
 from __future__ import annotations

@@ -111,11 +111,13 @@ one checkout — a worker and an --interactive sitting both take it (one
 coordinator per checkout; the OS releases it on process death).
 
 Exit codes: 0 DONE · 2 preflight/config failure (incl. the inert unfilled
-slot) · 3 BLOCKED · 4 stall abort (work stall or an all-ERROR agent-unavailable
-run — the banner distinguishes them) · 5 WAITING on a rate limit · 6 iteration
-budget exhausted while still RUNNING · 7 NEEDS-OPERATOR (act, then re-run) · 8
-paused (the tracked docs/work/pause present — unpause and re-run to resume) · 9
-REVIEW-OWED · 11 RESTART with freshly imported coordinator code.
+slot), or a command line the parser refuses · 3 BLOCKED · 4 stall abort (work
+stall or an all-ERROR agent-unavailable run — the banner distinguishes them) ·
+5 WAITING on a rate limit · 6 iteration budget exhausted while still RUNNING ·
+7 NEEDS-OPERATOR (act, then re-run) · 8 paused (the tracked docs/work/pause
+present — unpause and re-run to resume) · 9 REVIEW-OWED · 11 RESTART with
+freshly imported coordinator code · 12 the lane's commit checks failed for the
+declared number of consecutive rounds.
 
 Preflight refuses to start iteration 1 when: the AGENT_CMD executable is
 missing (report, never a hang); the working directory is not a git repo; or

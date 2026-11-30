@@ -30,9 +30,9 @@ Contract IF-290: request: a findings file's text and where it was read from; or
 The calls are `read_findings(text, where)`, `request_line(ids)`,
 `requested_ids(brief_text)`, `file_line(path)`, `requested_file(brief_text)`
 and `parse(text, requested, where)`, and `adjudicate_brief` calls them. They
-read no file, run no git and start no process (pending the coordinator's
-ruling). The request a brief renders is the request its verdict is judged
-against. What the grammar accepts and refuses is LLR-314's.
+read no file, run no git and start no process. The request a brief renders is
+the request its verdict is judged against. What the grammar accepts and refuses
+is LLR-314's.
 
 Contract IF-322: the dispute verdict: one ruling line per finding id its brief
     requested, each on its own physical line, leading indentation aside, and no

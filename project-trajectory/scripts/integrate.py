@@ -118,8 +118,10 @@ verdict's last commit on the branch must be no older than the branch's last
 non-review, non-fragment WORK commit (the disposable refresh is peeled off
 first — mechanical bookkeeping must not stale an honest APPROVE).
 
-Never pushes; the trunk only ever moves inside the slot, to a branch whose
-own checks passed on this exact tree.
+Never pushes. The claim's bookkeeping commit advances the trunk under the
+dispatch lock, outside the slot; inside the slot the trunk moves only to a
+branch whose own checks passed on this exact tree, then by the intake mint
+that follows it.
 
 Component: CMP-008
 

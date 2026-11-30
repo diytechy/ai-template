@@ -13479,10 +13479,19 @@ code is the same with its docstrings set aside. Seven of the changed scripts
 review brief, the scheduler and the trunk step) build their `--help` text
 from their docstring: the contract paragraphs in that help text now state
 forms alone, each followed by a short plain paragraph carrying what left the
-body (the binding names, commentary kept for a reader, and statements
-proposed to the kit's coordinator as docstring exceptions); the help prose
-around them is unchanged. The held-status module's paragraph holding four
-statements for this change is gone: the kit's design row states them.
+body (the binding names, commentary kept for a reader, and the statements
+the kit's coordinator granted as docstring exceptions); the help prose
+around them is unchanged but for two corrections to what the code always
+did: the integrator's now says that the claim's bookkeeping commit advances
+the trunk under the dispatch lock, outside the merge slot, and the agent
+loop's exit-code list now names 12 (the commit-check failure cap) and a
+command line the parser refuses among the reasons for 2. The re-judge
+module's docstring now says it writes a scratch directory per judged
+revision and files nothing. The held-status module's paragraph holding four
+statements for this change is gone: the kit's design row states three of
+them, and the fourth, that an unreadable delta currently reads as no status
+move, stays as plain prose beside its body, a known gap rather than an
+obligation.
 
 **What to do.** Nothing is required. A project that copied a kit body's text
 into its own registry's `data` cell regenerates that cell (variant F's fifth

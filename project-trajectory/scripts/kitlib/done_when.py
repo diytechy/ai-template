@@ -58,7 +58,7 @@ later)` returns `("changed", claim item)` and `("added", later item)` pairs;
 `describe(found)` renders them as the lines the reviewer's brief and the minted
 adjudication both quote; `claimed_text(root, rev, branch, wi_id)` reads the
 claim-time copy out of git at a revision. Pure functions plus one thin read
-through `kitlib.git` (pending the coordinator's ruling). Each caller says what
+through `kitlib.git`. Each caller says what
 an absent or unreadable claim copy means.
 
 BLESSED IN THE LANE (WI-841, operator direction 2026-10-06). A lane may edit its

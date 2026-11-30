@@ -4653,19 +4653,19 @@ LLR-246's.
 
 | Clause (held as docstring prose) | Class | Disposition |
 |---|---|---|
-| "a delta git cannot read is `[]`;" | B | A-N, LLR-246 gains "and a delta git cannot read is reported as no move"; driven by `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move`; breakage: the off-spine move walk reports a move when git cannot answer |
+| "a delta git cannot read is `[]`;" | B | withdrawn by the coordinator's ruling (section 24, ruling 2): not stated by LLR-246, since the kit does not state a fail-open as an accepted obligation; kept as plain docstring prose beside IF-196's body, saying that an unreadable delta currently reads as no status move and is refused in the marked arm only by the claim half's listing line. Its test, `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move`, was shown red (9.3) and then removed with the clause |
 | "a list git cannot produce and a search git cannot run are lines naming them;" | B | A-N, LLR-246 gains "A changed-path list git cannot produce, and a search git cannot run for a verdict's binding, each yield a refusal line naming the base or the row."; driven by `tests/test_held_status.py::test_a_list_git_cannot_produce_is_a_line_naming_its_base` and `tests/test_held_status_git.py::test_a_verdict_search_git_cannot_run_is_a_line_naming_the_row`; breakages: the listing failure gives no line; a failed verdict search reads as no binding |
 | "a base side that fails counts every accepting row as a claim;" | B | A-N, LLR-246 gains "while a base side that cannot be read or does not parse reads as holding no rows, so every acceptance-claiming row of the side judged counts as a claim against it"; driven by `tests/test_held_status_git.py::test_a_base_side_that_does_not_parse_counts_every_accepting_row_as_a_claim`; breakage: a failed base side reads as the judged side |
 | "and the marked arm's refusal has no exception." | B | A-N, LLR-246 gains "the marked arm grants no exception and refuses every held copy claim, a CLARITY re-acceptance bound to its judged text included", and its clause granting the exception to every held claim is corrected to the arms (MEANING, below); driven by `tests/test_held_status_git.py::test_the_marked_arm_refuses_a_bound_CLARITY_reacceptance_the_lane_rule_admits`; breakage: the marked arm applies the lane rule's exception |
 
-**LLR-246** (MEANING; detail 3,378 to 3,738 characters: over 2,000; it gains
+**LLR-246** (MEANING; detail 3,378 to 3,686 characters, 3,738 before the coordinator's ruling withdrew the unread-delta clause (section 24): over 2,000; it gains
 IF-196 in its `constrains` cell). Rewritten whole in contract voice, every code
 name scrubbed (the two call signatures, the rung maps' module path and the
 coordinator's re-export, the dial reader, the working-tree reader, the loop
 refusal's composition, the claim's, the mint's, the bookkeeping commit's, the
 residue writer's and the telemetry writer's function names, the step's name,
-and git's two plumbing command names), each clause kept. It gains the four
-clauses above. **Corrected (MEANING):** the row said "A held claim is refused
+and git's two plumbing command names), each clause kept. It gains three of the
+four clauses above (the coordinator's ruling withdrew the unread delta, section 24). **Corrected (MEANING):** the row said "A held claim is refused
 unless it is a copy claim whose live Status is unchanged and accepting on both
 sides, equals its copy at the commit, and has an accepted CLARITY amendment
 verdict binding its equal accepted-text digest", granting the exception to
@@ -4694,7 +4694,7 @@ two `tests/test_loop_provenance.py` nodes in its evidence):
 | or between a base and the index | `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` |
 | a row added or removed with a status included | `tests/test_held_status_git.py::test_a_marked_commit_adding_or_removing_a_held_status_row_is_refused` |
 | the needs file is read for its stakeholder tier | `tests/test_integrate_admission.py::test_a_stakeholder_status_is_held_at_the_needs_rung` |
-| a delta git cannot read is reported as no move (new) | `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move` (new) |
+| ~~a delta git cannot read is reported as no move~~ (withdrawn by the coordinator's ruling, section 24; its test removed) | none |
 | the refusal names each move whose registry's rung the dial holds | `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` (registry, row and rung named); `tests/test_held_status_git.py::test_a_marked_held_SN_demotion_outside_a_lane_is_refused` |
 | the rung maps place the assumptions registry at DevStg-Boundary | `tests/test_loop_provenance.py::test_the_rung_map_names_every_off_spine_status_registry` |
 | and the needs file, needs and stakeholders alike, at DevStg-Needs | `tests/test_held_status_git.py::test_a_lane_accepting_a_held_SN_with_its_copy_is_refused` (a need at DevStg-Needs); `tests/test_integrate_admission.py::test_a_stakeholder_status_is_held_at_the_needs_rung` (a stakeholder at DevStg-Needs, released below it) |
@@ -4748,15 +4748,15 @@ Every clause is driven; none is brought back. The five new tests carry
 TC-241's function tag, as both modules' TC-241 tests do.
 
 **Cases amended** (text only, `Accepted`): **TC-241**'s method (2,086 to
-2,748 characters) gains the four new clauses as driven (a base side whose
+2,675 characters; 2,748 before the ruling's withdrawal) gains the four new clauses as driven (a base side whose
 needs file does not parse read as holding no rows, an accepted need then a
-claim and a Drafted one not; a delta git cannot read reporting no move; a list
+claim and a Drafted one not; a list
 git cannot produce and a verdict search git cannot run each a line naming the
 base or the row, the marked arm refusing on the listing line) and the marked
 arm refusing a staged CLARITY re-acceptance bound to its exact text that the
-lane rule admits on the same tree. Its expected (839 to 1,346) corrects "A
+lane rule admits on the same tree. Its expected (839 to 1,289; 1,346 before the ruling) corrects "A
 held claim is refused unless ..." to the arms, as LLR-246 now reads, and
-states the base side, the unread delta, the listing and the search. It names
+states the base side, the listing and the search (the unread delta withdrawn by the ruling, section 24). It names
 no code. It states no clause another row owns.
 
 ### 9.3 Group 8's new tests, red first
@@ -5665,7 +5665,7 @@ characters, base to tip.
 | LLR-265 | IF-244 (7) | CLARITY | 1,770 to 1,922 |
 | LLR-337 | IF-295 (7) | CLARITY | 2,356 to 2,468 |
 | LLR-345 | IF-303, IF-304 (7) | CLARITY | 1,375 to 1,445 |
-| LLR-246 | IF-196's held clauses (8); `constrains` gains IF-196 | MEANING (the CLARITY exception is the landing's alone; the marked arm grants none) | 3,378 to 3,738 |
+| LLR-246 | IF-196's held clauses (8); `constrains` gains IF-196 | MEANING (the CLARITY exception is the landing's alone; the marked arm grants none) | 3,378 to 3,686 (3,738 before section 24's ruling withdrew one clause) |
 | LLR-028 | IF-015 (9) | CLARITY | 402 to 665 |
 | LLR-280 | IF-253 (9) | CLARITY | 702 to 750 |
 | LLR-044 | IF-045, IF-162 (9) | CLARITY | 1,026 to 1,768 |
@@ -5674,18 +5674,19 @@ characters, base to tip.
 <!-- fig: derived="stats4.py over the registries at the tip against af48c5cdd" -->
 
 **Over 2,000 characters**: LLR-270 (14,087), LLR-313 (4,941), LLR-140
-(4,268), LLR-305 (4,037), LLR-246 (3,738), LLR-306 (3,655), LLR-269 (3,305),
+(4,268), LLR-305 (4,037), LLR-246 (3,686), LLR-306 (3,655), LLR-269 (3,305),
 LLR-301 (2,510), LLR-337 (2,468).
 
 The constraining rows the slice did **not** amend (every clause of their
 bodies M, E, F, S, C, X or D7, or A in another row): LLR-046, LLR-056,
 LLR-075, LLR-151, LLR-162, LLR-207, LLR-262, LLR-283, LLR-293, LLR-294,
 LLR-300, LLR-307, LLR-310, LLR-314, LLR-316, LLR-335, LLR-338, LLR-339,
-LLR-564. No system requirement is amended: no row the slice corrected to the
+LLR-564. No system requirement was amended by this builder: no row the slice corrected to the
 code had a parent stating the old behaviour (LLR-140's SR-156, LLR-137's
 SR-170 and SR-173, LLR-255's SR-215 and LLR-246's SR-208 and SR-228 state
-none of the corrected clauses); four SR amendments are proposed to the
-coordinator instead (section 19.3).
+none of the corrected clauses); four SR amendments were proposed to the
+coordinator instead (section 19.3), and its ruling applied three (SR-154,
+SR-231, SR-243; section 24).
 
 **Links added.** LLR-270 now constrains IF-247 and IF-248 as well as IF-272
 and IF-273 (group 4: the brief left IF-247's link to this slice's judgement,
@@ -5706,7 +5707,8 @@ All `Accepted`, text only (`method`, `expected`), each owed to the sitting
 with its rows: TC-028, TC-046, TC-130, TC-132, TC-241, TC-247, TC-248,
 TC-252, TC-261, TC-265, TC-267, TC-290, TC-303, TC-318, TC-321, TC-330,
 TC-333, TC-345, TC-362, TC-365, TC-367, TC-370, TC-383, TC-386, TC-394,
-TC-397. Each now states every clause its row gained that its tests drive;
+TC-397; and, by the coordinator's rulings, TC-145 and TC-384 (section
+24). Each now states every clause its row gained that its tests drive;
 where a case named code (a file, a flag, a function, a test name, a record
 key), the name is scrubbed (TC-046, TC-130, TC-321 and TC-333 are rewritten
 whole in contract voice). No case states a clause another row owns. Their
@@ -5723,8 +5725,11 @@ For automated adjudication, each amended accepted row, by id and cell:
   LLR-345, LLR-347, LLR-355, LLR-358 (25 rows).
 - **design rows, `constrains`** (adjudicated links): LLR-270 (IF-247 and
   IF-248 added) and LLR-246 (IF-196 added), each beside its `detail` above.
-- **system requirements**: none (section 19.3 proposes four).
-- **test cases, `method` and `expected`**: the 26 of section 15.
+- **system requirements**: SR-154 (`acceptance_criteria`), SR-231
+  (`requirement`) and SR-243 (`acceptance_criteria`), by the coordinator's
+  ruling (section 24).
+- **test cases, `method` and `expected`**: the 28 of section 15 (TC-145
+  and TC-384 by the rulings).
 - **interface rows, `data`**: none. Every slice 4 interface row is
   `Drafted`, so its regenerated cell owes no act.
 
@@ -5795,11 +5800,12 @@ commit's changes in the tree:
 **The smoke run**: `run_menu.py smoke`, once, at the tip with the closing commit's changes in the tree: exit 0. Both strict checks printed the lines above, then `check_docs: OK - 3810 doc(s), 3886 intra-repo link(s), 0 broken.`, then `check_resync: OK, 33 shipped path(s) changed; entry anchored at af48c5cdd286ddfed200e6adf76f641a165099a8`, and the tier: `4230 passed, 3 skipped, 15 warnings in 113.85s (0:01:53)` (membership 4,233, under `max-tests = 4235`, so no re-stamp; two places are left). The report-only line: `smoke budget: CPU 730.8 s vs 540 s cpu-seconds; wall 114.6 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER` (slice 3 measured 841.0 s).
 <!-- fig: cmd="run_menu.py smoke" rev="the worktree at aa503bf7d with the closing commit's changes, before that commit" -->
 
-## 18. D7 proposals, for the coordinator
+## 18. D7 proposals, ruled
 
-Each clause below is kept as plain docstring prose outside its body, worded
-"pending the coordinator's ruling", claimed by no row. None is decided by
-this builder. The kinds are those slices 2 and 3 show granted (purity,
+Each clause below is kept as plain docstring prose outside its body, claimed
+by no row. Each was worded "pending the coordinator's ruling" until the
+coordinator granted all nineteen (section 24, ruling 1); each now reads as
+ordinary prose. None was decided by this builder. The kinds are those slices 2 and 3 show granted (purity,
 "writes nothing" where nothing could be written, a message's wording, a
 design note no consumer observes, a defence outside the supported
 workflows); each reason is the sub-pass's, checked by this builder.
@@ -5946,11 +5952,14 @@ kind, have no row in this slice to state them:
    cover; no test can drive a non-obligation, and a cut would widen what a
    reader may rely on. Kept.
 
-### 19.3 SR amendments proposed (the eighteenth sitting's lesson)
+### 19.3 SR amendments proposed (the eighteenth sitting's lesson), ruled
 
 Each clause written into a row was read against its parent requirements.
 Four places where a parent does not state a condition a design row states
-are brought here rather than left for the sitting; none is applied.
+are brought here rather than left for the sitting. The coordinator ruled
+(section 24, ruling 2): SR-154's, SR-243's and SR-231's are applied as
+written; for SR-208 no amendment, and LLR-246's unread-delta clause is
+withdrawn to docstring prose.
 
 1. **SR-154** (group 9). LLR-044 gains, driven by a new test, that an enable
    list that is present but empty, or holds only blank and comment lines,
@@ -6101,7 +6110,7 @@ IF-297, IF-303, IF-304, IF-305, IF-306, IF-307, IF-308, IF-321; IF-196's
 body is slice 3's, unchanged here, and its four held clauses are group 8's).
 No system requirement is owed. The touched rows over 2,000 characters:
 **LLR-270 (14,087), LLR-313 (4,941), LLR-140 (4,268), LLR-305 (4,037),
-LLR-246 (3,738), LLR-306 (3,655), LLR-269 (3,305), LLR-301 (2,510) and
+LLR-246 (3,686), LLR-306 (3,655), LLR-269 (3,305), LLR-301 (2,510) and
 LLR-337 (2,468)**; the cases over 2,000 in a cell: TC-267 (method 6,445),
 TC-333 (expected 3,436), TC-321 (expected 2,990), TC-241 (method 2,748),
 TC-265 (method 2,689) and TC-132 (method 2,169). The untouched long rows of
@@ -6145,7 +6154,7 @@ What it claims was checked against the scripts the slice changes:
   removed paragraph is in a module with no command line.
 - `scripts/check_resync.py --root .`: section 17.
 
-## 23. For the coordinator to rule
+## 23. For the coordinator to rule (ruled: section 24)
 
 1. The 19 D7 proposals (section 18), IF-245's with its caveat (a test drives
    it).
@@ -6163,3 +6172,147 @@ What it claims was checked against the scripts the slice changes:
    corrected `analyze`'s.
 7. The thirteen CLARITY cuts (19.4).
 8. The sitting's split (section 21).
+
+## 24. The coordinator's rulings (2026-11-30)
+
+The coordinator ruled on section 23, and this builder applied the rulings in
+the commit that carries this section, on top of `b7ffc5711`. The changes are
+to docstrings and one docs header, three system requirements', one design
+row's and three cases' text, one test removed and one landed, the RESYNC entry
+and this record. No status moved, no id was minted and no snapshot was taken.
+The spec stays in `docs/work/queued/` until slice 5 (D8).
+
+### 24.1 The rulings
+
+| # | Ruling | Applied |
+|---|---|---|
+| 1 | D7 (section 18): all 19 granted as plain docstring prose outside the body, "pending the coordinator's ruling" removed; 18.1's checks satisfy the condition for the purity and read-only clauses; IF-245's cleanup granted despite its untagged test (hygiene no consumer relies on, not worth putting LLR-026 and TC-026 before a sitting) | The 17 markers holding the 19 clauses are removed from thirteen scripts and the status page's header; each clause now reads as ordinary prose. Six prose paragraphs were re-wrapped where removing a marker joined two lines past 79 characters (the adoption record, the adoption calls, the dispute grammar, the verdict readers, the plan gate, the re-judge decision); no word but the markers changed |
+| 2 | SR amendments (19.3), text only, each SR `Accepted` and drifting: SR-154's acceptance criteria as proposed; SR-243's candidate in its criteria; SR-231's route condition in its requirement. SR-208: no amendment; LLR-246's "a delta git cannot read is reported as no move" withdrawn from the row and kept as plain docstring prose beside IF-196's body, saying plainly that an unreadable delta reads as no status move and is refused in the marked arm only by the claim half's listing line; the coordinator records the fail-open in the queue-drill hand-off; LLR-246's table and TC-241's text re-checked | SR-154 (criteria 2,047 to 2,111): "the declared consent surface's presence, holding at least one entry, is what turns managed selection on — absent, or holding no entry, managed selection is off and no row is resolved; present with an entry, exactly one row resolves per in-process phase and tier". SR-243 (criteria 1,073 to 1,180): after "A session started from the shared checkout, a detached checkout, or an unclaimed branch writes its log without a shared commit." it gains "A claim that cannot be read establishes no claimed work, so its session's log is written without a commit." SR-231 (requirement 498 to 565): "run only from a claimed lane worktree on an entry the agent registry resolves and the enable list names, and read success only from ...". LLR-246 (3,738 to 3,686) no longer states the unread delta; its clause-to-test table (section 9.2) marks the clause withdrawn and every other clause driven as before. TC-241 (method 2,748 to 2,675; expected 1,346 to 1,289) no longer states it. The held-status module's docstring gains, after IF-196's paragraph: "An unreadable delta currently reads as no status move: the status-move readings answer no move when git cannot read the delta. In the marked arm such a commit is refused only by the claim half's listing line, which lists the same diff against the same base; nothing ties the two reads together." The test that drove the withdrawn clause, `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move` (shown red in 9.3), is removed with it: a TC-241 test asserting the fail-open would keep it an obligation by another route, and the code change the coordinator records will reverse it. The rulings check is 24.2 |
+| 3 | Links (19.2, item 1): LLR-270 constrains IF-247 and IF-248, both confirmed | none needed |
+| 4 | IF-092's mint restore (19.1, item 2): E on LLR-151's "a refusal from the step installs nothing and commits nothing" (the mint writes through the bookkeeping commit), no amendment to LLR-151; the held test landed, red first, tagged TC-145; TC-145's text states the clause, its code names scrubbed. IF-224's intake-mint clause (item 3): C, kept as prose | `tests/test_intake.py::test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout` is in the tree, carrying TC-145's function tag (the module is TC-147's); red first, below. TC-145's method (1,892 to 2,171) ends "and the unified mint, which writes through the same bookkeeping commit, is all or nothing: a refusal while it writes, a row the converter refuses among them, files nothing, commits nothing and leaves the checkout as it was", and its expected (67 to 164) reads "Satisfies SR-156's acceptance criteria through LLR-151's contract; a refusal while the mint writes files nothing, commits nothing and leaves the checkout as it was." Its code names are scrubbed: a keyword argument (the dispatcher's in-process claim "declaring the lock held"), a directory pattern (the branch's active directory), "stderr" (the error stream) and a column's internal name (its acceptance criteria). **For the coordinator:** the quoted words "a refusal from the step installs nothing and commits nothing" are group 7's proposed text, not LLR-151's current text; the row states the clause through "It performs the step and the trunk step's regeneration in a scratch worktree cut from the committed tree ... so no uncommitted edit in the checkout reaches or shapes what it commits" and "it removes the scratch worktree on success, refusal and crash", which leave the checkout as it was, but no LLR-151 sentence says in words that a step's refusal commits nothing. As ruled, LLR-151 is not amended; the E rests on those two sentences |
+| 5 | Confirmed: IF-078 as E on LLR-096; LLR-322 as the E row for IF-280's and IF-281's clauses; 19.2's items 3 to 7 as classed | none needed |
+| 6 | The 14 X drops confirmed; correct the three docstring passages repeating them (section 20, item 2); check the syntax trees and the RESYNC entry's help claim | The integrator's module docstring: "Never pushes. The claim's bookkeeping commit advances the trunk under the dispatch lock, outside the slot; inside the slot the trunk moves only to a branch whose own checks passed on this exact tree, then by the intake mint that follows it." The re-judge module's: "This module drafts and files nothing (it writes only a scratch directory per judged revision, removed after)". The agent loop's "Exit codes:" paragraph now reads "2 preflight/config failure (incl. the inert unfilled slot), or a command line the parser refuses" and ends "· 12 the lane's commit checks failed for the declared number of consecutive rounds." (re-wrapped). The integrator's and the agent loop's `--help` now differ beyond their contract paragraphs, so the RESYNC entry says so (24.3) |
+| 7 | The 13 CLARITY cuts confirmed | none needed |
+| 8 | The sitting's split: the coordinator dry-composes after the merge | none needed |
+
+### 24.2 The amended SRs, read both ways (rule 3)
+
+Each amended SR was read against its children (the design rows citing it)
+and its needs, and the condition each gained is driven by a test a case
+verifying the SR names, which that case now states:
+
+| SR | Its needs | Its children | The new condition's driver |
+|---|---|---|---|
+| SR-154 | SN-026, SN-024, SN-006 | LLR-044, LLR-045, LLR-046, LLR-048, LLR-081, LLR-082, LLR-344, LLR-262, LLR-313, LLR-337, LLR-336 | `tests/test_agent_route.py::test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off`, tagged TC-046, which verifies SR-154 and states it (group 9) |
+| SR-243 | SN-026 | LLR-269, LLR-346 | `tests/test_session_service.py::test_an_unreadable_lane_reading_spools` (both readers), tagged TC-384, which verifies SR-243; TC-384 did not state it, so its method gains "and a claimed lane whose worktree records or claim reads cannot be read" and its expected the SR's sentence (method 762 to 835, expected 754 to 861) |
+| SR-231 | SN-025 | LLR-306, LLR-338 | the judging turn's refusals of a route the registry does not hold and one the enable list does not name, in `tests/test_coordinator_adjudicate.py` (TC-321's module, which TC-321 states, group 5) |
+
+- **The children.** LLR-044 now states the empty-list clause SR-154 gained,
+  and no other child of SR-154 says that presence alone turns managed
+  selection on (LLR-336 says an unreadable enable list is a named error,
+  which stands). LLR-269's unreadable-claim clause, the reason for SR-243's
+  sentence, now sits inside its parent; LLR-346 states nothing about claims.
+  LLR-306 states the unusable-route refusal SR-231 now carries; LLR-338
+  states no route condition. No child exceeds or contradicts its amended
+  parent.
+- **The needs.** SR-231's route condition and SR-243's sentence narrow
+  nothing SN-025 and SN-026 state. **One for the coordinator:** SN-026 says
+  the roster carries "a separate consent surface, whose presence turns
+  managed selection on", the words SR-154 held before this ruling; SR-154 now
+  refines "presence" to presence holding an entry, as the code does. A
+  sitting reading SR-154 may read that as narrowing SN-026. No need was
+  amended (the rulings did not reach the need tier); SN-026 would need the
+  same words if the coordinator wants the need to state the condition too.
+- **SR-208** (not amended): with the unread delta withdrawn, LLR-246 states
+  no git-failure condition SR-208 lacks; its other three new clauses refuse
+  more or follow SR-208 (section 9.4).
+
+### 24.3 The RESYNC entry
+
+Amended so it holds after the rulings: the help paragraphs carry "the
+statements the kit's coordinator granted as docstring exceptions"; the help
+prose around them is unchanged "but for two corrections to what the code
+always did" (the integrator's trunk-move sentence and the agent loop's exit
+codes 12 and 2); the re-judge module's docstring says what it writes; and the
+held-status paragraph's four statements are three in the design row and a
+fourth, "an unreadable delta currently reads as no status move", plain prose
+beside its body, a known gap rather than an obligation. Each changed script
+was run with `--help` from a copy of the base's scripts and from the tree:
+the agent loop's and the integrator's differ by their contract paragraphs and
+those corrections; the plan gate's prints its first paragraph, which the
+re-wrapping left alone; the others as section 22 says.
+
+### 24.4 Red first
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a row the converter refuses is skipped, the rest committed | `test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout` | `AssertionError: None` | 1 failed in 2.89s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace, one pytest node, restore" rev="the worktree at b7ffc5711 with the rulings' changes, before their commit" -->
+
+The test passes against the tree: `1 passed in 1.46s`.
+
+### 24.5 The checks
+
+With this commit's changes in the tree, the generated views regenerated
+(`trunk_step.py --regen`) and the evidence cells regenerated (TC-145's and
+TC-241's):
+
+- `astsame.py af48c5cdd`: `same with docstrings removed: 33`, `DIFFERENT:
+  []`; the one non-Python shipped path changed is the RESYNC pack.
+- `trace.py --root . --strict`: exit 0. `interface coverage: 239
+  interface(s): 239 through a constraining design row, 0 through a
+  constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`; no call-form advisory and no stale form cell is left;
+  `Traceability: SN=31 SR=141 LLR=382 TC=459 orphans=0 integrity=0
+  verified-mechanized=134 verified-demonstrated=7 verified-vouched=0 drafts=8
+  budgets=4 budget-findings=0 components=4 component-findings=0
+  interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.`
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1094 work item(s), 969 done (89%), 37 cancelled, graph acyclic).`
+- `scripts/check_resync.py --root .`: exit 0, `check_resync: OK, 33 shipped
+  path(s) changed; entry anchored at
+  af48c5cdd286ddfed200e6adf76f641a165099a8`.
+- The ruled rows' and cases' text (SR-154, SR-231, SR-243, LLR-246, TC-145,
+  TC-241, TC-384) scanned for code names and the requirement-form rules'
+  words: none but the rung vocabulary (`DevStg-...`), and one `shall` in each
+  amended requirement, no modal.
+- The tests: the modules holding TC-145's, TC-241's and TC-384's tests (`tests/test_intake.py`, the held-status and session-service modules among them) and those of the other cases section 15 names for the changed rows, the modules reading the agent loop's and the integrator's docstrings or `--help` text, the re-judge, plan-gate, adoption-record and prompt modules, the stage record, the RESYNC pack's and the smoke budget's modules, the registry readers and rule 5's whole-tree set (layers, size and complexity ratchets, dogfood sync, line and prose pins): 58 modules, `-n 6`: `2421 passed, 2 skipped, 15 warnings in 2365.86s (0:39:25)`.
+- The smoke tier: `4232/9133 tests collected` against `max-tests = 4235`
+  (the removed test was in a smoke module, the landed one is in a slow
+  module), so no re-stamp; three places are left.
+<!-- fig: cmd="astsame.py af48c5cdd; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the rulings' modules>; python -m pytest -q -m smoke --collect-only" rev="the worktree at b7ffc5711 with the rulings' changes, before their commit" -->
+
+### 24.6 The counts as they stand
+
+| What | Count |
+|---|---:|
+| B: M | 545 |
+| B: E (IF-092's mint restore, a slice 3 interface's clause, is ruled E on LLR-151 and counted in no body above) | 167 |
+| B: A-T | 57 |
+| B: A-N (IF-196's unread delta withdrawn) | 29 |
+| B: withdrawn from LLR-246 to plain docstring prose by ruling 2 | 1 |
+| B: X | 14 |
+| B: D7 granted | 19 |
+| design rows amended (LLR-246 now 3,686) | 25 |
+| system requirements amended (SR-154, SR-231, SR-243) | 3 |
+| test cases amended (TC-145 and TC-384 joining the 26) | 28 |
+| new tests (the unread-delta test removed, the mint's landed) | 46 |
+| existing tests gaining a case's tag | 20 |
+| smoke tier membership | 4,232 of 4,235 |
+
+### 24.7 Acts owed, as they stand
+
+- **design rows, `detail`**: the 25 of section 16 (LLR-246 at 3,686).
+- **design rows, `constrains`**: LLR-270 (IF-247, IF-248) and LLR-246
+  (IF-196).
+- **system requirements**: SR-154 (`acceptance_criteria`), SR-231
+  (`requirement`), SR-243 (`acceptance_criteria`).
+- **test cases, `method` and `expected`**: the 26 of section 15, TC-145 and
+  TC-384.
+- **interface rows, `data`**: none.
+
+The sitting now also reads the three SRs (about 6,100 characters of
+requirement and criteria among them, SR-154's criteria at 2,111 the longest) and TC-145
+and TC-384 (TC-145's method 2,171); SR-154's reading beside SN-026 is the
+one item 24.2 leaves for the coordinator.

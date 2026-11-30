@@ -11,8 +11,7 @@ Contract IF-163: the status page's hand-authored text: Markdown with
 
 Only what must happen next belongs here; what already happened lives in log.md.
 A stopping coordinator excerpts the Current State section into its exit banner,
-the generated block riding inside that excerpt as the writer's bytes (pending
-the coordinator's ruling).
+the generated block riding inside that excerpt as the writer's bytes.
 -->
 
 # Meta-Repo Status — Blackboard

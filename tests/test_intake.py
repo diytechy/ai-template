@@ -2467,6 +2467,42 @@ def test_the_census_mints_gap_rows_and_dedupes_on_rerun(tmp_path):
     assert again == []
 
 
+def test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout(
+    tmp_path, monkeypatch
+):
+    """The mint is all or nothing: when the converter refuses its second row,
+    the first row, written beside it, is not filed either, no commit is made
+    and the checkout is left as it was.
+
+    Implements: TC-145
+    """
+    root = git_repo(tmp_path)
+    write_sr(root)
+    (root / "docs" / "work" / "queued").mkdir(parents=True)
+    head = _rev(root)
+    status = _git(root, "status", "--porcelain")
+    real = intake.wi_convert.write_spec_file
+    written = []
+
+    def refusing(work_dir, row):
+        if written:
+            raise intake.wi_convert.ConvertError("a row the converter refuses")
+        written.append(row["WI-ID"])
+        return real(work_dir, row)
+
+    monkeypatch.setattr(intake.wi_convert, "write_spec_file", refusing)
+    census = [
+        "SR-001 is not Accepted (Status=Drafted)",
+        "SN SN-002 is a draft need (unaccepted)",
+    ]
+    minted, refusal = intake.mint_gap_rows(root, census)
+    assert minted == [] and refusal and "could not write" in refusal, refusal
+    assert written, "the first row was written before the second was refused"
+    assert _rev(root) == head
+    assert queued_rows(root) == {}
+    assert _git(root, "status", "--porcelain") == status
+
+
 # --- the gate-policy arms (ruled decision 2, operator 2026-07-31; §A8) ------------
 
 

@@ -43,6 +43,11 @@ the merge slot's lane-commit walk), `marked_refusal(root, base, head, dial,
 paths)` and `HELD_PATHS`. The history check's moves are LLR-249's; the refusal
 and the held-rung rule LLR-246's. Each held claim's line names the tree, the
 row, its rung and the dial.
+
+An unreadable delta currently reads as no status move: the status-move
+readings answer no move when git cannot read the delta. In the marked arm
+such a commit is refused only by the claim half's listing line, which lists
+the same diff against the same base; nothing ties the two reads together.
 """
 
 import functools

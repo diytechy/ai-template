@@ -86,7 +86,7 @@ Contract IF-275: one line of JSON on standard output: an object whose
 
 When a response is printed, and which calls are refused, is LLR-300's and
 LLR-564's. A refusal of a shell line the hook cannot read names why it cannot
-be read (pending the coordinator's ruling).
+be read.
 
 Contract IF-277: our reading of the agent tool's environment: the session
     identity variable its tool child processes see and the project-root

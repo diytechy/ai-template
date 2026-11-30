@@ -49,7 +49,7 @@ The calls are `staged_parent_first_lines(root)` and
 `parent_first_lines(root, bases, head)`, and `parent_first_tiers(root, prefix)`
 for the registries alone. Each line's relationship and remedy are
 `kitlib.spine.parent_first_line`'s (LLR-357); what is judged against which tree
-is LLR-358's. The judgement writes nothing (pending the coordinator's ruling).
+is LLR-358's. The judgement writes nothing.
 
 THE RULING SYNC (WI-790; OI-102 Q3) is a two-tree rule with no dial: a commit
 that takes an open item out of `pending` must, in the same diff, update the

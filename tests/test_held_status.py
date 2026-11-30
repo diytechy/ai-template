@@ -354,19 +354,6 @@ def _no_git(*_args, **_kwargs):
     return None
 
 
-def test_a_delta_git_cannot_read_is_no_status_move(tmp_path, monkeypatch):
-    """Implements: TC-241"""
-    # Git answers nothing: the status-move reading reports no move, for the
-    # index against a base, two trees, a merge's parents and the commit in
-    # progress alike.
-    monkeypatch.setattr(held_status.acceptance_record, "_git", _no_git)
-    monkeypatch.setattr(held_status, "_git", _no_git)
-    assert held_status.staged_status_moves(tmp_path) == []
-    assert held_status.staged_status_moves(tmp_path, "HEAD~1", "HEAD") == []
-    assert held_status.merge_status_moves(tmp_path, ["HEAD", "MERGE_HEAD"]) == []
-    assert held_status.pending_status_moves(tmp_path) == []
-
-
 def test_a_list_git_cannot_produce_is_a_line_naming_its_base(tmp_path, monkeypatch):
     """Implements: TC-241"""
     # The lane rule cannot tell whether the tree touches a held carrier: one

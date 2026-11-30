@@ -116,29 +116,28 @@ Contract IF-175: request: a repository root with, depending on the reading, a
     close; and a verdict text's row rulings and the rows it blesses; none where
     git has nothing to say
 
-The calls: `tree_identity` and its listing fold `fold_listing`, which is pure
-(pending the coordinator's ruling); `governing_identity` over `governing_rev`
-and `refresh_passed_checks`, beside `work_tip`, the tip-only peel the `reset
---hard` shares; `format_trailer` / `parse_trailer`; `round_file` /
-`session_log`, and `ROLLUP_DIR`; `branch_paths` / `log_history` / `review_logs`
-/ `logged_rounds` / `round_entries`, with `format_scope` / `gating_span` and
-`filing_refusal`; `parse_range` / `session_range` / `range_paths`;
-`scope_offenders` / `session_scope_offenders` / `review_scope_refusal`;
-`declared_phases` / `phases_owed`; `branch_trailers`; `read_passed_checks` /
-`passed_checks` / `tests_digest`; `commit_passed_checks`, whose walk takes the
-step `governing_rev` takes; `format_failed_record` / `parse_failed_record`,
-`failed_record` and `failed_rounds`; and `mechanical_close`, the one
-close-shape reader, which `mechanical_close_peel` calls without the relink
-oracle the adoption-record rule injects. Two independent readers, the merge
-slot and the loop, call these to reach one answer, so neither chooses its own
-measure. Nothing here writes (pending the coordinator's ruling), nothing
-imports a sibling service, and the verdict parser arrives as an argument rather
-than an import, which keeps this leaf free of an edge back into the scoring
-layer. The merge slot reads an absent answer as a refusal and the loop's
-review-owed derivation as a round owed, both toward more review; and a second
-reader of round evidence anywhere else is a finding against this seam. What
-each reading decides is LLR-207's, with LLR-262's, LLR-341's, LLR-343's and
-LLR-345's.
+The calls: `tree_identity` and its listing fold `fold_listing`, which is pure;
+`governing_identity` over `governing_rev` and `refresh_passed_checks`, beside
+`work_tip`, the tip-only peel the `reset --hard` shares; `format_trailer` /
+`parse_trailer`; `round_file` / `session_log`, and `ROLLUP_DIR`; `branch_paths`
+/ `log_history` / `review_logs` / `logged_rounds` / `round_entries`, with
+`format_scope` / `gating_span` and `filing_refusal`; `parse_range` /
+`session_range` / `range_paths`; `scope_offenders` / `session_scope_offenders`
+/ `review_scope_refusal`; `declared_phases` / `phases_owed`; `branch_trailers`;
+`read_passed_checks` / `passed_checks` / `tests_digest`;
+`commit_passed_checks`, whose walk takes the step `governing_rev` takes;
+`format_failed_record` / `parse_failed_record`, `failed_record` and
+`failed_rounds`; and `mechanical_close`, the one close-shape reader, which
+`mechanical_close_peel` calls without the relink oracle the adoption-record
+rule injects. Two independent readers, the merge slot and the loop, call these
+to reach one answer, so neither chooses its own measure. Nothing here writes,
+nothing imports a sibling service, and the verdict parser arrives as an
+argument rather than an import, which keeps this leaf free of an edge back into
+the scoring layer. The merge slot reads an absent answer as a refusal and the
+loop's review-owed derivation as a round owed, both toward more review; and a
+second reader of round evidence anywhere else is a finding against this seam.
+What each reading decides is LLR-207's, with LLR-262's, LLR-341's, LLR-343's
+and LLR-345's.
 """
 
 import hashlib

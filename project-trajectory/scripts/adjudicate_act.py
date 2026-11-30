@@ -122,8 +122,8 @@ for an absolute verdict path, that path and the root as the file system
 resolves them.
 
 An operator override wired under `ADJUDICATE-ACT`, when one is passed, wins
-over the shipped act template (pending the coordinator's ruling). They write
-nothing (pending the coordinator's ruling).
+over the shipped act template. They write
+nothing.
 """
 
 from __future__ import annotations

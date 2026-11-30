@@ -69,7 +69,7 @@ Contract IF-098: request: nothing; answer: one row per shipped prompt whose
 `catalog_rows()` gives `(key, file, slots, digest)` and `fragment_rows()` gives
 `(file, slot, digest)`, over `KIT_PROMPTS` and `KIT_FRAGMENTS`; `PromptError`
 is the refusal. A key whose file is absent is omitted from the rows, not
-rendered as a blank entry (pending the coordinator's ruling).
+rendered as a blank entry.
 
 The session engine's side of the loader. `WORKER`, `REVIEWER` and
 `CRITIQUE` are resolved by CALL, never at import, so a missing shipped

@@ -65,8 +65,7 @@ its sub-agents', as probed), `claude_home(env)` (the claude home variable, else
 timestamp. What each answers when is stated by LLR-266, LLR-267, LLR-268,
 LLR-347, LLR-348, LLR-352, LLR-353 and LLR-354.
 
-Reading the codex result removes its scratch file (pending the coordinator's
-ruling).
+Reading the codex result removes its scratch file.
 
 Contract IF-266: request: a finished call's output stream, its launch
     environment and its session id; answer: for the codex runner, whether that

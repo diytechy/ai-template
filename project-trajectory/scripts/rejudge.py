@@ -45,7 +45,8 @@ the archive — the registry reader unions both halves — and so would suppress
 a case forever after its first re-judgment.
 
 THE DECISION AND NOT THE EFFECT, as `consolidate.py` is for its census. This
-module drafts and writes nothing: `intake.mint_rejudge` and the merge-slot arm
+module drafts and files nothing (it writes only a scratch directory per
+judged revision, removed after): `intake.mint_rejudge` and the merge-slot arm
 file the drafts through `intake._mint`, the one allocator of a work-item id,
 and the arrow between the two modules runs one way.
 
@@ -78,8 +79,8 @@ a dict of `tc`, `row`, `why` (one of `WHY_NEVER`, `WHY_CHANGED`, `WHY_EXPIRED`,
 `WHY_TRIGGER`), `digest`, `record` and `changed`; `checkpoint` is one of
 `CHECKPOINTS`, else ValueError; and a revision git cannot resolve, or a
 registry at it that does not parse, raises RejudgeError. Each revision's
-archive is streamed through a pipe rather than held in memory whole (pending
-the coordinator's ruling). What is due when is LLR-254's.
+archive is streamed through a pipe rather than held in memory whole. What is
+due when is LLR-254's.
 """
 
 from __future__ import annotations
