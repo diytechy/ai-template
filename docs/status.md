@@ -58,9 +58,10 @@ status = directory; terminal rows under [archive/work/](archive/work/)),
 
   The operator's open items render on [open-items.html](open-items.html);
   the rows they hold are under "Blocked" below. Reviews (operator,
-  2026-11-21): code by Sol (`gpt-6.1-sol`) at low effort; prose and
-  requirement text by Sol and Gemini Argon (`opencode-go/gemini-4-argon`),
-  both at low effort. Pushing is the operator's (`push = "operator"`).
+  2026-11-21, prose route changed 2026-11-29): code by Sol (`gpt-6.1-sol`)
+  at low effort; prose and requirement text by Sol and Gemini Neon
+  (`agy`, `gemini-4-neon-low`), both at low effort; adjudication sittings by
+  Gemini Neon at high effort. Pushing is the operator's (`push = "operator"`).
 - **Assumption tier — C1 and C2 have landed and are approved:** the
   redrawn frame, checkpoint re-judging of observation tests, the assumption
   gate's four steps (`[checks] assumption_gate`, on since 2026-11-20), and C2's

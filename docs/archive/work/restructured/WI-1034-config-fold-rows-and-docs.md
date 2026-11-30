@@ -10,6 +10,10 @@ safety_class = "spine"
 priority = 4
 +++
 
+## Deliverable
+
+Restructured into WI-1032, WI-1033.
+
 ## Context
 
 Filed on trunk on 2026-11-21 so the review-churn plan's phase 3 is not lost

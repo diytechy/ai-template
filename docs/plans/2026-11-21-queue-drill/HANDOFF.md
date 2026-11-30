@@ -97,7 +97,12 @@ its recorded copy, and none is `Drafted`. Details in §10.
    six CMP-008 bodies brought forward by LLR-058, LLR-288 and LLR-367;
    record `slice-3.md`. The coordinator dry-composes its sitting.
 4. **Then:** WI-1039 on a quiet box; the remaining variant F rows after
-   F-5 (WI-1026, WI-1028 to WI-1030; check §2 and their specs).
+   F-5 (WI-1026, WI-1028 to WI-1030; check §2 and their specs). The
+   twelfth session's consistency check (§3.8) found no queued row
+   obsolete; §2 now carries what is stale in each spec, WI-1034 is folded
+   into WI-1032 and WI-1033, and the 33 findings still holding have homes
+   (queued rows, or the six groups R1 to R6 kept in §3.8 by the operator's
+   ruling).
 5. **Reviewers** (§6): Sol answers (every tenth-session review and
    critique ran on it). When Sol's usage is exhausted, code reviews and
    the code critic run on GPT-6 Luna (`opencode-go/gpt-6-luna --variant
@@ -105,6 +110,10 @@ its recorded copy, and none is `Drafted`. Details in §10.
    opencode run at a time; scratch `mkluna.py`), the record naming it as a
    stand-in for Sol (operator, 2026-11-28). A scope critique can pipe its
    bundle to Sol as the prompt (`codex exec ... - < bundle-NNNN.md`).
+   **Prose reviews now go to Gemini Neon at low effort, not Hydrogen**
+   (operator, 2026-11-29: "use neon low instead of hydrogen for reviews
+   going forward"): the same bundle by file reference through `agy`,
+   `--model gemini-4-neon-low`. Sittings stay on Neon high.
 6. **For the operator:**
    - A push: the remote is at `4c8de47d2` (the ninth session, after
      WI-1081's merge); trunk is ahead of it by the rest of the ninth
@@ -316,10 +325,11 @@ Each is small enough to rebuild from §4, §6 and §3.7 if lost.
 **The job:** take each drillable work item through scope critique, build,
 review and merge into `refactor_again`, running items in parallel worktrees
 where they do not collide. Reviews: code by OpenAI Sol at low effort; prose
-and documentation by Sol at low effort **and** Gemini Hydrogen through the
-Antigravity CLI (`agy`), which replaced Gemini Argon through opencode-go;
-adjudication sittings by Gemini Neon through `agy` (operator, 2026-11-21;
-§6).
+and documentation by Sol at low effort **and** Gemini Neon at low effort
+through the Antigravity CLI (`agy`) (operator, 2026-11-29; it replaced
+Gemini Hydrogen, which had replaced Gemini Argon through opencode-go);
+adjudication sittings by Gemini Neon at high effort through `agy`
+(operator, 2026-11-21; §6).
 
 ## 1. State at hand-off
 
@@ -369,14 +379,22 @@ adjudication sittings by Gemini Neon through `agy` (operator, 2026-11-21;
 
 ## 2. The queue
 
-| Item | What | Wave | Notes |
+Rewritten 2026-11-29 (twelfth session) from the consistency check of
+§3.8, which read every queued spec against what F-1 to F-5 built. No row is
+deprecated; the notes say what is stale in each spec.
+
+| Item | What | State | Notes (2026-11-29) |
 |---|---|---|---|
-| Tenth sitting | F-4's slice 3 (C1, C2) and WI-1072's LLR-359, TC-398 | Next (§0 step 1) | 50 amendments; split only above about 400K |
-| WI-1075 | IF-144's checker protocol: a census test, parent SR-006 | Critiqued, ready to build (§0 step 2) | Before F-4's slice 5 |
-| WI-1024 slices 4 and 5 | CMP-006's population, then the strictness | Slice 4 may build (§0 step 3) | Slices 1 to 3 merged (`6ed2cfc28`, `88e589103`, `eb96d6298`) |
-| WI-1045 | `acceptance_record.py`'s landing rules move to a CMP-008 module (F-1's table, §3.5 R2) | Merged `3bd545635` | Critiqued (Sol and Hydrogen, all findings applied): the order settled after F-3, the cover held to F-2's rule, IF-308's callers named |
-| WI-1039 | The smoke tier back under its CPU budget | Beside F-1 | Filed 2026-11-21 (§3.4, the suite during F); critiqued by Sol alone, findings applied (`d1c56e986`); not built |
-| WI-1031 to WI-1035 | The rest of phase 3 | Filed, not drilled | Owe a scope critique when they come up (§3.3 N2); WI-1035 carries §3.4 S4's answer |
+| WI-1025 (F-5) | One home per contract: slices 3 to 5 | Slice 3 building (§0 step 3) | Slice 4 takes §3.8's findings 2, 10(a) and 15; slice 3's ruling refuses IF-089's "does no I/O" (finding 32: false, `analyze` reads retired cells from the root) |
+| WI-1039 | The smoke tier back under its CPU budget | Critiqued (Sol alone), not built; next, on a quiet box | Its figures are stale (the tier now reads 840 to 895 CPU s against 540, 4,179 tests); it measures before it moves, so it stands. Lands before WI-1032, which moves `[smoke-budget]` |
+| WI-1026 (F-6) | `Consumes:` and `Requests:` tags; side-by-side hand-over | Critiqued 2026-11-21; needs F-5 | §3.6's third question is due before its claim, and its data is in: 103 `call` rows today (F-2 kept 79 crossing rows and 25 internal ones), against 136 rows on other channels |
+| WI-1028 (F-8) | No code in requirement text; rows rewritten in place | Critiqued; needs F-3, F-5 | Its measure is stale: a rough pattern now finds code-like tokens in 130 of 382 LLRs (222 of 347 at filing). It excludes test cases, so drifted case text has no home (§3.8, R6) |
+| WI-1029 (F-9) | The briefs' derived component context | Critiqued; needs F-4, F-5, F-7 | Consistent: every template, reader and walk it names exists |
+| WI-1030 (F-10) | Checks A and C; the audit's `arch` and `hats` parts | Critiqued; needs F-1, F-4, F-5 | Check A's `dimensions` half has no input: no LLR carries `dimensions` or `out_of_domain` (0 of 382), and the operator's later call on them (§0 step 6) is open. At its launch, check A judges forms and reads `dimensions` where present |
+| WI-1016 | A switch for the implementation layer | Not critiqued | Context stale against F: it describes the LLR module-to-component join, the CodeSymbol check and WI-1015, all gone. `needs` lists only WI-1021 and WI-1023, but §3.3 N7 puts it after F, and with the layer off F-5's hand-over and F-6's tags must switch off too. No `planmode`. Refresh at its critique |
+| WI-1018 | Stale row text filed as work; the first set amended | Not critiqued; needs F-8 | All five remaining cases still stale (B2 LLR-150, B3 LLR-123, B4 LLR-362, B6 LLR-153, B9 LLR-172 and TC-166). F-8 scrubs their code names, not their stale meaning. Takes §3.8's findings 1, 19 and 20 |
+| WI-1031 to WI-1033, WI-1035 | The configuration fold and the `[review]` section | Not critiqued (§3.3 N2) | Not touched by F. WI-1031 takes §3.8's finding 6. WI-1034 is folded into WI-1032 and WI-1033, and WI-1033 declares the drill's own reviewer routes (operator, 2026-11-29, §3.8) |
+| WI-1012 | The light-spine variant | Waits on HomeHub's adoption | Same axis as WI-1016 |
 
 Done in wave A: WI-1013, WI-1014 and WI-1017; in wave B: WI-1019; beside
 F-1: WI-1036 and WI-1037; beside F-2: WI-1044, WI-1043, WI-1041, WI-1046
@@ -391,7 +409,14 @@ WI-1015 restructured into F's rows (N1), WI-1020 cancelled (N5).
 Not drillable: WI-827 (the operator's signature on SN-029's amendment),
 WI-998 (waits for a decomposition round to supply its sample), WI-1012 (waits
 on HomeHub's adoption), and the five Blocked rows the open items hold
-(`docs/status.md` "Blocked").
+(`docs/status.md` "Blocked"): WI-684 (OI-98), WI-795 (OI-105, and WI-820,
+deferred), WI-908 (OI-122), WI-910 (OI-124) and WI-964 (OI-123). None is touched by F. Two facts from the check:
+WI-827's "byte-exact" replacement cells predate the vocabulary move (they say
+"human" and "owner" where the live SN-029 says "operator"), so they no longer
+match the row, though both sentences they delete are still live; the
+attended session that drafts the text (OI-121) re-drafts them on today's
+text. TC-036's `inputs` still omit `RESYNC_PACK.md` (WI-684's folded
+finding).
 
 **Why the waves.** WI-1015 and WI-1016 both rework `trace.py`, the
 architecture checks and the interface registry, so they run one after the
@@ -814,6 +839,94 @@ commits record the launch by hand and the hand-written binding.
 To overrule: say so here before the sitting. The alternative is to register
 an `agy` route and run the sitting from a claimed lane.
 
+### 3.8 The queue's consistency check (2026-11-29, twelfth session)
+
+The operator asked for a consistency and consolidation check on the
+remaining queue, in case the redesign had made rows obsolete. The
+coordinator read every queued spec against trunk `89d0228ab` (§2 holds the
+per-row result), and a read-only sub-agent checked the 38 findings this
+hand-off carried as "not filed" (§0's lists and WI-1018's cases) against
+the code, the coordinator spot-checking three. **No queued row is obsolete,
+and no finding is obsolete either:** 33 still hold, two of IF-001's nine
+stale contracts are fixed (IF-031, IF-034), the other seven are fixed on
+slice 3's branch, and one is unclear (the staged mirror check, §9; it needs
+a merge to show).
+
+The findings, numbered as the sweep numbered them (its full table is in
+the twelfth session's scratchpad, `queue-check-sweep.md`), go to homes as
+follows.
+
+**Into rows already queued** (no new row; each row's builder is told):
+- WI-1025, slice 4: 2 (a scoped `--regen-forms`), 10(a) (IF-248's "or with
+  no last use"), 15 (IF-247 could constrain LLR-270). Slice 3's ruling: 32
+  (IF-089's "does no I/O" is false).
+- WI-1018 (stale row text): 1 (LLR-038's "printed on every run"), 19
+  (IF-231's notes), 20 (LLR-338's "APPROVE").
+- WI-1031 (the validated `process.toml`): 6 (a misplaced privacy key
+  beside a legacy gate record answers "mixed").
+
+**New rows the coordinator proposes** (R1 to R6; each takes a scope
+critique before it builds):
+- **R1, the commit hook's gaps:** 21, 26, 27. The hook runs neither
+  `check_docs`, `check_trajectory --strict` nor `trace.py --strict`; three
+  reds reached trunk unseen this way (§9). The row decides, per check,
+  whether the hook runs it or the floor states why not.
+- **R2, the acceptance briefs and acts:** 7 (a row with no Status is never
+  marked as the question), 8 (the needs brief's stale "refused"), 22 (no
+  report of waiting flips), 23 (a first-acceptance act does not check the
+  text its verdict judged).
+- **R3, the keep operation's code text and tests (CMP-008):** 9 (a failed
+  record write leaves its temporary file), 10(b) and 10(c) (the
+  keep-warmer's docstrings), 14 (one module tag makes three cases name 151
+  tests), 16 (TC-341's tick), 13's test half.
+- **R4, small hygiene:** 29 (`verdict_rulings` and `ARCHIVE_WORK_DIR`
+  unused), 31 (an unused import), 30's code half (a short commit id in one
+  fallback, a full one otherwise).
+- **R5, clauses cut with nothing enforcing them:** 3 (no gate runs the stub
+  detector), 4 (nothing stops a branch committing the status block), 5
+  (the POSIX dev-setup calls git before finding it, a real defect). Each
+  is enforced or stated as the project's own step.
+- **R6, test-case text drifted from its tests:** 13's text (TC-322), 18
+  (TC-080, TC-301), 30's text (TC-369), 33 (code names in TC-153, TC-160,
+  TC-229, TC-246), TC-166 (WI-1018's B9; F-8 excludes test cases), and 11
+  (LLR-271's eight undriven clauses: driven or cut, as F-5's slices did).
+
+**Left unfiled, as already ruled or advisory:** 12 (SR-146's nine design
+rows against an advisory seven; slice 3 adds none, since IF-075 goes to
+LLR-565), 24 (LLR-369) and 28 (LLR-300), re-cut only if a sitting returns
+them; 25 stays a §9 gotcha until a merge shows it.
+
+**Consolidations proposed among the queued rows:**
+- **Fold WI-1034 into WI-1032 and WI-1033.** Each lane amends the rows and
+  live documents naming the file it deletes. As filed, once WI-1032 deletes
+  `stack.ini`, every accepted row naming it is false until WI-1034 lands,
+  and F-8 (which refuses a boundary file's name in an SR or IF row) takes
+  the SR and IF half of WI-1034 anyway.
+- **WI-1033 declares the drill's own reviewer routes.** The coordinator's
+  routing (Sol for code; Neon low for prose; Neon high for sittings; Luna
+  when Sol's usage is out) is declared nowhere the kit reads, which is why
+  every sitting launches by hand (§3.7). WI-1033 makes the coordinator's
+  role defaults come from the routes; declaring `agy` and opencode-go
+  routes there would make that routing configuration, as the operator
+  expected of the author model (§3.1 Q6). Registering a route is a consent
+  change, so it is the operator's.
+- **WI-1016 and WI-1018 are refreshed at their critiques** (§2's notes),
+  with WI-1016's `needs` moved after F (§3.3 N7).
+
+**Answer (R1 to R6 and the two consolidations):** given by the operator
+in the coordinator's session on 2026-11-29, recorded by the coordinator:
+- **R1 to R6: keep them in the hand-off.** No new rows for now; the six
+  groups above stay here for a later pass, and the findings routed into
+  queued rows (above) reach each row's builder through its brief or its
+  critique.
+- **WI-1034: fold it.** Done on trunk: WI-1034 is restructured into WI-1032
+  and WI-1033 (`docs/archive/work/restructured/`), each of which now
+  `supersedes` it, takes the `spine` safety class and amends the rows and
+  live documents naming the file it deletes.
+- **WI-1033's routes: yes.** WI-1033 now declares this repository's `agy`
+  Neon low and Neon high routes and the opencode-go Luna route, maps each
+  coordinator role to one, and delivers their briefs by file reference.
+
 ## 4. One work item, start to finish
 
 Run the commands from the repository root with
@@ -859,7 +972,7 @@ Run the commands from the repository root with
    files of §7.2 excluded. A narrow round prepends the round's findings and
    the coordinator's rulings to the same brief over the fix range. Code changes (scripts, tests) go to Sol. Prose and documentation changes
    (docs, skills, prompts, templates, registry text, RESYNC entries) go to Sol
-   and Hydrogen. A branch with both: Sol reads the whole diff, Hydrogen the
+   and Neon low. A branch with both: Sol reads the whole diff, Neon low the
    prose part. Fix findings on the branch, then record the reviewers, findings and
    fixes in the Deliverable and the log fragment. That record needs no
    further review; any other change made after the review gets a narrow
@@ -911,22 +1024,23 @@ Run the commands from the repository root with
 
 ## 6. Reviewers
 
-- **Sol (code, and prose alongside Argon):** from `<scratch>`, not the repo:
+- **Sol (code, and prose alongside Neon low):** from `<scratch>`, not the repo:
   `codex exec -c model_reasoning_effort=low --model gpt-6.1-sol --skip-git-repo-check -o <scratch>/sol-NNNN.md - < <scratch>/rev-NNNN.txt`.
   Several Sol runs may go at once.
-- **Hydrogen (prose), through the Antigravity CLI (operator, 2026-11-21:
-  "For prose please use antigravity (cli "agy") hydrogen"; it replaces
-  Argon).** Effort low, as the prose route has run; the operator named no
-  effort. Write one self-contained bundle into `<scratch>`: a first line
-  saying it cannot read the repository and must make no tool call but
-  reading this file, then the brief, the spec, its specref and the registry
-  rows it names, or the diff. Run from `<scratch>`:
-  `timeout 900 agy -p "Read the file bundle-NNNN.md in the current directory and carry out the review it contains. It is self-contained: make no tool call other than reading that one file. Give your verdict as your final message." --model gemini-4-hydrogen-low --mode plan --print-timeout 880s > hyd-NNNN.md`.
-  `--mode plan` keeps it from editing; a file-reference ping returned in 8
-  seconds. Run one at a time until two at once are shown to work.
-  **If Hydrogen times out, skip it** (the operator's rule for Argon,
-  2026-11-21); note in the review record that Sol reviewed alone, and do not
-  retry it in a loop.
+- **Neon low (prose), through the Antigravity CLI (operator, 2026-11-29:
+  "use neon low instead of hydrogen for reviews going forward").** Write
+  one self-contained bundle into `<scratch>`: a first line saying it
+  cannot read the repository and must make no tool call but reading this
+  file, then the brief, the spec, its specref and the registry rows it
+  names, or the diff. Run from `<scratch>`:
+  `timeout 900 agy -p "Read the file bundle-NNNN.md in the current directory and carry out the review it contains. It is self-contained: make no tool call other than reading that one file. Give your verdict as your final message." --model gemini-4-neon-low --mode plan --print-timeout 880s > neonl-NNNN.md`.
+  `--mode plan` keeps it from editing. Run one at a time until two at once
+  are shown to work. **If it times out, skip it** (the operator's rule for
+  Argon, 2026-11-21); note in the review record that Sol reviewed alone,
+  and do not retry it in a loop.
+- **Hydrogen (retired from the drill, 2026-11-29).** It ran the prose
+  route from 2026-11-21 to the eleventh session (`gemini-4-hydrogen-low`,
+  the same recipe); its reviews often returned only the `VERDICT:` line.
 - **Argon (retired from the drill, 2026-11-21).** It ran through
   `opencode run -m opencode-go/gemini-4-argon --variant low` by the same file
   reference; it stalled at opencode's start-up on several runs, and the

@@ -6,8 +6,9 @@ sr_refs = ["SR-031", "SR-046", "SR-138"]
 needs = ["WI-1031"]
 specref = "docs/plans/2026-10-11-review-churn/README.md#10-one-configuration-file-in-toml"
 buildtier = "strong"
-safety_class = "ordinary"
+safety_class = "spine"
 priority = 4
+supersedes = "WI-1034"
 +++
 
 ## Context
@@ -46,6 +47,19 @@ Settled here, so the lane does not re-argue them:
   may stay. Gilbert, Finance-Auditor and NotHomeWrecker carry small
   `stack.ini` files: paths, product, tiers, coverage, `arch-map` and a few
   `[step:*]` gates.
+- **The rows and documents naming `stack.ini` change in this lane**
+  (WI-1034 folded in; operator, 2026-11-29, queue-drill HANDOFF §3.8), so no
+  accepted row names a deleted file after the merge. Counted at WI-1034's
+  filing (each row's text and cells, `-000` examples excluded): 3 SRs, 16
+  LLRs, 6 TCs and 5 IF rows name `stack.ini`; recount at the build. An LLR
+  or TC row names the new home, the `process.toml` table and key (item 5's
+  ruling admits a shipped boundary file there). An SR or IF row names no
+  file: its mention is reworded to the setting's meaning; where WI-1028
+  (F-8) has already removed it, nothing is left to do. An `Accepted` row
+  changes text only and drifts; its act goes to an adjudication sitting
+  (HANDOFF §3.3 N4), and no status moves in this lane. Live documents
+  outside `docs/archive/`, `docs/plans/` and dated hand-offs are updated
+  where they give instructions; historical records are left as written.
 
 ## Done-when
 
@@ -66,3 +80,8 @@ Settled here, so the lane does not re-argue them:
       `KICKOFF_PROMPT.md`, `prompts/worker.template.md`, the
       `session-protocol` skill), and this repo's `CLAUDE.md` with its
       byte-budget delta reported.
+- [ ] Every spine row naming `stack.ini`, recounted at the build, names the
+      new home or no file, by the rule above; `trace.py --strict` stays
+      clean; the generated references (`docs/cli-reference.md`,
+      `docs/interface-reference.md`) regenerate; the Deliverable lists each
+      amended row and the acts owed to the sitting.
