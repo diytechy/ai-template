@@ -655,7 +655,8 @@ def _gate_repo(
     mod_b_doc='"""B.\n\nContracts: IF-002\n\nContract IF-002: b states it."""\n',
 ):
     """mod_a (CMP-001) and mod_b (CMP-002); IF-001 owned by CMP-001, IF-002
-    by CMP-002, each cited by a TC."""
+    by CMP-002, each cited by a TC, each cell the form its body states where
+    a body exists (a stale cell is a strict finding since WI-1025)."""
     write_arch(tmp_path, ARCH_2MOD)
     (tmp_path / "scripts" / "mod_a.py").write_text(
         mod_a_doc + "\n\ndef run():\n    return None\n", encoding="utf-8"
@@ -666,8 +667,8 @@ def _gate_repo(
     _two_components(tmp_path)
     write_ifs(
         tmp_path,
-        'IF-001,Provides,CMP-001,CMP-002,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,CMP-002,CMP-001,"b to a",SR-001,v1,accepted,Active,,\n',
+        'IF-001,Provides,CMP-001,CMP-002,"a states it.",SR-001,v1,accepted,Active,,\n'
+        'IF-002,Provides,CMP-002,CMP-001,"b states it.",SR-001,v1,accepted,Active,,\n',
     )
     (tmp_path / "docs" / "test").mkdir(parents=True, exist_ok=True)
     (tmp_path / "docs" / "test" / "test-cases.csv").write_text(
@@ -723,9 +724,9 @@ def test_an_external_owned_seam_is_stated_by_its_far_side(tmp_path):
     )
     write_ifs(
         root,
-        'IF-001,Provides,CMP-001,CMP-002,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,CMP-002,CMP-001,"b to a",SR-001,v1,accepted,Active,,\n'
-        'IF-003,Provides,external:git,CMP-002,"refs",SR-001,v1,accepted,Active,,\n',
+        'IF-001,Provides,CMP-001,CMP-002,"a.",SR-001,v1,accepted,Active,,\n'
+        'IF-002,Provides,CMP-002,CMP-001,"b states it.",SR-001,v1,accepted,Active,,\n'
+        'IF-003,Provides,external:git,CMP-002,"our reading of git.",SR-001,v1,accepted,Active,,\n',
     )
     (root / "docs" / "test" / "test-cases.csv").write_text(
         "TC-ID,Verifies,Level,Method,Tier,Parameters,Expected,Automated,Evidence,Status\n"
@@ -737,7 +738,7 @@ def test_an_external_owned_seam_is_stated_by_its_far_side(tmp_path):
     # The far side states it: silent.
     (root / "scripts" / "mod_b.py").write_text(
         '"""B.\n\nComponent: CMP-002\n\nContracts: IF-002, IF-003\n\n'
-        "Contract IF-002: b.\n"
+        "Contract IF-002: b states it.\n"
         'Contract IF-003: our reading of git."""\n\ndef go():\n    return None\n',
         encoding="utf-8",
     )
@@ -756,7 +757,7 @@ def test_an_external_owned_seam_is_stated_by_its_far_side(tmp_path):
     # ...and alone, it sits in a component the row does not list.
     (root / "scripts" / "mod_b.py").write_text(
         '"""B.\n\nComponent: CMP-002\n\nContracts: IF-002\n\n'
-        'Contract IF-002: b."""\n\ndef go():\n    return None\n',
+        'Contract IF-002: b states it."""\n\ndef go():\n    return None\n',
         encoding="utf-8",
     )
     proc = run_traj(root, "--strict")
@@ -997,8 +998,8 @@ def test_the_rows_the_gate_did_not_judge_are_counted_in_one_warn_line(tmp_path):
     )
     write_ifs(
         root,
-        'IF-001,Provides,CMP-001,CMP-002,"a to b",SR-001,v1,accepted,Active,,\n'
-        'IF-002,Provides,CMP-002,CMP-001,"b to a",SR-001,v1,accepted,Active,,\n'
+        'IF-001,Provides,CMP-001,CMP-002,"a.",SR-001,v1,accepted,Active,,\n'
+        'IF-002,Provides,CMP-002,CMP-001,"b states it.",SR-001,v1,accepted,Active,,\n'
         'IF-003,Provides,external:git,external:ci,"refs",SR-001,v1,accepted,Active,,\n',
     )
     (root / "docs" / "test" / "test-cases.csv").write_text(

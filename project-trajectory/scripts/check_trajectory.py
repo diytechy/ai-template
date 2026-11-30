@@ -3371,12 +3371,9 @@ def main():
     # change has already landed, so it asks for an operator's look, never a failure.
     # ...and the count of IF rows the definition gate below passed unjudged
     # rides it too: it names a vacuous pass, and changes no verdict.
-    # ...and one line counting the stale form cells (WI-1025), warn-first;
-    # the traceability check's report lists each.
     for w in (
         interface_findings(root)
         + unchecked_contract_rows(root)
-        + _contract_home.stale_summary(root)
         + loop_held_status_findings(root)
         + observation_rubric_findings(
             spine_carrier.load(root / "docs/test/test-cases.toml", "TC-ID")
@@ -3409,9 +3406,14 @@ def main():
     # the interfaces and the TCs, not of the WI registry, so a repo with no work
     # items still gets them. (The direct seam-to-test-case promotion that rode
     # this severity from WI-488 retired at WI-1024, for trace.py's interface
-    # coverage.)
+    # coverage.) The one line counting the stale form cells (WI-1025) rides
+    # the same severity: a body exists and its row's cell is not its form.
     body_tag_errors = []
-    for msg in contract_body_findings(root) + tc_tag_findings(root, _tests_dir(root)):
+    for msg in (
+        contract_body_findings(root)
+        + _contract_home.stale_summary(root)
+        + tc_tag_findings(root, _tests_dir(root))
+    ):
         if args.strict:
             body_tag_errors.append(msg)
         else:

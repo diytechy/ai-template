@@ -1870,10 +1870,16 @@ def interface_findings(ifs, cmp_ids, parties, root=None):
     definition lives in a `Contract IF-###:` body, and a row's place in the
     component view is derived from its endpoints.
 
+    So is each FORM finding over a tree (`contract_home.interface_form_findings`,
+    WI-1025): a data cell that is not the form its one body states, and a
+    crossing `call` row whose form is not a typed request and answer or writes
+    a defined name as code.
+
     Implements: SR-159, LLR-041
     """
     findings, advisories = [], []
     findings.extend(_retired_cell_findings(ifs, root))
+    findings.extend(contract_home.interface_form_findings(ifs, root))
     for r in ifs:
         iid = r["IF-ID"]
         has_req = bool((r.get("Requestors") or "").strip())
@@ -2765,10 +2771,7 @@ def if_data_advisories(ifs, root=None):
                 "sentence is a rationale; move the ARGUMENT to the Rationale "
                 "column, and any citation inside it to the log (process.md §8)."
             )
-    # The cell is the interface's form (WI-1025): it is the body's once a body
-    # exists, and a crossing `call` row's form is a typed request and answer
-    # naming no symbol, each read through the reader.
-    return out + (contract_home.interface_form_advisories(ifs, root) if root else [])
+    return out
 
 
 # The IF tier's three REASON cells. `Notes` records why a crossing is shaped as
@@ -6530,7 +6533,7 @@ def render_console(reg, findings, args, out, html_out):
     # a fifth lint no longer costs this routine a branch.
     for a in (
         advisories
-        + contract_home.console_lines(interface_advisories)
+        + interface_advisories
         + knowledge_advisories
         + paraphrase
         + ears

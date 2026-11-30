@@ -24,17 +24,18 @@ is the one home of that rule:
     the hand-over       `judge_handover(base, head)` over two trees,
                         `handover_lines(root, bases, head)` over git trees,
                         `staged_handover_lines(root)` for the commit hook and
-                        `commit_handover_lines(root, rev)` for the merge slot's
+                        `commit_lines(root, rev)` for the merge slot's
                         lane-commit walk
     the call form       `call_form_findings(rows, contracts, names)`: a crossing
                         `call` row's form reads `request: ...; answer: ...` and
                         names no name the shipped scripts define written as
                         code (`gen_arch_map.defined_names`)
 
-WARN-FIRST. Until the strict switch (`HANDOVER_STRICT`, one constant flipped
-in the slice that makes the rules strict) every finding here is a warning: the
-commit step prints them and exits 0, the merge slot's rider prints them and
-refuses no lane, and the stale and call-form lines change no exit code.
+STRICT. Every finding here fails its check: a hand-over line fails the commit
+step and refuses the lane at the merge slot, and a stale or call-form line is
+an interface finding of the traceability check's strict run; the trajectory
+check's line counting the stale cells warns on a plain run and fails a strict
+one, beside the definition gate's findings.
 
 Component: CMP-006
 
@@ -71,9 +72,6 @@ Contract = _kitspine.Contract
 # One tree's side of the hand-over: `rows` {IF id: row}, `bodies` {IF id:
 # [(path, text)]}.
 Tree = namedtuple("Tree", "rows bodies")
-
-# The strict switch: False until the last slice turns the rules strict.
-HANDOVER_STRICT = False
 
 REGEN_COMMAND = "trace.py --regen-forms"
 
@@ -164,7 +162,7 @@ def forms_regen_report(root):
 
 
 def stale_contract_rows(root):
-    """One warning per live interface whose body exists and whose `Data` cell
+    """One finding per live interface whose body exists and whose `Data` cell
     is not the same form as that body, naming the file and the remedy; none
     under the process settings' interfaces-check opt-out.
 
@@ -202,36 +200,6 @@ def stale_summary(root):
         "each; `trace.py --strict` lists every one in docs/test/report.md, and "
         "`{}` writes them".format(len(stale), REGEN_COMMAND)
     ]
-
-
-# The console's cut for the two long advisory classes this module adds, the
-# traceability check's cap for a gating class (ten lines, then a count of the
-# rest the report holds).
-CONSOLE_CAP = 10
-_CONSOLE_CLASSES = (
-    (" call form ", "call-form advisory(ies)"),
-    ("data cell is not the form", "stale form cell(s)"),
-)
-
-
-def console_lines(advisories, cap=CONSOLE_CAP):
-    """The console's share of the interface advisories: every line but those
-    of the call-form and stale-cell classes, each of which prints its first
-    `cap` lines and one line counting the rest; the report keeps all of them.
-
-    Implements: SR-157, LLR-582, LLR-584
-    """
-    out = list(advisories)
-    for mark, label in _CONSOLE_CLASSES:
-        hits = [a for a in out if mark in a]
-        if len(hits) > cap:
-            out = [a for a in out if mark not in a] + hits[:cap]
-            out.append(
-                "... +{} more {} in the report ({} in all)".format(
-                    len(hits) - cap, label, len(hits)
-                )
-            )
-    return out
 
 
 # --- the hand-over (LLR-583) ----------------------------------------------------
@@ -552,23 +520,6 @@ def commit_lines(root, rev):
     return handover_lines(root, shas[1:], shas[0]) if len(shas) > 1 else []
 
 
-def commit_handover_lines(root, rev):
-    """The merge slot's rider on the lane-commit walk: it judges the lane
-    commit (`commit_lines`) and, once the rules are strict, returns the lines
-    so the walk refuses the lane; while they are warn-first it prints each
-    line as a warning, the commit step's way, and returns none, so the landing
-    goes on.
-
-    Implements: SR-157, LLR-583
-    """
-    lines = commit_lines(root, rev)
-    if HANDOVER_STRICT:
-        return lines
-    for line in lines:
-        print("  WARN  contract-handover  {}".format(line))
-    return []
-
-
 # --- the call form (LLR-584) ----------------------------------------------------
 
 _CALL_FORM_RE = re.compile(r"^request: (?P<req>.*?); answer: (?P<ans>.*)$", re.S)
@@ -633,14 +584,17 @@ def call_form_findings(rows, contracts, names):
     return out
 
 
-def interface_form_advisories(rows, root):
-    """The traceability check's form advisories over the working tree, the
+def interface_form_findings(rows, root):
+    """The traceability check's form findings over the working tree, the
     reader run once: each stale form cell (none under the interfaces-check
     opt-out), then `call_form_findings` with the name reader over the declared
-    source root, or none with no surface.
+    source root, or none with no surface. They join the interface tier's
+    strict failure set. With no tree (`root` None) there is nothing to read.
 
     Implements: SR-157, LLR-582, LLR-584
     """
+    if root is None:
+        return []
     contracts = effective_contracts(root)
     out = []
     if read_interfaces_check_enabled(Path(root)):

@@ -11,6 +11,10 @@ the shipped scripts define written as code (LLR-584). All warn-first in slice
 pin.
 """
 
+import argparse
+import importlib
+import sys
+
 import pytest
 from conftest import KIT, load_script
 
@@ -20,6 +24,7 @@ spine_carrier = load_script("spine_carrier")
 amendment_brief = load_script("amendment_brief")
 check = load_script("check")
 text_then_act = load_script("text_then_act")
+trace = load_script("trace")
 spine = contract_home._kitspine
 Contract = spine.Contract
 
@@ -257,37 +262,161 @@ def test_the_traceability_check_lists_each_stale_cell_and_call_form(tmp_path):
         STALE_ROWS,
     )
     rows = spine_carrier.load(tmp_path / "docs/requirements/interfaces.toml", "IF-ID")
-    found = contract_home.interface_form_advisories(rows, tmp_path)
+    found = contract_home.interface_form_findings(rows, tmp_path)
     stale = [ln for ln in found if "data cell is not the form" in ln]
     calls = [ln for ln in found if " call form " in ln]
     assert len(stale) == 1 and "IF-003" in stale[0]
     # IF-001 and IF-006 are crossing call rows whose forms break the grammar;
     # IF-003's body is a typed request and answer.
     assert sorted(ln.split()[1] for ln in calls) == ["IF-001", "IF-006"]
+    # They join the interface tier's failure set, not its advisories.
+    findings, advisories = trace.interface_findings(
+        rows, {"CMP-001", "CMP-002"}, {"git"}, tmp_path
+    )
+    assert set(found) <= set(findings)
+    assert not [a for a in advisories if " call form " in a or "data cell is" in a]
     _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
-    found = contract_home.interface_form_advisories(rows, tmp_path)
+    found = contract_home.interface_form_findings(rows, tmp_path)
     assert not [ln for ln in found if "data cell is not the form" in ln]
 
 
-def test_the_console_prints_ten_of_each_long_class_and_counts_the_rest():
-    """Implements: TC-692, TC-694"""
-    calls = [
-        "IF IF-{} call form is not a typed request and answer".format(i)
-        for i in range(12)
-    ]
-    stale = [
-        "IF IF-{}'s data cell is not the form its body states".format(i)
-        for i in range(11)
-    ]
-    other = ["IF IF-900 Data argues ('since')"]
-    shown = contract_home.console_lines(other + calls + stale)
-    assert shown[0] == other[0]
-    assert [ln for ln in shown if " call form " in ln] == calls[:10]
-    assert [ln for ln in shown if "data cell is not the form" in ln] == stale[:10]
-    assert "... +2 more call-form advisory(ies) in the report (12 in all)" in shown
-    assert "... +1 more stale form cell(s) in the report (11 in all)" in shown
-    # Ten or fewer of a class print whole, with no count line.
-    assert contract_home.console_lines(other + calls[:10]) == other + calls[:10]
+# --- the strict check over a project (slice 5) ----------------------------------
+
+NAMES_MOD = (
+    "LIMIT_MAX = 3\n\n\n"
+    "def run_scan():\n    return 1\n\n\n"
+    "class RowLoader:\n    def fetch(self):\n        return 2\n"
+)
+TYPED = "request: a path;\nanswer: its rows"
+
+
+def _strict_project(root, form, cell=None):
+    """A project whose strict check fails only on the rule under test: one
+    requirement, a design row constraining IF-001 and a case verifying both,
+    IF-001 a crossing call row whose body `scripts/a.py` (its owner's file,
+    defining a constant, a function and a class with a method) states as
+    `form`, its data cell `cell` (default: the form)."""
+    for rel in ("docs/test/report.md", "docs/id-watermark"):
+        (root / rel).unlink(missing_ok=True)
+    body = form.replace("\n", "\n    ")
+    _repo(
+        root,
+        {
+            "scripts/a.py": _mod(
+                "CMP-001",
+                "Contracts: IF-001 — a seam.\n\nContract IF-001: {}\n".format(body),
+                NAMES_MOD,
+            )
+        },
+        _row("IF-001", "CMP-001", ["CMP-002"], form if cell is None else cell),
+    )
+    _write(
+        root,
+        "docs/requirements/system-requirements.toml",
+        '[requirement.SR-001]\ntitle = "t"\nrequirement = "The system shall add."\n'
+        'acceptance_criteria = "adds"\nverification_method = "Test"\n'
+        'status = "Accepted"\nphase = 1\n',
+    )
+    _write(
+        root,
+        "docs/requirements/low-level-requirements.toml",
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "t"\ndetail = "d."\n'
+        'status = "Accepted"\nphase = 1\nconstrains = ["IF-001"]\n',
+    )
+    _write(
+        root,
+        "docs/test/test-cases.toml",
+        '[test.TC-001]\nverifies = ["SR-001", "LLR-001"]\nlevel = "Unit"\n'
+        'method = "m"\ntier = "Smoke"\nexpected = "e"\nautomated = "Yes"\n'
+        'status = "Accepted"\nevidence = "tests/test_a.py"\nphase = 1\n',
+    )
+    trace.bump_watermark(root)
+
+
+def _strict(monkeypatch, capsys, root):
+    """`trace.py --strict` over `root`: (exit, the FINDING lines)."""
+    monkeypatch.setattr(sys, "argv", ["trace.py", "--root", str(root), "--strict"])
+    try:
+        trace.main()  # a clean run returns; a failing one exits nonzero
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    out = capsys.readouterr().out
+    return code, [ln for ln in out.splitlines() if ln.startswith("FINDING")]
+
+
+def test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-694"""
+    _strict_project(tmp_path, TYPED)
+    assert _strict(monkeypatch, capsys, tmp_path) == (0, [])
+    grammar = (
+        "answer: its rows; request: a path",
+        "request: a path",
+        "request: ; answer: its rows",
+    )
+    for form in grammar:
+        _strict_project(tmp_path, form)
+        code, found = _strict(monkeypatch, capsys, tmp_path)
+        assert code == 1, (form, found)
+        assert found == [
+            "FINDING (interface): IF IF-001 call form is not a typed request and "
+            "answer: a crossing call row's form reads `request: <what is passed>; "
+            "answer: <what returns>`, in that order"
+        ], (form, found)
+    for form, name, shape in (
+        ("request: `run_scan`; answer: its rows", "run_scan", "backticked"),
+        ("request: LIMIT_MAX paths; answer: rows", "LIMIT_MAX", "containing an"),
+        ("request: a RowLoader; answer: its rows", "RowLoader", "with a capital"),
+        ("request: a path; answer: what fetch( returns", "fetch", "followed by a"),
+    ):
+        _strict_project(tmp_path, form)
+        code, found = _strict(monkeypatch, capsys, tmp_path)
+        assert code == 1, (form, found)
+        assert len(found) == 1, found
+        assert found[0].startswith(
+            "FINDING (interface): IF IF-001 call form names {!r}, a name the "
+            "shipped scripts define, written as code ({}".format(name, shape)
+        ), found
+
+
+def test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-692"""
+    _strict_project(tmp_path, TYPED, cell="request: a path; answer: other rows")
+    code, found = _strict(monkeypatch, capsys, tmp_path)
+    assert code == 1, found
+    assert found == [
+        "FINDING (interface): IF IF-001's data cell is not the form its body in "
+        "'scripts/a.py' states; the cell is generated from the body: run "
+        "`trace.py --regen-forms`"
+    ], found
+    # The same form laid out otherwise is current.
+    _strict_project(tmp_path, TYPED, cell="  request: a path;\n\n   answer: its rows ")
+    assert _strict(monkeypatch, capsys, tmp_path) == (0, [])
+
+
+def test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line(
+    monkeypatch, capsys
+):
+    """Implements: TC-693"""
+    live = importlib.import_module("contract_home")
+    line = "the index: IF-9 (stale): data cell is not the form"
+    monkeypatch.setattr(check, "_git_out", lambda *a, **k: "true")
+    for lines, code, word in (([line], 1, "FAIL"), ([], 0, "ok")):
+        monkeypatch.setattr(live, "staged_handover_lines", lambda root, got=lines: got)
+        with pytest.raises(SystemExit) as exc:
+            check._contract_handover_mode(argparse.Namespace(contract_handover=True))
+        assert exc.value.code == code
+        printed = capsys.readouterr().out
+        assert "  {:5} contract-handover  ".format(word) in printed, printed
+    # On the merge slot's walk the rider returns the lane commit's lines, so
+    # the walk refuses the lane; a commit with none passes.
+    for lines in (["commit 0123456789: IF-9 (stale): x"], []):
+        monkeypatch.setattr(live, "commit_lines", lambda root, rev, got=lines: got)
+        assert text_then_act.commit_handover_lines(".", "0123456789") == lines
 
 
 # --- the hand-over over two trees (LLR-583) -------------------------------------

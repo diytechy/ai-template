@@ -207,9 +207,9 @@ kit_policy pre-commit commit || exit 1
 #                        and its code body is judged against the transition
 #                        rules (a stale generated cell, a body introduced
 #                        unlike the cell or beside a cell change, a body
-#                        removed with no move or retirement). Warn-first: each
-#                        line prints as a WARN and admits the commit. The merge
-#                        slot asks the same of each lane commit.
+#                        removed with no move or retirement). Each line prints
+#                        as a FAIL and refuses the commit. The merge slot asks
+#                        the same of each lane commit.
 #      - done-when-blessed  reads the index too (WI-841, WI-921, WI-925): it
 #                        refuses a staged close whose changed Done-when no
 #                        recorded verdict or operator ruling in the index binds,
