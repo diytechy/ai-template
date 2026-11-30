@@ -560,6 +560,7 @@ def test_prompt_map_missing_file_fails_preflight(managed_repo):
 
 
 def test_enabled_id_not_in_registry_fails_preflight(managed_repo):
+    """Implements: TC-046"""
     repo, ctl, cmd = managed_repo
     (repo / "docs" / "agents-enabled").write_text("GHOST-MODEL-9\n", encoding="utf-8")
     proc = _loop(repo, cmd)
@@ -675,6 +676,7 @@ def test_no_routable_model_pages_with_pool_context(managed_repo):
 def test_preflight_missing_cli_carries_notes_hint(managed_repo):
     # WI-109: a registry row whose CmdTemplate CLI is absent fails preflight
     # (unchanged) — now WITH the row's Notes install/sign-in hint appended.
+    """Implements: TC-046"""
     repo, ctl, cmd = managed_repo
     (repo / "docs" / "agents.csv").write_text(
         "Id,Family,Model,Version,Tier,CmdTemplate,Env,Notes\n"

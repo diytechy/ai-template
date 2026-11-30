@@ -115,34 +115,25 @@ Component: CMP-008
 Contracts: IF-186 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-186: the shared trunk bookkeeping commit, by importer.
-    `commit(root, scope, write, message, *, label, before_advance=None)` returns
-    `(sha, None)` once trunk has advanced to a commit holding exactly the paths
-    the step changed inside its scope plus the regeneration, or `(None,
-    refusal)` with the reason named: an inactive commit floor, the checkout's
-    commit hooks not on (`kitlib.commit_hooks`; refused first, nothing read or
-    written), a dirty in-scope path (nothing written), a
-    refusal from `scope`, `write` or `before_advance`, a failed regeneration, a
-    git failure, an in-scope path edited in the checkout or a trunk that moved
-    while the step or `before_advance` ran (nothing installed), or - under the loop marker - a
-    tree that would change a status the acceptance level holds for an operator,
-    judged before `commit-tree`; an exception from the step propagates with a
-    note saying what it left. `scope` is the paths the step may write, or a
-    callable `scope(scratch) -> (paths, refusal)` that plans them over HEAD in
-    the scratch; the pre-check and the commit use that one plan.
-    `write(scratch)` performs the step in a scratch worktree cut from HEAD,
-    where the regeneration also runs the kit's committed scripts, so neither
-    writes in the checkout and an uncommitted edit there, to an input or to a
-    generator the repository carries, reaches nothing they read. Under the loop marker the commit's
-    message carries the `Loop-Session` trailer. A path outside the scope is
-    never touched or committed. A path inside it is guarded at the pre-check
-    and again immediately before the install, after `before_advance`; the one
-    window left is the install itself, where an edit landing on a path the commit writes can be
-    overwritten, and a refusal inside the install restores what it wrote,
-    leaving and naming any path edited since. `message` is the commit message,
-    or a zero-argument callable that builds it once the writes are done. The
-    claim and the intake mint are the callers, and neither stages, restores or
-    advances trunk by any other route.
+Contract IF-186: request: a repository root; the paths the step may write, or a
+    plan of them made over the committed tree; the step, writing in a scratch
+    worktree cut from the committed tree; the commit message, or a builder of
+    it called once the writes are done; a label; and, optionally, a step run
+    before trunk advances; answer: the new trunk commit, or a refusal naming
+    its reason: the commit hooks not on, a dirty path the step may write, the
+    plan's, the step's or the before-advance step's own refusal, a failed
+    regeneration, a git failure, a path the step may write edited in the
+    checkout or a trunk that moved while the step ran, or, under the loop
+    marker, a tree changing a status the acceptance level holds for an
+    operator; or the step's own exception, noting what it left
+
+`commit(root, scope, write, message, *, label, before_advance=None)` returns
+`(sha, None)` or `(None, refusal)`; `scope` may be a callable `scope(scratch)
+-> (paths, refusal)`, `write(scratch)` performs the step and `message` may be a
+zero-argument callable; the hooks check is `kitlib.commit_hooks`'. One window
+is left unguarded: the install itself, where an edit landing on a path the
+commit writes can be overwritten. The claim and the intake mint are the
+callers.
 """
 
 from __future__ import annotations

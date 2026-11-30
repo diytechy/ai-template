@@ -16,7 +16,13 @@ readers and findings. A docs path or parsed policy is supplied; normalized dial
 values, authority decisions, or explicit refusal strings are returned. The
 module writes nothing and launches only the existing derived-stage fallback.
 
-Contract IF-291: blackout_at(docs, t=None) is the single policy-reading boundary for the blackout window. It returns Blackout(window, at, end, last_end): end is the exclusive end of the interval containing at, if any; last_end is the most recent interval end at or before at.
+Contract IF-291: request: a documentation directory and, optionally, a UTC
+    instant, the current one when none is given; answer: the declared blackout
+    value, the instant, the exclusive end of the enabled interval holding the
+    instant or none, and the most recent interval end at or before the instant
+    or none
+
+`blackout_at(docs, t=None)` returns `Blackout(window, at, end, last_end)`.
 """
 
 import datetime

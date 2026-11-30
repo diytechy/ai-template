@@ -3,14 +3,19 @@
 Component: CMP-008
 
 Contracts: IF-269 — cadence policy consumed by rejudge.
-Contract IF-269: Cadence(root, revision, snapshot, checkpoint, git) reads the committed
-    process policy and git history through git(root, *args), whose result has
-    returncode and byte stdout. eligible(row, since, checkpoint) returns whether
-    the closed-WI floor and declared trigger permit another judgement; since is
-    the commit adding the last record. An empty trigger leaves input digest
-    comparison to rejudge. observation_rubric_findings(rows) returns missing-reference
-    warnings; examples and automated cases are excluded. Invalid policy or
-    unreadable history raises ValueError.
+Contract IF-269: request: a repository root, the checkpoint revision, a
+    directory holding that revision's tree, the checkpoint's kind and a git
+    runner answering an exit code and byte output; then an observation case,
+    the commit that added its latest record and the checkpoint's kind; or the
+    test-case rows; answer: whether the work-item floor and the case's trigger
+    permit another judgement, refused when the policy floor is malformed, the
+    trigger unknown, the latest record has no adding commit or the history
+    cannot be read; or one warning per real observation case citing no rubric
+
+`Cadence(root, revision, snapshot, checkpoint, git)` and its `eligible(row,
+since, checkpoint)`, the runner `git(root, *args)` answering an object with
+`returncode` and byte `stdout`; `observation_rubric_findings(rows)`;
+`ValueError` is the refusal.
 """
 
 import fnmatch

@@ -82,6 +82,27 @@ def test_enable_list_is_ordered_and_skips_comments(tmp_path):
     assert route.load_enabled(p) == ["OPENAI-GPT-5.2", "ANTHROPIC-OPUS-4.8"]
 
 
+def test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off(tmp_path):
+    """Implements: TC-046"""
+    # Managed selection is on for an enable list holding at least one entry
+    # line. An empty list, or one holding only blank and comment lines, holds
+    # no entry and leaves it off, as an absent list does; one entry line, even
+    # one naming no row, turns it on (and is then a preflight error).
+    loop = load_script("agent_loop")
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    enabled = docs / "agents-enabled"
+    for text in ("", "\n\n", "# preference order\n\n#   OPENAI-SOL\n"):
+        enabled.write_text(text, encoding="utf-8")
+        setup = loop.resolve_routing_setup(docs)
+        assert not setup.managed, repr(text)
+        assert setup.enabled == [] and setup.enable_errors == [], repr(text)
+    enabled.write_text("# preference order\nGHOST-ROUTE\n", encoding="utf-8")
+    setup = loop.resolve_routing_setup(docs)
+    assert setup.managed
+    assert any("GHOST-ROUTE" in e for e in setup.enable_errors)
+
+
 def test_select_honors_preference_order_and_tier(tmp_path):
     """Implements: TC-046"""
     reg, _ = _registry(tmp_path)
@@ -469,6 +490,7 @@ def test_a_declaration_header_is_a_header_and_never_the_column_row(tmp_path):
 
 
 def test_resolve_exact_id_precedence(tmp_path):
+    """Implements: TC-046"""
     reg, tr = _pair_registry(tmp_path)
     # An exact id resolves to itself even though a newer version exists.
     rid, reason = route.resolve_token("ANTHROPIC-OPUS-4.8", reg, tr)
@@ -590,6 +612,7 @@ def test_pool_context_lists_state_and_notes(tmp_path):
     # WI-109: the page-operator banner's per-row pool context — tier/family,
     # cooling-vs-available, and the Notes cell (the declared home for the
     # provider's sign-in/install hint). Lenient on an unknown enabled id.
+    """Implements: TC-046"""
     p = tmp_path / "agents.csv"
     p.write_text(
         "Id,Family,Model,Version,Tier,CmdTemplate,Env,Notes\n"
@@ -742,6 +765,7 @@ def test_weak_is_a_legacy_alias_for_quick(tmp_path):
     # `weak` vocabulary still loads, validates, and selects — never-breaking
     # (the Provider->Family precedent). REGISTRY_CSV above deliberately still
     # says `weak`, so this doubles as the legacy-registry proof.
+    """Implements: TC-046"""
     assert route.TIER_ORDER == ("quick", "medium", "strong")
     assert route.normalize_tier("WEAK") == "quick"
     assert route.normalize_tier(" quick ") == "quick"
@@ -906,6 +930,7 @@ def test_malformed_annotation_fails_preflight_naming_the_line(tmp_path):
     # STRICT — case-sensitive phases, unsigned decimal weights only. Shapes:
     # unknown phase, lowercase phase, non-integer, negative, sign-prefixed,
     # duplicate phase, missing '=', and an annotation with no id in front.
+    """Implements: TC-046"""
     p = tmp_path / "agents-enabled"
     p.write_text(
         "OPENAI-TERRA  REVIEW=4\n"  # a well-formed line resolves clean
@@ -1045,6 +1070,7 @@ def test_conflicting_id_redeclaration_fails_but_identical_dedups(tmp_path):
     # MINOR 2: two enable-list lines resolving to the SAME id with DIFFERENT
     # weights is a preflight error naming the id (the consent surface must not
     # silently keep one); an IDENTICAL redeclaration is a benign dedup.
+    """Implements: TC-046"""
     reg = _weight_registry(tmp_path)
     conflict, _e = route.load_enabled_entries(
         _write(tmp_path, "OPENAI-TERRA  REVIEW=4\nOPENAI-TERRA  REVIEW=1\n")

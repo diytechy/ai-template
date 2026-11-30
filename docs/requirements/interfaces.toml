@@ -487,7 +487,13 @@ bridged_by = ["DA-002", "DA-009", "DA-014"]
 owner = "CMP-008"
 consumers = ["external:downstream adopter"]
 channel = "git"
-data = "0 DONE · 2 preflight · 3 BLOCKED · 4 stall · 5 WAITING · 6 budget · 7 NEEDS-OPERATOR · 8 paused · 9 REVIEW-OWED · 11 RESTART · 12 CHECK-FAILURE-CAP"
+data = """
+the checkout the coordinator runs in, which it advances by its
+own commits; the coordinator's stop, named by one exit code: 0 done · 2 a
+preflight, configuration or command-line refusal · 3 blocked · 4 stall · 5
+waiting on a usage limit · 6 iteration budget exhausted while still running
+· 7 needs the operator · 8 paused · 9 review owed · 11 restart for moved
+coordinator code · 12 the commit-check failure cap"""
 version = "v5"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -900,7 +906,11 @@ coincident = """The dial file is what the operator edits and every enforcer read
 owner = "CMP-008"
 consumers = ["CMP-008", "CMP-007", "CMP-006", "CMP-009"]
 channel = "file"
-data = "the hand-authored blackboard outside the GENERATED STATUS marker pair; the block between the markers is its writer's row"
+data = """
+the status page's hand-authored text: Markdown with
+second-level sections, a Current State section among them, everything
+outside the generated-status marker pair, the block between the markers
+being another writer's"""
 version = "v1"
 status = "Drafted"
 
@@ -991,7 +1001,18 @@ status = "Drafted"
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "file"
-data = "route rows: Id, Family, Model, Version, Tier, CmdTemplate, Env, Notes; account tables: cli, notes, optional env, token_file_variable and verified; Tier: strong | medium | quick"
+data = """
+the pair-row model registry, TOML: one agent table per
+model-by-route pair, keyed by its route id, carrying family (who trained
+the model), model, version, tier (strong, medium or quick), cmd_template
+(the command, with a model slot and an optional prompt slot), env (a list
+of KEY=value entries) and notes (the route's failure-context text), a
+router being a second pair row with its own id; and one account table per
+second account, keyed by its account id (a capital letter or digit, then
+capitals, digits and hyphens, never a Windows device name), carrying cli,
+notes, an optional env, an optional token_file_variable and verified,
+each a string, the account named by an enable-list entry that qualifies a
+route with it after an at sign"""
 version = "v1"
 status = "Drafted"
 notes = """FAN-OUT IS NOT 1: agent_route is the sole reader of the pair-row MODEL registry, but dispatch reads docs/agents-enabled DIRECTLY - its own bytes-and-lines parse, deciding whether routing is wired at all, with no call into agent_route - and migrate_carrier names the registry in its carrier table. agent_loop and plan_runner do call agent_route's load_registry/load_enabled/load_tag_rank API (a script-to-script seam, IF-044 and plan_runner's analogue) rather than reading the files themselves."""
@@ -1000,7 +1021,14 @@ notes = """FAN-OUT IS NOT 1: agent_route is the sole reader of the pair-row MODE
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "file"
-data = "one entry per line in preference order (a registry id, optionally ROUTE@ACCOUNT), optional <PHASE>=<weight> annotations; presence turns routing on; an existing unreadable file is an error"
+data = """
+the enable list, plain text: one entry per line in
+preference order, an entry being a registry id or a version-less token,
+optionally qualified by an account id after an at sign, then optionally
+whitespace-separated draw weights, each PHASE=weight with PHASE one of
+BUILD, REVIEW (both reviewer legs), CRITIQUE, DESIGN-CHECK or ADJUDICATE
+and the weight a non-negative integer, an unannotated entry weighing 1 in
+every phase; blank lines and lines opening with a hash are not entries"""
 version = "v1"
 status = "Drafted"
 
@@ -1674,7 +1702,13 @@ coincident = """The frontier or simulation lines are what the caller asked the s
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "catalog_rows() -> (key, file, slots, digest); fragment_rows() -> (file, slot, digest)"
+data = """
+request: nothing; answer: one row per shipped prompt whose
+template is present, sorted by key, giving its key, its file, its slot
+names sorted and joined by semicolons, and its digest; or one row per
+composed fragment, sorted by file, giving its file, the slot it fills and
+its digest, refused with a prompt error naming a fragment that is absent,
+unreadable or empty"""
 version = "v1"
 status = "Drafted"
 notes = """sink: its output is a generated DOCUMENT, not an API any module calls. Freshness-gated and declared in docs/stack.ini [generated]."""
@@ -2266,7 +2300,7 @@ notes = """The consolidation's spine digest (§1.3 of the 2026-09-02 restructure
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "git(root, *argv) -> (code, out); trunk_name(root) -> the declared trunk's name, or raises TrunkUndeclared naming the key"
+data = "request: a repository root and a git argument list, or a repository root alone; answer: git's exit code and its output, git's error output joined after it when the exit code is not zero; or the declared trunk's name, or a refusal naming the declaration and the line to write"
 version = "v1"
 status = "Drafted"
 notes = """The rollup generator's off-trunk refusal (7ea3cce7, LLR-208's exclusive-writer clause enforced) asks agent_common which branch is the trunk — the one home for that question, shared with the loop's brief composer and the worker preflight — instead of deriving a second answer. The import is deferred into the refusal so `--check` pays nothing. Declared 2026-09-05 by the supervising session after the DevStg-Impl gate's cross-component ERROR."""
@@ -2294,7 +2328,18 @@ rationale = """The claim and the intake mint are the loop's two trunk-side write
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "commit(root, scope | scope(scratch) -> (paths, refusal), write(scratch), message, label, before_advance) -> (sha, refusal); inactive floor refuses first"
+data = """
+request: a repository root; the paths the step may write, or a
+plan of them made over the committed tree; the step, writing in a scratch
+worktree cut from the committed tree; the commit message, or a builder of
+it called once the writes are done; a label; and, optionally, a step run
+before trunk advances; answer: the new trunk commit, or a refusal naming
+its reason: the commit hooks not on, a dirty path the step may write, the
+plan's, the step's or the before-advance step's own refusal, a failed
+regeneration, a git failure, a path the step may write edited in the
+checkout or a trunk that moved while the step ran, or, under the loop
+marker, a tree changing a status the acceptance level holds for an
+operator; or the step's own exception, noting what it left"""
 version = "v1"
 status = "Drafted"
 notes = """Every refusal is a return value; an exception from the step propagates with a note saying what it left. The step and the regeneration run in a scratch worktree cut from HEAD and removed afterwards (`write` is handed its root), so the commit is HEAD plus the step's writes plus what the regeneration derives from them, and no uncommitted edit in the checkout, a generator input included, reaches or shapes it. The scope may be a callable handed the scratch root, so a plan that reads files (the claim's relink plan) is HEAD's, and the pre-check and the commit use that one plan: an uncommitted edit hiding or adding a link neither narrows nor widens it. The regeneration runs the scratch's committed copy of the trunk step, and so its generators, whenever the running kit lies inside the repository; a kit the repository does not carry is no input of it and runs as loaded, and the process already running (the helper, its caller, the harness interpreter) is the checkout's. A path outside the scope is never touched or committed, and a write the step makes outside it is discarded with the scratch. A path inside it is guarded at the pre-check and again immediately before the install, after the caller's `before_advance`, which refuses by name any in-scope path that no longer equals HEAD, or a trunk that moved, and installs nothing. The one window left is the install itself: an edit landing on a path the commit writes between that check and the trunk advance can be overwritten, and a refusal inside the install restores what it wrote, leaving and naming any path edited since. Every path the trunk step's regeneration may write joins the scope, because every bookkeeping commit folds the regeneration in."""
@@ -2331,7 +2376,11 @@ rationale = """On a claimed branch the change under review is everything since t
 owner = "CMP-008"
 requestors = ["CMP-007"]
 channel = "call"
-data = "default_base(root) -> the merge base of HEAD with the declared trunk (HEAD on an unrelated history, None on an unborn HEAD), or raises TrunkUndeclared naming the key"
+data = """
+request: a repository root; answer: the commit the checkout's
+tip last shares with the declared trunk, the checkout's own tip when they
+share none, or none on a checkout with no commit; or a refusal naming the
+trunk's declaration"""
 version = "v1"
 status = "Drafted"
 notes = """cross-component crossing declared per the architecture rule: check_readability is CMP-007 and agent_common is CMP-008. The import is deferred into the claimed-branch path, so a trunk run of the report loads nothing from the coordinator's primitives."""
@@ -2598,7 +2647,10 @@ rationale = """The operator's acceptance brief sets apart the owing chains the o
 owner = "CMP-008"
 requestors = ["CMP-006", "CMP-008"]
 channel = "call"
-data = "operator_accepts_spine(docs, registry) -> True when the dial holds the registry's rung or no rung map names it; False when the dial releases it; trunk_name(root) -> declared trunk or TrunkUndeclared; parse_wi_id(value, source) -> one WI id or ValueError"
+data = """
+request: a documentation directory and a spine registry's path
+or name; answer: whether the declared operator-acceptance level holds that
+registry's rows for the operator, held or released"""
 version = "v1"
 status = "Drafted"
 notes = """Cross-component crossing: trace is CMP-006 and agent_common is CMP-008. The imports are deferred: acceptance-brief rendering reads operator_accepts_spine, while a reservation reads trunk_name and parse_wi_id; trace paths outside those uses load nothing from the coordinator's primitives. The shipped dial holds every rung, so a repo that has released none sees the brief it saw before."""
@@ -2822,7 +2874,12 @@ rationale = """A repository that runs several model tiers wants a different guar
 owner = "CMP-008"
 consumers = ["external:downstream adopter"]
 channel = "file"
-data = "core.<substring>.md beside the vendored guardrails core: a payload for models whose name contains the substring"
+data = """
+per-model guardrails payloads a repository may vendor beside
+its default guardrails core: Markdown files, each named as the default core
+is with a model-name substring of one or more characters before its
+extension, each optionally carrying a block between KIT CORE begin and end
+markers"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -2990,7 +3047,10 @@ rationale = "The coordinator needs one explicit ingest invocation surface so it 
 owner = "CMP-008"
 requestors = ["external:coordinator"]
 channel = "cli"
-data = "[--session ID] [--root DIR]; ambient home and session selection"
+data = """
+[--session ID] [--root DIR], each optional and taking one
+value: the session identity to ingest, and the root the contributions are
+recorded from"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator invokes this local command from its own repository session; the locked frame declares no inbound crossing for that invocation. The command reads one ambient transcript home and writes usage records through its declared service seam."
@@ -3000,7 +3060,16 @@ rationale = "The coordinator needs the command's human-readable operational read
 owner = "CMP-008"
 consumers = ["external:coordinator"]
 channel = "stdout"
-data = "recorded, unchanged, open, skipped, refused, absent, parent-unresolved lines prefixed by role, agent type and agent id; a shape refusal names file and field"
+data = """
+one line per reading, each but a shape refusal opening with
+the invocation's role, agent type and agent id (a dash for one it lacks)
+and a colon, then one of: recorded, the message count, the input and output
+totals, known or partial, the log's path and spooled, committed or commit
+refused with its reason; unchanged; open and the transcript's last message
+id; skipped, with the service log holding the session; refused and the
+reason; absent and the transcript's path; or parent unresolved and the
+parent's agent id; a transcript refused for its shape is one line, refused,
+its file, a colon and its field"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator reads this local command output in its own repository session; the locked frame declares no outbound crossing for that output."
@@ -3010,7 +3079,10 @@ rationale = "The coordinator needs a result surface distinct from command argume
 owner = "CMP-008"
 consumers = ["external:coordinator"]
 channel = "exit-code"
-data = "0 no refusal, absence, or record-commit refusal; 1 refusal, absent transcript, or refused record commit; 2 no selected session"
+data = """
+0 nothing refused or absent and no record commit refused · 1 a
+refusal, an absent transcript or a refused record commit · 2 no session
+selected, or a command line the parser refuses"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator reads this local command result in its own repository session; the locked frame declares no outbound crossing for that result."
@@ -3148,7 +3220,15 @@ rationale = "The hook must select opted-in sensors without inheriting the full g
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-006"]
 channel = "call"
-data = "Cadence(root, revision, snapshot, checkpoint, git).eligible(row, since, checkpoint) -> bool; observation_rubric_findings(rows) -> warnings. Reads committed process policy and closed-WI git history."
+data = """
+request: a repository root, the checkpoint revision, a
+directory holding that revision's tree, the checkpoint's kind and a git
+runner answering an exit code and byte output; then an observation case,
+the commit that added its latest record and the checkpoint's kind; or the
+test-case rows; answer: whether the work-item floor and the case's trigger
+permit another judgement, refused when the policy floor is malformed, the
+trigger unknown, the latest record has no adding commit or the history
+cannot be read; or one warning per real observation case citing no rubric"""
 version = "v1"
 status = "Drafted"
 rationale = "One cadence decision hides history and trigger interpretation from snapshot extraction, while the same observation policy module supplies the rubric advisory to trajectory validation."
@@ -3526,7 +3606,12 @@ rationale = "Every pause consumer needs one boundary interpretation, because sep
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "blackout_at(docs, t=None) -> Blackout(window, at, end?, last_end?); inside and wake_seconds"
+data = """
+request: a documentation directory and, optionally, a UTC
+instant, the current one when none is given; answer: the declared blackout
+value, the instant, the exclusive end of the enabled interval holding the
+instant or none, and the most recent interval end at or before the instant
+or none"""
 version = "v1"
 status = "Drafted"
 notes = "source - a pure policy reading at the supplied instant; the owner writes neither state nor a launch."

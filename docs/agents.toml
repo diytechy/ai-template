@@ -7,23 +7,17 @@
 # Contracts: IF-045 — the interface seam this file declares (process.md §8; row of
 # record in docs/requirements/interfaces.toml).
 #
-# Contract IF-045: the pair-row model registry — one `[agent.<ID>]` table per
-#     model-by-route pair. `family` is the identity key (who trained the model),
-#     with `model` and `version` beside it; `tier` is `strong`, `medium` or
-#     `quick`, and a legacy `weak` reads as `quick`; `cmd_template` carries the
-#     `{model}` and optional `{prompt}` substitution slots, and a template with no
-#     `{prompt}` takes the prompt on stdin; `env` is a `KEY=value` list merged over
-#     the inherited environment, where empty means the ambient environment; `notes`
-#     is the failure-context text echoed at a missing-CLI or cooldown page. The
-#     table IS the allow matrix: a router is a second pair row with its own id. A
-#     second account is an `[account.<ID>]` table (`cli`, `notes`, an optional
-#     `env`, an optional `token_file_variable`, `verified`) named by a qualified
-#     enable-list entry `ROUTE@ACCOUNT`; every entry cools on its own. An
-#     account id names the account's home, so it is `[A-Z0-9][A-Z0-9-]*` and
-#     never a Windows device name, and its fields are strings. The route id is
-#     a join key and is never parsed, and a legacy `Provider` column reads as
-#     `family`. The selectable pool is this registry composed against the
-#     ordered enable-list file; an absent enable-list turns managed routing off.
+# Contract IF-045: the pair-row model registry, TOML: one agent table per
+#     model-by-route pair, keyed by its route id, carrying family (who trained
+#     the model), model, version, tier (strong, medium or quick), cmd_template
+#     (the command, with a model slot and an optional prompt slot), env (a list
+#     of KEY=value entries) and notes (the route's failure-context text), a
+#     router being a second pair row with its own id; and one account table per
+#     second account, keyed by its account id (a capital letter or digit, then
+#     capitals, digits and hyphens, never a Windows device name), carrying cli,
+#     notes, an optional env, an optional token_file_variable and verified,
+#     each a string, the account named by an enable-list entry that qualifies a
+#     route with it after an at sign
 
 [agent.ANTHROPIC-FABLE]
 family = "ANTHROPIC"

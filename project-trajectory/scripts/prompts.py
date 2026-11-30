@@ -59,16 +59,17 @@ script-relative (`KIT/prompts/`), so an unrelated caller root still finds the
 shipped template. `KIT_FRAGMENTS` maps each composed-fragment filename to
 its filled slot, and `SPINE_QUESTIONS` names the question home.
 
-Contract IF-098: the generated prompt catalogue's row source. `catalog_rows()`
-    returns `(key, file, slots, digest)` for every shipped prompt whose file is
-    present, sorted by key, and the catalogue reads nothing but it and
-    `fragment_rows()` — so the document cannot disagree with the loader about what ships or with what
-    slots. A key whose file is absent is omitted from the rows and reported by
-    `preflight`, not rendered as a blank entry. `fragment_rows()` returns
-    `(file, slot, digest)` for every composed fragment in `KIT_FRAGMENTS` (a
-    file a brief composes into a slot at render time), digested over the same
-    normalized text; a fragment that is absent, unreadable or empty after its
-    notes raises `PromptError` rather than being omitted or digested as empty.
+Contract IF-098: request: nothing; answer: one row per shipped prompt whose
+    template is present, sorted by key, giving its key, its file, its slot
+    names sorted and joined by semicolons, and its digest; or one row per
+    composed fragment, sorted by file, giving its file, the slot it fills and
+    its digest, refused with a prompt error naming a fragment that is absent,
+    unreadable or empty
+
+`catalog_rows()` gives `(key, file, slots, digest)` and `fragment_rows()` gives
+`(file, slot, digest)`, over `KIT_PROMPTS` and `KIT_FRAGMENTS`; `PromptError`
+is the refusal. A key whose file is absent is omitted from the rows, not
+rendered as a blank entry (pending the coordinator's ruling).
 
 The session engine's side of the loader. `WORKER`, `REVIEWER` and
 `CRITIQUE` are resolved by CALL, never at import, so a missing shipped

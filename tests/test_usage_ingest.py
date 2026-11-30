@@ -747,6 +747,18 @@ def test_the_ambient_session_id_is_ingested_when_none_is_named(
     assert {m["session-id"] for m in _metas(named)} == {fx.NESTED}
 
 
+def test_a_run_given_no_root_records_from_the_working_directory(
+    home, root, capsys, monkeypatch
+):
+    """Implements: TC-394"""
+    # Adequacy witness: a command that recorded anywhere but the working
+    # directory when given no root would leave this root's spool empty.
+    monkeypatch.chdir(root)
+    assert ui.main(["--session", fx.NESTED]) == 0
+    assert {m["session-id"] for m in _metas(root)} == {fx.NESTED}
+    assert len(_logs(root)) == 4
+
+
 def test_an_absent_main_transcript_is_named_and_its_sub_agents_are_recorded(
     home, root, capsys
 ):

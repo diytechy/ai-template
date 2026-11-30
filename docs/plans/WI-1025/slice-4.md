@@ -4812,6 +4812,718 @@ restored in the same process):
 - **Smoke:** the two in-process tests join the smoke tier (+2);
   `tests/test_held_status_git.py` is in `SLOW_MODULES` (+3 outside it).
 
+## 10. Group 9: the agent loop, its configuration and its common surfaces
+
+### 10.1 The bodies
+
+#### IF-015 (git, CMP-008; LLR-028) in `project-trajectory/scripts/agent_loop.py`
+
+Old body:
+
+    the unattended coordinator's effect on the repository it runs
+    in. A plain launch drives the claim / work / merge cycle by COMMITTING to
+    its own checkout and never pushing while the declared push policy is
+    `operator`, which is what ships — advancing the remote stays an operator act. A
+    per-checkout kernel advisory lock refuses a second coordinator in the same
+    worktree rather than letting two of them interleave commits. The stop is
+    always named by an exit code: 0 DONE, 2 preflight or config failure, 3
+    BLOCKED, 4 stall abort, 5 WAITING on a rate limit, 6 iteration budget
+    exhausted while still running, 7 NEEDS-OPERATOR, 8 paused on the tracked pause
+    file, 9 REVIEW-OWED, 11 RESTART after the imported Python source moves, 12
+    the commit-check failure cap when the lane's consecutive failed rounds reach
+    it, checked at run start for a resumed lane and after each recorded failure (10 remains
+    retired). A restart stops at the session/admission boundary and
+    preserves the branch evidence for a fresh launcher invocation. Preflight
+    refuses to start iteration 1 — rather than hanging or committing under a
+    wrong identity — when the agent executable is missing, the working directory
+    is not a git repository, or a privacy-checked repo's effective author email
+    is not in the exempt allowlist.
+
+New form (the generated cell, joined): the checkout the coordinator runs in, which it advances by its own commits; the coordinator's stop, named by one exit code: 0 done · 2 a preflight, configuration or command-line refusal · 3 blocked · 4 stall · 5 waiting on a usage limit · 6 iteration budget exhausted while still running · 7 needs the operator · 8 paused · 9 review owed · 11 restart for moved coordinator code · 12 the commit-check failure cap
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the unattended coordinator's effect on the repository it runs in." | F | stays: the form; what crosses: the checkout the coordinator writes |
+| "A plain launch drives the claim / work / merge cycle by COMMITTING to its own checkout" | B | E, LLR-143: "merges each finished branch through the serial merge slot" |
+| "and never pushing while the declared push policy is `operator`," | B | E, LLR-143: "Never pushes." |
+| "which is what ships — advancing the remote stays an operator act." | C | leaves the body; a fact about the shipped default and a rationale |
+| "A per-checkout kernel advisory lock" | B | E, LLR-029: "Takes an OS advisory lock the kernel releases on process death, so no stale-pid file wedges the next run. The lock scope is per-worktree" |
+| "refuses a second coordinator in the same worktree" | B | E, LLR-030: "Refuses a second coordinator holding the same per-worktree lock" |
+| "rather than letting two of them interleave commits." | B | E, LLR-030: "preventing a two-writer race" |
+| "The stop is always named by an exit code:" | B | M, LLR-028: "The coordinator stops with the exit code assigned to the end state it reached" |
+| "0 DONE, 2 preflight or config failure, 3 BLOCKED, 4 stall abort, 5 WAITING on a rate limit, 6 iteration budget exhausted while still running, 7 NEEDS-OPERATOR, 8 paused on the tracked pause file, 9 REVIEW-OWED, 11 RESTART after the imported Python source moves, 12 the commit-check failure cap" | F | stays: the form; the code alphabet, each code with its one-phrase meaning; the form adds that the argument parser's refusal of a command line is also 2 |
+| "when the lane's consecutive failed rounds reach it," | B | E, LLR-343: "the cap decision returns exit 12 at the maximum and reports the count" |
+| "checked at run start for a resumed lane and after each recorded failure" | B | E, LLR-343: "At run start and after each committed failed-checks record, the cap decision returns exit 12 at the maximum and reports the count." |
+| "(10 remains retired)." | C | leaves the body; history: a retired code |
+| "A restart stops at the session/admission boundary and preserves the branch evidence for a fresh launcher invocation." | B | A-T, LLR-028 gains "A coordinator whose own imported code has moved stops at its next session or claim boundary with the restart code: it claims nothing further, and each claimed assignment stays claimed, with no hand-back, its committed work left on its branch for the next launch."; driven by `tests/test_coordinator_code_drift.py::test_worker_rechecks_after_a_blackout_wait`; `tests/test_dispatch.py::test_code_drift_stops_before_a_new_claim`; `tests/test_dispatch.py::test_a_code_restart_parks_the_assignment_without_a_handback`; `tests/test_dispatch.py::test_restart_drain_preserves_other_finished_lane_for_fresh_code`; the three dispatcher tests gain TC-028's tag |
+| "Preflight refuses to start iteration 1" | B | E, LLR-027: "Refuses a non-git dir, a missing agent CLI, or a private author under privacy-check with a typed nonzero exit rather than hanging." |
+| "— rather than hanging or committing under a wrong identity —" | C | leaves the body; rationale |
+| "when the agent executable is missing, the working directory is not a git repository, or a privacy-checked repo's effective author email is not in the exempt allowlist." | B | E, LLR-027: "Refuses a non-git dir, a missing agent CLI, or a private author under privacy-check" |
+
+#### IF-253 (file, CMP-008; LLR-280) in `project-trajectory/scripts/agent_loop.py`
+
+Old body:
+
+    the per-model guardrails payloads a repository may vendor
+    beside its default core. A file `docs/guardrails/core.<substring>.md`, the
+    substring one or more characters, is a payload for every model whose name
+    contains that substring, matched case-insensitively as the guardrails policy
+    matches. When several match, the longest substring wins and equal lengths
+    fall to name order. The payload replaces `core.md` for that session: its
+    BEGIN/END KIT CORE block is injected when it carries one, else the whole
+    file. A session the policy does not guard reads no payload, and an
+    unreadable chosen file is treated as an absent core. The kit ships no
+    payload and names no model; the file names are the repository's.
+
+New form (the generated cell, joined): per-model guardrails payloads a repository may vendor beside its default guardrails core: Markdown files, each named as the default core is with a model-name substring of one or more characters before its extension, each optionally carrying a block between KIT CORE begin and end markers
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the per-model guardrails payloads a repository may vendor beside its default core." | F | stays: the form |
+| "A file `docs/guardrails/core.<substring>.md`, the substring one or more characters," | F | stays: the form; the payload file's naming, stated without the path or the file name |
+| "is a payload for every model whose name contains that substring," | B | M, LLR-280: "reads the first one the guardrails policy's own matcher matches against the model name" |
+| "matched case-insensitively as the guardrails policy matches." | B | M, LLR-280: "the guardrails policy's own matcher" |
+| "When several match, the longest substring wins and equal lengths fall to name order." | B | M, LLR-280: "orders their substrings longest first and then by name" |
+| "The payload replaces `core.md` for that session:" | B | M, LLR-280: "reads the first one the guardrails policy's own matcher matches against the model name, reading the default core when none matches or no model is named" |
+| "its BEGIN/END KIT CORE block is injected when it carries one," | B | M, LLR-280: "The block between the KIT CORE markers is extracted from the chosen file as from the default core" |
+| "else the whole file." | B | A-T, LLR-280 gains "a file carrying no such block being read whole"; driven by `tests/test_guardrails_payload.py::test_the_longest_matching_substring_selects_the_payload`; the broad payload carries no block and is read whole |
+| "A session the policy does not guard reads no payload," | B | M, LLR-280: "Whether a session is guarded stays that composition's call on the policy, made before the payload is read." |
+| "and an unreadable chosen file is treated as an absent core." | B | M, LLR-280: "an unreadable chosen file reads as no core" |
+| "The kit ships no payload and names no model;" | B | E, SR-223: "the kit ships no payload of its own, and so names no model to the selection" |
+| "the file names are the repository's." | C | leaves the body; kept as docstring prose |
+
+#### IF-045 (file, CMP-008; LLR-044) in `docs/agents.toml`
+
+Old body:
+
+    the pair-row model registry — one `[agent.<ID>]` table per
+    model-by-route pair. `family` is the identity key (who trained the model),
+    with `model` and `version` beside it; `tier` is `strong`, `medium` or
+    `quick`, and a legacy `weak` reads as `quick`; `cmd_template` carries the
+    `{model}` and optional `{prompt}` substitution slots, and a template with no
+    `{prompt}` takes the prompt on stdin; `env` is a `KEY=value` list merged over
+    the inherited environment, where empty means the ambient environment; `notes`
+    is the failure-context text echoed at a missing-CLI or cooldown page. The
+    table IS the allow matrix: a router is a second pair row with its own id. A
+    second account is an `[account.<ID>]` table (`cli`, `notes`, an optional
+    `env`, an optional `token_file_variable`, `verified`) named by a qualified
+    enable-list entry `ROUTE@ACCOUNT`; every entry cools on its own. An
+    account id names the account's home, so it is `[A-Z0-9][A-Z0-9-]*` and
+    never a Windows device name, and its fields are strings. The route id is
+    a join key and is never parsed, and a legacy `Provider` column reads as
+    `family`. The selectable pool is this registry composed against the
+    ordered enable-list file; an absent enable-list turns managed routing off.
+
+New form (the generated cell, joined): the pair-row model registry, TOML: one agent table per model-by-route pair, keyed by its route id, carrying family (who trained the model), model, version, tier (strong, medium or quick), cmd_template (the command, with a model slot and an optional prompt slot), env (a list of KEY=value entries) and notes (the route's failure-context text), a router being a second pair row with its own id; and one account table per second account, keyed by its account id (a capital letter or digit, then capitals, digits and hyphens, never a Windows device name), carrying cli, notes, an optional env, an optional token_file_variable and verified, each a string, the account named by an enable-list entry that qualifies a route with it after an at sign
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the pair-row model registry — one `[agent.<ID>]` table per model-by-route pair." | F | stays: the form |
+| "`family` is the identity key (who trained the model), with `model` and `version` beside it;" | F | stays: the form |
+| "`tier` is `strong`, `medium` or `quick`," | F | stays: the form |
+| "and a legacy `weak` reads as `quick`;" | B | A-T, LLR-044 gains "a legacy weak tier reading as quick"; driven by `tests/test_agent_route.py::test_weak_is_a_legacy_alias_for_quick`; the test gains TC-046's tag |
+| "`cmd_template` carries the `{model}` and optional `{prompt}` substitution slots," | F | stays: the form |
+| "and a template with no `{prompt}` takes the prompt on stdin;" | B | E, LLR-026: "when the command template carries no prompt slot (the default for both provider tools), delivers the prompt on the child's standard input" |
+| "`env` is a `KEY=value` list" | F | stays: the form |
+| "merged over the inherited environment," | B | M, LLR-044: "merges a row's environment entries over the inherited environment into its launch" |
+| "where empty means the ambient environment;" | B | A-T, LLR-044 gains "an empty list leaving it the inherited one"; driven by `tests/test_agent_loop_env.py::test_empty_env_inherits_the_ambient_environment`; `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` |
+| "`notes` is the failure-context text" | F | stays: the form |
+| "echoed at a missing-CLI or cooldown page." | B | A-T, LLR-044 gains "A row's notes are shown beside it on the operator's pool page and beside the preflight refusal that names its command-line tool absent."; driven by `tests/test_agent_route.py::test_pool_context_lists_state_and_notes`; `tests/test_agent_loop_review.py::test_preflight_missing_cli_carries_notes_hint`; both tests gain TC-046's tag |
+| "The table IS the allow matrix:" | C | leaves the body; a framing of the table's role |
+| "a router is a second pair row with its own id." | F | stays: the form |
+| "A second account is an `[account.<ID>]` table (`cli`, `notes`, an optional `env`, an optional `token_file_variable`, `verified`)" | F | stays: the form |
+| "named by a qualified enable-list entry `ROUTE@ACCOUNT`;" | F | stays: the form |
+| "every entry cools on its own." | B | M, LLR-044: "selection, preference and cooldowns carry that entry rather than its bare route id" |
+| "An account id names the account's home," | C | leaves the body; why the id is so constrained: the account boundary is LLR-336's and LLR-305's |
+| "so it is `[A-Z0-9][A-Z0-9-]*` and never a Windows device name, and its fields are strings." | F | stays: the form; the account id's grammar and the fields' type; a table breaking them is a named registry error (LLR-336: "malformed tables are named registry errors and dropped") |
+| "The route id is a join key and is never parsed," | B | A-T, LLR-044 gains "reading a row's family, model and version from its own columns and never out of its id"; driven by `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` |
+| "and a legacy `Provider` column reads as `family`." | B | M, LLR-044: "a legacy provider column reading as the family" |
+| "The selectable pool is this registry composed against the ordered enable-list file;" | B | M, LLR-044: "a registry row is read only through the entry's route" |
+| "an absent enable-list turns managed routing off." | B | M, LLR-044: "An absent enable list holds no entry" |
+
+#### IF-162 (file, CMP-008; LLR-044) in `docs/agents-enabled`
+
+Old body:
+
+    the enable-list, and the CONSENT surface for managed model
+    selection — routing is on when this file holds at least one entry line and
+    off when it is absent, empty or all comments; one that exists but cannot be
+    read is an error, never routing off. One entry per line in preference
+    order: a registry id, or a version-less token resolved against the model
+    registry to the exact id, else the newest row in its Family-Model line,
+    optionally qualified `@ACCOUNT` by an account table of docs/agents.toml
+    whose cli is the route's (WI-798; unqualified = the person's ambient
+    login); optionally followed by whitespace-separated
+    `<PHASE>=<int>` draw weights over BUILD|REVIEW|CRITIQUE|DESIGN-CHECK, an
+    unannotated entry weighing 1 everywhere. Blank lines and `#` lines are
+    skipped, so this header is not part of the list. An unresolvable token, a
+    malformed annotation and two lines resolving to one id with different
+    weights each fail preflight loudly, naming the offending line — never a
+    silent fall-back to the single-model path.
+
+New form (the generated cell, joined): the enable list, plain text: one entry per line in preference order, an entry being a registry id or a version-less token, optionally qualified by an account id after an at sign, then optionally whitespace-separated draw weights, each PHASE=weight with PHASE one of BUILD, REVIEW (both reviewer legs), CRITIQUE, DESIGN-CHECK or ADJUDICATE and the weight a non-negative integer, an unannotated entry weighing 1 in every phase; blank lines and lines opening with a hash are not entries
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the enable-list, and the CONSENT surface for managed model selection —" | B | M, LLR-044: "the consent surface whose presence turns managed selection on is the enable list" |
+| "routing is on when this file holds at least one entry line" | B | M, LLR-044: "the consent surface whose presence turns managed selection on is the enable list" |
+| "and off when it is absent," | B | M, LLR-044: "An absent enable list holds no entry" |
+| "empty or all comments;" | B | A-N, LLR-044 gains "nor does an empty one or one holding only blank and comment lines"; driven by `tests/test_agent_route.py::test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off`; comment lines read as entries |
+| "one that exists but cannot be read is an error, never routing off." | B | M, LLR-044: "one that exists but cannot be read is refused as an error rather than read as absent" |
+| "One entry per line in preference order:" | B | M, LLR-044: "Each enable-list line is one entry, in preference order" |
+| "a registry id, or a version-less token" | F | stays: the form |
+| "resolved against the model registry to the exact id, else the newest row in its Family-Model line," | B | A-T, LLR-044 gains "an entry naming a row's id resolving to that row and any other token to the newest row whose family and model it names"; driven by `tests/test_agent_route.py::test_resolve_exact_id_precedence`; `tests/test_agent_route.py::test_resolve_versionless_newest_skips_preview`; the exact-id test gains TC-046's tag |
+| "optionally qualified `@ACCOUNT`" | F | stays: the form |
+| "by an account table of docs/agents.toml whose cli is the route's" | B | E, LLR-336: "ROUTE@ACCOUNT resolves only to a declared account with the route CLI" |
+| "(WI-798;" | C | leaves the body; a work-item citation |
+| "unqualified = the person's ambient login);" | B | E, LLR-336: "an unqualified entry has its route env only and no kit-held home or sign-in gate" |
+| "optionally followed by whitespace-separated `<PHASE>=<int>` draw weights over BUILD\|REVIEW\|CRITIQUE\|DESIGN-CHECK," | F | stays: the form; the annotation grammar; the form names the phase vocabulary the parse accepts, which also holds ADJUDICATE (the old list was short of the code) |
+| "an unannotated entry weighing 1 everywhere." | F | stays: the form; the documented default |
+| "Blank lines and `#` lines are skipped," | F | stays: the form; the comment grammar |
+| "so this header is not part of the list." | C | leaves the body; a remark about this file |
+| "An unresolvable token, a malformed annotation and two lines resolving to one id with different weights each fail preflight loudly, naming the offending line —" | B | A-T, LLR-044 gains "An entry that resolves to no row, a malformed draw-weight annotation, and two lines resolving to one row with different weights are each an error naming the entry, and an enable-list error fails the launch's preflight."; driven by `tests/test_agent_route.py::test_resolve_token_unresolvable`; `tests/test_agent_route.py::test_malformed_annotation_fails_preflight_naming_the_line`; `tests/test_agent_route.py::test_conflicting_id_redeclaration_fails_but_identical_dedups`; `tests/test_agent_loop_review.py::test_enabled_id_not_in_registry_fails_preflight`; three tests gain TC-046's tag |
+| "never a silent fall-back to the single-model path." | C | leaves the body; rationale |
+
+#### IF-163 (file, CMP-008; LLR-075) in `docs/status.md`
+
+Old body:
+
+    the forward-only blackboard's HAND-AUTHORED bytes — everything
+    outside the GENERATED STATUS marker pair — read as data by the kit's checks
+    and by a resuming session; the block between the markers is its writer's
+    own row. Markdown with `##` sections: `## Current State` is the section a
+    stopping coordinator excerpts into its exit banner (the generated block
+    rides inside that excerpt as the writer's bytes). Only what must happen
+    NEXT belongs here — what already happened lives in log.md — so a work-item
+    id recorded closed must not appear in the hand-authored prose, and a claim
+    naming one there is refused; inside the generated block that rule stands
+    down, because the generated frontier legitimately names queued ids.
+
+New form (the generated cell, joined): the status page's hand-authored text: Markdown with second-level sections, a Current State section among them, everything outside the generated-status marker pair, the block between the markers being another writer's
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the forward-only blackboard's HAND-AUTHORED bytes — everything outside the GENERATED STATUS marker pair —" | F | stays: the form |
+| "read as data by the kit's checks and by a resuming session;" | C | leaves the body; who reads it |
+| "the block between the markers is its writer's own row." | F | stays: the form; the block is another surface's |
+| "Markdown with `##` sections:" | F | stays: the form |
+| "`## Current State` is the section" | F | stays: the form; a section the page carries |
+| "a stopping coordinator excerpts into its exit banner (the generated block rides inside that excerpt as the writer's bytes)." | B | D7 proposed (docstring prose outside the body, pending the coordinator): the content of the coordinator's stop banner, a message the operator reads: the kind the coordinator granted as a message's wording (slice 2's IF-169 and IF-018); no consumer parses the banner and no test drives the excerpt, and no row states the banner, so stating it would touch a coordinator row (LLR-028's parent states typed outcomes, not the banner) for a line a person reads |
+| "Only what must happen NEXT belongs here — what already happened lives in log.md —" | C | leaves the body; a convention; kept as docstring prose |
+| "so a work-item id recorded closed must not appear in the hand-authored prose," | B | M, LLR-075: "Finds the ids of done work items in the hand-authored part of the status page, outside its generated block, reporting each as a warning in the plain check and as an error that fails the strict check" |
+| "and a claim naming one there is refused;" | B | E, LLR-140: "or the id named in the hand-authored prose of the status page" |
+| "inside the generated block that rule stands down," | B | M, LLR-075: "stands down inside the generated block" |
+| "because the generated frontier legitimately names queued ids." | C | leaves the body; rationale |
+
+#### IF-179 (call, CMP-008; LLR-339), no body at the base; its body goes in `project-trajectory/scripts/agent_common.py`
+
+Old cell (no body stated it):
+
+    git(root, *argv) -> (code, out); trunk_name(root) -> the declared trunk's name, or raises TrunkUndeclared naming the key
+
+New form (the cell rewritten in group 9's commit, the body introduced equal to it in the next): request: a repository root and a git argument list, or a repository root alone; answer: git's exit code and its output, git's error output joined after it when the exit code is not zero; or the declared trunk's name, or a refusal naming the declaration and the line to write
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "git(root, *argv)" | S | a binding name: docstring prose outside the body; the git call's name and signature |
+| "-> (code, out);" | F | stays: the form; the answer: git's exit code and output |
+| "trunk_name(root)" | S | a binding name: docstring prose outside the body; the trunk reader's name and signature |
+| "-> the declared trunk's name," | F | stays: the form |
+| "or raises TrunkUndeclared" | S | a binding name: docstring prose outside the body; the refusal's exception name; the refusal itself is the form's |
+| "naming the key" | B | M, LLR-339: "an absent, non-text or empty declaration, or one that names no local branch, is refused naming the declaration by every reader that judges or writes against the trunk" |
+
+#### IF-189 (call, CMP-008; LLR-339) in `project-trajectory/scripts/agent_common.py`
+
+Old body:
+
+    `default_base(root)`, the integration base a claimed branch's
+    change is read from by the per-change readability report: the merge base of
+    HEAD with the declared trunk, in a single checkout as in a linked worktree;
+    HEAD on an unrelated history, None on an unborn HEAD — which the caller
+    treats as an unreadable change rather than an empty one; and
+    `TrunkUndeclared` when the trunk's declaration cannot be read.
+
+New form (the generated cell, joined): request: a repository root; answer: the commit the checkout's tip last shares with the declared trunk, the checkout's own tip when they share none, or none on a checkout with no commit; or a refusal naming the trunk's declaration
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`default_base(root)`," | S | a binding name: docstring prose outside the body |
+| "the integration base" | F | stays: the form; the answer's kind |
+| "a claimed branch's change is read from by the per-change readability report:" | C | leaves the body; who calls it: the requestor's use |
+| "the merge base of HEAD with the declared trunk, in a single checkout as in a linked worktree;" | B | M, LLR-339: "A lane's integration base is its merge base with the declared trunk, in a single checkout as in a linked worktree" |
+| "HEAD on an unrelated history," | B | M, LLR-339: "with no merge base, as on a history sharing no commit with the trunk, it is the checkout's own tip" |
+| "None on an unborn HEAD —" | B | M, LLR-339: "and a checkout with no commit has none" |
+| "which the caller treats as an unreadable change rather than an empty one;" | C | leaves the body; the requestor's own behaviour; no promise of this seam |
+| "and `TrunkUndeclared` when the trunk's declaration cannot be read." | B | M, LLR-339: "an absent, non-text or empty declaration, or one that names no local branch, is refused naming the declaration by every reader that judges or writes against the trunk" |
+
+#### IF-224 (call, CMP-008; LLR-259) in `project-trajectory/scripts/agent_common.py`
+
+Old body:
+
+    `operator_accepts_spine(docs, registry)`, read by the operator's
+    acceptance brief to set apart the owing chains the operator-acceptance dial
+    releases to an adjudicator: True (held) for a spine registry whose rung the
+    dial holds and for one no rung map names, False for a released one. The
+    brief asks it once per spine tier per rendering and keeps no rung table of
+    its own. The intake mint asks it once per row a sitting ruled MEANING, so
+    each row is read at its own rung.
+
+New form (the generated cell, joined): request: a documentation directory and a spine registry's path or name; answer: whether the declared operator-acceptance level holds that registry's rows for the operator, held or released
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`operator_accepts_spine(docs, registry)`," | S | a binding name: docstring prose outside the body |
+| "read by the operator's acceptance brief to set apart the owing chains the operator-acceptance dial releases to an adjudicator:" | B | M, LLR-259: "The operator's acceptance brief asks the shared acceptance-dial predicate once per spine tier" |
+| "True (held) for a spine registry whose rung the dial holds" | B | M, LLR-259: "takes the tiers the declared acceptance level releases" |
+| "and for one no rung map names," | B | A-T, LLR-259 gains "The predicate answers a registry no rung map names as held."; driven by `tests/test_acceptance_level.py::test_operator_accepts_spine_is_DERIVED_and_fails_safe`; the test gains TC-252's tag |
+| "False for a released one." | B | M, LLR-259: "takes the tiers the declared acceptance level releases" |
+| "The brief asks it once per spine tier per rendering and keeps no rung table of its own." | B | M, LLR-259: "asks the shared acceptance-dial predicate once per spine tier (requirements, design rows and test cases), each tier's registry taken from the spine's registry list, and takes the tiers the declared acceptance level releases; the brief holds no rung table of its own" |
+| "The intake mint asks it once per row a sitting ruled MEANING, so each row is read at its own rung." | C | leaves the body; the requestor's own behaviour (the intake mint, CMP-008, whose rows are group 7's); no promise of this seam; kept as docstring prose |
+
+#### IF-098 (call, CMP-008; LLR-162) in `project-trajectory/scripts/prompts.py`
+
+Old body:
+
+    the generated prompt catalogue's row source. `catalog_rows()`
+    returns `(key, file, slots, digest)` for every shipped prompt whose file is
+    present, sorted by key, and the catalogue reads nothing but it and
+    `fragment_rows()` — so the document cannot disagree with the loader about what ships or with what
+    slots. A key whose file is absent is omitted from the rows and reported by
+    `preflight`, not rendered as a blank entry. `fragment_rows()` returns
+    `(file, slot, digest)` for every composed fragment in `KIT_FRAGMENTS` (a
+    file a brief composes into a slot at render time), digested over the same
+    normalized text; a fragment that is absent, unreadable or empty after its
+    notes raises `PromptError` rather than being omitted or digested as empty.
+
+New form (the generated cell, joined): request: nothing; answer: one row per shipped prompt whose template is present, sorted by key, giving its key, its file, its slot names sorted and joined by semicolons, and its digest; or one row per composed fragment, sorted by file, giving its file, the slot it fills and its digest, refused with a prompt error naming a fragment that is absent, unreadable or empty
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the generated prompt catalogue's row source." | C | leaves the body; what the seam is |
+| "`catalog_rows()`" | S | a binding name: docstring prose outside the body |
+| "returns `(key, file, slots, digest)`" | F | stays: the form |
+| "for every shipped prompt whose file is present, sorted by key," | B | M, LLR-162: "The catalogue's prompt rows give, sorted by key, each shipped prompt's key, file, slots and digest" |
+| "and the catalogue reads nothing but it and `fragment_rows()` —" | B | E, LLR-164: "it takes no arguments and reads only the shipped templates and composed fragments" |
+| "so the document cannot disagree with the loader about what ships or with what slots." | C | leaves the body; rationale |
+| "A key whose file is absent is omitted from the rows" | B | D7 proposed (docstring prose outside the body, pending the coordinator): a defence for a kit missing a template it ships, outside the supported workflows: every declared key has a shipped file (pinned by the prompt suite's every-declared-key test) and the launch preflight refuses a missing one (LLR-162, M below); no consumer relies on the omission and no test drives it; slice 3's IF-316 "or the generator is not beside this script" was granted on the same ground. Stating it in LLR-162 would also narrow SR-146's "the catalogue lists every shipped prompt with its digest" |
+| "and reported by `preflight`," | B | M, LLR-162: "the launch preflight turns a missing template into a launch-time refusal" |
+| "not rendered as a blank entry." | B | D7 proposed (docstring prose outside the body, pending the coordinator): the same defence as the omission above, its other half |
+| "`fragment_rows()`" | S | a binding name: docstring prose outside the body |
+| "returns `(file, slot, digest)`" | F | stays: the form |
+| "for every composed fragment in `KIT_FRAGMENTS`" | B | M, LLR-162: "The kit declares each composed fragment and the slot it fills" |
+| "(a file a brief composes into a slot at render time)," | C | leaves the body; what a fragment is |
+| "digested over the same normalized text;" | B | M, LLR-162: "digest its normalized text" |
+| "a fragment that is absent, unreadable or empty after its notes raises `PromptError` rather than being omitted or digested as empty." | B | M, LLR-162: "and refuse with the prompt error when it is absent, unreadable or empty rather than omitting it or digesting it as empty" |
+
+#### IF-291 (call, CMP-008; LLR-316) in `project-trajectory/scripts/agent_policy.py`
+
+Old body:
+
+    blackout_at(docs, t=None) is the single policy-reading boundary for the blackout window. It returns Blackout(window, at, end, last_end): end is the exclusive end of the interval containing at, if any; last_end is the most recent interval end at or before at.
+
+New form (the generated cell, joined): request: a documentation directory and, optionally, a UTC instant, the current one when none is given; answer: the declared blackout value, the instant, the exclusive end of the enabled interval holding the instant or none, and the most recent interval end at or before the instant or none
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "blackout_at(docs, t=None)" | S | a binding name: docstring prose outside the body |
+| "is the single policy-reading boundary for the blackout window." | B | M, LLR-316: "The blackout reading is the sole reader of the declared blackout value." |
+| "It returns Blackout(window, at, end, last_end):" | S | a binding name: docstring prose outside the body; the result's type and fields; the form states what each holds |
+| "end is the exclusive end of the interval containing at, if any;" | B | M, LLR-316: "whether the instant is inside an enabled interval, that interval's exclusive end" |
+| "last_end is the most recent interval end at or before at." | B | M, LLR-316: "the most recent interval end at or before the instant" |
+
+#### IF-269 (call, CMP-008; LLR-293, LLR-294) in `project-trajectory/scripts/observation_cadence.py`
+
+Old body:
+
+    Cadence(root, revision, snapshot, checkpoint, git) reads the committed
+    process policy and git history through git(root, *args), whose result has
+    returncode and byte stdout. eligible(row, since, checkpoint) returns whether
+    the closed-WI floor and declared trigger permit another judgement; since is
+    the commit adding the last record. An empty trigger leaves input digest
+    comparison to rejudge. observation_rubric_findings(rows) returns missing-reference
+    warnings; examples and automated cases are excluded. Invalid policy or
+    unreadable history raises ValueError.
+
+New form (the generated cell, joined): request: a repository root, the checkpoint revision, a directory holding that revision's tree, the checkpoint's kind and a git runner answering an exit code and byte output; then an observation case, the commit that added its latest record and the checkpoint's kind; or the test-case rows; answer: whether the work-item floor and the case's trigger permit another judgement, refused when the policy floor is malformed, the trigger unknown, the latest record has no adding commit or the history cannot be read; or one warning per real observation case citing no rubric
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "Cadence(root, revision, snapshot, checkpoint, git)" | S | a binding name: docstring prose outside the body |
+| "reads the committed process policy" | B | M, LLR-293: "The cadence decision reads the process policy at the committed checkpoint" |
+| "and git history" | B | M, LLR-293: "counts the distinct work-item ids added to the terminal archive since the commit that added the latest observation record" |
+| "through git(root, *args), whose result has returncode and byte stdout." | F | stays: the form; the request's git runner and what it answers; its name and signature stay as prose |
+| "eligible(row, since, checkpoint)" | S | a binding name: docstring prose outside the body |
+| "returns whether the closed-WI floor and declared trigger permit another judgement;" | B | M, LLR-293: "Its eligibility answer applies the greater of the default and the case's floor, then the case's trigger" |
+| "since is the commit adding the last record." | F | stays: the form; a request argument |
+| "An empty trigger leaves input digest comparison to rejudge." | B | M, LLR-293: "An omitted trigger leaves the comparison of input digests to the re-judge decision." |
+| "observation_rubric_findings(rows)" | S | a binding name: docstring prose outside the body |
+| "returns missing-reference warnings;" | B | M, LLR-294: "The rubric advisory returns one warning for each real observation case omitting its rubric reference, naming the case." |
+| "examples and automated cases are excluded." | B | M, LLR-294: "Automated and example cases are excluded." |
+| "Invalid policy or unreadable history raises ValueError." | B | M, LLR-293: "a malformed policy, an unknown trigger and unreadable history each raise an error" |
+
+#### IF-305 (cli, CMP-008; LLR-355) in `project-trajectory/scripts/usage_ingest.py`
+
+Old body:
+
+    the usage-ingest command line.
+    `usage_ingest.py [--session ID] [--root DIR]` ingests the session ID,
+    else the one `CLAUDE_CODE_SESSION_ID` names, from the ambient Claude
+    home (`CLAUDE_CONFIG_DIR` when set, else `~/.claude`); it never selects
+    an account home. DIR (default the working directory) is the root the
+    contributions are recorded from.
+
+New form (the generated cell, joined): [--session ID] [--root DIR], each optional and taking one value: the session identity to ingest, and the root the contributions are recorded from
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the usage-ingest command line." | F | stays: the form |
+| "`usage_ingest.py [--session ID] [--root DIR]`" | F | stays: the form; the argument grammar, the script's name dropped |
+| "ingests the session ID," | B | E, LLR-353: "It selects an explicit session" |
+| "else the one `CLAUDE_CODE_SESSION_ID` names," | B | E, LLR-353: "or the ambient session identity when none is given" |
+| "from the ambient Claude home (`CLAUDE_CONFIG_DIR` when set, else `~/.claude`);" | B | E, LLR-353: "The command selects the ambient provider home from its environment or default location" |
+| "it never selects an account home." | B | E, LLR-353: "and never selects an account home" |
+| "DIR" | F | stays: the form |
+| "(default the working directory)" | B | A-N, LLR-355 gains "recording from the working directory when given no root"; driven by `tests/test_usage_ingest.py::test_a_run_given_no_root_records_from_the_working_directory`; the root's default is another directory |
+| "is the root the contributions are recorded from." | F | stays: the form; what the value is |
+
+#### IF-306 (stdout, CMP-008; LLR-355) in `project-trajectory/scripts/usage_ingest.py`
+
+Old body:
+
+    the command's stdout readings. It prints one line per
+    invocation, naming the role, agent type and agent id: `recorded`
+    (message count, input and output totals, `known` or `partial`, the
+    log's path, and spooled, committed or commit refused), `unchanged`,
+    `open <message id>` (the transcript's last message, left for a later
+    ingest), `skipped` (with the service log that recorded the session),
+    `refused`, `absent`, or `parent unresolved`. A transcript refused for
+    its shape is printed as `refused <file>: <field>`, with no prefix.
+
+New form (the generated cell, joined): one line per reading, each but a shape refusal opening with the invocation's role, agent type and agent id (a dash for one it lacks) and a colon, then one of: recorded, the message count, the input and output totals, known or partial, the log's path and spooled, committed or commit refused with its reason; unchanged; open and the transcript's last message id; skipped, with the service log holding the session; refused and the reason; absent and the transcript's path; or parent unresolved and the parent's agent id; a transcript refused for its shape is one line, refused, its file, a colon and its field
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the command's stdout readings." | F | stays: the form |
+| "It prints one line per invocation, naming the role, agent type and agent id:" | B | M, LLR-355: "each invocation's line naming its role, agent type and agent id" |
+| "`recorded` (message count, input and output totals, `known` or `partial`, the log's path, and spooled, committed or commit refused), `unchanged`, `open <message id>`" | F | stays: the form; the line grammar |
+| "(the transcript's last message, left for a later ingest)," | B | E, LLR-347: "Only a transcript's last message may remain open; it is named and is neither counted nor crossed by a cursor." |
+| "`skipped` (with the service log that recorded the session), `refused`, `absent`, or `parent unresolved`." | F | stays: the form; the line grammar |
+| "A transcript refused for its shape is printed as `refused <file>: <field>`, with no prefix." | B | M, LLR-355: "while a transcript refused for its shape is named by its file and field" |
+
+#### IF-307 (exit-code, CMP-008; LLR-355) in `project-trajectory/scripts/usage_ingest.py`
+
+Old body:
+
+    the command's exit codes. Exit 0 when nothing was
+    refused or absent and no commit was refused (an `open` line does not
+    change it), 1 on a refusal, an absent transcript or a refused record
+    commit, and 2 when no session is named.
+
+New form (the generated cell, joined): 0 nothing refused or absent and no record commit refused · 1 a refusal, an absent transcript or a refused record commit · 2 no session selected, or a command line the parser refuses
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the command's exit codes." | F | stays: the form |
+| "Exit 0 when nothing was refused or absent and no commit was refused" | B | M, LLR-355: "It exits zero when no refusal, absence or record-commit refusal occurred" |
+| "(an `open` line does not change it)," | B | M, LLR-355: "It exits zero when no refusal, absence or record-commit refusal occurred" |
+| "1 on a refusal, an absent transcript or a refused record commit," | B | M, LLR-355: "one when any occurred" |
+| "and 2 when no session is named." | B | M, LLR-355: "and two when no session was selected" |
+
+#### IF-186 (call, CMP-008; LLR-151) in `project-trajectory/scripts/bookkeeping.py`
+
+Old body:
+
+    the shared trunk bookkeeping commit, by importer.
+    `commit(root, scope, write, message, *, label, before_advance=None)` returns
+    `(sha, None)` once trunk has advanced to a commit holding exactly the paths
+    the step changed inside its scope plus the regeneration, or `(None,
+    refusal)` with the reason named: an inactive commit floor, the checkout's
+    commit hooks not on (`kitlib.commit_hooks`; refused first, nothing read or
+    written), a dirty in-scope path (nothing written), a
+    refusal from `scope`, `write` or `before_advance`, a failed regeneration, a
+    git failure, an in-scope path edited in the checkout or a trunk that moved
+    while the step or `before_advance` ran (nothing installed), or - under the loop marker - a
+    tree that would change a status the acceptance level holds for an operator,
+    judged before `commit-tree`; an exception from the step propagates with a
+    note saying what it left. `scope` is the paths the step may write, or a
+    callable `scope(scratch) -> (paths, refusal)` that plans them over HEAD in
+    the scratch; the pre-check and the commit use that one plan.
+    `write(scratch)` performs the step in a scratch worktree cut from HEAD,
+    where the regeneration also runs the kit's committed scripts, so neither
+    writes in the checkout and an uncommitted edit there, to an input or to a
+    generator the repository carries, reaches nothing they read. Under the loop marker the commit's
+    message carries the `Loop-Session` trailer. A path outside the scope is
+    never touched or committed. A path inside it is guarded at the pre-check
+    and again immediately before the install, after `before_advance`; the one
+    window left is the install itself, where an edit landing on a path the commit writes can be
+    overwritten, and a refusal inside the install restores what it wrote,
+    leaving and naming any path edited since. `message` is the commit message,
+    or a zero-argument callable that builds it once the writes are done. The
+    claim and the intake mint are the callers, and neither stages, restores or
+    advances trunk by any other route.
+
+New form (the generated cell, joined): request: a repository root; the paths the step may write, or a plan of them made over the committed tree; the step, writing in a scratch worktree cut from the committed tree; the commit message, or a builder of it called once the writes are done; a label; and, optionally, a step run before trunk advances; answer: the new trunk commit, or a refusal naming its reason: the commit hooks not on, a dirty path the step may write, the plan's, the step's or the before-advance step's own refusal, a failed regeneration, a git failure, a path the step may write edited in the checkout or a trunk that moved while the step ran, or, under the loop marker, a tree changing a status the acceptance level holds for an operator; or the step's own exception, noting what it left
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the shared trunk bookkeeping commit, by importer." | C | leaves the body; what the seam is |
+| "`commit(root, scope, write, message, *, label, before_advance=None)`" | S | a binding name: docstring prose outside the body |
+| "returns `(sha, None)` once trunk has advanced" | F | stays: the form; the answer: the new trunk commit |
+| "to a commit holding exactly the paths the step changed inside its scope plus the regeneration," | B | M, LLR-151: "it commits exactly the paths the step changed inside its scope plus what the regeneration derives from them" |
+| "or `(None, refusal)` with the reason named:" | F | stays: the form; the refusal, named |
+| "an inactive commit floor, the checkout's commit hooks not on (`kitlib.commit_hooks`;" | F | stays: the form; a refusal kind; the module's name leaves the body |
+| "refused first, nothing read or written)," | B | E, LLR-340: "Each route applies that result before it creates route-specific work" |
+| "a dirty in-scope path (nothing written)," | B | M, LLR-151: "refuses by name a dirty path inside it before writing anything" |
+| "a refusal from `scope`, `write` or `before_advance`, a failed regeneration, a git failure," | F | stays: the form; refusal kinds |
+| "an in-scope path edited in the checkout or a trunk that moved while the step or `before_advance` ran (nothing installed)," | B | M, LLR-151: "After the caller's pre-advance step it refuses by name, installing nothing, an in-scope path edited in the checkout or a trunk that moved" |
+| "or - under the loop marker - a tree that would change a status the acceptance level holds for an operator," | F | stays: the form; a refusal kind |
+| "judged before `commit-tree`;" | B | E, LLR-246: "which runs the check after writing the tree and before committing it, against the dial committed in the commit's parent" |
+| "an exception from the step propagates with a note saying what it left." | F | stays: the form; the answer's other arm: the step's exception reaches the caller, noted |
+| "`scope` is the paths the step may write, or a callable `scope(scratch) -> (paths, refusal)` that plans them over HEAD in the scratch;" | F | stays: the form; the request: the paths or a plan of them; the callable's name and shape stay as prose |
+| "the pre-check and the commit use that one plan." | B | M, LLR-151: "plans the paths its step may write over the committed tree, so an uncommitted edit neither narrows nor widens that plan" |
+| "`write(scratch)` performs the step in a scratch worktree cut from HEAD," | B | M, LLR-151: "It performs the step and the trunk step's regeneration in a scratch worktree cut from the committed tree" |
+| "where the regeneration also runs the kit's committed scripts," | B | M, LLR-151: "running the regeneration's committed copy wherever the repository carries the kit" |
+| "so neither writes in the checkout and an uncommitted edit there, to an input or to a generator the repository carries, reaches nothing they read." | B | M, LLR-151: "so no uncommitted edit in the checkout reaches or shapes what it commits" |
+| "Under the loop marker the commit's message carries the `Loop-Session` trailer." | B | E, LLR-248: "the claim and the mint do so through bookkeeping._commit_object, the commit helper both share" |
+| "A path outside the scope is never touched or committed." | B | M, LLR-151: "a path outside the scope is never committed" |
+| "A path inside it is guarded at the pre-check and again immediately before the install, after `before_advance`;" | B | M, LLR-151: "After the caller's pre-advance step it refuses by name, installing nothing, an in-scope path edited in the checkout" |
+| "the one window left is the install itself, where an edit landing on a path the commit writes can be overwritten," | C | leaves the body; a stated limit of the guard, no promise; kept as docstring prose |
+| "and a refusal inside the install restores what it wrote, leaving and naming any path edited since." | B | M, LLR-151: "a refusal inside the install restoring what it wrote while leaving and naming any path edited there" |
+| "`message` is the commit message, or a zero-argument callable that builds it once the writes are done." | F | stays: the form; the request: the message or its builder |
+| "The claim and the intake mint are the callers," | C | leaves the body; who calls it |
+| "and neither stages, restores or advances trunk by any other route." | B | M, LLR-151: "The shared bookkeeping commit, the one trunk-side write the claim and the intake mint both make" |
+
+### 10.2 Group 9's rows and cases
+
+**LLR-028** (CLARITY; detail 402 to 665 characters). Gains "A coordinator whose
+own imported code has moved stops at its next session or claim boundary with the
+restart code: it claims nothing further, and each claimed assignment stays
+claimed, with no hand-back, its committed work left on its branch for the next
+launch." (IF-015's restart clause; no row stated when a restart stops or what it
+leaves). Rule 3: SR-028 asks a typed outcome code for each end state; the restart
+is one, and what it leaves narrows nothing the SR states. Clause to test (TC-028;
+`tests/test_agent_loop.py` module-tagged, the nodes its evidence names, and three
+dispatcher tests that gain TC-028's tag):
+
+| Clause | Test |
+|---|---|
+| sites the obligation in the coordinator loop as three mechanisms | the three below |
+| the outcome ladder resolves every session end state to one typed code | `tests/test_agent_loop.py::test_error_session_reads_error_not_no_commit`; `tests/test_agent_loop.py::test_plain_text_nonzero_exit_reads_error`; `tests/test_agent_loop.py::test_limit_hit_backs_off_without_counting_stall` |
+| the zero-commit HEAD guard | `tests/test_agent_loop.py::test_zero_commit_repo_is_guarded` |
+| the stall fork's all-ERROR verdict is an unavailable agent, not a work stall | `tests/test_agent_loop.py::test_all_error_stall_names_an_agent_error`; `tests/test_agent_loop.py::test_mixed_no_commit_and_error_stall_stays_generic` |
+| the coordinator stops with the exit code assigned to the end state it reached, so its caller reads why from the code | done, `tests/test_agent_loop_worker.py::test_worker_builds_assignment_and_exits_done`; preflight, `tests/test_agent_loop.py::test_cmd_map_broken_entry_fails_preflight`; blocked, `tests/test_agent_loop.py::test_blocked_exit`; stall, `tests/test_agent_loop.py::test_stall_guard_aborts_after_no_commit_sessions`; waiting, `tests/test_agent_loop.py::test_limit_hit_backs_off_without_counting_stall`; budget, `tests/test_agent_loop.py::test_budget_ceiling`; needs operator, `tests/test_agent_loop_review.py::test_two_top_tier_failures_page_the_operator`; paused, `tests/test_dispatch.py::test_a_pause_with_nothing_in_flight_exits_paused_at_once`; review owed, `tests/test_agent_loop_review.py::test_reviewer_outage_parks_review_owed_then_resume_draws_the_round`; restart, `tests/test_coordinator_code_drift.py::test_worker_rechecks_after_a_blackout_wait`; cap, `tests/test_agent_loop_review_gate.py::test_the_failure_count_survives_a_resume_to_the_cap_and_exits_12` |
+| a coordinator whose code moved stops at its next session boundary with the restart code (new) | `tests/test_coordinator_code_drift.py::test_worker_rechecks_after_a_blackout_wait` |
+| or at its next claim boundary, claiming nothing further (new) | `tests/test_dispatch.py::test_code_drift_stops_before_a_new_claim` (tagged) |
+| each claimed assignment stays claimed, with no hand-back (new) | `tests/test_dispatch.py::test_a_code_restart_parks_the_assignment_without_a_handback` (tagged) |
+| its committed work left on its branch for the next launch (new) | `tests/test_dispatch.py::test_restart_drain_preserves_other_finished_lane_for_fresh_code` (tagged: a finished lane's work stays on its branch, neither refreshed nor merged, its claim directory kept) |
+
+**LLR-280** (CLARITY; 702 to 750). Gains "a file carrying no such block being
+read whole" (IF-253's "else the whole file": the row said the block is extracted
+"as from the default core", and no row states the default core's own rule, the
+block when present, else the file). Clause to test (TC-290;
+`tests/test_guardrails_payload.py`, the nodes its evidence names):
+
+| Clause | Test |
+|---|---|
+| the reader lists the payloads vendored beside the default core, each a core file named for a model-name substring | `tests/test_guardrails_payload.py::test_the_longest_matching_substring_selects_the_payload` |
+| orders their substrings longest first and then by name | the same; `tests/test_guardrails_payload.py::test_equal_length_substrings_fall_to_name_order` |
+| reads the first one the guardrails policy's own matcher matches against the model name | `tests/test_guardrails_payload.py::test_the_longest_matching_substring_selects_the_payload` |
+| the default core when none matches or no model is named | the same; `tests/test_guardrails_payload.py::test_the_kit_ships_no_payload_so_every_model_gets_the_default_core` |
+| the block between the KIT CORE markers extracted from the chosen file | `tests/test_guardrails_payload.py::test_the_longest_matching_substring_selects_the_payload` (the narrow payload's block, without its noise) |
+| a file carrying no such block read whole (new) | the same (the broad payload, carrying no block, comes back whole) |
+| an unreadable chosen file reads as no core, which the composition reports once and runs past | `tests/test_guardrails_payload.py::test_an_unreadable_chosen_payload_reads_as_no_core_and_the_session_runs_past_it` |
+| whether a session is guarded stays the composition's call on the policy, made before the payload is read | `tests/test_guardrails_payload.py::test_a_guarded_session_carries_its_payload_and_the_policy_still_decides` |
+
+**LLR-044** (CLARITY; 1,026 to 1,768). Gains, from IF-045's and IF-162's bodies:
+a row's family, model and version read from its own columns, never out of its id;
+a legacy weak tier read as quick; an entry naming a row's id resolving to that
+row and any other token to the newest row of the family and model it names;
+the environment entries merged over the inherited environment, an empty list
+leaving the launch the inherited one; an empty enable list, or one of blank and
+comment lines only, holding no entry, so managed selection stays off; an
+unresolved entry, a malformed draw-weight annotation and two lines resolving to
+one row with different weights each an error naming the entry, an enable-list
+error failing the launch's preflight; and a row's notes shown on the operator's
+pool page and beside the missing-tool preflight refusal. Rule 3: see the SR
+amendment item below (SR-154's "presence"). Clause to test (TC-046; the nodes its
+evidence names and seven tests that gain its tag):
+
+| Clause | Test |
+|---|---|
+| parses the agent registry's pair rows and the enable list's tokens | `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id`; `tests/test_agent_route.py::test_enable_list_is_ordered_and_skips_comments` |
+| a row's family, model and version from its own columns, never out of its id (new) | `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` |
+| a legacy weak tier reads as quick (new) | `tests/test_agent_route.py::test_weak_is_a_legacy_alias_for_quick` (tagged) |
+| resolves versions | `tests/test_agent_route.py::test_resolve_versionless_newest_skips_preview` |
+| an entry naming a row's id resolves to that row, any other token to the newest row of its family and model (new) | `tests/test_agent_route.py::test_resolve_exact_id_precedence` (tagged); `tests/test_agent_route.py::test_resolve_versionless_newest_skips_preview` |
+| merges a row's environment entries over the inherited environment into its launch | `tests/test_agent_route.py::test_family_column_and_env_parse`; `tests/test_agent_loop_env.py::test_pair_row_env_is_merged_into_the_launch` |
+| an empty list leaves the launch the inherited environment (new) | `tests/test_agent_loop_env.py::test_empty_env_inherits_the_ambient_environment`; `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` |
+| selects by tier, family, cooldown and order | `tests/test_agent_route.py::test_select_honors_preference_order_and_tier`; `tests/test_agent_route.py::test_select_reviewer_heterogeneity_wins_over_phase_preference`; `tests/test_agent_route.py::test_acct2_row_cools_down_independently` |
+| a legacy provider column reads as the family | `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` (its fixture carries the legacy header) |
+| selection tiers up and never down | `tests/test_agent_route.py::test_select_tiers_up_never_down` |
+| honors family preference with documented fallback | `tests/test_agent_route.py::test_select_prefers_a_different_provider_but_degrades`; `tests/test_agent_route.py::test_select_reviewer_heterogeneity_wins_over_phase_preference` |
+| resolves a version-less token deterministically | `tests/test_agent_route.py::test_resolve_versionless_newest_skips_preview` |
+| reports no available route honestly rather than guessing | `tests/test_agent_route.py::test_select_none_when_all_cooled`; `tests/test_agent_route.py::test_resolve_token_unresolvable`; `tests/test_agent_route.py::test_select_tiers_up_never_down` |
+| the pair rows are the agent registry's | `tests/test_agent_route.py::test_load_registry_parses_columns_not_the_id` |
+| the consent surface whose presence turns managed selection on is the enable list | `tests/test_agent_route.py::test_absent_registry_and_enable_list_are_empty`; `tests/test_agent_loop_review.py::test_absent_enable_list_keeps_legacy_behavior`; the new test's last arm (one entry line turns it on) |
+| an absent enable list holds no entry, so managed selection is off | `tests/test_accounts.py::test_an_unreadable_enable_list_is_an_error_and_an_absent_one_is_routing_off` |
+| nor does an empty one or one of blank and comment lines only (new) | `tests/test_agent_route.py::test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off` (new) |
+| one that exists but cannot be read is refused as an error rather than read as absent | `tests/test_accounts.py::test_an_unreadable_enable_list_is_an_error_and_an_absent_one_is_routing_off` |
+| each enable-list line is one entry, in preference order | `tests/test_agent_route.py::test_enable_list_is_ordered_and_skips_comments`; `tests/test_agent_route.py::test_select_honors_preference_order_and_tier` |
+| selection, preference and cooldowns carry the entry, a registry row read only through the entry's route | `tests/test_agent_route.py::test_selection_and_preference_return_entries`; `tests/test_agent_route.py::test_cooldowns_key_on_the_entry_not_its_route` |
+| an unqualified entry key is its route id; a qualified one the route id and an account id joined by an at sign | `tests/test_agent_route.py::test_an_unqualified_entry_is_keyed_by_its_route_id`; `tests/test_agent_route.py::test_acct2_row_cools_down_independently` |
+| an entry resolving to no row is an error naming it (new) | `tests/test_agent_route.py::test_resolve_token_unresolvable` |
+| a malformed draw-weight annotation is an error naming it (new) | `tests/test_agent_route.py::test_malformed_annotation_fails_preflight_naming_the_line` (tagged) |
+| two lines resolving to one row with different weights are an error naming it (new) | `tests/test_agent_route.py::test_conflicting_id_redeclaration_fails_but_identical_dedups` (tagged) |
+| an enable-list error fails the launch's preflight (new) | `tests/test_agent_loop_review.py::test_enabled_id_not_in_registry_fails_preflight` (tagged: exit 2, the unresolved entry named) |
+| a row's notes are shown beside it on the operator's pool page (new) | `tests/test_agent_route.py::test_pool_context_lists_state_and_notes` (tagged) |
+| and beside the preflight refusal naming its command-line tool absent (new) | `tests/test_agent_loop_review.py::test_preflight_missing_cli_carries_notes_hint` (tagged) |
+
+**LLR-259** (CLARITY; 1,347 to 1,407). Gains "The predicate answers a registry no
+rung map names as held." (IF-224's unmapped arm; no row stated the shared spine
+predicate's answer for a registry no rung map names). Rule 3: SR-139 resolves
+every unreadable or out-of-range input toward more operator involvement; held is
+that direction. Clause to test (TC-252; `tests/test_trace_briefs.py`, file-level
+and by name, and the acceptance-level test that gains TC-252's tag):
+
+| Clause | Test |
+|---|---|
+| the brief asks the shared predicate once per spine tier, each tier's registry from the spine's list, and takes the tiers the level releases | `tests/test_trace_briefs.py::test_a_released_rungs_chain_renders_in_full_collapsed_under_its_label`; `tests/test_trace_briefs.py::test_the_shipped_default_dial_holds_every_chain_and_collapses_none` |
+| the brief holds no rung table of its own | file-level (`tests/test_trace_briefs.py`, TC-252), as WI-1024's slice 3 recorded it |
+| the predicate answers a registry no rung map names as held (new) | `tests/test_acceptance_level.py::test_operator_accepts_spine_is_DERIVED_and_fails_safe` (tagged; arm 3, at the most permissive level) |
+| a chain is released when a row owes an act and every owing row is on a released tier; one held owing row, or none owing, keeps it held | `tests/test_trace_briefs.py::test_a_released_rungs_chain_renders_in_full_collapsed_under_its_label`; `tests/test_trace_briefs.py::test_the_shipped_default_dial_holds_every_chain_and_collapses_none` |
+| every owing chain renders: held ones in the operator's section, and with every chain released a line saying no held chain owes an act; one closed details block labelled "Waiting for automated adjudication", ids in its summary, each released chain in full | `tests/test_trace_briefs.py::test_a_dial_releasing_every_rung_leaves_the_operator_a_stated_empty_ask`; `tests/test_trace_briefs.py::test_a_released_rungs_re_acceptance_renders_its_diff_in_the_collapsed_block`; `tests/test_trace_briefs.py::test_a_released_rungs_chain_renders_in_full_collapsed_under_its_label` |
+| the page's title claims no operator act; its signing instruction covers only the sections outside the block | `tests/test_trace_briefs.py::test_a_released_rungs_chain_renders_in_full_collapsed_under_its_label` |
+| a level releasing no spine tier renders no collapsed block, every owing chain in the operator's section | `tests/test_trace_briefs.py::test_the_shipped_default_dial_holds_every_chain_and_collapses_none` |
+
+**LLR-355** (CLARITY; 487 to 544). Gains "recording from the working directory
+when given no root" (IF-305's default). Clause to test (TC-389, TC-390, TC-391,
+TC-394, the nodes their evidence names, and the new test, tagged TC-394):
+
+| Clause | Test |
+|---|---|
+| accepts an optional session identity and root | `tests/test_usage_ingest.py::test_the_ambient_session_id_is_ingested_when_none_is_named`; every `--session`/`--root` ingest |
+| recording from the working directory when given no root (new) | `tests/test_usage_ingest.py::test_a_run_given_no_root_records_from_the_working_directory` (new) |
+| recorded, unchanged and open outcomes, each line naming role, agent type and agent id | `tests/test_usage_ingest.py::test_recorded_unchanged_and_open_lines_name_each_invocations_role_type_and_id` |
+| skipped | `tests/test_usage_ingest.py::test_a_service_recorded_session_skips_its_main_transcript` |
+| refused | `tests/test_usage_ingest.py::test_a_torn_earlier_log_refuses_that_invocation_naming_it`; `tests/test_usage_ingest.py::test_an_unknown_shape_exits_nonzero_and_records_nothing_for_that_transcript` |
+| absent | `tests/test_usage_ingest.py::test_an_absent_transcript_is_named` |
+| unresolved-parent | `tests/test_usage_ingest.py::test_an_unresolved_parent_is_named_on_its_agents_lines` |
+| a transcript refused for its shape named by its file and field | `tests/test_usage_ingest.py::test_an_unknown_shape_exits_nonzero_and_records_nothing_for_that_transcript` |
+| exits zero with no refusal, absence or record-commit refusal | `tests/test_usage_ingest.py::test_recorded_unchanged_and_open_lines_name_each_invocations_role_type_and_id`; `tests/test_usage_ingest.py::test_a_service_recorded_session_skips_its_main_transcript` |
+| one when any occurred | `tests/test_usage_ingest.py::test_an_unknown_shape_exits_nonzero_and_records_nothing_for_that_transcript`; `tests/test_usage_ingest.py::test_an_absent_transcript_is_named`; `tests/test_usage_ingest_git.py::test_a_refused_record_commit_exits_one_and_names_the_refusal` |
+| two when no session was selected | `tests/test_usage_ingest.py::test_no_session_is_a_usage_error` |
+
+**Cases amended** (text only, each `Accepted`): TC-028's method and expected gain
+the restart: the dispatcher with its code moved before a claim, a worker stopping
+for moved code and a lane so stopping beside a finished sibling, and what each
+leaves (method 396 to 559, expected 388 to 664). TC-290's method is rewritten
+with its code names scrubbed (the reader and composer named by role, the payload
+file and the mapping table in words) and gains the broad payload carrying no
+block, read whole, the name-order tie and the unreadable payload's two halves,
+which its evidence's tests already drive; its expected gains the whole-file read
+(method 1,183 to 1,440, expected 314 to 390). TC-046's method and expected, which
+said only "Run pair-row parsing, resolution, Env, cooldown, family
+preference/fallback, and tier-selection cases" and "Every routing rule is
+deterministic and legacy Provider registries remain compatible", now state each
+LLR-044 clause its tests drive (method 102 to 1,428, expected 85 to 264).
+TC-252's method and expected gain the predicate's unmapped arm (1,323 to 1,452;
+362 to 422). TC-394's method and expected gain the run given no root (203 to 218;
+333 to 399). No case states a clause another row owns.
+
+The constraining rows this group does **not** amend (every clause of their
+bodies M, E, F, S, C or D7, or A in another row): LLR-075 (IF-163), LLR-151
+(IF-186), LLR-162 (IF-098), LLR-293 and LLR-294 (IF-269), LLR-316 (IF-291),
+LLR-339 (IF-179, IF-189).
+
+### 10.3 Group 9's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| comment lines read as entries | `test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off` | `AssertionError: '# preference order\n\n#   OPENAI-SOL\n'` | 1 failed in 0.49s |
+| the root's default is another directory | `test_a_run_given_no_root_records_from_the_working_directory` | `AssertionError: assert set() == {'a9702b22-87...6bcb0f50ff5b'}` | 1 failed in 0.73s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 9 commit" -->
+
+### 10.4 Group 9's items for the coordinator
+
+- **D7 proposed** (kept as docstring prose outside the body, "pending the
+  coordinator's ruling"):
+  - IF-163, "a stopping coordinator excerpts into its exit banner (the generated
+    block rides inside that excerpt as the writer's bytes)": the stop banner's
+    content, a message the operator reads (the kind granted as a message's
+    wording, slice 2's IF-169 and IF-018); no consumer parses the banner, no test
+    drives the excerpt, and no row states the banner (LLR-028's parent states
+    typed outcomes, not the banner's text).
+  - IF-098, "A key whose file is absent is omitted from the rows" and "not
+    rendered as a blank entry": a defence for a kit missing a template it ships,
+    outside the supported workflows (every declared key has a shipped file,
+    pinned by `tests/test_prompts.py::test_every_declared_prompt_key_has_a_shipped_file`,
+    and the launch preflight refuses a missing one, LLR-162, M); no consumer
+    relies on the omission and no test drives it; slice 3's IF-316 "or the
+    generator is not beside this script" was granted on the same ground. Stating
+    it in LLR-162 would also narrow SR-146's "the catalogue lists every shipped
+    prompt with its digest". Not a purity clause.
+- **X (false of the code)**: none. IF-162's annotation grammar listed the phases
+  BUILD, REVIEW, CRITIQUE and DESIGN-CHECK, while the parse also accepts
+  ADJUDICATE; it is form (F), and the new form states the code's vocabulary.
+- **CLARITY cuts made**: none. **Obligations brought back**: none.
+- **SR amendment needed (the eighteenth sitting's lesson)**: SR-154's acceptance
+  criteria say "the declared consent surface's presence is what turns managed
+  selection on — absent, managed selection is off and no row is resolved;
+  present, exactly one row resolves per in-process phase and tier". The code turns
+  managed selection on only for an enable list holding at least one entry line:
+  an empty list, or one of blank and comment lines only, is present and leaves it
+  off (LLR-044's new clause, driven by the new test). Proposed text, in
+  `amend_g8.py`'s `SR_PROPOSALS` (not applied): "the declared consent surface's
+  presence, holding at least one entry, is what turns managed selection on —
+  absent, or holding no entry, managed selection is off and no row is resolved;
+  present with an entry, exactly one row resolves per in-process phase and tier".
+  The alternative is to leave LLR-044's new clause out and the body clause as a
+  D7 proposal; the code meets SR-154 only if "presence" is read as an entry's.
+- **IF-224's intake-mint clause, for group 7**: "The intake mint asks it once per
+  row a sitting ruled MEANING, so each row is read at its own rung" is CMP-008's
+  own behaviour (the intake mint) described in IF-224's body. Classed C (the
+  requestor's own behaviour) here, kept as docstring prose; group 7 owns the
+  mint's rows and may state it there, as the coordinator ruled for IF-078's and
+  IF-092's requestor clauses.
+- **E rows quoted that a later group may rewrite**: LLR-140 (IF-163's claim
+  refusal, "or the id named in the hand-authored prose of the status page") and
+  LLR-340 (IF-186's hooks refusal, "Each route applies that result before it
+  creates route-specific work") constrain group 2's bodies, and LLR-246 (IF-186's
+  held-status check, "which performs the check between write-tree and
+  commit-tree against the dial committed in the commit's parent") is group 8's,
+  which scrubs its code names. If either group rewords those words, the quote
+  here must be re-pointed to the new words before the slice's closing check.
+- **E rows quoted that name code, untouched**: LLR-143 (IF-015's push and cycle
+  clauses) and LLR-248 (IF-186's trailer clause); a slice that amends either must
+  scrub it.
+- **IF-179's introduction (the commit after this group's)**: the body goes in
+  the agent-common module's docstring beside IF-189's and IF-224's bodies, equal
+  to the cell this group writes, with the prose in `PROSE["IF-179"]`; its
+  `Contracts:` line ("IF-189, IF-224 — the interface seams this module declares")
+  should gain IF-179 in that commit. The body introduced must equal the parent's
+  cell under the normalization (the hand-over's introduction state), and the
+  cell then regenerated to the body's line breaks is a pure reflow (D6).
+- **Found, not fixed**: the agent-loop module docstring's "Exit codes:"
+  paragraph, outside IF-015's body, lists the codes through 11 and leaves out 12
+  (the commit-check failure cap) and the argument parser's 2; the module
+  docstring prints whole in `--help`. Left as it is.
+- **The status page (IF-163)** is trunk-owned working surface; its body is
+  rewritten in the comment block at its head, with no work-item id in the new
+  prose. Its line budget already warns (614 lines against 160) and is warn-only.
+- **Pins**: none found. No test pins any of the fourteen bodies' prose, a
+  source line of these modules (the line-number pin is the open-items
+  generator's) or any of the fifteen cells by text or shape; the three header
+  files (the agent registry, the enable list, the status page) have no template
+  twin carrying a contract body (the agent registry's template carries none).
+  `tests/test_frame_context.py` lists IF-305 to IF-307 by id only. Two scripts
+  print their whole docstring in `--help` (the agent loop, the prompt loader), so
+  their contract paragraphs change for the RESYNC entry's help-text sentence;
+  the usage ingest prints only its first paragraph, unchanged.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

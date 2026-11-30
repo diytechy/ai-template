@@ -4,16 +4,15 @@ Component: CMP-008
 Contracts: IF-163 — the interface seam this file declares (process.md §8; row of
 record in requirements/interfaces.toml).
 
-Contract IF-163: the forward-only blackboard's HAND-AUTHORED bytes — everything
-    outside the GENERATED STATUS marker pair — read as data by the kit's checks
-    and by a resuming session; the block between the markers is its writer's
-    own row. Markdown with `##` sections: `## Current State` is the section a
-    stopping coordinator excerpts into its exit banner (the generated block
-    rides inside that excerpt as the writer's bytes). Only what must happen
-    NEXT belongs here — what already happened lives in log.md — so a work-item
-    id recorded closed must not appear in the hand-authored prose, and a claim
-    naming one there is refused; inside the generated block that rule stands
-    down, because the generated frontier legitimately names queued ids.
+Contract IF-163: the status page's hand-authored text: Markdown with
+    second-level sections, a Current State section among them, everything
+    outside the generated-status marker pair, the block between the markers
+    being another writer's
+
+Only what must happen next belongs here; what already happened lives in log.md.
+A stopping coordinator excerpts the Current State section into its exit banner,
+the generated block riding inside that excerpt as the writer's bytes (pending
+the coordinator's ruling).
 -->
 
 # Meta-Repo Status — Blackboard

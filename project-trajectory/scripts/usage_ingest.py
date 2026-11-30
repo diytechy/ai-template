@@ -21,26 +21,27 @@ Component: CMP-008
 Contracts: IF-305, IF-306, IF-307 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-305: the usage-ingest command line.
-    `usage_ingest.py [--session ID] [--root DIR]` ingests the session ID,
-    else the one `CLAUDE_CODE_SESSION_ID` names, from the ambient Claude
-    home (`CLAUDE_CONFIG_DIR` when set, else `~/.claude`); it never selects
-    an account home. DIR (default the working directory) is the root the
-    contributions are recorded from.
+Contract IF-305: [--session ID] [--root DIR], each optional and taking one
+    value: the session identity to ingest, and the root the contributions are
+    recorded from
 
-Contract IF-306: the command's stdout readings. It prints one line per
-    invocation, naming the role, agent type and agent id: `recorded`
-    (message count, input and output totals, `known` or `partial`, the
-    log's path, and spooled, committed or commit refused), `unchanged`,
-    `open <message id>` (the transcript's last message, left for a later
-    ingest), `skipped` (with the service log that recorded the session),
-    `refused`, `absent`, or `parent unresolved`. A transcript refused for
-    its shape is printed as `refused <file>: <field>`, with no prefix.
+`usage_ingest.py [--session ID] [--root DIR]`: the ambient session is the one
+`CLAUDE_CODE_SESSION_ID` names, and the ambient Claude home is
+`CLAUDE_CONFIG_DIR` when set, else `~/.claude` (LLR-353).
 
-Contract IF-307: the command's exit codes. Exit 0 when nothing was
-    refused or absent and no commit was refused (an `open` line does not
-    change it), 1 on a refusal, an absent transcript or a refused record
-    commit, and 2 when no session is named.
+Contract IF-306: one line per reading, each but a shape refusal opening with
+    the invocation's role, agent type and agent id (a dash for one it lacks)
+    and a colon, then one of: recorded, the message count, the input and output
+    totals, known or partial, the log's path and spooled, committed or commit
+    refused with its reason; unchanged; open and the transcript's last message
+    id; skipped, with the service log holding the session; refused and the
+    reason; absent and the transcript's path; or parent unresolved and the
+    parent's agent id; a transcript refused for its shape is one line, refused,
+    its file, a colon and its field
+
+Contract IF-307: 0 nothing refused or absent and no record commit refused · 1 a
+    refusal, an absent transcript or a refused record commit · 2 no session
+    selected, or a command line the parser refuses
 """
 
 import argparse
