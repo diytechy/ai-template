@@ -226,7 +226,7 @@ def blocking(text):
 
 
 def test_at_the_cap_a_recorded_dismissal_of_every_blocking_finding_passes(tmp_path):
-    """Implements: TC-333"""
+    """Implements: TC-333, TC-367"""
     lane, _sha = cap(tmp_path)
     assert rb.write_pass(lane, WI, VERDICT).is_file()
     assert staged(lane) == []
@@ -301,7 +301,7 @@ def test_at_the_cap_a_major_after_a_minor_is_disputed_under_its_own_number(tmp_p
 
 
 def test_at_the_cap_two_blocking_findings_with_one_dismissed_are_refused(tmp_path):
-    """Implements: TC-333"""
+    """Implements: TC-333, TC-367"""
     ruling = "RULING: F1 DISMISS refuted yes\nRULING: F2 FIX the plan needs it"
     lane, _sha = cap(tmp_path, ruling, second=(MAJOR, MAJOR2))
     with pytest.raises(rb.BriefError, match="F2: the dispute verdict rules it FIX"):

@@ -51,22 +51,20 @@ Component: CMP-008
 Contracts: IF-295 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-295: the plan gate's step, as a command.
-    `plan_gate.py [--root <dir>]` judges the commit being made in the
-    checkout at `<dir>` (default: the working directory) and, on a squash
-    landing, each lane commit it carries. It prints one step line, `FAIL`
-    with each hold (the row held, and the remedy) or `ok`, and exits 1 when
-    any commit is held, else 0. It reads git and the lane's records and
-    writes nothing. `check.py` runs it as the built-in `plan-gate` step.
-    It judges a commit made on a branch named for a claim folder and, on a
-    squash landing, each carried lane commit that such a branch contains. It
-    does not judge a build commit made on a detached HEAD in a lane worktree,
-    a lane merged into trunk by hand (a merge finished by commit, or one git
-    commits itself, for which git runs no pre-commit hook), a squash whose
-    commits only an alias branch contains, a squash after `git stash` has
-    removed the squash message, or a landing made by copying files. No
-    landing recipe makes any of these; under process.md §6, "Review threat
-    model", they are residue.
+Contract IF-295: invoked with an optional root option taking a checkout
+    directory: 0 the commit being made is not held · 1 a commit it judges is
+    held · 2 a command line the parser refuses
+
+Usage: `plan_gate.py [--root <dir>]`; `check.py` runs it as the built-in
+`plan-gate` step. A hold on the build output carries the remedy, and the
+command reads git and the lane's records and writes nothing (both pending the
+coordinator's ruling). It does not judge a build commit made on a detached HEAD
+in a lane worktree, a lane merged into trunk by hand (a merge finished by
+commit, or one git commits itself, for which git runs no pre-commit hook), a
+squash whose commits only an alias branch contains, a squash after `git stash`
+has removed the squash message, or a landing made by copying files. No landing
+recipe makes any of these; under process.md §6, "Review threat model", they are
+residue. What it judges and holds is LLR-337's.
 
 Stdlib only, Python 3.11+, Windows/POSIX.
 

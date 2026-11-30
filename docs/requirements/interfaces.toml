@@ -2682,7 +2682,10 @@ rationale = """Release preparation is a person's act, so its checkpoint is a com
 owner = "CMP-008"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "rejudge --checkpoint release [--rev <commit>] [--root]: one queued rejudge adjudication row per due observation test case without an open one, exit 0 naming the count; a refusal mints nothing and exits 1"
+data = """
+the root option taking a directory, given before the command;
+the re-judge command, with its required checkpoint option taking release or
+stage-gate and its revision option taking a commit"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes in from the person preparing the release, and the frame declares no inbound crossing for an invocation. The merge checkpoint runs the same decision only inside the merge slot, through the importer seam of the mint, once per merged work item; this command accepts the release checkpoint alone."""
@@ -2757,7 +2760,14 @@ rationale = """A reviewer maps each Done-when item to its covering test, so the 
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-006"]
 channel = "call"
-data = "Done-when item and comparison schema; see Contract IF-242 in the owner module."
+data = """
+request: a specification's text; or a claim-time specification
+text and a later one; or the changes found; or a repository root, a
+revision, a branch and a work-item id; answer: the text's Done-when items
+in order, or whether it has any; each claim-time item no later item
+carries, marked changed, then each later item carrying none, marked added;
+one quoted line per change; or the claim-time copy's text, none when it is
+absent or cannot be read"""
 version = "v1"
 status = "Drafted"
 notes = """source - consumes no declared seam: pure text functions plus one read of the claim-time copy through kitlib.git. The section itself comes from kitlib.registry.done_when_section, so the tolerant heading rule keeps one home. Ticks, strikethrough and appended evidence in the form closed specs use (an evidence separator and an evidence token) read as the item unchanged; any other appended text is a change, closing punctuation or not, because that is how an item gets narrowed."""
@@ -2767,7 +2777,9 @@ rationale = """Running the consolidation census is a person's act whenever the l
 owner = "CMP-008"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "consolidate [--dry-run] [--root] · exit 0 minted one row, proposed nothing (its reason printed) or dry run · 1 the mint refused, nothing minted"
+data = """
+the root option taking a directory, given before the command;
+the consolidation command, with its dry-run flag taking no value"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes in from the person running the census, and the frame declares no inbound crossing for an invocation. The dispatcher's idle arm mints the same draft through the importer seam of the mint."""
@@ -2777,7 +2789,12 @@ rationale = """A merge made outside the merge slot mints nothing, so the person 
 owner = "CMP-008"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "sweep [--before SHA] [--after SHA] [--branch LABEL] [--with-terminal | --merged WI-###[;WI-###]] [--root] · 0 minted or none owed · 1 refused"
+data = """
+the root option taking a directory, given before the command;
+the sweep command, with its before and after options each taking a commit,
+its branch option taking a label, and either the terminal-scan flag, taking
+no value, or the merged option taking work-item ids joined by semicolons,
+never both"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes in from the person recovering or completing a merge, and the frame declares no inbound crossing for an invocation. The merge slot runs the same intake through the importer seam of the mint, with the outcomes it reads off the merged branch."""
@@ -2827,7 +2844,14 @@ rationale = """A delegated run's record is a file the session that made the call
 owner = "CMP-008"
 consumers = ["CMP-006", "CMP-008", "CMP-009"]
 channel = "file"
-data = 'docs/decisions/<run>.toml: high_risk (entry ids); [decision.D-<n>] decided, alternative, reversal_cost, why_not_escalated, review, operator (optional: confirmed | overruled; absent = not yet seen); a work item cites an entry as docs/decisions/<run>.toml#D-<n>'
+data = """
+the delegated-decisions record, TOML, one file per delegated
+run under the decisions directory, named for the run: a top-level high_risk
+list of entry ids, empty when none; one decision table per entry, keyed by
+an id of the shape D, a hyphen and digits, carrying decided, alternative,
+reversal_cost and why_not_escalated as text, review as text, and optionally
+operator, confirmed or overruled; a work item cites an entry as the
+record's path, a hash and the entry's id"""
 version = "v1"
 status = "Drafted"
 notes = "The owner is the module that states the file's shape; the file arrives on the lane's branch and the merge slot reads it there. operator is the operator's verdict. reviewed is retired: it is a format finding, never read as a verdict, and an entry carrying it reads as not yet seen whatever operator value accompanies it; the migrator rewrites its recognized vocabulary. An overruled entry has a non-blank review note. An entry numbered -000 is the shipped example and is never judged."
@@ -2837,7 +2861,27 @@ rationale = """The merge slot, the loop and the dial reader each ask the record'
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-009"]
 channel = "call"
-data = "record_path (raises ValueError for a run name no record can carry: # or a character git refuses); record_findings; operator_state; review_queue(text) -> (unseen, overruled, confirmed_count); citation; citations; newly_overruled (raises ValueError for an unparseable after side); overrule_sync_lines(changed, before, after) -> refusal lines (before/after read a path's text in the parent and resulting tree, None when absent; what they raise propagates); migrate_text -> (text, left_ids) (raises ValueError for unparseable input or failed re-parse equivalence); MODES, REQUIRED_KEYS, OPERATOR_KEY, CONFIRMED, OVERRULED, OPERATOR_VALUES, RETIRED_KEY; owed; missing_record_refusal(mode, run) -> the merge slot refusal of an owed close with no record, or with a run name no record can carry; session_note"
+data = """
+request: a run's name; or a record's text; or the recording
+dial with a close's outcomes, or the dial with a run's name; or an operator
+value; or a record's path with an entry id; or a text to search; or a
+record's text before and after; or a diff's changed paths with readers of
+each path's text in the parent and the resulting tree, none for an absent
+path; answer: the record's path, refused for a run name no record can
+carry; or one format finding per defect, none for a sound record; or
+whether the close owes a record, the merge slot's refusal of an owed close
+with no record, or the instruction a delegated session is handed, empty
+under the off dial; or the operator's reading, confirmed, overruled, empty
+for an absent value or none for a value it does not recognize; or the
+entries not yet seen and those overruled, hoisted entries first, with the
+count confirmed; or an entry's citation, or every citation in the text; or
+the entries newly overruled, refused when the after text does not parse; or
+one refusal line per newly overruled entry no changed open work item cites
+and per changed record that does not parse; or the record's text with the
+retired key rewritten and the ids left unrewritten, refused for a text that
+does not parse or a rewrite that changes more than the verdict keys; and
+the dial's values, off, record and escalate-first, and the entry's required
+keys"""
 version = "v1"
 status = "Drafted"
 notes = 'source — the module imports nothing and reads no file, git or environment, so every answer is a function of its arguments; the git read of a record and the policy-file read of the dial stay with the merge slot and the dial reader. review_queue returns entry dictionaries with id, high_risk, fields, and raw operator value; it orders high-risk entries first then id, skips -000, reads an entry carrying reviewed as unseen whatever operator it carries, and returns empty unseen and overruled lists with zero confirmed for unparseable text. newly_overruled fails closed when its resulting side does not parse. migrate_text raises ValueError for unparseable text or when a rewrite re-parses differently from the expected verdict-only change. record_path maps / to - and rewrites no other character; a run name carrying # or a character git refuses has no record, and record_path raises ValueError naming the run and character rather than folding it into another name.'
@@ -3361,7 +3405,20 @@ rationale = "Dispatch, close, merge and brief composition need one reading of wh
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "Done-when blessing, cover, hold and closure schema; see Contract IF-286 in the owner module."
+data = """
+request: a work-item id with its claim-time and current
+specification texts; or a repository root with a commit, or none for the
+index; or a root, a commit or the index, a work-item id and the two texts;
+or a root, a commit or the index, the lane's claim base, its branch and
+work-item ids; or a root with readers of the current branch, the trunk's
+name and the lane's integration base, and a relink reader; or a root alone;
+answer: the digest binding the current items; or each digest a recorded
+Done-when verdict or an operator ruling in that tree binds, with its
+outcome and where it is; or none when nothing changed or a verdict or
+ruling binds the text, else the digest and the changes, the covering entry
+beside them for the merge-time mint; or the lane tree's hold reason, or
+none; or the hold reason for the commit being made, or none; or the
+claim-copy changes the index carries, with the reason they cannot be read"""
 version = "v1"
 status = "Drafted"
 notes = "source - this seam reads version-control trees and review or decision records; its staged hold accepts an injected relink oracle, and callers decide the transition they hold."
@@ -3506,7 +3563,10 @@ rationale = "The commit checker needs one fail-closed plan-gate result so it can
 owner = "CMP-008"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "[--root DIR]: exit 0 when the commit being made is not held, 1 naming each hold; writes nothing."
+data = """
+invoked with an optional root option taking a checkout
+directory: 0 the commit being made is not held · 1 a commit it judges is
+held · 2 a command line the parser refuses"""
 version = "v1"
 status = "Drafted"
 notes = "Reads the staged commit and its parent records; writes nothing."
@@ -3551,7 +3611,18 @@ rationale = "The close, sweep and commit check need one pure interpretation of a
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "parse_block; disposed_id; row_refusal over a supplied listing; record_ids and record-change judgement"
+data = """
+request: an adoption block's parsed data and where it sits; or
+a row's title and whether it is a disposition row's; or a specification's
+parsed front matter and where it sits; or a listing of specifications, each
+a path and a reader of its text, with an adopted id and the disposed row;
+or one record and request per parent with the commit's record and request,
+whether the specification moved into the completed-work folder, whether the
+commit is the close's own and the validation's refusal; answer: the adopted
+id, the disposed row's id or the recorded ids, none where no record is
+held, or a refusal in its place; or a refusal, or none when the listing
+accepts the adoption; or the refusal for that specification's record across
+the commit, or none"""
 version = "v1"
 status = "Drafted"
 notes = "source - pure request, record and listing interpretation; it reads neither git nor a working tree and writes nothing."
@@ -3561,7 +3632,15 @@ rationale = "The close and commit rule need one owner for validation at a named 
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "tree_specs(root, rev); validate_at(root, rev, title, owes, adoptions) -> record or refusal; commit_adoption_record_lines(root, rev) -> refusal lines"
+data = """
+request: a repository root and a commit; or a root, a commit,
+a row's title, whether it is a disposition row's and its adoption requests;
+or a root and one commit; answer: the work specifications in that commit's
+tree, each a path with a reader of its strict UTF-8 text; or the request's
+ids validated in that tree, in block order, as the record, none with no
+adoption, or a refusal; or one refusal line per adoption-record change the
+commit makes against its parents that only the close may make, none when it
+makes none"""
 version = "v1"
 status = "Drafted"
 notes = "CMP-008; the owner reads named git trees and writes nothing."
@@ -3571,7 +3650,10 @@ rationale = "The commit checker needs one fail-closed adoption-record result so 
 owner = "CMP-008"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "[--root DIR]: exit 0 when the staged adoption-record change is admitted, 1 naming each refusal; writes nothing."
+data = """
+invoked with an optional root option taking a checkout
+directory: 0 no record change is refused · 1 a record change is refused · 2
+a command line the parser refuses"""
 version = "v1"
 status = "Drafted"
 notes = "Reads the staged commit and its parent records; writes nothing."
@@ -3730,7 +3812,9 @@ rationale = """A text digest is compared by its exact string wherever a verdict 
 owner = "CMP-008"
 requestors = ["CMP-006"]
 channel = "call"
-data = "_DIGEST_CHARS: the count of lowercase hex characters a sha256 text digest keeps after its sha256: prefix (16)"
+data = """
+request: nothing; answer: the count of lowercase hex
+characters a text digest keeps after its sha256 prefix, sixteen"""
 version = "v1"
 status = "Drafted"
 notes = """source - a constant, read where a digest is cut; no call crosses at run time beyond the read."""

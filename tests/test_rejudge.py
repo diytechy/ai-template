@@ -1003,6 +1003,27 @@ def test_the_release_command_names_its_count_and_a_refused_mint_exits_1(
     )
 
 
+def test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1(
+    tmp_path, capsys
+):
+    """A commit the re-judge command cannot resolve is refused like a mint
+    refusal: nothing is minted, no commit is made, the reason goes to standard
+    error after the intake's name, and the command exits 1.
+
+    Implements: TC-248
+    """
+    root, _ = judged_repo(tmp_path, expired=("TC-003",))
+    head = _git(root, "rev-parse", "HEAD").strip()
+    argv = ["--root", str(root), "rejudge", "--checkpoint", "release"]
+    capsys.readouterr()
+    assert intake.main(argv + ["--rev", "no-such-commit"]) == 1
+    refused = capsys.readouterr()
+    assert refused.err.startswith("intake: "), refused.err
+    assert "no-such-commit" in refused.err and refused.out == ""
+    assert _git(root, "rev-parse", "HEAD").strip() == head
+    assert _queued_rejudges(root) == []
+
+
 def test_the_cadence_reads_one_history_per_result_commit(tmp_path):
     """Two cases whose latest records share one adding commit are judged over
     one read of that commit's history, not one read per case.

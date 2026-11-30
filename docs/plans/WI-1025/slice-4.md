@@ -3825,6 +3825,814 @@ restored in the same process):
   `tests/conftest.py`'s `SLOW_MODULES`; the four new tests in
   `tests/test_review_brief.py` and `tests/test_plan_pass.py` join the smoke tier.
 
+## 8. Group 7: intake, Done-when, decisions, the plan gate and adoption
+
+### 8.1 The bodies
+
+#### IF-229 (cli, CMP-008; LLR-255) in `project-trajectory/scripts/intake.py`
+
+Old body:
+
+    the release checkpoint, as a command.
+    `intake.py [--root <dir>] rejudge --checkpoint release [--rev <commit>]`
+    files, as one bookkeeping commit, one queued `rejudge` adjudication row
+    per observation test case due at the commit (HEAD by default) that has no
+    open re-judge row, and exits 0 naming how many it minted; a refusal (an
+    unresolvable commit, a dirty path inside the mint's scope, any mint
+    refusal) mints nothing, prints `intake: <reason>` to stderr and exits 1.
+    An uncommitted edit outside the mint's scope is neither committed nor
+    discarded. The release checklist names this command as a required item.
+    `release` is the only checkpoint it accepts: the merge checkpoint runs only
+    inside the merge slot, once per merged work item.
+
+New form (the generated cell, joined): the root option taking a directory, given before the command; the re-judge command, with its required checkpoint option taking release or stage-gate and its revision option taking a commit
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the release checkpoint, as a command." | C | leaves the body; what the seam is |
+| "`intake.py [--root <dir>] rejudge --checkpoint release [--rev <commit>]`" | F | stays: the form; the argument grammar, its checkpoint values as the parser takes them: release or stage-gate |
+| "files, as one bookkeeping commit," | B | E, LLR-151: "The shared bookkeeping commit, the one trunk-side write the claim and the intake mint both make" |
+| "one queued `rejudge` adjudication row" | B | M, LLR-255: "The re-judge mint files them through the mint path" |
+| "per observation test case due at the commit" | B | E, LLR-254: "Which cases are due is read from the committed inputs and records at the revision" |
+| "(HEAD by default)" | B | A-T, LLR-255 gains "The command judges the commit it is given, else HEAD."; driven by `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once`; `tests/test_rejudge.py::test_stage_gate_trigger_is_filed_through_the_cli_not_at_merge`; the release test passes no commit and is answered at HEAD; the stage-gate test passes one; the module is tagged by TC-248 |
+| "that has no open re-judge row," | B | E, LLR-254: "The checkpoint's drafts draft each due case once, suppressing an open item by its typed Brief and Adjudicates cells, never by title" |
+| "and exits 0 naming how many it minted;" | B | M, LLR-255: "The command exits 0 naming how many rows it minted" |
+| "a refusal (an unresolvable commit," | B | A-N, LLR-255 gains "a commit it cannot resolve and a mint refusal each mint nothing, print the reason on standard error, prefixed with the intake's name, and exit 1"; driven by `tests/test_rejudge.py::test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1`; breakage: a commit the re-judge check cannot resolve reads as nothing due |
+| "a dirty path inside the mint's scope," | B | E, LLR-151: "and refuses by name a dirty path inside it before writing anything" |
+| "any mint refusal) mints nothing," | B | M, LLR-255: "a commit it cannot resolve and a mint refusal each mint nothing" |
+| "prints `intake: <reason>` to stderr" | B | A-N, LLR-255 (the clause added for IF-229's unresolvable commit: the reason on standard error, prefixed with the intake's name); driven by `tests/test_rejudge.py::test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1`; breakage: a refused standard-error line loses the intake's name |
+| "and exits 1." | B | M, LLR-255: "and exit 1" |
+| "An uncommitted edit outside the mint's scope is neither committed nor discarded." | B | A-T, LLR-255 gains "Filing goes through the mint path's staging, which stages and restores only what it wrote, so an uncommitted edit outside the mint's scope is neither committed nor discarded."; driven by `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once`; the row's earlier clause said the staging "has to stage and restore only what it wrote before this runs in a checkout holding uncommitted edits"; it is restated as what the staging does |
+| "The release checklist names this command as a required item." | B | M, LLR-255: "carries a required item naming the release command" |
+| "`release` is the only checkpoint it accepts:" | B | dropped as false of the code: the command accepts the release and the stage-gate checkpoints (the parser's choices are every checkpoint but the merge one) and refuses only the merge checkpoint, as LLR-255 states ("given the stage-gate checkpoint the stage-gate-preparation entry"); tests/test_rejudge.py::test_stage_gate_trigger_is_filed_through_the_cli_not_at_merge files through it |
+| "the merge checkpoint runs only inside the merge slot, once per merged work item." | B | M, LLR-255: "and the command refuses a merge checkpoint, which only the merge slot runs" |
+
+#### IF-243 (cli, CMP-008; LLR-264) in `project-trajectory/scripts/intake.py`
+
+Old body:
+
+    the consolidation census, as a command.
+    `intake.py [--root <dir>] consolidate [--dry-run]` prints the census's
+    candidate set, its digests and its pre-filter findings, then mints the one
+    queued `consolidate` adjudication row through the mint's bookkeeping commit
+    and exits 0; with `--dry-run` it mints nothing. When the census proposes
+    nothing it prints the census's reason and exits 0, because nothing to
+    consolidate is the healthy answer; a mint refusal prints
+    `intake: <reason>` to stderr and exits 1.
+
+New form (the generated cell, joined): the root option taking a directory, given before the command; the consolidation command, with its dry-run flag taking no value
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the consolidation census, as a command." | C | leaves the body; what the seam is |
+| "`intake.py [--root <dir>] consolidate [--dry-run]`" | F | stays: the form; the argument grammar |
+| "prints the census's candidate set, its digests and its pre-filter findings," | B | M, LLR-264: "Otherwise it prints the candidate set, its Digests pair and each pre-filter finding" |
+| "then mints the one queued `consolidate` adjudication row" | B | E, LLR-210: "The queue-overlap pre-filter's judgement half, as a producer of one adjudication row rather than a warn." |
+| "through the mint's bookkeeping commit" | B | E, LLR-151: "The shared bookkeeping commit, the one trunk-side write the claim and the intake mint both make" |
+| "and exits 0;" | B | M, LLR-264: "then mints the one row through the mint and exits 0" |
+| "with `--dry-run` it mints nothing." | B | M, LLR-264: "Its dry run prints the same census and mints nothing." |
+| "When the census proposes nothing it prints the census's reason and exits 0," | B | M, LLR-264: "When the census proposes nothing it prints the census's reason on standard output and exits 0." |
+| "because nothing to consolidate is the healthy answer;" | C | leaves the body; rationale |
+| "a mint refusal prints `intake: <reason>` to stderr and exits 1." | B | A-T, LLR-264 gains "a mint refusal prints its reason on standard error, prefixed with the intake's name, and exits 1"; driven by `tests/test_intake.py::test_a_refused_consolidation_mint_says_why_on_stderr_and_exits_1`; the row said "prints on standard error"; the test asserts the line opens with the intake's name; TC-260 already states it ("its reason on stderr prefixed") |
+
+#### IF-244 (cli, CMP-008; LLR-265) in `project-trajectory/scripts/intake.py`
+
+Old body:
+
+    the merge-slot intake, re-run by hand.
+    `intake.py [--root <dir>] sweep [--before <sha>] [--after <sha>]
+    [--branch <label>] [--with-terminal | --merged WI-###[;WI-###]]` mints what
+    a landed merge owed, as one bookkeeping commit, idempotent by exact-title
+    dedup. A range judges the diff triggers and the merge checkpoint at
+    `--after`; `--merged` adds the closes of exactly the named rows, each
+    outcome read from the one terminal folder holding it, which is what a merge
+    made outside the slot owes, and needs a range of two different commits and
+    the `--branch` the merge landed from, whose claim the Done-when check reads
+    (a row with no claim there is named on stderr); `--with-terminal`, or no
+    range at all, judges every close on file. A `--merged` row no single
+    terminal folder holds, a `--merged` without its range or branch, or any
+    mint refusal, mints nothing and exits 1 with `intake: <reason>`.
+
+New form (the generated cell, joined): the root option taking a directory, given before the command; the sweep command, with its before and after options each taking a commit, its branch option taking a label, and either the terminal-scan flag, taking no value, or the merged option taking work-item ids joined by semicolons, never both
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the merge-slot intake, re-run by hand." | C | leaves the body; what the seam is |
+| "`intake.py [--root <dir>] sweep [--before <sha>] [--after <sha>] [--branch <label>] [--with-terminal \| --merged WI-###[;WI-###]]`" | F | stays: the form; the argument grammar and its one exclusion |
+| "mints what a landed merge owed," | B | M, LLR-265: "runs the merge slot's intake over the range with an outcomes map holding exactly the named rows" |
+| "as one bookkeeping commit," | B | E, LLR-151: "The shared bookkeeping commit, the one trunk-side write the claim and the intake mint both make" |
+| "idempotent by exact-title dedup." | B | M, LLR-265: "Idempotent by the mint's exact-title dedup, like every sweep." |
+| "A range judges the diff triggers and the merge checkpoint at `--after`;" | B | M, LLR-265: "beside the range's diff triggers (the amendment and first-acceptance rows) and the merge checkpoint's re-judge drafts at the range's later end" |
+| "`--merged` adds the closes of exactly the named rows," | B | M, LLR-265: "runs the merge slot's intake over the range with an outcomes map holding exactly the named rows" |
+| "each outcome read from the one terminal folder holding it," | B | M, LLR-265: "each one's outcome is read from the one terminal folder holding its spec (complete, partial or cancelled)" |
+| "which is what a merge made outside the slot owes," | C | leaves the body; rationale |
+| "and needs a range of two different commits and the `--branch` the merge landed from," | B | M, LLR-265: "the sweep refuses it without both range ends, when the two name one commit, and without the branch" |
+| "whose claim the Done-when check reads" | B | M, LLR-265: "The branch is the claim identity the Done-when check reads" |
+| "(a row with no claim there is named on stderr);" | B | M, LLR-265: "and one whose claim is not there gets one standard-error line naming the row, the branch and why the check did not run" |
+| "`--with-terminal`, or no range at all, judges every close on file." | B | A-T, LLR-265 gains "a range asking for the terminal scan judges every close on file beside the range"; driven by `tests/test_intake.py::test_with_terminal_asks_the_terminal_scan_back`; `tests/test_intake.py::test_a_bare_sweep_still_walks_the_terminal_folders`; the bare sweep's half was stated ("the bare sweep still judges every close on file"); the range's terminal scan was not; its test gains TC-261's tag |
+| "A `--merged` row no single terminal folder holds," | B | M, LLR-265: "A named row in no terminal folder, or in more than one, refuses the whole sweep by name and mints nothing." |
+| "a `--merged` without its range or branch," | B | M, LLR-265: "a refusal of a named-row sweep, for its range, its branch or a row's terminal folder" |
+| "or any mint refusal," | B | A-N, LLR-265 gains "and a refusal of any sweep's mint each mint nothing and exit 1 with the reason on standard error, prefixed with the intake's name"; driven by `tests/test_intake.py::test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why`; breakage: a sweep's mint refusal exits 0 |
+| "mints nothing and exits 1 with `intake: <reason>`." | B | A-N, LLR-265 (the clause added for IF-244's mint refusal: each mints nothing and exits 1 with the reason on standard error, prefixed with the intake's name); driven by `tests/test_intake.py::test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why`; breakage: a refused standard-error line loses the intake's name |
+
+#### IF-242 (call, CMP-008; LLR-262) in `project-trajectory/scripts/kitlib/done_when.py`
+
+Old body:
+
+    a spec's Done-when as comparable items. `items` / `has_done_when`
+    read a spec text; `changes` compares a claim-time text with a later one
+    and returns `("changed", claim item)` / `("added", later item)` pairs;
+    `describe` renders them as the lines the reviewer's brief and the minted
+    adjudication both quote; `claimed_text` reads the claim-time copy out of
+    git at a rev. Pure functions plus one thin read through `kitlib.git`; an
+    unreadable claim copy is None, and each caller says what that means.
+
+New form (the generated cell, joined): request: a specification's text; or a claim-time specification text and a later one; or the changes found; or a repository root, a revision, a branch and a work-item id; answer: the text's Done-when items in order, or whether it has any; each claim-time item no later item carries, marked changed, then each later item carrying none, marked added; one quoted line per change; or the claim-time copy's text, none when it is absent or cannot be read
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "a spec's Done-when as comparable items." | F | stays: the form; what the answer is |
+| "`items` / `has_done_when`" | S | a binding name: docstring prose outside the body |
+| "read a spec text;" | F | stays: the form; the request and the answer's kind; what an item is is LLR-262's |
+| "`changes`" | S | a binding name: docstring prose outside the body |
+| "compares a claim-time text with a later one" | B | M, LLR-262: "The comparison reads a claim-time text against a later one after stripping ticks, strikethrough and whitespace" |
+| "and returns `("changed", claim item)` / `("added", later item)` pairs;" | B | M, LLR-262: "and every claim-time item not carried is reported as changed and every later item carrying none as added" |
+| "`describe`" | S | a binding name: docstring prose outside the body |
+| "renders them as the lines" | F | stays: the form; the answer: one quoted line per change |
+| "the reviewer's brief" | B | M, LLR-262: "When a review round is composed, the brief gains a block quoting each change between the spec in the lane's active directory at the lane's base and the lane's own copy." |
+| "and the minted adjudication both quote;" | B | M, LLR-262: "with Adjudicates naming the closed work item and Context quoting each change" |
+| "`claimed_text`" | S | a binding name: docstring prose outside the body |
+| "reads the claim-time copy out of git at a rev." | F | stays: the form; the request (root, revision, branch, item) and the answer |
+| "Pure functions plus one thin read through `kitlib.git`;" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted (slice 2's IF-199, slice 3's section 17); checked: the four text calls reach only the registry's Done-when section reader and string normalization (no file, git, environment or write call in their closure), and the claim-copy read reaches git alone, a lossless tree listing and one show, through the kit's git helpers; no consumer relies on it and no test drives it |
+| "an unreadable claim copy is None," | F | stays: the form; the answer: none when the copy is absent or cannot be read |
+| "and each caller says what that means." | C | leaves the body; the requestors' own behaviour (LLR-262 and LLR-307 state what each hold point and the merge-time mint do with it) |
+
+#### IF-286 (call, CMP-008; LLR-307) in `project-trajectory/scripts/kitlib/done_when.py`
+
+Old body:
+
+    a Done-when change's blessing. `digest(wi_id, claimed,
+    current)` binds the current items, each claim-time item it only ticks or
+    evidences read as that item; `covering(root, rev)` reads every bound
+    verdict line (`DONE-WHEN: <outcome> ... digest=<d>`) under the review
+    records and every owner-ruled `done_when` digest in the decisions records,
+    at a commit or (rev None) the index; `blessing_owed(root, rev, wi_id,
+    claimed, current)` is None when nothing changed or a covering verdict or
+    ruling binds the text, else `(digest, changes)` (`blessing` also returns
+    the covering entry, for the merge-time mint); `lane_hold(root, rev,
+    base, branch, wi_ids)` is the hold reason for a lane's tree, or None. An
+    unreadable tree reads as uncovered: the hold fails closed.
+    `staged_hold(root, current_branch, trunk_name, lane_base, relinked)` is
+    the hold for the commit being made (WI-921): each claim-copy change its
+    index delta carries (`classify_delta`: any entry but a lone `A`) is
+    judged by `lane_hold` - on the claim's own branch only a close, against
+    the lane's integration base; on trunk every change, close or not,
+    against HEAD, the commit's parent; elsewhere a close, against HEAD. The
+    trunk is asked for once whenever a change is listed, so an undeclared
+    trunk refuses every listed change, and never for a delta listing none. One
+    change is not a change (WI-925): a claim copy's lone modification whose
+    staged bytes are exactly the inbound relink of the spec moves out of
+    `active/` the same delta carries, as the injected `relinked(old, new,
+    path, remap)` oracle reads it (the caller passes
+    `spec_move.exact_relink`; this module imports no script); a real edit
+    beside the relink, an unreadable blob or bytes that are not UTF-8 stay
+    a change. An index delta or a current branch git cannot read holds,
+    naming why; off a git work tree nothing is judged. `staged_changes(root)`
+    is `(changes, why)`, so no caller reads an unreadable delta as no
+    change. Every path the reader classifies or looks up is read losslessly
+    (`kitlib.git.git_paths`), so a path git would quote is judged like any
+    other.
+
+New form (the generated cell, joined): request: a work-item id with its claim-time and current specification texts; or a repository root with a commit, or none for the index; or a root, a commit or the index, a work-item id and the two texts; or a root, a commit or the index, the lane's claim base, its branch and work-item ids; or a root with readers of the current branch, the trunk's name and the lane's integration base, and a relink reader; or a root alone; answer: the digest binding the current items; or each digest a recorded Done-when verdict or an operator ruling in that tree binds, with its outcome and where it is; or none when nothing changed or a verdict or ruling binds the text, else the digest and the changes, the covering entry beside them for the merge-time mint; or the lane tree's hold reason, or none; or the hold reason for the commit being made, or none; or the claim-copy changes the index carries, with the reason they cannot be read
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "a Done-when change's blessing." | F | stays: the form; what the seam is |
+| "`digest(wi_id, claimed, current)`" | S | a binding name: docstring prose outside the body |
+| "binds the current items, each claim-time item it only ticks or evidences read as that item;" | B | M, LLR-307: "The blessing reads each current Done-when item that only ticks or evidences a claim-time item as that claim-time item, and its digest binds the work-item id and those items as sha256: and 16 hex characters." |
+| "`covering(root, rev)`" | S | a binding name: docstring prose outside the body |
+| "reads every bound verdict line (`DONE-WHEN: <outcome> ... digest=<d>`) under the review records" | B | M, LLR-307: "The cover reads verdict lines under the review records only through the one recorded-verdict reader" |
+| "and every owner-ruled `done_when` digest in the decisions records," | B | M, LLR-307: "An operator-confirmed or operator-overruled decision entry carrying that digest also covers" |
+| "at a commit or (rev None) the index;" | F | stays: the form; the request: a commit, or none for the index |
+| "`blessing_owed(root, rev, wi_id, claimed, current)`" | S | a binding name: docstring prose outside the body |
+| "is None when nothing changed or a covering verdict or ruling binds the text, else `(digest, changes)`" | B | M, LLR-307: "A blessing is owed when a readable current specification differs from a readable claim and has no cover" |
+| "(`blessing` also returns the covering entry, for the merge-time mint);" | S | a binding name: docstring prose outside the body; the second call's name; the covering entry is in the form's answer |
+| "`lane_hold(root, rev, base, branch, wi_ids)` is the hold reason for a lane's tree, or None." | B | M, LLR-307: "the lane hold compares a lane's claim at its base with its current or closed copy at the requested revision" |
+| "An unreadable tree reads as uncovered: the hold fails closed." | B | M, LLR-307: "an unreadable claim, unreadable current copy, or claimed row with no current active or closed specification holds naming why" |
+| "`staged_hold(root, current_branch, trunk_name, lane_base, relinked)`" | S | a binding name: docstring prose outside the body |
+| "is the hold for the commit being made (WI-921):" | F | stays: the form; the answer; the work-item citation leaves |
+| "each claim-copy change its index delta carries (`classify_delta`: any entry but a lone `A`)" | B | M, LLR-307: "For the commit being made, a staged entry for a claimed specification other than a lone addition is a change" |
+| "is judged by `lane_hold` -" | S | a binding name: docstring prose outside the body; the call it judges through |
+| "on the claim's own branch only a close, against the lane's integration base;" | B | M, LLR-307: "On the claim's own branch, only a close is judged against the lane's integration base" |
+| "on trunk every change, close or not, against HEAD, the commit's parent;" | B | M, LLR-307: "on the declared trunk, the branch the policy home names, in any worktree, every listed change is judged against the commit's parent" |
+| "elsewhere a close, against HEAD." | B | M, LLR-307: "elsewhere, only a close is judged against the current commit" |
+| "The trunk is asked for once whenever a change is listed," | B | M, LLR-307: "The trunk is read once whenever a claim-copy change is listed" |
+| "so an undeclared trunk refuses every listed change," | B | M, LLR-307: "an undeclared trunk holds every listed change naming the declaration" |
+| "and never for a delta listing none." | B | M, LLR-307: "while a delta listing no claim-copy change never reads it" |
+| "One change is not a change (WI-925):" | C | leaves the body; a framing and a work-item citation |
+| "a claim copy's lone modification whose staged bytes are exactly the inbound relink of the spec moves out of `active/` the same delta carries," | B | M, LLR-307: "A claimed specification's lone modification is not a change when its staged bytes are exactly the inbound link redirect caused by another specification's move from active into a terminal home that the same staged change carries" |
+| "as the injected `relinked(old, new, path, remap)` oracle reads it (the caller passes `spec_move.exact_relink`; this module imports no script);" | S | a binding name: docstring prose outside the body; the injected reader's signature and the caller's binding; the import note is a layering fact the import-layer rules hold |
+| "a real edit beside the relink, an unreadable blob or bytes that are not UTF-8 stay a change." | B | M, LLR-307: "any other modification, a real edit beside the redirect, an unreadable blob, or bytes that are not UTF-8 is a change" |
+| "An index delta or a current branch git cannot read holds, naming why;" | B | M, LLR-307: "An unreadable staged change set or branch identity holds naming the failed read" |
+| "off a git work tree nothing is judged." | B | M, LLR-307: "while outside a version-controlled work tree nothing is judged" |
+| "`staged_changes(root)` is `(changes, why)`," | S | a binding name: docstring prose outside the body; the reader's name; its answer is in the form |
+| "so no caller reads an unreadable delta as no change." | B | M, LLR-307: "An unreadable staged change set or branch identity holds naming the failed read" |
+| "Every path the reader classifies or looks up is read losslessly (`kitlib.git.git_paths`), so a path git would quote is judged like any other." | B | M, LLR-307: "Every path the staged-change reader classifies and every claim or current copy it looks up is read from a lossless, unquoted record listing, so a path that would otherwise be quoted is judged like any other." |
+
+#### IF-326 (call, CMP-008; LLR-307) in `project-trajectory/scripts/kitlib/done_when.py`
+
+Old body:
+
+    the width every text digest is cut to. `_DIGEST_CHARS` is
+    the count of lowercase hex characters a sha256 digest keeps after its
+    `sha256:` prefix (16); `digest` cuts to it, and a module writing another
+    text digest that a verdict or ruling binds reads it here.
+
+New form (the generated cell, joined): request: nothing; answer: the count of lowercase hex characters a text digest keeps after its sha256 prefix, sixteen
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the width every text digest is cut to." | F | stays: the form; what the answer is |
+| "`_DIGEST_CHARS` is" | S | a binding name: docstring prose outside the body |
+| "the count of lowercase hex characters a sha256 digest keeps after its `sha256:` prefix (16);" | F | stays: the form; the answer |
+| "`digest` cuts to it," | B | M, LLR-307: "and its digest binds the work-item id and those items as sha256: and 16 hex characters." |
+| "and a module writing another text digest that a verdict or ruling binds reads it here." | C | leaves the body; the requestors' own behaviour (CMP-006's digest writers); no promise of this seam |
+
+#### IF-255 (file, CMP-008; LLR-283) in `project-trajectory/scripts/kitlib/decisions.py`
+
+Old body:
+
+    the delegated-decisions record, as a FILE. One TOML file per
+    delegated run at `docs/decisions/<run>.toml`, a `/` in the run's name
+    becoming `-` and no other character rewritten (a name carrying `#` or a
+    character git refuses has no record), committed on the lane's branch by the
+    session that made the calls and read off that branch's tree by the merge
+    slot. A top-level `high_risk` list of entry ids names the entries the
+    writer judges deserve the operator's eyes first (empty when none). Each
+    decision is a table
+    `[decision.D-<digits>]` carrying `decided`, `alternative`, `reversal_cost`
+    and `why_not_escalated` as non-blank text and `review` as text, empty until
+    the operator writes a note in place, and may carry `operator`, the operator's
+    verdict: `confirmed` or `overruled`, absent meaning not yet seen
+    (`operator_state` reads it). An overruled entry's `review` note states the
+    direction instead and is not blank. `reviewed` is retired: a format
+    finding wherever it appears, never read, and the entry carrying it reads
+    as not yet seen. A work item cites an entry as
+    `docs/decisions/<run>.toml#D-<digits>`. Other keys are the writer's and
+    are not judged; an entry id ending `-000` is inert.
+
+New form (the generated cell, joined): the delegated-decisions record, TOML, one file per delegated run under the decisions directory, named for the run: a top-level high_risk list of entry ids, empty when none; one decision table per entry, keyed by an id of the shape D, a hyphen and digits, carrying decided, alternative, reversal_cost and why_not_escalated as text, review as text, and optionally operator, confirmed or overruled; a work item cites an entry as the record's path, a hash and the entry's id
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the delegated-decisions record, as a FILE." | F | stays: the form |
+| "One TOML file per delegated run at `docs/decisions/<run>.toml`," | F | stays: the form; the artifact by its class; the path becomes the decisions directory |
+| "a `/` in the run's name becoming `-` and no other character rewritten" | B | M, LLR-283: "each / in the name becoming - and no other character rewritten" |
+| "(a name carrying `#` or a character git refuses has no record)," | B | M, LLR-283: "a run name carrying any other character outside the shared run-name alphabet is refused, naming the run and each such character" |
+| "committed on the lane's branch by the session that made the calls" | C | leaves the body; the writer's own act, which the session note instructs; no promise of this seam |
+| "and read off that branch's tree by the merge slot." | B | E, LLR-284: "It then reads record_path(branch) off the branch's tree with git show." |
+| "A top-level `high_risk` list of entry ids" | F | stays: the form |
+| "names the entries the writer judges deserve the operator's eyes first" | C | leaves the body; the writer's judgement; how a reader orders them is the review queue's (LLR-283) |
+| "(empty when none)." | F | stays: the form |
+| "Each decision is a table `[decision.D-<digits>]` carrying `decided`, `alternative`, `reversal_cost` and `why_not_escalated`" | F | stays: the form |
+| "as non-blank text and `review` as text," | B | M, LLR-283: "a required key (what was decided, the alternative passed over, the reversal cost, why it was not escalated, and the review note) absent or not a string, one of the first four blank after trimming" |
+| "empty until the operator writes a note in place," | C | leaves the body; the writer's and the operator's conventions, which the session note states (LLR-283) |
+| "and may carry `operator`, the operator's verdict: `confirmed` or `overruled`," | F | stays: the form |
+| "absent meaning not yet seen" | B | M, LLR-283: "not yet seen is each entry whose operator value is absent or unrecognized" |
+| "(`operator_state` reads it)." | S | a binding name: docstring prose outside the body |
+| "An overruled entry's `review` note states the direction instead" | C | leaves the body; what the operator writes |
+| "and is not blank." | B | M, LLR-283: "an overruled entry with a blank review note" |
+| "`reviewed` is retired: a format finding wherever it appears," | B | M, LLR-283: "a retired reviewed key" |
+| "never read, and the entry carrying it reads as not yet seen." | B | M, LLR-283: "every entry carrying the retired reviewed key whatever operator value it carries" |
+| "A work item cites an entry as `docs/decisions/<run>.toml#D-<digits>`." | B | M, LLR-283: "An entry's citation is its record's path, #, and its id" |
+| "Other keys are the writer's and are not judged;" | B | M, LLR-283: "other entry keys are not judged" |
+| "an entry id ending `-000` is inert." | B | M, LLR-283: "an id ending -000 is skipped wherever it appears" |
+
+#### IF-256 (call, CMP-008; LLR-283) in `project-trajectory/scripts/kitlib/decisions.py`
+
+Old body:
+
+    the delegated-decisions record, as a CALL. `MODES` is the
+    dial's alphabet (`off`, `record`, `escalate-first`); `REQUIRED_KEYS` the
+    entry's required keys; `record_path(run)` the file's repo-relative path,
+    raising `ValueError` for a run name no record can carry (`#` or a
+    character git refuses);
+    `record_findings(text)` one finding per defect IF-255 names, `[]` for a
+    sound record, never raising; `owed(mode, outcomes)` whether a close under
+    the dial `mode`, with at least one claimed row closed, owes a record;
+    `missing_record_refusal(mode, run)` the merge slot's refusal of such a
+    close with no record at its run's path, or with a run name no record
+    can carry;
+    `session_note(mode, run)` the instruction a delegated session is handed,
+    `""` under `off`; `operator_state(value)` `confirmed`, `overruled`, `""` for
+    the absent key (not yet seen), or None for a value it does not recognize;
+    `review_queue(text)` the entries not yet seen and the entries overruled,
+    each high-risk first, and the count confirmed; `citation(rel, entry_id)`
+    the token a work item cites an entry by and `citations(text)` every such
+    token in a text; `newly_overruled(before, after)` the entries overruled in
+    `after` and not in `before`, raising `ValueError` when `after` does not
+    parse; `overrule_sync_lines(changed, before, after)` one refusal line per
+    entry a diff (`changed`, its paths) newly overrules with no queued or
+    active work item spec among `changed` citing it in its `after` text, and
+    one per changed record whose `after` text does not parse, `before(path)`
+    and `after(path)` reading the parent and resulting tree (None for an absent
+    path); `migrate_text(text)` the record with the retired key rewritten
+    (complete top-level assignments only, the result re-parsed and refused
+    unless only the verdict keys changed), and the ids it could not rewrite.
+    Pure functions of
+    their arguments: no file, git or environment read (the readers
+    `overrule_sync_lines` is handed are the caller's).
+
+New form (the generated cell, joined): request: a run's name; or a record's text; or the recording dial with a close's outcomes, or the dial with a run's name; or an operator value; or a record's path with an entry id; or a text to search; or a record's text before and after; or a diff's changed paths with readers of each path's text in the parent and the resulting tree, none for an absent path; answer: the record's path, refused for a run name no record can carry; or one format finding per defect, none for a sound record; or whether the close owes a record, the merge slot's refusal of an owed close with no record, or the instruction a delegated session is handed, empty under the off dial; or the operator's reading, confirmed, overruled, empty for an absent value or none for a value it does not recognize; or the entries not yet seen and those overruled, hoisted entries first, with the count confirmed; or an entry's citation, or every citation in the text; or the entries newly overruled, refused when the after text does not parse; or one refusal line per newly overruled entry no changed open work item cites and per changed record that does not parse; or the record's text with the retired key rewritten and the ids left unrewritten, refused for a text that does not parse or a rewrite that changes more than the verdict keys; and the dial's values, off, record and escalate-first, and the entry's required keys
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the delegated-decisions record, as a CALL." | F | stays: the form |
+| "`MODES` is" | S | a binding name: docstring prose outside the body |
+| "the dial's alphabet (`off`, `record`, `escalate-first`);" | F | stays: the form |
+| "`REQUIRED_KEYS`" | S | a binding name: docstring prose outside the body |
+| "the entry's required keys;" | F | stays: the form |
+| "`record_path(run)`" | S | a binding name: docstring prose outside the body |
+| "the file's repo-relative path," | F | stays: the form |
+| "raising `ValueError` for a run name no record can carry (`#` or a character git refuses);" | B | M, LLR-283: "a run name carrying any other character outside the shared run-name alphabet is refused, naming the run and each such character" |
+| "`record_findings(text)`" | S | a binding name: docstring prose outside the body |
+| "one finding per defect IF-255 names," | B | M, LLR-283: "and otherwise one finding per defect" |
+| "`[]` for a sound record," | F | stays: the form |
+| "never raising;" | B | M, LLR-283: "The findings never raise." |
+| "`owed(mode, outcomes)`" | S | a binding name: docstring prose outside the body |
+| "whether a close under the dial `mode`, with at least one claimed row closed, owes a record;" | B | M, LLR-283: "A close owes a record under the record or escalate-first dial with at least one outcome, whatever the outcome, a partial close included." |
+| "`missing_record_refusal(mode, run)`" | S | a binding name: docstring prose outside the body |
+| "the merge slot's refusal of such a close with no record at its run's path, or with a run name no record can carry;" | B | M, LLR-283: "The merge slot's refusal of an owed close with no record names the run, its record path and the dial, or, for a refused run name, the run and why it was refused" |
+| "`session_note(mode, run)`" | S | a binding name: docstring prose outside the body |
+| "the instruction a delegated session is handed, `""` under `off`;" | B | M, LLR-283: "The session note is empty under the off dial and otherwise the instruction naming the run's record path" |
+| "`operator_state(value)`" | S | a binding name: docstring prose outside the body |
+| "`confirmed`, `overruled`, `""` for the absent key (not yet seen), or None for a value it does not recognize;" | B | M, LLR-283: "The operator-state reading is confirmed, overruled, the empty reading for an absent operator value, or no reading for any other value" |
+| "`review_queue(text)`" | S | a binding name: docstring prose outside the body |
+| "the entries not yet seen and the entries overruled," | B | M, LLR-283: "The review queue gives the entries not yet seen, the entries overruled and the count confirmed" |
+| "each high-risk first," | B | M, LLR-283: "orders hoisted entries first and then by id" |
+| "and the count confirmed;" | B | M, LLR-283: "The review queue gives the entries not yet seen, the entries overruled and the count confirmed" |
+| "`citation(rel, entry_id)`" | S | a binding name: docstring prose outside the body |
+| "the token a work item cites an entry by" | B | M, LLR-283: "An entry's citation is its record's path, #, and its id" |
+| "and `citations(text)`" | S | a binding name: docstring prose outside the body |
+| "every such token in a text;" | B | M, LLR-283: "the citations in a text are the set of tokens naming a record under the decisions directory, #, and D- with digits, whose id is not followed by a digit" |
+| "`newly_overruled(before, after)`" | S | a binding name: docstring prose outside the body |
+| "the entries overruled in `after` and not in `before`," | B | M, LLR-283: "The newly overruled entries between a before and an after text are, in id order, those whose written operator value is overruled in the parseable after text but not in the parseable before text" |
+| "raising `ValueError` when `after` does not parse;" | B | M, LLR-283: "and an after side that does not parse is refused, naming the parse error" |
+| "`overrule_sync_lines(changed, before, after)`" | S | a binding name: docstring prose outside the body |
+| "one refusal line per entry a diff (`changed`, its paths) newly overrules with no queued or active work item spec among `changed` citing it in its `after` text," | B | E, LLR-303: "it reads the resulting text only of queued or active specifications changed in that diff and returns parse refusals before one missing-citer refusal line when none cites that exact token" |
+| "and one per changed record whose `after` text does not parse," | B | E, LLR-303: "and one refusal line for each record in the resulting tree that does not parse, naming the record and parse error" |
+| "`before(path)` and `after(path)` reading the parent and resulting tree (None for an absent path);" | F | stays: the form; the request's readers |
+| "`migrate_text(text)`" | S | a binding name: docstring prose outside the body |
+| "the record with the retired key rewritten (complete top-level assignments only," | B | E, LLR-304: "replaces a complete bare or quoted top-level reviewed assignment in a decision entry with operator = "confirmed"" |
+| "the result re-parsed and refused unless only the verdict keys changed)," | B | E, LLR-304: "re-parses the result and raises ValueError unless it is the same data" |
+| "and the ids it could not rewrite." | B | E, LLR-304: "migrate_text computes left ids from parsed data" |
+| "Pure functions of their arguments: no file, git or environment read" | B | M, LLR-283: "and reads no file, git or environment" |
+| "(the readers `overrule_sync_lines` is handed are the caller's)." | C | leaves the body; who supplies the readers; kept as docstring prose |
+
+#### IF-295 (exit-code, CMP-008; LLR-337) in `project-trajectory/scripts/plan_gate.py`
+
+Old body:
+
+    the plan gate's step, as a command.
+    `plan_gate.py [--root <dir>]` judges the commit being made in the
+    checkout at `<dir>` (default: the working directory) and, on a squash
+    landing, each lane commit it carries. It prints one step line, `FAIL`
+    with each hold (the row held, and the remedy) or `ok`, and exits 1 when
+    any commit is held, else 0. It reads git and the lane's records and
+    writes nothing. `check.py` runs it as the built-in `plan-gate` step.
+    It judges a commit made on a branch named for a claim folder and, on a
+    squash landing, each carried lane commit that such a branch contains. It
+    does not judge a build commit made on a detached HEAD in a lane worktree,
+    a lane merged into trunk by hand (a merge finished by commit, or one git
+    commits itself, for which git runs no pre-commit hook), a squash whose
+    commits only an alias branch contains, a squash after `git stash` has
+    removed the squash message, or a landing made by copying files. No
+    landing recipe makes any of these; under process.md §6, "Review threat
+    model", they are residue.
+
+New form (the generated cell, joined): invoked with an optional root option taking a checkout directory: 0 the commit being made is not held · 1 a commit it judges is held · 2 a command line the parser refuses
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the plan gate's step, as a command." | C | leaves the body; what the seam is |
+| "`plan_gate.py [--root <dir>]`" | F | stays: the form; the invocation |
+| "judges the commit being made in the checkout at `<dir>`" | B | M, LLR-337: "over the commit being made in the checkout it is given" |
+| "(default: the working directory)" | B | A-T, LLR-337 gains "else the working directory"; driven by `tests/test_plan_gate.py::test_a_build_without_a_pass_record_is_refused_at_the_hook_and_the_landing`; `tests/test_plan_gate.py::test_the_gate_command_judges_the_checkout_it_is_given_else_the_working_directory`; the first test runs the step from the lane with no checkout given; the new test drives both halves (breakages: the command judges the working directory whatever checkout it is given; given none, it judges the working directory's parent) |
+| "and, on a squash landing, each lane commit it carries." | B | M, LLR-337: "squash-carried lane commits" |
+| "It prints one step line, `FAIL` with each hold" | B | M, LLR-337: "the gate prints one step line, FAIL with each hold" |
+| "(the row held," | B | A-T, LLR-337 gains "a hold on a claimed row naming that row"; driven by `tests/test_plan_gate.py::test_the_gate_command_prints_fail_and_exits_1_then_ok_and_exits_0`; the test asserts the held row's id on the FAIL line |
+| "and the remedy)" | B | D7 proposed (docstring prose outside the body, pending the coordinator): a line's wording, the kind the coordinator granted (slice 3's IF-196 "naming the tree, the row, its rung and the dial"): only the build-output hold carries the remedy text, and no test asserts it |
+| "or `ok`, and exits 1 when any commit is held, else 0." | B | M, LLR-337: "and exits 1 when a commit is held and 0 otherwise" |
+| "It reads git and the lane's records and writes nothing." | B | D7 proposed (docstring prose outside the body, pending the coordinator): "writes nothing", the kind the coordinator granted (slice 3's IF-091 "Each reads git and writes nothing"); checked statically through the command's call closure (the gate, the pass record's reader, the dispute, sitting, verdict and station readers, the relink text calls, the trunk-name and base readers, the settings reader): git is run as diff, ls-tree, rev-list, rev-parse, merge-base, diff-tree, show and branch listing only, the process settings and git's squash message are read, and the only output is the step line; no write, rename, removal or directory creation |
+| "`check.py` runs it as the built-in `plan-gate` step." | C | leaves the body; the requestor's own behaviour (the check harness); no promise of this seam |
+| "It judges a commit made on a branch named for a claim folder" | B | M, LLR-337: "The gate reads only rows claimed by the lane's own active folder at the claim base." |
+| "and, on a squash landing, each carried lane commit that such a branch contains." | B | M, LLR-337: "a squashed tip that no local branch contains is held by name while the landing tree carries any single or out-of-set claim copy" |
+| "It does not judge a build commit made on a detached HEAD in a lane worktree, a lane merged into trunk by hand (a merge finished by commit, or one git commits itself, for which git runs no pre-commit hook), a squash whose commits only an alias branch contains, a squash after `git stash` has removed the squash message, or a landing made by copying files." | C | leaves the body; residue: routes outside the supported landing recipes, under the process's review threat model; no promise to any consumer; kept as docstring prose |
+| "No landing recipe makes any of these; under process.md §6, "Review threat model", they are residue." | C | leaves the body; kept as docstring prose with the list it qualifies |
+
+#### IF-294 (call, CMP-008; LLR-335) in `project-trajectory/scripts/kitlib/adoption.py`
+
+Old body:
+
+    `parse_block(data, at)`, `disposed_id(title,
+    disposition=True)` and `record_ids(data, where)` return `(value,
+    refusal)`; `row_refusal(specs, adopted, disposed)` judges a
+    caller-supplied listing of `(relpath, read)` entries and returns a
+    refusal string or None; `record_change(parents, record, request, moved,
+    close, invalid)`, `parents` one `(record, request)` pair per parent,
+    returns a refusal string or None for one spec's record across one
+    commit. These calls parse the adoption block, the event identity and the
+    record, and judge caller-supplied open specifications. They write no state and invoke no git; LLR-335 owns the
+    eligibility rule and LLR-345 the commit rule they serve.
+
+New form (the generated cell, joined): request: an adoption block's parsed data and where it sits; or a row's title and whether it is a disposition row's; or a specification's parsed front matter and where it sits; or a listing of specifications, each a path and a reader of its text, with an adopted id and the disposed row; or one record and request per parent with the commit's record and request, whether the specification moved into the completed-work folder, whether the commit is the close's own and the validation's refusal; answer: the adopted id, the disposed row's id or the recorded ids, none where no record is held, or a refusal in its place; or a refusal, or none when the listing accepts the adoption; or the refusal for that specification's record across the commit, or none
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`parse_block(data, at)`, `disposed_id(title, disposition=True)` and `record_ids(data, where)`" | S | a binding name: docstring prose outside the body |
+| "return `(value, refusal)`;" | F | stays: the form |
+| "`row_refusal(specs, adopted, disposed)`" | S | a binding name: docstring prose outside the body |
+| "judges a caller-supplied listing of `(relpath, read)` entries and returns a refusal string or None;" | F | stays: the form |
+| "`record_change(parents, record, request, moved, close, invalid)`, `parents` one `(record, request)` pair per parent," | S | a binding name: docstring prose outside the body; the call and its parameters; the request is in the form |
+| "returns a refusal string or None for one spec's record across one commit." | B | E, LLR-345: "A commit that changes an adoption record or moves a requesting specification into the completed-work folder or its archived counterpart is admitted only when it is the close's own commit or carries an existing record with its request unchanged in some parent." |
+| "These calls parse the adoption block," | B | M, LLR-335: "A disposition adoption is a fenced TOML block containing exactly one distinct, well-formed successor id." |
+| "the event identity" | B | M, LLR-335: "The disposed row is resolved from the title's one event token." |
+| "and the record," | B | M, LLR-335: "writes the validated ids, in request order, as the closed specification's record" |
+| "and judge caller-supplied open specifications." | B | M, LLR-335: "validation accepts exactly one strict-UTF-8, parseable specification that is open in draft, queued or active state and whose supersedes value names the disposed row" |
+| "They write no state and invoke no git;" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted (slice 2's IF-199, slice 3's section 17); checked: the module imports only the regular-expression module and the registry's front-matter parser, whose closure is string and TOML parsing alone; the static call-closure walk over the five calls flags no file, git, subprocess, environment or write call; a listing's reader is the caller's, called as handed; no consumer relies on it and no test drives it |
+| "LLR-335 owns the eligibility rule and LLR-345 the commit rule they serve." | C | leaves the body; row citations |
+
+#### IF-303 (call, CMP-008; LLR-345) in `project-trajectory/scripts/adoption_record.py`
+
+Old body:
+
+    the adoption record, as calls the close and the lane-commit
+    walk make. `tree_specs(root, rev)` lists the work specs in the tree of
+    `rev` as `(relpath, read)` entries, `read()` the spec's strict UTF-8
+    text; `validate_at(root, rev, title, owes, adoptions)` returns
+    `(record, refusal)`, the record the request's validated ids in block
+    order, validated in the tree of `rev`; `commit_adoption_record_lines(root,
+    rev)` returns one refusal line per record change the commit `rev` makes
+    against its parents that only the close may make, `[]` when it makes
+    none. The operator reads named git trees and writes nothing.
+
+New form (the generated cell, joined): request: a repository root and a commit; or a root, a commit, a row's title, whether it is a disposition row's and its adoption requests; or a root and one commit; answer: the work specifications in that commit's tree, each a path with a reader of its strict UTF-8 text; or the request's ids validated in that tree, in block order, as the record, none with no adoption, or a refusal; or one refusal line per adoption-record change the commit makes against its parents that only the close may make, none when it makes none
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the adoption record, as calls the close and the lane-commit walk make." | C | leaves the body; what the seam is and who calls it |
+| "`tree_specs(root, rev)`" | S | a binding name: docstring prose outside the body |
+| "lists the work specs in the tree of `rev` as `(relpath, read)` entries, `read()` the spec's strict UTF-8 text;" | F | stays: the form |
+| "`validate_at(root, rev, title, owes, adoptions)`" | S | a binding name: docstring prose outside the body |
+| "returns `(record, refusal)`," | F | stays: the form |
+| "the record the request's validated ids in block order," | B | E, LLR-335: "writes the validated ids, in request order, as the closed specification's record" |
+| "validated in the tree of `rev`;" | B | E, LLR-335: "The close validates in the tree that becomes its commit parent" |
+| "`commit_adoption_record_lines(root, rev)`" | S | a binding name: docstring prose outside the body |
+| "returns one refusal line per record change the commit `rev` makes against its parents that only the close may make," | B | M, LLR-345: "Every other record change, a carried record whose request changed or was removed, or a requesting move without a record is refused." |
+| "`[]` when it makes none." | F | stays: the form |
+| "The operator reads named git trees and writes nothing." | B | D7 proposed (docstring prose outside the body, pending the coordinator): "writes nothing", the kind the coordinator granted (slice 3's IF-091 "Each reads git and writes nothing"); checked statically through the three calls' closure (the module's readers, the adoption calls, the intake's disposition-section parser, the verdict module's close-shape readers, the git helpers): git is run as show, ls-tree, diff, log, rev-parse, cat-file and merge-base only, and git's squash message is read; no write, rename, removal or directory creation; no consumer relies on it and no test drives it |
+
+#### IF-304 (exit-code, CMP-008; LLR-345) in `project-trajectory/scripts/adoption_record.py`
+
+Old body:
+
+    the adoption-record step, as a command.
+    `adoption_record.py [--root <dir>]` judges the commit being made in the
+    checkout at `<dir>` (default: the working directory): the index against
+    HEAD, and against MERGE_HEAD while a merge is in progress, and, on a
+    squash landing, each lane commit it carries. It prints one step line,
+    `FAIL` with each refusal or `ok`, and exits 1 when any record change is
+    refused, else 0. It writes nothing. `check.py` runs it as the built-in
+    `adoption-record` step.
+
+New form (the generated cell, joined): invoked with an optional root option taking a checkout directory: 0 no record change is refused · 1 a record change is refused · 2 a command line the parser refuses
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the adoption-record step, as a command." | C | leaves the body; what the seam is |
+| "`adoption_record.py [--root <dir>]`" | F | stays: the form; the invocation |
+| "judges the commit being made in the checkout at `<dir>`" | B | M, LLR-345: "over the commit being made in the checkout it is given" |
+| "(default: the working directory):" | B | A-T, LLR-345 gains "else the working directory"; driven by `tests/test_adoption_record.py::test_a_record_staged_on_trunk_is_refused_by_the_hook_step`; `tests/test_adoption_record.py::test_the_step_prints_fail_or_ok_with_its_exit`; the first test runs the step through the check harness from the checkout with none given; the second gives the checkout in process, from the kit's own working directory |
+| "the index against HEAD, and against MERGE_HEAD while a merge is in progress," | B | M, LLR-345: "A merge is judged only on the changes absent from every parent, under that same rule." |
+| "and, on a squash landing, each lane commit it carries." | B | M, LLR-345: "including their squash handling" |
+| "It prints one step line, `FAIL` with each refusal or `ok`, and exits 1 when any record change is refused, else 0." | B | M, LLR-345: "the rule prints one step line, FAIL with each refusal or ok, and exits 1 when it refuses a record change and 0 otherwise" |
+| "It writes nothing." | B | D7 proposed (docstring prose outside the body, pending the coordinator): "writes nothing", the kind the coordinator granted (slice 3's IF-091); the same closure as IF-303's plus the command's console set-up and its one step line on standard output; no file is written |
+| "`check.py` runs it as the built-in `adoption-record` step." | C | leaves the body; the requestor's own behaviour (the check harness); no promise of this seam |
+
+### 8.2 Group 7's rows and cases
+
+**LLR-255** (MEANING; detail 1,303 to 1,445 characters). Gains: the command judges
+the commit it is given, else HEAD (IF-229's "HEAD by default", A-T); a commit it
+cannot resolve is refused like a mint refusal, and each refusal's reason on
+standard error is prefixed with the intake's name (IF-229, A-N). Corrected: "read
+through the pure re-judge decision" loses "pure" (the decision reads git and
+hashes files at the revision; SR-215 says only that it runs no model), and the
+staging clause, which read as a precondition ("has to stage and restore only what
+it wrote before this runs in a checkout holding uncommitted edits"), now says what
+the staging does: it stages and restores only what it wrote, so an uncommitted edit
+outside the mint's scope is neither committed nor discarded (IF-229, A-T). Cut as
+CLARITY: "are a person's acts, so" (a rationale). Scrubbed: "the shipped
+gate-advance skill" (a skill's name) is "the shipped skill for advancing a stage
+gate". Parent SR-215 states the checkpoints and the one-open-item rule; nothing
+added narrows it. Clause to test (TC-248; `tests/test_rejudge.py` and
+`tests/test_intake.py` module-tagged, the evidence nodes):
+
+| Clause | Test |
+|---|---|
+| the merge slot's intake adds the merge checkpoint's drafts at the merged commit, once per merged work item | `tests/test_intake.py::test_a_merge_changing_an_observation_input_mints_one_rejudge_item` |
+| the re-judge mint files them through the mint path | same; `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once` |
+| the release checkpoint is the release-preparation entry | `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once` |
+| the stage-gate checkpoint is the stage-gate-preparation entry | `tests/test_rejudge.py::test_stage_gate_trigger_is_filed_through_the_cli_not_at_merge` |
+| the command refuses a merge checkpoint | `tests/test_rejudge.py::test_the_cli_refuses_a_manual_merge_checkpoint` |
+| the command judges the commit it is given (new) | `tests/test_rejudge.py::test_stage_gate_trigger_is_filed_through_the_cli_not_at_merge` (given a commit) |
+| else HEAD (new) | `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once` (given none) |
+| each preparation prompted where the person preparing works: the release checklist's required item naming the command and the due count, read through the re-judge decision | `tests/test_rejudge.py::test_the_release_checklist_carries_the_required_rejudge_item` |
+| the release checklist is a view that may not import the intake | `tests/test_import_layers.py::test_a_view_never_imports_a_lifecycle_service` |
+| the shipped skill for advancing a stage gate names the stage-gate command as a required step | `tests/test_skills_index.py::test_gate_advance_names_the_stage_gate_rejudge_step` |
+| the minted row's brief and verdict entries where its kind requires them | `tests/test_rejudge.py::test_a_minted_rejudge_row_composes_its_brief_and_demands_its_verdict` |
+| the staging stages and restores only what it wrote; an uncommitted edit outside the scope neither committed nor discarded (restated) | `tests/test_rejudge.py::test_the_release_subcommand_mints_for_an_expired_result_once` (the edit survives uncommitted and is not in the mint commit) |
+| exits 0 naming how many rows it minted, or that nothing is due without an open row | `tests/test_rejudge.py::test_the_release_command_names_its_count_and_a_refused_mint_exits_1` |
+| a mint refusal mints nothing, its reason on standard error, exit 1 | same |
+| a commit it cannot resolve likewise (new) | `tests/test_rejudge.py::test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1` (new) |
+| the reason prefixed with the intake's name (new) | same (new) |
+
+**LLR-264** (CLARITY; detail 614 to 484 characters). Gains: the mint refusal's
+reason on standard error is prefixed with the intake's name (IF-243, A-T; TC-260
+already states it, "its reason on stderr prefixed"). Cut as CLARITY: "because no
+overlap, an already-judged queue state and a judgement already over these rows are
+ordinary answers" (a rationale); "the one allocator of a work-item id, as one
+bookkeeping commit" (statements other rows own: the mint's allocation is LLR-153's,
+the shared bookkeeping commit LLR-151's, and IF-243's "through the mint's
+bookkeeping commit" is E there). Scrubbed: "consolidate command" (the command's
+name) is "consolidation command". Clause to test (TC-260; its evidence nodes, each
+function-tagged):
+
+| Clause | Test |
+|---|---|
+| the consolidation command runs the census over the checkout's work registry | `tests/test_intake.py::test_the_consolidation_census_dry_run_names_the_cluster_and_mints_nothing` |
+| proposing nothing, it prints the census's reason on standard output and exits 0 | `tests/test_intake.py::test_the_consolidation_census_says_why_it_proposes_nothing`; `tests/test_intake.py::test_the_consolidation_census_mints_one_row_then_says_why_not_again` (the second run) |
+| otherwise it prints the candidate set, its Digests pair and each pre-filter finding | `tests/test_intake.py::test_the_consolidation_census_dry_run_names_the_cluster_and_mints_nothing` (ids, finding); `tests/test_intake.py::test_the_consolidation_census_mints_one_row_then_says_why_not_again` (the digests) |
+| then mints the one row through the mint and exits 0 | `tests/test_intake.py::test_the_consolidation_census_mints_one_row_then_says_why_not_again` |
+| a mint refusal prints its reason on standard error, prefixed with the intake's name, and exits 1 (prefix new) | `tests/test_intake.py::test_a_refused_consolidation_mint_says_why_on_stderr_and_exits_1` |
+| its dry run prints the same census and mints nothing | `tests/test_intake.py::test_the_consolidation_census_dry_run_names_the_cluster_and_mints_nothing` |
+
+**LLR-265** (CLARITY; detail 1,770 to 1,922 characters). Gains: a range asking for
+the terminal scan judges every close on file beside the range (IF-244, A-T; the
+test gains TC-261's tag); a refusal of any sweep's mint mints nothing and exits 1,
+and each refusal's reason is prefixed with the intake's name (IF-244, A-N).
+Clause to test (TC-261; its evidence nodes, each function-tagged):
+
+| Clause | Test |
+|---|---|
+| given the range's ends, the branch and the rows closed, the sweep runs the merge slot's intake over the range with exactly the named rows | `tests/test_intake.py::test_merged_mints_what_the_named_rows_owe_and_nothing_else` |
+| each outcome read from the one terminal folder holding the spec | same; `tests/test_intake.py::test_merged_mints_every_arm_the_slot_would_have_for_a_hand_merge` |
+| the early-close dispositions, clean-close spot checks and drafted rows for those rows and no others | `tests/test_intake.py::test_merged_mints_every_arm_the_slot_would_have_for_a_hand_merge`; `tests/test_intake.py::test_merged_mints_what_the_named_rows_owe_and_nothing_else` |
+| beside the range's diff triggers | same two |
+| and the merge checkpoint's re-judge drafts at the range's later end | `tests/test_intake.py::test_a_sweep_after_a_hand_merge_runs_the_merge_checkpoint` |
+| refused without both range ends, when the two name one commit, and without the branch | `tests/test_intake.py::test_merged_needs_a_real_range_and_the_lane_branch` |
+| a named row whose claim is in the branch's claim folder is checked against it | `tests/test_intake.py::test_merged_mints_every_arm_the_slot_would_have_for_a_hand_merge` |
+| one whose claim is not there gets one standard-error line naming the row, the branch and why | `tests/test_intake.py::test_merged_says_by_name_when_the_done_when_arm_cannot_run` |
+| the branch names the mint commit either way; a range or history sweep hands the check no claim identity | `tests/test_intake.py::test_a_history_sweep_naming_a_branch_labels_its_commit_and_runs_no_done_when_check` |
+| a named row in no terminal folder, or in more than one, refuses the whole sweep by name, minting nothing | `tests/test_intake.py::test_merged_refuses_a_row_no_terminal_folder_holds`; `tests/test_intake.py::test_merged_refuses_a_row_two_terminal_folders_hold` |
+| naming rows and asking for the terminal scan are mutually exclusive | `tests/test_intake.py::test_merged_and_with_terminal_are_one_question_asked_two_ways` |
+| the range shape without either judges no close | `tests/test_intake.py::test_a_range_sweep_mints_the_range_and_touches_no_terminal_folder` |
+| a range asking for the terminal scan judges every close on file beside the range (new) | `tests/test_intake.py::test_with_terminal_asks_the_terminal_scan_back` (gains TC-261's tag) |
+| the bare sweep judges every close on file | `tests/test_intake.py::test_a_bare_sweep_still_walks_the_terminal_folders` |
+| idempotent by the mint's exact-title dedup | `tests/test_intake.py::test_a_range_sweep_run_twice_mints_nothing_the_second_time`; the named-row test's second run |
+| a sweep that mints exits 0 naming the count; one with nothing to mint says so | `tests/test_intake.py::test_a_range_sweep_mints_the_range_and_touches_no_terminal_folder`; `tests/test_intake.py::test_a_range_sweep_run_twice_mints_nothing_the_second_time` |
+| a named-row refusal (range, branch, terminal folder) mints nothing, exit 1, reason on standard error | `tests/test_intake.py::test_merged_refuses_a_row_no_terminal_folder_holds`; `tests/test_intake.py::test_merged_needs_a_real_range_and_the_lane_branch` |
+| a refusal of any sweep's mint likewise (new) | `tests/test_intake.py::test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why` (new) |
+| each reason prefixed with the intake's name (new) | same (new: the mint refusal and a named-row refusal) |
+
+**LLR-337** (CLARITY; detail 2,356 to 2,468 characters: over 2,000). Gains: the
+step judges the commit being made in the checkout it is given, else the working
+directory (IF-295's default, A-T and A-N); a hold on a claimed row names that row
+(IF-295's "the row held", A-T). Scrubbed: "the plan-gate step" (the step's name) is
+"the plan gate's commit-time step". Three standing clauses had no driver among
+TC-367's tests and are driven now: the gate's holds on an unreadable claim folder
+listing, claim copy, diff and lane commit's parents (a new test; the unreadable
+record was driven); a pass record whose delta is not the plan's own line (a new
+test); and the second-round dismissal rule, driven by two of the filing step's
+tests that ask the same pass rule the gate asks (they gain TC-367's tag; the first
+also builds on the dismissed record and the gate admits it). Clause to test
+(TC-367; its evidence nodes, function-tagged, and the tagged filing tests):
+
+| Clause | Test |
+|---|---|
+| the gate reads only rows claimed by the lane's own active folder at the claim base | `tests/test_plan_gate.py::test_another_lanes_single_claim_copy_does_not_hold_this_lane`; `tests/test_plan_gate.py::test_a_lane_editing_its_own_planmode_is_still_held` |
+| the closed planmode set: absent, empty, none and dual not gated, single gated, every other value held by name | `tests/test_plan_gate.py::test_the_planmode_set_is_closed` |
+| a value that is not a string held by name | `tests/test_plan_gate.py::test_a_non_string_planmode_holds_at_the_hook_and_the_landing`; `tests/test_plan_pass.py::test_a_non_string_planmode_is_outside_the_set_and_named` |
+| the pre-record change set: the record homes and the claimed row's own specification | `tests/test_plan_gate.py::test_each_record_home_passes_before_any_record` |
+| a close: the move to a closed folder with its report and byte-exact inbound-link redirects | `tests/test_plan_gate.py::test_a_close_of_the_row_passes_before_any_record` |
+| as a merge's own changes, the compiled change log and the regenerated views | `tests/test_plan_gate.py::test_a_refresh_merge_of_a_partial_closed_lane_passes` |
+| every other own change is build output | `tests/test_plan_gate.py::test_a_build_without_a_pass_record_is_refused_at_the_hook_and_the_landing`; `tests/test_plan_gate.py::test_a_refresh_merge_of_a_partial_closed_lane_passes` (a regenerated view outside a merge) |
+| build output refused unless a parent holds a pass record binding the row, plan digest and Done-when digest | `tests/test_plan_gate.py::test_a_build_without_a_pass_record_is_refused_at_the_hook_and_the_landing`; `tests/test_plan_gate.py::test_a_build_after_its_pass_record_is_not_refused_anywhere`; `tests/test_plan_gate.py::test_a_record_naming_another_row_or_digest_holds`; `tests/test_plan_gate.py::test_a_plan_edited_after_its_record_is_refused_until_a_new_record_binds_it` |
+| a changed pass record judged against its first parent | `tests/test_plan_gate.py::test_a_pass_record_committed_with_its_critique_is_refused_and_the_two_commit_order_passes` |
+| its nine-key grammar complete | `tests/test_plan_pass.py::test_a_partial_or_extra_keyed_record_is_malformed`; `tests/test_plan_pass.py::test_a_record_renders_and_reads_back_through_one_grammar` |
+| its delta none or within | `tests/test_plan_pass.py::test_a_record_outside_its_grammar_is_malformed_and_never_written` (beyond); `tests/test_plan_pass.py::test_the_delta_line_is_one_typed_line_from_a_closed_set` |
+| and the plan's own line | `tests/test_plan_gate.py::test_a_pass_record_whose_delta_is_not_the_plans_line_is_refused` (new) |
+| its digests match the parent's plan and Done-when | `tests/test_plan_gate.py::test_a_pass_record_whose_digests_its_parent_does_not_support_is_refused` |
+| its cited critique byte-identical in that parent | `tests/test_plan_gate.py::test_a_pass_record_committed_with_its_critique_is_refused_and_the_two_commit_order_passes` |
+| bound to its reviewed commit and accepted by the verdict grammar | `tests/test_plan_gate.py::test_a_pass_record_whose_critique_reviewed_another_plan_is_refused`; `tests/test_plan_gate.py::test_a_build_after_its_pass_record_is_not_refused_anywhere` |
+| its dispute pair both present or both empty | `tests/test_plan_pass.py::test_a_record_outside_its_grammar_is_malformed_and_never_written` (the dispute alone); `tests/test_plan_pass.py::test_a_record_renders_and_reads_back_through_one_grammar` (both empty) |
+| a cited critique only round one or two; any other round no record | `tests/test_plan_pass.py::test_a_critique_round_past_the_cap_is_no_critique`; `tests/test_plan_pass.py::test_a_critique_round_is_read_only_under_its_own_plan_home` |
+| a second-round non-approval needs an accepted dismissal of every blocking and major finding | `tests/test_plan_filing.py::test_at_the_cap_a_recorded_dismissal_of_every_blocking_finding_passes`; `tests/test_plan_filing.py::test_at_the_cap_two_blocking_findings_with_one_dismissed_are_refused` (both gain TC-367's tag) |
+| at filing and commit creation the reviewed tree holds the bound plan bytes and Done-when digest | `tests/test_plan_gate.py::test_a_pass_record_whose_critique_reviewed_another_plan_is_refused`; `tests/test_plan_gate.py::test_a_pass_record_whose_critique_reviewed_another_done_when_is_refused` |
+| the gate judges the staged lane change | `tests/test_plan_gate.py::test_a_build_without_a_pass_record_is_refused_at_the_hook_and_the_landing` |
+| squash-carried lane commits | `tests/test_plan_gate.py::test_a_squash_landing_is_judged_through_the_shared_walk` |
+| landing lane commits oldest first | `tests/test_plan_gate.py::test_the_merge_slot_asks_the_gate_of_each_lane_commit` |
+| a squashed tip no local branch contains held by name | `tests/test_plan_gate.py::test_a_squash_no_local_branch_contains_is_held_by_name` |
+| a merge compared with every parent | `tests/test_plan_gate.py::test_a_merge_is_judged_by_what_neither_parent_carried` |
+| holds unreadable claim copies, diffs, listings, records or parents | `tests/test_plan_gate.py::test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds` (new: listing, claim copy, diff, parents); `tests/test_plan_gate.py::test_absent_unreadable_and_malformed_records_hold` (records) |
+| trunk and a lane with no single row not gated | `tests/test_plan_gate.py::test_trunk_commits_and_a_lane_with_no_single_row_are_not_judged` |
+| a tick or evidence does not move the Done-when digest | `tests/test_plan_gate.py::test_a_done_when_edit_unbinds_and_a_tick_does_not` |
+| with the trunk undeclared, a branch whose HEAD holds no claim folder is judged at HEAD; any other refused naming the declaration | `tests/test_plan_gate.py::test_a_branch_holding_no_claim_folder_is_judged_at_head_with_the_trunk_undeclared`; `tests/test_plan_gate.py::test_a_claimed_single_lane_with_the_trunk_undeclared_gets_one_hold_naming_it` |
+| run as its commit-time step over the commit being made in the checkout it is given (new wording) | `tests/test_plan_gate.py::test_the_gate_command_judges_the_checkout_it_is_given_else_the_working_directory` (new: given the lane, run from trunk) |
+| else the working directory (new) | same (given none, from the lane and from trunk); `tests/test_plan_gate.py::test_a_build_without_a_pass_record_is_refused_at_the_hook_and_the_landing` (the step from the lane) |
+| one step line, FAIL with each hold or ok, exit 1 when held and 0 otherwise | `tests/test_plan_gate.py::test_the_gate_command_prints_fail_and_exits_1_then_ok_and_exits_0`; `tests/test_plan_gate.py::test_the_shipped_hooks_floor_refuses_an_unplanned_build` |
+| a hold on a claimed row names that row (new) | `tests/test_plan_gate.py::test_the_gate_command_prints_fail_and_exits_1_then_ok_and_exits_0` |
+
+**LLR-345** (CLARITY; detail 1,375 to 1,445 characters). Gains: the step judges the
+commit being made in the checkout it is given, else the working directory
+(IF-304's default, A-T). Scrubbed: "the adoption-record step" (the step's name) is
+"the adoption record's commit-time step". Clause to test (TC-383; its evidence
+nodes, function-tagged):
+
+| Clause | Test |
+|---|---|
+| a record change, or a requesting move into either completed-work folder, admitted only as the close's own commit or carrying an existing record with its request unchanged in a parent | `tests/test_adoption_record.py::test_the_closes_own_commit_passes`; `tests/test_adoption_record.py::test_a_later_commit_carrying_the_record_unchanged_passes`; `tests/test_adoption_record.py::test_a_requesting_spec_moved_into_complete_without_a_record_is_refused` |
+| a merge judged only on changes absent from every parent | `tests/test_adoption_record.py::test_a_refresh_merge_carrying_trunks_record_passes` |
+| the close's own commit: one readable parent, paired moves from one claim folder, no created or destroyed path outside them, the composed subject, outside paths exactly the inbound relinks by the shared byte-exact reading | `tests/test_adoption_record.py::test_a_real_close_relinking_a_file_outside_docs_work_passes_the_rider_and_the_squash_hook`; `tests/test_adoption_record.py::test_a_hand_written_record_beside_the_same_relink_is_refused`; `tests/test_adoption_record.py::test_a_hand_close_writing_a_record_is_refused`; `tests/test_disposition_adoption.py::test_the_close_shape_admits_outside_paths_only_through_the_oracle` |
+| its record equals its request and every adopted id is valid in the parent tree | `tests/test_adoption_record.py::test_a_close_shaped_commit_whose_record_differs_from_the_request_is_refused`; `tests/test_adoption_record.py::test_a_close_shaped_commit_whose_adoption_fails_in_the_parent_tree_is_refused` |
+| the tree under judgement read strictly; a parent whose specification or record does not parse holds no record | `tests/test_adoption_record.py::test_a_malformed_record_is_refused_and_the_commit_dropping_it_is_not` |
+| a parent git cannot read refused and named | `tests/test_adoption_record.py::test_a_parent_behind_a_shallow_boundary_is_refused_by_name` |
+| every other record change, a carried record whose request changed or was removed, a requesting move without a record, refused | `tests/test_adoption_record.py::test_a_record_written_in_a_lane_commit_is_refused_at_the_slot`; `tests/test_adoption_record.py::test_a_record_changed_later_is_refused`; `tests/test_adoption_record.py::test_a_record_removed_later_is_refused`; `tests/test_adoption_record.py::test_a_request_rewritten_under_a_carried_record_is_refused` |
+| the rule applies to the lane-commit walk and the staged commit check, with their squash handling | `tests/test_adoption_record.py::test_the_record_rule_rides_the_lane_commit_walk`; `tests/test_adoption_record.py::test_a_record_staged_on_trunk_is_refused_by_the_hook_step`; `tests/test_adoption_record.py::test_a_squash_landing_is_judged_through_the_shared_walk`; `tests/test_adoption_record.py::test_a_rebased_lanes_squash_landing_is_admitted`; `tests/test_adoption_record.py::test_a_squash_whose_index_edits_the_tips_record_is_refused` |
+| run as its commit-time step over the commit being made in the checkout it is given (new wording) | `tests/test_adoption_record.py::test_the_step_prints_fail_or_ok_with_its_exit` (given the checkout, in process, from the kit's own working directory) |
+| else the working directory (new) | `tests/test_adoption_record.py::test_a_record_staged_on_trunk_is_refused_by_the_hook_step` (the harness runs the step from the checkout with none given) |
+| one step line, FAIL with each refusal or ok, exit 1 on a refusal and 0 otherwise | `tests/test_adoption_record.py::test_the_step_prints_fail_or_ok_with_its_exit` |
+
+**Cases amended** (text only, each `Accepted`): TC-248's method and expected now
+state every LLR-255 clause its tests drive, the commit given or HEAD, the
+unresolvable commit's refusal and the prefixed reason, the exit lines, the minted
+row's brief and the layer rule; "closed-WI floor" reads "closed-work-item floor"
+and the skill's name is scrubbed (method 868 to 1,374, expected 195 to 441).
+TC-261's method gains the range's terminal scan and the refused mint with its
+prefixed reason, its expected the same two (method 1,507 to 1,844, expected 204 to
+342). TC-367's method loses the two test names it named and gains the undeclared
+trunk's two runs in words, the dismissal at the cap, the delta that is not the
+plan's line, the unreadable listing, copy, diff and parents, and the command's
+checkout; its expected gains the same and the step line (method 972 to 1,453,
+expected 1,323 to 1,898). TC-383's method and expected lose the path
+`docs/work` ("the work-item folders") and gain the strict reading of the tree under
+judgement, the step's checkout and its step line, which no case stated before
+(method 532 to 757, expected 365 to 585). No case states a clause another row owns.
+
+The constraining rows this group does **not** amend (every clause of their bodies
+M, E, F, S, C, X or D7): LLR-262 (IF-242), LLR-307 (IF-286, IF-326), LLR-283
+(IF-255, IF-256), LLR-335 (IF-294).
+
+### 8.3 Group 7's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the claim folder's listing git cannot read holds nothing | `test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds[listing]` | `AssertionError: []` | 1 failed in 1.66s |
+| a claim copy git cannot read holds nothing | `test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds[claim copy]` | `AssertionError: []` | 1 failed in 1.71s |
+| a diff git cannot read reads as no change | `test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds[diff]` | `AssertionError: []` | 1 failed in 1.88s |
+| a lane commit whose parents git cannot read holds nothing | `test_a_claim_listing_claim_copy_diff_or_parents_git_cannot_read_holds[parents]` | `AssertionError: None` | 1 failed in 1.76s |
+| a commit the re-judge check cannot resolve reads as nothing due | `test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1` | `AssertionError: assert 0 == 1` | 1 failed in 3.69s |
+| a refused stderr line loses the intake's name | `test_a_commit_the_rejudge_command_cannot_resolve_mints_nothing_and_exits_1` | `AssertionError: the release re-judge check: 'no-such-commit' names no commit` | 1 failed in 2.92s |
+| a sweep's mint refusal exits 0 | `test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why` | `AssertionError: assert 0 == 1` | 1 failed in 4.30s |
+| a refused stderr line loses the intake's name (the sweep) | `test_a_sweep_whose_mint_refuses_mints_nothing_and_exits_1_saying_why` | `AssertionError: the intake mint writes paths that carry uncommitted edits: docs/id-watermark - commit or set them aside, then re-run (the intake mint ` | 1 failed in 4.03s |
+| the command judges the working directory whatever checkout it is given | `test_the_gate_command_judges_the_checkout_it_is_given_else_the_working_directory` | `AssertionError:   ok    plan-gate  no `single` row of this lane builds before its plan passes` | 1 failed in 2.18s |
+| given no checkout, the command judges the working directory's parent | `test_the_gate_command_judges_the_checkout_it_is_given_else_the_working_directory` | `AssertionError:   ok    plan-gate  no `single` row of this lane builds before its plan passes` | 1 failed in 2.97s |
+| a pass record's delta is not compared with the plan's line | `test_a_pass_record_whose_delta_is_not_the_plans_line_is_refused` | `assert False` | 1 failed in 3.99s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 7 commit" -->
+
+### 8.4 Group 7's items for the coordinator
+
+- **D7 proposed** (each kept as docstring prose "pending the coordinator's ruling"):
+  - IF-242: "Pure functions plus one thin read through `kitlib.git`": purity.
+    Checked: the four text calls (`items`, `has_done_when`, `changes`, `describe`)
+    reach only the registry's Done-when section reader and string normalization,
+    with no file, git, environment or write call in their closure; the claim-copy
+    read reaches git alone, through the kit's git helpers: a lossless `ls-tree`
+    listing and one `show`.
+  - IF-294: "They write no state and invoke no git": purity. Checked: the module
+    imports only `re` and the registry's front-matter parser (string and TOML
+    parsing); the static call-closure walk over the five calls flags no file, git,
+    subprocess, environment or write call; a listing's `read()` is the caller's.
+  - IF-295: "and the remedy" (the hold line's wording): only the build-output hold
+    carries it, and no test asserts it.
+  - IF-295: "It reads git and the lane's records and writes nothing": checked
+    statically through the command's closure. Git runs only as `diff`, `ls-tree`,
+    `rev-list`, `rev-parse`, `merge-base`, `diff-tree`, `show` and
+    `branch --show-current`; the process settings and git's squash message are
+    read; the only output is the step line. There is no write, rename, removal or
+    directory creation.
+  - IF-303: "The operator reads named git trees and writes nothing": checked
+    statically through the three calls' closure (the module's readers, the adoption
+    calls, the intake's disposition-section parser, the verdict module's close-shape
+    readers). Git runs only as `show`, `ls-tree`, `diff`, `log`, `rev-parse`,
+    `cat-file` and `merge-base`, git's squash message is read, and nothing is
+    written.
+  - IF-304: "It writes nothing": IF-303's closure plus the command's console set-up
+    and its one step line on standard output; no file is written.
+- **X (false of the code, dropped)**: IF-229's "`release` is the only checkpoint it
+  accepts": the command accepts the release and the stage-gate checkpoints (the
+  parser offers every checkpoint but the merge one) and refuses only the merge
+  checkpoint, as LLR-255 already states;
+  `tests/test_rejudge.py::test_stage_gate_trigger_is_filed_through_the_cli_not_at_merge`
+  files through the stage-gate checkpoint. The old cell carried the same error
+  ("rejudge --checkpoint release"); the regenerated cell is the corrected form.
+- **CLARITY cuts made**: LLR-255: "are a person's acts, so" (a rationale). LLR-264:
+  "because no overlap, an already-judged queue state and a judgement already over
+  these rows are ordinary answers" (a rationale); "the one allocator of a work-item
+  id, as one bookkeeping commit" (statements LLR-153 and LLR-151 own).
+- **MEANING corrections**: LLR-255's "the pure re-judge decision" loses "pure" (the
+  decision reads git and hashes files at the revision; SR-215 says it runs no
+  model, which stays true); its staging clause is restated from a precondition to
+  what the staging does. SR-215 states neither, so no SR is amended.
+- **SR amendments needed (the sitting's lesson)**: none. No clause added here
+  states an applies-when, a precondition, an exception or a scope narrower than
+  its parent. The checkout default, the commit default, the refusals, the prefix
+  and the range's terminal scan each add a case inside SR-215's, SR-220's,
+  SR-154's and SR-148's obligations.
+- **IF-078's planner filing its plan rows queued (slice 3, 18.2 item 3)**: the
+  owning CMP-008 row already states it. LLR-096 (the serialized dual-plan
+  disposition, SR-155): "SELECT files the children as queued specs that pass the
+  registry validator". It is driven by
+  `tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files`
+  (TC-098, which verifies LLR-096), and by
+  `tests/test_plan_artifacts.py::test_filed_rows_are_ra_compliant_queued`
+  (TC-074, the filer's row LLR-074, which says "appends registry-valid selected
+  child WIs" but not "queued"). E, no amendment: nothing for the coordinator but
+  to confirm.
+- **IF-092's unified mint restoring what it wrote on a refusal (slice 3, 18.2 item
+  3)**: no G7 row owns it, and no row states it. The mint writes in the
+  bookkeeping commit's scratch worktree, so a converter refusal of one of its rows
+  returns the refusal with nothing filed, no commit made and the checkout as it
+  was. Two candidate owners, both outside G7:
+  - **LLR-153**, the unified mint's own row (SR-174, SR-228; TC-147, whose
+    `tests/test_intake.py` is module-tagged). Proposed text: "A refusal while the
+    mint writes, a row the converter refuses among them, mints nothing: no row is
+    filed, no commit is made and the checkout is left as it was." Its test is
+    written and passes against the tree:
+    `tests/test_intake.py::test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout`
+    (in `tests_g7.py` as `PROPOSED_TESTS`, with its breakage in `cases_g7.py` as
+    `PROPOSAL_CASES`: "a row the converter refuses is skipped, the rest
+    committed"). TC-147 would state it. Cost: LLR-153 is long (4,557
+    characters) and names code throughout (`next_wi_id`,
+    `trace.read_watermark`, `context_block`, `flip_verified`,
+    `adjudication_action`, `_apply_flips`, paths), so amending it means a whole
+    scrub and a whole clause-to-test table.
+  - **LLR-151**, the shared bookkeeping commit's row (G8's, constraining IF-186),
+    as "a refusal from the step installs nothing and commits nothing". This is
+    cheaper if G8 amends LLR-151 anyway. The same test, under TC-145, would need a
+    function tag, because `tests/test_intake.py` is not TC-145's module.
+  - Or leave it unstated as the requestor's behaviour (slice 3 classed it C).
+    The coordinator's choice.
+- **Judgement to confirm**: IF-286's "An unreadable tree reads as uncovered: the
+  hold fails closed" is M on LLR-307's hold-naming-why clause ("an unreadable
+  claim, unreadable current copy, or claimed row with no current active or closed
+  specification holds naming why"). The cover read itself, at a tree git cannot
+  read, answers no cover, so the blessing stays owed ("A blessing is owed when ...
+  has no cover"). LLR-307 does not say in words that a cover git cannot read is
+  no cover. Stating it would amend a 3,537-character row and its case TC-325,
+  which names thirty-three test functions in its method text and would need a full scrub.
+- **E rows quoted, not touched**: LLR-151 (IF-229's, IF-243's and IF-244's
+  bookkeeping commit; IF-229's dirty-path refusal), LLR-210 (IF-243's
+  adjudication row), LLR-254 (IF-229's due cases and open-item suppression),
+  LLR-284 (IF-255's merge-slot read; it names code: `record_path(branch)`,
+  `git show`), LLR-303 (IF-256's overrule sync; it names code), LLR-304
+  (IF-256's migration; it names code), LLR-335 (IF-303's validation), LLR-345
+  (IF-294's record change; amended here for IF-304). A slice that amends LLR-284,
+  LLR-303 or LLR-304 must scrub it.
+- **Found, not fixed**:
+  - TC-260, untouched, names a flag in its text (`--dry-run`) and quotes the
+    prefix in backticks.
+  - TC-325 and TC-328 (LLR-307's and LLR-262's cases), untouched, name test
+    functions in their method text.
+  - LLR-262 (4,868 characters) and LLR-283 (4,378), untouched, name no code, but
+    LLR-262 quotes the log's header syntax (`# commits: before..after`).
+- **Pins**: no test pins any of the twelve bodies' prose or their cells' text or
+  shape. `tests/test_frame_context.py` lists IF-229, IF-243 and IF-244 by id only.
+  `intake.py` builds its `--help` from its whole module docstring (argparse
+  `description=__doc__`), so the help prints the three new forms and their prose
+  (the RESYNC entry's help-text sentence). `plan_gate.py` and
+  `adoption_record.py` build theirs from the first paragraph only, which is
+  unchanged. No body here has a template or dogfood twin.
+- **The complexity ratchet** (found by the builder before the commit): the
+  plan gate's unreadable-read test measured cognitive complexity 16 against
+  the ratchet's 15; its hook-side readers moved into two small module-level
+  helpers (a git reader that refuses chosen arguments, and the choice of what
+  the hook cannot read), the test's four cases unchanged; each still fails
+  against its breakage (the rows above, rerun after the change).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

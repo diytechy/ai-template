@@ -109,40 +109,32 @@ ALL-OR-NOTHING: any refusal mints nothing and restores trunk while the
 merge stands, and deterministic titles make the CLI recovery re-run
 idempotent by exact-title dedup.
 
-Contract IF-229: the release checkpoint, as a command.
-    `intake.py [--root <dir>] rejudge --checkpoint release [--rev <commit>]`
-    files, as one bookkeeping commit, one queued `rejudge` adjudication row
-    per observation test case due at the commit (HEAD by default) that has no
-    open re-judge row, and exits 0 naming how many it minted; a refusal (an
-    unresolvable commit, a dirty path inside the mint's scope, any mint
-    refusal) mints nothing, prints `intake: <reason>` to stderr and exits 1.
-    An uncommitted edit outside the mint's scope is neither committed nor
-    discarded. The release checklist names this command as a required item.
-    `release` is the only checkpoint it accepts: the merge checkpoint runs only
-    inside the merge slot, once per merged work item.
+Contract IF-229: the root option taking a directory, given before the command;
+    the re-judge command, with its required checkpoint option taking release or
+    stage-gate and its revision option taking a commit
 
-Contract IF-243: the consolidation census, as a command.
-    `intake.py [--root <dir>] consolidate [--dry-run]` prints the census's
-    candidate set, its digests and its pre-filter findings, then mints the one
-    queued `consolidate` adjudication row through the mint's bookkeeping commit
-    and exits 0; with `--dry-run` it mints nothing. When the census proposes
-    nothing it prints the census's reason and exits 0, because nothing to
-    consolidate is the healthy answer; a mint refusal prints
-    `intake: <reason>` to stderr and exits 1.
+Usage: `intake.py [--root <dir>] rejudge --checkpoint {release,stage-gate}
+[--rev <commit>]`, `_cmd_rejudge` through `mint_rejudge`. What it files, when
+it refuses and what it prints are LLR-255's.
 
-Contract IF-244: the merge-slot intake, re-run by hand.
-    `intake.py [--root <dir>] sweep [--before <sha>] [--after <sha>]
-    [--branch <label>] [--with-terminal | --merged WI-###[;WI-###]]` mints what
-    a landed merge owed, as one bookkeeping commit, idempotent by exact-title
-    dedup. A range judges the diff triggers and the merge checkpoint at
-    `--after`; `--merged` adds the closes of exactly the named rows, each
-    outcome read from the one terminal folder holding it, which is what a merge
-    made outside the slot owes, and needs a range of two different commits and
-    the `--branch` the merge landed from, whose claim the Done-when check reads
-    (a row with no claim there is named on stderr); `--with-terminal`, or no
-    range at all, judges every close on file. A `--merged` row no single
-    terminal folder holds, a `--merged` without its range or branch, or any
-    mint refusal, mints nothing and exits 1 with `intake: <reason>`.
+Contract IF-243: the root option taking a directory, given before the command;
+    the consolidation command, with its dry-run flag taking no value
+
+Usage: `intake.py [--root <dir>] consolidate [--dry-run]`, `_cmd_consolidate`
+over `consolidate.census_draft`. Nothing to consolidate is the healthy answer,
+so the census's reason is printed and the command exits 0. What it prints and
+mints is LLR-264's.
+
+Contract IF-244: the root option taking a directory, given before the command;
+    the sweep command, with its before and after options each taking a commit,
+    its branch option taking a label, and either the terminal-scan flag, taking
+    no value, or the merged option taking work-item ids joined by semicolons,
+    never both
+
+Usage: `intake.py [--root <dir>] sweep [--before <sha>] [--after <sha>]
+[--branch <label>] [--with-terminal | --merged WI-###[;WI-###]]`, `_cmd_sweep`
+over `intake_after_merge`. The named-row shape is what a merge made outside the
+slot owes. What each shape judges and when it refuses is LLR-265's.
 """
 
 from __future__ import annotations

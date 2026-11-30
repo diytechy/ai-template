@@ -45,13 +45,21 @@ Component: CMP-008
 Contracts: IF-242, IF-286, IF-326 - the seams this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-242: a spec's Done-when as comparable items. `items` / `has_done_when`
-    read a spec text; `changes` compares a claim-time text with a later one
-    and returns `("changed", claim item)` / `("added", later item)` pairs;
-    `describe` renders them as the lines the reviewer's brief and the minted
-    adjudication both quote; `claimed_text` reads the claim-time copy out of
-    git at a rev. Pure functions plus one thin read through `kitlib.git`; an
-    unreadable claim copy is None, and each caller says what that means.
+Contract IF-242: request: a specification's text; or a claim-time specification
+    text and a later one; or the changes found; or a repository root, a
+    revision, a branch and a work-item id; answer: the text's Done-when items
+    in order, or whether it has any; each claim-time item no later item
+    carries, marked changed, then each later item carrying none, marked added;
+    one quoted line per change; or the claim-time copy's text, none when it is
+    absent or cannot be read
+
+`items(text)` and `has_done_when(text)` read a spec's text; `changes(claimed,
+later)` returns `("changed", claim item)` and `("added", later item)` pairs;
+`describe(found)` renders them as the lines the reviewer's brief and the minted
+adjudication both quote; `claimed_text(root, rev, branch, wi_id)` reads the
+claim-time copy out of git at a revision. Pure functions plus one thin read
+through `kitlib.git` (pending the coordinator's ruling). Each caller says what
+an absent or unreadable claim copy means.
 
 BLESSED IN THE LANE (WI-841, operator direction 2026-10-06). A lane may edit its
 own Done-when, and an adjudicator, not a guard, blesses the change before what
@@ -66,42 +74,36 @@ reads it off a tree (a commit, or the index a hand close stages). The commit
 that edits the Done-when is never refused, and nothing here gates the test
 suite: tests are evidence.
 
-Contract IF-286: a Done-when change's blessing. `digest(wi_id, claimed,
-    current)` binds the current items, each claim-time item it only ticks or
-    evidences read as that item; `covering(root, rev)` reads every bound
-    verdict line (`DONE-WHEN: <outcome> ... digest=<d>`) under the review
-    records and every owner-ruled `done_when` digest in the decisions records,
-    at a commit or (rev None) the index; `blessing_owed(root, rev, wi_id,
-    claimed, current)` is None when nothing changed or a covering verdict or
-    ruling binds the text, else `(digest, changes)` (`blessing` also returns
-    the covering entry, for the merge-time mint); `lane_hold(root, rev,
-    base, branch, wi_ids)` is the hold reason for a lane's tree, or None. An
-    unreadable tree reads as uncovered: the hold fails closed.
-    `staged_hold(root, current_branch, trunk_name, lane_base, relinked)` is
-    the hold for the commit being made (WI-921): each claim-copy change its
-    index delta carries (`classify_delta`: any entry but a lone `A`) is
-    judged by `lane_hold` - on the claim's own branch only a close, against
-    the lane's integration base; on trunk every change, close or not,
-    against HEAD, the commit's parent; elsewhere a close, against HEAD. The
-    trunk is asked for once whenever a change is listed, so an undeclared
-    trunk refuses every listed change, and never for a delta listing none. One
-    change is not a change (WI-925): a claim copy's lone modification whose
-    staged bytes are exactly the inbound relink of the spec moves out of
-    `active/` the same delta carries, as the injected `relinked(old, new,
-    path, remap)` oracle reads it (the caller passes
-    `spec_move.exact_relink`; this module imports no script); a real edit
-    beside the relink, an unreadable blob or bytes that are not UTF-8 stay
-    a change. An index delta or a current branch git cannot read holds,
-    naming why; off a git work tree nothing is judged. `staged_changes(root)`
-    is `(changes, why)`, so no caller reads an unreadable delta as no
-    change. Every path the reader classifies or looks up is read losslessly
-    (`kitlib.git.git_paths`), so a path git would quote is judged like any
-    other.
+Contract IF-286: request: a work-item id with its claim-time and current
+    specification texts; or a repository root with a commit, or none for the
+    index; or a root, a commit or the index, a work-item id and the two texts;
+    or a root, a commit or the index, the lane's claim base, its branch and
+    work-item ids; or a root with readers of the current branch, the trunk's
+    name and the lane's integration base, and a relink reader; or a root alone;
+    answer: the digest binding the current items; or each digest a recorded
+    Done-when verdict or an operator ruling in that tree binds, with its
+    outcome and where it is; or none when nothing changed or a verdict or
+    ruling binds the text, else the digest and the changes, the covering entry
+    beside them for the merge-time mint; or the lane tree's hold reason, or
+    none; or the hold reason for the commit being made, or none; or the
+    claim-copy changes the index carries, with the reason they cannot be read
 
-Contract IF-326: the width every text digest is cut to. `_DIGEST_CHARS` is
-    the count of lowercase hex characters a sha256 digest keeps after its
-    `sha256:` prefix (16); `digest` cuts to it, and a module writing another
-    text digest that a verdict or ruling binds reads it here.
+`digest(wi_id, claimed, current)`; `covering(root, rev)` (rev None: the index);
+`blessing_owed(root, rev, wi_id, claimed, current)`, and `blessing`, which also
+returns the covering entry for the merge-time mint; `lane_hold(root, rev, base,
+branch, wi_ids)`; `staged_hold(root, current_branch, trunk_name, lane_base,
+relinked)` (WI-921), judging each change `classify_delta` lists through
+`lane_hold`, a spec move's relink read by the injected `relinked(old, new,
+path, remap)` oracle (WI-925; the caller passes `spec_move.exact_relink`, so
+this module imports no script); `staged_changes(root)` answers `(changes,
+why)`; every path is read through `kitlib.git.git_paths`. What each answers and
+holds is LLR-307's.
+
+Contract IF-326: request: nothing; answer: the count of lowercase hex
+    characters a text digest keeps after its sha256 prefix, sixteen
+
+`_DIGEST_CHARS` holds the width; `digest` cuts to it, and a module writing
+another text digest that a verdict or ruling binds reads it here.
 """
 
 import hashlib
