@@ -42,8 +42,11 @@ Contract IF-294: request: an adoption block's parsed data and where it sits; or
 `record_ids(data, where)` return `(value, refusal)`; `row_refusal(specs,
 adopted, disposed)` judges a caller-supplied listing of `(relpath, read)`
 entries; `record_change(parents, record, request, moved, close, invalid)` takes
-one `(record, request)` pair per parent. They write no state and invoke no git.
-LLR-335 owns the eligibility rule and LLR-345 the commit rule they serve.
+one `(record, request)` pair per parent. They write no state and invoke no git
+themselves; the `read` a caller supplies in the listing may (the adoption
+record's validation supplies one that reads a spec out of a commit's tree with
+`git show`). LLR-335 owns the eligibility rule and LLR-345 the commit rule they
+serve.
 """
 
 import re

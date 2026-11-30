@@ -5862,7 +5862,7 @@ creation and environment change.
 | IF-175 | nothing in the verdict module writes | every public call's closure: no write call; the only write-shaped words, `commit`, are a passed-checks record's check-set value, not a git subcommand | true |
 | IF-242 | the Done-when readers: pure, plus one git read | the four text calls' closures: string normalization only; the claim-copy read reaches git alone | true |
 | IF-295 | the plan gate reads git and the lane's records, writes nothing | the command's closure: no write call; the only write-shaped word, `branch`, is `branch --show-current`, a read | true |
-| IF-294 | the adoption calls write no state, invoke no git | the five calls' closures: no flagged call | true |
+| IF-294 | the adoption calls write no state, invoke no git | the five calls' closures: no flagged call. The walk missed the caller-supplied reader: the listing's judgement calls the `read` of each entry its caller hands it, and the adoption record's validation hands one that runs `git show` (review round 1, section 24.8) | true of the calls themselves; false transitively, so the prose is qualified (24.8) |
 | IF-303 | the adoption record's calls read named trees, write nothing | the three calls' closures: no write call; the one write-shaped word, `commit`, is `cat-file commit` | true |
 | IF-304 | the adoption record's command writes nothing | the command's closure (IF-303's and the console set-up): no write call | true |
 | IF-245 | the codex result read removes its scratch file | read in the code: the codex adapter's result read deletes the file it created (the plain and opencode adapters create none) | true |
@@ -6187,7 +6187,7 @@ The spec stays in `docs/work/queued/` until slice 5 (D8).
 | # | Ruling | Applied |
 |---|---|---|
 | 1 | D7 (section 18): all 19 granted as plain docstring prose outside the body, "pending the coordinator's ruling" removed; 18.1's checks satisfy the condition for the purity and read-only clauses; IF-245's cleanup granted despite its untagged test (hygiene no consumer relies on, not worth putting LLR-026 and TC-026 before a sitting) | The 17 markers holding the 19 clauses are removed from thirteen scripts and the status page's header; each clause now reads as ordinary prose. Six prose paragraphs were re-wrapped where removing a marker joined two lines past 79 characters (the adoption record, the adoption calls, the dispute grammar, the verdict readers, the plan gate, the re-judge decision); no word but the markers changed |
-| 2 | SR amendments (19.3), text only, each SR `Accepted` and drifting: SR-154's acceptance criteria as proposed; SR-243's candidate in its criteria; SR-231's route condition in its requirement. SR-208: no amendment; LLR-246's "a delta git cannot read is reported as no move" withdrawn from the row and kept as plain docstring prose beside IF-196's body, saying plainly that an unreadable delta reads as no status move and is refused in the marked arm only by the claim half's listing line; the coordinator records the fail-open in the queue-drill hand-off; LLR-246's table and TC-241's text re-checked | SR-154 (criteria 2,047 to 2,111): "the declared consent surface's presence, holding at least one entry, is what turns managed selection on — absent, or holding no entry, managed selection is off and no row is resolved; present with an entry, exactly one row resolves per in-process phase and tier". SR-243 (criteria 1,073 to 1,180): after "A session started from the shared checkout, a detached checkout, or an unclaimed branch writes its log without a shared commit." it gains "A claim that cannot be read establishes no claimed work, so its session's log is written without a commit." SR-231 (requirement 498 to 565): "run only from a claimed lane worktree on an entry the agent registry resolves and the enable list names, and read success only from ...". LLR-246 (3,738 to 3,686) no longer states the unread delta; its clause-to-test table (section 9.2) marks the clause withdrawn and every other clause driven as before. TC-241 (method 2,748 to 2,675; expected 1,346 to 1,289) no longer states it. The held-status module's docstring gains, after IF-196's paragraph: "An unreadable delta currently reads as no status move: the status-move readings answer no move when git cannot read the delta. In the marked arm such a commit is refused only by the claim half's listing line, which lists the same diff against the same base; nothing ties the two reads together." The test that drove the withdrawn clause, `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move` (shown red in 9.3), is removed with it: a TC-241 test asserting the fail-open would keep it an obligation by another route, and the code change the coordinator records will reverse it. The rulings check is 24.2 |
+| 2 | SR amendments (19.3), text only, each SR `Accepted` and drifting: SR-154's acceptance criteria as proposed; SR-243's candidate in its criteria; SR-231's route condition in its requirement. SR-208: no amendment; LLR-246's "a delta git cannot read is reported as no move" withdrawn from the row and kept as plain docstring prose beside IF-196's body, saying plainly that an unreadable delta reads as no status move and is refused in the marked arm only by the claim half's listing line; the coordinator records the fail-open in the queue-drill hand-off; LLR-246's table and TC-241's text re-checked | SR-154 (criteria 2,047 to 2,111): "the declared consent surface's presence, holding at least one entry, is what turns managed selection on — absent, or holding no entry, managed selection is off and no row is resolved; present with an entry, exactly one row resolves per in-process phase and tier". SR-243 (criteria 1,073 to 1,180; 1,289 after review round 1 reworded the sentence to LLR-269's condition, 24.8): after "A session started from the shared checkout, a detached checkout, or an unclaimed branch writes its log without a shared commit." it gains "A claim that cannot be read establishes no claimed work, so its session's log is written without a commit." SR-231 (requirement 498 to 565): "run only from a claimed lane worktree on an entry the agent registry resolves and the enable list names, and read success only from ...". LLR-246 (3,738 to 3,686) no longer states the unread delta; its clause-to-test table (section 9.2) marks the clause withdrawn and every other clause driven as before. TC-241 (method 2,748 to 2,675; expected 1,346 to 1,289) no longer states it. The held-status module's docstring gains, after IF-196's paragraph: "An unreadable delta currently reads as no status move: the status-move readings answer no move when git cannot read the delta. In the marked arm such a commit is refused only by the claim half's listing line, which lists the same diff against the same base; nothing ties the two reads together." The test that drove the withdrawn clause, `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move` (shown red in 9.3), is removed with it: a TC-241 test asserting the fail-open would keep it an obligation by another route, and the code change the coordinator records will reverse it. The rulings check is 24.2 |
 | 3 | Links (19.2, item 1): LLR-270 constrains IF-247 and IF-248, both confirmed | none needed |
 | 4 | IF-092's mint restore (19.1, item 2): E on LLR-151's "a refusal from the step installs nothing and commits nothing" (the mint writes through the bookkeeping commit), no amendment to LLR-151; the held test landed, red first, tagged TC-145; TC-145's text states the clause, its code names scrubbed. IF-224's intake-mint clause (item 3): C, kept as prose | `tests/test_intake.py::test_a_row_the_converter_refuses_mints_nothing_and_leaves_the_checkout` is in the tree, carrying TC-145's function tag (the module is TC-147's); red first, below. TC-145's method (1,892 to 2,171) ends "and the unified mint, which writes through the same bookkeeping commit, is all or nothing: a refusal while it writes, a row the converter refuses among them, files nothing, commits nothing and leaves the checkout as it was", and its expected (67 to 164) reads "Satisfies SR-156's acceptance criteria through LLR-151's contract; a refusal while the mint writes files nothing, commits nothing and leaves the checkout as it was." Its code names are scrubbed: a keyword argument (the dispatcher's in-process claim "declaring the lock held"), a directory pattern (the branch's active directory), "stderr" (the error stream) and a column's internal name (its acceptance criteria). **For the coordinator:** the quoted words "a refusal from the step installs nothing and commits nothing" are group 7's proposed text, not LLR-151's current text; the row states the clause through "It performs the step and the trunk step's regeneration in a scratch worktree cut from the committed tree ... so no uncommitted edit in the checkout reaches or shapes what it commits" and "it removes the scratch worktree on success, refusal and crash", which leave the checkout as it was, but no LLR-151 sentence says in words that a step's refusal commits nothing. As ruled, LLR-151 is not amended; the E rests on those two sentences |
 | 5 | Confirmed: IF-078 as E on LLR-096; LLR-322 as the E row for IF-280's and IF-281's clauses; 19.2's items 3 to 7 as classed | none needed |
@@ -6204,7 +6204,7 @@ verifying the SR names, which that case now states:
 | SR | Its needs | Its children | The new condition's driver |
 |---|---|---|---|
 | SR-154 | SN-026, SN-024, SN-006 | LLR-044, LLR-045, LLR-046, LLR-048, LLR-081, LLR-082, LLR-344, LLR-262, LLR-313, LLR-337, LLR-336 | `tests/test_agent_route.py::test_an_empty_or_comment_only_enable_list_leaves_managed_selection_off`, tagged TC-046, which verifies SR-154 and states it (group 9) |
-| SR-243 | SN-026 | LLR-269, LLR-346 | `tests/test_session_service.py::test_an_unreadable_lane_reading_spools` (both readers), tagged TC-384, which verifies SR-243; TC-384 did not state it, so its method gains "and a claimed lane whose worktree records or claim reads cannot be read" and its expected the SR's sentence (method 762 to 835, expected 754 to 861) |
+| SR-243 | SN-026 | LLR-269, LLR-346 | `tests/test_session_service.py::test_an_unreadable_lane_reading_spools` (both readers) and, after review round 1 (24.8), `tests/test_codex_call_git.py::test_lane_ness_follows_the_written_predicate_and_the_close_first_case` (its trunk-unreadable rows), each tagged TC-384, which verifies SR-243; TC-384 did not state it, so its method gains "and a claimed lane whose worktree records or claim reads cannot be read" and its expected the SR's sentence (method 762 to 835, expected 754 to 861) |
 | SR-231 | SN-025 | LLR-306, LLR-338 | the judging turn's refusals of a route the registry does not hold and one the enable list does not name, in `tests/test_coordinator_adjudicate.py` (TC-321's module, which TC-321 states, group 5) |
 
 - **The children.** LLR-044 now states the empty-list clause SR-154 gained,
@@ -6316,3 +6316,72 @@ The sitting now also reads the three SRs (about 6,100 characters of
 requirement and criteria among them, SR-154's criteria at 2,111 the longest) and TC-145
 and TC-384 (TC-145's method 2,171); SR-154's reading beside SN-026 is the
 one item 24.2 leaves for the coordinator.
+
+### 24.8 Review round 1 (2026-11-30)
+
+The round covered the slice through `8bcf6dbcf`. Three reviewers: Sol on the
+code half (`APPROVE`, no findings), Neon (low) on the prose (`APPROVE`, no
+findings), and Sol on the registry and document half, which returned two
+MINOR findings. The coordinator adopted both. The fix is the commit that
+carries this subsection.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | IF-294's granted prose "They write no state and invoke no git" is false transitively: the listing's judgement calls the reader its caller supplies, and the adoption record's validation supplies one that runs `git show` | The adoption calls' docstring now reads "They write no state and invoke no git themselves; the `read` a caller supplies in the listing may (the adoption record's validation supplies one that reads a spec out of a commit's tree with `git show`)." Section 18.1's IF-294 line now says the closure walk missed the caller-supplied reader. Every other granted purity, read-only and "writes nothing" clause was re-checked for the same blind spot (below) |
+| 2 | SR-243's new sentence over-promised: the claim reading unions both trees, so the record still commits when the other tree establishes the claim | SR-243's added criterion now reads "A claim read that fails adds no claim: a session's log still commits with its work when the other, readable tree establishes the claim, and is written without a commit only when neither readable tree establishes it." (criteria 1,180 to 1,289), LLR-269's condition ("An unreadable claim read adds no claim; it spools only when neither readable tree establishes the linked worktree's claim"). TC-384 says the same, as its tests drive it: its method gains "a claimed lane whose worktree records cannot be read; and a claimed lane whose claim read fails in trunk's tree, with the claim held on the branch and with it closed there, or fails in both trees", and its expected "A claim read that fails adds no claim: a session in a lane whose other, readable tree establishes the claim is in claimed work and its log commits with that work, and its log is written without a commit when no readable tree establishes the claim, as when both claim reads fail or the worktree records that identify the lane cannot be read." (method 835 to 959, expected 861 to 1,095). The drivers, both tagged TC-384: `tests/test_codex_call_git.py::test_lane_ness_follows_the_written_predicate_and_the_close_first_case` (trunk unreadable with the claim on the branch: a lane; trunk unreadable with the claim closed there: none) and `tests/test_session_service.py::test_an_unreadable_lane_reading_spools` (worktree records unreadable; both claim reads failing: the log spools) |
+
+**Rule 3 for SR-243, again.** SR-243's sentence now states LLR-269's
+condition and no more, so the child neither exceeds nor contradicts it, and
+the other child, LLR-346, states nothing about claims. TC-384 verifies SR-243,
+LLR-346, LLR-269 and IF-246; its new text states only what SR-243 and
+LLR-269 state, with the worktree-records case read under LLR-269's
+"neither readable tree establishes the linked worktree's claim", as the
+coordinator confirmed (19.2, item 3).
+
+**The blind spot, re-checked.** For each granted purity, read-only and
+"writes nothing" clause, the call closure (section 18.1's walk) was searched
+for a parameter a function calls, a callable bound from the data a caller
+hands it, and a default argument that is not a constant (`callables.py`, a
+scratch driver), and each callable found was traced to what the kit's callers
+supply:
+
+| Interface | Clause | Callables and defaults in the closure | Result |
+|---|---|---|---|
+| IF-093 | importing the station vocabulary: no call, no write | none: the module's top level is constants | true |
+| IF-308 | the parent-first judgement writes nothing | none called; one default, the carrier suffixes, a module constant | true |
+| IF-296 | the act derivation writes nothing | the prompt loader's strict check raises the exception class its caller passes; the carrier suffixes default, a constant | true |
+| IF-290 | the dispute grammar: no file read, no git, no process | none | true |
+| IF-175 | the listing fold is pure | none | true |
+| IF-175 | nothing in the verdict module writes | the verdict parser every caller supplies (the review scorer's verdict parse: no flagged call), the relink oracle (the spec move's exact relink: bytes in, no flagged call) and the close test's own blob reader (`git cat-file blob`) | true |
+| IF-242 | the Done-when readers: pure, plus one git read | none | true |
+| IF-294 | the adoption calls write no state, invoke no git | the listing entries' `read`, which the adoption record's validation supplies as a `git show` of a named tree | false transitively; qualified (finding 1) |
+| IF-295 | the plan gate reads git and the lane's records, writes nothing | the lane walk's rule (the gate's own rider, inside the walk), the verdict parser (as above) and the relink rewrite's target (the spec move's own) | true |
+| IF-303 | the adoption record reads named git trees, writes nothing | the close test (the verdict module's, with the exact-relink oracle and its `git cat-file` blob reader), the listing readers (`git show` of a named tree) | true: every supplied callable reads a named tree and none writes |
+| IF-304 | the adoption record's command writes nothing | IF-303's, and the lane walk's rule (its own) | true |
+
+The checks, with the fix's changes in the tree and the generated views
+regenerated (`trunk_step.py --regen`):
+
+- `astsame.py af48c5cdd`: `same with docstrings removed: 33`, `DIFFERENT:
+  []`; the RESYNC entry holds as written (the adoption calls build no help
+  text, and the qualified statement stays a granted one).
+- `trace.py --root . --strict`: exit 0, `interface coverage: 239
+  interface(s): 239 through a constraining design row, 0 through a
+  constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`; no call-form advisory and no stale form cell;
+  `Traceability: SN=31 SR=141 LLR=382 TC=459 orphans=0 integrity=0
+  verified-mechanized=134 verified-demonstrated=7 verified-vouched=0 drafts=8
+  budgets=4 budget-findings=0 components=4 component-findings=0
+  interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.`
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1094 work item(s), 969 done (89%), 37 cancelled, graph acyclic).`
+- `scripts/check_resync.py --root .`: exit 0, `check_resync: OK, 33 shipped
+  path(s) changed; entry anchored at
+  af48c5cdd286ddfed200e6adf76f641a165099a8`.
+- SR-243's and TC-384's new text scanned for code names and the
+  requirement-form rules' words: none; SR-243's requirement keeps one
+  `shall`.
+- The tests: the modules holding TC-384's tests, the adoption modules' tests
+  and rule 5's whole-tree set: 32 modules, `-n 6`: `1319 passed, 1 skipped, 15 warnings in 522.89s (0:08:42)`.
+<!-- fig: cmd="callables.py; astsame.py af48c5cdd; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the round's modules>" rev="the worktree at 8bcf6dbcf with the round 1 fix, before its commit" -->
