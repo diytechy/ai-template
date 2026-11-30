@@ -10,33 +10,68 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
 (WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
 are merged, with the rows beside them (through WI-1085). The interface
-coverage and repeat checks fail `trace.py --strict` on trunk. Seventeen
-adjudication sittings have run; the seventeenth (WI-1095, eleventh
-session) blessed all 72 of F-5 slice 2's amendments. Every interface is
-reached through a constraining design row and no spine row differs from
-its recorded copy; LLR-581 to 584 and TC-691 to 694 are `Drafted`, held
-for F-5's slice 5.
-Eleventh session: F-5's slice 2 merged and its sitting (WI-1095) run and
-closed; slice 3 building. Next: F-5's slices 3 to 5, each merged and
+coverage and repeat checks fail `trace.py --strict` on trunk. Eighteen
+adjudication sittings have run; the eighteenth (WI-1096, twelfth session)
+blessed 40 of F-5 slice 3's 44 amendments and left LLR-238, TC-233,
+LLR-239 and TC-234 owed (WI-1097 answers them). Every interface is reached
+through a constraining design row; LLR-581 to 584 and TC-691 to 694 are
+`Drafted`, held for F-5's slice 5.
+Twelfth session: the queue's consistency check (§3.8); F-5's slice 3
+merged and its sitting (WI-1096) run and closed; WI-1097 filed; slice 4
+building. Next: WI-1097, then F-5's slices 4 and 5, each merged and
 adjudicated in turn. **Start at §0.**
 
-## 0. Resume here (2026-11-29, eleventh session, first checkpoint)
+## 0. Resume here (2026-11-30, twelfth session, first checkpoint)
 
 Trunk `refactor_again` is clean at this hand-off's commit. Drill
 worktrees are open on D:; **first run `git log --oneline -5` and
 `git status --short` in each**, and treat uncommitted work as unreviewed
 (finish it from the brief, or discard it and redo the step). The briefs
-are in the eleventh session's scratchpad (below). The eighth to eleventh
+are in the twelfth session's scratchpad (below). The eighth to twelfth
 sessions ran from `C:\Projects`, not the repository root, at the
 operator's wish; end every command that `cd`s into the repository with
 `cd /c/Projects`, or the session's working directory moves and the
 repository's root files load. **A builder can outlive a `/clear`:** the
-eleventh session found the tenth's slice 2 builder still running, listed
-by `ListAgents` as its own sub-agent, and `SendMessage` resumed it; a
-ninth-session builder (WI-1083's) committed while the tenth's re-launched
-one ran beside it. Before re-launching a builder, check whether the old
-one is still running (`ListAgents`, the worktree's file times, its
-processes).
+eleventh and twelfth sessions each found the previous session's slice
+builder still running, listed by `ListAgents` as its own sub-agent, and
+`SendMessage` resumed it; a ninth-session builder (WI-1083's) committed
+while the tenth's re-launched one ran beside it. Before re-launching a
+builder, check whether the old one is still running (`ListAgents`, the
+worktree's file times, its processes).
+
+Done in the twelfth session (details in §10): the operator's
+consistency check of the queue (§2, §3.8; WI-1034 folded into WI-1032
+and WI-1033, WI-1033 given the drill's reviewer routes); prose reviews
+moved to Neon low (§6); F-5's slice 3 ruled, reviewed in two rounds and
+merged; the eighteenth sitting (WI-1096) run and closed; WI-1097 filed;
+slice 4 launched.
+
+- **F-5 slice 3 merged** `56264177d` (regen `f1c3a01e6`; smoke `4206
+  passed, 3 skipped`): 96 CMP-006 bodies, IF-075, IF-312's cell and six
+  CMP-008 bodies cut to their forms; 22 design rows and 22 cases amended;
+  49 new tests. Record `slice-3.md`, its section 22 the coordinator's
+  rulings (23 D7 granted, each checked true of the code; IF-089's "no
+  I/O" refused as false, with every docstring and comment that repeated
+  it; LLR-058 loses "protected"; LLR-158 narrowed; IF-196's four clauses
+  to slice 4). Review: round 1 Sol (two halves) and Neon low each one
+  MINOR, the same (LLR-001's judging clause), fixed `e0b43bf7c`; round 2
+  both APPROVE.
+- **The eighteenth sitting, WI-1096** (filed `368b77aa7`, 44 tokens,
+  152,829 characters, Neon high 324 s): 38 MEANING+BLESS, 2 CLARITY, 4
+  MEANING (LLR-238, TC-233, LLR-239, TC-234: their frame-crossing
+  condition, which SR-201 and SR-202 do not state). Verdict `67773adb0`,
+  recorded `9fd8dcddb`, re-acceptance `5f8e32a6f` (seq 213, 40 rows),
+  closed `af48c5cdd` with WI-1097 filed.
+- **WI-1097** (`docs/work/queued/WI-1097-sr-201-202-frame-scope.md`):
+  SR-201 and SR-202 state SR-191's applies-when, text only; the
+  coordinator chose this over removing the restriction, since the code
+  already cites SR-191. Critique (Sol, Neon low) at this checkpoint; then
+  a quick build, review, merge, and the next sitting re-sits the six rows.
+- **F-5 slice 4 building** (fresh builder, brief `brief-1025-s4.md`,
+  branch fast-forwarded to `af48c5cdd`): CMP-008's own bodies, IF-271 to
+  IF-275, IF-179's cell and body, plus the carried items (IF-196 through
+  LLR-246, IF-078 and IF-092, IF-248's false clause, IF-247 and LLR-270,
+  the smoke membership's 26 places). Record `slice-4.md`.
 
 Done in the eleventh session: F-5's slice 2 reviewed in three rounds and
 merged, the seventeenth sitting (WI-1095, all 72 rows) run and closed,
@@ -172,6 +207,24 @@ Not filed from the tenth session, for WI-1018's list or a later row
   migration) and IF-247 could be linked to LLR-270 in a later row; TC-341
   drives its "tick inside the window" through the keep-warm lease, not the
   dispatcher's tick.
+
+Not filed from the twelfth session (for §3.8's R2, the acceptance briefs
+and acts): an amended `Founded` row, and a row the delta removes, reach
+none of the acceptance walk's three readers, so no sitting sees them
+(F-5 slice 3's LLR-158 ruling and its builder's finding; LLR-158 is now
+narrowed to the states the readers take).
+
+Scratch tools, the twelfth session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/bc4213ea-3230-4e85-b10d-2ef8fe50f234/scratchpad`,
+which may be cleared): a copy of the eleventh's tools, `build_review.py`
+now addressing Neon low, and new: `queue-check-sweep.md` (§3.8's table),
+`checks-1025s3.md`, the review folders `rev1025s3/` (code and docs
+halves, `record-summary.md`, `findings-r1.md`) and `rev1025s3r2/`,
+`brief-1025-s4-top.md` and `brief-1025-s4.md` (slice 4's brief),
+`crit10/` (WI-1097's critique), and under `sit/` the eighteenth sitting's
+`WI-1096-adjudicate-18th-sitting.md`, `preface-1096-src.md` (with a note
+to the adjudicator), `deliverable-1096.md`, `close_1096.py`,
+`act-1096.txt`, `act-reaccepts-1096.txt` and `spec-dry-18s3.md`.
 
 Scratch tools, the eleventh session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/4894603d-4866-47d0-85a0-5289cb4f44e3/scratchpad`,

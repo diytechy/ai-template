@@ -46,6 +46,10 @@ and the four rows stand as they are.
 - **S5.** No state, boundary or code change.
 - **S6.** Needs WI-1096 (closed): the sitting whose verdict this answers.
 
+Critiqued 2026-11-30 (Sol one MINOR, adopted: the row is confined to the
+two SR cells; Neon low APPROVE with no finding;
+`docs/reviews/2026-11-30-scope-critiques/WI-1097.md`).
+
 ## Done-when
 
 - [ ] SR-201 and SR-202 each state that they apply where the project's
@@ -54,8 +58,9 @@ and the four rows stand as they are.
       so that LLR-238's and LLR-239's "only where the frame declares a
       crossing" is the parent's own condition. Text only: both stay
       `Accepted` and drift, owed to the next sitting with LLR-238, LLR-239,
-      TC-233 and TC-234. No other cell or row changes, unless a check below
-      shows one disagrees with the new wording (say which and why).
+      TC-233 and TC-234. No other cell or row changes in this row: a row
+      the check below finds disagreeing with the new wording is described
+      in the Deliverable and scoped separately before anything changes it.
 - [ ] The wording is checked against the code's condition (an empty set of
       declared crossings silences both reports) and against SR-191's ("a
       project declaring no frame is vacuous"): where they differ (a frame
