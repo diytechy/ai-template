@@ -303,6 +303,31 @@ def test_competing_ambient_credentials_never_reach_the_retained_launch(
     assert not set(COMPETING) & set(envs[0])
 
 
+def test_a_retained_launch_never_consults_the_callers_environment(
+    tmp_path, monkeypatch
+):
+    """The caller hands the retained call an environment of its own; the
+    launch runs under the prepared launch's environment, composed from the
+    ambient one, so neither the caller's own name nor its token value reaches
+    it.
+
+    Implements: TC-330
+    """
+    _token_file(tmp_path, monkeypatch, text=PLAIN)
+    envs = []
+    kept = _plan(tmp_path, monkeypatch)
+    call = sk._call(
+        tmp_path, "ANTHROPIC", kept, sk._launch(sk._claude_stream(10), envs=envs)
+    )
+    call.env = {
+        "CALLER_ONLY_1025": "from-the-caller",
+        "CLAUDE_CODE_OAUTH_TOKEN": "caller",
+    }
+    sk.svc.act(call)
+    assert "CALLER_ONLY_1025" not in envs[0]
+    assert envs[0]["CLAUDE_CODE_OAUTH_TOKEN"] == PLAIN
+
+
 @pytest.mark.parametrize(
     # The token account's own token variable is declared by no route either:
     # only the launch carries it, read from the file at launch.
@@ -807,6 +832,28 @@ def test_the_runner_resolves_after_the_template_substitution(tmp_path, monkeypat
         "claude", (tmp_path / "runners").as_posix() + "/{model}/" + runner.name, 1
     )
     _registry(tmp_path, template=template)
+    prepared = sk.svc.prepare_launch(
+        tmp_path, sk._route(tmp_path), sk._account(tmp_path, TOK)
+    )
+    assert os.path.normcase(prepared.executable) == os.path.normcase(str(runner))
+
+
+def test_a_runner_named_with_a_directory_part_resolves_against_the_root(
+    tmp_path, monkeypatch
+):
+    """The template names its runner by a path relative to the repository
+    root; run from another working directory, the prepared executable is the
+    runner under the root.
+
+    Implements: TC-330
+    """
+    _token_file(tmp_path, monkeypatch, text=PLAIN)
+    runner = _shim(tmp_path / "runners", "v1")
+    template = sk.TEMPLATES["ANTHROPIC"].replace("claude", "runners/" + runner.name, 1)
+    _registry(tmp_path, template=template)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
     prepared = sk.svc.prepare_launch(
         tmp_path, sk._route(tmp_path), sk._account(tmp_path, TOK)
     )

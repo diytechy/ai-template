@@ -22,52 +22,51 @@ Component: CMP-008
 Contracts: IF-245, IF-266 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-245: the per-CLI adapter surface. `adapter_for(argv)` returns the
-    adapter for the executable `argv[0]` names (claude, codex or opencode by
-    basename prefix, case-insensitive), else the plain adapter. Every adapter
-    carries `cli` (its name, "" for the plain one) and five calls:
-    `prepare(argv)` returns `(argv, scratch)` with the CLI's structured-output
-    flags added once (codex `--json` and an `--output-last-message` temp file,
-    whose path is `scratch`; opencode `--format json`); `final_text(stream,
-    scratch, code)` returns the session's result text and removes the scratch
-    file; `raw_usage(stream)` returns the CLI's usage-bearing events as a JSON
-    array whose members are the CLI's own lines, byte for byte, or "" when it
-    emitted none (claude's raw usage is the whole result event line verbatim;
-    the line carries result text, so the log writer redacts header values);
-    `usage(stream)` returns the usage record, one dict with exactly the keys
-    of `USAGE_KEYS` for every CLI: the OpenTelemetry GenAI usage names pinned
-    by `OTEL_SEMCONV`, input counted inclusive of cached input, the derived
-    `fresh-input-tokens`, `cost-usd`, `raw-usage`, `usage-scope`, and the
-    `cli` and `semconv` columns, a count the CLI does not report being ""
-    (never 0); `context(stream, env, session_id)` returns
-    `(session_id, used, window, pct)`, the context occupancy of the session's
-    LATEST model request, each field "" where the CLI does not report it.
-    The adapter reads the environment the call composed and never selects,
-    replaces or infers an account home. The account home variables are an
-    adapter fact (WI-798): `HOME_VARIABLES` per CLI (claude
-    `CLAUDE_CONFIG_DIR`, codex `CODEX_HOME`, opencode `XDG_DATA_HOME` and
-    `OPENCODE_CONFIG`, gemini `GEMINI_CLI_HOME`), `home_env(cli, home)` their
-    values for one home, `cli_named(executable)` the CLI an executable
-    launches, and `TOKEN_VARIABLES` the variable a token-account CLI reads its
-    long-lived token from (claude `CLAUDE_CODE_OAUTH_TOKEN`).
-    The Claude Code transcript reader: `claude_session(home, session_id)`
-    reads the one session its caller names under the Claude home `home`
-    (`<home>/projects/*/<id>.jsonl` and its `<id>/subagents/` transcripts
-    and metas, never writing there) and returns a `SessionRead`: the
-    session's own invocation, then each sub-agent's by depth and id, each
-    with its identity, its final messages (each message id counted once, at
-    its last record) and its open last message's id (a last message with no
-    stop record, unless a sub-agent's finish notice in the session's
-    transcripts was written at or after it); the refusals
-    (`TranscriptRefused`, naming the file and the field of a shape outside
-    the closed one, `TRANSCRIPT_TYPES` the record types it knows); and the
-    transcripts named absent. `transcript_usage(messages)` returns the usage
-    record of a run of counted messages, scoped `contribution`.
-    `CLAUDE_RESULT_COUNTS_SUBAGENTS` states whether a `claude -p` result's
-    usage already includes its sub-agents' (it does not). `claude_home(env)`
-    is the ambient Claude home (the claude home variable when `env` sets
-    it, else `~/.claude`), and `transcript_time(value)` the one parse of a
-    transcript timestamp (an aware datetime, or None).
+Contract IF-245: request: a launch's argument list; an executable's name; a
+    runner and an account home; a Claude home and one session's identity; a run
+    of counted transcript messages; an environment; or a transcript timestamp;
+    answer: the adapter for the runner the argument list launches, else the
+    plain adapter, carrying its runner's name (empty for the plain one) and
+    answering: the argument list prepared with its runner's structured-output
+    flags, and a scratch path or none; from a captured stream, a scratch path
+    and an exit code, the session's result text; from a stream, the runner's
+    usage-bearing events as a JSON array of its own lines, or empty when there
+    are none, and the usage record, one set of columns for every runner (the
+    runner, the convention pin, the provider, the response model, the
+    conversation, the inclusive input, cache-read, cache-write, output and
+    reasoning counts, the fresh input, the cost, the usage scope and the raw
+    usage), each count a number or empty; and, from a stream, an environment
+    and a session identity, the latest request's session identity, context
+    used, context window and percent, each empty where the runner does not
+    report it; or the runner an executable launches, or none; or the runner's
+    account-home variables with their values for that home; or the variable a
+    token-account runner reads its long-lived token from; or one session's
+    read: the session's own invocation and each sub-agent's, each with its
+    identity, its final messages and its open last message's identity, then the
+    refusals, each naming a file and a field, and the transcripts named absent;
+    or the usage record of the run, scoped to a contribution; or whether a
+    print-mode result's usage already counts its sub-agents'; or the ambient
+    Claude home; or the timestamp as an aware instant, or none
+
+The calls: `adapter_for(argv)`, and on each adapter `cli`, `prepare(argv)` ->
+`(argv, scratch)`, `final_text(stream, scratch, code)`, `raw_usage(stream)`,
+`usage(stream)` (the columns of `USAGE_KEYS`, pinned by `OTEL_SEMCONV`) and
+`context(stream, env, session_id)` -> `(session_id, used, window, pct)`;
+`HOME_VARIABLES` per CLI (claude `CLAUDE_CONFIG_DIR`, codex `CODEX_HOME`,
+opencode `XDG_DATA_HOME` and `OPENCODE_CONFIG`, gemini `GEMINI_CLI_HOME`: each
+CLI's own variables), `home_env(cli, home)`, `cli_named(executable)` and
+`TOKEN_VARIABLES` (claude `CLAUDE_CODE_OAUTH_TOKEN`). The transcript reader:
+`claude_session(home, session_id)` -> `SessionRead` (Claude Code's layout:
+`<home>/projects/*/<id>.jsonl` and its `<id>/subagents/` transcripts and
+metas), `TranscriptRefused`, `TRANSCRIPT_TYPES`, `transcript_usage(messages)`,
+`CLAUDE_RESULT_COUNTS_SUBAGENTS` (a `claude -p` result's usage does not include
+its sub-agents', as probed), `claude_home(env)` (the claude home variable, else
+`~/.claude`) and `transcript_time(value)`, the one parse of a transcript
+timestamp. What each answers when is stated by LLR-266, LLR-267, LLR-268,
+LLR-347, LLR-348, LLR-352, LLR-353 and LLR-354.
+
+Reading the codex result removes its scratch file (pending the coordinator's
+ruling).
 
 Contract IF-266: retained-call compaction observations. `compaction(stream,
 env, session_id)` returns an empty mapping for other runners; codex returns

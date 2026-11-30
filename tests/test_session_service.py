@@ -275,6 +275,38 @@ def test_a_runner_exception_is_accounted_then_reraised(tmp_path):
     assert metrics["usage-status"] == "unavailable"
 
 
+@pytest.mark.usefixtures("hooked")
+def test_a_template_that_cannot_be_built_is_refused_before_anything_is_accounted(
+    tmp_path, monkeypatch
+):
+    """A command template the launch cannot split (an unclosed quote) raises
+    before the call is accounted or launched, so the call step records no log
+    for it, in the iteration directory or the spool, and commits nothing."""
+    committed, ran = [], []
+    monkeypatch.setattr(svc.agent_common, "commit_telemetry", _capture(committed))
+
+    def runner(argv, root, timeout, **kwargs):
+        ran.append(argv)
+        return 0, "", False
+
+    call = svc.Call(
+        root=tmp_path,
+        role="CRITIQUE",
+        template='agent "unclosed',
+        model="m",
+        runner=runner,
+    )
+    metrics = {}
+    with pytest.raises(ValueError):
+        svc.act(call, metrics)
+    assert metrics == {}
+    with pytest.raises(ValueError):
+        svc.call(call)
+    assert ran == [] and committed == []
+    assert _call_logs(tmp_path / "docs" / "iteration") == []
+    assert _call_logs(_spool(tmp_path)) == []
+
+
 # --- record: one writer (TC-265) ------------------------------------------------
 
 
@@ -464,6 +496,20 @@ def test_a_call_outside_a_lane_spools_its_log_and_commits_nothing(
     assert path.parent == _spool(tmp_path)
     assert report == {"path": path, "spooled": True, "committed": False, "refusal": ""}
     assert committed == []
+
+
+@pytest.mark.usefixtures("hooked")
+def test_outside_a_lane_a_callers_log_directory_is_not_used(tmp_path, monkeypatch):
+    """The primary checkout is no lane: a log directory the caller names is
+    not used there, the log goes to the spool and nothing is committed."""
+    committed = []
+    monkeypatch.setattr(svc.agent_common, "commit_telemetry", _capture(committed))
+    out = svc.act(_plain_call(tmp_path))
+    path = svc.record(
+        out, svc._call_row(out.metrics, "COMPLETED"), iter_dir=tmp_path / "logs"
+    )
+    assert path.parent == _spool(tmp_path)
+    assert not (tmp_path / "logs").exists() and committed == []
 
 
 def test_the_shipped_gitignore_template_ignores_the_spool(tmp_path):

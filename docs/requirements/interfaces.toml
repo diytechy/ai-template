@@ -2804,7 +2804,32 @@ rationale = """Each provider runner differs in the flags that make it emit struc
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "USAGE_KEYS, OTEL_SEMCONV; adapter_for(argv) -> adapter; adapter methods; HOME_VARIABLES, TOKEN_VARIABLES; cli_named(executable), home_env(cli, home), claude_session(home, session_id), transcript_usage(messages), TranscriptRefused, TRANSCRIPT_TYPES, CLAUDE_RESULT_COUNTS_SUBAGENTS, claude_home(env), transcript_time(value)"
+data = """
+request: a launch's argument list; an executable's name; a
+runner and an account home; a Claude home and one session's identity; a run
+of counted transcript messages; an environment; or a transcript timestamp;
+answer: the adapter for the runner the argument list launches, else the
+plain adapter, carrying its runner's name (empty for the plain one) and
+answering: the argument list prepared with its runner's structured-output
+flags, and a scratch path or none; from a captured stream, a scratch path
+and an exit code, the session's result text; from a stream, the runner's
+usage-bearing events as a JSON array of its own lines, or empty when there
+are none, and the usage record, one set of columns for every runner (the
+runner, the convention pin, the provider, the response model, the
+conversation, the inclusive input, cache-read, cache-write, output and
+reasoning counts, the fresh input, the cost, the usage scope and the raw
+usage), each count a number or empty; and, from a stream, an environment
+and a session identity, the latest request's session identity, context
+used, context window and percent, each empty where the runner does not
+report it; or the runner an executable launches, or none; or the runner's
+account-home variables with their values for that home; or the variable a
+token-account runner reads its long-lived token from; or one session's
+read: the session's own invocation and each sub-agent's, each with its
+identity, its final messages and its open last message's identity, then the
+refusals, each naming a file and a field, and the transcripts named absent;
+or the usage record of the run, scoped to a contribution; or whether a
+print-mode result's usage already counts its sub-agents'; or the ambient
+Claude home; or the timestamp as an aware instant, or none"""
 version = "v1"
 status = "Drafted"
 notes = """source - the module imports no kit sibling; the only files it touches are the codex last-message temp file it creates and removes, and a codex rollout file it reads by exact thread id under the launch's CODEX_HOME. It also reads the Claude Code transcripts and metas of the one session its caller names under the ambient Claude home, and never writes there."""
@@ -2814,7 +2839,32 @@ rationale = """Every role that makes a model call needs the same launch, account
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "Call (including wi and resume), Outcome; act -> Outcome or BlackoutRefused or HooksOffRefused; call(between, report) -> Outcome; through_blackout(launch) -> Outcome; record(report) -> path; spool_dir(root); lane_branch(root); lane_wis(root); is_call_log(name) -> bool; CALL_LOG_RE (its stamp group); record writes to the primary spool without a commit outside a claimed lane and reports whether its log was spooled, committed, or refused; call_succeeded(outcome) -> bool; keep plan, version, warmer and route_runner(entry)"
+data = """
+request: a call: its repository root and role, the route's
+command template with its model and prompt, the route's provider, tier and
+route identity, the source event, the attempt identity and any further log
+attribution, the launch environment, the wall and idle deadlines, the
+console line renderer, whether it is attached to the terminal, an optional
+stand-in for the launch, an optional retained session it resumes or mints,
+an optional thread it resumes unretained, whether it is bounded to one
+turn, and the work item an adjudication is for; then, to record it, the
+outcome with the caller's log row and optionally its log directory, a
+raw-stream directory and name, a session and a label, and a report to fill;
+or, for the call step, a call with an optional step to run between launch
+and record and a report to fill; or a launch to retry; or a repository
+root, alone or with its retention settings; or a file name; answer: the
+call's outcome: the root, the exit code, the result text, the deadline that
+ended it, if any, the whole captured stream and the call's accounting; or a
+refusal inside the blackout window, a refusal of a checkout whose commit
+hooks are not on, or a refusal of a command template that cannot be built
+or of a call naming both a retained session and a thread; then the written
+log's path, with the report filled with that path, whether the log was
+spooled or committed and the commit's refusal text, empty for none; or the
+call step's outcome; or the launch's answer once the window lets it run; or
+the primary checkout's spool directory, the claimed lane's branch or none,
+the lane's claimed work items, or the dispatcher's keep-warm or none; or
+whether the name is a standard call's log name: call, the invocation
+identity, then the date and time"""
 version = "v1"
 status = "Drafted"
 notes = """source - the session log and its telemetry commit are written through the shared primitives' writer, and the raw stream to the untracked run-logs directory a caller names."""
@@ -3090,7 +3140,28 @@ rationale = "The loop and coordinator need one request shape for the retention p
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "AdjudicationRequest(route, scope, account); route_runner(entry); prepare_launch(root, row, account) -> Prepared; launch_env/entry_env; cli_version; compose_env; probe_env; refuse_competing; launch_credential(account); signin_status(root, account); require_signin"
+data = """
+request: an adjudication request: the repository root, the
+brief class, the selected route row or none, the work item, the role
+(adjudicate when none), the operator's prompt-template overrides (none for
+the shipped templates), the wall deadline in seconds (7200 when none), the
+scope a review round is kept under (empty for an adjudication) and the
+account its entry names (none for the ambient login); or a repository root
+and an account, optionally with a route row, an environment and a
+status-command runner; or an account; or a repository root, a route row and
+an account, or a repository root, a registry and an entry; or a prepared
+launch; or an ambient environment and a prepared launch; answer: the
+retained session the call launches under, or none where retention does not
+cover it; or the account's readiness: ambient, signed in, missing or
+unknown; or the account's launch credential, its runner's token variable
+and the token, or nothing for an ambient entry or a login account; or the
+launch environment of an unretained launch, or none to inherit the ambient
+one; or the prepared launch: its family, template, model and tier, the
+route's and the account's declared pairs, the credential, the account
+home's variables and one absolute executable; or the runner's version line,
+empty when it cannot be read; or the probe environment; or the retained
+launch's environment, or none when it sets nothing; each refusal a sign-in
+refusal naming the account or the runner and why"""
 version = "v1"
 status = "Drafted"
 notes = "source - the request is planned but not launched here; a retained account-home reading other than signed-in raises before a lease or home is created. The act turn is a second request from scripts/coordinator_adjudicate and uses its verdict-bound brief class."
