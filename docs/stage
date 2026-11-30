@@ -39,4 +39,4 @@ per-phase = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Imp
 per-phase-live = 1=DevStg-LLReqs;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Impl
 drafted = 8
 fingerprint = sha256:1492bae9b5f1fb2d6d89808d09af06d60d8a23c400e2b899cadad52348ff4897
-# computed 2026-11-30 (as-of 7569a3cc9)
+# computed 2026-11-30 (as-of aa503bf7d)
