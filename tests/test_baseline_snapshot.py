@@ -1184,6 +1184,30 @@ def test_an_accepted_NEED_or_STAKEHOLDER_without_its_anchor_is_unanchored(tmp_pa
     ), findings
 
 
+def test_a_claiming_row_the_record_does_not_hold_is_unanchored_never_drifted(tmp_path):
+    """Drift is asked only of a row the record holds: an accepted row whose
+    text moved drifts while its copy holds it, and once the copy no longer
+    holds it the same row is not drifted, has no drifted cells, and is
+    reported unanchored instead."""
+    root = _seeded(tmp_path)
+    sid, row = _first_row_at(root, "accepted")
+    moved = dict(row, Title=row["Title"] + " (amended)")
+    held = SNAP.rows_for(SNAP.load_all(root), SR_REL, "SR-ID")
+    assert SNAP.is_drifted(SR_REL, "SR-ID", moved, held)  # passing first
+    copy = SNAP.snapshot_root(root) / SR_REL
+    head, sep, rest = copy.read_text(encoding="utf-8").partition(
+        "[requirement." + sid + "]"
+    )
+    assert sep, "fixture: the row header was not found in the copy"
+    copy.write_text(head + _rest_after_row(rest), encoding="utf-8")
+    unheld = SNAP.rows_for(SNAP.load_all(root), SR_REL, "SR-ID")
+    assert sid not in unheld
+    assert not SNAP.is_drifted(SR_REL, "SR-ID", moved, unheld)
+    assert SNAP.drifted_cells(SR_REL, "SR-ID", moved, unheld) == {}
+    found = SNAP.unanchored_findings(root)
+    assert any(sid in f and "ABSENT" in f for f in found), found
+
+
 def test_a_registry_missing_from_an_EXISTING_snapshot_is_reported(tmp_path):
     # Vacuity has exactly one state and it is "no directory". Once the directory
     # exists, a hole inside it is a gap in the record, not an empty repo.
@@ -1865,6 +1889,14 @@ def test_a_well_formed_act_ledger_parses_in_file_order():
     assert SNAP.acts_problems("") == [] and SNAP.parse_acts(None) == []
 
 
+def test_each_ledger_entry_carries_the_day_its_act_was_taken(tmp_path, monkeypatch):
+    """Implements: TC-633"""
+    monkeypatch.setattr(SNAP, "_today", lambda: "2031-02-03")
+    root = _tree(tmp_path)
+    SNAP.copy_live(root, seed=True)
+    assert SNAP.read_acts(root)[-1]["date"] == "2031-02-03"
+
+
 def test_a_ledger_entry_may_name_the_verdict_that_ruled_it():
     """OI-100 gap 2 (WI-791): an act may name the verdict file that ruled its
     re-accepted rows. The field is optional, so every entry written before it
@@ -2283,6 +2315,22 @@ def test_the_needs_file_is_recorded_by_its_canonical_path(tmp_path):
     assert not any(c.endswith(".md") for c in copied), copied
 
 
+def test_a_needs_copy_on_the_markdown_carrier_reads_as_present(tmp_path):
+    """A needs file on the legacy markdown carrier is recorded on that carrier,
+    and the unanchored rule reads its copy as present, so no registry is
+    reported missing from the record."""
+    root = _tree(tmp_path)
+    (root / SNAP.NEEDS_REL).unlink()
+    needs_md = root / "docs" / "requirements" / "stakeholder-needs.md"
+    needs_md.write_bytes(_NEEDS_MD.encode("utf-8"))
+    SNAP.copy_live(root, seed=True)
+    record = SNAP.snapshot_root(root) / "docs" / "requirements"
+    assert (record / "stakeholder-needs.md").is_file()
+    assert not (record / "stakeholder-needs.toml").exists()
+    found = SNAP.unanchored_findings(root)
+    assert not [f for f in found if "stakeholder-needs" in f], found
+
+
 def test_a_legacy_entry_parses_unchanged_and_names_no_copy_set():
     """Implements: TC-400"""
     assert SNAP.parse_acts(_GOOD_ACT) == [
@@ -2596,7 +2644,7 @@ def test_SEVEN_kept_rows_are_ALL_named_with_none_cut_off(tmp_path):
     """The owed list is the work a person goes through; a capped list hides the
     rows past the cap.
 
-    Implements: TC-240
+    Implements: TC-240, TC-400
     """
     a, *seven = _ids("SR-ID", 8)
     seeded = _block("SR-ID", a, "Drafted", "Row A") + "".join(
@@ -2700,6 +2748,20 @@ def test_a_REMOVED_accepted_row_is_KEPT_until_an_act_retires_it(tmp_path):
     proc = _snapshot_cli(root, "--reaccepts", r)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert _copy_of(root, SR_REL) == (root / SR_REL).read_bytes()
+
+
+def test_an_act_lists_a_recorded_row_live_no_longer_carries_among_its_kept_rows(
+    tmp_path,
+):
+    """Implements: TC-400"""
+    a, r = _ids("SR-ID", 2)
+    removed = _block("SR-ID", r, "Accepted", "Row R")
+    seeded = _block("SR-ID", a, "Drafted", "Row A") + removed
+    root, _git = _git_tree(tmp_path, lambda root: _append(root, SR_REL, seeded))
+    _accept(root, SR_REL, "SR-ID", a, "Row A")
+    _rewrite(root, SR_REL, removed, "")
+    _cli_ok(root)
+    assert _last_act(root).get("kept") == [r], _last_act(root)
 
 
 def _linked_block(id_col, rid, status, interface):
@@ -2880,6 +2942,19 @@ def test_a_commit_adding_an_entry_without_kept_is_refused(tmp_path):
     assert not _naming(added, "`copied`, the"), added
     bad = ledger.read_text("utf-8") + 'kept = ["not an id"]\n'
     assert _naming(SNAP.acts_problems(bad), "`kept` holds non-ids")
+
+
+def test_the_added_entry_rule_judges_nothing_over_a_malformed_parent_ledger():
+    """An entry the commit adds without its copy set is refused over a
+    well-formed parent ledger; over a parent ledger that does not parse, which
+    the whole-ledger rule refuses, the added-entry rule judges nothing.
+
+    Implements: TC-400"""
+    text = _GOOD_ACT + "\n" + _GOOD_ACT.replace("seq = 1", "seq = 2")
+    malformed = "[[act]\nseq = 1\n"
+    assert SNAP.added_acts_problems(text, [_GOOD_ACT])  # passing first
+    assert SNAP.acts_problems(malformed)
+    assert SNAP.added_acts_problems(text, [malformed]) == []
 
 
 def test_an_act_whose_copy_does_not_read_as_the_rule_writes_NOTHING(

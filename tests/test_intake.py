@@ -378,7 +378,10 @@ def test_a_lane_flipping_a_STAKEHOLDER_NEED_is_refused_and_mints_nothing(tmp_pat
     loop may not accept needs at all), and the first-acceptance mint's universe
     was left at
     `SPINE_CSVS` on purpose, because widening the MINT is a separate decision
-    from widening the REFUSAL and this round made only the second."""
+    from widening the REFUSAL and this round made only the second.
+
+    Implements: TC-153
+    """
     acceptance_record = load_script("acceptance_record")
     root, before, after = amended_repo(
         tmp_path, lambda r: write_sn(r, status="Accepted")
@@ -460,7 +463,10 @@ def test_an_amended_accepted_need_mints_one_amendment_row(tmp_path):
     edits merged and minted nothing — the need reached the operator's brief with
     no meaning judgement. The dial does not filter this mint: a held rung's
     amendment is still judged, and the verdict's aftermath is where the hold
-    decides who signs."""
+    decides who signs.
+
+    Implements: TC-153
+    """
     root, before, after = amended_repo(
         tmp_path,
         lambda r: _write_toml(
@@ -503,7 +509,10 @@ def test_an_amended_accepted_need_mints_one_amendment_row(tmp_path):
 def test_amended_accepted_assumption_and_surrogate_mint_one_row(tmp_path):
     """The assumption registry's two tiers join the amendment walk with the need
     tier (OI-100 gap 1): an accepted assumption and an accepted surrogate whose
-    statements move on one merge are one `amendment` row naming both."""
+    statements move on one merge are one `amendment` row naming both.
+
+    Implements: TC-153
+    """
     root, before, after = amended_repo(
         tmp_path,
         lambda r: _write_toml(

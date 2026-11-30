@@ -65,82 +65,63 @@ Component: CMP-006
 Contracts: IF-091, IF-129 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-091: the staged spine-amendment set, offered as a call.
-    `staged_spine_amendments(root, base, head)` returns one record per
-    accepted-text spine row amended between the two trees WITHOUT its status
-    moving — `{"registry", "id", "accepted": {cell: (before, after)},
-    "traced": {...}}` — and `AMENDMENT_CSVS` names the registries and id
-    columns that walk covers: the requirement, design and test tiers, the need
-    tier and the assumption registry's two tiers (OI-100, WI-791). Which two trees is a parameter, so the same call answers
-    the index-against-HEAD question and the commit-against-commit one. It
-    classifies and stops: which traced cells oblige an act is the caller's
-    ruling, not this module's. A new row is not an amendment, a row whose
-    status moved is a deliberate call this does not second-guess, and any
-    missing git context degrades to `[]` rather than raising.
-    THE SAME WALK ANSWERS THE ACCEPTANCE-ACT QUESTIONS (operator ruling 2026-09-01).
-    `staged_acceptance_acts(root, base, head)` returns the rows that CROSSED into
-    an acceptance claim or arrived already making one — precisely the set the
-    amendment reader exempts, over the WIDER `ACCEPTANCE_ACT_CSVS` universe that
-    adds the SN tier — and `staged_drafted_rows` returns the rows a lane
-    added, amended, or moved into `Drafted`. `lane_acceptance_refusal(root, base, head)`
-    words the refusal of a delta writing the acceptance record with no act a
-    verdict could back, or None. It fails CLOSED on an unreadable
-    snapshot delta, the opposite pole from its readers' silent degrade, because
-    a refusal is where the conservative direction belongs. All four share
-    `_spine_row_sides`, so no reader can be the only one that sees a row.
-    `merge_acceptance_refusal(root, base, head, metas, *, trunk)`
-    is the merge slot's one call: every lane's acts through
-    `backed_act_refusal` - each backed by a recorded verdict over its own rows
-    (operator ruling 6, 2026-10-07) - a record written with no act through
-    `lane_acceptance_refusal`, and, when any claimed row in `metas` records a
-    scope, the flips through its first-acceptance scope besides, and its
-    re-acceptances — read from the act ledger entries the delta added — through
-    `reaccept_scope_refusal`, which refuses by name every re-accepted row
-    outside the `Adjudicates` scope of the amendment rows the lane claims. A
-    held rung is the lane rule's (`held_status`, IF-196), not this call's.
-    THE RECORD AS THE LANDING RULES READ IT (WI-1045). `landing_rules`
-    reads the record through these, and through IF-129's two, and nothing
-    else of this module: `_spine_rows_at(root, prefix, registry, id_col)`,
-    a tier's live rows at a tree, `{}` where the tree lists no carrier;
-    `_tier_reads(root, prefix, registry, id_col, under="")`, each carrier of
-    a tier the tree lists, as `(path, rows, failure)`;
-    `_snapshot_copy_rows(root, rev, registry, id_col)` -> `(rows, failure)`,
-    the record's copy of that tier, `(None, None)` when the tree lists none
-    and a failure naming the copy, the revision and whether it cannot be read
-    or does not parse; `_reaccepted_added(root, base, head)` ->
-    `(entries, failure)`, the act-ledger entries `head` adds over `base` in
-    file order, or the failure naming the ledger, the revision and which;
-    `_tier_of(row id)` -> `(registry, id column)` or `(None, None)`;
-    `PARENT_FIRST_CSVS`, the need, requirement, design and test tiers;
-    `_commit_parents(root, rev, question, first=False)` -> `(parents,
-    lines)`, a commit's parents read off its object, an unreadable one a
-    line; `_empty_tree(root)`, the empty tree's id, or None off git. Each
-    reads git and writes nothing.
-Contract IF-129: the ONE cell-comparison basis.
-    `split_changed_cells(registry_path, id_col, before_row, live_row)` returns
-    `{"accepted": {cell: (before, after)}, "traced": {cell: (before, after)}}`
-    for a single row, excluding the id column (a join key, not content) and
-    `Status` (the flip the caller is asking about) structurally, at the callee.
-    Every reader of "what changed on this row" joins here, so the staged
-    amendment guard and a snapshot comparison cannot disagree about which cells
-    are content or which half of the remainder arms an act. The dependency runs
-    one way only: nothing in this module imports the readers that call it.
-    `accepted_text_digest(registry_path, id_col, row)` is the row's
-    judged-text identity on the same basis: `sha256:` and 16 lowercase hex
-    over the row's nonempty cells `spine_cell_class` classes accepted and its
-    nonempty routed traced cells (`record_rows.routed_cells`), the id column
-    and `Status` excluded, serialized as sorted JSON. So a carrier change, an
-    empty cell against an absent one, a status move or a move of a traced cell
-    no adjudicator judges leaves it unchanged, and any accepted cell's or
-    routed link's move changes it.
-WHAT LEFT, AND WHERE (WI-1045). The rules the coordinator's landing runs on
-top of this comparison live in `landing_rules.py` (CMP-008, IF-308's home):
-the ruling sync (WI-790), the parent-first commit judgement and the trunk
-mint's settled-amendment filter and held-act arms. They read this module
-through IF-091's readers and IF-129's two, and the import runs one way. What
-stays here is the spine's: the two-tree comparison, the mirror rules, the
-merge slot's acceptance-act refusal and the judged-text identity its readers
-share.
+Contract IF-091: request: a repository root and two of its trees, each the
+    index or a commit, with, for the merge slot, the lane's claimed rows and
+    the commit it lands on, and, for a landing rule's read, one tree with a
+    tier's registry and id column, two trees, a row id or one commit; answer:
+    one record per row amended with its status standing at Accepted, holding
+    its registry, its id and its moved accepted and traced cells, each with its
+    before and after; one record per drafted row the delta added or amended,
+    holding its registry, its id, whether it was added or amended and its
+    changed cells; the merge slot's refusal text, or none when the lane may
+    merge; and, for the landing rules, a tier's rows at a tree, read from the
+    first of its carriers that reads, example rows left out, none where none
+    does; each listed carrier of a tier with its rows or why it failed; the
+    record's copy of a tier, none where the tree lists no copy, or a failure
+    naming the copy, the revision and whether it cannot be read or does not
+    parse; the act-ledger entries one tree adds over another, in file order, or
+    a failure naming the ledger, the revision and which; the registry and id
+    column a row id's prefix names, or none; the need, requirement, design and
+    test tiers; a commit's parents, or a line naming the commit or parent that
+    cannot be read; and the empty tree's id, or none off git
+
+IF-091's calls, by name: `staged_spine_amendments(root, base, head)` and
+`staged_drafted_rows(root, base, head)` (the intake mint's),
+`merge_acceptance_refusal(root, base, head, metas, *, trunk)` (the merge slot's
+one call, which reads `staged_acceptance_acts`, `lane_acceptance_refusal`,
+`backed_act_refusal` and `reaccept_scope_refusal` inside the record), and the
+landing rules' reads `_spine_rows_at(root, prefix, registry, id_col)`,
+`_tier_reads(root, prefix, registry, id_col, under="")`,
+`_snapshot_copy_rows(root, rev, registry, id_col)`, `_reaccepted_added(root,
+base, head)`, `_tier_of(row id)`, `PARENT_FIRST_CSVS`, `_commit_parents(root,
+rev, question, first=False)` and `_empty_tree(root)`. `AMENDMENT_CSVS` and
+`ACCEPTANCE_ACT_CSVS` name the walk's two universes. What each answers when is
+LLR-158's; the scope arms are LLR-278's; a held rung is the lane rule's
+(`held_status`, IF-196). The readers read git and write nothing, and the tier
+lookup and the constant read nothing at all (pending the coordinator's ruling:
+a docstring exception).
+
+Contract IF-129: request: a registry, its id column and one row's two sides, or
+    a registry, its id column and one row; answer: the row's changed cells
+    split into an accepted half and a traced half, each cell with its before
+    and after, the id and the status never among them; or the row's judged-text
+    identity, the sha256 prefix and sixteen lowercase hex characters
+
+IF-129's two calls: `split_changed_cells(registry_path, id_col, before_row,
+live_row)` and `accepted_text_digest(registry_path, id_col, row)`, which
+classes cells by `spine_cell_class` and takes the routed links from
+`record_rows.routed_cells`. The comparison basis is LLR-158's and the identity
+LLR-359's. The identity's input is serialized as sorted JSON (pending the
+coordinator's ruling: a docstring exception). The dependency runs one way:
+nothing in this module imports the readers that call it.
+
+WHAT LEFT, AND WHERE (WI-1045). The rules the coordinator's landing runs on top
+of this comparison live in `landing_rules.py` (CMP-008, IF-308's home): the
+ruling sync (WI-790), the parent-first commit judgement and the trunk mint's
+settled-amendment filter and held-act arms. They read this module through
+IF-091's readers and IF-129's two, and the import runs one way. What stays here
+is the spine's: the two-tree comparison, the mirror rules, the merge slot's
+acceptance-act refusal and the judged-text identity its readers share.
 
 TEXT THEN ACT (WI-806) is a separate judgement with its own module,
 `text_then_act.py` (WI-892), which shares `_commit_parents`, the per-commit

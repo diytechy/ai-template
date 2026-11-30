@@ -285,6 +285,31 @@ def test_staged_spine_amend_with_a_status_move_is_silent(tmp_path):
     assert "SNAPSHOT DRIFT" not in proc.stderr
 
 
+def test_only_a_row_accepted_on_both_sides_is_an_amendment(tmp_path):
+    """The amendment reader reports a row whose text moved while it read
+    Accepted on both sides; a row drafted on both sides whose text moved is no
+    amendment, and the drafted-row reader reports it instead.
+
+    Implements: TC-153"""
+    run_git = _init_spine_repo(tmp_path)
+    ar = load_script("acceptance_record")
+    _sr_at(tmp_path, run_git, _sr_row("the amended text"), message="amend")
+    accepted = ar.staged_spine_amendments(tmp_path, "HEAD~1", "HEAD")
+    assert [(a["id"], list(a["accepted"])) for a in accepted] == [
+        ("SR-001", ["Requirement"])
+    ]
+    _sr_at(tmp_path, run_git, _sr_row("a draft", status="Drafted"), message="withdraw")
+    _sr_at(
+        tmp_path,
+        run_git,
+        _sr_row("the draft, amended", status="Drafted"),
+        message="amend the draft",
+    )
+    assert ar.staged_spine_amendments(tmp_path, "HEAD~1", "HEAD") == []
+    drafted = ar.staged_drafted_rows(tmp_path, "HEAD~1", "HEAD")
+    assert [(r["id"], r["act"]) for r in drafted] == [("SR-001", "amended")]
+
+
 def test_staged_child_amend_needs_its_own_flip_not_the_parents(tmp_path):
     # A row's Status answers for its OWN cells (operator ruling 2026-08-17m):
     # amending an LLR and flipping the LLR ITSELF in the same commit is the
@@ -481,6 +506,27 @@ def test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal(tmp_
     assert "Requirement" in amended[0]["changed"]
 
 
+def test_the_drafted_row_reader_walks_the_spine_three_alone(tmp_path):
+    """The walk's default universe is the requirement, design and test-case
+    registries, so the drafted-row reader reports a drafted requirement a delta
+    adds and not a drafted need beside it.
+
+    Implements: TC-153"""
+    run_git = _init_spine_repo(tmp_path)
+    ar = load_script("acceptance_record")
+    needs = tmp_path / "docs" / "requirements" / "stakeholder-needs.toml"
+    needs.write_text(
+        _NEED_TOML.format("a drafted need").replace("Accepted", "Drafted"),
+        encoding="utf-8",
+    )
+    drafted = (
+        'SR-002,New req,SN-001,"fresh","why","ac",,C,Test,Drafted,1,,hat.MAINTAINER\n'
+    )
+    _sr_at(tmp_path, run_git, _sr_row(), drafted, message="author two rows")
+    rows = ar.staged_drafted_rows(tmp_path, "HEAD~1", "HEAD")
+    assert [(r["id"], r["act"]) for r in rows] == [("SR-002", "added")], rows
+
+
 def test_the_lane_refusal_names_every_act_and_the_snapshot_write(tmp_path):
     """Implements: TC-153"""
     # The refusal a merging lane actually reads. It must be ACTIONABLE — each
@@ -510,6 +556,29 @@ def test_the_lane_refusal_names_every_act_and_the_snapshot_write(tmp_path):
     assert "Leave the rows `Drafted`" in refusal  # the remedy, not just the verdict
     # The passing half of the same fixture: the AUTHORING commit is admitted.
     assert ar.lane_acceptance_refusal(tmp_path, "HEAD~2", "HEAD~1") is None
+
+
+def test_a_lane_recording_no_scope_is_judged_by_its_acts_and_copies_alone():
+    """With no recorded scope the copies are judged against the acted rows and
+    nothing else: a copy no acted row authorizes is refused without any scope
+    wording, and matching copies pass whatever rows the lane accepted; a
+    recorded scope's refusal carries that scope's wording.
+
+    Implements: TC-153"""
+    ar = load_script("acceptance_record")
+    sr = "docs/requirements/system-requirements.toml"
+    llr = "docs/requirements/low-level-requirements.toml"
+    snap = ar.SNAPSHOT_DIR + "/"
+    acts = [{"id": "SR-001", "registry": sr}]
+    acted = {"accept": {"SR-001": sr}, "reaccept": {}}
+    widened = (acts, ["rewrote " + snap + sr, "rewrote " + snap + llr], None)
+    refusal = ar.adjudication_acceptance_refusal(None, acted, widened)
+    assert refusal and "snapshot WIDENED to " + llr in refusal, refusal
+    assert "Adjudicates" not in refusal and "OUTSIDE" not in refusal, refusal
+    exact = (acts, ["rewrote " + snap + sr], None)
+    assert ar.adjudication_acceptance_refusal(None, acted, exact) is None
+    scoped = ar.adjudication_acceptance_refusal(frozenset({"SR-002"}), acted, exact)
+    assert "SR-001 is OUTSIDE `Adjudicates` scope (SR-002)" in scoped, scoped
 
 
 # --- WI-380: the §A5.1 accepted-vs-traced cell split ---------------------------
@@ -789,6 +858,34 @@ def test_staged_spine_amendments_expose_the_traced_half_for_adjudication(tmp_pat
     assert amendments[0]["accepted"] == {}
     assert amendments[0]["traced"] == {"SN-Refs": ("SN-001", "SN-009")}
     assert ct.staged_spine_findings(tmp_path) == []
+
+
+def test_the_comparison_basis_compares_neither_the_id_nor_the_status():
+    """One comparison of a row's two sides leaves out its id column and its
+    status cell, and returns every other cell that differs, each with its
+    before and after, in the half the one cell classifier puts it in.
+
+    Implements: TC-153"""
+    ar = load_script("acceptance_record")
+    before = {
+        "SR-ID": "SR-001",
+        "Status": "Drafted",
+        "Requirement": "the old text",
+        "SN-Refs": "SN-001",
+    }
+    after = {
+        "SR-ID": "SR-002",
+        "Status": "Accepted",
+        "Requirement": "the new text",
+        "SN-Refs": "SN-009",
+    }
+    split = ar.split_changed_cells(
+        "docs/requirements/system-requirements.toml", "SR-ID", before, after
+    )
+    assert split == {
+        "accepted": {"Requirement": ("the old text", "the new text")},
+        "traced": {"SN-Refs": ("SN-001", "SN-009")},
+    }
 
 
 _NEED_TOML = (
@@ -1524,3 +1621,27 @@ def test_the_walks_readers_return_no_rows_where_git_cannot_answer(tmp_path):
     assert ar.staged_spine_amendments(tmp_path) == []
     assert ar.staged_acceptance_acts(tmp_path, "HEAD", None) == []
     assert ar.staged_drafted_rows(tmp_path) == []
+
+
+def test_an_unread_record_delta_refuses_the_lane_while_the_readers_return_no_rows(
+    tmp_path,
+):
+    """Where the delta under the record's directory cannot be read, the lane's
+    acceptance refusal, and the merge slot's call that words it, refuse rather
+    than read it as a delta that wrote nothing; the three row readers return no
+    rows over the same unreadable range, and a readable delta that writes
+    nothing draws no refusal.
+
+    Implements: TC-153"""
+    run_git = _init_spine_repo(tmp_path)
+    ar = load_script("acceptance_record")
+    missing = "no-such-revision"
+    refusal = ar.lane_acceptance_refusal(tmp_path, missing, "HEAD")
+    assert refusal and "is unknowable; nothing was merged" in refusal, refusal
+    merged = ar.merge_acceptance_refusal(tmp_path, missing, "HEAD", [], trunk="HEAD")
+    assert merged and "is unknowable; nothing was merged" in merged, merged
+    assert ar.staged_spine_amendments(tmp_path, missing, "HEAD") == []
+    assert ar.staged_acceptance_acts(tmp_path, missing, "HEAD") == []
+    assert ar.staged_drafted_rows(tmp_path, missing, "HEAD") == []
+    _sr_at(tmp_path, run_git, _sr_row("reworded"), message="a text change")
+    assert ar.lane_acceptance_refusal(tmp_path, "HEAD~1", "HEAD") is None

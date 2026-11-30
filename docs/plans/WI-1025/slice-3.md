@@ -3865,6 +3865,725 @@ restored in the same process):
    and `tests/test_accepted_risk.py` (the interface, writer and accepted-risk
    modules are in `SLOW_MODULES`).
 
+## 9. Group 8: the acceptance record and the baseline snapshot
+
+### 9.1 The bodies
+
+#### IF-091 (call, CMP-006; LLR-158) in `project-trajectory/scripts/acceptance_record.py`
+
+Old body:
+
+    the staged spine-amendment set, offered as a call.
+    `staged_spine_amendments(root, base, head)` returns one record per
+    accepted-text spine row amended between the two trees WITHOUT its status
+    moving — `{"registry", "id", "accepted": {cell: (before, after)},
+    "traced": {...}}` — and `AMENDMENT_CSVS` names the registries and id
+    columns that walk covers: the requirement, design and test tiers, the need
+    tier and the assumption registry's two tiers (OI-100, WI-791). Which two trees is a parameter, so the same call answers
+    the index-against-HEAD question and the commit-against-commit one. It
+    classifies and stops: which traced cells oblige an act is the caller's
+    ruling, not this module's. A new row is not an amendment, a row whose
+    status moved is a deliberate call this does not second-guess, and any
+    missing git context degrades to `[]` rather than raising.
+    THE SAME WALK ANSWERS THE ACCEPTANCE-ACT QUESTIONS (operator ruling 2026-09-01).
+    `staged_acceptance_acts(root, base, head)` returns the rows that CROSSED into
+    an acceptance claim or arrived already making one — precisely the set the
+    amendment reader exempts, over the WIDER `ACCEPTANCE_ACT_CSVS` universe that
+    adds the SN tier — and `staged_drafted_rows` returns the rows a lane
+    added, amended, or moved into `Drafted`. `lane_acceptance_refusal(root, base, head)`
+    words the refusal of a delta writing the acceptance record with no act a
+    verdict could back, or None. It fails CLOSED on an unreadable
+    snapshot delta, the opposite pole from its readers' silent degrade, because
+    a refusal is where the conservative direction belongs. All four share
+    `_spine_row_sides`, so no reader can be the only one that sees a row.
+    `merge_acceptance_refusal(root, base, head, metas, *, trunk)`
+    is the merge slot's one call: every lane's acts through
+    `backed_act_refusal` - each backed by a recorded verdict over its own rows
+    (operator ruling 6, 2026-10-07) - a record written with no act through
+    `lane_acceptance_refusal`, and, when any claimed row in `metas` records a
+    scope, the flips through its first-acceptance scope besides, and its
+    re-acceptances — read from the act ledger entries the delta added — through
+    `reaccept_scope_refusal`, which refuses by name every re-accepted row
+    outside the `Adjudicates` scope of the amendment rows the lane claims. A
+    held rung is the lane rule's (`held_status`, IF-196), not this call's.
+    THE RECORD AS THE LANDING RULES READ IT (WI-1045). `landing_rules`
+    reads the record through these, and through IF-129's two, and nothing
+    else of this module: `_spine_rows_at(root, prefix, registry, id_col)`,
+    a tier's live rows at a tree, `{}` where the tree lists no carrier;
+    `_tier_reads(root, prefix, registry, id_col, under="")`, each carrier of
+    a tier the tree lists, as `(path, rows, failure)`;
+    `_snapshot_copy_rows(root, rev, registry, id_col)` -> `(rows, failure)`,
+    the record's copy of that tier, `(None, None)` when the tree lists none
+    and a failure naming the copy, the revision and whether it cannot be read
+    or does not parse; `_reaccepted_added(root, base, head)` ->
+    `(entries, failure)`, the act-ledger entries `head` adds over `base` in
+    file order, or the failure naming the ledger, the revision and which;
+    `_tier_of(row id)` -> `(registry, id column)` or `(None, None)`;
+    `PARENT_FIRST_CSVS`, the need, requirement, design and test tiers;
+    `_commit_parents(root, rev, question, first=False)` -> `(parents,
+    lines)`, a commit's parents read off its object, an unreadable one a
+    line; `_empty_tree(root)`, the empty tree's id, or None off git. Each
+    reads git and writes nothing.
+
+New form (the generated cell, joined): request: a repository root and two of its trees, each the index or a commit, with, for the merge slot, the lane's claimed rows and the commit it lands on, and, for a landing rule's read, one tree with a tier's registry and id column, two trees, a row id or one commit; answer: one record per row amended with its status standing at Accepted, holding its registry, its id and its moved accepted and traced cells, each with its before and after; one record per drafted row the delta added or amended, holding its registry, its id, whether it was added or amended and its changed cells; the merge slot's refusal text, or none when the lane may merge; and, for the landing rules, a tier's rows at a tree, read from the first of its carriers that reads, example rows left out, none where none does; each listed carrier of a tier with its rows or why it failed; the record's copy of a tier, none where the tree lists no copy, or a failure naming the copy, the revision and whether it cannot be read or does not parse; the act-ledger entries one tree adds over another, in file order, or a failure naming the ledger, the revision and which; the registry and id column a row id's prefix names, or none; the need, requirement, design and test tiers; a commit's parents, or a line naming the commit or parent that cannot be read; and the empty tree's id, or none off git
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the staged spine-amendment set, offered as a call." | C | leaves the body; what the seam is |
+| "`staged_spine_amendments(root, base, head)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns one record per accepted-text spine row amended between the two trees" | F | stays: the form; the answer's first kind: one record per amended row |
+| "WITHOUT its status moving" | B | M, LLR-158: "A row is an amendment only when both its sides read the one status whose row text is accepted" |
+| "— `{"registry", "id", "accepted": {cell: (before, after)}, "traced": {...}}` —" | F | stays: the form; the record's shape, in words |
+| "and `AMENDMENT_CSVS` names the registries and id columns that walk covers:" | S | a binding name: docstring prose outside the body; a constant's name |
+| "the requirement, design and test tiers, the need tier and the assumption registry's two tiers" | B | M, LLR-158: "The amendment reader walks the acceptance-act set itself rather than a second list" |
+| "(OI-100, WI-791)." | C | leaves the body; open-item and work-item citations |
+| "Which two trees is a parameter, so the same call answers the index-against-HEAD question and the commit-against-commit one." | B | M, LLR-158: "between two trees its caller names, so the same walk answers the index against the checked-out commit and one commit against another" |
+| "It classifies and stops: which traced cells oblige an act is the caller's ruling, not this module's." | C | leaves the body; who decides what a traced change owes; the record's traced half is in the form |
+| "A new row is not an amendment," | B | M, LLR-158: "the amendment reader (the rows whose accepted text moved, a new row never among them)" |
+| "a row whose status moved is a deliberate call this does not second-guess," | B | M, LLR-158: "a row whose status moved is a deliberate call the walk does not second-guess" |
+| "and any missing git context degrades to `[]` rather than raising." | B | M, LLR-158: "Where git cannot answer, the walk yields nothing, so the three row readers return no rows rather than raising" |
+| "THE SAME WALK ANSWERS THE ACCEPTANCE-ACT QUESTIONS (operator ruling 2026-09-01)." | C | leaves the body; a heading and a ruling citation |
+| "`staged_acceptance_acts(root, base, head)`" | S | a binding name: docstring prose outside the body; the call's name; it is read inside the record, never across the seam |
+| "returns the rows that CROSSED into an acceptance claim or arrived already making one" | B | M, LLR-158: "the acceptance-act reader (the rows that crossed into an acceptance claim, or arrived already making one)" |
+| "— precisely the set the amendment reader exempts," | B | M, LLR-158: "The set one reader exempts is the set another reports, minus the de-acceptances" |
+| "over the WIDER `ACCEPTANCE_ACT_CSVS` universe that adds the SN tier" | B | M, LLR-158: "The acceptance-act set is those three plus the needs registry's need tier and the assumptions registry's two tiers (assumptions and surrogates), and the acceptance-act reader walks it" |
+| "— and `staged_drafted_rows` returns the rows a lane added, amended, or moved into `Drafted`." | B | M, LLR-158: "the drafted-row reader (the rows a lane authored below acceptance, which the first-acceptance mint is raised over)" |
+| "`lane_acceptance_refusal(root, base, head)`" | S | a binding name: docstring prose outside the body; the call's name; read inside the merge slot's call |
+| "words the refusal of a delta writing the acceptance record with no act a verdict could back, or None." | B | A-T, LLR-158 gains "the lane's acceptance refusal instead refuses when the record's delta cannot be read, so an unread delta never reads as one that wrote nothing, and it refuses a lane that writes the record with no acceptance act behind it, naming each file the lane wrote."; driven by `tests/test_integrate_admission.py::test_a_lane_that_writes_the_acceptance_snapshot_is_refused`; the lane writing the record with no act; tagged TC-153 (TAGS) |
+| "It fails CLOSED on an unreadable snapshot delta, the opposite pole from its readers' silent degrade," | B | A-N, LLR-158 (the clause added for the record written with no act, its first half); driven by `tests/test_trajectory_staged.py::test_an_unread_record_delta_refuses_the_lane_while_the_readers_return_no_rows`; breakage: an unreadable delta read as a delta that wrote nothing |
+| "because a refusal is where the conservative direction belongs." | C | leaves the body; rationale |
+| "All four share `_spine_row_sides`, so no reader can be the only one that sees a row." | B | M, LLR-158: "One two-tree walk feeds every reader that asks what a spine delta did" |
+| "`merge_acceptance_refusal(root, base, head, metas, *, trunk)` is the merge slot's one call:" | S | a binding name: docstring prose outside the body; the call's name and signature; who calls it is the row's requestors cell |
+| "every lane's acts through `backed_act_refusal` - each backed by a recorded verdict over its own rows" | B | M, LLR-158: "so the merge slot requires each acceptance act, including one on a need, to have a recorded verdict that judges its own rows" |
+| "(operator ruling 6, 2026-10-07)" | C | leaves the body; a ruling citation |
+| "- a record written with no act through `lane_acceptance_refusal`," | B | A-T, LLR-158 (the clause added for the record written with no act, its second half); driven by `tests/test_integrate_admission.py::test_a_lane_that_writes_the_acceptance_snapshot_is_refused`; tagged TC-153 (TAGS) |
+| "and, when any claimed row in `metas` records a scope, the flips through its first-acceptance scope besides," | B | E, LLR-278: "applies the additional adjudication bounds whenever any claimed row records a scope, including a mixed lane" |
+| "and its re-acceptances — read from the act ledger entries the delta added — through `reaccept_scope_refusal`, which refuses by name every re-accepted row outside the `Adjudicates` scope of the amendment rows the lane claims." | B | E, LLR-278: "is refused by name before the first-acceptance judgement runs" |
+| "A held rung is the lane rule's (`held_status`, IF-196), not this call's." | C | leaves the body; which other seam judges a held rung |
+| "THE RECORD AS THE LANDING RULES READ IT (WI-1045). `landing_rules` reads the record through these, and through IF-129's two, and nothing else of this module:" | C | leaves the body; a heading, a citation and which caller reads what |
+| "`_spine_rows_at(root, prefix, registry, id_col)`, a tier's live rows at a tree, `{}` where the tree lists no carrier;" | F | stays: the form; an answer kind; its name kept as docstring prose (S) |
+| "`_tier_reads(root, prefix, registry, id_col, under="")`, each carrier of a tier the tree lists, as `(path, rows, failure)`;" | F | stays: the form; an answer kind; its name kept as docstring prose (S) |
+| "`_snapshot_copy_rows(root, rev, registry, id_col)` -> `(rows, failure)`, the record's copy of that tier, `(None, None)` when the tree lists none and a failure naming the copy, the revision and whether it cannot be read or does not parse;" | F | stays: the form; an answer kind with its refusal; its name kept as prose (S) |
+| "`_reaccepted_added(root, base, head)` -> `(entries, failure)`, the act-ledger entries `head` adds over `base` in file order, or the failure naming the ledger, the revision and which;" | F | stays: the form; an answer kind with its refusal; its name kept as prose (S) |
+| "`_tier_of(row id)` -> `(registry, id column)` or `(None, None)`;" | F | stays: the form; an answer kind; its name kept as prose (S) |
+| "`PARENT_FIRST_CSVS`, the need, requirement, design and test tiers;" | F | stays: the form; an answer kind (a constant's value); its name kept as prose (S) |
+| "`_commit_parents(root, rev, question, first=False)` -> `(parents, lines)`, a commit's parents read off its object, an unreadable one a line;" | F | stays: the form; an answer kind with its refusal; its name kept as prose (S) |
+| "`_empty_tree(root)`, the empty tree's id, or None off git." | F | stays: the form; an answer kind; its name kept as prose (S) |
+| "Each reads git and writes nothing." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity: the readers write nothing where nothing could be written; no consumer relies on it and no test drives it (slice 2's IF-199 and IF-017 kinds); two of the eight read no git at all (the tier lookup and the constant), so the clause is kept as plain prose, worded for what each does |
+
+#### IF-129 (call, CMP-006; LLR-158, LLR-359) in `project-trajectory/scripts/acceptance_record.py`
+
+Old body:
+
+    the ONE cell-comparison basis.
+    `split_changed_cells(registry_path, id_col, before_row, live_row)` returns
+    `{"accepted": {cell: (before, after)}, "traced": {cell: (before, after)}}`
+    for a single row, excluding the id column (a join key, not content) and
+    `Status` (the flip the caller is asking about) structurally, at the callee.
+    Every reader of "what changed on this row" joins here, so the staged
+    amendment guard and a snapshot comparison cannot disagree about which cells
+    are content or which half of the remainder arms an act. The dependency runs
+    one way only: nothing in this module imports the readers that call it.
+    `accepted_text_digest(registry_path, id_col, row)` is the row's
+    judged-text identity on the same basis: `sha256:` and 16 lowercase hex
+    over the row's nonempty cells `spine_cell_class` classes accepted and its
+    nonempty routed traced cells (`record_rows.routed_cells`), the id column
+    and `Status` excluded, serialized as sorted JSON. So a carrier change, an
+    empty cell against an absent one, a status move or a move of a traced cell
+    no adjudicator judges leaves it unchanged, and any accepted cell's or
+    routed link's move changes it.
+    WHAT LEFT, AND WHERE (WI-1045). The rules the coordinator's landing runs on
+    top of this comparison live in `landing_rules.py` (CMP-008, IF-308's home):
+    the ruling sync (WI-790), the parent-first commit judgement and the trunk
+    mint's settled-amendment filter and held-act arms. They read this module
+    through IF-091's readers and IF-129's two, and the import runs one way. What
+    stays here is the spine's: the two-tree comparison, the mirror rules, the
+    merge slot's acceptance-act refusal and the judged-text identity its readers
+    share.
+
+New form (the generated cell, joined): request: a registry, its id column and one row's two sides, or a registry, its id column and one row; answer: the row's changed cells split into an accepted half and a traced half, each cell with its before and after, the id and the status never among them; or the row's judged-text identity, the sha256 prefix and sixteen lowercase hex characters
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the ONE cell-comparison basis." | C | leaves the body; what the seam is |
+| "`split_changed_cells(registry_path, id_col, before_row, live_row)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns `{"accepted": {cell: (before, after)}, "traced": {cell: (before, after)}}` for a single row," | F | stays: the form; the answer's shape, in words |
+| "excluding the id column" | B | M, LLR-158: "The id column and the status cell are excluded structurally" |
+| "(a join key, not content)" | C | leaves the body; rationale |
+| "and `Status`" | B | M, LLR-158: "The id column and the status cell are excluded structurally" |
+| "(the flip the caller is asking about) structurally, at the callee." | C | leaves the body; rationale |
+| "Every reader of "what changed on this row" joins here," | B | M, LLR-158: "every other reader of what changed on a row apply the one rule the staged-amendment guard applies" |
+| "so the staged amendment guard and a snapshot comparison cannot disagree about which cells are content or which half of the remainder arms an act." | C | leaves the body; rationale |
+| "The dependency runs one way only: nothing in this module imports the readers that call it." | C | leaves the body; a fact about the module's imports, not about what crosses |
+| "`accepted_text_digest(registry_path, id_col, row)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "is the row's judged-text identity on the same basis:" | B | M, LLR-359: "A row's accepted-text digest is the identity of the text a sitting judges on it" |
+| "`sha256:` and 16 lowercase hex" | F | stays: the form; the answer's format |
+| "over the row's nonempty cells `spine_cell_class` classes accepted and its nonempty routed traced cells (`record_rows.routed_cells`), the id column and `Status` excluded," | B | M, LLR-359: "formed from its nonempty accepted cells and its nonempty adjudicated links (LLR-484), excluding its id and Status" |
+| "serialized as sorted JSON." | B | D7 proposed (docstring prose outside the body, pending the coordinator): how the identity's input is serialized: no consumer recomputes it (each reads it through this one call) and no test pins a value; the plan's design-note kind |
+| "So a carrier change, an empty cell against an absent one, a status move or a move of a traced cell no adjudicator judges leaves it unchanged, and any accepted cell's or routed link's move changes it." | B | M, LLR-359: "carrier representation and an absent versus empty cell give the same identity, a moved accepted cell or adjudicated link changes it, and a moved trace cell no adjudicator judges does not" |
+| "WHAT LEFT, AND WHERE (WI-1045). The rules the coordinator's landing runs on top of this comparison live in `landing_rules.py` (CMP-008, IF-308's home): the ruling sync (WI-790), the parent-first commit judgement and the trunk mint's settled-amendment filter and held-act arms." | C | leaves the body; history: where the landing rules moved; kept as docstring prose |
+| "They read this module through IF-091's readers and IF-129's two, and the import runs one way." | C | leaves the body; which caller reads what; kept as docstring prose |
+| "What stays here is the spine's: the two-tree comparison, the mirror rules, the merge slot's acceptance-act refusal and the judged-text identity its readers share." | C | leaves the body; what the module holds; kept as docstring prose |
+
+#### IF-123 (call, CMP-006; LLR-173, LLR-245, LLR-271) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the `last_accepted` baseline, write side and whole read side.
+    `copy_live(root, seed=False, accepts=None, reaccepts=None, verdict=None)`
+    writes into `docs/archive/last_accepted/` ONLY the registries an act
+    authorises — the seed copies the whole tree once, a refresh writes the
+    registry a `Status` move happened in, every registry `accepts` names and
+    every registry holding a row `reaccepts` names, and leaves the rest
+    byte-identical to what they were (WI-571). It writes each ROW BY ROW
+    (WI-1060, `record_rows`): the rows the act names (its acceptances and the
+    rows `reaccepts` names, a named row gone from live retired) and the rows
+    that follow live are taken byte for byte from live, and every other row
+    keeps its recorded bytes and is reported as owed in the act's summary and
+    its ledger entry (`kept`), so an act never carries a row it does not name
+    and a drifted row beside it no longer refuses it. It composes and re-reads
+    every copy before writing any, and writes nothing unless each reads as the
+    rule requires. It deletes any other-carrier copy of the same stem for a
+    registry it copies, and returns the sorted repo-relative paths written.
+    It REFUSES to create the directory without `seed=True`, and refuses an act
+    whose write set is empty while accepted text stands drifted, listing every
+    such row and cell, uncapped, rather than exiting 0 in silence.
+    `accepts` is `{registry rel: ref}`
+    (`parse_accepts` builds it from a `REGISTRY=REF` CLI value) and `reaccepts`
+    a set of row ids (`parse_reaccepts`, from comma-joined ids of the
+    `SNAPSHOT_TIERS` tiers); `verdict` is the repo path of the verdict file
+    that ruled the re-accepted rows, refused without `reaccepts` or when no
+    such file is in the tree. Before every copy, a seed included, an id naming
+    neither a live row nor a recorded one is refused, and so is any id at all
+    on a first signing, which copies the whole tree and writes no stamp. The
+    refs and re-accepted ids land in the snapshot's prose stamp, every act that
+    copied a registry appends its entry to the act ledger (IF-220), and
+    `act_summary` is the one line the CLI prints for the act. `load_all(root)`
+    parses the snapshot into
+    `{(stem, id column): {id: row}}`, returns None — never `{}` — when there is
+    no snapshot, and RAISES on a file that exists and will not parse;
+    `rows_for` is the ONE place that None collapses to `{}`. `exists`, `stamp`,
+    `is_drifted`/`drifted_cells` over accepted cells only, and
+    `unanchored_findings` complete the read side. Nothing may wire `copy_live`
+    into a freshness step: the snapshot is deliberately behind live while an
+    amendment is pending, and that lag IS the signal.
+
+New form (the generated cell, joined): request: a repository root and, for an act, whether it seeds, the registries it accepts each paired with a reference, the row ids it re-accepts and the verdict file that ruled them; or a command line's accepts or re-accepts value; or, for a read, a repository root, the record read, given tiers, or a live row with its tier's recorded rows; answer: the sorted repository-relative paths of the copies the act wrote and the one summary line that counts them and names the act's accepted references, re-accepted rows, verdict and kept rows, or a refusal naming why nothing was written; the registry-reference pairs or the row ids, or a refusal naming the malformed value; each compared tier's recorded rows by id, none when there is no record, or a refusal naming a copy that does not parse; each owing row of the given tiers with its id, why, its moved cells and the row; whether the live row's accepted text drifted from its copy, and the cells that did; and the unanchored findings
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the `last_accepted` baseline, write side and whole read side." | C | leaves the body; what the seam is |
+| "`copy_live(root, seed=False, accepts=None, reaccepts=None, verdict=None)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "writes into `docs/archive/last_accepted/` ONLY the registries an act authorises —" | B | M, LLR-245: "every registry outside the scope keeps its copy's bytes" |
+| "the seed copies the whole tree once," | B | M, LLR-173: "The first record, the seed, copies every registry whole, byte for byte" |
+| "a refresh writes the registry a `Status` move happened in, every registry `accepts` names and every registry holding a row `reaccepts` names," | B | M, LLR-245: "Its scope is each registry its accepts option names, each registry holding a row its re-accept option names, and each registry in which a row moved into an acceptance claim or arrived already claiming one" |
+| "and leaves the rest byte-identical to what they were" | B | M, LLR-245: "every registry outside the scope keeps its copy's bytes" |
+| "(WI-571)." | C | leaves the body; a work-item citation |
+| "It writes each ROW BY ROW" | B | M, LLR-245: "An act writes the copy of each registry in its scope from the previous copy and the live registry, row by row" |
+| "(WI-1060, `record_rows`):" | C | leaves the body; a citation and the helper module's name |
+| "the rows the act names (its acceptances and the rows `reaccepts` names, a named row gone from live retired)" | B | M, LLR-245: "The rows it names are those whose status it moves into acceptance, those that arrive already accepted, and those its re-accept option names; a named row the live registry no longer carries is retired" |
+| "and the rows that follow live are taken byte for byte from live," | B | M, LLR-245: "A named row takes its live bytes whole" |
+| "and every other row keeps its recorded bytes" | B | M, LLR-245: "Every other row the act does not name keeps its recorded bytes" |
+| "and is reported as owed in the act's summary and its ledger entry (`kept`)," | B | M, LLR-245: "the act's summary names each row it kept, its act-ledger entry lists them (LLR-361)" |
+| "so an act never carries a row it does not name" | C | leaves the body; a consequence the row rule above states |
+| "and a drifted row beside it no longer refuses it." | B | M, LLR-245: "A kept row does not refuse an act that writes a copy" |
+| "It composes and re-reads every copy before writing any, and writes nothing unless each reads as the rule requires." | B | M, LLR-245: "The act composes every copy before it writes any, re-reads each composed copy through the registry reader, and writes nothing - no copy, stamp or ledger entry - unless each reads as" |
+| "It deletes any other-carrier copy of the same stem for a registry it copies," | B | M, LLR-173: "an act writing a registry's copy deletes that registry's copy under its other carrier in the same act" |
+| "and returns the sorted repo-relative paths written." | B | M, LLR-245: "and returns the paths of the copies it wrote" |
+| "It REFUSES to create the directory without `seed=True`," | B | M, LLR-173: "the record is created only by the explicit seed" |
+| "and refuses an act whose write set is empty while accepted text stands drifted, listing every such row and cell, uncapped, rather than exiting 0 in silence." | B | M, LLR-245: "An act that would write no copy while some row's accepted text stands drifted is refused, naming every such row and cell with no cap" |
+| "`accepts` is `{registry rel: ref}`" | F | stays: the form; the request's accepts: registries each paired with a reference |
+| "(`parse_accepts` builds it from a `REGISTRY=REF` CLI value)" | B | M, LLR-245: "The accepts option names one or more registries, each paired with the reference the act's stamp records for it" |
+| "and `reaccepts` a set of row ids" | F | stays: the form; the request's re-accepted row ids |
+| "(`parse_reaccepts`, from comma-joined ids of the `SNAPSHOT_TIERS` tiers);" | B | M, LLR-245: "The re-accept option takes comma-separated row ids of the compared tiers" |
+| "`verdict` is the repo path of the verdict file that ruled the re-accepted rows," | F | stays: the form; the request's verdict file |
+| "refused without `reaccepts` or when no such file is in the tree." | B | M, LLR-245: "a verdict named without re-accepted rows, a path outside the repository and a path naming no file in the tree are each refused" |
+| "Before every copy, a seed included, an id naming neither a live row nor a recorded one is refused," | B | M, LLR-245: "before any copy an id that no live row of a compared tier carries and the record does not hold is refused, naming it" |
+| "and so is any id at all on a first signing," | B | M, LLR-245: "and so is any re-accepted id on the seed, a re-seed or a repair" |
+| "which copies the whole tree and writes no stamp." | C | leaves the body; the refusal's reason; the prose stamp is parsed by nothing |
+| "The refs and re-accepted ids land in the snapshot's prose stamp," | B | M, LLR-245: "The act's stamp names the re-accepted ids beside the acceptances" |
+| "every act that copied a registry appends its entry to the act ledger (IF-220)," | B | E, LLR-534: "the act ledger holds one entry for each act that copied a registry, the seed included" |
+| "and `act_summary` is the one line the CLI prints for the act." | C | leaves the body; which caller prints the summary line; the line is in the form |
+| "`load_all(root)` parses the snapshot into `{(stem, id column): {id: row}}`," | F | stays: the form; the read answer's shape, in words; its name kept as prose (S) |
+| "returns None — never `{}` — when there is no snapshot," | B | M, LLR-173: "an absent record reads as no record" |
+| "and RAISES on a file that exists and will not parse;" | B | M, LLR-173: "a copy that exists but does not parse is refused rather than read as empty" |
+| "`rows_for` is the ONE place that None collapses to `{}`." | B | M, LLR-173: "one reader alone turns no record into no rows" |
+| "`exists`, `stamp`," | S | a binding name: docstring prose outside the body; names of the read side |
+| "`is_drifted`/`drifted_cells` over accepted cells only," | B | M, LLR-173: "Drift is read through LLR-158's comparison basis, on its accepted half only" |
+| "and `unanchored_findings` complete the read side." | S | a binding name: docstring prose outside the body; a name of the read side |
+| "Nothing may wire `copy_live` into a freshness step:" | B | M, LLR-173: "No generated view writes the record" |
+| "the snapshot is deliberately behind live while an amendment is pending, and that lag IS the signal." | C | leaves the body; rationale |
+
+#### IF-124 (call, CMP-006; LLR-173) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the anchor read a composed brief takes — `exists`, `stamp` and
+    `SNAPSHOT_DIR` — so an amendment is measured against text that is not the
+    text under judgement. `exists` answers the vacuous case truthfully rather
+    than conveniently: before the first signing there is no anchor at all, and
+    the honest response is a held first-acceptance question, never a before/after
+    rendered with an empty before. `stamp` is ADVISORY and derived from git; off
+    a checkout it returns empty strings rather than raising, so a missing date
+    costs a reader one line and nothing more. Named a registry, it answers for
+    that registry's copy alone, because a refresh copies only what its act
+    authorises and the directory's newest write is one copy's provenance, not
+    every copy's; named a row of it too, it answers for the act that accepted
+    that row, whose author is the row's acting reviewer (SR-140).
+
+New form (the generated cell, joined): request: a repository root, optionally a registry, and a row of it; answer: whether the record exists; the short id and date of the commit that last wrote the record, that registry's copy, or the act that accepted that row, both empty when there is none or no checkout; the record's directory; the compared tiers; and a command line's accepts value composed from registry-reference pairs
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the anchor read a composed brief takes — `exists`, `stamp` and `SNAPSHOT_DIR` —" | S | a binding name: docstring prose outside the body; the names; who takes them is the row's requestors cell |
+| "so an amendment is measured against text that is not the text under judgement." | C | leaves the body; rationale |
+| "`exists` answers the vacuous case truthfully rather than conveniently: before the first signing there is no anchor at all," | B | M, LLR-173: "an absent record reads as no record" |
+| "and the honest response is a held first-acceptance question, never a before/after rendered with an empty before." | B | E, LLR-565: "With no record at all nothing is compared, so only a chain holding a row that owes its first acceptance is listed" |
+| "`stamp` is ADVISORY and derived from git; off a checkout it returns empty strings rather than raising," | B | M, LLR-173: "The commit that last wrote a registry's copy is read from git and is advisory: off a checkout it reads as empty rather than failing" |
+| "so a missing date costs a reader one line and nothing more." | C | leaves the body; rationale |
+| "Named a registry, it answers for that registry's copy alone," | B | M, LLR-173: "The commit that last wrote a registry's copy is read from git" |
+| "because a refresh copies only what its act authorises and the directory's newest write is one copy's provenance, not every copy's;" | C | leaves the body; rationale |
+| "named a row of it too, it answers for the act that accepted that row, whose author is the row's acting reviewer (SR-140)." | B | M, LLR-173: "a row's acting reviewer is the author of the act that accepted it, read from git: the latest commit adding an act-ledger entry that names the row as accepted or re-accepted" |
+
+#### IF-125 (call, CMP-006; LLR-173) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the drift read — `load_all`, `rows_for`, `is_drifted` and
+    `SNAPSHOT_DIR`, and never `copy_live`. Drift is asked only of a row that
+    CLAIMS acceptance-or-above and is present in the snapshot; a row below
+    acceptance answers False because it has made no claim to fall from, and a
+    claiming row absent from the snapshot answers False because that is the
+    harder unanchored finding, owned elsewhere. With no snapshot `load_all`
+    returns None and `rows_for` collapses it to `{}`, so a reader reports
+    nothing accepted rather than everything drifted.
+
+New form (the generated cell, joined): request: a repository root; or the record read with a tier's registry and id column; or a tier's registry and id column, a live row and that tier's recorded rows; answer: each compared tier's recorded rows by id, or none when there is no record; one tier's recorded rows, empty when there is no record; whether the live row's accepted text drifted from its recorded copy; and the record's directory
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the drift read — `load_all`, `rows_for`, `is_drifted` and `SNAPSHOT_DIR`," | S | a binding name: docstring prose outside the body; the names |
+| "and never `copy_live`." | B | M, LLR-173: "No generated view writes the record" |
+| "Drift is asked only of a row that CLAIMS acceptance-or-above and is present in the snapshot;" | B | A-T, LLR-173 gains "Drift is asked only of a row that claims acceptance and that the record holds: a row below acceptance never drifts, and a claiming row the record does not hold is unanchored rather than drifted."; driven by `tests/test_baseline_snapshot.py::test_an_ACCEPTANCE_cell_tier_is_drift_compared_like_the_spine`; `tests/test_baseline_snapshot.py::test_a_claiming_row_the_record_does_not_hold_is_unanchored_never_drifted`; the below-acceptance side driven by the existing test (module-tagged by TC-167), the absent side by a new test |
+| "a row below acceptance answers False because it has made no claim to fall from," | B | A-T, LLR-173 (the clause added for the drift guards, its first side); driven by `tests/test_baseline_snapshot.py::test_an_ACCEPTANCE_cell_tier_is_drift_compared_like_the_spine`; the rationale (no claim to fall from) leaves as commentary |
+| "and a claiming row absent from the snapshot answers False" | B | A-N, LLR-173 (the clause added for the drift guards, its second side); driven by `tests/test_baseline_snapshot.py::test_a_claiming_row_the_record_does_not_hold_is_unanchored_never_drifted`; breakage: a claiming row the record does not hold read as drifted |
+| "because that is the harder unanchored finding, owned elsewhere." | B | M, LLR-173: "a live row claiming acceptance that its copy does not hold, or holds below acceptance, is an acceptance that never rode a copy, and it is reported" |
+| "With no snapshot `load_all` returns None" | B | M, LLR-173: "an absent record reads as no record" |
+| "and `rows_for` collapses it to `{}`," | B | M, LLR-173: "one reader alone turns no record into no rows" |
+| "so a reader reports nothing accepted rather than everything drifted." | C | leaves the body; rationale |
+
+#### IF-126 (call, CMP-006; LLR-271, LLR-273) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the stamp read — `registry_stamps(root)` and `SNAPSHOT_DIR` —
+    and the needs read, `needs_owing(root)`: one `(id, why, cells, row)` per
+    stakeholder need or stakeholder owing an act, the rows the operator page's
+    acceptance and re-acceptance section lists. The stamp lets a generated
+    surface name WHICH baseline the reader is being shown and where it lives:
+    each registry the record holds a committed copy of, with the commit that
+    last wrote THAT copy, since a refresh copies only what its act authorises
+    and the copies were written at different commits. Advisory and read-only in
+    both directions: the stamp is derived from git and degrades to empty
+    strings off a checkout, and this side never calls `copy_live`, because a
+    generator that refreshed the baseline would erase the very lag it exists to
+    report.
+
+New form (the generated cell, joined): request: a repository root; answer: each registry the record holds a committed copy of, with the short id and date of the commit that last wrote that copy; each need or stakeholder owing an act, with its id, why, its moved cells and the row; and the record's directory
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the stamp read — `registry_stamps(root)` and `SNAPSHOT_DIR` —" | S | a binding name: docstring prose outside the body; the names |
+| "and the needs read, `needs_owing(root)`:" | S | a binding name: docstring prose outside the body; the name |
+| "one `(id, why, cells, row)` per stakeholder need or stakeholder owing an act," | B | M, LLR-271: "The one owing rule returns, for each row of a tier owing an act, its id, why, its moved cells and the row" |
+| "the rows the operator page's acceptance and re-acceptance section lists." | B | M, LLR-271: "The operator's open-items page lists the same owing need and stakeholder rows as the re-acceptance brief" |
+| "The stamp lets a generated surface name WHICH baseline the reader is being shown and where it lives:" | C | leaves the body; purpose |
+| "each registry the record holds a committed copy of, with the commit that last wrote THAT copy," | B | M, LLR-273: "The record's stamp read gives, for each registry the record holds a committed copy of, the registry, the short id of the commit that last wrote that copy and its date" |
+| "since a refresh copies only what its act authorises and the copies were written at different commits." | C | leaves the body; rationale |
+| "Advisory and read-only in both directions:" | B | E, LLR-173: "The commit that last wrote a registry's copy is read from git and is advisory" |
+| "the stamp is derived from git" | B | E, LLR-173: "The commit that last wrote a registry's copy is read from git" |
+| "and degrades to empty strings off a checkout," | B | dropped as false of the code: the stamp read gives no entry, not empty strings, for a registry whose copy no commit answers for, so off a checkout it returns an empty list (a registry with no committed copy is left out rather than given another's commit); LLR-273's 'for each registry the record holds a committed copy of' already says which registries it names |
+| "and this side never calls `copy_live`," | B | E, LLR-173: "No generated view writes the record: the views read it" |
+| "because a generator that refreshed the baseline would erase the very lag it exists to report." | C | leaves the body; rationale |
+
+#### IF-217 (call, CMP-006; LLR-239) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the accepted risk's anchor, read from history.
+    `risk_acceptance_act(root, da_id)` returns `(commit, reason)`: the latest
+    commit whose acceptance act names the assumption — an act ledger entry that
+    commit added listing it accepted or re-accepted (IF-220) — while the
+    record's copy of the row there carries a non-empty `accepted_risk`.
+    `(None, reason)` when no anchor can be read: history too shallow
+    (the repository is a shallow clone and the window holds no such act), acts
+    naming the row with no risk recorded, no act naming the row at all (the
+    risk is unanchored: the reason names the assumption and the act it owes,
+    and no history of the live registry is walked), or no git.
+    `risk_acceptance_view(root, da_id)` adds what the pure rule
+    (`assumption_rules.accepted_risk_state`) compares, as a dict: `act`,
+    `reason`, and at that commit the `assumption` row, the requirement rows
+    `srs`, the `needs` keyed by id and the `known` observation record names;
+    with no anchor, `act`, `reason` and `unaccepted`, true only when the whole
+    history and every act ledger on it were read and no act there accepted the
+    risk (acts naming the row with no risk recorded, or no act naming it).
+    Read-only; no clock is read, and ancestry, not a timestamp, orders a record.
+
+New form (the generated cell, joined): request: a repository root and an assumption's id; answer: the commit whose acceptance act anchors the assumption's accepted risk, and a reason, the commit none when no anchor can be read; or, as a view, that commit, the reason and, at that commit, the assumption row, the requirement rows, the needs by id and the observation record names the tree held, or, with no anchor, the commit, the reason and whether the history and every act ledger on it were read whole with no act accepting the risk
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the accepted risk's anchor, read from history." | C | leaves the body; what the seam is |
+| "`risk_acceptance_act(root, da_id)` returns `(commit, reason)`:" | S | a binding name: docstring prose outside the body; the call's name; the answer's two parts are in the form |
+| "the latest commit whose acceptance act names the assumption — an act ledger entry that commit added listing it accepted or re-accepted (IF-220) — while the record's copy of the row there carries a non-empty `accepted_risk`." | B | M, LLR-239: "An assumption's acceptance anchor is the latest commit whose acceptance-act record names the assumption, as accepted or re-accepted, while its accepted-risk cell is non-empty" |
+| "`(None, reason)` when no anchor can be read:" | F | stays: the form; the answer with no anchor |
+| "history too shallow (the repository is a shallow clone and the window holds no such act)," | B | M, LLR-239: "History too shallow to find the act, or no git history to read at all, reads unproven with the reason stated" |
+| "acts naming the row with no risk recorded," | B | M, LLR-239: "whether no act names the row or none that does recorded a risk" |
+| "no act naming the row at all (the risk is unanchored: the reason names the assumption and the act it owes, and no history of the live registry is walked)," | B | M, LLR-239: "Where no act names the row, nobody accepted the risk and there is no anchor: the anchor's reader walks no history of the live registry for a commit to stand in for the act, and reports the risk unanchored, with a reason naming the assumption and telling the operator to accept the risk in an acceptance act" |
+| "or no git." | B | M, LLR-239: "or no git history to read at all" |
+| "`risk_acceptance_view(root, da_id)` adds what the pure rule (`assumption_rules.accepted_risk_state`) compares, as a dict:" | S | a binding name: docstring prose outside the body; the call's name and the rule's |
+| "`act`, `reason`, and at that commit the `assumption` row, the requirement rows `srs`, the `needs` keyed by id and the `known` observation record names;" | F | stays: the form; the view's parts |
+| "with no anchor, `act`, `reason` and `unaccepted`," | F | stays: the form; the view's parts with no anchor |
+| "true only when the whole history and every act ledger on it were read and no act there accepted the risk (acts naming the row with no risk recorded, or no act naming it)." | B | M, LLR-239: "for a risk no act accepted, the history and the act records on it read whole, whether no act names the row or none that does recorded a risk" |
+| "Read-only;" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity: a reader of git writes nothing where nothing could be written; no consumer relies on it and no test drives it (slice 2's IF-199 kind) |
+| "no clock is read," | B | M, LLR-239: "Time is never read." |
+| "and ancestry, not a timestamp, orders a record." | B | M, LLR-239: "ordered by commit ancestry rather than by clock" |
+
+#### IF-220 (file, CMP-006; LLR-361, LLR-534) in `project-trajectory/scripts/baseline_snapshot.py`
+
+Old body:
+
+    the act ledger, `ACTS` under `SNAPSHOT_DIR`. A TOML file of
+    `[[act]]` entries, one appended by each `copy_live` that copied a registry
+    (the seed included) and none by an act that copied nothing: `seq`, an
+    integer one above the highest already present, so identical acts stay
+    distinct; `date`, the ISO day; `accepted`, the sorted ids of the compared
+    tiers' rows the act carried into acceptance (a live row claiming acceptance
+    whose prior recorded copy did not, or that the record did not hold), the
+    needs file's need and stakeholder tiers among them (`NEED_TIERS`); and
+    `reaccepted`, the sorted ids its `reaccepts` named; and, only when the act
+    named one, `verdict`, the verdict file that ruled those rows — the record a
+    held rung's CLARITY re-acceptance carries (OI-100, WI-791); and `copied`,
+    the sorted canonical `SNAPSHOTTED` paths of the registries the act
+    actually wrote, so a traced re-anchor naming no row, a mixed act and a
+    re-seed each name every file they copied. A copied file is no evidence
+    that its rows were judged. `kept`, the sorted ids of the rows of those
+    files the act left at a recorded text differing from live (or that live no
+    longer carries), `[]` when none: the rows it left owed (WI-1060). An entry
+    written before `copied` existed is a legacy entry: it parses unchanged,
+    with no `copied` key, and its copy set is unknown, never empty, never
+    inferred or backfilled; an entry without `kept` was written before acts
+    wrote row by row, and the first entry carrying it is where the record's
+    mirror rules start judging every later write at the row. FAILS CLOSED:
+    `acts_problems(text)` lists every fault (text that does not parse, a field
+    missing or mistyped, an id not of the kit's syntax, a `verdict` that is
+    not a non-empty string, a `copied` that is not a non-empty sorted list of
+    distinct paths, a `kept` that is not a sorted list of distinct ids, an
+    entry omitting `copied` or `kept` after one that carries it, `seq` values
+    not unique and increasing in file order), and `parse_acts(text)` returns the
+    entries as dicts in file order, `[]` for no text, or raises
+    `ActLedgerError` — it never returns the entries it could read.
+    The commit is the boundary for the rest: `added_acts_problems(text,
+    parent_texts)` judges only the entries a commit adds (their `seq` in no
+    parent's ledger, against HEAD and MERGE_HEAD during a merge, as
+    `added_acts_findings(root)` reads the index), which must carry `copied`
+    naming only `SNAPSHOTTED` files, and `kept`. A malformed parent and a hand-edited
+    ledger are outside the coverage bound (PROCESS.md §6): no supported route
+    produces either.
+    `read_acts(root)` reads the working tree's; `acts_findings(root)` reports
+    its faults as integrity findings, which `record_findings(root)` joins to
+    the unanchored ones and the added-entry ones for
+    `trace.py --strict-integrity`; a
+    snapshot act on a malformed ledger is refused before it moves any byte of
+    the record, `risk_acceptance_act` reads no anchor through one, and the
+    test-first order reads what its commit carries as unread. The README
+    beside it stays prose; nothing parses it.
+
+New form (the generated cell, joined): the act ledger, TOML: an array of act tables in file order, one per act that copied a registry, each holding seq, an integer; date, an ISO day; accepted and reaccepted, sorted lists of row ids; verdict, a path, only when the act named one; copied, a non-empty sorted list of distinct registry paths, absent on a legacy entry; and kept, a sorted list of row ids, absent on an entry written before acts wrote row by row
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the act ledger, `ACTS` under `SNAPSHOT_DIR`." | F | stays: the form; the artifact's class; its names kept as docstring prose (S) |
+| "A TOML file of `[[act]]` entries," | F | stays: the form; the format |
+| "one appended by each `copy_live` that copied a registry (the seed included) and none by an act that copied nothing:" | B | M, LLR-534: "the act ledger holds one entry for each act that copied a registry, the seed included, and none for an act that copied nothing" |
+| "`seq`, an integer" | F | stays: the form; a key and its type |
+| "one above the highest already present, so identical acts stay distinct;" | B | M, LLR-534: "An entry carries a sequence number one above the highest already present, so two acts naming the same rows on the same day stay two entries" |
+| "`date`, the ISO day;" | F | stays: the form; a key and its type; that it is the act's day is M, LLR-534's 'the act's ISO day' |
+| "`accepted`, the sorted ids of the compared tiers' rows the act carried into acceptance" | B | M, LLR-534: "the ids of the compared tiers' rows the act carried into acceptance, the needs file's needs and stakeholders among them" |
+| "(a live row claiming acceptance whose prior recorded copy did not, or that the record did not hold)," | B | E, LLR-245: "The rows it names are those whose status it moves into acceptance, those that arrive already accepted" |
+| "the needs file's need and stakeholder tiers among them (`NEED_TIERS`);" | B | M, LLR-534: "the needs file's needs and stakeholders among them" |
+| "and `reaccepted`, the sorted ids its `reaccepts` named;" | B | M, LLR-534: "the ids its re-accept option named" |
+| "and, only when the act named one, `verdict`, the verdict file that ruled those rows —" | B | M, LLR-534: "and, only when the act named one, the verdict file that ruled those rows" |
+| "the record a held rung's CLARITY re-acceptance carries (OI-100, WI-791);" | C | leaves the body; purpose and citations (the ledger records the verdict for audit; no rule reads it) |
+| "and `copied`, the sorted canonical `SNAPSHOTTED` paths of the registries the act actually wrote," | B | M, LLR-361: "the non-empty sorted distinct canonical paths of the snapshot registry files that act wrote" |
+| "so a traced re-anchor naming no row, a mixed act and a re-seed each name every file they copied." | B | M, LLR-361: "the non-empty sorted distinct canonical paths of the snapshot registry files that act wrote" |
+| "A copied file is no evidence that its rows were judged." | B | M, LLR-361: "A copied file does not establish that its rows were judged." |
+| "`kept`, the sorted ids of the rows of those files the act left at a recorded text differing from live (or that live no longer carries), `[]` when none:" | B | M, LLR-361: "the sorted ids of the rows of those files that it left at a recorded text that differs from live or that live no longer carries, empty when it kept none" |
+| "the rows it left owed (WI-1060)." | C | leaves the body; a gloss and a citation |
+| "An entry written before `copied` existed is a legacy entry: it parses unchanged, with no `copied` key, and its copy set is unknown, never empty, never inferred or backfilled;" | B | M, LLR-361: "A legacy entry has no copy set, which reads as unknown rather than empty and is not inferred" |
+| "an entry without `kept` was written before acts wrote row by row," | B | M, LLR-361: "was written before acts wrote row by row" |
+| "and the first entry carrying it is where the record's mirror rules start judging every later write at the row." | B | E, LLR-178: "A copy written in a record whose act ledger held no entry listing kept rows (LLR-361), by a commit that added none, was written whole, and is judged as it was written" |
+| "FAILS CLOSED: `acts_problems(text)` lists every fault" | S | a binding name: docstring prose outside the body; the call's name; what it refuses follows |
+| "(text that does not parse, a field missing or mistyped, an id not of the kit's syntax," | B | M, LLR-534: "A ledger whose text does not parse, whose entry misses or mistypes a field or holds an id not of the kit's id syntax" |
+| "a `verdict` that is not a non-empty string," | B | M, LLR-534: "whose verdict is not a non-empty path" |
+| "a `copied` that is not a non-empty sorted list of distinct paths," | B | A-T, LLR-361 gains "A whole ledger refuses a copy set that is not a non-empty sorted list of distinct paths"; driven by `tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole`; its copy-set cases: not a list, empty, a number, unsorted, a repeated path; the test carries TC-400's tag |
+| "a `kept` that is not a sorted list of distinct ids," | B | dropped as false of the code: the whole-ledger rule refuses a kept list holding a value that is not a row id (LLR-361's clause, M), but not an unsorted or repeating one: only the copied list is held to sorted and distinct |
+| "an entry omitting `copied` or `kept` after one that carries it," | B | M, LLR-361: "an entry that omits the copy set after an entry that carries it, and an entry that omits the kept-rows field after an entry that carries it" |
+| "`seq` values not unique and increasing in file order)," | B | M, LLR-534: "whose sequence numbers are not unique and increasing in file order" |
+| "and `parse_acts(text)` returns the entries as dicts in file order, `[]` for no text," | B | A-T, LLR-534 gains "A well-formed ledger reads as its entries in file order, and no ledger as no entries."; driven by `tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order`; already stated by TC-633's expected ('parses in file order'), which the row did not state |
+| "or raises `ActLedgerError` — it never returns the entries it could read." | B | M, LLR-534: "no reader takes the entries it could read" |
+| "The commit is the boundary for the rest: `added_acts_problems(text, parent_texts)` judges only the entries a commit adds (their `seq` in no parent's ledger, against HEAD and MERGE_HEAD during a merge, as `added_acts_findings(root)` reads the index)," | B | M, LLR-361: "An entry a commit adds relative to each parent" |
+| "which must carry `copied` naming only `SNAPSHOTTED` files, and `kept`." | B | M, LLR-361: "An entry a commit adds relative to each parent without a copy set, or with a copy set naming a file outside the snapshot's registry files, is refused, and so is one without a kept-rows field." |
+| "A malformed parent and a hand-edited ledger are outside the coverage bound" | B | M, LLR-361: "A malformed parent or hand-edited ledger lies outside this commit-bound reading." |
+| "(PROCESS.md §6): no supported route produces either." | C | leaves the body; a citation and its rationale |
+| "`read_acts(root)` reads the working tree's;" | S | a binding name: docstring prose outside the body; the call's name |
+| "`acts_findings(root)` reports its faults as integrity findings, which `record_findings(root)` joins to the unanchored ones and the added-entry ones for `trace.py --strict-integrity`;" | B | M, LLR-534: "the always-on integrity check reports it" |
+| "a snapshot act on a malformed ledger is refused before it moves any byte of the record," | B | M, LLR-534: "A snapshot act over such a ledger is refused, naming the ledger, before it moves any byte of the record" |
+| "`risk_acceptance_act` reads no anchor through one," | B | M, LLR-534: "the accepted-risk reading finds no anchor through it" |
+| "and the test-first order reads what its commit carries as unread." | B | E, LLR-257: "or whose ledger or its parent's is malformed, is a gap: what it carries is unread" |
+| "The README beside it stays prose; nothing parses it." | B | M, LLR-534: "The record's prose stamp beside the ledger is prose that nothing parses." |
+
+### 9.2 Group 8's rows and cases
+
+Four constraining rows are amended; LLR-359, LLR-245, LLR-271 and LLR-273 are not (every
+clause of their bodies is M, E, F, S, C, X or D7, or A in another row). LLR-239, which
+constrains IF-217, is amended in group 7's commit (it states a clause of IF-216, a group 7
+body, and its whole clause-to-test table is in section 8.2); this group's quotes from it
+are read against that text. Each amended row is `Accepted`, amended in its `detail`, text
+only, and drifts.
+
+**LLR-158** (CLARITY; detail 5,175 to 4,259 characters; over 2,000). Gains, from IF-091's
+lane refusal: "the lane's acceptance refusal instead refuses when the record's delta cannot
+be read, so an unread delta never reads as one that wrote nothing, and it refuses a lane
+that writes the record with no acceptance act behind it, naming each file the lane wrote"
+(joined to the sentence on the row readers' degrade, whose other side it is). "The intake
+amendment mint" becomes "the amendment mint" (a script's name scrubbed). Cut as CLARITY,
+each for the coordinator: the opening rationale ("An acceptance that records what it
+blessed by copying the registries needs no canonical text to hash, no separator that
+cannot occur in a cell and no second exclusion list, so no digest engine sits behind the
+comparison basis"); the id's and the status's reasons ("the id is the join key rather than
+content, and folding the status in would make every flip read as an amendment and every
+amendment invisible behind its own flip") and "so the two can never disagree about what
+normative means"; "It is shared so that ... rather than two rules that agree until they do
+not" (the purpose framing; the obligation stays: the drift read and every other reader
+apply the one rule); the status fold's history ("into which the status fold collapsed
+Verified and Planned"); "It returns the before and after pairs a brief has to render
+anyway, which is why it replaced a hash rather than being wrapped by one" (the pairs are
+the first sentence's; the rest is history); "The walk is shared rather than copied so that"
+(a purpose); "The per-row judgement is stated once, so the flip arm and the born arm are
+read side by side rather than as two branches of the walk that could drift apart" (how the
+code is arranged); "Unrepresentable within a declared bound, and the bound is named rather
+than left as an absence" (a framing; the parameter over two declared sets stays); "The need
+tier is inside because it carries the same status vocabulary and every acceptance act
+requires the same independent verdict" (a reason); "because it runs before any act" (a
+reason). One clause is brought back unchanged (below): "a row that no reader saw is
+unrepresentable". Clause to test (TC-153, whose tests are tagged one by one; TC-331, which
+verifies the row too):
+
+| Clause | Test |
+|---|---|
+| one comparison of a row's two sides, taking a registry, its id column and the before and after, returning the accepted and traced cells that differ with their before and after | `tests/test_trajectory_staged.py::test_the_comparison_basis_compares_neither_the_id_nor_the_status` (new); `tests/test_trajectory_staged.py::test_staged_spine_amendments_expose_the_traced_half_for_adjudication`; `tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned` |
+| the id column and the status cell excluded structurally | `tests/test_trajectory_staged.py::test_the_comparison_basis_compares_neither_the_id_nor_the_status` (new: the id side was undriven); `tests/test_baseline_drift.py::test_status_itself_is_never_the_amendment` |
+| the remainder split by the one cell classifier the guard reads | `tests/test_acceptance_record.py::test_the_checker_re_exports_the_same_objects_not_copies` (the classifier and the comparison the checker's guard calls are the record's own objects); `tests/test_acceptance_record.py::test_the_cell_split_tables_still_cover_both_halves` |
+| the drift read and every other reader of what changed apply the one rule | `tests/test_acceptance_record.py::test_the_checker_re_exports_the_same_objects_not_copies` (the drift read calls the comparison through the checker's name, which is the record's object); `tests/test_baseline_drift.py::test_a_accepted_cell_moving_under_an_accepted_row_is_DRIFT`; `tests/test_baseline_drift.py::test_a_TRACED_cell_moving_is_NOT_drift` |
+| an amendment only when both sides read Accepted, the same | `tests/test_trajectory_staged.py::test_only_a_row_accepted_on_both_sides_is_an_amendment` (new: the drafted-on-both-sides side was undriven); `tests/test_trajectory_staged.py::test_staged_spine_amend_without_flip_warns` |
+| so prose rewritten under an Accepted row is never invisible | `tests/test_trajectory_staged.py::test_staged_spine_amend_without_flip_warns` |
+| a row whose status moved is not second-guessed | `tests/test_trajectory_staged.py::test_staged_spine_amend_with_a_status_move_is_silent`; `tests/test_trajectory_staged.py::test_staged_spine_new_row_and_status_only_flip_are_silent` |
+| needs compared row by row through the same basis | `tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned` |
+| one two-tree walk, between two trees its caller names: the index against the checked-out commit and a commit against another | `tests/test_trajectory_staged.py::test_staged_spine_amendments_read_a_commit_range_not_only_the_index` |
+| the amendment reader: never a new row | `tests/test_trajectory_staged.py::test_staged_spine_new_row_and_status_only_flip_are_silent` |
+| the acceptance-act reader: crossed into a claim, or born making one | `tests/test_trajectory_staged.py::test_a_status_flip_into_accepted_is_read_as_an_acceptance_act`; `tests/test_trajectory_staged.py::test_a_row_born_accepted_is_read_as_an_acceptance_act` |
+| the drafted-row reader: rows authored below acceptance | `tests/test_trajectory_staged.py::test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal` |
+| the lane's acceptance refusal words the merge slot's refusals | `tests/test_trajectory_staged.py::test_the_lane_refusal_names_every_act_and_the_snapshot_write`; `tests/test_integrate_admission.py::test_an_in_lane_act_with_no_verdict_is_refused` |
+| where git cannot answer the three row readers return no rows | `tests/test_trajectory_staged.py::test_the_walks_readers_return_no_rows_where_git_cannot_answer`; `tests/test_trajectory_staged.py::test_an_unread_record_delta_refuses_the_lane_while_the_readers_return_no_rows` (new) |
+| the refusal refuses where the record's delta cannot be read (new) | `tests/test_trajectory_staged.py::test_an_unread_record_delta_refuses_the_lane_while_the_readers_return_no_rows` (new; the lane refusal and the merge slot's call) |
+| a lane writing the record with no act is refused, naming each file (new) | `tests/test_integrate_admission.py::test_a_lane_that_writes_the_acceptance_snapshot_is_refused` (gains TC-153's tag) |
+| the set one reader exempts is the set another reports, minus the de-acceptances; the withdrawal exempted, not an act, raised by the drafted-row reader | `tests/test_trajectory_staged.py::test_a_status_flip_into_accepted_is_read_as_an_acceptance_act`; `tests/test_trajectory_staged.py::test_staged_spine_amend_with_a_status_move_is_silent`; `tests/test_trajectory_staged.py::test_born_and_withdrawn_drafted_rows_reach_first_acceptance_not_refusal` |
+| an acceptance act invisible to the amendment reader | `tests/test_trajectory_staged.py::test_a_status_flip_into_accepted_is_read_as_an_acceptance_act` |
+| "a row that no reader saw is unrepresentable" | **brought back** (items, below): false for an amended `Founded` row |
+| the walk's universe a parameter over two declared sets | `tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses`; `tests/test_trajectory_staged.py::test_the_drafted_row_reader_walks_the_spine_three_alone` (new) |
+| the spine set the three registries, the walk's default, read exactly by the drafted-row reader | `tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses`; `tests/test_trajectory_staged.py::test_the_drafted_row_reader_walks_the_spine_three_alone` (new: no test showed the reader's universe) |
+| the acceptance-act set the three plus the need tier and the two assumption tiers, which the acceptance-act reader walks | `tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses`; `tests/test_intake.py::test_a_lane_flipping_a_STAKEHOLDER_NEED_is_refused_and_mints_nothing` (gains TC-153's tag: the reader reports the need's act) |
+| the merge slot requires each act, one on a need included, to have a recorded verdict judging its own rows | `tests/test_integrate_admission.py::test_an_in_lane_act_backed_by_a_recorded_verdict_merges_at_the_slot`; `::test_an_in_lane_act_with_no_verdict_is_refused`; `::test_an_in_lane_act_whose_verdict_failed_is_refused`; `::test_an_in_lane_act_whose_verdict_judged_other_rows_is_refused` (TC-331); the need: `tests/test_intake.py::test_a_lane_flipping_a_STAKEHOLDER_NEED_is_refused_and_mints_nothing` |
+| an unreadable claimed frontmatter refused by name at the merge slot and at partial close | `tests/test_integrate_admission.py::test_unreadable_claimed_frontmatter_is_refused_at_the_acceptance_rung`; `tests/test_handback.py::test_an_unreadable_claim_is_never_closed_early` (TC-331) |
+| a lane recording no scope judged only by its acted rows and copies, with no scope wording | `tests/test_trajectory_staged.py::test_a_lane_recording_no_scope_is_judged_by_its_acts_and_copies_alone` (new: no test read the scope-less wording) |
+| the amendment reader walks the acceptance-act set itself | `tests/test_acceptance_record.py::test_the_amendment_walk_covers_every_tier_an_acceptance_act_blesses` |
+| so the warning and the amendment mint cover the need, assumption and surrogate tiers | `tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned` (the warning); `tests/test_intake.py::test_an_amended_accepted_need_mints_one_amendment_row`; `tests/test_intake.py::test_amended_accepted_assumption_and_surrogate_mint_one_row` (each gains TC-153's tag) |
+| the Hat-Refs arm silent on those tiers | `tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned`; `tests/test_trajectory_staged.py::test_hat_refs_arm_is_silent_on_a_tier_that_carries_no_such_column` |
+| the mint drops records settled under LLR-364 | a pointer to LLR-364's clause, not a clause |
+| the pre-commit warning reads the unfiltered walk | `tests/test_trajectory_staged.py::test_an_accepted_needs_amendment_is_recorded_and_warned` (the warning names the record the walk returns) |
+| the three off-spine registries outside the acceptance act, governed by their own rung | `tests/test_acceptance_record.py::test_no_snapshotted_tier_can_go_unseen_by_the_acceptance_rung`; `tests/test_acceptance_record.py::test_an_off_spine_status_flip_is_not_the_act_this_rung_refuses` |
+| the two lists one exhaustive, disjoint statement against the record's eight registries; a new tier lands on one side | `tests/test_acceptance_record.py::test_no_snapshotted_tier_can_go_unseen_by_the_acceptance_rung` |
+
+**LLR-173** (CLARITY; detail 3,150 to 2,719; over 2,000). Gains, from IF-125's drift read:
+"Drift is asked only of a row that claims acceptance and that the record holds: a row below
+acceptance never drifts, and a claiming row the record does not hold is unanchored rather
+than drifted." Cut as CLARITY, each for the coordinator: "whose rows carry operator-only
+acceptance and state cells" (why the off-spine registries are recorded); "or the next read
+would find the registry under both" (a reason); "which is what makes the unanchored rule
+decidable" (a reason); "because the first copy blesses whatever text is in the tree and
+must ride the operator's reviewed signing commit" (a reason); "because no record and an
+empty record are opposite claims and the empty one reads as re-bless everything with no
+diff shown" (a reason); "so no caller invents its own" (a purpose); "so a regeneration
+never erases the lag between the record and live that they exist to show" (a purpose);
+"since until then each act wrote its copy whole" (history); "This is why the copy must ride
+the acceptance commit." (a reason). Clause to test (TC-167; `tests/test_baseline_snapshot.py`
+module-tagged, and `tests/test_record_rows.py`):
+
+| Clause | Test |
+|---|---|
+| "The acceptance record SR-140 requires, read through ... and guarded by ..." | a pointer, not a clause |
+| a copy of each recorded registry at its repository-relative path under the record's directory | `test_the_SEED_still_copies_the_WHOLE_tree`; `test_the_copy_is_byte_for_byte_and_preserves_repo_relative_paths` |
+| a registry reader reads a copy as it reads the live file, under either carrier | `test_the_copy_is_byte_for_byte_and_preserves_repo_relative_paths`; `test_a_needs_copy_on_the_markdown_carrier_reads_as_present` (new) |
+| an act writing a copy deletes the other-carrier copy in the same act | `test_a_stale_other_carrier_file_is_DELETED_in_the_same_act` |
+| the seed copies every registry whole, byte for byte | `test_the_SEED_still_copies_the_WHOLE_tree`; `test_the_copy_is_byte_for_byte_and_preserves_repo_relative_paths` |
+| a later act row by row; equal to live when it keeps no row | `test_an_act_with_NO_drift_outside_it_refreshes_as_before` |
+| each copy keeps every row's own status | `test_an_acceptance_whose_snapshot_copy_reads_BELOW_acceptance_is_unanchored` |
+| a claiming row its copy does not hold, or holds below acceptance, is reported | `test_an_accepted_row_ABSENT_from_the_snapshot_is_unanchored`; `test_an_acceptance_whose_snapshot_copy_reads_BELOW_acceptance_is_unanchored` |
+| for every compared tier, the needs and stakeholders included | `test_an_accepted_NEED_or_STAKEHOLDER_without_its_anchor_is_unanchored`; `test_an_assumption_tier_row_is_accepted_only_inside_the_acceptance_act` |
+| a needs copy on the legacy markdown carrier read as present | `test_a_needs_copy_on_the_markdown_carrier_reads_as_present` (new: no test drove it) |
+| the record created only by the explicit seed, which no loop, hook or check step passes | `test_copy_live_REFUSES_to_create_the_snapshot_without_seed`; `test_seed_is_unreachable_from_every_loop_module_and_hook` |
+| an absent record reads as no record | `test_with_no_snapshot_every_reader_is_vacuous_by_ABSENCE_not_by_silence` |
+| a copy that exists and does not parse is refused | `test_an_unparseable_snapshot_REFUSES_rather_than_reading_as_empty` |
+| one reader alone turns no record into no rows | `test_with_no_snapshot_every_reader_is_vacuous_by_ABSENCE_not_by_silence` (the row reader over no record is empty) |
+| no generated view writes the record | `test_regenerating_every_view_leaves_the_record_byte_for_byte` |
+| drift through the comparison basis, on its accepted half only | `test_an_ACCEPTANCE_cell_tier_is_drift_compared_like_the_spine`; `test_a_TRACED_only_refresh_needs_no_authority_at_all` |
+| drift asked only of a claiming row the record holds: below acceptance never (new) | `test_an_ACCEPTANCE_cell_tier_is_drift_compared_like_the_spine` |
+| a claiming row the record does not hold is unanchored, not drifted (new) | `test_a_claiming_row_the_record_does_not_hold_is_unanchored_never_drifted` (new) |
+| the copy's last writing commit from git, advisory, empty off a checkout | `test_the_commit_that_wrote_a_copy_is_read_from_git_with_its_author` |
+| the transition is the copy's status read against live's | `test_a_FLIP_authorises_ITS_OWN_row_and_no_other`; `test_a_DEACCEPTANCE_cannot_authorise_an_unrelated_accepted_amendment`; `test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted` |
+| the acting reviewer: the latest commit adding an entry naming the row | `test_each_row_reads_the_reviewer_whose_act_named_it` |
+| entries judged against every parent: a merge carrying another's entry is not that act | `test_a_merge_carrying_an_act_is_not_that_acts_reviewer` |
+| a row keeps its reviewer when a later act leaves it at its recorded text | `test_each_row_reads_the_reviewer_whose_act_named_it` |
+| a row no entry names reads the last write of its copy before the first act recording kept rows, or the latest while none has | `test_a_row_no_act_names_reads_the_last_write_of_its_copy` |
+| the unanchored findings join the integrity floor | `test_the_snapshot_rules_are_ARMED_on_traces_INTEGRITY_floor`; `test_a_HOLE_in_the_snapshot_REDS_A_REAL_STRICT_INTEGRITY_RUN` |
+| vacuous until the record holds a registry | `test_a_SCAFFOLDED_but_unsigned_snapshot_is_VACUOUS_TOO` |
+
+**LLR-361** (CLARITY; detail 1,139 to 1,247). Gains, from IF-220's whole-ledger rule: "A
+whole ledger refuses a copy set that is not a non-empty sorted list of distinct paths". The
+two ledger keys, written as code, become prose ("its copy set", "its kept rows", "a
+kept-rows field"). Cut as CLARITY: "and its act copied whole files" (a fact about the
+earlier writer; how the mirror reads such a record is LLR-178's). Clause to test (TC-400,
+whose tests are tagged one by one):
+
+| Clause | Test |
+|---|---|
+| the copy set: the non-empty sorted distinct canonical paths of the registry files the act wrote | `tests/test_baseline_snapshot.py::test_an_acceptance_act_records_the_registry_it_copied`; `::test_a_reaccepting_act_records_the_registry_it_copied`; `::test_a_mixed_accepts_and_reaccepts_act_records_both_registries` (sorted, two); `::test_a_reseed_records_every_registry_it_copied`; `::test_the_needs_file_is_recorded_by_its_canonical_path` (canonical) |
+| the kept rows: sorted ids of rows left at a recorded text differing from live | `tests/test_baseline_snapshot.py::test_SEVEN_kept_rows_are_ALL_named_with_none_cut_off` (gains TC-400's tag) |
+| or that live no longer carries | `tests/test_baseline_snapshot.py::test_an_act_lists_a_recorded_row_live_no_longer_carries_among_its_kept_rows` (new: the ledger's side was undriven; the act's summary line alone named the row) |
+| empty when it kept none | `tests/test_baseline_snapshot.py::test_a_commit_adding_an_entry_without_kept_is_refused` (the writer's entry carries an empty list) |
+| a legacy entry: no copy set, unknown rather than empty, not inferred | `tests/test_baseline_snapshot.py::test_a_legacy_entry_parses_unchanged_and_names_no_copy_set`; `::test_readers_carry_copied_without_loss` |
+| an entry with no kept-rows field was written before acts wrote row by row | `tests/test_baseline_snapshot.py::test_a_legacy_entry_parses_unchanged_and_names_no_copy_set` (such an entry parses with no kept rows) |
+| an added entry carries a copy set naming only registry files, and a kept-rows field, relative to each parent | `tests/test_baseline_snapshot.py::test_the_writers_own_entry_passes_both_rules`; `::test_a_merge_counts_no_entry_its_other_parent_holds_as_added` |
+| an added entry without a copy set, with a foreign path, or without a kept-rows field is refused | `tests/test_baseline_snapshot.py::test_a_commit_adding_an_entry_without_copied_is_refused`; `::test_a_commit_adding_an_entry_naming_a_foreign_registry_is_refused`; `::test_a_commit_adding_an_entry_without_kept_is_refused`; legacy entries not added are never refused: `::test_legacy_entries_a_commit_does_not_add_are_never_refused` |
+| the whole ledger refuses a copy set that is not a non-empty sorted list of distinct paths (new) | `tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole` (its copy-set cases; tagged TC-400) |
+| a kept-rows field holding a non-id; an entry omitting the kept-rows field after one carrying it | `tests/test_baseline_snapshot.py::test_a_commit_adding_an_entry_without_kept_is_refused` |
+| an entry omitting the copy set after one carrying it | `tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole` (that case) |
+| a malformed parent lies outside the commit-bound reading | `tests/test_baseline_snapshot.py::test_the_added_entry_rule_judges_nothing_over_a_malformed_parent_ledger` (new); a hand-edited ledger is a coverage bound, promising nothing to drive |
+| a copied file does not establish that its rows were judged | `tests/test_baseline_snapshot.py::test_a_traced_reanchor_naming_no_row_records_its_registry` (an entry copying a registry while it names no row) |
+
+**LLR-534** (CLARITY; detail 1,169 to 1,255). Gains, from IF-220's reader: "A well-formed
+ledger reads as its entries in file order, and no ledger as no entries." (TC-633 already
+stated the first half, which the row did not.) Clause to test (TC-633, tagged one by one):
+
+| Clause | Test |
+|---|---|
+| one entry per act that copied a registry, the seed included; none for an act that copied nothing | `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted`; `::test_an_act_that_copies_nothing_adds_no_ledger_entry` |
+| a sequence number one above the highest present, so same-day acts naming the same rows stay two | `tests/test_accepted_risk.py::test_two_identical_re_acceptances_on_one_day_are_two_acts`; `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted` (numbered 1, 2, 3) |
+| the act's ISO day | `tests/test_baseline_snapshot.py::test_each_ledger_entry_carries_the_day_its_act_was_taken` (new: no test read the writer's day; the clock is injected) |
+| the ids carried into acceptance, needs and stakeholders among them | `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted`; `tests/test_snapshot_readers.py::test_an_accepted_stakeholder_is_recorded_by_the_act_that_accepts_it` |
+| the ids the re-accept option named | `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted` |
+| the verdict only when the act named one | `tests/test_baseline_snapshot.py::test_a_ledger_entry_may_name_the_verdict_that_ruled_it` |
+| "the files it copied and the rows it kept are LLR-361's" | a pointer, not a clause |
+| refused whole: no parse, a field missing or mistyped, a non-id, a verdict not a non-empty path, numbers not unique and increasing; no reader takes what it could read | `tests/test_baseline_snapshot.py::test_a_malformed_act_ledger_is_refused_whole`; `::test_a_ledger_entry_may_name_the_verdict_that_ruled_it` (the bad verdicts) |
+| a snapshot act over such a ledger refused, naming it, before any byte moves | `tests/test_baseline_snapshot.py::test_a_malformed_ledger_refuses_the_act_before_the_record_moves` |
+| the integrity check reports it | `tests/test_baseline_snapshot.py::test_a_malformed_ledger_REDS_A_REAL_STRICT_INTEGRITY_RUN` |
+| the accepted-risk reading finds no anchor through it | `tests/test_accepted_risk.py::test_a_malformed_act_ledger_in_history_refuses_rather_than_guesses` |
+| a well-formed ledger reads in file order, no ledger as none (new) | `tests/test_baseline_snapshot.py::test_a_well_formed_act_ledger_parses_in_file_order` |
+| the prose stamp nothing parses | `tests/test_baseline_snapshot.py::test_each_act_is_a_typed_ledger_entry_naming_what_it_accepted_and_re_accepted` (the stamp says so) |
+
+**Parents.** No LLR is corrected to the code, so no SR is amended. LLR-158's merge-slot
+clauses (the verdict each act needs, and now the record written with no act and the unread
+delta) sit under SR-178, whose letter is reporting text that moved; LLR-173's drift guards
+sit under SR-140, with SR-178 stating the below-acceptance side ("a row below acceptance
+has no claim to fall from and is not reported"). Each row already held clauses of that
+kind before this slice; neither contradicts its parent.
+
+**Cases amended** (text only). TC-153's `method` and `expected` are rewritten whole: the
+method named fourteen tests and five code names, and the expected was the bare "Satisfies
+SR-178 AcceptanceCriteria via the LLR-158 detail contract"; both now state, in contract
+prose, each clause its tests drive, the new ones included (the comparison leaving out the
+id and the status; the drafted-on-both-sides row no amendment; the drafted-row reader's
+three registries; the unread delta's refusal; the lane writing the record with no act; the
+scope-less lane's copies; the need's flip; the need, assumption and surrogate amendments
+reaching the mint). TC-167's method no longer says it leaves drift to TC-153, and gains the
+markdown needs copy read as present and "(g) DRIFT'S GUARDS". TC-400's `method` and
+`expected` scrub the two ledger keys written as code and state the copy set's whole-ledger
+refusal, the kept rows' drifted and removed rows, and the added-entry rule's silence over a
+malformed parent. TC-633's state the act's day and no ledger reading as no entries. No case
+states a clause another row owns: the scope wording a recorded scope carries is named only
+as the contrast the scope-less refusal lacks.
+
+### 9.3 Group 8's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the comparison basis compares the id column | `test_the_comparison_basis_compares_neither_the_id_nor_the_status` | `AssertionError: assert {'accepted': ...', 'SN-009')}} == {'accepted': ...', 'SN-009')}}` | 1 failed in 0.23s |
+| the comparison basis compares the status cell | `test_the_comparison_basis_compares_neither_the_id_nor_the_status` | `AssertionError: assert {'accepted': ...', 'SN-009')}} == {'accepted': ...', 'SN-009')}}` | 1 failed in 0.22s |
+| a row drafted on both sides is read as an amendment | `test_only_a_row_accepted_on_both_sides_is_an_amendment` | `AssertionError: assert [{'accepted':...d': 'SR-001'}] == []` | 1 failed in 2.66s |
+| the drafted-row reader walks the acceptance-act set | `test_the_drafted_row_reader_walks_the_spine_three_alone` | `AssertionError: [{'registry': 'docs/requirements/system-requirements.csv', 'id': 'SR-002', 'act': 'added', 'changed': {}}, {'registry': 'docs/requirem` | 1 failed in 1.64s |
+| an unreadable record delta is read as a delta that wrote nothing | `test_an_unread_record_delta_refuses_the_lane_while_the_readers_return_no_rows` | `AssertionError: None` | 1 failed in 0.88s |
+| a scope-less lane's copy refusal carries scope wording | `test_a_lane_recording_no_scope_is_judged_by_its_acts_and_copies_alone` | `AssertionError: the acceptance act's copies do not match its `Adjudicates` acts: the merge admits exactly their registry snapshots; nothing was merged` | 1 failed in 0.22s |
+| a claiming row the record does not hold is read as drifted | `test_a_claiming_row_the_record_does_not_hold_is_unanchored_never_drifted` | `AssertionError: assert not True` | 1 failed in 3.70s |
+| the unanchored rule reads a markdown needs copy as missing | `test_a_needs_copy_on_the_markdown_carrier_reads_as_present` | `AssertionError: ['docs/requirements/stakeholder-needs.toml is missing from the docs/archive/last_accepted snapshot — the snapshot exis...xists, so a` | 1 failed in 3.06s |
+| a recorded row live no longer carries is left out of the kept rows | `test_an_act_lists_a_recorded_row_live_no_longer_carries_among_its_kept_rows` | `AssertionError: {'seq': 2, 'date': '2026-11-29', 'accepted': ['SR-9001'], 'reaccepted': [], ...}` | 1 failed in 7.05s |
+| a malformed parent ledger is read as an empty one | `test_the_added_entry_rule_judges_nothing_over_a_malformed_parent_ledger` | `AssertionError: assert ['act entry s...ecorded text'] == []` | 1 failed in 0.31s |
+| the ledger entry records a fixed day, not the act's | `test_each_ledger_entry_carries_the_day_its_act_was_taken` | `AssertionError: assert '2000-01-01' == '2031-02-03'` | 1 failed in 2.19s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 8 commit" -->
+
+### 9.4 Group 8's items for the coordinator
+
+- **D7 proposals** (kept as docstring prose outside the bodies, worded "pending the
+  coordinator's ruling"): IF-091 "Each reads git and writes nothing" (purity; two of the
+  eight read no git at all, so the prose says what each does); IF-129 "serialized as sorted
+  JSON" (how the identity's input is serialized; no consumer recomputes it, no test pins a
+  value); IF-217 "Read-only" (purity).
+- **X (false of the code; dropped)**: IF-126 "the stamp ... degrades to empty strings off a
+  checkout": the stamp read gives no entry for a registry no commit answers for, so off a
+  checkout it returns an empty list (confirmed in process: a seeded tree off git gives an
+  empty list, while the single stamp gives empty strings); IF-220 "a `kept` that is not a
+  sorted list of distinct ids" is refused: only a kept value that is not a row id is (as
+  LLR-361 says); an unsorted or repeating kept list is not a fault, only the copy set is
+  held to sorted and distinct.
+- **CLARITY cuts made** (listed in the rows above): LLR-158 eleven, LLR-173 nine, LLR-361 one.
+  Each is a reason, a purpose, history or how the code is arranged; no obligation is cut.
+- **Brought back unchanged**: LLR-158's "a row that no reader saw is unrepresentable" is false
+  of the code. `Founded` is in the spine's status vocabulary; a `Founded` row whose text is
+  amended with its status standing is reported by none of the walk's readers: the amendment
+  reader takes only rows reading `Accepted` on both sides (its accepted-text set leaves out
+  `Founded` on purpose, as a computed rung), the acceptance-act reader sees no crossing into
+  a claim, and the drafted-row reader only drafted rows. Likewise a row moved between
+  `Accepted` and `Founded` with its text moved. The proposal: narrow the clause ("a row
+  reading Drafted or Accepted that no reader saw is unrepresentable"), or have the amendment
+  reader take `Founded` rows too (a code change). Found-not-fixed until ruled.
+- **No E row is touched**: the E clauses quote LLR-278, LLR-534, LLR-565, LLR-245, LLR-178,
+  LLR-257 and LLR-173 as they stand.
+- **Found, not fixed**: `staged_acceptance_acts`' docstring says the reader "does not itself
+  cross the IF-091 seam, and the seam does not declare that it does", while IF-091's old body
+  listed it; the new form leaves it out (it is read only inside the merge slot's call), so
+  the docstring becomes true. LLR-278, which the E quotes read, names code (four functions);
+  it is not touched here.
+- **Pins**: none. No test pins these bodies' prose or a line of either script, neither script
+  builds its help from its docstring, and the bodies have no twin. The tests reading the two
+  modules' docstrings read only their `Contracts:` lines, which do not move. The tags on
+  four existing tests (two in `tests/test_intake.py`, one in
+  `tests/test_integrate_admission.py`, one in `tests/test_baseline_snapshot.py`) regenerate
+  TC-153's and TC-400's generated evidence cells.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.
