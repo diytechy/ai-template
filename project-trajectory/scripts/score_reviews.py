@@ -47,38 +47,50 @@ Component: CMP-008
 Contracts: IF-046, IF-047, IF-160 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-046: agent_loop imports this module for the round's scoring pass
-    and consumes five names. `parse_verdict(text)` turns one verdict block into
-    its typed findings and verdict word; `substance(verdict, root, other=,
-    providers=)` returns the mechanical [0,1] components and their family
-    breakdown; `merge_verdict(verdicts)` folds several reviewers into one
-    verdict plus a contradiction flag; `fired_tripwires(...)` returns the
-    non-scored hard stops; `record_round(path, round_info, provider_substance)`
-    appends the decayed tally to the scoreboard file. `parse_verdict` has a
-    second importer: integrate's merge slot reads `.verdict` off it to require
-    an APPROVE per merged row, so this parse is load-bearing at a gate even
-    though the SCORES never are. Every one of them is ADVISORY: nothing here
-    selects a route or fails a gate — the caller's declared policy does — and
-    the scoreboard is decayed advisory state, never a source of truth. Severity
-    hygiene and the anti-gaming tripwires are returned as gates, never folded
-    into a score, and length never scores positively.
-Contract IF-047: the review record. One `*.md` verdict file per reviewer per
-    round under `docs/reviews/`, each carrying its findings in the log's block
-    form — one line per finding, `[SEVERITY]` then the anchor then the issue
-    then the concrete change — and closing with one machine line,
-    `VERDICT: APPROVE|CHANGES-REQUESTED findings=N`, which is the only line a
-    reader parses. A declared finding count that disagrees with the counted
-    finding lines is a tripwire, not a score.
-Contract IF-160: `docs/reviews/scoreboard.txt`, written by this scorer and by
-    nothing else. A four-line `#` banner naming its writer, then one
-    `provider <name> substance=<float> rounds=<int>` line per provider in
-    sorted order, then one `round <n> verdict= tier= margin= primary=
-    tripwire= contradiction=` line per recorded round in order. Recording a
-    round first reads the standing tallies back, then rewrites the whole file —
-    the standing tallies decayed by a declared factor, the new round appended
-    — LF on every platform, so the same inputs give the same bytes. It is
-    ADVISORY state: nothing here auto-selects the next round's routing, and no
-    gate takes it as evidence.
+Contract IF-046: request: one review verdict block's text and, optionally, the
+    model it is credited to; or one parsed verdict with the repository root
+    and, optionally, the other reviewer's parsed verdict and the two reviewers'
+    families; or a round's parsed verdicts, optionally with the implementer's
+    changed paths and the prior round's rejected and total finding counts; or
+    the scoreboard's location, the round's record and each provider's substance
+    for the round; answer: the verdict's findings, each a bullet whose bracket
+    names a declared severity (blocker, major or minor, in any case) with its
+    anchor, issue and change, and its verdict word and declared count, neither
+    of those two when the shared review-line reader refuses the verdict line;
+    or the substance, one number from 0 to 1; or the merged verdict word, none
+    when no reviewer gave one, and whether the reviewers contradicted each
+    other; or the names of the tripwires that fired; or each provider's decayed
+    substance and round count and the round history, once the round is recorded
+
+The calls are `parse_verdict(text, model=None)`, `substance(verdict, root,
+other=None, providers=None, symbols=None, confirmed_lines=None)`,
+`merge_verdict(verdicts)`, `fired_tripwires(verdicts, changed_paths=None,
+rejected=0, total_prior=0)` and `record_round(path, round_info,
+provider_substance)`. The loop imports this module for the round's scoring
+pass, and the merge slot reads the parsed verdict word to require an APPROVE
+per merged row, so this parse is load-bearing at a gate even though the scores
+never are. What is scored, and that the scoring is advisory, is LLR-046's.
+
+Contract IF-047: the review record, Markdown, one file per reviewer per round:
+    one finding line per finding, a bullet whose bracket names BLOCKER, MAJOR
+    or MINOR in any case, then the anchor, the issue and the concrete change, a
+    bullet whose bracket holds any other word being prose; and exactly one
+    verdict line, VERDICT: then APPROVE or CHANGES-REQUESTED, then findings=
+    and the declared count
+
+The review records live under `docs/reviews/`. The reviewer template writes the
+verdict line last; no reader requires its position. What a count mismatch means
+is LLR-046's.
+
+Contract IF-160: the review scoreboard, plain text with LF line ends: a
+    four-line comment banner naming its writer; one `provider <name>
+    substance=<decimal> rounds=<integer>` line per provider, sorted by name;
+    one `round <n> verdict=<word> tier=<tier> margin=<number>
+    primary=<provider> tripwire=<0|1> contradiction=<0|1>` line per recorded
+    round, numbered from 1 in recorded order
+
+`docs/reviews/scoreboard.txt`, written by this scorer alone; no gate takes it
+as evidence. How a round is recorded is LLR-046's.
 """
 
 import argparse

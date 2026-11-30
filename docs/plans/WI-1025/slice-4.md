@@ -3047,6 +3047,784 @@ restored in the same process):
   command itself reaches, and the planted launch fails it (the red-first row
   above); the home half was red from the start.
 
+## 7. Group 6: verdicts, disputes, re-judging, the review brief and the scoreboard
+
+### 7.1 The bodies
+
+#### IF-046 (call, CMP-008; LLR-046) in `project-trajectory/scripts/score_reviews.py`
+
+Old body:
+
+    agent_loop imports this module for the round's scoring pass
+    and consumes five names. `parse_verdict(text)` turns one verdict block into
+    its typed findings and verdict word; `substance(verdict, root, other=,
+    providers=)` returns the mechanical [0,1] components and their family
+    breakdown; `merge_verdict(verdicts)` folds several reviewers into one
+    verdict plus a contradiction flag; `fired_tripwires(...)` returns the
+    non-scored hard stops; `record_round(path, round_info, provider_substance)`
+    appends the decayed tally to the scoreboard file. `parse_verdict` has a
+    second importer: integrate's merge slot reads `.verdict` off it to require
+    an APPROVE per merged row, so this parse is load-bearing at a gate even
+    though the SCORES never are. Every one of them is ADVISORY: nothing here
+    selects a route or fails a gate — the caller's declared policy does — and
+    the scoreboard is decayed advisory state, never a source of truth. Severity
+    hygiene and the anti-gaming tripwires are returned as gates, never folded
+    into a score, and length never scores positively.
+
+New form (the generated cell, joined): request: one review verdict block's text and, optionally, the model it is credited to; or one parsed verdict with the repository root and, optionally, the other reviewer's parsed verdict and the two reviewers' families; or a round's parsed verdicts, optionally with the implementer's changed paths and the prior round's rejected and total finding counts; or the scoreboard's location, the round's record and each provider's substance for the round; answer: the verdict's findings, each a bullet whose bracket names a declared severity (blocker, major or minor, in any case) with its anchor, issue and change, and its verdict word and declared count, neither of those two when the shared review-line reader refuses the verdict line; or the substance, one number from 0 to 1; or the merged verdict word, none when no reviewer gave one, and whether the reviewers contradicted each other; or the names of the tripwires that fired; or each provider's decayed substance and round count and the round history, once the round is recorded
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "agent_loop imports this module for the round's scoring pass and consumes five names." | C | leaves the body; who calls it; kept as docstring prose |
+| "`parse_verdict(text)`" | S | a binding name: docstring prose outside the body; the parse call's name and parameter, kept as docstring prose |
+| "turns one verdict block into its typed findings and verdict word;" | F | stays: the form; the parse's request and answer; the form adds the declared count and the refused verdict line the shared reader gives none for |
+| "`substance(verdict, root, other=, providers=)`" | S | a binding name: docstring prose outside the body; the scoring call's name and parameters |
+| "returns the mechanical [0,1] components and their family breakdown;" | B | dropped as false of the code: the call returns one number from 0 to 1, the mean of the components it has (anchored precision, actionability, corroboration and, when a follow-up diff is supplied, the confirmed rate); it returns neither the components nor a family breakdown, which the loop's scoring pass assembles itself; the form states the one number |
+| "`merge_verdict(verdicts)`" | S | a binding name: docstring prose outside the body; the merge call's name and parameter |
+| "folds several reviewers into one verdict plus a contradiction flag;" | F | stays: the form; the merge's request and answer |
+| "`fired_tripwires(...)`" | S | a binding name: docstring prose outside the body; the tripwire call's name |
+| "returns the non-scored hard stops;" | B | M, LLR-046: "treats tripwires as gates" |
+| "`record_round(path, round_info, provider_substance)`" | S | a binding name: docstring prose outside the body; the recording call's name and parameters |
+| "appends the decayed tally to the scoreboard file." | B | M, LLR-046: "decays the tally of each provider the round scores by the declared factor before adding that provider's substance for the round, appends the round to the history and rewrites the scoreboard" |
+| "`parse_verdict` has a second importer: integrate's merge slot reads `.verdict` off it to require an APPROVE per merged row," | C | leaves the body; who calls it and what the merge slot does with the word (the merge slot's verdict rule is LLR-140's); kept as docstring prose |
+| "so this parse is load-bearing at a gate even though the SCORES never are." | C | leaves the body; rationale; kept as docstring prose |
+| "Every one of them is ADVISORY: nothing here selects a route or fails a gate" | B | M, LLR-046: "Computes advisory substance components and decay history" |
+| "— the caller's declared policy does —" | C | leaves the body; who decides: the caller's declared policy |
+| "and the scoreboard is decayed advisory state," | B | M, LLR-046: "Computes advisory substance components and decay history" |
+| "never a source of truth." | C | leaves the body; a framing |
+| "Severity hygiene and the anti-gaming tripwires are returned as gates, never folded into a score," | B | M, LLR-046: "Severity hygiene rides the same non-scored gate path as the anti-gaming tripwires" |
+| "and length never scores positively." | B | M, LLR-046: "never rewards length" |
+
+#### IF-047 (file, CMP-008; LLR-046) in `project-trajectory/scripts/score_reviews.py`
+
+Old body:
+
+    the review record. One `*.md` verdict file per reviewer per
+    round under `docs/reviews/`, each carrying its findings in the log's block
+    form — one line per finding, `[SEVERITY]` then the anchor then the issue
+    then the concrete change — and closing with one machine line,
+    `VERDICT: APPROVE|CHANGES-REQUESTED findings=N`, which is the only line a
+    reader parses. A declared finding count that disagrees with the counted
+    finding lines is a tripwire, not a score.
+
+New form (the generated cell, joined): the review record, Markdown, one file per reviewer per round: one finding line per finding, a bullet whose bracket names BLOCKER, MAJOR or MINOR in any case, then the anchor, the issue and the concrete change, a bullet whose bracket holds any other word being prose; and exactly one verdict line, VERDICT: then APPROVE or CHANGES-REQUESTED, then findings= and the declared count
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the review record." | F | stays: the form |
+| "One `*.md` verdict file per reviewer per round" | F | stays: the form; the artifact by its class: Markdown, one file per reviewer per round |
+| "under `docs/reviews/`," | C | leaves the body; the records' home directory: a path leaves the form; kept as docstring prose |
+| "each carrying its findings in the log's block form — one line per finding, `[SEVERITY]` then the anchor then the issue then the concrete change —" | F | stays: the form; the finding line's grammar; the form adds the declared severities and that another bracketed bullet is prose, as the cell had it |
+| "and closing with" | C | leaves the body; the reviewer template's convention: it writes the verdict line last, and no reader requires its position (the shared reader takes the one verdict line wherever it stands); kept as docstring prose |
+| "one machine line, `VERDICT: APPROVE\|CHANGES-REQUESTED findings=N`," | F | stays: the form; the verdict line's grammar |
+| "which is the only line a reader parses." | B | dropped as false of the code: the verdict parse also reads every finding line (a bullet whose bracket names a declared severity), whose count and anchors the scorer judges, and the optional model header line, and the filing check reads the opening line naming the reviewed commit; the verdict line is the only machine line, not the only line read |
+| "A declared finding count that disagrees with the counted finding lines is a tripwire, not a score." | B | M, LLR-046: "a declared count that differs from the number of finding lines fires the count-mismatch tripwire" |
+
+#### IF-160 (file, CMP-008; LLR-046) in `project-trajectory/scripts/score_reviews.py`
+
+Old body:
+
+    `docs/reviews/scoreboard.txt`, written by this scorer and by
+    nothing else. A four-line `#` banner naming its writer, then one
+    `provider <name> substance=<float> rounds=<int>` line per provider in
+    sorted order, then one `round <n> verdict= tier= margin= primary=
+    tripwire= contradiction=` line per recorded round in order. Recording a
+    round first reads the standing tallies back, then rewrites the whole file —
+    the standing tallies decayed by a declared factor, the new round appended
+    — LF on every platform, so the same inputs give the same bytes. It is
+    ADVISORY state: nothing here auto-selects the next round's routing, and no
+    gate takes it as evidence.
+
+New form (the generated cell, joined): the review scoreboard, plain text with LF line ends: a four-line comment banner naming its writer; one `provider <name> substance=<decimal> rounds=<integer>` line per provider, sorted by name; one `round <n> verdict=<word> tier=<tier> margin=<number> primary=<provider> tripwire=<0|1> contradiction=<0|1>` line per recorded round, numbered from 1 in recorded order
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`docs/reviews/scoreboard.txt`," | F | stays: the form; the artifact by its class, the review scoreboard; the path leaves the form and is kept as docstring prose |
+| "written by this scorer and by nothing else." | C | leaves the body; who writes it: the row's owner cell |
+| "A four-line `#` banner naming its writer," | F | stays: the form |
+| "then one `provider <name> substance=<float> rounds=<int>` line per provider in sorted order," | F | stays: the form |
+| "then one `round <n> verdict= tier= margin= primary= tripwire= contradiction=` line per recorded round in order." | F | stays: the form; each field's value as the writer prints it |
+| "Recording a round first reads the standing tallies back," | B | M, LLR-046: "Recording a round reads the scoreboard's standing per-provider tallies" |
+| "then rewrites the whole file —" | B | M, LLR-046: "appends the round to the history and rewrites the scoreboard" |
+| "the standing tallies decayed by a declared factor," | B | M, LLR-046: "decays the tally of each provider the round scores by the declared factor before adding that provider's substance for the round" |
+| "the new round appended —" | B | M, LLR-046: "appends the round to the history" |
+| "LF on every platform," | F | stays: the form; the line ends |
+| "so the same inputs give the same bytes." | B | M, LLR-046: "scoreboard round trips are deterministic" |
+| "It is ADVISORY state: nothing here auto-selects the next round's routing," | B | M, LLR-046: "Computes advisory substance components and decay history" |
+| "and no gate takes it as evidence." | C | leaves the body; who reads it; kept as docstring prose |
+
+#### IF-228 (call, CMP-008; LLR-254) in `project-trajectory/scripts/rejudge.py`
+
+Old body:
+
+    the checkpoint re-judge decision, as calls.
+    `observation_test_cases(root, rev)` returns the test-case rows at the
+    commit `rev` names whose `Automated` reads No, the `-000` example excluded.
+    `checkpoint_for(root, rev, tc)` selects the case's explicit checkpoint,
+    or merge for file/component triggers and a missing case.
+    `due_cases(root, rev, now=None, *, checkpoint="merge")` returns, per due case in registry order, a
+    dict of `tc`, `row`, `why` (one of `WHY_NEVER`, `WHY_CHANGED`,
+    `WHY_EXPIRED`, `WHY_TRIGGER`), `digest` (the inputs digest at `rev`, `""` for none),
+    `record` (the latest record or None) and `changed` (the declared inputs
+    named as changed). `checkpoint_drafts(root, rev, checkpoint, now=None,
+    rows=None)` returns the intake drafts for the due cases that have no open
+    re-judge item in the work-item registry (`rows`, read from `root` when not
+    given): one per case, kind `adjudication`, brief `rejudge`, `adjudicates`
+    the case, its title carrying the case id, the digest prefix, the
+    checkpoint and the commit. `checkpoint` is one of `CHECKPOINTS` (merge, release, stage-gate), else
+    ValueError. `now` is the instant a result's expiry is compared with (the
+    clock when not given). Every call reads git only, extracting each revision
+    it reads once, streamed and in pathspec chunks; an input is read at its
+    normalized path, one naming a path outside the repository is never read,
+    and a committed link is excluded as the writer excludes it. A revision git
+    cannot resolve, or a registry at it that does not parse, raises
+    RejudgeError.
+
+New form (the generated cell, joined): request: a repository root and a revision; for one case's checkpoint, also its test case id; for the due cases, also optionally the instant a result's expiry is compared with and the checkpoint; for the drafts, also the checkpoint (merge, release or stage-gate) and optionally the instant and the work registry's rows; answer: the observation test cases' rows at the revision, in registry order; or the checkpoint the case answers to; or, per due case in registry order, its id, its row, why it is due (no result recorded, declared inputs changed, result expired or declared trigger fired), the inputs digest at the revision (empty for none), its latest record or none, and the declared inputs named as changed or the fired trigger; or one re-judge draft per due case with no open re-judge item, an adjudication row briefed to re-judge and adjudicating the case, its title naming the case, why it is due, the digest prefix, the checkpoint and the commit; refused when the checkpoint is not one of the three, the revision names no commit, or the test-case registry at it does not parse
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the checkpoint re-judge decision, as calls." | C | leaves the body; what the seam is |
+| "`observation_test_cases(root, rev)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "returns the test-case rows at the commit `rev` names" | B | M, LLR-254: "reads the observation test cases at a given revision" |
+| "whose `Automated` reads No," | B | E, LLR-233: "A test case is an observation test case when its Automated cell reads No: that cell alone is read." |
+| "the `-000` example excluded." | B | A-T, LLR-254 gains "the template's example case, its id ending -000, never among them"; driven by `tests/test_rejudge.py::test_the_observation_cases_are_read_at_the_revision` |
+| "`checkpoint_for(root, rev, tc)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "selects the case's explicit checkpoint, or merge for file/component triggers and a missing case." | B | M, LLR-254: "A case answers to the checkpoint its trigger cell names when that is the release or stage-gate checkpoint, and to the merge checkpoint otherwise" |
+| "`due_cases(root, rev, now=None, *, checkpoint="merge")`" | S | a binding name: docstring prose outside the body; the call's name and parameters, the checkpoint's default among them |
+| "returns, per due case in registry order, a dict of `tc`, `row`, `why` (one of `WHY_NEVER`, `WHY_CHANGED`, `WHY_EXPIRED`, `WHY_TRIGGER`), `digest` (the inputs digest at `rev`, `""` for none), `record` (the latest record or None) and `changed` (the declared inputs named as changed)." | F | stays: the form; the answer, in words: each due case's id, row, reason, digest, latest record and named inputs or fired trigger; the key and constant names are kept as docstring prose |
+| "`checkpoint_drafts(root, rev, checkpoint, now=None, rows=None)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "returns the intake drafts for the due cases" | F | stays: the form |
+| "that have no open re-judge item in the work-item registry" | B | M, LLR-254: "The checkpoint's drafts draft each due case once, suppressing an open item by its typed Brief and Adjudicates cells, never by title" |
+| "(`rows`, read from `root` when not given):" | B | A-T, LLR-254 gains "the open items read from the rows the caller hands or else from the work registry as the checkout holds it"; driven by `tests/test_rejudge.py::test_an_open_item_found_by_its_typed_cells_suppresses_a_second_draft`; `tests/test_rejudge.py::test_the_rows_a_caller_hands_stand_in_for_the_work_registry`; A-T for the checkout's registry (the existing test writes the open and closed items into the checkout uncommitted and hands no rows); the handed rows' side is driven by a new test, red first: the handed rows are ignored for the checkout's registry |
+| "one per case, kind `adjudication`, brief `rejudge`, `adjudicates` the case," | F | stays: the form; the draft's typed cells |
+| "its title carrying the case id, the digest prefix, the checkpoint and the commit." | F | stays: the form; the draft's title; the form adds why it is due, which the title carries too; LLR-254 states the case id and the digest prefix as well: "its title carries the case id and the inputs-digest prefix" |
+| "`checkpoint` is one of `CHECKPOINTS` (merge, release, stage-gate)," | F | stays: the form; the request's checkpoint values; the constant's name is kept as docstring prose |
+| "else ValueError." | B | A-T, LLR-254 gains "a checkpoint other than the merge, release or stage-gate checkpoint is refused"; driven by `tests/test_rejudge.py::test_an_undeclared_checkpoint_is_refused` |
+| "`now` is the instant a result's expiry is compared with" | B | A-T, LLR-254 gains "An expiry is judged against the instant the caller gives"; driven by `tests/test_rejudge.py::test_an_expired_result_gets_one_draft` |
+| "(the clock when not given)." | B | A-N, LLR-254 gains "or the current time when it gives none"; driven by `tests/test_rejudge.py::test_with_no_instant_given_an_expiry_is_judged_against_the_clock`; the default instant is a fixed past one instead of the current time |
+| "Every call reads git only," | B | dropped as false of the code: the drafts' open-item guard reads the work registry as the checkout holds it when the caller hands no rows (LLR-254 now states it, above), and each call that judges a revision writes a scratch directory it extracts that revision into; the cases, records, policy and inputs are read at the revision through git, which LLR-254 states: "Which cases are due is read from the committed inputs and records at the revision" |
+| "extracting each revision it reads once," | B | A-T, LLR-254 gains "Each revision the decision reads is extracted once, whatever the number of cases and inputs"; driven by `tests/test_rejudge.py::test_one_snapshot_per_revision_whatever_the_case_count`; `tests/test_rejudge.py::test_a_result_judged_at_the_checkpoint_reuses_its_snapshot` |
+| "streamed" | B | D7 proposed (docstring prose outside the body, pending the coordinator): how the archive travels (through a pipe, never held in memory whole): a design note no consumer observes and no test drives; checked true: the archive is read from the git process's output stream member by member |
+| "and in pathspec chunks;" | B | A-T, LLR-254 gains "however many inputs are declared, they are asked of git in bounded chunks with the answer unchanged"; driven by `tests/test_rejudge.py::test_the_pathspec_is_chunked_and_the_answer_is_unchanged` |
+| "an input is read at its normalized path," | B | E, LLR-233: "An input inside the repository is read as the repository-relative path it names, in forward slashes with its inner climbs resolved" |
+| "one naming a path outside the repository is never read," | B | E, LLR-233: "and an escaping input names no path" |
+| "and a committed link is excluded as the writer excludes it." | B | M, LLR-254: "Committed links are excluded by the observation writer's own link predicate." |
+| "A revision git cannot resolve, or a registry at it that does not parse," | B | A-N, LLR-254 gains "A revision that names no commit, or a test-case registry at it that does not parse, is refused rather than read as having nothing due."; driven by `tests/test_rejudge.py::test_a_revision_naming_no_commit_or_an_unparseable_registry_is_refused`; the revision that names no commit is passed on unresolved; the unparseable registry reads as holding no case |
+| "raises RejudgeError." | S | a binding name: docstring prose outside the body; the refusal's exception name; the refusal is in the form's answer |
+
+#### IF-290 (call, CMP-008; LLR-314) in `project-trajectory/scripts/kitlib/dispute.py`
+
+Old body:
+
+    the dispute grammar `adjudicate_brief` calls. Text in,
+    values or a refusal out: no file read, no git, no process. `read_findings(
+    text, where)` returns `({"range": str, "findings": [{id, held_by, finding,
+    position}]}, None)` for a findings file in the shape below, else `(None,
+    why)` naming `where` and the cause. `request_line(ids)` returns the brief's
+    `DISPUTE: findings=<ids>` line, and `requested_ids(brief_text)` reads the
+    ids back off the first such line, `()` when there is none, so the request a
+    brief renders is the request its verdict is judged against. `file_line(
+    path)` returns the brief's `FINDINGS-FILE: <path>` line, naming the
+    findings file the brief was composed over, and `requested_file(
+    brief_text)` reads the path back off the first such line, None when there
+    is none or it is empty. `parse(text,
+    requested, where)` returns `({id: (ruling, reason class or None, reason)},
+    None)` for a verdict ruling every requested finding exactly once and
+    nothing else, else `(None, why)`.
+
+New form (the generated cell, joined): request: a findings file's text and where it was read from; or the finding ids a brief requests; or the findings file's path; or a composed brief's text; or a verdict's text, the finding ids its brief requested and where it was read from; answer: the findings file's range and each finding's id, holder, finding text and position, or a refusal naming where and why; or the brief's request line naming those ids; or the brief's findings-file line naming that path; or the ids the brief's first request line names, none when it carries none; or the path its first findings-file line names, none when it carries none or names nothing; or each requested finding's ruling, its dismissal reason class or none, and its reason, or a refusal saying why
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the dispute grammar" | F | stays: the form |
+| "`adjudicate_brief` calls." | C | leaves the body; who calls it; kept as docstring prose |
+| "Text in, values or a refusal out:" | F | stays: the form |
+| "no file read, no git, no process." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); checked: the module imports only the regular-expression and TOML parsers, and each of its functions works on the strings it is handed (the TOML parse of the findings text, line splits, partitions and pattern matches), so no file is opened, no git runs and no process starts; no consumer observes it and no test drives it |
+| "`read_findings( text, where)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "returns `({"range": str, "findings": [{id, held_by, finding, position}]}, None)`" | F | stays: the form; the answer, in words |
+| "for a findings file in the shape below," | B | M, LLR-314: "The shared dispute grammar accepts one TOML findings file holding only a non-empty range and a non-empty list of findings" |
+| "else `(None, why)` naming `where` and the cause." | F | stays: the form; the refusal in the answer, naming where the text came from and why |
+| "`request_line(ids)`" | S | a binding name: docstring prose outside the body; the call's name and parameter |
+| "returns the brief's `DISPUTE: findings=<ids>` line," | F | stays: the form; the request line, in words |
+| "and `requested_ids(brief_text)`" | S | a binding name: docstring prose outside the body; the call's name and parameter |
+| "reads the ids back off the first such line," | B | M, LLR-314: "the requested ids are read from a brief's first DISPUTE findings line" |
+| "`()` when there is none," | F | stays: the form; the answer's none |
+| "so the request a brief renders is the request its verdict is judged against." | C | leaves the body; rationale; kept as docstring prose |
+| "`file_line( path)`" | S | a binding name: docstring prose outside the body; the call's name and parameter |
+| "returns the brief's `FINDINGS-FILE: <path>` line, naming the findings file the brief was composed over," | B | M, LLR-314: "The composed brief's findings-file line names the findings file the brief was composed over" |
+| "and `requested_file( brief_text)`" | S | a binding name: docstring prose outside the body; the call's name and parameter |
+| "reads the path back off the first such line," | B | M, LLR-314: "its first such line supplies the path" |
+| "None when there is none or it is empty." | B | M, LLR-314: "and no line or an empty one supplies none" |
+| "`parse(text, requested, where)`" | S | a binding name: docstring prose outside the body; the call's name and parameters |
+| "returns `({id: (ruling, reason class or None, reason)}, None)`" | F | stays: the form; the answer, in words |
+| "for a verdict ruling every requested finding exactly once and nothing else," | B | M, LLR-314: "accepts only one FIX, SUCCESSOR, DISMISS, or ESCALATE ruling with a reason for every requested id" |
+| "else `(None, why)`." | B | M, LLR-314: "Missing, duplicate, unrequested, malformed, or incomplete content refuses" |
+
+#### IF-322 (file, CMP-008; LLR-314) in `project-trajectory/scripts/kitlib/dispute.py`
+
+Old body:
+
+    the dispute verdict an adjudicator writes, the surface its
+    session fills from outside the kit. One `RULING:` line per finding id
+    the brief requested, each on its own physical line, and no other
+    `RULING:` line: FIX, SUCCESSOR or ESCALATE with its reason on the same
+    line, or DISMISS with one reason class (out-of-scope, refuted or
+    not-worth-cost) and its reason. A verdict that misses, repeats or adds a
+    ruling, or holds one outside that set, is refused whole by `parse`, and
+    no ruling is defaulted. THE VERDICT below spells the lines.
+
+New form (the generated cell, joined): the dispute verdict: one ruling line per finding id its brief requested, each on its own physical line, leading indentation aside, and no other ruling line: RULING: <id> FIX <reason>, RULING: <id> SUCCESSOR <reason>, RULING: <id> ESCALATE <reason>, or RULING: <id> DISMISS <out-of-scope|refuted|not-worth-cost> <reason>
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the dispute verdict" | F | stays: the form |
+| "an adjudicator writes, the surface its session fills from outside the kit." | C | leaves the body; who writes it: the row's requestor cell |
+| "One `RULING:` line per finding id the brief requested, each on its own physical line, and no other `RULING:` line:" | F | stays: the form |
+| "FIX, SUCCESSOR or ESCALATE with its reason on the same line, or DISMISS with one reason class (out-of-scope, refuted or not-worth-cost) and its reason." | F | stays: the form |
+| "A verdict that misses, repeats or adds a ruling, or holds one outside that set, is refused whole" | B | M, LLR-314: "Missing, duplicate, unrequested, malformed, or incomplete content refuses" |
+| "by `parse`," | S | a binding name: docstring prose outside the body; the one reader's name, kept as docstring prose |
+| "and no ruling is defaulted." | B | M, LLR-314: "no value is defaulted" |
+| "THE VERDICT below spells the lines." | C | leaves the body; a pointer to the module's prose; kept |
+
+#### IF-288 (cli, CMP-008; LLR-313) in `project-trajectory/scripts/review_brief.py`
+
+Old body:
+
+    the attended launcher's command line, its arguments.
+    `review --wi WI-N --base REV --sha REV --scope narrow|full
+    --scratch DIR --out FILE [--findings ROUND] [--rubric RUBRIC] [--stance
+    ordinary|convergence] [--python EXE] [--root DIR]` writes one review
+    round's brief to FILE: the shipped reviewer template strictly filled with
+    the work item's spec, the range BASE..SHA (both resolved to full commits
+    on DIR's branch, BASE an ancestor of SHA), the scope, the row's derived
+    test set (`review_set.derive` over DIR, its refusal refusing the render;
+    an empty set renders no test command and says why), the scratch area and
+    the verdict path under it. A narrow round names the round
+    file ROUND whose findings it answers; a full-lane round names none. The
+    stance is `ordinary` by default, which adds nothing; `convergence` adds
+    one fixed ROUND FACTS line after the range line, and its reading-scope
+    command also leaves out `docs/decisions` and `docs/plans/*/critique-*`
+    (WI-911). The brief is written only when SHA, or a commit beneath it
+    that only record-only commits separate from it, carries a verified
+    `checks=commit` record whose tests digest is that of the derived set,
+    a record for another set refusing with both digests; the command then
+    prints the recorded commit and that digest. `critique --wi
+    WI-N --rubric RUBRIC --scratch DIR --out FILE [--root DIR]` writes the
+    shipped critique template strictly filled with the work item's spec,
+    RUBRIC and the registries the critic reads beside the spec, each named by
+    its repo path and marked "(absent here)" when DIR lacks it: the component
+    and interface registries, the derived architecture, the runtime flows and
+    the dependency ledger. `file --review VERDICT --sha
+    REV --scope narrow|full [--phase REVIEW-A|REVIEW-B] [--root DIR]` writes
+    VERDICT, once it is bound to SHA's full commit (`Reviewed: <sha>` first),
+    carries exactly one line whose keyword, in any case, is `VERDICT`, and that
+    line is exactly `VERDICT: <APPROVE|CHANGES-REQUESTED> findings=<digits>`
+    with a count that matches its finding lines, and names a finding when it
+    requests changes, as the lane's next round file
+    `docs/reviews/<branch>/NNN-<phase>-<sha7>[-narrow].md`, for a branch whose
+    round file `kitlib.verdict.round_file` reads back as that branch's scope.
+    THE SINGLE PLAN (WI-913):
+    `plan --wi WI-N --scratch DIR --out FILE [--revise] [--root
+    DIR]` writes the shipped single-plan template strictly filled with the
+    work item's spec, its Done-when as `D1..Dn` clauses, the inputs the plan
+    cites and the planner's one output path under DIR; `--revise` adds the
+    committed plan and the latest filed critique's findings. `critique
+    --plan --sha REV ...` writes the critique template over the plan at the
+    commit REV, its spec and the coverage report the coverage gate writes
+    under DIR over the Done-when (the second round also over the first
+    critique's finding ids, which the revised plan must answer), its verdict
+    opening `Reviewed: <REV>`, the second round in convergence stance.
+    `plan-file --wi WI-N --dispute-findings PATH --positions FILE [--root
+    DIR]` writes, at the cap, the dispute findings file PATH from HEAD's
+    filed second critique: each BLOCKER and MAJOR finding under the `F#` the
+    gate reads it by, its text verbatim, and the position FILE declares for
+    it on an `F#: <position>` line, FILE naming exactly those ids.
+    `plan-file --wi WI-N --critique VERDICT --sha REV [--root DIR]` files VERDICT, once it passes
+    the `file` checks against REV (an ancestor of HEAD whose tree holds a
+    plan whose `DELTA:` is `none` or `within`), as the next
+    `docs/plans/<WI>/critique-<n>.md`, at most two; `plan-file --wi WI-N
+    --pass [--dispute VERDICT]` writes `docs/plans/<WI>/pass.toml`
+    (`kitlib.plan_pass`'s grammar) when HEAD holds the latest critique and
+    any dispute verdict as filed and every check of `plan_gate.record_problems`
+    and the coverage gate passes.
+
+New form (the generated cell, joined): five commands, each also taking [--root <lane worktree>]: review --wi <work item> --base <revision> --sha <revision> --scope narrow|full --scratch <directory> --out <file> [--findings <round file>] [--rubric <rubric>] [--stance ordinary|convergence] [--python <interpreter>]; critique --wi <work item> --rubric <rubric> --scratch <directory> --out <file> [--plan --sha <revision>]; file --review <verdict file> --sha <revision> --scope narrow|full [--phase REVIEW-A|REVIEW-B]; plan --wi <work item> --scratch <directory> --out <file> [--revise]; plan-file --wi <work item> with one of --critique <verdict file> --sha <revision>, --pass [--dispute <verdict file>], or --dispute-findings <path> --positions <file of one F#: position line per finding>
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the attended launcher's command line, its arguments." | F | stays: the form |
+| "`review --wi WI-N --base REV --sha REV --scope narrow\|full --scratch DIR --out FILE [--findings ROUND] [--rubric RUBRIC] [--stance ordinary\|convergence] [--python EXE] [--root DIR]`" | F | stays: the form |
+| "writes one review round's brief to FILE:" | B | M, LLR-313: "The review render strictly fills the shipped reviewer template" |
+| "the shipped reviewer template strictly filled with the work item's spec, the range BASE..SHA" | B | M, LLR-313: "The review render strictly fills the shipped reviewer template with the work-item specification, the lane range" |
+| "(both resolved to full commits on DIR's branch, BASE an ancestor of SHA)," | B | A-T, LLR-313 gains "each revision to a full commit and the base required to be an ancestor of the reviewed commit"; driven by `tests/test_review_brief_git.py::test_the_command_line_refuses_a_lane_the_git_reads_reject`; `tests/test_review_brief_git.py::test_a_review_render_exits_zero_and_writes_only_the_brief` |
+| "the scope," | B | A-T, LLR-313 gains "whether the round is full-lane or narrow"; driven by `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts`; `tests/test_review_brief.py::test_a_narrow_round_names_the_findings_it_answers` |
+| "the row's derived test set" | B | A-T, LLR-313 gains "its test command runs the row's derived test set"; driven by `tests/test_review_brief_git.py::test_the_render_lists_the_derived_files`; `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` |
+| "(`review_set.derive` over DIR," | S | a binding name: docstring prose outside the body; the derivation's call |
+| "its refusal refusing the render;" | B | E, LLR-341: "a derivation refusal keeps the derivation's text whole and reports the reviewed commit and the record-checks step; it writes no brief" |
+| "an empty set renders no test command and says why)," | B | M, LLR-313: "an empty derived set is a valid round, renders no test command, and states that the row touches no code" |
+| "the scratch area" | B | M, LLR-313: "the scratch location" |
+| "and the verdict path under it." | B | A-T, LLR-313 gains "a verdict destination under that scratch location"; driven by `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` |
+| "A narrow round names the round file ROUND whose findings it answers; a full-lane round names none." | B | M, LLR-313: "A review round accepts only a full-lane review with no prior findings or a narrow review that names the prior findings file." |
+| "The stance is `ordinary` by default, which adds nothing;" | B | M, LLR-313: "A review round is ordinary by default or convergence: ordinary emits no stance line" |
+| "`convergence` adds one fixed ROUND FACTS line after the range line," | B | M, LLR-313: "while convergence emits one fixed stance line after the range" |
+| "and its reading-scope command also leaves out `docs/decisions` and `docs/plans/*/critique-*`" | B | M, LLR-313: "An ordinary review reading scope reads the delegated-decisions record and filed plan critiques, while a convergence scope excludes both" |
+| "(WI-911)." | C | leaves the body; a work-item citation |
+| "The brief is written only when SHA, or a commit beneath it that only record-only commits separate from it, carries a verified `checks=commit` record whose tests digest is that of the derived set," | B | E, LLR-341: "The review render resolves the reviewed commit and searches that commit, then its first-parent ancestors only while their non-record identities remain equal, for one verified commit-check record whose test digest equals the digest of the derived test set." |
+| "a record for another set refusing with both digests;" | B | E, LLR-341: "both digests for a test-set mismatch" |
+| "the command then prints the recorded commit and that digest." | B | E, LLR-341: "A successful render reports the recorded commit and digest." |
+| "`critique --wi WI-N --rubric RUBRIC --scratch DIR --out FILE [--root DIR]`" | F | stays: the form |
+| "writes the shipped critique template strictly filled with the work item's spec, RUBRIC" | B | M, LLR-313: "the critique render strictly fills the shipped critique template with the work-item specification and named rubric" |
+| "and the registries the critic reads beside the spec, each named by its repo path and marked "(absent here)" when DIR lacks it: the component and interface registries, the derived architecture, the runtime flows and the dependency ledger." | B | M, LLR-313: "The scope critique names the component and interface registries, derived architecture, runtime flows, and dependency ledger, marking an absent registry" |
+| "`file --review VERDICT --sha REV --scope narrow\|full [--phase REVIEW-A\|REVIEW-B] [--root DIR]`" | F | stays: the form |
+| "writes VERDICT, once it is bound to SHA's full commit (`Reviewed: <sha>` first)," | B | M, LLR-313: "Filing accepts only a verdict bound to the reviewed full commit" |
+| "carries exactly one line whose keyword, in any case, is `VERDICT`, and that line is exactly `VERDICT: <APPROVE\|CHANGES-REQUESTED> findings=<digits>`" | B | M, LLR-313: "accepts exactly one line whose keyword, in any case, is VERDICT, in exactly the canonical form VERDICT: <APPROVE\|CHANGES-REQUESTED> findings=<digits>" |
+| "with a count that matches its finding lines," | B | M, LLR-313: "whose count matches the finding lines the review scorer reads from declared-severity brackets" |
+| "and names a finding when it requests changes," | B | M, LLR-313: "and whose changes request names a finding" |
+| "as the lane's next round file `docs/reviews/<branch>/NNN-<phase>-<sha7>[-narrow].md`," | B | M, LLR-313: "A filed round takes the lane's next ordinal round file name" |
+| "for a branch whose round file `kitlib.verdict.round_file` reads back as that branch's scope." | B | M, LLR-313: "filing writes only a recorded verdict as that round record when the round reader reads its lane path back as that lane's scope" |
+| "THE SINGLE PLAN (WI-913):" | C | leaves the body; a heading and a work-item citation |
+| "`plan --wi WI-N --scratch DIR --out FILE [--revise] [--root DIR]`" | F | stays: the form |
+| "writes the shipped single-plan template strictly filled with the work item's spec, its Done-when as `D1..Dn` clauses, the inputs the plan cites and the planner's one output path" | B | M, LLR-313: "A single-plan brief strictly fills the shipped single-plan template with the specification, ordered Done-when clauses, required registry references, and one planner output path" |
+| "under DIR;" | B | A-N, LLR-313 gains "one planner output path under the scratch location the command is given"; driven by `tests/test_plan_pass.py::test_the_plan_command_names_the_planners_output_under_its_scratch_area`; the planner's output path is composed without the scratch area |
+| "`--revise` adds the committed plan and the latest filed critique's findings." | B | M, LLR-313: "a revision additionally labels the committed plan and latest filed critique findings as claims under judgement" |
+| "`critique --plan --sha REV ...`" | F | stays: the form |
+| "writes the critique template over the plan at the commit REV, its spec" | B | M, LLR-313: "A first plan critique is bound to its named lane commit" |
+| "and the coverage report" | B | M, LLR-313: "includes coverage over the Done-when alone" |
+| "the coverage gate writes under DIR" | B | A-N, LLR-313 gains "Each plan critique writes its coverage report, and names its verdict path, under the scratch location the command is given."; driven by `tests/test_plan_filing.py::test_the_plan_critique_writes_its_coverage_report_under_the_scratch_area`; the coverage report is written beside the scratch area instead of under it |
+| "over the Done-when" | B | M, LLR-313: "includes coverage over the Done-when alone" |
+| "(the second round also over the first critique's finding ids, which the revised plan must answer)," | B | M, LLR-313: "A second plan critique is bound to its named lane commit, includes coverage over the Done-when and the first critique's finding identifiers, never their text" |
+| "its verdict opening `Reviewed: <REV>`," | B | M, LLR-313: "opens with that commit" |
+| "the second round in convergence stance." | B | M, LLR-313: "uses convergence stance" |
+| "`plan-file --wi WI-N --dispute-findings PATH --positions FILE [--root DIR]`" | F | stays: the form |
+| "writes, at the cap, the dispute findings file PATH from HEAD's filed second critique:" | B | M, LLR-313: "At the cap, a dispute findings file is written only from the committed second critique" |
+| "each BLOCKER and MAJOR finding under the `F#` the gate reads it by, its text verbatim," | B | M, LLR-313: "giving each blocking and major finding the identifier of its position among all critique findings, its text verbatim" |
+| "and the position FILE declares for it" | B | M, LLR-313: "and a declared position" |
+| "on an `F#: <position>` line," | F | stays: the form; the positions file's line grammar |
+| "FILE naming exactly those ids." | B | M, LLR-313: "it refuses another identifier set or an existing file" |
+| "`plan-file --wi WI-N --critique VERDICT --sha REV [--root DIR]`" | F | stays: the form |
+| "files VERDICT, once it passes the `file` checks against REV" | B | M, LLR-313: "A critique record is filed only when it is bound to an ancestor that holds the plan and has the verdict form" |
+| "(an ancestor of HEAD whose tree holds a plan whose `DELTA:` is `none` or `within`)," | B | M, LLR-313: "a missing or beyond delta" |
+| "as the next `docs/plans/<WI>/critique-<n>.md`, at most two;" | B | M, LLR-313: "or a third round" |
+| "`plan-file --wi WI-N --pass [--dispute VERDICT]`" | F | stays: the form |
+| "writes `docs/plans/<WI>/pass.toml`" | B | M, LLR-313: "a pass record is written only from committed cited records" |
+| "(`kitlib.plan_pass`'s grammar)" | S | a binding name: docstring prose outside the body; the pass record's grammar's module |
+| "when HEAD holds the latest critique and any dispute verdict as filed" | B | M, LLR-313: "a pass record is written only from committed cited records" |
+| "and every check of `plan_gate.record_problems`" | B | A-T, LLR-313 gains "that the plan gate's own pass-record checks accept"; driven by `tests/test_plan_filing.py::test_a_pass_record_is_refused_once_the_plans_delta_reads_beyond`; `tests/test_plan_filing.py::test_a_first_change_request_allows_one_revision_and_never_passes`; the first test is new (it drives the delta half of LLR-313's existing clause too); the second exists |
+| "and the coverage gate passes." | B | M, LLR-313: "passing plan coverage" |
+
+#### IF-289 (exit-code, CMP-008; LLR-313) in `project-trajectory/scripts/review_brief.py`
+
+Old body:
+
+    the command's exit codes. 0 when the brief is written or the
+    review, critique, dispute findings file or pass record is filed; 2 when the call is refused (an
+    unfilled template slot, a missing spec, plan, critique or Done-when, an
+    unreadable or empty named input, a root not on a branch, a revision that
+    is not a commit or a base that is not an ancestor, a branch that is not a
+    review scope, a reviewed commit with no such record (the refusal
+    names the commit, the cause and the record-checks command), a review that fails
+    the IF-288 checks, a review round whose
+    stance is not one of `ordinary` or `convergence`, a narrow round in the
+    convergence stance, a
+    convergence round over a reviewer template whose reading-scope command it
+    cannot narrow, or a plan step the IF-288 plan rules refuse). A refusal writes no
+    requested brief or review record.
+
+New form (the generated cell, joined): 0 a brief written, or a review, critique, dispute findings file or pass record filed · 2 refused, a command line the parser refuses included
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the command's exit codes." | F | stays: the form |
+| "0 when the brief is written or the review, critique, dispute findings file or pass record is filed;" | F | stays: the form |
+| "2 when the call is refused" | F | stays: the form; the form adds the parser's refusal of a command line, exit 2 too |
+| "(an unfilled template slot, a missing spec, plan, critique or Done-when, an unreadable or empty named input," | B | M, LLR-313: "It refuses a missing specification, Done-when, plan or critique, or an unfilled slot" |
+| "a root not on a branch, a revision that is not a commit or a base that is not an ancestor," | B | A-T, LLR-313 gains "so a root on no branch, a revision naming no commit and a base outside that ancestry each refuse"; driven by `tests/test_review_brief_git.py::test_the_command_line_refuses_a_lane_the_git_reads_reject` |
+| "a branch that is not a review scope," | B | M, LLR-313: "when the round reader reads its lane path back as that lane's scope" |
+| "a reviewed commit with no such record (the refusal names the commit, the cause and the record-checks command)," | B | E, LLR-341: "The refusal reports the reviewed commit, cause" |
+| "a review that fails the IF-288 checks," | B | M, LLR-313: "Filing accepts only a verdict bound to the reviewed full commit" |
+| "a review round whose stance is not one of `ordinary` or `convergence`, a narrow round in the convergence stance," | B | M, LLR-313: "refuses a narrow scope or unknown stance before writing a brief" |
+| "a convergence round over a reviewer template whose reading-scope command it cannot narrow," | B | M, LLR-313: "a convergence render refuses a reviewer template whose reading-scope command does not carry the review-record exclusion exactly once" |
+| "or a plan step the IF-288 plan rules refuse)." | B | M, LLR-313: "and 2 when it refuses" |
+| "A refusal writes no requested brief or review record." | B | M, LLR-313: "a refusal writing no requested brief or record" |
+
+#### IF-175 (call, CMP-008; LLR-207) in `project-trajectory/scripts/kitlib/verdict.py`
+
+Old body:
+
+    the verdict record, as functions two independent readers call
+    to reach ONE answer. `tree_identity` (and its pure half `fold_listing`)
+    gives the non-record tree identity a verdict names, and
+    `governing_identity` — over `governing_rev` / `refresh_passed_checks` — gives
+    the rev that identity is measured at, so neither reader chooses its own
+    (`work_tip` is the tip-only peel the `reset --hard` shares, deliberately
+    NOT the same walk);
+    `format_trailer` / `parse_trailer` the `Review-Verdict:` machine half;
+    `round_file` / `session_log` the two name grammars `docs/reviews/` and
+    `docs/iteration/`
+    carry, and `ROLLUP_DIR` the one directory under `docs/reviews/` that is no
+    review scope; `branch_paths` / `log_history` / `review_logs` / `logged_rounds` /
+    `round_entries`
+    the round evidence a branch holds, restricted to FULL-LANE rounds a fresh
+    logged reviewer session produced over the lane's claim base to its reviewed
+    commit (`format_scope` / `gating_span`, WI-884), or in persisted-final-
+    reviewer mode a `final` round the loop drew under the final reviewer's
+    own stage (WI-887), and COMMITTED, read as it
+    committed them, and to the tree under judgement, a round the filing check
+    (`filing_refusal`) refuses read as invalid evidence; `parse_range` /
+    `session_range` / `range_paths` a session's
+    recorded range and what it changed, and `scope_offenders` /
+    `session_scope_offenders` / `review_scope_refusal` what a REVIEW session
+    may change - its own verdict file and nothing else, one rule for the live
+    loop and the merge slot; `declared_phases` / `phases_owed` the phase span
+    a review policy declares and which of those phases a tree has no verdict
+    for (never drawn, or whose latest round is invalid evidence) — the resume's
+    question, weaker than the gate's demand for an APPROVE only on a dissent,
+    so the two readers share a span without pretending to share a threshold;
+    `branch_trailers` the verified trailers on
+    the branch's own commits, in commit order;
+    `read_passed_checks` / `passed_checks` / `tests_digest` the passed-checks
+    record's grammar, its verifier and the one tests digest; and
+    `commit_passed_checks` the review walk: a verified `commit` record whose
+    tests digest matches, at the commit or beneath it through commits whose
+    non-record identity is unchanged (the step `governing_rev` takes), the
+    first verified record deciding, so another set or another digest refuses
+    rather than being walked past; `format_failed_record` / `parse_failed_record`
+    the failed-checks record a build's session log header carries, keyed by the build
+    sha a failed run of the commit checks refused, `failed_record` whether a build already has
+    one, and `failed_rounds` the count: the distinct failed builds since the last
+    verified `commit` record, an unreadable log counting toward the cap,
+    never away from it; and `mechanical_close` the one close-shape reader,
+    whose optional relink oracle (injected by the adoption-record rule)
+    admits only the close's byte-exact inbound relinks outside `docs/work/`,
+    while the peel (`mechanical_close_peel`) calls it without that
+    oracle. Pure functions plus thin reads through
+    `kitlib.git`, so nothing here writes and nothing imports a sibling service —
+    the verdict parser arrives as an ARGUMENT rather than an import, which is
+    what keeps this leaf free of an edge back into the scoring layer. Every
+    function answers `None` where git had nothing to say and NEVER decides what
+    that means: the merge slot reads it as a refusal, the loop's review-owed
+    derivation as "assume a round is owed", and both directions are toward more
+    review. The contract this row exists to hold is the SINGULARITY — a second
+    reader of round evidence anywhere else is a finding against this row.
+
+New form (the generated cell, joined): request: a repository root with, depending on the reading, a revision, a branch and its claim base, a verdict text, a session log's text, a set of test paths, the declared review count, or a verdict parser the caller supplies; answer: the non-record tree identity a verdict names and the revision it is measured at; the review-verdict trailer's text and its reading; a round file's and a session log's name fields; the round evidence a branch holds, as phase, ordinal and verdict entries at the identity under judgement, a round the filing check refuses an entry with no verdict; a session's recorded range and the paths it changed, and the paths a review session changed beyond its own verdict file; the declared review phases and those a tree still owes; the branch's verified trailers in commit order; the passed-checks record's fields, its verification and a test set's digest; the verified commit-checks record standing for a reviewed commit, or why none does; the failed-checks record's fields, whether a build has one, and the count of failed builds since the last verified commit record; whether a commit is the machinery's own mechanical close; and a verdict text's row rulings and the rows it blesses; none where git has nothing to say
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the verdict record, as functions two independent readers call to reach ONE answer." | C | leaves the body; what the seam is and why it is one (the readers are the merge slot and the loop); kept as docstring prose |
+| "`tree_identity`" | S | a binding name: docstring prose outside the body; the identity call's name |
+| "(and its pure half `fold_listing`)" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity of the listing fold: checked, it folds the entries it is handed with SHA-256 and reads nothing (no git, file or process; its one call is the record-path test, a byte comparison); no consumer observes it, and the identity tests that call it over synthetic listings with no repository show it rather than assert it; stating it would amend LLR-207, a 7,799-character row; slice 2's IF-199 kind ("The function is pure") |
+| "gives the non-record tree identity a verdict names," | B | M, LLR-207: "The tree identity folds the raw NUL-delimited recursive tree listing after dropping the review-record, log-fragment and iteration-record directories, and is a 64-hex SHA-256 identity." |
+| "and `governing_identity` — over `governing_rev` / `refresh_passed_checks` —" | S | a binding name: docstring prose outside the body; the governing identity's calls |
+| "gives the rev that identity is measured at," | B | M, LLR-207: "The governing identity composes the read-only walk and the tree identity for the branch tip or an explicit revision" |
+| "so neither reader chooses its own" | C | leaves the body; rationale; kept as docstring prose |
+| "(`work_tip`" | S | a binding name: docstring prose outside the body; the tip peel's name |
+| "is the tip-only peel the `reset --hard` shares," | B | M, LLR-207: "The reset path's tip peel removes only a verified refresh at the tip" |
+| "deliberately NOT the same walk);" | B | M, LLR-207: "The two peels are not the same peel" |
+| "`format_trailer` / `parse_trailer`" | S | a binding name: docstring prose outside the body; the trailer pair's names |
+| "the `Review-Verdict:` machine half;" | B | M, LLR-207: "The trailer, written and read by one pair, carries `Review-Verdict: APPROVE\|CHANGES-REQUESTED rounds=<N> tree=<64 hex>`." |
+| "`round_file` / `session_log`" | S | a binding name: docstring prose outside the body; the two name readers |
+| "the two name grammars `docs/reviews/` and `docs/iteration/` carry," | F | stays: the form; the answer: a round file's and a session log's name fields; the directories leave the form |
+| "and `ROLLUP_DIR`" | S | a binding name: docstring prose outside the body; the rollup directory's constant |
+| "the one directory under `docs/reviews/` that is no review scope;" | B | E, LLR-208: "generated, checked, never an input" |
+| "`branch_paths` / `log_history` / `review_logs` / `logged_rounds` / `round_entries`" | S | a binding name: docstring prose outside the body; the round evidence's readers |
+| "the round evidence a branch holds," | F | stays: the form |
+| "restricted to FULL-LANE rounds a fresh logged reviewer session produced" | B | M, LLR-207: "the gating span admits a fresh full scope in either mode" |
+| "over the lane's claim base to its reviewed commit" | B | M, LLR-207: "They retain only a gating span whose base equals the caller's claim base and whose reviewed commit the round file names." |
+| "(`format_scope` / `gating_span`," | S | a binding name: docstring prose outside the body; the scope pair's names |
+| "WI-884)," | C | leaves the body; a work-item citation |
+| "or in persisted-final-reviewer mode a `final` round the loop drew under the final reviewer's own stage" | B | M, LLR-207: "or a final scope only where reviewer retention is on and the final reviewer is persisted" |
+| "(WI-887)," | C | leaves the body; a work-item citation |
+| "and COMMITTED, read as it committed them," | B | E, LLR-262: "The logged rounds read each round at the end of its session's recorded range, and only when that range changed the round file: a later commit rewriting the file changes nothing the gate counts, a file its session never committed is no round" |
+| "and to the tree under judgement," | B | M, LLR-207: "The round entries retain only rounds whose reviewed revision governs the identity under judgement" |
+| "a round the filing check (`filing_refusal`) refuses read as invalid evidence;" | B | M, LLR-207: "An unreadable or refused round is an entry with no verdict" |
+| "`parse_range` / `session_range` / `range_paths`" | S | a binding name: docstring prose outside the body; the range readers' names |
+| "a session's recorded range and what it changed," | B | E, LLR-262: "the range is read back from the log, the review logs yield the gating span with it, and the paths the range changed are listed with renames split" |
+| "and `scope_offenders` / `session_scope_offenders` / `review_scope_refusal`" | S | a binding name: docstring prose outside the body; the scope rule's names |
+| "what a REVIEW session may change - its own verdict file and nothing else," | B | E, LLR-262: "The scope rule names every changed path other than the review session's own verdict file, the round file named for the session's train, ordinal and logged phase under any reviewed commit and tag" |
+| "one rule for the live loop and the merge slot;" | B | E, LLR-262: "then asks the same rule of every review session log the branch committed" |
+| "`declared_phases` / `phases_owed`" | S | a binding name: docstring prose outside the body; the phase readers' names |
+| "the phase span a review policy declares" | B | M, LLR-207: "The declared phases clamp the configured independent-review count to the available review phases." |
+| "and which of those phases a tree has no verdict for (never drawn, or whose latest round is invalid evidence)" | B | M, LLR-207: "The phases owed are the declared phases whose latest entry is missing or invalid evidence" |
+| "— the resume's question, weaker than the gate's demand for an APPROVE only on a dissent," | B | M, LLR-207: "a dissent is served" |
+| "so the two readers share a span without pretending to share a threshold;" | C | leaves the body; rationale; kept as docstring prose |
+| "`branch_trailers`" | S | a binding name: docstring prose outside the body; the trailer reader's name |
+| "the verified trailers on the branch's own commits, in commit order;" | B | M, LLR-207: "The branch's trailers are each verified against their carrier's governing identity and returned as the ordered trailer sequence per tree." |
+| "`read_passed_checks` / `passed_checks` / `tests_digest`" | S | a binding name: docstring prose outside the body; the passed-checks record's calls |
+| "the passed-checks record's grammar, its verifier and the one tests digest;" | B | M, LLR-207: "its verifier returns fields only when tree and work equal the commit's own tree and first parent and its checks field is in that set" |
+| "and `commit_passed_checks`" | S | a binding name: docstring prose outside the body; the review walk's name |
+| "the review walk: a verified `commit` record whose tests digest matches, at the commit or beneath it through commits whose non-record identity is unchanged" | B | E, LLR-341: "searches that commit, then its first-parent ancestors only while their non-record identities remain equal, for one verified commit-check record whose test digest equals the digest of the derived test set" |
+| "(the step `governing_rev` takes)," | C | leaves the body; a design note: the step the governing walk takes; kept |
+| "the first verified record deciding, so another set or another digest refuses rather than being walked past;" | B | E, LLR-341: "another check set, another test set, a changed non-record path, or no verified record among the first 64 commits the search examines, the reviewed commit included, produces a refusal" |
+| "`format_failed_record` / `parse_failed_record`" | S | a binding name: docstring prose outside the body; the failed-checks record's pair |
+| "the failed-checks record a build's session log header carries, keyed by the build sha a failed run of the commit checks refused," | B | E, LLR-343: "A failed-checks record identifies its build commit and summary" |
+| "`failed_record`" | S | a binding name: docstring prose outside the body; the reader's name |
+| "whether a build already has one," | F | stays: the form |
+| "and `failed_rounds`" | S | a binding name: docstring prose outside the body; the count's name |
+| "the count:" | F | stays: the form |
+| "the distinct failed builds since the last verified `commit` record," | B | E, LLR-343: "the count uses distinct recorded build commits since the newest verified commit record" |
+| "an unreadable log counting toward the cap, never away from it;" | B | E, LLR-343: "An unreadable session log counts as one failure" |
+| "and `mechanical_close`" | S | a binding name: docstring prose outside the body; the close-shape reader's name |
+| "the one close-shape reader," | C | leaves the body; a design note: one reader the peel and the adoption-record rule share; kept |
+| "whose optional relink oracle (injected by the adoption-record rule) admits only the close's byte-exact inbound relinks outside `docs/work/`," | B | E, LLR-345: "each changed path outside the work-item folders exactly the inbound relink written by those moves as determined by the shared byte-exact relink reading" |
+| "while the peel (`mechanical_close_peel`) calls it without that oracle." | B | M, LLR-207: "a no-renames changed-path stream lying wholly under the work registry" |
+| "Pure functions plus thin reads through `kitlib.git`," | B | dropped as false of the code: the review-log reader also reads the reviewer dials from the process configuration file as the checkout holds it, not through git (through the kit's one reader of that table); every other read goes through git, and nothing writes (the D7 proposal below) |
+| "so nothing here writes" | B | D7 proposed (docstring prose outside the body, pending the coordinator): "writes nothing" where the module only reads: checked, its git calls are cat-file, diff, log, ls-tree, merge-base, rev-parse and show, none of which writes an object or a ref, and its one file read (the reviewer dials) opens for reading; it opens nothing for writing and starts no other process; no consumer relies on it and no test drives it (slice 2's IF-017 kind) |
+| "and nothing imports a sibling service —" | C | leaves the body; a design note about the module's imports; kept |
+| "the verdict parser arrives as an ARGUMENT rather than an import," | B | M, LLR-207: "through a verdict parser the caller supplies" |
+| "which is what keeps this leaf free of an edge back into the scoring layer." | C | leaves the body; rationale; kept as docstring prose |
+| "Every function answers `None` where git had nothing to say" | F | stays: the form; the answer's none, for the calls that read git |
+| "and NEVER decides what that means:" | B | M, LLR-207: "Readers treat unavailable repository answers according to their own fail-closed contract." |
+| "the merge slot reads it as a refusal, the loop's review-owed derivation as "assume a round is owed", and both directions are toward more review." | C | leaves the body; the requestors' own behaviour; no promise of this seam; kept as docstring prose |
+| "The contract this row exists to hold is the SINGULARITY — a second reader of round evidence anywhere else is a finding against this row." | C | leaves the body; a review instruction no checker reads; kept as docstring prose |
+
+### 7.2 Group 6's rows and cases
+
+**LLR-254** (CLARITY; detail 1,091 to 1,709 characters). Gains, from IF-228's
+body: the template's example case (its id ending -000) is never among the
+observation cases read; a checkpoint other than merge, release or stage-gate is
+refused; an expiry is judged against the instant the caller gives, or the
+current time when it gives none; each revision the decision reads is extracted
+once, whatever the number of cases and inputs, and the inputs are asked of git
+in bounded chunks with the answer unchanged; a revision that names no commit,
+or a test-case registry at it that does not parse, is refused rather than read
+as having nothing due; and the open items the drafts are suppressed by are the
+rows the caller hands, or else the work registry as the checkout holds it.
+**Cut as CLARITY**: "The checkpoint re-judge decision sits beside the
+consolidation census, and the intake imports it." (where the code sits and who
+imports it: a fact about this repository; the sentence's subject moves into the
+next one). Every new clause sits within SR-215 (the checkpoints it names are
+the three; a refusal of an unreadable revision is the fail-closed reading of
+"Inputs and policy are read at the checkpoint revision"; the open items are
+neither inputs nor policy), so no SR changes. Clause to test (TC-247;
+`tests/test_rejudge.py` is module-tagged by TC-247, TC-248 and TC-306):
+
+| Clause | Test |
+|---|---|
+| the decision reads the observation test cases at a given revision | `tests/test_rejudge.py::test_the_observation_cases_are_read_at_the_revision` |
+| the template's example case, its id ending -000, never among them (new) | `tests/test_rejudge.py::test_the_observation_cases_are_read_at_the_revision` (`TC-000`, which reads Automated No, is not returned) |
+| a case answers to the release or stage-gate checkpoint its trigger cell names, and to the merge checkpoint otherwise | `tests/test_rejudge.py::test_checkpoint_for_maps_explicit_triggers` (file, component and empty triggers and an absent case answer merge) |
+| a checkpoint other than merge, release or stage-gate is refused (new) | `tests/test_rejudge.py::test_an_undeclared_checkpoint_is_refused` |
+| which cases are due is read from the committed inputs and records at the revision | `tests/test_rejudge.py::test_inputs_are_read_at_the_revision_not_the_working_tree`; `tests/test_rejudge.py::test_an_uncommitted_policy_change_moves_nothing` |
+| the cadence decision applies the configured closed-work-item floor and the declared trigger | `tests/test_rejudge.py::test_trigger_waits_for_closed_work_floor`; `tests/test_rejudge.py::test_floor_alone_does_not_fire_trigger`; `tests/test_rejudge.py::test_case_floor_can_raise_but_not_lower_default` |
+| an expiry is judged against the instant the caller gives (new) | `tests/test_rejudge.py::test_an_expired_result_gets_one_draft` |
+| or the current time when it gives none (new) | `tests/test_rejudge.py::test_with_no_instant_given_an_expiry_is_judged_against_the_clock` (new; the clock injected) |
+| a case with no record, and an expired record, are due at once; neither waits for the floor | `tests/test_rejudge.py::test_first_judgement_and_expiry_bypass_trigger_and_floor`; `tests/test_rejudge.py::test_a_case_with_no_result_gets_one_draft`; `tests/test_rejudge.py::test_an_expired_result_gets_one_draft` |
+| without a trigger, a changed input digest is due subject to the floor | `tests/test_rejudge.py::test_trigger_waits_for_closed_work_floor` (the empty-trigger case) |
+| without inputs, only absence and expiry make a case due | `tests/test_rejudge.py::test_a_case_declaring_no_inputs_is_judged_by_expiry_and_absence_alone` |
+| each revision the decision reads is extracted once, whatever the number of cases and inputs (new) | `tests/test_rejudge.py::test_one_snapshot_per_revision_whatever_the_case_count`; `tests/test_rejudge.py::test_a_result_judged_at_the_checkpoint_reuses_its_snapshot` |
+| the inputs are asked of git in bounded chunks with the answer unchanged (new) | `tests/test_rejudge.py::test_the_pathspec_is_chunked_and_the_answer_is_unchanged` |
+| a revision that names no commit, or a test-case registry at it that does not parse, is refused (new) | `tests/test_rejudge.py::test_a_revision_naming_no_commit_or_an_unparseable_registry_is_refused` (new) |
+| the drafts draft each due case once, suppressing an open item by its typed cells, never by title | `tests/test_rejudge.py::test_an_open_item_found_by_its_typed_cells_suppresses_a_second_draft` |
+| the open items are the rows the caller hands (new) | `tests/test_rejudge.py::test_the_rows_a_caller_hands_stand_in_for_the_work_registry` (new) |
+| or else the work registry as the checkout holds it (new) | `tests/test_rejudge.py::test_an_open_item_found_by_its_typed_cells_suppresses_a_second_draft` (its items are written uncommitted and no rows are handed); the new test's second half |
+| a draft names the case, the reason, the rubric and the changed inputs or the fired trigger | `tests/test_rejudge.py::test_a_changed_input_gets_one_draft_naming_the_case_and_the_input`; `tests/test_rejudge.py::test_trigger_waits_for_closed_work_floor` (the fired trigger and the rubric line) |
+| its title carries the case id and the inputs-digest prefix | `tests/test_rejudge.py::test_a_changed_input_gets_one_draft_naming_the_case_and_the_input` |
+| committed links are excluded by the observation writer's own link predicate | `tests/test_rejudge.py::test_a_committed_link_is_not_content`; `tests/test_rejudge.py::test_a_directory_link_to_itself_is_harmless`; `tests/test_rejudge.py::test_a_path_git_records_as_a_link_is_a_link_whatever_the_checkout_wrote` |
+| no model runs | `tests/test_rejudge.py::test_no_agent_command_is_spawned` |
+
+**LLR-313** (CLARITY; detail 4,445 to 4,941 characters: over 2,000). Gains,
+from IF-288's and IF-289's bodies: the review brief states whether the round is
+full-lane or narrow, its verdict destination lies under the scratch location,
+and its test command runs the row's derived test set; each revision is resolved
+to a full commit, so a root on no branch, a revision naming no commit and a base
+outside the ancestry each refuse; each plan critique writes its coverage report,
+and names its verdict path, under the scratch location; the planner's output
+path lies under the scratch location; and the pass record's cited records must
+pass the plan gate's own pass-record checks. Four clauses the row already
+stated had no driving test its cases name (a review rubric rendered; the
+critique render's unfilled-slot refusal; a spec declaring no Done-when; a first
+critique's coverage failure at render) and one more (the pass record's passing
+delta) none that isolated it: each now has a new test, red first. No clause is
+cut and none is corrected. Every new clause sits within SR-146 (strictly filled
+briefs), SR-235 (bound records) and SR-154, so no SR changes. Clause to test
+(TC-333's tests carry its function tag; TC-419's are named by its evidence):
+
+| Clause | Test |
+|---|---|
+| a review round accepts only a full-lane review with no prior findings or a narrow one naming the prior findings file | `tests/test_review_brief.py::test_a_narrow_round_names_the_findings_it_answers`; `tests/test_review_brief.py::test_a_narrow_round_without_findings_and_a_full_one_with_them_are_refused` |
+| the review render strictly fills the shipped reviewer template with the specification and the lane range | `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` |
+| and whether the round is full-lane or narrow (new) | `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` (`FULL-LANE`); `tests/test_review_brief.py::test_a_narrow_round_names_the_findings_it_answers` (`NARROW round`) |
+| the scratch location | `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` (the basetemp and the ceiling under it) |
+| an optional review rubric | `tests/test_review_brief.py::test_a_named_review_rubric_renders_in_the_brief` (new: no test rendered a present rubric) |
+| a verdict destination under that scratch location (new) | `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` |
+| its test command runs the row's derived test set (new) | `tests/test_review_brief_git.py::test_the_render_lists_the_derived_files`; `tests/test_review_brief.py::test_a_rendered_review_brief_carries_the_kit_clauses_and_the_lane_facts` |
+| an empty derived set is a valid round, renders no test command and says the row touches no code | `tests/test_review_brief.py::test_an_empty_set_renders_no_pytest_line_and_says_why`; `tests/test_review_brief_git.py::test_an_empty_set_renders_no_pytest_line_and_says_why` |
+| listed evidence and reported gaps render beside the test command | `tests/test_review_brief.py::test_the_sets_notes_render_beside_its_test_command` |
+| the critique render strictly fills the shipped critique template with the specification and the named rubric | `tests/test_review_brief.py::test_the_scope_critique_carries_ruling_twos_questions_and_its_rubric` |
+| both refuse a missing specification | `tests/test_review_brief.py::test_a_named_input_that_is_not_there_refuses` (the review); `tests/test_review_brief.py::test_the_critique_render_refuses_a_missing_spec` |
+| an unreadable or empty named input | `tests/test_review_brief.py::test_an_empty_or_missing_named_input_refuses`; `tests/test_review_brief.py::test_a_named_input_that_is_not_there_refuses` |
+| or an unfilled template slot, before a brief is written | `tests/test_review_brief.py::test_an_unfilled_slot_refuses_and_no_brief_is_written` (the review); `tests/test_review_brief.py::test_the_scope_critique_refuses_an_unfilled_slot_and_writes_no_brief` (new: no test drove the critique's half) |
+| filing accepts only a verdict bound to the reviewed full commit | `tests/test_review_brief.py::test_a_malformed_review_is_refused_and_nothing_is_filed` (the `Reviewed` case) |
+| after the shared reader accepts exactly one VERDICT line, in any case, in exactly the canonical form | `tests/test_review_brief.py::test_a_filed_coordinator_review_appears_in_the_rollup`; `tests/test_review_brief.py::test_a_malformed_review_is_refused_and_nothing_is_filed` |
+| whose count matches the finding lines the scorer reads from declared-severity brackets | `tests/test_review_brief.py::test_a_bracketed_word_that_is_not_a_severity_never_refuses_a_filing`; `tests/test_review_brief.py::test_a_malformed_review_is_refused_and_nothing_is_filed` |
+| and whose changes request names a finding | `tests/test_review_brief.py::test_a_malformed_review_is_refused_and_nothing_is_filed` (the `no finding` case) |
+| a filed round takes the lane's next ordinal round file name | `tests/test_review_brief.py::test_a_filed_coordinator_review_appears_in_the_rollup`; `tests/test_review_brief_git.py::test_filing_a_review_exits_zero_and_writes_only_the_round_file` |
+| filing writes only when the round reader reads the lane path back as the lane's scope | `tests/test_review_brief.py::test_a_filed_coordinator_review_appears_in_the_rollup`; `tests/test_review_brief_git.py::test_filing_a_review_exits_zero_and_writes_only_the_round_file` |
+| the lane's commits are resolved on a branch, each revision to a full commit and the base an ancestor of the reviewed commit (full commit new) | `tests/test_review_brief_git.py::test_a_review_render_exits_zero_and_writes_only_the_brief` (abbreviated revisions render full); `tests/test_review_brief_git.py::test_the_command_line_refuses_a_lane_the_git_reads_reject` |
+| so a root on no branch, a revision naming no commit and a base outside that ancestry each refuse (new) | `tests/test_review_brief_git.py::test_the_command_line_refuses_a_lane_the_git_reads_reject` (detached, not-a-commit, not-an-ancestor) |
+| a first plan critique is bound to its named lane commit, includes coverage over the Done-when alone and opens with that commit | `tests/test_plan_filing.py::test_the_plan_critique_renders_over_the_committed_plan_and_its_coverage` |
+| and refuses a missing rubric, plan or specification | `tests/test_plan_filing.py::test_the_plan_critique_refuses_a_missing_input_and_writes_nothing` |
+| a missing or beyond delta | `tests/test_plan_filing.py::test_the_plan_critique_refuses_a_missing_input_and_writes_nothing` (beyond); `tests/test_plan_filing.py::test_a_plan_with_a_missing_or_beyond_delta_is_never_filed` |
+| a coverage failure | `tests/test_plan_filing.py::test_the_first_plan_critique_refuses_a_plan_the_coverage_gate_fails` (new: the existing coverage test drives the pass form, not the critique) |
+| or a third round | `tests/test_plan_filing.py::test_at_the_cap_a_recorded_dismissal_of_every_blocking_finding_passes` (a third critique refused) |
+| a second plan critique is bound to its commit, covers the Done-when and the first critique's finding ids, never their text, and uses convergence stance | `tests/test_plan_filing.py::test_the_second_plan_critique_is_in_convergence_and_never_sees_the_first` |
+| and refuses a revision leaving a first-critique finding neither covered nor excluded | `tests/test_plan_filing.py::test_the_second_critique_refuses_a_revision_that_misses_a_first_finding` |
+| each plan critique writes its coverage report, and names its verdict path, under the scratch location (new) | `tests/test_plan_filing.py::test_the_plan_critique_writes_its_coverage_report_under_the_scratch_area` (new) |
+| a single-plan brief strictly fills the shipped template with the specification, ordered Done-when clauses, registry references and one planner output path | `tests/test_plan_pass.py::test_the_planner_brief_carries_the_clauses_the_contract_and_the_delta_question`; `tests/test_plan_pass.py::test_the_planner_brief_names_each_input_by_its_registry` |
+| the planner output path under the scratch location (new) | `tests/test_plan_pass.py::test_the_plan_command_names_the_planners_output_under_its_scratch_area` (new) |
+| a revision labels the committed plan and the latest filed critique's findings as claims under judgement | `tests/test_plan_pass.py::test_the_revision_brief_asks_the_delta_question_again_and_labels_its_inputs` |
+| it refuses a missing specification, plan or critique | `tests/test_plan_pass.py::test_the_planner_brief_refuses_a_missing_input` |
+| a missing Done-when | `tests/test_plan_pass.py::test_the_planner_brief_refuses_a_spec_declaring_no_done_when` (new: no test drove it) |
+| or an unfilled slot | `tests/test_plan_pass.py::test_the_planner_brief_refuses_an_unfilled_slot` |
+| a critique record is filed only bound to an ancestor holding the plan, in the verdict form | `tests/test_plan_filing.py::test_a_critique_outside_the_verdict_format_is_refused_and_nothing_is_written`; `tests/test_plan_filing.py::test_a_filed_critique_exits_zero_and_writes_only_its_record` |
+| a pass record is written only from committed cited records | `tests/test_plan_filing.py::test_the_pass_form_refuses_while_head_lacks_the_critique_it_cites`; `tests/test_plan_filing.py::test_at_the_cap_an_uncommitted_dispute_verdict_is_refused`; `tests/test_plan_filing.py::test_the_pass_form_reads_a_committed_critique_through_line_ending_conversion` |
+| that the plan gate's own pass-record checks accept (new) | `tests/test_plan_filing.py::test_a_pass_record_is_refused_once_the_plans_delta_reads_beyond` (new); `tests/test_plan_filing.py::test_a_first_change_request_allows_one_revision_and_never_passes` |
+| passing plan coverage | `tests/test_plan_filing.py::test_a_plan_the_coverage_gate_fails_never_passes` |
+| and a passing delta | `tests/test_plan_filing.py::test_a_pass_record_is_refused_once_the_plans_delta_reads_beyond` (new: no test isolated the delta) |
+| after an acceptance or an accepted dismissal of every blocking and major second-round finding | `tests/test_plan_filing.py::test_a_minor_only_change_request_passes`; `tests/test_plan_filing.py::test_at_the_cap_a_recorded_dismissal_of_every_blocking_finding_passes`; `tests/test_plan_filing.py::test_at_the_cap_anything_but_a_recorded_dismissal_is_refused`; `tests/test_plan_filing.py::test_at_the_cap_two_blocking_findings_with_one_dismissed_are_refused` |
+| at the cap, a dispute findings file only from the committed second critique, each blocking and major finding under its position's id, verbatim, with a declared position | `tests/test_plan_filing.py::test_at_the_cap_a_major_after_a_minor_is_disputed_under_its_own_number` |
+| it refuses another identifier set or an existing file | `tests/test_plan_filing.py::test_the_dispute_findings_file_refuses_ids_other_than_the_blocking_ones`; `tests/test_plan_filing.py::test_the_dispute_findings_file_is_never_written_over_an_existing_one` |
+| the second plan critique's brief never carries the first's verdict or any finding's text | `tests/test_plan_filing.py::test_the_second_plan_critique_is_in_convergence_and_never_sees_the_first` |
+| ordinary by default, with no stance line; convergence one fixed line after the range | `tests/test_review_brief.py::test_a_convergence_round_renders_the_one_fixed_stance_line`; `tests/test_review_brief.py::test_an_absent_stance_renders_the_ordinary_round`; `tests/test_review_brief.py::test_a_convergence_brief_carries_the_stance_and_its_marking` |
+| refusing a narrow scope or unknown stance before writing a brief | `tests/test_review_brief.py::test_a_narrow_round_refuses_the_convergence_stance` |
+| an ordinary reading scope reads the decisions record and filed plan critiques; a convergence scope excludes both | `tests/test_review_brief.py::test_only_a_convergence_brief_leaves_the_decisions_record_and_critiques_out_of_its_reading_scope`; `tests/test_review_brief_git.py::test_an_ordinary_review_reads_the_decisions_record` |
+| a convergence render refuses a template whose reading-scope command lacks the exclusion exactly once | `tests/test_review_brief.py::test_only_a_convergence_brief_leaves_the_decisions_record_and_critiques_out_of_its_reading_scope` (the bare template) |
+| the scope critique names the five registries, marking an absent one | `tests/test_review_brief.py::test_the_scope_critique_names_the_registries_beside_the_spec`; `tests/test_review_brief.py::test_the_scope_rubric_names_every_registry_the_critique_brief_renders` |
+| the single-plan brief and scope critique render their registry lines from one declared set | `tests/test_plan_pass.py::test_the_planner_brief_names_each_input_by_its_registry`; `tests/test_review_brief.py::test_the_scope_critique_names_the_registries_beside_the_spec` (one line shape, label and path, the same absence mark) |
+| a plan critique ties every severity class to reachability; a rare or contrived path is minor at most | `tests/test_plan_filing.py::test_the_plan_critique_brief_ties_severity_to_reachability` |
+| its confirming round's new finding is blocking only when a reachable fail-open, data-loss or Done-when gap | `tests/test_plan_filing.py::test_the_second_plan_critique_is_in_convergence_and_never_sees_the_first` |
+| a convergence-tagged finding line is filed and counted as one finding | `tests/test_review_brief.py::test_a_convergence_tagged_finding_files_with_its_count_unchanged` |
+| exit 0 when it writes a brief or files a review, a critique, a dispute findings file or a pass record | `tests/test_review_brief_git.py::test_a_review_render_exits_zero_and_writes_only_the_brief`; `tests/test_plan_pass.py::test_the_plan_command_names_the_planners_output_under_its_scratch_area` (new); `tests/test_review_brief_git.py::test_filing_a_review_exits_zero_and_writes_only_the_round_file`; `tests/test_plan_filing.py::test_a_filed_critique_exits_zero_and_writes_only_its_record`; `tests/test_plan_filing.py::test_the_dispute_findings_file_refuses_ids_other_than_the_blocking_ones` (its exit 0); `tests/test_plan_filing.py::test_the_pass_form_refuses_while_head_lacks_the_critique_it_cites` (its exit 0) |
+| and 2 when it refuses, writing no requested brief or record | `tests/test_review_brief_git.py::test_the_command_line_refuses_a_lane_the_git_reads_reject`; `tests/test_plan_pass.py::test_the_command_writes_nothing_when_the_brief_refuses`; `tests/test_plan_filing.py::test_the_plan_critique_refuses_a_missing_input_and_writes_nothing` |
+
+**Cases amended** (text only, each `Accepted`): **TC-247**'s method (797 to
+1,436 characters) now states the example case left out, the instant injected
+when none is given, the open items read from the rows handed or the checkout's
+registry, the refused checkpoint, revision and registry, and the once-per-revision
+and chunked reads; "checkpoint_drafts", a function name, is scrubbed. **TC-333**'s
+method (2,564 to 2,280) drops its list of sixteen test function names (the
+behaviours it ran are stated in the sentences that follow it) and states the
+scope, the verdict destination, the test command and the rubric in the review
+brief, the critique's unfilled-slot refusal, the plan command's exit 0 and output
+path, the missing-Done-when refusal, and in the full suite the first critique's
+coverage refusal, the coverage report under the scratch area and the beyond
+delta's pass refusal; its expected (2,920 to 3,436) states the same results, and
+the backticks around the canonical verdict line are dropped. TC-419 already
+states "renders the derived set", the test command's new clause, so it is
+unchanged. No case states a clause another row owns.
+
+The constraining rows this group does **not** amend (every clause of their
+bodies M, E, F, S, C, X or D7): **LLR-046** (IF-046, IF-047, IF-160), **LLR-207**
+(IF-175; 7,799 characters, left whole: its clauses took 18 M, and IF-175's other
+behaviour lands in LLR-208, LLR-262, LLR-341, LLR-343 and LLR-345, none amended),
+**LLR-314** (IF-290, IF-322).
+
+### 7.3 Group 6's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a named review rubric is never rendered | `test_a_named_review_rubric_renders_in_the_brief` | `AssertionError: assert 'review rubric for this round: `docs/rubrics/review.md`' in 'You are an INDEPENDENT reviewer launched by the unattended coordin` | 1 failed in 0.37s |
+| the scope critique fills its template by plain replacement, leaving a slot unfilled | `test_the_scope_critique_refuses_an_unfilled_slot_and_writes_no_brief` | `Failed: DID NOT RAISE PromptError` | 1 failed in 0.32s |
+| a spec declaring no Done-when renders an empty clause list | `test_the_planner_brief_refuses_a_spec_declaring_no_done_when` | `Failed: DID NOT RAISE BriefError` | 1 failed in 0.36s |
+| the planner's output path is composed without the scratch area | `test_the_plan_command_names_the_planners_output_under_its_scratch_area` | `assert '`D:/rt1025/bt/brk3/test_the_plan_command_names_th0/scratch/WI-950-plan.md`' in "You are the PLANNER for one claimed work item, WI-950 â€” A ro` | 1 failed in 0.33s |
+| a plan critique over a plan the coverage gate fails renders anyway | `test_the_first_plan_critique_refuses_a_plan_the_coverage_gate_fails` | `AssertionError: assert 0 == 2` | 1 failed in 2.44s |
+| the coverage report is written beside the scratch area | `test_the_plan_critique_writes_its_coverage_report_under_the_scratch_area` | `AssertionError: assert False` | 1 failed in 2.45s |
+| the pass-record checks let a beyond delta through | `test_a_pass_record_is_refused_once_the_plans_delta_reads_beyond` | `AssertionError: Regex pattern did not match.` | 1 failed in 3.93s |
+| a revision that names no commit is passed on unresolved | `test_a_revision_naming_no_commit_or_an_unparseable_registry_is_refused` | `Failed: DID NOT RAISE RejudgeError` | 1 failed in 3.07s |
+| an unparseable test-case registry reads as holding no case | `test_a_revision_naming_no_commit_or_an_unparseable_registry_is_refused` | `Failed: DID NOT RAISE RejudgeError` | 1 failed in 3.54s |
+| the rows a caller hands are ignored for the checkout's work registry | `test_the_rows_a_caller_hands_stand_in_for_the_work_registry` | `AssertionError: assert {'TC-002', 'TC-003'} == {'TC-003'}` | 1 failed in 3.15s |
+| with no instant given, expiry is judged at a fixed past instant | `test_with_no_instant_given_an_expiry_is_judged_against_the_clock` | `AssertionError: assert {} == {'TC-002': 'r...sult expired'}` | 1 failed in 3.78s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 6 commit" -->
+
+### 7.4 Group 6's items for the coordinator
+
+- **D7 proposed** (kept as docstring prose, "pending the coordinator's ruling"):
+  - IF-228 "streamed": how the archive travels (through a pipe, never held in
+    memory whole); a design note no consumer observes and no test drives.
+    Checked true: the archive is read member by member from the git process's
+    output stream.
+  - IF-290 "no file read, no git, no process.": purity (slice 2's IF-199 kind).
+    Checked true: the dispute module imports only the regular-expression and
+    TOML parsers, and each function works on the strings it is handed (the TOML
+    parse of the findings text, line splits, partitions, pattern matches); no
+    file is opened, no git runs, no process starts.
+  - IF-175 "(and its pure half `fold_listing`)": purity of the listing fold.
+    Checked true: it folds the entries it is handed with SHA-256, its one call
+    the record-path test, a byte comparison; no git, file or process. The
+    identity tests call it over synthetic listings with no repository, which
+    shows the purity rather than asserting it; stating it would amend LLR-207
+    (7,799 characters, and TC-205's 8,000-character method names code).
+  - IF-175 "so nothing here writes": "writes nothing" where the module only
+    reads (slice 2's IF-017 kind). Checked true: its git calls are cat-file,
+    diff, log, ls-tree, merge-base, rev-parse and show, none of which writes an
+    object or a ref; its one file read (the reviewer dials, through the kit's
+    one reader of that table) opens for reading; nothing is opened for writing
+    and no other process starts.
+- **X (false of the code, dropped; the code's behaviour beside it)**:
+  - IF-046 "returns the mechanical [0,1] components and their family breakdown":
+    the scoring call returns one number from 0 to 1, the mean of the components
+    it has; the loop's scoring pass assembles any family breakdown itself.
+  - IF-047 "which is the only line a reader parses": the verdict parse also
+    reads every finding line and the optional model header, and the filing check
+    reads the opening line naming the reviewed commit; the verdict line is the
+    only machine line, not the only line read.
+  - IF-228 "Every call reads git only": the drafts' open-item guard reads the
+    work registry as the checkout holds it when no rows are handed (LLR-254 now
+    states it), and each judging call writes a scratch directory it extracts the
+    revision into; the cases, records, policy and inputs are read through git.
+  - IF-175 "Pure functions plus thin reads through `kitlib.git`": the review-log
+    reader also reads the reviewer dials from the process configuration as the
+    checkout holds it, not through git. No other docstring or comment in the
+    module repeats the claim.
+- **CLARITY cut made**: LLR-254's "sits beside the consolidation census, and the
+  intake imports it" (a fact about where the code sits and who imports it).
+- **SR amendments needed**: none. No new clause narrows its parent: LLR-254's
+  under SR-215 adds a refusal of what cannot be read, the example row's
+  exclusion and the open items' source (open items are neither inputs nor
+  policy, which SR-215 reads at the revision); LLR-313's under SR-146, SR-154 and
+  SR-235 add where a brief's paths lie and a refusal of an unresolvable lane.
+  The sitting may read "the open items ... as the checkout holds it" beside
+  SR-215's "Inputs and policy are read at the checkpoint revision"; they do not
+  conflict.
+- **Obligations brought back**: none.
+- **E rows quoted, not touched**: LLR-208 (IF-175's rollup directory), LLR-233
+  (IF-228's Automated cell and input paths), LLR-262 (IF-175's committed rounds,
+  ranges and scope rule), LLR-341 (IF-288's and IF-289's record search, IF-175's
+  review walk), LLR-343 (IF-175's failed-checks record and count), LLR-345
+  (IF-175's relink oracle). LLR-262 and LLR-208 name code in their own text
+  (a log header's literal, a path, a flag); a slice that amends one must scrub it.
+- **Requestor behaviours classed C**: IF-046's loop import and merge-slot use;
+  IF-175's merge slot and loop reading an absent answer.
+- **Found, not fixed**:
+  - `rejudge.py`'s module docstring says "This module drafts and writes nothing";
+    it writes a scratch directory per judged revision (removed after), and files
+    nothing. True in the sense meant (it files nothing); not reworded.
+  - TC-205's method names code (the peel and close functions, the loop's round
+    completion, the bookkeeping commit producer); untouched because LLR-207 is
+    not amended. A slice that amends LLR-207 or TC-205 must scrub it.
+  - TC-333's expected keeps "Per-commit brief renders and their stated refusals
+    remain in the smoke tier", a fact about test tiering rather than behaviour;
+    left as the accepted text had it.
+- **Pins**: no test copies the live registry and edits one of this group's
+  cells (the only test files naming these interfaces, `tests/test_frame_context.py`
+  and `tests/test_agent_loop_policy.py`, name the ids, not the cells). No test
+  pins these bodies' prose or line numbers. `review_brief.py`'s `--help` prints
+  its whole module docstring (`description=__doc__`), so IF-288's and IF-289's
+  contract paragraphs change in that help (the RESYNC entry's help-text
+  sentence); the other four modules build no help from their docstring
+  (`score_reviews.py` prints a fixed description; the verdict, dispute and
+  re-judge modules have no command line of their own). No body here has a
+  template or dogfood twin.
+- **Tiers**: `tests/test_rejudge.py` and `tests/test_plan_filing.py` are in
+  `tests/conftest.py`'s `SLOW_MODULES`; the four new tests in
+  `tests/test_review_brief.py` and `tests/test_plan_pass.py` join the smoke tier.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

@@ -1008,7 +1008,21 @@ status = "Drafted"
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-009", "CMP-006"]
 channel = "call"
-data = "parse_verdict: typed verdict findings, where a finding is a bullet whose bracket names one of the module's declared SEVERITIES (BLOCKER, MAJOR, MINOR), without regard to case; its verdict word and declared count are taken only from the shared strict review-line reader, neither returned when that reader refuses. substance, merge_verdict, fired_tripwires, record_round and latest_phase_verdicts: advisory review-scoring data. kitlib/verdict does not import this module - it takes the parse function as an ARGUMENT, so the verdict leaf keeps no edge back into scoring; the row names it because the seam is exercised on its behalf by whichever reader supplies the function."
+data = """
+request: one review verdict block's text and, optionally, the
+model it is credited to; or one parsed verdict with the repository root
+and, optionally, the other reviewer's parsed verdict and the two reviewers'
+families; or a round's parsed verdicts, optionally with the implementer's
+changed paths and the prior round's rejected and total finding counts; or
+the scoreboard's location, the round's record and each provider's substance
+for the round; answer: the verdict's findings, each a bullet whose bracket
+names a declared severity (blocker, major or minor, in any case) with its
+anchor, issue and change, and its verdict word and declared count, neither
+of those two when the shared review-line reader refuses the verdict line;
+or the substance, one number from 0 to 1; or the merged verdict word, none
+when no reviewer gave one, and whether the reviewers contradicted each
+other; or the names of the tripwires that fired; or each provider's decayed
+substance and round count and the round history, once the round is recorded"""
 version = "v1"
 status = "Drafted"
 
@@ -1016,7 +1030,13 @@ status = "Drafted"
 owner = "CMP-008"
 consumers = ["CMP-008", "CMP-006", "CMP-009"]
 channel = "file"
-data = "VERDICT: APPROVE | CHANGES-REQUESTED findings=N; finding is - [BLOCKER|MAJOR|MINOR] <text>, case-insensitive; another bracketed bullet is prose."
+data = """
+the review record, Markdown, one file per reviewer per round:
+one finding line per finding, a bullet whose bracket names BLOCKER, MAJOR
+or MINOR in any case, then the anchor, the issue and the concrete change, a
+bullet whose bracket holds any other word being prose; and exactly one
+verdict line, VERDICT: then APPROVE or CHANGES-REQUESTED, then findings=
+and the declared count"""
 version = "v1"
 status = "Drafted"
 notes = """Low fan-out, and the set is still closed and nameable: check_trajectory (_latest_critique_verdict), score_reviews (this row, read_scoreboard/record_round), kitlib/verdict (the round-file NAME grammar and the git-shown blob, on behalf of the merge gate and the loop's review-owed derivation), gen_verdict_rollup (the same files, rendered for a human) and integrate (through kitlib/verdict, plus the legacy hand-authored rollup for the length of its migration window). agent_loop calls score_reviews.record_round rather than reading a review file itself. The directory's content grammar is the VERDICT: line; its NAME grammar - ordinal, phase and reviewed sha - is load-bearing too, and kitlib/verdict is its one home."""
@@ -1025,7 +1045,13 @@ notes = """Low fan-out, and the set is still closed and nameable: check_trajecto
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "file"
-data = "scoreboard.txt — the decayed per-provider substance tallies and the round history"
+data = """
+the review scoreboard, plain text with LF line ends: a
+four-line comment banner naming its writer; one `provider <name>
+substance=<decimal> rounds=<integer>` line per provider, sorted by name;
+one `round <n> verdict=<word> tier=<tier> margin=<number>
+primary=<provider> tripwire=<0|1> contradiction=<0|1>` line per recorded
+round, numbered from 1 in recorded order"""
 version = "v1"
 status = "Drafted"
 
@@ -1373,7 +1399,25 @@ notes = """No tie-back: the argv comes IN from the adopter's own session (a clai
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-009", "CMP-006"]
 channel = "call"
-data = "tree identity; branch rounds/trailers; row rulings and blessed rows; scope, phase, filing and trailer readers; the passed-checks record grammar, verifier and tests digest; the commit-record walk; the failed-checks record and the failed-round count; a shared close-shape reader whose optional relink oracle admits only byte-exact inbound relinks, while the peel calls it without that oracle"
+data = """
+request: a repository root with, depending on the reading, a
+revision, a branch and its claim base, a verdict text, a session log's
+text, a set of test paths, the declared review count, or a verdict parser
+the caller supplies; answer: the non-record tree identity a verdict names
+and the revision it is measured at; the review-verdict trailer's text and
+its reading; a round file's and a session log's name fields; the round
+evidence a branch holds, as phase, ordinal and verdict entries at the
+identity under judgement, a round the filing check refuses an entry with no
+verdict; a session's recorded range and the paths it changed, and the paths
+a review session changed beyond its own verdict file; the declared review
+phases and those a tree still owes; the branch's verified trailers in
+commit order; the passed-checks record's fields, its verification and a
+test set's digest; the verified commit-checks record standing for a
+reviewed commit, or why none does; the failed-checks record's fields,
+whether a build has one, and the count of failed builds since the last
+verified commit record; whether a commit is the machinery's own mechanical
+close; and a verdict text's row rulings and the rows it blesses; none where
+git has nothing to say"""
 version = "v1"
 status = "Drafted"
 notes = """The seam exists because two callers ask ONE question from two sides - the merge slot's may-this-merge and the loop's does-this-lane-still-owe-a-round - and answering it twice is what let a lane draw two identical rounds over a verdict nothing had invalidated. So this row is not bookkeeping over an import: it is the declaration that there is exactly one definition, and a second reader of round evidence anywhere else is a finding against this row rather than a new one. That definition includes the REV the identity is measured at, which is why the refresh peel is owned here and not by the merge slot: while it lived there, one reader peeled and the other measured at HEAD, and the row's whole claim was false across exactly one commit class. The peel has TWO shapes on purpose and they must not be merged: work_tip peels only a refresh sitting on the tip because it feeds a reset --hard where one commit too far destroys work, while governing_rev walks through any commit whose non-record identity equals its first parent's, to reach a disposable commit it would otherwise hide - a read-only question can afford an answer a destructive one cannot. Those two SHAPES are what this row governs; WHICH machine-authored commits are disposable is a class list, it belongs to the owner's own row (LLR-207 names both the station refresh and the machinery's adjudication close), and it is deliberately not restated here, so a reader meeting one seam sentence and one design sentence is never choosing which is current. That step condition is the row's own sentence rather than a proxy for it, so no commit SHAPE gets a case here: a walk that classified the paths a commit touched stopped at the zero-path ones it could not read, and the empty commit a trailer rides when its bookkeeping is unchanged is that shape, so the commit recording an acceptance buried the refresh. The singularity binds the BINDINGS too, not only the two named readers: the identity a round file's reviewed sha names and the identity a trailer's carrier names are asked through governing_identity at that commit, because a raw fold is this composition with the peel dropped and it disagrees across exactly the commit class the peel exists for - which is how a round drawn after a refresh became invisible to both readers at once, with nothing on the branch able to reconcile them. The rollup generator is a requestor for the NAME grammar only, and score_reviews for the PHASE SPAN only - it holds a hard `from kitlib.verdict import declared_phases` so latest_phase_verdicts keys the merge boundary's map by exactly the phases the loop schedules, and it reads no round evidence at all, so naming it here adds a requestor and NOT a fourth reader of the verdict. It is named because an import no requestors entry carries is an undeclared seam, which is the completeness rule this cell answers to; the singularity sentence above is about round evidence and does not reach a span reader either way. The span crosses as the CONSTANT too, not only through declared_phases: agent_loop's non-build phase set and its dial ceiling ask it at module scope, and that module deliberately keeps no tuple of its own, so a phase added here reaches the scheduler, the routing set and the clamp together. Off git every function answers None and this module never says what that means; each requestor declares its own direction, and both declared directions are toward more review. The gate-bearing round contract crosses here too: format_scope records full, narrow or final review scope; gating_span admits a fresh full scope rooted at the claim base in either mode, admits final only with reviewer retention on and final_reviewer persisted, and admits neither narrow nor retained full scope; filing_refusal gives both filing and gate reading one invalid-evidence boundary. dispatch is also a requestor, so the requestor list names every current reader."""
@@ -2612,7 +2656,23 @@ rationale = """Which observation test cases a checkpoint finds due is one decisi
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-009"]
 channel = "call"
-data = "observation_test_cases(root, rev) · due_cases(root, rev, now) -> tc, row, why, digest, record, changed · checkpoint_drafts(root, rev, checkpoint, now, rows) -> intake drafts · explain(due) · BRIEF, CHECKPOINTS, RejudgeError"
+data = """
+request: a repository root and a revision; for one case's
+checkpoint, also its test case id; for the due cases, also optionally the
+instant a result's expiry is compared with and the checkpoint; for the
+drafts, also the checkpoint (merge, release or stage-gate) and optionally
+the instant and the work registry's rows; answer: the observation test
+cases' rows at the revision, in registry order; or the checkpoint the case
+answers to; or, per due case in registry order, its id, its row, why it is
+due (no result recorded, declared inputs changed, result expired or
+declared trigger fired), the inputs digest at the revision (empty for
+none), its latest record or none, and the declared inputs named as changed
+or the fired trigger; or one re-judge draft per due case with no open
+re-judge item, an adjudication row briefed to re-judge and adjudicating the
+case, its title naming the case, why it is due, the digest prefix, the
+checkpoint and the commit; refused when the checkpoint is not one of the
+three, the revision names no commit, or the test-case registry at it does
+not parse"""
 version = "v1"
 status = "Drafted"
 notes = """Reads git and hashes files; runs no model and writes nothing. The inputs, the registry and the records are read at the commit, never from the working tree, so an uncommitted edit neither makes a case due nor hides one. An open re-judge item is found by its typed Brief and Adjudicates cells, since the registry reader unions the archive and a title would find closed items there. The release checklist is a view and may not import the mint, so it reads this decision directly."""
@@ -3351,7 +3411,18 @@ notes = "source - consumes no declared seam; pure functions. An identity cell is
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-006"]
 channel = "call"
-data = "read_findings(text, where); request_line(ids); file_line(path); requested_ids(brief_text); requested_file(brief_text); parse(text, requested, where)"
+data = """
+request: a findings file's text and where it was read from; or
+the finding ids a brief requests; or the findings file's path; or a
+composed brief's text; or a verdict's text, the finding ids its brief
+requested and where it was read from; answer: the findings file's range and
+each finding's id, holder, finding text and position, or a refusal naming
+where and why; or the brief's request line naming those ids; or the brief's
+findings-file line naming that path; or the ids the brief's first request
+line names, none when it carries none; or the path its first findings-file
+line names, none when it carries none or names nothing; or each requested
+finding's ruling, its dismissal reason class or none, and its reason, or a
+refusal saying why"""
 version = "v1"
 status = "Drafted"
 rationale = "Brief composition needs one owner for the findings and verdict grammars, so it cannot render a request that validation reads differently."
@@ -3362,7 +3433,18 @@ rationale = "An attended coordinator needs one declared command-input surface fo
 owner = "CMP-008"
 requestors = ["external:coordinator"]
 channel = "cli"
-data = "review / critique [--plan --sha] / file / plan [--revise] / plan-file (--critique --sha | --pass [--dispute] | --dispute-findings PATH --positions FILE)."
+data = """
+five commands, each also taking [--root <lane worktree>]:
+review --wi <work item> --base <revision> --sha <revision> --scope
+narrow|full --scratch <directory> --out <file> [--findings <round file>]
+[--rubric <rubric>] [--stance ordinary|convergence] [--python
+<interpreter>]; critique --wi <work item> --rubric <rubric> --scratch
+<directory> --out <file> [--plan --sha <revision>]; file --review <verdict
+file> --sha <revision> --scope narrow|full [--phase REVIEW-A|REVIEW-B];
+plan --wi <work item> --scratch <directory> --out <file> [--revise];
+plan-file --wi <work item> with one of --critique <verdict file> --sha
+<revision>, --pass [--dispute <verdict file>], or --dispute-findings <path>
+--positions <file of one F#: position line per finding>"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator invokes this local command from its own repository session; the locked frame declares no inbound crossing for that invocation."
@@ -3372,7 +3454,10 @@ rationale = "An attended coordinator needs a command-result surface distinct fro
 owner = "CMP-008"
 consumers = ["external:coordinator"]
 channel = "exit-code"
-data = "0 brief written, or review, critique, dispute findings or pass record filed | 2 refused; a refusal writes no requested brief or record."
+data = """
+0 a brief written, or a review, critique, dispute findings
+file or pass record filed · 2 refused, a command line the parser refuses
+included"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -3611,7 +3696,12 @@ rationale = """A coordinator adjudication counts as success only a verdict its o
 owner = "CMP-008"
 requestors = ["external:agent CLI"]
 channel = "file"
-data = "dispute verdict: one RULING line per requested id, FIX | SUCCESSOR | DISMISS <out-of-scope|refuted|not-worth-cost> | ESCALATE, with its reason"
+data = """
+the dispute verdict: one ruling line per finding id its brief
+requested, each on its own physical line, leading indentation aside, and no
+other ruling line: RULING: <id> FIX <reason>, RULING: <id> SUCCESSOR
+<reason>, RULING: <id> ESCALATE <reason>, or RULING: <id> DISMISS
+<out-of-scope|refuted|not-worth-cost> <reason>"""
 version = "v1"
 status = "Drafted"
 interface_from_external = "B-10"

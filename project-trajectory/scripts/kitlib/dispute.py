@@ -15,30 +15,33 @@ Component: CMP-008
 Contracts: IF-290, IF-322 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-290: the dispute grammar `adjudicate_brief` calls. Text in,
-    values or a refusal out: no file read, no git, no process. `read_findings(
-    text, where)` returns `({"range": str, "findings": [{id, held_by, finding,
-    position}]}, None)` for a findings file in the shape below, else `(None,
-    why)` naming `where` and the cause. `request_line(ids)` returns the brief's
-    `DISPUTE: findings=<ids>` line, and `requested_ids(brief_text)` reads the
-    ids back off the first such line, `()` when there is none, so the request a
-    brief renders is the request its verdict is judged against. `file_line(
-    path)` returns the brief's `FINDINGS-FILE: <path>` line, naming the
-    findings file the brief was composed over, and `requested_file(
-    brief_text)` reads the path back off the first such line, None when there
-    is none or it is empty. `parse(text,
-    requested, where)` returns `({id: (ruling, reason class or None, reason)},
-    None)` for a verdict ruling every requested finding exactly once and
-    nothing else, else `(None, why)`.
+Contract IF-290: request: a findings file's text and where it was read from; or
+    the finding ids a brief requests; or the findings file's path; or a
+    composed brief's text; or a verdict's text, the finding ids its brief
+    requested and where it was read from; answer: the findings file's range and
+    each finding's id, holder, finding text and position, or a refusal naming
+    where and why; or the brief's request line naming those ids; or the brief's
+    findings-file line naming that path; or the ids the brief's first request
+    line names, none when it carries none; or the path its first findings-file
+    line names, none when it carries none or names nothing; or each requested
+    finding's ruling, its dismissal reason class or none, and its reason, or a
+    refusal saying why
 
-Contract IF-322: the dispute verdict an adjudicator writes, the surface its
-    session fills from outside the kit. One `RULING:` line per finding id
-    the brief requested, each on its own physical line, and no other
-    `RULING:` line: FIX, SUCCESSOR or ESCALATE with its reason on the same
-    line, or DISMISS with one reason class (out-of-scope, refuted or
-    not-worth-cost) and its reason. A verdict that misses, repeats or adds a
-    ruling, or holds one outside that set, is refused whole by `parse`, and
-    no ruling is defaulted. THE VERDICT below spells the lines.
+The calls are `read_findings(text, where)`, `request_line(ids)`,
+`requested_ids(brief_text)`, `file_line(path)`, `requested_file(brief_text)`
+and `parse(text, requested, where)`, and `adjudicate_brief` calls them. They
+read no file, run no git and start no process (pending the coordinator's
+ruling). The request a brief renders is the request its verdict is judged
+against. What the grammar accepts and refuses is LLR-314's.
+
+Contract IF-322: the dispute verdict: one ruling line per finding id its brief
+    requested, each on its own physical line, leading indentation aside, and no
+    other ruling line: RULING: <id> FIX <reason>, RULING: <id> SUCCESSOR
+    <reason>, RULING: <id> ESCALATE <reason>, or RULING: <id> DISMISS
+    <out-of-scope|refuted|not-worth-cost> <reason>
+
+`parse` is its one reader. THE VERDICT below spells the lines; what a verdict
+must hold is LLR-314's.
 
 THE FINDINGS FILE (TOML, every key required, no other key accepted):
 

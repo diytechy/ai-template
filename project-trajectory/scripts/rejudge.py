@@ -54,28 +54,32 @@ Component: CMP-008
 Contracts: IF-228 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-228: the checkpoint re-judge decision, as calls.
-    `observation_test_cases(root, rev)` returns the test-case rows at the
-    commit `rev` names whose `Automated` reads No, the `-000` example excluded.
-    `checkpoint_for(root, rev, tc)` selects the case's explicit checkpoint,
-    or merge for file/component triggers and a missing case.
-    `due_cases(root, rev, now=None, *, checkpoint="merge")` returns, per due case in registry order, a
-    dict of `tc`, `row`, `why` (one of `WHY_NEVER`, `WHY_CHANGED`,
-    `WHY_EXPIRED`, `WHY_TRIGGER`), `digest` (the inputs digest at `rev`, `""` for none),
-    `record` (the latest record or None) and `changed` (the declared inputs
-    named as changed). `checkpoint_drafts(root, rev, checkpoint, now=None,
-    rows=None)` returns the intake drafts for the due cases that have no open
-    re-judge item in the work-item registry (`rows`, read from `root` when not
-    given): one per case, kind `adjudication`, brief `rejudge`, `adjudicates`
-    the case, its title carrying the case id, the digest prefix, the
-    checkpoint and the commit. `checkpoint` is one of `CHECKPOINTS` (merge, release, stage-gate), else
-    ValueError. `now` is the instant a result's expiry is compared with (the
-    clock when not given). Every call reads git only, extracting each revision
-    it reads once, streamed and in pathspec chunks; an input is read at its
-    normalized path, one naming a path outside the repository is never read,
-    and a committed link is excluded as the writer excludes it. A revision git
-    cannot resolve, or a registry at it that does not parse, raises
-    RejudgeError.
+Contract IF-228: request: a repository root and a revision; for one case's
+    checkpoint, also its test case id; for the due cases, also optionally the
+    instant a result's expiry is compared with and the checkpoint; for the
+    drafts, also the checkpoint (merge, release or stage-gate) and optionally
+    the instant and the work registry's rows; answer: the observation test
+    cases' rows at the revision, in registry order; or the checkpoint the case
+    answers to; or, per due case in registry order, its id, its row, why it is
+    due (no result recorded, declared inputs changed, result expired or
+    declared trigger fired), the inputs digest at the revision (empty for
+    none), its latest record or none, and the declared inputs named as changed
+    or the fired trigger; or one re-judge draft per due case with no open
+    re-judge item, an adjudication row briefed to re-judge and adjudicating the
+    case, its title naming the case, why it is due, the digest prefix, the
+    checkpoint and the commit; refused when the checkpoint is not one of the
+    three, the revision names no commit, or the test-case registry at it does
+    not parse
+
+The calls are `observation_test_cases(root, rev)`, `checkpoint_for(root, rev,
+tc)`, `due_cases(root, rev, now=None, *, checkpoint="merge")` and
+`checkpoint_drafts(root, rev, checkpoint, now=None, rows=None)`. A due case is
+a dict of `tc`, `row`, `why` (one of `WHY_NEVER`, `WHY_CHANGED`, `WHY_EXPIRED`,
+`WHY_TRIGGER`), `digest`, `record` and `changed`; `checkpoint` is one of
+`CHECKPOINTS`, else ValueError; and a revision git cannot resolve, or a
+registry at it that does not parse, raises RejudgeError. Each revision's
+archive is streamed through a pipe rather than held in memory whole (pending
+the coordinator's ruling). What is due when is LLR-254's.
 """
 
 from __future__ import annotations

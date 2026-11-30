@@ -54,76 +54,30 @@ Component: CMP-008
 Contracts: IF-288, IF-289 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-288: the attended launcher's command line, its arguments.
-    `review --wi WI-N --base REV --sha REV --scope narrow|full
-    --scratch DIR --out FILE [--findings ROUND] [--rubric RUBRIC] [--stance
-    ordinary|convergence] [--python EXE] [--root DIR]` writes one review
-    round's brief to FILE: the shipped reviewer template strictly filled with
-    the work item's spec, the range BASE..SHA (both resolved to full commits
-    on DIR's branch, BASE an ancestor of SHA), the scope, the row's derived
-    test set (`review_set.derive` over DIR, its refusal refusing the render;
-    an empty set renders no test command and says why), the scratch area and
-    the verdict path under it. A narrow round names the round
-    file ROUND whose findings it answers; a full-lane round names none. The
-    stance is `ordinary` by default, which adds nothing; `convergence` adds
-    one fixed ROUND FACTS line after the range line, and its reading-scope
-    command also leaves out `docs/decisions` and `docs/plans/*/critique-*`
-    (WI-911). The brief is written only when SHA, or a commit beneath it
-    that only record-only commits separate from it, carries a verified
-    `checks=commit` record whose tests digest is that of the derived set,
-    a record for another set refusing with both digests; the command then
-    prints the recorded commit and that digest. `critique --wi
-    WI-N --rubric RUBRIC --scratch DIR --out FILE [--root DIR]` writes the
-    shipped critique template strictly filled with the work item's spec,
-    RUBRIC and the registries the critic reads beside the spec, each named by
-    its repo path and marked "(absent here)" when DIR lacks it: the component
-    and interface registries, the derived architecture, the runtime flows and
-    the dependency ledger. `file --review VERDICT --sha
-    REV --scope narrow|full [--phase REVIEW-A|REVIEW-B] [--root DIR]` writes
-    VERDICT, once it is bound to SHA's full commit (`Reviewed: <sha>` first),
-    carries exactly one line whose keyword, in any case, is `VERDICT`, and that
-    line is exactly `VERDICT: <APPROVE|CHANGES-REQUESTED> findings=<digits>`
-    with a count that matches its finding lines, and names a finding when it
-    requests changes, as the lane's next round file
-    `docs/reviews/<branch>/NNN-<phase>-<sha7>[-narrow].md`, for a branch whose
-    round file `kitlib.verdict.round_file` reads back as that branch's scope.
-    THE SINGLE PLAN (WI-913):
-    `plan --wi WI-N --scratch DIR --out FILE [--revise] [--root
-    DIR]` writes the shipped single-plan template strictly filled with the
-    work item's spec, its Done-when as `D1..Dn` clauses, the inputs the plan
-    cites and the planner's one output path under DIR; `--revise` adds the
-    committed plan and the latest filed critique's findings. `critique
-    --plan --sha REV ...` writes the critique template over the plan at the
-    commit REV, its spec and the coverage report the coverage gate writes
-    under DIR over the Done-when (the second round also over the first
-    critique's finding ids, which the revised plan must answer), its verdict
-    opening `Reviewed: <REV>`, the second round in convergence stance.
-    `plan-file --wi WI-N --dispute-findings PATH --positions FILE [--root
-    DIR]` writes, at the cap, the dispute findings file PATH from HEAD's
-    filed second critique: each BLOCKER and MAJOR finding under the `F#` the
-    gate reads it by, its text verbatim, and the position FILE declares for
-    it on an `F#: <position>` line, FILE naming exactly those ids.
-    `plan-file --wi WI-N --critique VERDICT --sha REV [--root DIR]` files VERDICT, once it passes
-    the `file` checks against REV (an ancestor of HEAD whose tree holds a
-    plan whose `DELTA:` is `none` or `within`), as the next
-    `docs/plans/<WI>/critique-<n>.md`, at most two; `plan-file --wi WI-N
-    --pass [--dispute VERDICT]` writes `docs/plans/<WI>/pass.toml`
-    (`kitlib.plan_pass`'s grammar) when HEAD holds the latest critique and
-    any dispute verdict as filed and every check of `plan_gate.record_problems`
-    and the coverage gate passes.
-Contract IF-289: the command's exit codes. 0 when the brief is written or the
-    review, critique, dispute findings file or pass record is filed; 2 when the call is refused (an
-    unfilled template slot, a missing spec, plan, critique or Done-when, an
-    unreadable or empty named input, a root not on a branch, a revision that
-    is not a commit or a base that is not an ancestor, a branch that is not a
-    review scope, a reviewed commit with no such record (the refusal
-    names the commit, the cause and the record-checks command), a review that fails
-    the IF-288 checks, a review round whose
-    stance is not one of `ordinary` or `convergence`, a narrow round in the
-    convergence stance, a
-    convergence round over a reviewer template whose reading-scope command it
-    cannot narrow, or a plan step the IF-288 plan rules refuse). A refusal writes no
-    requested brief or review record.
+Contract IF-288: five commands, each also taking [--root <lane worktree>]:
+    review --wi <work item> --base <revision> --sha <revision> --scope
+    narrow|full --scratch <directory> --out <file> [--findings <round file>]
+    [--rubric <rubric>] [--stance ordinary|convergence] [--python
+    <interpreter>]; critique --wi <work item> --rubric <rubric> --scratch
+    <directory> --out <file> [--plan --sha <revision>]; file --review <verdict
+    file> --sha <revision> --scope narrow|full [--phase REVIEW-A|REVIEW-B];
+    plan --wi <work item> --scratch <directory> --out <file> [--revise];
+    plan-file --wi <work item> with one of --critique <verdict file> --sha
+    <revision>, --pass [--dispute <verdict file>], or --dispute-findings <path>
+    --positions <file of one F#: position line per finding>
+
+The single plan's commands came with WI-913. The review render derives the
+row's test set through `review_set.derive`. A filed review is named
+`docs/reviews/<branch>/NNN-<phase>-<sha7>[-narrow].md`, the name
+`kitlib.verdict.round_file` reads back; a filed critique is
+`docs/plans/<WI>/critique-<n>.md`, and the pass record is
+`docs/plans/<WI>/pass.toml`, in `kitlib.plan_pass`'s grammar, written once
+`plan_gate.record_problems` and the coverage gate pass. What each command does
+is LLR-313's and LLR-341's.
+
+Contract IF-289: 0 a brief written, or a review, critique, dispute findings
+    file or pass record filed · 2 refused, a command line the parser refuses
+    included
 
 Usage:
     python scripts/review_brief.py review --wi WI-123 --base <sha> --sha <sha> \\

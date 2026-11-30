@@ -499,6 +499,28 @@ def test_an_expired_result_gets_one_draft(tmp_path):
     assert "release" in drafts["TC-003"]["title"]
 
 
+def test_with_no_instant_given_an_expiry_is_judged_against_the_clock(
+    tmp_path, monkeypatch
+):
+    # The clock is injected: sixty days on, every record's lifetime has run out.
+    root, sha = judged_repo(tmp_path)
+    assert rejudge.due_cases(root, sha, NOW) == []
+    later = NOW + datetime.timedelta(days=60)
+
+    class Clock(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return later
+
+    monkeypatch.setattr(
+        rejudge,
+        "datetime",
+        types.SimpleNamespace(datetime=Clock, timezone=datetime.timezone),
+    )
+    due = {d["tc"]: d["why"] for d in rejudge.due_cases(root, sha)}
+    assert due == dict.fromkeys(("TC-002", "TC-003", "TC-004"), rejudge.WHY_EXPIRED)
+
+
 def test_a_case_with_no_result_gets_one_draft(tmp_path):
     root, sha = judged_repo(tmp_path, unrecorded=("TC-002",))
     drafts = drafts_by_case(rejudge.checkpoint_drafts(root, sha, "merge", now=NOW))
@@ -584,6 +606,37 @@ def test_an_open_item_found_by_its_typed_cells_suppresses_a_second_draft(tmp_pat
     assert "TC-002" in drafts_by_case(
         rejudge.checkpoint_drafts(root, sha, "merge", now=NOW)
     )
+
+
+def test_the_rows_a_caller_hands_stand_in_for_the_work_registry(tmp_path):
+    # The open items are the rows the caller hands; only when it hands none
+    # are they read from the work registry as the checkout holds it.
+    root, sha = judged_repo(tmp_path, unrecorded=("TC-002", "TC-003"))
+    held = [
+        {
+            "WI-ID": "WI-009",
+            "Brief": rejudge.BRIEF,
+            "Adjudicates": "TC-002",
+            "Status": "queued",
+        }
+    ]
+    drafts = drafts_by_case(
+        rejudge.checkpoint_drafts(root, sha, "merge", now=NOW, rows=held)
+    )
+    assert set(drafts) == {"TC-003"}
+    # Handed no open item, both are drafted, whatever the checkout holds.
+    write_spec(
+        root,
+        "docs/work/queued",
+        "WI-002",
+        "an open re-judge",
+        slug="rejudge",
+        safety_class="adjudication",
+        brief=rejudge.BRIEF,
+        adjudicates=["TC-002"],
+    )
+    handed_none = rejudge.checkpoint_drafts(root, sha, "merge", now=NOW, rows=[])
+    assert set(drafts_by_case(handed_none)) == {"TC-002", "TC-003"}
 
 
 def test_no_agent_command_is_spawned(tmp_path, monkeypatch):
@@ -758,6 +811,20 @@ def test_an_undeclared_checkpoint_is_refused(tmp_path, checkpoint):
     root, sha = judged_repo(tmp_path)
     with pytest.raises(ValueError):
         rejudge.checkpoint_drafts(root, sha, checkpoint, now=NOW)
+
+
+def test_a_revision_naming_no_commit_or_an_unparseable_registry_is_refused(tmp_path):
+    # Refused, never read as a checkpoint with nothing due.
+    root, _sha = judged_repo(tmp_path)
+    with pytest.raises(rejudge.RejudgeError, match="names no commit"):
+        rejudge.observation_test_cases(root, "no-such-revision")
+    with pytest.raises(rejudge.RejudgeError, match="names no commit"):
+        rejudge.checkpoint_drafts(root, "no-such-revision", "merge", now=NOW)
+    _git(root, "rm", "-q", TC_CSV)
+    _write(root, "docs/test/test-cases.toml", "[test\nnot toml\n")
+    bad = _commit(root, "a test-case registry that does not parse")
+    with pytest.raises(rejudge.RejudgeError, match="does not parse"):
+        rejudge.due_cases(root, bad, NOW)
 
 
 # --- review follow-up: inputs outside the repository are never read ----------
