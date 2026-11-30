@@ -15,48 +15,39 @@ Component: CMP-006
 Contracts: IF-196 — the interface seam this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-196: the held status, read from a delta. `staged_status_moves(root,
-    base, head, paths)` returns every change to a status cell of an off-spine
-    registry in `HELD_STATUS_REGISTRIES` between two trees, or between `base`
-    and the index when `head` is None - a changed cell, and a row added or
-    removed with a status - as `{"registry", "id", "before", "after"}`,
-    an absent side reading ""; `head` may be a tree, and `paths` narrows the
-    registries to those among them. The needs file is read for its stakeholder
-    tier alone (`STATUS_TABLES`). `merge_status_moves(root, parents)` is the
-    index's moves against the first of `parents` that differ from EVERY one of
-    them - a staged merge result's own - and `pending_status_moves(root)` the
-    moves of the commit in progress, merge or not. `committed_status_moves(root,
-    rev)` is the same as `staged_status_moves` for one commit against its first
-    parent, or the empty tree for a root commit, across the spine registries
-    too, the needs tier included, each row once. `held_status_lines(dial,
-    moves)` returns one line naming the registry, the row and the rung of every
-    move whose rung the dial holds, a registry the rung map does not name read
-    as held; `held_status_refusal(dial, moves)` joins them into the refusal,
-    or returns None. A delta git cannot read is `[]`; a registry
-    side that does not parse is one move naming the registry.
-    THE HELD-RUNG RULE. `HELD_TIERS` is every tier of the snapshotted
-    registries and `registry_held(dial, registry)` the dial test, an unmapped
-    registry held. `held_claims(after, before, held)` returns `{(row id,
-    registry, id column): "a" | "b"}` for each acceptance claim one side makes
-    against another, each side `{(registry, id column): (live rows, copy
-    rows)}`: (a) a live move into acceptance, a row born accepted included; (b)
-    a copy that claims acceptance and entered, or moved in an accepted cell or
-    `Status`, or that retired a row it held accepted. `held_acceptance_lines(root,
-    bases, head, dial)` returns one line per claim the tree `head` (None: the
-    index) makes against EVERY tree of `bases` on a held rung, naming the tree,
-    the row, its rung and the dial, except a (b) claim whose live row is
-    unchanged, accepting on both sides and equal to its copy, ruled CLARITY by
-    an accepted amendment verdict in the tree whose binding records the row's
-    accepted-text digest (IF-287, IF-129); a carrier listed but unreadable or
-    unparseable on the head side, a list git cannot produce and a search git
-    cannot run are lines naming them, and a base side that fails counts every
-    accepting row as a claim. `commit_held_acceptance_lines(root, rev)` is that
-    rule for one commit against every parent of its commit object, under the
-    dial committed at HEAD: the rider of the merge slot's lane-commit walk.
-    `marked_refusal(root, base, head, dial, paths)` is the narrowed marker arm:
-    the refusal for a held status move, off-spine or on the need, requirement,
-    design and test tiers, or a held copy claim, with no exception, or None.
-    `HELD_PATHS` are the carriers the rule reads, live and under the record.
+Contract IF-196: request: a repository root with a base tree, a head tree or
+    none for the index, and optionally the registry paths to read; or a root
+    with a merge's parents; or a root alone; or a root with one commit; or a
+    dial with status moves; or a dial with a registry; or two sides' live and
+    copy rows by registry and id column, with which registries are held; or a
+    root with base trees, a head tree or none for the index, and a dial; or a
+    root with one commit, for its claims; or a root with a base, a head, a dial
+    and the registry paths; answer: each status move as its registry, its row
+    id and the values before and after, an absent side empty; the merge
+    result's own moves; the moves of the commit in progress; one commit's moves
+    against its first parent; one line per held move; the refusal joining them,
+    or none; whether the dial holds the registry; each acceptance claim keyed
+    by row, registry and id column, of kind a or b; one line per held claim;
+    one line per held claim of that commit; or the marked arm's refusal, or
+    none; with the held tiers and the carriers the rule reads, live and under
+    the record
+
+IF-196 is `staged_status_moves(root, base, head, paths)` (over
+`HELD_STATUS_REGISTRIES`, the needs file narrowed by `STATUS_TABLES`),
+`merge_status_moves(root, parents)`, `pending_status_moves(root)`,
+`committed_status_moves(root, rev)`, `held_status_lines(dial, moves)`,
+`held_status_refusal(dial, moves)`, `HELD_TIERS`, `registry_held(dial,
+registry)`, `held_claims(after, before, held)`, `held_acceptance_lines(root,
+bases, head, dial)`, `commit_held_acceptance_lines(root, rev)` (the rider of
+the merge slot's lane-commit walk), `marked_refusal(root, base, head, dial,
+paths)` and `HELD_PATHS`. The history check's moves are LLR-249's; the refusal
+and the held-rung rule LLR-246's.
+
+Pending the coordinator's ruling: a delta git cannot read is `[]`; each held
+claim's line names the tree, the row, its rung and the dial; a list git cannot
+produce and a search git cannot run are lines naming them; a base side that
+fails counts every accepting row as a claim; and the marked arm's refusal has
+no exception.
 """
 
 import functools

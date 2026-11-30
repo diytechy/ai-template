@@ -83,112 +83,129 @@ Component: CMP-006
 Contracts: IF-190, IF-200, IF-201, IF-208, IF-216, IF-226, IF-231 — the seams
 this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-190: the assumption tier's rule surface `trace.py` imports. Rows in,
-    findings out, and nothing else: no I/O, no git, no filesystem, no argv.
-    `assumption_tier_findings(srs, das, surs, exts, bifs)` is the tier as the
-    checker composes it and returns `(frame, integrity, advisories)`: the
-    frame list joins the frame class and `trace.py --strict`'s exit code, the
-    integrity list joins the always-on `--strict-integrity` floor, and the
-    advisories ride the warn pipe and never join a failure set. It returns
-    three empty lists when `bifs` declares no crossing, and asks no requirement
-    for a form until `das` holds a real assumption row. The rules it composes
-    are public and callable alone: `assumption_row_findings(das, bifs)` returns
-    failures, `surrogate_findings(surs, das, exts, bifs)`,
-    `sr_classification_advisories(srs, das)` and `sr_form_findings(srs)`
-    return `(failures, advisories)`, and `uncited_assumption_advisories(das,
-    srs)` and `no_falsifier_advisories(das)` return advisories. Two data reads
-    ride the same seam: `da_citing_srs(srs)` maps each cited assumption id to
-    the requirement ids citing it, and `classify_srs(srs, das)` maps each
-    requirement id to one of `SR_CLASSES`. A row whose id ends `-000` is the
-    template's example and is never judged.
-    Two reach reports ride the same seam as advisories, composed by the checker
-    beside the tier: `assumption_reach_advisories(das, srs, needs, stks, exts,
-    bifs, surs)`, silent when `bifs` declares no crossing and one count line
-    while no stakeholder is agreed, and
-    `need_frame_gap_advisories(needs, stks, srs, bifs, das)`, silent with no
-    operation crossing or no agreed stakeholder. `needs` are
-    `spine_carrier.load_needs`' rows. `reaching_parties(needs, stks, exts)` is
-    their data read: each need id mapped to the set of entities a crossing
-    must belong to in order to reach it.
+Contract IF-190: request: the requirement, assumption, surrogate, entity and
+    crossing rows; or the rows one rule of the tier reads alone; or the
+    requirement rows; or the requirement and assumption rows; or, for the two
+    reach reports, the assumption, requirement, need, stakeholder, entity,
+    crossing and surrogate rows; or the need, stakeholder and entity rows;
+    answer: the tier's frame failures, its integrity failures and its
+    advisories; that rule's failures, its failures and advisories, or its
+    advisories; each assumption the requirements cite, with the requirements
+    citing it; each requirement's class, bridged, joint, coincident,
+    unclassified or both, a requirement naming an undeclared assumption or
+    sibling having none; the reach advisories and the need-frame gap
+    advisories; or each need with the entities a crossing must belong to in
+    order to reach it
 
-Contract IF-200: the observation test declaration's rules `trace.py` imports.
-    Rows in, findings out, with no I/O. `observation_tc_findings(tcs)` returns
-    `(failures, advisories)`: the failures join the always-on
-    `--strict-integrity` floor and the advisories ride the warn pipe, each
-    naming its row. It applies whatever the frame declares. Two reads ride the
-    same seam: `is_observation_tc(tc)`, true when the `Automated` cell reads
-    No, and `sampling_model_declared(tc)`, true only for a sampled case whose
-    sample size and acceptance rule are both valid. A `-000` row is never
-    judged. `input_escape(name)` says why a declared input names a path
-    outside the repository (absolute, drive-qualified or still climbing with
-    `..` once normalized, in either separator style), or None; such an input
-    is a failure here, the observation writer refuses its case and digests it
-    without reading it, and the checkpoint re-judge reads it the same way.
-    `input_path(name)` is the repository-relative path an inside input names,
-    normalized, or None for an escaping one.
-Contract IF-201: the one derivation of an assumption's citing requirements,
-    `da_citing_srs(srs) -> {assumption id: [requirement ids]}` in row order,
-    read by the stage derivation and the evidence-gap census. Pure over requirement
-    rows in the carrier's column names; a `-000` row contributes nothing, and a
-    requirement citing no assumption appears nowhere in the map.
+IF-190 is `assumption_tier_findings(srs, das, surs, exts, bifs) -> (frame,
+integrity, advisories)`, the six rules it composes (`assumption_row_findings`,
+`surrogate_findings`, `sr_classification_advisories`, `sr_form_findings`,
+`uncited_assumption_advisories`, `no_falsifier_advisories`), the two data reads
+`da_citing_srs(srs)` and `classify_srs(srs, das)` (one of `SR_CLASSES`), and
+the two reach reports `assumption_reach_advisories(das, srs, needs, stks, exts,
+bifs, surs)` and `need_frame_gap_advisories(needs, stks, srs, bifs, das)` with
+their data read `reaching_parties(needs, stks, exts)`; `needs` are
+`spine_carrier.load_needs`' rows. What each returns when is LLR-219's and
+LLR-223's, the surrogate, form and report rules' own rows (LLR-221, LLR-224,
+LLR-228, LLR-227, LLR-214). Rows in, findings out, and nothing else: no I/O, no
+git, no filesystem, no argv (pending the coordinator's ruling).
 
-Contract IF-208: the tier's two pointer rules that land in OTHER classes, which
-    `trace.py` imports beside the tier entry point and composes itself. Rows in,
-    findings out, on the same terms as IF-190. `interface_bridge_findings(ifs,
-    das)` returns `(failures, advisories)` over boundary interfaces alone
-    (a from- or to-external tie-back): the failures, a `BridgedBy` entry naming
-    an undeclared assumption, join the interface class and `--strict`'s exit
-    code; the advisories, a boundary interface with neither `BridgedBy` nor
-    `Coincident`, ride the warn pipe. Both are empty until `das` holds a real
-    assumption row. `obstacle_hat_findings(das, hat_names)` returns failures,
-    each an `ObstacleHats` entry the roster names in `hat_names` do not hold,
-    joining the dangling-hat class; an empty `hat_names` means no roster, so
-    every named perspective fails. Neither waits for a declared crossing.
-Contract IF-216: the observation results and what they can falsify, the rules
-    `trace.py` composes and the writer's one policy read. Rows and already-read
-    inputs in, findings and readings out, with no I/O, no git and no clock.
-    `observation_evidence_findings(srs, das, tcs, needs, bifs, *, records,
-    raw_files, views, gate=False)` returns `(integrity, advisories)`: every
-    record file that is not a whole record or that its case does not allow
-    joins the integrity floor, naming the file, with or without a frame; where
-    the frame declares a crossing, the falsification worklist and each
-    unproven accepted risk ride the warn pipe, the risk worded as reopened
-    only where an act accepted it. Its rules are public:
-    `record_policy_problem(tid, tc, observed_at, expires)` (the writer's
-    refusal and the checker's finding, one statement),
-    `observation_record_findings`, `falsification_worklist` and
-    `accepted_risk_state` (one of `RISK_COVERED`, `RISK_UNPROVEN`, with its
-    reasons; with no act found, its one reason says whether the record, read
-    whole, holds no act accepting the risk or could not be read whole). A
-    view is `baseline_snapshot.risk_acceptance_view`'s dict.
-Contract IF-226: the chain the acceptance brief renders for one assumption or
-    surrogate, read by `trace.py`'s brief. `assumption_chain(da_id, reg)`
-    returns a dict, or None for an id the registry does not declare, and reads
-    no file: `reg` maps `srs`, `needs`, `das`, `surs`, `exts`, `bifs` and
-    `tcs` to what the caller already read, a missing key reading as empty. An
-    assumption's chain carries `citing` as `(id, title, requirement)`, `needs`
-    as `(id, need)`, `landing` as `(crossing, entity, name)`, `cases` (the
-    test cases that can falsify it), `falsifier` and, for a fidelity
-    assumption, `surrogate`, that surrogate's chain; a surrogate's carries
-    `emulates` as `(id, name)` and `named_by` as `(id, assumption)`. Both
-    carry `row`, the row itself.
-Contract IF-231: the assumption gate's rules, read by the gate's check step
-    (`check_assumption_gate.py`). Rows and already-derived readings in,
-    finding strings out, with no I/O; whether a finding fails or advises is
-    the step's. `boundary_gate_findings(srs, das, surs, reach, have_frame)`
-    (SR-205), with `reach` from `reach_gaps(das, srs, needs, stks, exts, bifs,
-    surs) -> {assumption id: [reasons]}`, the reach check's own derivation;
-    `crossing_gate_findings(srs, das, bifs)` and
-    `interface_form_gate_findings(srs, ifs, llrs, homes, index, tcs)`
-    (SR-212's Boundary and Arch arms), over `if_reached_srs(ifs, llrs, homes,
-    index, tcs) -> {interface id: [requirement ids]}`, `homes` mapping each
-    interface id to the one file stating its body, `index` the Implements
-    index (`{spine id: [file, ...]}`) and `tcs` the test-case rows, and
-    `module_srs(llrs, index) -> {file: [requirement ids]}`; and
-    `release_gate_findings(das, srs, risks)` (SR-206), with `risks` mapping
-    each assumption id to its `accepted_risk_state` pair. A `-000` row is never
-    judged. `held_until_agreed(lines, stks, what)` returns reach-caused
-    `lines`, or one count line in their place while no stakeholder is agreed.
+Contract IF-200: request: the test-case rows; or one test case; or one declared
+    input; answer: the declaration failures and advisories, each naming its
+    row; whether the case is an observation case, or whether it declares a
+    sampling model; why the input names a path outside the repository, or none;
+    or the repository-relative path an input inside it names, or none for one
+    outside
+
+IF-200 is `observation_tc_findings(tcs) -> (failures, advisories)` with the
+reads `is_observation_tc(tc)`, `sampling_model_declared(tc)`,
+`input_escape(name)` and `input_path(name)`; which finding is which, and when,
+is LLR-233's. The observation writer and the checkpoint re-judge apply the same
+escape rule. No I/O (pending the coordinator's ruling).
+
+Contract IF-201: request: the requirement rows; answer: each assumption the
+    rows cite, with the requirements citing it
+
+IF-201 is `da_citing_srs(srs) -> {assumption id: [requirement ids]}`, read by
+the stage derivation and the evidence-gap census; the derivation is LLR-223's.
+Pure (pending the coordinator's ruling).
+
+Contract IF-208: request: the interface and assumption rows; or the assumption
+    rows with the roster's perspective names, none where there is no roster;
+    answer: the bridging failures and advisories; or the obstacle-perspective
+    failures
+
+IF-208 is `interface_bridge_findings(ifs, das) -> (failures, advisories)` and
+`obstacle_hat_findings(das, hat_names) -> failures`, composed by `trace.py`
+itself into the interface and dangling-hat classes; the rules are LLR-250's and
+LLR-252's.
+
+Contract IF-216: request: the requirement, assumption, test-case and need rows,
+    the crossings, the observation records and record files already read, each
+    assumption's acceptance view and whether the assumption gate is on; or a
+    case, its row or none, with one record's observation and expiry instants;
+    or the records, the record files and the test cases; or the assumption,
+    requirement and test-case rows with the records and whether the gate is on;
+    or one assumption with its acceptance view, the needs, the test cases and
+    the records; answer: the integrity failures and the advisories; why the
+    case does not allow the record, or none; the record failures, each naming
+    its file; the falsification worklist's lines; or the accepted risk's
+    reading, covered, or unproven with its reasons, none when the assumption
+    records no accepted risk
+
+IF-216 is `observation_evidence_findings(srs, das, tcs, needs, bifs, *,
+records, raw_files, views, gate=False) -> (integrity, advisories)` and its
+public rules `record_policy_problem(tid, tc, observed_at, expires)`,
+`observation_record_findings`, `falsification_worklist` and
+`accepted_risk_state` (`RISK_COVERED` or `RISK_UNPROVEN` with reasons, or
+`(None, [])`); a view is `baseline_snapshot.risk_acceptance_view`'s dict. The
+record check is LLR-236's, the worklist LLR-238's, the accepted-risk reading
+LLR-239's and the release gate LLR-243's. With no I/O and no git (pending the
+coordinator's ruling). `record_policy_problem` is the writer's refusal and the
+checker's finding, one statement (pending the coordinator's ruling).
+
+Contract IF-226: request: an assumption or surrogate id and the rows already
+    read, the requirements, needs, assumptions, surrogates, entities, crossings
+    and test cases, a kind not given reading as none; answer: for an
+    assumption, its row, its citing requirements each with id, title and text,
+    its needs each with id and text, each landing crossing with its entity and
+    the entity's name, the cases that can falsify it, its falsifier and, for a
+    fidelity assumption, its surrogate's chain; for a surrogate, its row, the
+    entities it emulates each with id and name, and the assumptions naming it
+    each with id and text; or none for an id the rows do not declare
+
+IF-226 is `assumption_chain(da_id, reg)`, `reg` keyed `srs`, `needs`, `das`,
+`surs`, `exts`, `bifs` and `tcs`; an assumption's chain carries `citing`,
+`needs`, `landing`, `cases`, `falsifier` and `surrogate`, a surrogate's
+`emulates` and `named_by`, and both `row`. What the chain gathers is LLR-240's.
+It reads no file (pending the coordinator's ruling).
+
+Contract IF-231: request: the requirement, assumption and surrogate rows, each
+    assumption's reach reasons and whether a frame is declared; or, for the
+    reach reasons, the assumption, requirement, need, stakeholder, entity,
+    crossing and surrogate rows; or the requirement and assumption rows with
+    the crossings; or the requirement, interface and design rows, each
+    interface's body file, none where no source is scanned, the back-link index
+    and the test cases; or the design rows and the back-link index; or the
+    assumption and requirement rows with each assumption's accepted-risk
+    reading; or reach-caused lines, the stakeholder rows and what the lines
+    count; answer: the boundary gate's findings; each assumption the reach
+    check reports, with its reasons; the boundary arm's findings; the
+    architecture arm's findings, or each boundary interface with the
+    requirements it reaches; each realizing file with its requirements; the
+    release gate's findings; or the lines, or one count line in their place
+    while no stakeholder is agreed
+
+IF-231 is `boundary_gate_findings(srs, das, surs, reach, have_frame)` (SR-205),
+with `reach` from `reach_gaps(das, srs, needs, stks, exts, bifs, surs)`;
+`crossing_gate_findings(srs, das, bifs)` and `interface_form_gate_findings(srs,
+ifs, llrs, homes, index, tcs)` (SR-212), over `if_reached_srs(ifs, llrs, homes,
+index, tcs)` and `module_srs(llrs, index)`, `index` the Implements index;
+`release_gate_findings(das, srs, risks)` (SR-206), `risks` each assumption's
+`accepted_risk_state` pair; and `held_until_agreed(lines, stks, what)`. Read by
+the gate's check step (`check_assumption_gate.py`). The rules are LLR-242's,
+LLR-243's, LLR-244's and LLR-227's. With no I/O (pending the coordinator's
+ruling). A `-000` row is never judged (pending the coordinator's ruling).
 """
 
 import datetime

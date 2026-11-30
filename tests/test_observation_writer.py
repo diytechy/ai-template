@@ -500,3 +500,41 @@ def test_a_leading_dot_file_is_ignored(repo):
     proc = _strict(repo)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert ".TC-002" not in proc.stdout
+
+
+_FRAME_WITH_A_CROSSING = """
+[entity.EXT-001]
+name = "Downstream adopter"
+class = "operational"
+description = "The team that adopts the package."
+status = "Drafted"
+
+[boundary.B-01]
+entity = "EXT-001"
+direction = "in"
+carries = "the adopter's request"
+system = "operation"
+status = "Drafted"
+"""
+
+
+def test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame(
+    repo,
+):
+    """A case declaring no lifetime allows no expiry, so its record is out of
+    policy: the always-on integrity check fails naming the file, first with
+    no crossing declared and then beside one."""
+    name = "TC-003.2026-09-01T000000Z.toml"
+    _plant(repo, name, _text(tc="TC-003"))
+    for framed in (False, True):
+        if framed:
+            (repo / "docs" / "requirements" / "external.toml").write_text(
+                _FRAME_WITH_A_CROSSING, encoding="utf-8"
+            )
+            record_ids(repo)
+        proc = run_py(["scripts/trace.py", "--strict-integrity"], cwd=repo)
+        assert proc.returncode == 1, (framed, proc.stdout + proc.stderr)
+        named = _naming(proc.stdout, name)
+        assert named and all(
+            line.startswith("FINDING (integrity)") for line in named
+        ), (framed, proc.stdout)

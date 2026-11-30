@@ -37,23 +37,22 @@ Component: CMP-006
 Contracts: IF-180 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-180: the frame and need-tier rule surface `trace.py` imports. Rows
-    in, findings out, and nothing else: no I/O, no git, no filesystem, no argv.
-    `frame_system_findings(bifs)` returns `(failures, advisories)`: the
-    failures join the frame class and `trace.py --strict`'s exit code, the
-    advisories ride the warn pipe and never join a failure set.
-    `sr_system_advisories(srs, bifs)` returns warn-only advisories, and
-    `crossing_systems(bifs)` returns a crossing-id to system map.
-    `stakeholder_findings(sn_needs, stks, exts)` returns `(failures,
-    advisories)` on the same two pipes. `source_documents(sn_needs)` returns
-    the sorted documents the needs' `source` cells name, and
-    `need_source_findings(sn_needs, anchors)` returns gating failures, where
-    `anchors` maps each of those documents to the set of anchors it exposes, or
-    to None when it is not a file in the repository. Rows are the carrier's
-    column-keyed dicts (the needs: `load_needs`' lower-case keys), and no
-    function writes to a row it is handed.
-    `mediation_findings(exts)` returns gating failures: an entity's `Mediates`
-    naming an undeclared entity or the entity itself.
+Contract IF-180: request: the crossing rows; or the requirement rows with the
+    crossings; or the needs with the stakeholder and entity rows; or the needs
+    alone; or the needs with each source document's anchors, none for one that
+    is not a file in the repository; or the entity rows; answer: the crossings'
+    system failures and advisories; the mixed-system advisories; each crossing
+    whose system is one of the pair, with that system; the stakeholder failures
+    and advisories; the distinct documents the needs' sources name, sorted; the
+    source failures; or the mediation failures
+
+IF-180 is `frame_system_findings(bifs)`, `sr_system_advisories(srs, bifs)`,
+`crossing_systems(bifs)`, `stakeholder_findings(sn_needs, stks, exts)`,
+`source_documents(sn_needs)`, `need_source_findings(sn_needs, anchors)` and
+`mediation_findings(exts)`; the needs are `load_needs`' rows. The rules are
+LLR-212's, LLR-213's, LLR-216's, LLR-217's and LLR-226's. Rows in, findings
+out, and nothing else: no I/O, no git, no filesystem, no argv, and no function
+writes to a row it is handed (pending the coordinator's ruling).
 """
 
 try:

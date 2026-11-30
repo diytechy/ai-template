@@ -2996,6 +2996,875 @@ restored in the same process):
   `plan_coverage.py`'s help is a fixed description, and `arch_inputs.py` has no
   command line.
 
+## 8. Group 7: the assumption and frame rules, authority, held status, secret classes and absolute terms
+
+### 8.1 The bodies
+
+#### IF-190 (call, CMP-006; LLR-219, LLR-223) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the assumption tier's rule surface `trace.py` imports. Rows in,
+    findings out, and nothing else: no I/O, no git, no filesystem, no argv.
+    `assumption_tier_findings(srs, das, surs, exts, bifs)` is the tier as the
+    checker composes it and returns `(frame, integrity, advisories)`: the
+    frame list joins the frame class and `trace.py --strict`'s exit code, the
+    integrity list joins the always-on `--strict-integrity` floor, and the
+    advisories ride the warn pipe and never join a failure set. It returns
+    three empty lists when `bifs` declares no crossing, and asks no requirement
+    for a form until `das` holds a real assumption row. The rules it composes
+    are public and callable alone: `assumption_row_findings(das, bifs)` returns
+    failures, `surrogate_findings(surs, das, exts, bifs)`,
+    `sr_classification_advisories(srs, das)` and `sr_form_findings(srs)`
+    return `(failures, advisories)`, and `uncited_assumption_advisories(das,
+    srs)` and `no_falsifier_advisories(das)` return advisories. Two data reads
+    ride the same seam: `da_citing_srs(srs)` maps each cited assumption id to
+    the requirement ids citing it, and `classify_srs(srs, das)` maps each
+    requirement id to one of `SR_CLASSES`. A row whose id ends `-000` is the
+    template's example and is never judged.
+    Two reach reports ride the same seam as advisories, composed by the checker
+    beside the tier: `assumption_reach_advisories(das, srs, needs, stks, exts,
+    bifs, surs)`, silent when `bifs` declares no crossing and one count line
+    while no stakeholder is agreed, and
+    `need_frame_gap_advisories(needs, stks, srs, bifs, das)`, silent with no
+    operation crossing or no agreed stakeholder. `needs` are
+    `spine_carrier.load_needs`' rows. `reaching_parties(needs, stks, exts)` is
+    their data read: each need id mapped to the set of entities a crossing
+    must belong to in order to reach it.
+
+New form (the generated cell, joined): request: the requirement, assumption, surrogate, entity and crossing rows; or the rows one rule of the tier reads alone; or the requirement rows; or the requirement and assumption rows; or, for the two reach reports, the assumption, requirement, need, stakeholder, entity, crossing and surrogate rows; or the need, stakeholder and entity rows; answer: the tier's frame failures, its integrity failures and its advisories; that rule's failures, its failures and advisories, or its advisories; each assumption the requirements cite, with the requirements citing it; each requirement's class, bridged, joint, coincident, unclassified or both, a requirement naming an undeclared assumption or sibling having none; the reach advisories and the need-frame gap advisories; or each need with the entities a crossing must belong to in order to reach it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the assumption tier's rule surface `trace.py` imports." | C | leaves the body; what the seam is; who calls it |
+| "Rows in, findings out," | F | stays: the form |
+| "and nothing else: no I/O, no git, no filesystem, no argv." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "`assumption_tier_findings(srs, das, surs, exts, bifs)`" | S | a binding name: docstring prose outside the body |
+| "is the tier as the checker composes it and returns `(frame, integrity, advisories)`:" | F | stays: the form |
+| "the frame list joins the frame class" | B | M, LLR-219: "fails, in the frame class the traceability check composes" |
+| "and `trace.py --strict`'s exit code," | B | E, LLR-001: "Under the strict flag the run exits 1 when it holds any finding a declared rule fails the strict check on" |
+| "the integrity list joins the always-on `--strict-integrity` floor," | B | E, LLR-224: "a failure composed into the always-on integrity class" |
+| "and the advisories ride the warn pipe and never join a failure set." | B | E, SR-157: "advisory classes never join the exit code" |
+| "It returns three empty lists when `bifs` declares no crossing," | B | M, LLR-219: "Vacuous when the frame declares no crossing" |
+| "and asks no requirement for a form until `das` holds a real assumption row." | B | E, LLR-224: "Vacuous when the assumptions registry holds no real assumption row, so a repo that never adopts the tier is never asked for a form" |
+| "The rules it composes are public and callable alone:" | C | leaves the body; the request alternatives are the form's; this says only that they are offered |
+| "`assumption_row_findings(das, bifs)` returns failures, `surrogate_findings(surs, das, exts, bifs)`, `sr_classification_advisories(srs, das)` and `sr_form_findings(srs)` return `(failures, advisories)`, and `uncited_assumption_advisories(das, srs)` and `no_falsifier_advisories(das)` return advisories." | F | stays: the form; the answer shapes stay in the form; the six names are S, kept outside the body |
+| "Two data reads ride the same seam: `da_citing_srs(srs)`" | S | a binding name: docstring prose outside the body |
+| "maps each cited assumption id to the requirement ids citing it," | B | M, LLR-223: "The one derivation of an assumption's citing requirements maps each assumption a requirement's DA-Refs cites to the requirements citing it" |
+| "and `classify_srs(srs, das)` maps each requirement id to one of `SR_CLASSES`." | F | stays: the form; the answer stays in the form, which also says what the code leaves out: a requirement naming an undeclared assumption or sibling has no class; the names are S |
+| "A row whose id ends `-000` is the template's example" | C | leaves the body; the template's convention |
+| "and is never judged." | B | A-N, LLR-219 gains "A template example row, its id ending -000, is never judged by the tier's rules."; driven by `tests/test_assumption_rules.py::test_no_rule_of_the_tier_judges_a_template_example_row`; new, tagged TC-217; red first against the row reader keeping example rows (the existing example-row tests, untagged for TC-217, cover the row and surrogate rules and the derivation, not the classification or form rules) |
+| "Two reach reports ride the same seam as advisories, composed by the checker beside the tier:" | C | leaves the body; who composes them; their class is in the clauses below |
+| "`assumption_reach_advisories(das, srs, needs, stks, exts, bifs, surs)`," | S | a binding name: docstring prose outside the body |
+| "silent when `bifs` declares no crossing" | B | A-T, LLR-219 gains "with no crossing declared, the tier's other rules composed beside this one (the surrogate, classification, form, uncited-assumption and falsifier rules) and the reach check report nothing either."; driven by `tests/test_assumption_rules.py::test_the_reach_check_is_silent_with_no_crossing_declared`; `tests/test_assumption_rules.py::test_with_no_crossing_declared_an_assumption_with_no_falsifier_reports_nothing`; the first gains TC-217's tag; the second is new (red first against the tier answering the falsifier advisories with no crossing declared), since the existing vacuity test's assumption carries a falsifier |
+| "and one count line while no stakeholder is agreed," | B | E, LLR-227: "while none is, it returns one line in their place giving the count and asking for the stakeholders to be accepted. assumption_reach_advisories returns its lines through it" |
+| "and `need_frame_gap_advisories(needs, stks, srs, bifs, das)`," | S | a binding name: docstring prose outside the body |
+| "silent with no operation crossing or no agreed stakeholder." | B | E, LLR-214: "reads only Accepted stakeholder rows. A need is in scope when the party of one of its accepted stakeholders is itself the entity of an operation crossing" |
+| "`needs` are `spine_carrier.load_needs`' rows." | F | stays: the form; the request's need rows; the reader's name is S |
+| "`reaching_parties(needs, stks, exts)` is their data read:" | S | a binding name: docstring prose outside the body |
+| "each need id mapped to the set of entities a crossing must belong to in order to reach it." | B | M, LLR-227: "reaching_parties(needs, stks, exts) returns, per need, the parties of its Accepted stakeholders plus every entity whose `mediates` names one of them" |
+
+#### IF-200 (call, CMP-006; LLR-233) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the observation test declaration's rules `trace.py` imports.
+    Rows in, findings out, with no I/O. `observation_tc_findings(tcs)` returns
+    `(failures, advisories)`: the failures join the always-on
+    `--strict-integrity` floor and the advisories ride the warn pipe, each
+    naming its row. It applies whatever the frame declares. Two reads ride the
+    same seam: `is_observation_tc(tc)`, true when the `Automated` cell reads
+    No, and `sampling_model_declared(tc)`, true only for a sampled case whose
+    sample size and acceptance rule are both valid. A `-000` row is never
+    judged. `input_escape(name)` says why a declared input names a path
+    outside the repository (absolute, drive-qualified or still climbing with
+    `..` once normalized, in either separator style), or None; such an input
+    is a failure here, the observation writer refuses its case and digests it
+    without reading it, and the checkpoint re-judge reads it the same way.
+    `input_path(name)` is the repository-relative path an inside input names,
+    normalized, or None for an escaping one.
+
+New form (the generated cell, joined): request: the test-case rows; or one test case; or one declared input; answer: the declaration failures and advisories, each naming its row; whether the case is an observation case, or whether it declares a sampling model; why the input names a path outside the repository, or none; or the repository-relative path an input inside it names, or none for one outside
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the observation test declaration's rules `trace.py` imports." | C | leaves the body; what the seam is; who calls it |
+| "Rows in, findings out," | F | stays: the form |
+| "with no I/O." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "`observation_tc_findings(tcs)`" | S | a binding name: docstring prose outside the body |
+| "returns `(failures, advisories)`:" | F | stays: the form |
+| "the failures join the always-on `--strict-integrity` floor" | B | M, LLR-233: "are failures composed into the always-on integrity class naming the row" |
+| "and the advisories ride the warn pipe," | B | M, LLR-233: "is an advisory naming the row" |
+| "each naming its row." | B | M, LLR-233: "naming the row" |
+| "It applies whatever the frame declares." | B | A-N, LLR-233 gains "The declaration rule applies whether or not a frame is declared, and never judges a template example case, its id ending -000."; driven by `tests/test_assumption_rules.py::test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing`; `tests/test_assumption_rules.py::test_a_malformed_observation_declaration_joins_the_integrity_floor`; the first is new, red first against the checker composing the declaration rule only beside a crossing; the second, already in the case's module, drives the no-frame side |
+| "Two reads ride the same seam: `is_observation_tc(tc)`," | S | a binding name: docstring prose outside the body |
+| "true when the `Automated` cell reads No," | B | M, LLR-233: "A test case is an observation test case when its Automated cell reads No" |
+| "and `sampling_model_declared(tc)`," | S | a binding name: docstring prose outside the body |
+| "true only for a sampled case whose sample size and acceptance rule are both valid." | B | M, LLR-233: "A case declares a sampling model only when it is sampled and carries both model cells valid" |
+| "A `-000` row is never judged." | B | A-T, LLR-233 (the clause added for IF-200, above); driven by `tests/test_assumption_rules.py::test_the_example_case_is_never_judged` |
+| "`input_escape(name)`" | S | a binding name: docstring prose outside the body |
+| "says why a declared input names a path outside the repository" | F | stays: the form |
+| "(absolute, drive-qualified or still climbing with `..` once normalized, in either separator style)," | B | M, LLR-233: "a declared input naming a path outside the repository (absolute, drive-qualified, or still climbing out with a parent-directory step once normalized, in either separator style, so a climb that ends inside the repository stays inside)" |
+| "or None;" | F | stays: the form |
+| "such an input is a failure here," | B | M, LLR-233: "are failures composed into the always-on integrity class naming the row" |
+| "the observation writer refuses its case" | B | E, LLR-235: "and it refuses a case declaring an input outside the repository, naming the input" |
+| "and digests it without reading it," | B | E, LLR-235: "and a path outside the repository are never read" |
+| "and the checkpoint re-judge reads it the same way." | C | leaves the body; who else applies the one rule; the checkpoint's own handling of an input is its row's (LLR-254) |
+| "`input_path(name)`" | S | a binding name: docstring prose outside the body |
+| "is the repository-relative path an inside input names, normalized, or None for an escaping one." | B | M, LLR-233: "An input inside the repository is read as the repository-relative path it names, in forward slashes with its inner climbs resolved, and an escaping input names no path" |
+
+#### IF-201 (call, CMP-006; LLR-223) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the one derivation of an assumption's citing requirements,
+    `da_citing_srs(srs) -> {assumption id: [requirement ids]}` in row order,
+    read by the stage derivation and the evidence-gap census. Pure over requirement
+    rows in the carrier's column names; a `-000` row contributes nothing, and a
+    requirement citing no assumption appears nowhere in the map.
+
+New form (the generated cell, joined): request: the requirement rows; answer: each assumption the rows cite, with the requirements citing it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the one derivation of an assumption's citing requirements," | B | M, LLR-223: "The one derivation of an assumption's citing requirements" |
+| "`da_citing_srs(srs) -> {assumption id: [requirement ids]}`" | S | a binding name: docstring prose outside the body; the call; its answer is the form's |
+| "in row order," | B | M, LLR-223: "in row order and each requirement once" |
+| "read by the stage derivation and the evidence-gap census." | C | leaves the body; who calls it |
+| "Pure" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "over requirement rows in the carrier's column names;" | F | stays: the form |
+| "a `-000` row contributes nothing," | B | M, LLR-223: "the template's example requirement contributing nothing" |
+| "and a requirement citing no assumption appears nowhere in the map." | B | M, LLR-223: "a requirement citing no assumption appearing nowhere" |
+
+#### IF-208 (call, CMP-006; LLR-250, LLR-252) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the tier's two pointer rules that land in OTHER classes, which
+    `trace.py` imports beside the tier entry point and composes itself. Rows in,
+    findings out, on the same terms as IF-190. `interface_bridge_findings(ifs,
+    das)` returns `(failures, advisories)` over boundary interfaces alone
+    (a from- or to-external tie-back): the failures, a `BridgedBy` entry naming
+    an undeclared assumption, join the interface class and `--strict`'s exit
+    code; the advisories, a boundary interface with neither `BridgedBy` nor
+    `Coincident`, ride the warn pipe. Both are empty until `das` holds a real
+    assumption row. `obstacle_hat_findings(das, hat_names)` returns failures,
+    each an `ObstacleHats` entry the roster names in `hat_names` do not hold,
+    joining the dangling-hat class; an empty `hat_names` means no roster, so
+    every named perspective fails. Neither waits for a declared crossing.
+
+New form (the generated cell, joined): request: the interface and assumption rows; or the assumption rows with the roster's perspective names, none where there is no roster; answer: the bridging failures and advisories; or the obstacle-perspective failures
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the tier's two pointer rules that land in OTHER classes, which `trace.py` imports beside the tier entry point and composes itself." | C | leaves the body; what the seam is; who calls it |
+| "Rows in, findings out," | F | stays: the form |
+| "on the same terms as IF-190." | C | leaves the body; a pointer to another interface's body |
+| "`interface_bridge_findings(ifs, das)`" | S | a binding name: docstring prose outside the body |
+| "returns `(failures, advisories)`" | F | stays: the form |
+| "over boundary interfaces alone (a from- or to-external tie-back):" | B | M, LLR-250: "The bridging rule reads only boundary interfaces, those with a from- or to-external tie-back" |
+| "the failures, a `BridgedBy` entry naming an undeclared assumption, join the interface class" | B | M, LLR-250: "a BridgedBy entry naming an undeclared assumption is a failure composed into the interface class" |
+| "and `--strict`'s exit code;" | B | E, LLR-001: "Under the strict flag the run exits 1 when it holds any finding a declared rule fails the strict check on" |
+| "the advisories, a boundary interface with neither `BridgedBy` nor `Coincident`, ride the warn pipe." | B | M, LLR-250: "one with neither cell is an advisory naming it" |
+| "Both are empty until `das` holds a real assumption row." | B | M, LLR-250: "Vacuous until the assumptions registry holds a real assumption row" |
+| "`obstacle_hat_findings(das, hat_names)`" | S | a binding name: docstring prose outside the body |
+| "returns failures," | F | stays: the form |
+| "each an `ObstacleHats` entry the roster names in `hat_names` do not hold," | B | M, LLR-252: "A name absent from the roster, including every name when there is no roster, is a failure" |
+| "joining the dangling-hat class;" | B | M, LLR-252: "composed into the dangling-hat class naming the assumption and the name" |
+| "an empty `hat_names` means no roster, so every named perspective fails." | B | M, LLR-252: "including every name when there is no roster" |
+| "Neither waits for a declared crossing." | B | A-N, LLR-250 gains "The bridging rule runs whether or not the frame declares a crossing."; driven by `tests/test_assumption_rules.py::test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing`; new, tagged TC-244; red first against the checker composing the bridging rule only beside a crossing, and again (for LLR-252's sentence, "The rule runs whether or not the frame declares a crossing.") against it composing the obstacle rule only beside one |
+
+#### IF-216 (call, CMP-006; LLR-238, LLR-243) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the observation results and what they can falsify, the rules
+    `trace.py` composes and the writer's one policy read. Rows and already-read
+    inputs in, findings and readings out, with no I/O, no git and no clock.
+    `observation_evidence_findings(srs, das, tcs, needs, bifs, *, records,
+    raw_files, views, gate=False)` returns `(integrity, advisories)`: every
+    record file that is not a whole record or that its case does not allow
+    joins the integrity floor, naming the file, with or without a frame; where
+    the frame declares a crossing, the falsification worklist and each
+    unproven accepted risk ride the warn pipe, the risk worded as reopened
+    only where an act accepted it. Its rules are public:
+    `record_policy_problem(tid, tc, observed_at, expires)` (the writer's
+    refusal and the checker's finding, one statement),
+    `observation_record_findings`, `falsification_worklist` and
+    `accepted_risk_state` (one of `RISK_COVERED`, `RISK_UNPROVEN`, with its
+    reasons; with no act found, its one reason says whether the record, read
+    whole, holds no act accepting the risk or could not be read whole). A
+    view is `baseline_snapshot.risk_acceptance_view`'s dict.
+
+New form (the generated cell, joined): request: the requirement, assumption, test-case and need rows, the crossings, the observation records and record files already read, each assumption's acceptance view and whether the assumption gate is on; or a case, its row or none, with one record's observation and expiry instants; or the records, the record files and the test cases; or the assumption, requirement and test-case rows with the records and whether the gate is on; or one assumption with its acceptance view, the needs, the test cases and the records; answer: the integrity failures and the advisories; why the case does not allow the record, or none; the record failures, each naming its file; the falsification worklist's lines; or the accepted risk's reading, covered, or unproven with its reasons, none when the assumption records no accepted risk
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the observation results and what they can falsify, the rules `trace.py` composes and the writer's one policy read." | C | leaves the body; what the seam is; who calls it |
+| "Rows and already-read inputs in, findings and readings out," | F | stays: the form |
+| "with no I/O, no git" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "and no clock." | B | E, LLR-239: "Time is never read." |
+| "`observation_evidence_findings(srs, das, tcs, needs, bifs, *, records, raw_files, views, gate=False)`" | S | a binding name: docstring prose outside the body |
+| "returns `(integrity, advisories)`:" | F | stays: the form |
+| "every record file that is not a whole record or that its case does not allow joins the integrity floor, naming the file, with or without a frame;" | B | A-N, LLR-236 gains "fails, in the always-on integrity class and naming the file, whether or not the frame declares a crossing"; driven by `tests/test_observation_writer.py::test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame`; `tests/test_observation_writer.py::test_each_malformed_or_out_of_policy_record_fails_strict_naming_the_file`; E row: LLR-236 states the record check but not its class or the frame; it is rewritten whole (scrubbed) in this group and flagged; the first test is new, red first against the checker joining the record failures to the warn pipe, and against the composer reading the records only with no crossing declared |
+| "where the frame declares a crossing, the falsification worklist" | B | A-N, LLR-238 gains "The worklist is reported only where the frame declares a crossing; with none declared nothing is listed."; driven by `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared`; new; red first against the composer returning the worklist with no crossing declared |
+| "and each unproven accepted risk" | B | A-N, LLR-239 gains "An unproven accepted risk is reported only where the frame declares a crossing; with none declared it is not reported."; driven by `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared`; LLR-239 constrains IF-217 (G7's body); G9 carries its amendment, since G9 commits before G7 and G7 amends no LLR-239 text; the test, tagged TC-234, is new, red first against the composer returning the risk advisories with no crossing declared |
+| "ride the warn pipe," | B | M, LLR-238: "The list is advisory" |
+| "the risk worded as reopened only where an act accepted it." | B | E, LLR-239: "for a risk an act accepted and a later difference or failing record undid, it says the risk has reopened" |
+| "Its rules are public:" | C | leaves the body; the request alternatives are the form's |
+| "`record_policy_problem(tid, tc, observed_at, expires)`" | S | a binding name: docstring prose outside the body |
+| "(the writer's refusal and the checker's finding, one statement)," | B | D7 proposed (docstring prose outside the body, pending the coordinator): a design note no consumer observes (one function shared by the writer and the checker); what each side refuses is LLR-235's and LLR-236's, and LLR-236 now states the one condition it lacked (a case declaring no usable lifetime) |
+| "`observation_record_findings`, `falsification_worklist` and `accepted_risk_state`" | S | a binding name: docstring prose outside the body |
+| "(one of `RISK_COVERED`, `RISK_UNPROVEN`, with its reasons;" | F | stays: the form; the form's answer; it also states what the code returns for an assumption recording no accepted risk (none), which the body left out |
+| "with no act found, its one reason says whether the record, read whole, holds no act accepting the risk or could not be read whole)." | B | E, LLR-239: "History too shallow to find the act, or no git history to read at all, reads unproven with the reason stated" |
+| "A view is `baseline_snapshot.risk_acceptance_view`'s dict." | S | a binding name: docstring prose outside the body; the reader's name; the form says each assumption's acceptance view |
+
+#### IF-226 (call, CMP-006; LLR-240) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the chain the acceptance brief renders for one assumption or
+    surrogate, read by `trace.py`'s brief. `assumption_chain(da_id, reg)`
+    returns a dict, or None for an id the registry does not declare, and reads
+    no file: `reg` maps `srs`, `needs`, `das`, `surs`, `exts`, `bifs` and
+    `tcs` to what the caller already read, a missing key reading as empty. An
+    assumption's chain carries `citing` as `(id, title, requirement)`, `needs`
+    as `(id, need)`, `landing` as `(crossing, entity, name)`, `cases` (the
+    test cases that can falsify it), `falsifier` and, for a fidelity
+    assumption, `surrogate`, that surrogate's chain; a surrogate's carries
+    `emulates` as `(id, name)` and `named_by` as `(id, assumption)`. Both
+    carry `row`, the row itself.
+
+New form (the generated cell, joined): request: an assumption or surrogate id and the rows already read, the requirements, needs, assumptions, surrogates, entities, crossings and test cases, a kind not given reading as none; answer: for an assumption, its row, its citing requirements each with id, title and text, its needs each with id and text, each landing crossing with its entity and the entity's name, the cases that can falsify it, its falsifier and, for a fidelity assumption, its surrogate's chain; for a surrogate, its row, the entities it emulates each with id and name, and the assumptions naming it each with id and text; or none for an id the rows do not declare
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the chain the acceptance brief renders for one assumption or surrogate, read by `trace.py`'s brief." | C | leaves the body; what the seam is; who calls it |
+| "`assumption_chain(da_id, reg)`" | S | a binding name: docstring prose outside the body |
+| "returns a dict," | F | stays: the form |
+| "or None for an id the registry does not declare," | B | M, LLR-240: "an id the registries do not declare has no chain" |
+| "and reads no file:" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "`reg` maps `srs`, `needs`, `das`, `surs`, `exts`, `bifs` and `tcs` to what the caller already read," | F | stays: the form; the request's members; the key names are S |
+| "a missing key reading as empty." | F | stays: the form; the request's optional members, stated in the form |
+| "An assumption's chain carries `citing` as `(id, title, requirement)`, `needs` as `(id, need)`, `landing` as `(crossing, entity, name)`," | F | stays: the form; the answer's members; the key names are S |
+| "`cases` (the test cases that can falsify it)," | B | M, LLR-240: "the test cases naming it in Assumption-Refs, rendered as the cases that can falsify it" |
+| "`falsifier` and, for a fidelity assumption, `surrogate`, that surrogate's chain;" | B | M, LLR-240: "its falsifier, and, for a fidelity assumption, its surrogate with the emulated entities" |
+| "a surrogate's carries `emulates` as `(id, name)` and `named_by` as `(id, assumption)`." | B | M, LLR-240: "A surrogate's chain gives its cells, the entities it emulates and the assumptions naming it with their text" |
+| "Both carry `row`, the row itself." | B | M, LLR-240: "The assumption chain gathers an assumption's cells" |
+
+#### IF-231 (call, CMP-006; LLR-243, LLR-244) in `project-trajectory/scripts/assumption_rules.py`
+
+Old body:
+
+    the assumption gate's rules, read by the gate's check step
+    (`check_assumption_gate.py`). Rows and already-derived readings in,
+    finding strings out, with no I/O; whether a finding fails or advises is
+    the step's. `boundary_gate_findings(srs, das, surs, reach, have_frame)`
+    (SR-205), with `reach` from `reach_gaps(das, srs, needs, stks, exts, bifs,
+    surs) -> {assumption id: [reasons]}`, the reach check's own derivation;
+    `crossing_gate_findings(srs, das, bifs)` and
+    `interface_form_gate_findings(srs, ifs, llrs, homes, index, tcs)`
+    (SR-212's Boundary and Arch arms), over `if_reached_srs(ifs, llrs, homes,
+    index, tcs) -> {interface id: [requirement ids]}`, `homes` mapping each
+    interface id to the one file stating its body, `index` the Implements
+    index (`{spine id: [file, ...]}`) and `tcs` the test-case rows, and
+    `module_srs(llrs, index) -> {file: [requirement ids]}`; and
+    `release_gate_findings(das, srs, risks)` (SR-206), with `risks` mapping
+    each assumption id to its `accepted_risk_state` pair. A `-000` row is never
+    judged. `held_until_agreed(lines, stks, what)` returns reach-caused
+    `lines`, or one count line in their place while no stakeholder is agreed.
+
+New form (the generated cell, joined): request: the requirement, assumption and surrogate rows, each assumption's reach reasons and whether a frame is declared; or, for the reach reasons, the assumption, requirement, need, stakeholder, entity, crossing and surrogate rows; or the requirement and assumption rows with the crossings; or the requirement, interface and design rows, each interface's body file, none where no source is scanned, the back-link index and the test cases; or the design rows and the back-link index; or the assumption and requirement rows with each assumption's accepted-risk reading; or reach-caused lines, the stakeholder rows and what the lines count; answer: the boundary gate's findings; each assumption the reach check reports, with its reasons; the boundary arm's findings; the architecture arm's findings, or each boundary interface with the requirements it reaches; each realizing file with its requirements; the release gate's findings; or the lines, or one count line in their place while no stakeholder is agreed
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the assumption gate's rules, read by the gate's check step (`check_assumption_gate.py`)." | C | leaves the body; what the seam is; who calls it |
+| "Rows and already-derived readings in, finding strings out," | F | stays: the form |
+| "with no I/O;" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "whether a finding fails or advises is the step's." | B | E, LLR-242: "with the gate on, each finding prints as a failure line and the step exits 1, and with it off the same findings print as advisories and the step passes" |
+| "`boundary_gate_findings(srs, das, surs, reach, have_frame)` (SR-205)," | S | a binding name: docstring prose outside the body; the call and a requirement citation |
+| "with `reach` from `reach_gaps(das, srs, needs, stks, exts, bifs, surs) -> {assumption id: [reasons]}`," | F | stays: the form; the request's reach reasons and that answer; the names are S |
+| "the reach check's own derivation;" | B | E, LLR-242: "which the reach check reports" |
+| "`crossing_gate_findings(srs, das, bifs)` and `interface_form_gate_findings(srs, ifs, llrs, homes, index, tcs)` (SR-212's Boundary and Arch arms)," | B | M, LLR-244: "The architecture arm judges each requirement whose form is interface against every boundary interface reaching it" |
+| "over `if_reached_srs(ifs, llrs, homes, index, tcs) -> {interface id: [requirement ids]}`," | B | M, LLR-244: "Each boundary interface, one carrying a from- or to-external tie-back, reaches the requirements named in SR-Refs by the design rows realized in the one file stating its contract body" |
+| "`homes` mapping each interface id to the one file stating its body, `index` the Implements index (`{spine id: [file, ...]}`) and `tcs` the test-case rows," | F | stays: the form; the request's members; the form adds what the code also takes, none for the body files where no source is scanned |
+| "and `module_srs(llrs, index) -> {file: [requirement ids]}`;" | B | M, LLR-244: "the files realizing a design row are those the back-link index names for it" |
+| "and `release_gate_findings(das, srs, risks)` (SR-206), with `risks` mapping each assumption id to its `accepted_risk_state` pair." | B | M, LLR-243: "The release gate fails each assumption that at least one requirement cites and whose standing reads falsified, unless its accepted risk reads covered by the accepted-risk reading" |
+| "A `-000` row is never judged." | B | D7 proposed (docstring prose outside the body, pending the coordinator): no consumer relies on the rules' own skip: their one caller, the gate's step, hands them the checker's working sets, which already leave every template example row out, and no test drives the skip; stating it would touch LLR-243 and LLR-244 for a defence the step never reaches (and the boundary half's skip is LLR-242's, slice 2's row) |
+| "`held_until_agreed(lines, stks, what)` returns reach-caused `lines`, or one count line in their place while no stakeholder is agreed." | B | E, LLR-227: "held_until_agreed(lines, stks, what) passes the reach-caused lines through unchanged once a stakeholder is agreed (Accepted or Founded, with a Party); while none is, it returns one line in their place giving the count and asking for the stakeholders to be accepted" |
+
+#### IF-180 (call, CMP-006; LLR-213) in `project-trajectory/scripts/frame_rules.py`
+
+Old body:
+
+    the frame and need-tier rule surface `trace.py` imports. Rows
+    in, findings out, and nothing else: no I/O, no git, no filesystem, no argv.
+    `frame_system_findings(bifs)` returns `(failures, advisories)`: the
+    failures join the frame class and `trace.py --strict`'s exit code, the
+    advisories ride the warn pipe and never join a failure set.
+    `sr_system_advisories(srs, bifs)` returns warn-only advisories, and
+    `crossing_systems(bifs)` returns a crossing-id to system map.
+    `stakeholder_findings(sn_needs, stks, exts)` returns `(failures,
+    advisories)` on the same two pipes. `source_documents(sn_needs)` returns
+    the sorted documents the needs' `source` cells name, and
+    `need_source_findings(sn_needs, anchors)` returns gating failures, where
+    `anchors` maps each of those documents to the set of anchors it exposes, or
+    to None when it is not a file in the repository. Rows are the carrier's
+    column-keyed dicts (the needs: `load_needs`' lower-case keys), and no
+    function writes to a row it is handed.
+    `mediation_findings(exts)` returns gating failures: an entity's `Mediates`
+    naming an undeclared entity or the entity itself.
+
+New form (the generated cell, joined): request: the crossing rows; or the requirement rows with the crossings; or the needs with the stakeholder and entity rows; or the needs alone; or the needs with each source document's anchors, none for one that is not a file in the repository; or the entity rows; answer: the crossings' system failures and advisories; the mixed-system advisories; each crossing whose system is one of the pair, with that system; the stakeholder failures and advisories; the distinct documents the needs' sources name, sorted; the source failures; or the mediation failures
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the frame and need-tier rule surface `trace.py` imports." | C | leaves the body; what the seam is; who calls it |
+| "Rows in, findings out," | F | stays: the form |
+| "and nothing else: no I/O, no git, no filesystem, no argv." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "`frame_system_findings(bifs)`" | S | a binding name: docstring prose outside the body |
+| "returns `(failures, advisories)`:" | F | stays: the form |
+| "the failures join the frame class and `trace.py --strict`'s exit code," | B | E, LLR-212: "is a failure naming the crossing and joins the frame class that fails --strict" |
+| "the advisories ride the warn pipe and never join a failure set." | B | E, LLR-212: "a crossing carrying no value is an advisory naming it and joins the warn pipe" |
+| "`sr_system_advisories(srs, bifs)`" | S | a binding name: docstring prose outside the body |
+| "returns warn-only advisories," | B | M, LLR-213: "a requirement whose mapped systems include both values is one advisory naming it and one crossing from each system" |
+| "and `crossing_systems(bifs)`" | S | a binding name: docstring prose outside the body |
+| "returns a crossing-id to system map." | B | M, LLR-213: "derived from a map of each crossing to its declared system, which leaves out a crossing that declares none and one whose value is outside the closed pair" |
+| "`stakeholder_findings(sn_needs, stks, exts)`" | S | a binding name: docstring prose outside the body |
+| "returns `(failures, advisories)`" | F | stays: the form |
+| "on the same two pipes." | B | E, LLR-216: "are failures, composed into the frame class so they fail wherever the frame check runs" |
+| "`source_documents(sn_needs)`" | S | a binding name: docstring prose outside the body |
+| "returns the sorted documents the needs' `source` cells name," | F | stays: the form |
+| "and `need_source_findings(sn_needs, anchors)`" | S | a binding name: docstring prose outside the body |
+| "returns gating failures," | B | E, LLR-217: "fails --strict naming the need and the entry" |
+| "where `anchors` maps each of those documents to the set of anchors it exposes, or to None when it is not a file in the repository." | F | stays: the form |
+| "Rows are the carrier's column-keyed dicts (the needs: `load_needs`' lower-case keys)," | F | stays: the form; the request's rows; the reader's name is S |
+| "and no function writes to a row it is handed." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it; the placement's own no-write-back is LLR-213's ("Nothing is written back to a requirement cell") |
+| "`mediation_findings(exts)`" | S | a binding name: docstring prose outside the body |
+| "returns gating failures: an entity's `Mediates` naming an undeclared entity or the entity itself." | B | E, LLR-226: "fails, in the frame class, when it names an undeclared entity or the entity itself" |
+
+#### IF-195 (call, CMP-006; LLR-249) in `project-trajectory/scripts/kitlib/authority.py`
+
+Old body:
+
+    the acceptance-authority vocabulary, by importer.
+    `ACCEPTANCE_RUNGS` (off-spine registry stem -> rung) and
+    `SPINE_ACCEPTANCE_RUNGS` (spine registry path stem -> rung) are the one pair
+    of tables; `rung_for(registry)` maps a registry path, stem or bare name to
+    its rung - the needs file, both of its tiers, to `DevStg-Needs` - or None
+    when nothing maps it, which every caller reads as held.
+    `dial_from_config(policy)` returns the `[authority]
+    operator_accepts_through` rung of a parsed policy, `DevStg-Below` included,
+    or the most-held rung for anything absent, wrong-typed or unrecognised,
+    printing nothing; `dial_at(root, rev="HEAD")` returns that rung for `rev`'s
+    tree, or the index's when `rev` is None, printing nothing, and the
+    most-held rung when nothing is declared or git cannot answer.
+    `holds_under(dial, rung)` is True when the dial holds the rung for an
+    operator: never at `DevStg-Below`, always for an unrecognised dial or rung,
+    otherwise when the rung sits at or below the dial on the ladder.
+
+New form (the generated cell, joined): request: a registry's path, path stem or bare name; or a parsed policy; or a repository root with a revision, or none for the index; or a dial and a rung; answer: the registry's rung, or none when no map names it; the dial the policy declares, a rung or below the ladder, else the most-held rung; that dial for the revision's tree or the index, else the most-held rung; or whether the dial holds the rung for an operator; with the two rung maps, an off-spine registry's stem and a spine registry's path stem each to its rung
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the acceptance-authority vocabulary, by importer." | C | leaves the body; what the seam is |
+| "`ACCEPTANCE_RUNGS` (off-spine registry stem -> rung) and `SPINE_ACCEPTANCE_RUNGS` (spine registry path stem -> rung)" | F | stays: the form; the two maps' shape; the names are S |
+| "are the one pair of tables;" | B | M, LLR-249: "The off-spine and spine rung maps live beside the comparison, and the shared coordinator library re-exports those same tables rather than keeping a copy" |
+| "`rung_for(registry)`" | S | a binding name: docstring prose outside the body |
+| "maps a registry path, stem or bare name to its rung" | F | stays: the form |
+| "- the needs file, both of its tiers, to `DevStg-Needs` -" | B | E, LLR-246: "the needs file, needs and stakeholders alike, at DevStg-Needs" |
+| "or None when nothing maps it," | F | stays: the form |
+| "which every caller reads as held." | B | E, LLR-246: "an unmapped registry reads held" |
+| "`dial_from_config(policy)`" | S | a binding name: docstring prose outside the body |
+| "returns the `[authority] operator_accepts_through` rung of a parsed policy, `DevStg-Below` included, or the most-held rung for anything absent, wrong-typed or unrecognised, printing nothing;" | B | M, LLR-249: "The dial is read from a parsed policy's operator-acceptance setting in its authority table: a rung or DevStg-Below is taken as written, and an absent, wrong-typed, legacy or unrecognised value reads as the most-held rung, with no printed warning." |
+| "`dial_at(root, rev="HEAD")`" | S | a binding name: docstring prose outside the body |
+| "returns that rung for `rev`'s tree, or the index's when `rev` is None, printing nothing, and the most-held rung when nothing is declared or git cannot answer." | B | E, LLR-246: "which reads the dial committed in a named tree, or staged in the index, reading it as agent_common.acceptance_through does, an absent or unrecognised dial as the most-held rung, and printing nothing" |
+| "`holds_under(dial, rung)`" | S | a binding name: docstring prose outside the body |
+| "is True when the dial holds the rung for an operator: never at `DevStg-Below`, always for an unrecognised dial or rung, otherwise when the rung sits at or below the dial on the ladder." | B | M, LLR-249: "The comparison holds a rung for an operator when the rung sits at or below the dial on the ladder, never under DevStg-Below, and always when the dial or the rung is not one it recognises." |
+
+#### IF-196 (call, CMP-006; LLR-249) in `project-trajectory/scripts/held_status.py`
+
+Old body:
+
+    the held status, read from a delta. `staged_status_moves(root,
+    base, head, paths)` returns every change to a status cell of an off-spine
+    registry in `HELD_STATUS_REGISTRIES` between two trees, or between `base`
+    and the index when `head` is None - a changed cell, and a row added or
+    removed with a status - as `{"registry", "id", "before", "after"}`,
+    an absent side reading ""; `head` may be a tree, and `paths` narrows the
+    registries to those among them. The needs file is read for its stakeholder
+    tier alone (`STATUS_TABLES`). `merge_status_moves(root, parents)` is the
+    index's moves against the first of `parents` that differ from EVERY one of
+    them - a staged merge result's own - and `pending_status_moves(root)` the
+    moves of the commit in progress, merge or not. `committed_status_moves(root,
+    rev)` is the same as `staged_status_moves` for one commit against its first
+    parent, or the empty tree for a root commit, across the spine registries
+    too, the needs tier included, each row once. `held_status_lines(dial,
+    moves)` returns one line naming the registry, the row and the rung of every
+    move whose rung the dial holds, a registry the rung map does not name read
+    as held; `held_status_refusal(dial, moves)` joins them into the refusal,
+    or returns None. A delta git cannot read is `[]`; a registry
+    side that does not parse is one move naming the registry.
+    THE HELD-RUNG RULE. `HELD_TIERS` is every tier of the snapshotted
+    registries and `registry_held(dial, registry)` the dial test, an unmapped
+    registry held. `held_claims(after, before, held)` returns `{(row id,
+    registry, id column): "a" | "b"}` for each acceptance claim one side makes
+    against another, each side `{(registry, id column): (live rows, copy
+    rows)}`: (a) a live move into acceptance, a row born accepted included; (b)
+    a copy that claims acceptance and entered, or moved in an accepted cell or
+    `Status`, or that retired a row it held accepted. `held_acceptance_lines(root,
+    bases, head, dial)` returns one line per claim the tree `head` (None: the
+    index) makes against EVERY tree of `bases` on a held rung, naming the tree,
+    the row, its rung and the dial, except a (b) claim whose live row is
+    unchanged, accepting on both sides and equal to its copy, ruled CLARITY by
+    an accepted amendment verdict in the tree whose binding records the row's
+    accepted-text digest (IF-287, IF-129); a carrier listed but unreadable or
+    unparseable on the head side, a list git cannot produce and a search git
+    cannot run are lines naming them, and a base side that fails counts every
+    accepting row as a claim. `commit_held_acceptance_lines(root, rev)` is that
+    rule for one commit against every parent of its commit object, under the
+    dial committed at HEAD: the rider of the merge slot's lane-commit walk.
+    `marked_refusal(root, base, head, dial, paths)` is the narrowed marker arm:
+    the refusal for a held status move, off-spine or on the need, requirement,
+    design and test tiers, or a held copy claim, with no exception, or None.
+    `HELD_PATHS` are the carriers the rule reads, live and under the record.
+
+New form (the generated cell, joined): request: a repository root with a base tree, a head tree or none for the index, and optionally the registry paths to read; or a root with a merge's parents; or a root alone; or a root with one commit; or a dial with status moves; or a dial with a registry; or two sides' live and copy rows by registry and id column, with which registries are held; or a root with base trees, a head tree or none for the index, and a dial; or a root with one commit, for its claims; or a root with a base, a head, a dial and the registry paths; answer: each status move as its registry, its row id and the values before and after, an absent side empty; the merge result's own moves; the moves of the commit in progress; one commit's moves against its first parent; one line per held move; the refusal joining them, or none; whether the dial holds the registry; each acceptance claim keyed by row, registry and id column, of kind a or b; one line per held claim; one line per held claim of that commit; or the marked arm's refusal, or none; with the held tiers and the carriers the rule reads, live and under the record
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the held status, read from a delta." | C | leaves the body; what the seam is |
+| "`staged_status_moves(root, base, head, paths)`" | S | a binding name: docstring prose outside the body |
+| "returns every change to a status cell of an off-spine registry in `HELD_STATUS_REGISTRIES` between two trees, or between `base` and the index when `head` is None - a changed cell, and a row added or removed with a status -" | B | E, LLR-246: "staged_status_moves(root, base, head) reports every change to a status cell of an off-spine registry between two trees or between a base and the index, rows added or removed with a status included" |
+| "as `{"registry", "id", "before", "after"}`, an absent side reading "";" | F | stays: the form |
+| "`head` may be a tree, and `paths` narrows the registries to those among them." | F | stays: the form; the request's optional members and their meaning, stated in the form |
+| "The needs file is read for its stakeholder tier alone (`STATUS_TABLES`)." | B | E, LLR-246: "the needs file is read for its stakeholder tier" |
+| "`merge_status_moves(root, parents)`" | S | a binding name: docstring prose outside the body |
+| "is the index's moves against the first of `parents` that differ from EVERY one of them - a staged merge result's own -" | B | E, LLR-246: "during a merge it judges the staged result against its first parent, less each status a merged side already carries" |
+| "and `pending_status_moves(root)` the moves of the commit in progress, merge or not." | B | E, LLR-246: "judging the index against the dial committed at HEAD; during a merge it judges the staged result against its first parent" |
+| "`committed_status_moves(root, rev)`" | S | a binding name: docstring prose outside the body |
+| "is the same as `staged_status_moves` for one commit against its first parent, or the empty tree for a root commit," | B | M, LLR-249: "A commit's status moves are listed between it and its first parent" |
+| "across the spine registries too, the needs tier included, each row once." | B | M, LLR-249: "across the spine and off-spine registries, the needs file's needs and stakeholders each once although both tiers are read from the one file" |
+| "`held_status_lines(dial, moves)`" | S | a binding name: docstring prose outside the body |
+| "returns one line naming the registry, the row and the rung of every move whose rung the dial holds," | B | E, LLR-246: "held_status_refusal(dial, moves) refuses each move whose registry rung the dial holds" |
+| "a registry the rung map does not name read as held;" | B | E, LLR-246: "an unmapped registry reads held" |
+| "`held_status_refusal(dial, moves)` joins them into the refusal," | B | E, LLR-246: "held_status_refusal(dial, moves) refuses each move whose registry rung the dial holds" |
+| "or returns None." | F | stays: the form |
+| "A delta git cannot read is `[]`;" | B | D7 proposed (docstring prose outside the body, pending the coordinator): brought back, kept as docstring prose pending the coordinator: no row states it; the held-status refusal's row, LLR-246 (SR-208), constrains no interface and lies outside slice 3, and stating it there means amending and scrubbing a 3,378-character row; it is the moves' answer when git cannot read the delta (the history check's committed moves too), a fail-open the coordinator may want stated or changed |
+| "a registry side that does not parse is one move naming the registry." | B | E, LLR-246: "An unreadable or unparseable live registry or copy yields a refusal naming it." |
+| "THE HELD-RUNG RULE. `HELD_TIERS` is every tier of the snapshotted registries" | B | E, LLR-246: "The held set is every tier of the snapshotted registries, with an unmapped registry held." |
+| "and `registry_held(dial, registry)` the dial test, an unmapped registry held." | B | E, LLR-246: "The held set is every tier of the snapshotted registries, with an unmapped registry held." |
+| "`held_claims(after, before, held)` returns `{(row id, registry, id column): "a" \| "b"}` for each acceptance claim one side makes against another, each side `{(registry, id column): (live rows, copy rows)}`:" | F | stays: the form; the request and answer shapes; the name is S |
+| "(a) a live move into acceptance, a row born accepted included; (b) a copy that claims acceptance and entered, or moved in an accepted cell or `Status`, or that retired a row it held accepted." | B | E, LLR-246: "A held acceptance claim is a live status move into acceptance, a born-accepted row, an acceptance-cell or Status movement in its copy, or a copied accepted row's retirement" |
+| "`held_acceptance_lines(root, bases, head, dial)`" | S | a binding name: docstring prose outside the body |
+| "returns one line per claim the tree `head` (None: the index) makes against EVERY tree of `bases` on a held rung," | B | E, LLR-246: "it is a claim only when it is present against every parent" |
+| "naming the tree, the row, its rung and the dial," | B | D7 proposed (docstring prose outside the body, pending the coordinator): a line's wording, the kind the coordinator granted for slice 2's IF-169 (a reason "naming the dial and the value it read"); the refusal it joins is LLR-246's |
+| "except a (b) claim whose live row is unchanged, accepting on both sides and equal to its copy, ruled CLARITY by an accepted amendment verdict in the tree whose binding records the row's accepted-text digest (IF-287, IF-129);" | B | E, LLR-246: "A held claim is refused unless it is a copy claim whose live Status is unchanged and accepting on both sides, equals its copy at the commit, and has an accepted CLARITY amendment verdict binding its equal accepted-text digest." |
+| "a carrier listed but unreadable or unparseable on the head side," | B | E, LLR-246: "An unreadable or unparseable live registry or copy yields a refusal naming it." |
+| "a list git cannot produce and a search git cannot run are lines naming them," | B | D7 proposed (docstring prose outside the body, pending the coordinator): brought back, kept as docstring prose pending the coordinator: no row states it; the held-status refusal's row, LLR-246 (SR-208), constrains no interface and lies outside slice 3, and stating it there means amending and scrubbing a 3,378-character row; a refusal line for each git failure |
+| "and a base side that fails counts every accepting row as a claim." | B | D7 proposed (docstring prose outside the body, pending the coordinator): brought back, kept as docstring prose pending the coordinator: no row states it; the held-status refusal's row, LLR-246 (SR-208), constrains no interface and lies outside slice 3, and stating it there means amending and scrubbing a 3,378-character row; the fail-safe reading of a base the rule cannot read |
+| "`commit_held_acceptance_lines(root, rev)` is that rule for one commit against every parent of its commit object," | B | E, LLR-246: "A lane rider judges each lane commit after parent-first, and the merge slot and an admitted squash use that rider" |
+| "under the dial committed at HEAD:" | B | E, LLR-246: "The dial is read at trunk HEAD for a landing" |
+| "the rider of the merge slot's lane-commit walk." | C | leaves the body; who calls it |
+| "`marked_refusal(root, base, head, dial, paths)` is the narrowed marker arm: the refusal for a held status move, off-spine or on the need, requirement, design and test tiers, or a held copy claim," | B | E, LLR-246: "Under the loop marker, a commit outside a claimed lane, other than a squash landing, is refused when it moves a held status or makes a held acceptance claim" |
+| "with no exception," | B | D7 proposed (docstring prose outside the body, pending the coordinator): brought back, kept as docstring prose pending the coordinator: no row states it; the held-status refusal's row, LLR-246 (SR-208), constrains no interface and lies outside slice 3, and stating it there means amending and scrubbing a 3,378-character row; and LLR-246 reads otherwise: it grants the CLARITY exception to every held claim ("A held claim is refused unless it is a copy claim ..."), while the marked arm grants none (found, not fixed) |
+| "or None." | F | stays: the form |
+| "`HELD_PATHS` are the carriers the rule reads, live and under the record." | F | stays: the form; stated in the form's answer; the name is S |
+
+#### IF-314 (call, CMP-006; LLR-205) in `project-trajectory/scripts/kitlib/secret_classes.py`
+
+Old body:
+
+    the credential class table, as data its two readers derive
+    their patterns from. `SECRET_CLASSES` is a tuple of `SecretClass` entries,
+    each a `name`, a `scan_pattern` the commit floor matches and a
+    `redact_pattern` the transcript redactor matches, either a compiled pattern
+    or None for a class that side deliberately leaves alone. The redact pattern
+    may be looser than the scan pattern, never tighter.
+    `SECRET_CLASSES_BY_NAME` is a read-only mapping from each name to its
+    entry. `check_privacy` builds `KEY_RE` and `TOKEN_RES` from the scan side
+    and `agent_common` builds `_SECRET_RES` from the redact side, so a class
+    added or dropped here reaches both. Importing the module reads no file and
+    imports no sibling.
+
+New form (the generated cell, joined): request: none, the table is read as data; answer: one entry per credential class, each its name, the pattern the commit floor scans for and the pattern the transcript redactor removes, either absent where that side leaves the class alone, and a lookup from each name to its entry
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the credential class table," | F | stays: the form |
+| "as data its two readers derive their patterns from." | B | M, LLR-205: "The privacy scan's patterns and the redactor's are derived from this table" |
+| "`SECRET_CLASSES` is a tuple of `SecretClass` entries, each a `name`, a `scan_pattern` the commit floor matches and a `redact_pattern` the transcript redactor matches," | B | M, LLR-205: "each a name, the pattern the commit floor scans for and the pattern the transcript redactor removes" |
+| "either a compiled pattern or None for a class that side deliberately leaves alone." | B | M, LLR-205: "either pattern may be absent, a stated per-class decision rather than an omission" |
+| "The redact pattern may be looser than the scan pattern, never tighter." | B | A-N, LLR-205 gains "Where a class declares both patterns, the redactor's matches whatever the floor's does: it may be looser, never tighter."; driven by `tests/test_kitlib_secret_classes.py::test_where_both_sides_declare_a_class_the_redactor_matches_whatever_the_floor_does`; new; red first against a redact pattern made tighter than its class's scan pattern |
+| "`SECRET_CLASSES_BY_NAME` is a" | S | a binding name: docstring prose outside the body |
+| "read-only" | B | D7 proposed (docstring prose outside the body, pending the coordinator): a design note no consumer observes (the lookup's immutability; no consumer writes to it) and no test drives |
+| "mapping from each name to its entry." | F | stays: the form |
+| "`check_privacy` builds `KEY_RE` and `TOKEN_RES` from the scan side and `agent_common` builds `_SECRET_RES` from the redact side," | B | M, LLR-205: "each taking its own side's pattern from every class that declares one" |
+| "so a class added or dropped here reaches both." | C | leaves the body; rationale |
+| "Importing the module reads no file" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "and imports no sibling." | B | E, LLR-181: "and the package imports no sibling at all" |
+
+#### IF-252 (call, CMP-006; LLR-274) in `project-trajectory/scripts/absolute_terms.py`
+
+Old body:
+
+    the absolute-term rule surface `trace.py` imports. Rows in,
+    advisories out, and nothing else: no I/O, no git, no filesystem, no argv.
+    `absolute_advisories(needs, srs, llrs)` returns warn-only advisory strings,
+    one per row and scanned cell, each opening `<tier> <id> <cell> ` and naming
+    every unsuppressed absolute with the words that follow it; they never join a
+    failure set. `absolute_summary(advisories)` returns zero lines or one: the
+    console's count per tier, the list itself being the report's, whose section
+    `absolute_report_lines(advisories)` returns as lines. `absolutes(cell)`
+    returns one cell's unsuppressed `(term, context)` pairs, the tokenization and
+    predicate above. Needs are `spine_carrier.load_needs`' lower-case dicts keyed
+    `id`; requirement and design rows are the carrier's column-keyed dicts.
+    `ABSOLUTE_CELLS` is the tier matrix, and it has no test-case entry.
+
+New form (the generated cell, joined): request: the need, requirement and design rows; or the advisories; or one cell's text; answer: one warn-only advisory per row and scanned cell, each opening with the tier, the id and the cell and naming each absolute over no closed domain with the words after it; the console's one line counting them per tier, or none; the report's section listing them, or a line saying there are none; or the cell's absolutes over no closed domain, each a term with its context; with the scanned-cell matrix per tier, which has no test-case tier
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the absolute-term rule surface `trace.py` imports." | C | leaves the body; what the seam is; who calls it |
+| "Rows in, advisories out," | F | stays: the form |
+| "and nothing else: no I/O, no git, no filesystem, no argv." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| "`absolute_advisories(needs, srs, llrs)`" | S | a binding name: docstring prose outside the body |
+| "returns warn-only advisory strings," | B | M, LLR-274: "neither joins a failure set" |
+| "one per row and scanned cell," | B | M, LLR-274: "The advisories come one per row and scanned cell" |
+| "each opening `<tier> <id> <cell> `" | F | stays: the form; the line grammar |
+| "and naming every unsuppressed absolute with the words that follow it;" | B | M, LLR-274: "the rest are reported with the words that follow them" |
+| "they never join a failure set." | B | M, LLR-274: "neither joins a failure set" |
+| "`absolute_summary(advisories)`" | S | a binding name: docstring prose outside the body |
+| "returns zero lines or one: the console's count per tier," | B | M, LLR-274: "the console gets one line counting them per tier, or none when there are none" |
+| "the list itself being the report's, whose section `absolute_report_lines(advisories)` returns as lines." | B | M, LLR-274: "the report gets its own section listing them, or a line saying there are none" |
+| "`absolutes(cell)`" | S | a binding name: docstring prose outside the body |
+| "returns one cell's unsuppressed `(term, context)` pairs," | F | stays: the form |
+| "the tokenization and predicate above." | C | leaves the body; a pointer to the module's prose; the rule is LLR-274's |
+| "Needs are `spine_carrier.load_needs`' lower-case dicts keyed `id`; requirement and design rows are the carrier's column-keyed dicts." | F | stays: the form; the request's rows; the reader's name is S |
+| "`ABSOLUTE_CELLS` is the tier matrix," | S | a binding name: docstring prose outside the body; the name; the matrix is in the form |
+| "and it has no test-case entry." | B | M, LLR-274: "The table carries no test-case tier" |
+
+### 8.2 Group 7's rows and cases
+
+Eight accepted design rows are amended, text only, each drifting and owed to
+a sitting: six constraining rows (LLR-205, LLR-219, LLR-233, LLR-238, LLR-250,
+LLR-252); LLR-239, which constrains group 8's IF-217 and which this group carries
+because IF-216's body reaches it and group 7 commits before group 8, which
+amends no LLR-239 text (section 8.4, item 1); and one E row, LLR-236, which IF-216's record
+clause reaches (flagged in section 8.4). Seven constraining rows are not amended:
+every clause of their bodies is M, E, F, S, C or D7 (LLR-213, LLR-223,
+LLR-240, LLR-243, LLR-244, LLR-249, LLR-274).
+
+**LLR-219** (CLARITY; detail 1,058 to 1,122 characters). Gains the reach check
+among the rules silent with no crossing declared, and "A template example row,
+its id ending -000, is never judged by the tier's rules." Two passages are cut
+as CLARITY: "which reaches only DevStg-Impl" (a fact about another check) and
+"the live watermark and" (a fact about this repository; the template's line
+stays and is driven). Clause to test (TC-217; `tests/test_assumptions_registry.py`
+module-tagged, and the nodes it names or now tags):
+
+| Clause | Test |
+|---|---|
+| fails, in the frame class, an assumption missing any required cell | `tests/test_assumptions_registry.py::test_each_defect_fails_the_strict_run_naming_the_row_and_the_cell` (`FINDING (frame)`, exit 1, one defect per required cell) |
+| a status outside the closed vocabulary; a standing other than active or falsified | same test (the status and standing value defects) |
+| landing on a crossing the frame does not declare | same test (the landing defect) |
+| each failure naming the row and the cell | same test |
+| it runs outside the strict schema check, so the rows fail wherever the frame check runs | same test (the plain strict run, no schema mode) |
+| the assumption and surrogate id spaces join the watermark's declared spaces and the off-spine ids it gathers | `tests/test_assumptions_registry.py::test_an_id_above_its_watermark_mark_is_refused` (the DA and SUR marks written, DA-005 and SUR-005 refused) |
+| with a line each in the watermark's template | `tests/test_assumptions_registry.py::test_a_fresh_scaffold_receives_the_blank_form_and_passes_strict` (`DA = 0`, `SUR = 0` in the scaffold's marks) |
+| so a spent id is never issued again | `tests/test_assumptions_registry.py::test_an_id_above_its_watermark_mark_is_refused` |
+| vacuous when the frame declares no crossing, as when no frame is declared | `tests/test_assumptions_registry.py::test_a_project_with_no_frame_file_hears_nothing_from_the_registry`; `tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous` |
+| or when the registry holds only example rows | `tests/test_assumptions_registry.py::test_the_example_rows_are_inert_beside_a_declared_frame` |
+| with no crossing declared the surrogate, classification, form and uncited-assumption rules report nothing | `tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous` |
+| ... and the falsifier rule | `tests/test_assumption_rules.py::test_with_no_crossing_declared_an_assumption_with_no_falsifier_reports_nothing` (new: the existing vacuity test's assumption carries a falsifier, so it never drove this rule) |
+| ... and the reach check (new) | `tests/test_assumption_rules.py::test_the_reach_check_is_silent_with_no_crossing_declared` (gains TC-217's tag) |
+| a template example row is never judged by the tier's rules (new) | `tests/test_assumption_rules.py::test_no_rule_of_the_tier_judges_a_template_example_row` (new) |
+
+**LLR-233** (CLARITY; 1,743 to 1,744). Gains "The declaration rule applies
+whether or not a frame is declared, and never judges a template example case,
+its id ending -000." Cut as CLARITY: "the one marker covering every judgment
+the harness cannot rerun, since the Level and Verification cells disagree
+across rows" (a rationale); "that cell alone is read" stays and is now driven.
+Clause to test (TC-228 module-tags `tests/test_assumption_rules.py`; TC-276
+names `tests/test_registry_id_inputs.py` and one node):
+
+| Clause | Test |
+|---|---|
+| an observation case when its Automated cell reads No | `test_the_one_marker_is_the_automated_cell` |
+| that cell alone is read | `test_only_the_automated_cell_marks_an_observation_case` (new) |
+| a declared input is a repository path or a registry row id | `test_a_registry_row_id_is_a_legal_declared_input` |
+| the id standing for the row's cells as the writer's digest reads them | `tests/test_registry_id_inputs.py::test_changing_only_the_named_row_changes_its_digest` |
+| an id is inside the repository and never judged as an escaping path | `test_a_registry_row_id_is_a_legal_declared_input` |
+| an observation case with no inputs, no lifetime, or (citing assumptions) no sampling policy is an advisory naming the row | `test_each_omission_is_one_advisory_naming_the_row`; `test_a_case_citing_no_assumption_is_not_asked_for_a_sampling_policy` |
+| a lifetime below the seven-day floor or not whole fails | `test_the_lifetime_is_a_whole_number_of_days_at_least_seven` |
+| an input outside the repository fails (absolute, drive-qualified, climbing out, either separator), a climb ending inside staying inside | `test_an_input_outside_the_repository_fails_naming_the_row_and_input`; `test_an_input_inside_the_repository_passes` |
+| a sampling policy outside the pair fails | `test_a_policy_outside_the_pair_fails_naming_the_row` |
+| a sample size not a whole number of at least one fails | `test_a_sample_size_that_is_not_a_whole_number_of_at_least_one_fails` |
+| an empty or whitespace acceptance rule fails | `test_a_whitespace_only_rule_fails_as_empty_with_or_without_a_size`; `test_an_empty_rule_beside_a_size_is_a_size_without_a_rule` |
+| one model cell without the other fails | `test_a_size_without_a_rule_and_a_rule_without_a_size_fail` |
+| the failures composed into the always-on integrity class naming the row | `test_a_malformed_observation_declaration_joins_the_integrity_floor` |
+| an automated case carrying any of these cells is an advisory | `test_an_automated_case_carrying_a_declaration_cell_is_an_advisory` |
+| an inside input read as its repository-relative path; an escaping one names no path | `test_an_inside_input_is_read_as_the_repository_relative_path_it_names` |
+| a sampling model declared only when sampled with both cells valid | `test_a_sampled_case_with_no_model_is_valid_but_not_model_declared`; `test_a_sampled_case_with_a_size_and_a_rule_is_model_declared` |
+| whether the rule justifies the claim is judged at acceptance (the check judges any non-empty rule valid) | `test_a_sampled_case_with_a_size_and_a_rule_is_model_declared` |
+| applies whether or not a frame is declared (new) | `test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` (new: both sides); `test_a_malformed_observation_declaration_joins_the_integrity_floor` (no frame) |
+| never judges a template example case (new) | `test_the_example_case_is_never_judged` |
+
+All nodes but the TC-276 one are in `tests/test_assumption_rules.py`.
+
+**LLR-238** (CLARITY; 618 to 723). Gains "The worklist is reported only where
+the frame declares a crossing; with none declared nothing is listed." Clause to
+test (TC-233 module-tags `tests/test_assumption_rules.py`):
+
+| Clause | Test |
+|---|---|
+| takes each assumption whose standing reads falsified | `test_a_falsified_assumption_lists_each_relying_row_exactly_once` |
+| or whose latest record for a case that can falsify it failed | `test_a_failing_latest_record_is_falsification_evidence_and_leaves_the_standing`; `test_an_active_assumption_with_no_failing_record_produces_nothing` (a failing record followed by a passing one is not listed) |
+| lists the citing requirements, their needs and the citing cases, each row once | `test_a_falsified_assumption_lists_each_relying_row_exactly_once` |
+| a failing record is reported as falsification evidence and never writes the standing | `test_a_failing_latest_record_is_falsification_evidence_and_leaves_the_standing` |
+| the list is advisory | `test_a_failing_record_is_the_one_signal_reported` (the composer's advisories) |
+| with the gate enabled a falsified assumption is not listed (it fails at the boundary gate instead, LLR-242's) | `test_with_the_gate_on_a_falsified_assumption_is_not_listed_twice` |
+| reported only where the frame declares a crossing (new) | `test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared` (new) |
+
+**LLR-239** (CLARITY; 2,081 to 2,119: over 2,000). Carried by group 7 (section 8.4,
+item 1). Gains "An unproven accepted risk is reported only where the frame
+declares a crossing; with none declared it is not reported." Cut as CLARITY:
+"because the comparison is with the acceptance act, not the latest recorded
+copy" (a rationale; the comparison with the act is the row's earlier clause,
+and the obligation, that a later re-acceptance of a changed need does not
+clear the reading, stays). Two existing clauses had no driving test and now
+have one each (new): the cells the act does not bind (the status and the
+accepted risk), and the needs bound being those served at the act, read
+through that commit's requirements, with their need cell as well as their
+acceptance cell. No clause is false of the code; SR-202 is not contradicted
+(its reading is unchanged; the report's frame condition is SR-191's
+applies-when, as for LLR-238). Clause to test (TC-234 module-tags
+`tests/test_accepted_risk.py`; TC-500 names three of its nodes):
+
+| Clause | Test |
+|---|---|
+| the anchor is the latest commit whose act record names the assumption, accepted or re-accepted | `test_the_act_that_accepted_it_is_the_anchor`; `test_two_identical_re_acceptances_on_one_day_are_two_acts` |
+| while its accepted-risk cell is non-empty | `test_the_advisory_says_a_risk_no_act_accepted_was_never_accepted` (an act accepting the row with no risk recorded is no anchor) |
+| re-accepting a risk moves the anchor even when no byte of the row changes | `test_a_need_amended_then_re_accepted_on_its_own_still_reads_unproven` (its restorations: the unchanged row re-accepted reads covered) |
+| where no act names the row there is no anchor | `test_a_risk_no_act_names_is_unanchored_and_no_history_is_walked` |
+| the reader walks no history of the live registry for a stand-in commit | same test (the git calls spied) |
+| it reports the risk unanchored, naming the assumption and the act owed | same test |
+| and the risk reads unproven with that reason | same test |
+| the reading compares the assumption's cells at the act and now | `test_amending_the_assumptions_own_text_reads_unproven` |
+| other than its status and accepted-risk cells | `test_the_status_and_accepted_risk_cells_bind_nothing` (new) |
+| and the need and acceptance cells of each need it served then, derived through that commit's requirements | `test_a_need_amended_then_re_accepted_on_its_own_still_reads_unproven` (acceptance); `test_an_unrelated_needs_amendment_does_not_reopen_it` (only served needs); `test_a_need_served_at_the_act_stays_bound_by_its_need_and_acceptance_cells` (new: the need cell, and the act's requirements) |
+| any difference reads it unproven and is an advisory naming the trigger | `test_the_checker_reports_a_reopened_risk_naming_its_trigger`; `test_amending_the_assumptions_own_text_reads_unproven` |
+| a later re-acceptance of a changed need does not clear it | `test_a_need_amended_then_re_accepted_on_its_own_still_reads_unproven` |
+| a failing record added in a commit that is not an ancestor of the act reads it unproven, by ancestry not clock | `test_a_failing_record_added_after_the_act_reads_unproven_whatever_its_timestamp`; `test_a_failing_record_the_act_already_held_does_not_reopen_it` |
+| time is never read | `test_advancing_the_clock_by_a_year_changes_nothing` |
+| history too shallow, or no git at all, reads unproven with the reason | `test_a_shallow_clone_missing_the_act_reads_unproven_with_the_reason`; `test_with_no_git_to_read_there_is_no_anchor_and_the_reason_says_so` |
+| the advisory says reopened for a risk an act accepted and a change undid | `test_the_advisory_says_a_risk_an_act_accepted_has_reopened` |
+| never accepted where the record read whole holds no act accepting it (no act names the row, or none recorded a risk) | `test_the_advisory_says_a_risk_no_act_accepted_was_never_accepted` (both histories) |
+| neither, with the reason, where the record could not be read whole (a shallow clone, a malformed act record, no git) | `test_the_advisory_claims_neither_where_the_record_cannot_be_read_whole` (shallow, malformed); `test_with_no_git_to_read_there_is_no_anchor_and_the_reason_says_so` (no git: the unread lead, which the advisory words as neither) |
+| an unproven risk reported only where the frame declares a crossing (new) | `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared` (new, tagged TC-234) |
+
+All nodes but the last are in `tests/test_accepted_risk.py`.
+
+**LLR-236** (CLARITY, an E row; 506 to 615). IF-216's body says a record file
+that is not a whole record, or whose case does not allow it, joins the
+always-on integrity class, with or without a frame. LLR-236 owned the record
+check but said only "fails --strict", and it listed neither a misnamed record
+nor a case declaring no usable lifetime, which the checker also fails. It is
+rewritten whole, its code names scrubbed (the checker's entry point, its pure
+judging pass, the check's function and arguments, the record parser, three
+record keys and the strict flag): "trace.main reads the records once after
+analyze, which stays free of file reads" is cut as CLARITY (how and when the
+check reads them). Clause to test (TC-231; `tests/test_observation_writer.py`):
+
+| Clause | Test |
+|---|---|
+| fails each record file that does not parse as a record: unparseable, a non-canonical instant, an expiry before the observation, an empty provenance | `test_each_malformed_or_out_of_policy_record_fails_strict_naming_the_file` (exit 1, a `FINDING` line naming the file) |
+| or a name other than its case's and instant's (new) | same test (its misnamed defect) |
+| each record naming an undeclared or automated case | same test |
+| or a case declaring no usable lifetime (new) | `test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame` (new) |
+| each record expiring later than its observation plus the lifetime | `test_each_malformed_or_out_of_policy_record_fails_strict_naming_the_file` (too-long) |
+| naming the file | both tests |
+| in the always-on integrity class (new) | `test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame` (the integrity-only run, a `FINDING (integrity)` line) |
+| whether or not the frame declares a crossing (new) | same test (no crossing, then one) |
+| a file with a leading-dot name is never read | `test_a_leading_dot_file_is_ignored` |
+
+SR-199's acceptance ("fails the check when found") holds the integrity class
+and the no-lifetime case; no SR change.
+
+**LLR-250** (CLARITY; 782 to 851). Gains "The bridging rule runs whether or not
+the frame declares a crossing." Its first sentence, the bridging and coincident
+cells and the template's example row, had no test its case names; a new one
+drives it. Clause to test (TC-244 module-tags `tests/test_trace_interfaces.py`):
+
+| Clause | Test |
+|---|---|
+| a bridging cell, a list of assumption ids under the column BridgedBy, among the carrier converter's reference columns; the coincident cell shared with the requirement tier; the template's example interface row ships both | `test_the_interface_tier_ships_its_bridging_and_coincident_cells` (new) |
+| the rule reads only boundary interfaces | `test_an_internal_interface_is_not_judged` |
+| an entry naming an undeclared assumption fails in the interface class | `test_an_undeclared_bridging_assumption_fails_the_strict_run_naming_the_interface` |
+| one with neither cell is an advisory naming it | `test_a_boundary_interface_with_neither_is_one_advisory_naming_it`; `test_a_bridged_and_a_coincident_boundary_interface_pass_silently` |
+| vacuous until a real assumption row, the requirement side's adoption predicate | `test_no_boundary_interface_is_judged_until_the_tier_is_adopted` (blank form and no registry) |
+| no requirement reference on the interface | `test_a_requirement_reference_on_an_interface_is_still_refused` |
+| runs whether or not the frame declares a crossing (new) | `tests/test_assumption_rules.py::test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` (new, tagged TC-244) |
+
+**LLR-252** (CLARITY; 526 to 492). Gains "The rule runs whether or not the frame
+declares a crossing." Cut as CLARITY: "because Hat-Refs records attribution
+while this records which perspective raised the obstacle" (a rationale); "a list
+kept distinct from its Hat-Refs" stays and is now driven. Clause to test
+(TC-246 module-tags `tests/test_assumption_rules.py`, names two nodes):
+
+| Clause | Test |
+|---|---|
+| reads each assumption's ObstacleHats, kept distinct from its Hat-Refs | `test_the_obstacle_rule_reads_its_own_cell_and_never_the_attribution_cell` (new) |
+| the check passes it the roster's names as it read them | `tests/test_trace_hats.py::test_the_checker_passes_an_obstacle_perspective_the_roster_declares` |
+| or no name when there is no roster | `tests/test_trace_interfaces.py::test_an_obstacle_perspective_with_no_roster_fails_and_is_counted` |
+| a name absent from the roster, every name with none, fails in the dangling-hat class naming the assumption and the name | `test_an_undeclared_perspective_fails_naming_the_assumption_and_the_name`; `test_with_no_roster_every_named_perspective_is_undeclared`; the no-roster node above (counted as a hat finding) |
+| an empty cell is valid and produces nothing | `test_an_empty_cell_reads_as_not_recorded_and_produces_nothing`; `test_with_no_roster_an_empty_cell_still_produces_nothing` |
+| runs whether or not the frame declares a crossing (new) | `test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` (new) |
+
+**LLR-205** (MEANING; 1,177 to 1,120). Gains "Where a class declares both
+patterns, the redactor's matches whatever the floor's does: it may be looser,
+never tighter." One clause is corrected to the code: "its threshold is
+deliberately looser than the floor's on three classes" becomes "on four classes,
+the github token, the github fine-grained token, the aws access key id and the
+api secret key, matching the floor's on the other classes both sides declare":
+the table makes the redactor looser on those four and redact-only on the bearer
+token; "three" counted the decision table's three asymmetries, one of which is
+the redact-only class. Cut as CLARITY: "so the rows stating the floor (LLR-017)
+and the redactor (LLR-177) read unchanged" (a statement about other rows), "as
+its own contract says" (a pointer), and "the table recording beside each class
+which side leaves it alone or matches it more loosely, and why, because a
+false-positive redaction costs a reader nothing while a false-positive commit
+refusal costs a contributor a lot" (a convention of the table's source and a
+rationale). Its parents SR-017 and SR-176 state no count; no SR change. Clause
+to test (TC-201 module-tags `tests/test_kitlib_secret_classes.py`):
+
+| Clause | Test |
+|---|---|
+| one entry per credential class, the seven named | `test_every_class_has_a_driven_sample` |
+| each a name, the floor's pattern and the redactor's | `test_each_side_catches_the_class_it_claims` |
+| either pattern may be absent, a per-class decision | `test_pre_wi520_redact_behavior_is_preserved_or_is_the_declared_addition`; `test_wi508_driven_table_matches_the_recorded_decision` (the bearer token unscanned) |
+| both sides derive their patterns from the table, each side's from every class declaring one, no literal of their own, each list a view built from it | `test_each_side_catches_the_class_it_claims` |
+| no exhaustiveness claim: an unknown shape passes through | `test_a_token_of_an_unknown_shape_passes_both_sides` |
+| looser on four classes, the floor's match on the others both declare (corrected) | `test_the_redactor_is_looser_on_four_classes_and_equal_on_the_rest` (new); `test_wi508_driven_table_matches_the_recorded_decision` |
+| never tighter where a class declares both (new) | `test_where_both_sides_declare_a_class_the_redactor_matches_whatever_the_floor_does` (new) |
+
+**Cases amended** (text only): TC-217's method and expected state the reach
+check and the falsifier rule silent with no crossing and the example rows never
+judged; TC-228's, which named three functions, a record key, a path and the
+parent-directory token, are scrubbed and state the automated cell read alone,
+the frame-independence and the example case; TC-233's (a function name
+scrubbed) state the worklist silent with no crossing; TC-231's (a record key
+scrubbed) state the misnamed record, the no-lifetime record, the integrity
+class and the frame-independence; TC-244's (a function name scrubbed) state the
+two cells shipped and the frame-independence; TC-246's (a function name
+scrubbed) state the attribution cell unread and the frame-independence; TC-201's
+method, which named two scripts, a class, a function, the table and four
+pattern lists, is rewritten in contract words and gains its fourth way (never
+tighter, looser on exactly four); TC-234's state the unbound status and
+accepted risk, the needs served at the act staying bound (their need cell
+included), and the report only beside a declared crossing (TC-234 named no
+code). TC-500 is unchanged: its three nodes drive no new clause. No case states a clause another row owns.
+Sizes (method and expected): TC-217 599 to 1,046 and 181 to 292; TC-228 1,097
+to 1,321 and 282 to 380; TC-233 503 to 639 and 181 to 234; TC-231 473 to 684
+and 108 to 187; TC-244 642 to 1,022 and 278 to 358; TC-246 297 to 583 and 154
+to 248; TC-201 1,083 to 1,346 and 226 to 331; TC-234 800 to 1,178 and 255 to 420.
+
+**Tags.** One existing test gains a case's tag:
+`tests/test_assumption_rules.py::test_the_reach_check_is_silent_with_no_crossing_declared`
+(TC-217). Twelve new tests (one parametrized over the six classes both sides
+declare), in five modules; the worklist test carries TC-234's function tag
+beside its module's TC-233.
+
+### 8.3 Group 7's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the tier answers the falsifier advisories with no crossing declared | `test_with_no_crossing_declared_an_assumption_with_no_falsifier_reports_nothing` | `AssertionError: assert ([], [], ['as...t be tested']) == ([], [], [])` | 1 failed in 0.34s |
+| the row reader keeps the template's example rows | `test_no_rule_of_the_tier_judges_a_template_example_row` | `AssertionError: ["assumption DA-000 Status='Bananas' is outside the spine's closed vocabulary (Accepted / Drafted / Founded)", 'assump...interface', "` | 1 failed in 0.33s |
+| the level marks an inspection case as an observation | `test_only_the_automated_cell_marks_an_observation_case` | `AssertionError: assert not True` | 1 failed in 0.33s |
+| the obstacle rule reads the attribution cell too | `test_the_obstacle_rule_reads_its_own_cell_and_never_the_attribution_cell` | `AssertionError: assert ['assumption ...ter declares'] == []` | 1 failed in 0.33s |
+| the checker composes the declaration rule only beside a crossing | `test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` | `AssertionError: ([], [])` | 1 failed in 0.40s |
+| the checker composes the bridging rule only beside a crossing | `test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` | `AssertionError: ([], ['interface coverage: IF-001 reaches no test case through a row constraining it or a case naming it', 'interface coverage: IF-002` | 1 failed in 0.41s |
+| the checker composes the obstacle rule only beside a crossing | `test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing` | `AssertionError: ([], [])` | 1 failed in 0.42s |
+| the composer returns the worklist with no crossing declared | `test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared` | `AssertionError: assert ([], ['assump...o test case']) == ([], [])` | 1 failed in 0.35s |
+| the composer returns the risk advisories with no crossing declared | `test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared` | `assert ([], ['assump...ce was read']) == ([], [])` | 1 failed in 0.34s |
+| the bridging cell is dropped from the converter's reference columns | `test_the_interface_tier_ships_its_bridging_and_coincident_cells` | `AssertionError: assert 'BridgedBy' in {'Assumption-Refs', 'Boundary-Refs', 'Constrains', 'Consumers', 'DA-Refs', 'Delivered-With', ...}` | 1 failed in 0.29s |
+| the github token's redact pattern made tighter than its scan pattern | `test_where_both_sides_declare_a_class_the_redactor_matches_whatever_the_floor_does` | `AssertionError: ('github token', <the sample token>)` | 1 failed, 5 passed in 0.30s |
+| the aws redact pattern bounded as the floor's is | `test_the_redactor_is_looser_on_four_classes_and_equal_on_the_rest` | `AssertionError: ['api secret key', 'github fine-grained token', 'github token']` | 1 failed in 0.31s |
+| the record failures join the warn pipe instead of the integrity class | `test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame` | `AssertionError: (False, 'WARNING (advisory): TC TC-003 is an observation test case declaring no Inputs (the inputs its judgment reads)...nized=1 verif` | 1 failed in 9.41s |
+| a case declaring no lifetime allows any expiry | `test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame` | `AssertionError: (False, 'WARNING (advisory): TC TC-003 is an observation test case declaring no Inputs (the inputs its judgment reads)...nized=1 verif` | 1 failed in 9.14s |
+| the record check runs only with no crossing declared | `test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame` | `AssertionError: (True, 'WARNING (advisory): SR->boundary coverage: 1 of 1 requirement(s) name no crossing in Boundary-Refs (SN-037; th...nized=1 verif` | 1 failed in 10.46s |
+| the accepted risk is bound to every cell of the assumption | `test_the_status_and_accepted_risk_cells_bind_nothing` | `AssertionError: assert ('unproven', ...ng its risk']) == ('covered', [])` | 1 failed in 3.04s |
+| a served need's need cell is not bound | `test_a_need_served_at_the_act_stays_bound_by_its_need_and_acceptance_cells` | `AssertionError: assert 'covered' == 'unproven'` | 1 failed in 3.77s |
+| the served needs are read through today's requirements, not the act's | `test_a_need_served_at_the_act_stays_bound_by_its_need_and_acceptance_cells` | `AssertionError: assert 'covered' == 'unproven'` | 1 failed in 3.76s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 7 commit" -->
+
+### 8.4 Group 7's items for the coordinator
+
+1. **Cross-group: group 7 carries LLR-239.** LLR-239 constrains IF-217, group 8's body,
+   but IF-216's body reaches it (an unproven accepted risk is reported only
+   where the frame declares a crossing). Group 7 commits before group 8, and group 8 amends no
+   LLR-239 text, so this group amends it whole (above), with TC-234, and
+   settles its clause-to-test table: two new tests, one CLARITY cut, nothing
+   brought back. Group 8's quotes from LLR-239 are read against the amended text.
+2. **An E row touched: LLR-236** (above), rewritten whole and scrubbed. It
+   constrains no interface; it is the only row that states the record check.
+3. **D7 proposals** (kept as docstring prose, "pending the coordinator's
+   ruling"):
+   - purity, the kind granted for slice 2's IF-199: IF-190 "no I/O, no git, no
+     filesystem, no argv"; IF-200 "with no I/O"; IF-201 "Pure"; IF-216 "with no
+     I/O, no git" (its "no clock" is E, LLR-239: "Time is never read."); IF-226
+     "reads no file"; IF-231 "with no I/O"; IF-180 "no I/O, no git, no
+     filesystem, no argv" and "no function writes to a row it is handed" (the
+     placement's no-write-back is LLR-213's); IF-252 "no I/O, no git, no
+     filesystem, no argv"; IF-314 "Importing the module reads no file";
+   - IF-216 "(the writer's refusal and the checker's finding, one statement)":
+     a design note (one function shared); each side's conditions are LLR-235's
+     and LLR-236's;
+   - IF-231 "A `-000` row is never judged": the gate's one caller, its step,
+     hands the rules the checker's working sets, which already leave every
+     example row out, so no consumer relies on the rules' own skip and no test
+     drives it (stating it would touch LLR-243 and LLR-244, and the boundary
+     half is LLR-242's);
+   - IF-314 "read-only" (the lookup's immutability, which no consumer writes to
+     and no test drives);
+   - IF-196 "naming the tree, the row, its rung and the dial": a line's wording,
+     the kind granted for slice 2's IF-169.
+4. **Brought back** (kept as docstring prose pending the ruling; no row states
+   them): four IF-196 clauses of the held-status refusal (SR-208). Their row,
+   LLR-246, constrains no interface (WI-1024's population left IF-196 to
+   LLR-249, the history check's row, though TC-241, LLR-246's case, verifies
+   IF-196), lies outside slice 3 and is a 3,378-character row full of code
+   names: "A delta git cannot read is `[]`" (a fail-open the coordinator may
+   want stated or changed; the history check's committed moves read it too);
+   "a list git cannot produce and a search git cannot run are lines naming
+   them"; "a base side that fails counts every accepting row as a claim"; and
+   the marked arm's refusal "with no exception". Proposed: give IF-196 to
+   LLR-246 as a constraining link and state the four there in its own slice
+   (slice 4, beside CMP-008's held-status readers), or grant them as D7.
+5. **Found, not fixed.** LLR-246 grants the CLARITY exception to every held
+   claim ("A held claim is refused unless it is a copy claim ... binding its
+   equal accepted-text digest"), while the narrowed marker arm grants none (the
+   code and IF-196's body agree: "with no exception"). Not this slice's row.
+6. **LLR-205 corrected (MEANING)**: "three classes" was false of the table (four
+   looser, one redact-only).
+7. **LLR-238's and LLR-239's frame clauses and their parents.** SR-201 and
+   SR-202 do not mention the frame; the narrowing is SR-191's applies-when for
+   the whole tier ("a project declaring no frame is vacuous"). The sitting may
+   want them to say so; not amended here.
+8. **Pins.** No test pins these twelve bodies' prose or a line of these six
+   files (`tests/test_generated_newlines.py` names none of them; none builds a
+   `--help` from its docstring; the size ratchet reads code lines, not
+   docstrings). No template twin. The new tests lengthen
+   `tests/test_assumption_rules.py`, `tests/test_trace_interfaces.py`,
+   `tests/test_kitlib_secret_classes.py`, `tests/test_observation_writer.py`
+   and `tests/test_accepted_risk.py` (the interface, writer and accepted-risk
+   modules are in `SLOW_MODULES`).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

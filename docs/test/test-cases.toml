@@ -2162,9 +2162,9 @@ phase = 5
 [test.TC-201]
 verifies = ["SR-017", "SR-176", "LLR-205", "IF-314"]
 level = "Integration"
-method = """Drives check_privacy.py's Scanner (secrets floor) and agent_common.py's redact_secrets against a shared sample set, three ways. FIRST, a five-sample decision table: a PEM private-key block is caught by both the floor and the redactor, while a Bearer token, a short GitHub token and a short API key are caught by the redactor alone, the three DELIBERATE threshold asymmetries kitlib.secret_classes.SECRET_CLASSES declares per class rather than leaving as a side effect of two literals. SECOND, one canonical positive sample per declared class, proving each side's claimed pattern reaches its consumer (TOKEN_RES/KEY_RE and _SECRET_RES are comprehensions over the shared table, not hand copies, so a class dropped from a consumer's derivation fails even where the table looks right). THIRD, a frozen, independent pattern record per module, compared by matching behavior (not string equality, since one class's two spellings differ only in a character-class member order proven immaterial) over threshold-straddling probes per class, so no class is caught less than that record catches."""
+method = """Drives the commit floor's scanner and the transcript redactor against a shared sample set, four ways. FIRST, a five-sample decision table: a PEM private-key block is caught by both the floor and the redactor, while a Bearer token, a short GitHub token and a short API key are caught by the redactor alone, the deliberate threshold asymmetries the credential class table declares per class rather than leaving as a side effect of two literals. SECOND, one canonical positive sample per declared class, proving each side's claimed pattern reaches its consumer (each side's working patterns are built from the shared table, not hand copies, so a class dropped from a consumer's derivation fails even where the table looks right). THIRD, a frozen, independent pattern record per side, compared by matching behavior (not string equality, since one class's two spellings differ only in a character-class member order proven immaterial) over threshold-straddling probes per class, so no class is caught less than that record catches. FOURTH, per class both sides declare and over the same probes: every probe the floor matches, the redactor matches too, and a probe the redactor alone catches exists for exactly the github token, the github fine-grained token, the aws access key id and the api secret key. A token of an unknown shape passes both sides."""
 tier = "Full"
-expected = "Satisfies SR-017's and SR-176's acceptance for the mechanized classes via the LLR-205 detail contract; asserting one side's list contains the other's is explicitly not the test, since the thresholds differ by recorded decision"
+expected = "Satisfies SR-017's and SR-176's acceptance for the mechanized classes via the LLR-205 detail contract; asserting one side's list contains the other's is explicitly not the test, since the thresholds differ by recorded decision; per class, the redactor's pattern is never tighter than the floor's, and looser on exactly four classes"
 automated = "Yes"
 evidence = """tests/test_kitlib_secret_classes.py"""
 status = "Accepted"
@@ -2367,11 +2367,11 @@ phase = 6
 [test.TC-217]
 verifies = ["SR-191", "LLR-218", "LLR-219", "IF-190"]
 level = "Integration"
-method = "Driven on a scaffold with a declared frame and an assumptions registry. A row missing each required cell in turn, a status outside the closed vocabulary, a standing outside active and falsified, and a landing crossing that is not declared, each fail the strict run naming the row and the cell. A complete row passes. A DA or SUR id above its watermark mark is refused. The template's example rows are inert. A fresh scaffold receives the registry as a blank form through the scaffold mapping and passes the strict check. A project with no frame file produces no finding from an assumptions registry."
+method = "Driven on a scaffold with a declared frame and an assumptions registry. A row missing each required cell in turn, a status outside the closed vocabulary, a standing outside active and falsified, and a landing crossing that is not declared, each fail the strict run naming the row and the cell. A complete row passes. A DA or SUR id above its watermark mark is refused. The template's example rows are inert. A fresh scaffold receives the registry as a blank form through the scaffold mapping and passes the strict check. A project with no frame file produces no finding from an assumptions registry. Called on in-memory rows with no crossing declared, the tier and the reach check report nothing, an assumption declaring no falsifier included, where beside a crossing that assumption is one advisory; and beside a real, cited assumption a template example requirement, assumption or surrogate carrying a form outside the three, an undeclared citation, no falsifier, a status outside the vocabulary or an undeclared party raises nothing naming it."
 tier = "Full"
-expected = "Satisfies SR-191's acceptance: required cells and closed vocabularies enforced naming row and cell; undeclared landing fails; spent ids never reissued; no declared frame is vacuous."
+expected = "Satisfies SR-191's acceptance: required cells and closed vocabularies enforced naming row and cell; undeclared landing fails; spent ids never reissued; no declared frame or crossing is vacuous, every rule the tier composes and the reach check included; a template example row is never judged."
 automated = "Yes"
-evidence = "tests/test_assumptions_registry.py; tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous"
+evidence = "tests/test_assumptions_registry.py; tests/test_assumption_rules.py::test_with_no_crossing_declared_the_whole_tier_is_vacuous; tests/test_assumption_rules.py::test_no_rule_of_the_tier_judges_a_template_example_row; tests/test_assumption_rules.py::test_the_reach_check_is_silent_with_no_crossing_declared; tests/test_assumption_rules.py::test_with_no_crossing_declared_an_assumption_with_no_falsifier_reports_nothing"
 status = "Accepted"
 phase = 6
 
@@ -2488,9 +2488,9 @@ phase = 6
 [test.TC-228]
 verifies = ["SR-198", "LLR-232", "LLR-233", "IF-200"]
 level = "Unit"
-method = "is_observation_tc, observation_tc_findings and sampling_model_declared called on in-memory test cases. A case whose Automated reads No is an observation case and one reading Yes is not. An observation case missing inputs, missing max_age, or, when it cites assumptions, missing a sampling policy is one advisory per omission naming it. A max_age of 6 fails and 7 passes; a max_age of 7.5 or a word fails; an input naming an absolute or drive-qualified path, or one still climbing out of the repository with `..` once normalized, in either separator style, fails naming the row and the input, and `docs/../src/a.txt` passes; a sampling value outside sampled and monitored fails. For the sampling model: a sample size of 0, of 2.5 or a word fails; an empty or whitespace acceptance rule fails; a size without a rule, and a rule without a size, fail; a sampled case with neither is valid but not model-declared; a sampled case with a size of 5 and a non-empty rule is model-declared. An automated case carrying any of the declaration cells is an advisory. The template's example case ships every key."
+method = "The observation-case rules called on in-memory test cases. A case whose Automated cell reads No is an observation case and one reading Yes is not, whatever its level and verification method. An observation case missing inputs, missing a lifetime, or, when it cites assumptions, missing a sampling policy is one advisory per omission naming it. A lifetime of 6 days fails and 7 passes; one of 7.5 or a word fails; an input naming an absolute or drive-qualified path, or one still climbing out of the repository with a parent-directory step once normalized, in either separator style, fails naming the row and the input, and one that climbs out and back inside passes; a sampling value outside sampled and monitored fails. For the sampling model: a sample size of 0, of 2.5 or a word fails; an empty or whitespace acceptance rule fails; a size without a rule, and a rule without a size, fail; a sampled case with neither is valid but not model-declared; a sampled case with a size of 5 and a non-empty rule is model-declared. An automated case carrying any of the declaration cells is an advisory. The template's example case is never judged, and it ships every key. Composed by the traceability check with no crossing declared and again beside one, a lifetime under the floor joins the always-on integrity class each time."
 tier = "Smoke"
-expected = "Satisfies SR-198's acceptance: observation cases defined by the one marker; omissions reported without failing; a lifetime under seven days, an input path outside the repository, an out-of-pair policy or a malformed sampling model fails naming the row; automated cases declare none."
+expected = "Satisfies SR-198's acceptance: observation cases defined by the one marker; omissions reported without failing; a lifetime under seven days, an input path outside the repository, an out-of-pair policy or a malformed sampling model fails naming the row; automated cases declare none; the rule applies whether or not a frame is declared and never judges the template's example case."
 automated = "Yes"
 evidence = "tests/test_assumption_rules.py"
 status = "Accepted"
@@ -2521,9 +2521,9 @@ phase = 6
 [test.TC-231]
 verifies = ["SR-199", "LLR-236"]
 level = "Integration"
-method = "Driven through the traceability check on a scaffold with records on disk, in a module registered as slow. An unparseable record file, one whose observed_at is not canonical UTC, one whose expiry precedes its observation, one with an empty provenance, a record naming an undeclared case, one naming an automated case, and one expiring later than its case allows, each fail the strict run naming the file. A leading-dot file is ignored. A well-formed record produces nothing."
+method = "Driven through the traceability check on a scaffold with records on disk, in a module registered as slow. An unparseable record file, one whose observation instant is not canonical UTC, one whose expiry precedes its observation, one with an empty provenance, one saved under a name other than its case's and instant's, a record naming an undeclared case, one naming an automated case, and one expiring later than its case allows, each fail the strict run naming the file. A record for a case declaring no lifetime fails the always-on integrity check naming the file, with no crossing declared and again beside one. A leading-dot file is ignored. A well-formed record produces nothing."
 tier = "Full"
-expected = "Satisfies SR-199's acceptance clause that a malformed or out-of-policy record found on disk fails the check."
+expected = "Satisfies SR-199's acceptance clause that a malformed or out-of-policy record found on disk fails the check, in the always-on integrity class whether or not the frame declares a crossing."
 automated = "Yes"
 evidence = "tests/test_observation_writer.py"
 status = "Accepted"
@@ -2532,9 +2532,9 @@ phase = 6
 [test.TC-233]
 verifies = ["SR-201", "LLR-238"]
 level = "Unit"
-method = "falsification_worklist called on in-memory rows. A falsified assumption cited by two requirements serving three needs, with two cases that can falsify it, lists each requirement, need and case exactly once. An active assumption with a failing latest record is listed as falsification evidence and its standing cell is unchanged. An active assumption with no failing record produces nothing. With the gate setting on, a falsified assumption is not listed a second time beside the boundary gate's failure."
+method = "The worklist rule called on in-memory rows. A falsified assumption cited by two requirements serving three needs, with two cases that can falsify it, lists each requirement, need and case exactly once. An active assumption with a failing latest record is listed as falsification evidence and its standing cell is unchanged. An active assumption with no failing record produces nothing. With the gate setting on, a falsified assumption is not listed a second time beside the boundary gate's failure. Composed with the observation results, a falsified assumption is listed beside a declared crossing and nothing is listed with none declared."
 tier = "Smoke"
-expected = "Satisfies SR-201's acceptance: the falsified assumption's requirements, needs and cases each listed once; a failing result reported without changing validity; no failure, no report."
+expected = "Satisfies SR-201's acceptance: the falsified assumption's requirements, needs and cases each listed once; a failing result reported without changing validity; no failure, no report; nothing listed where the frame declares no crossing."
 automated = "Yes"
 evidence = "tests/test_assumption_rules.py"
 status = "Accepted"
@@ -2543,11 +2543,11 @@ phase = 6
 [test.TC-234]
 verifies = ["SR-202", "LLR-239", "IF-217", "IF-220"]
 level = "Integration"
-method = "Driven on a real git repository, in a module registered as slow. An assumption with an accepted risk is accepted in an act; it reads covered. Amending a need it serves, then re-accepting that need in a later commit, still reads it unproven and names the need. Amending the assumption's own text reads it unproven. A failing record added in a commit after the acceptance act reads it unproven, whatever its observation timestamp says. After each of these, two restorations are checked separately: an act that re-accepts the assumption with its text unchanged re-binds the risk and it reads covered; a current passing observation for one of its cases restores nothing. Advancing the test clock by a year changes nothing. A shallow clone missing the acceptance act reads unproven with the reason stated."
+method = "Driven on a real git repository, in a module registered as slow. An assumption with an accepted risk is accepted in an act; it reads covered. Amending a need it serves, then re-accepting that need in a later commit, still reads it unproven and names the need. Amending the assumption's own text reads it unproven. A failing record added in a commit after the acceptance act reads it unproven, whatever its observation timestamp says. After each of these, two restorations are checked separately: an act that re-accepts the assumption with its text unchanged re-binds the risk and it reads covered; a current passing observation for one of its cases restores nothing. Advancing the test clock by a year changes nothing. A shallow clone missing the acceptance act reads unproven with the reason stated. Rewording the assumption's accepted risk and moving its status after the act leave it covered. Re-pointing a requirement away from a need it served at the act frees nothing: a later change to that need's own text still reads it unproven, naming the need. Composed with the observation results, an unproven risk is reported beside a declared crossing and not with none declared."
 tier = "Full"
-expected = "Satisfies SR-202's acceptance: the acceptance bound to the texts at acceptance; any later change, even one re-accepted on its own, reopens it naming the trigger; a reviewed re-acceptance restores it; a passing result does not; time alone never reopens it."
+expected = "Satisfies SR-202's acceptance: the acceptance bound to the texts at acceptance; any later change, even one re-accepted on its own, reopens it naming the trigger; a reviewed re-acceptance restores it; a passing result does not; time alone never reopens it; its status and its accepted risk bind nothing, the needs it served at the act stay bound, and an unproven risk is reported only where the frame declares a crossing."
 automated = "Yes"
-evidence = "tests/test_accepted_risk.py"
+evidence = "tests/test_accepted_risk.py; tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared"
 status = "Accepted"
 phase = 6
 
@@ -2653,11 +2653,11 @@ phase = 6
 [test.TC-244]
 verifies = ["SR-211", "LLR-250", "IF-208"]
 level = "Integration"
-method = "interface_bridge_findings driven through the traceability check. A boundary interface naming declared assumptions is bridged; one with a waiver is coincident; one with neither is one advisory naming it; one naming an undeclared assumption fails the strict run naming the interface. Beside an assumptions registry holding no real row, or no registry, nothing is judged: neither the one with neither cell nor one naming an undeclared assumption yields a finding. An internal interface, one with no from- or to-external tie-back, is not judged. A requirement-reference cell on an interface row is still refused by the existing retired-cell rule."
+method = "The bridging rule driven through the traceability check. A boundary interface naming declared assumptions is bridged; one with a waiver is coincident; one with neither is one advisory naming it; one naming an undeclared assumption fails the strict run naming the interface. Beside an assumptions registry holding no real row, or no registry, nothing is judged: neither the one with neither cell nor one naming an undeclared assumption yields a finding. An internal interface, one with no from- or to-external tie-back, is not judged. A requirement-reference cell on an interface row is still refused by the existing retired-cell rule. The template's example interface row ships the bridging cell, a list of assumption ids among the carrier converter's reference columns, and the coincident cell the requirement tier carries too. Composed by the checker with no crossing declared and again beside one, an interface naming an undeclared assumption joins the interface class and one with neither cell the warn pipe each time."
 tier = "Full"
-expected = "Satisfies SR-211's acceptance: bridged, coincident and neither classified as stated; an undeclared assumption fails naming the interface; internal interfaces out of scope; no requirement reference on the interface; nothing judged until the assumptions registry holds a real row."
+expected = "Satisfies SR-211's acceptance: bridged, coincident and neither classified as stated; an undeclared assumption fails naming the interface; internal interfaces out of scope; no requirement reference on the interface; nothing judged until the assumptions registry holds a real row; both cells shipped; the rule runs whether or not the frame declares a crossing."
 automated = "Yes"
-evidence = "tests/test_trace_interfaces.py"
+evidence = "tests/test_trace_interfaces.py; tests/test_assumption_rules.py::test_declaration_bridging_and_obstacle_rules_run_with_or_without_a_crossing"
 status = "Accepted"
 phase = 6
 
@@ -2675,9 +2675,9 @@ phase = 6
 [test.TC-246]
 verifies = ["SR-214", "LLR-252", "IF-208"]
 level = "Unit"
-method = "obstacle_hat_findings called with a roster: an assumption naming declared hats passes; one naming an unknown hat fails naming the assumption and the name; an empty cell produces nothing. Called with no roster: an assumption naming any hat fails naming it, and an empty cell still produces nothing."
+method = "The obstacle-perspective rule called with a roster: an assumption naming declared hats passes; one naming an unknown hat fails naming the assumption and the name; an empty cell produces nothing. Called with no roster: an assumption naming any hat fails naming it, and an empty cell still produces nothing. A perspective named only in the attribution cell is not read, and one declared there excuses no undeclared obstacle perspective. Composed by the traceability check with no crossing declared and again beside one, an undeclared perspective joins the dangling-hat class each time."
 tier = "Smoke"
-expected = "Satisfies SR-214's acceptance: declared perspectives pass, an undeclared one fails naming assumption and perspective, an empty cell reads as not recorded."
+expected = "Satisfies SR-214's acceptance: declared perspectives pass, an undeclared one fails naming assumption and perspective, an empty cell reads as not recorded; the attribution cell is not read; the rule runs whether or not the frame declares a crossing."
 automated = "Yes"
 evidence = "tests/test_assumption_rules.py; tests/test_trace_hats.py::test_the_checker_passes_an_obstacle_perspective_the_roster_declares; tests/test_trace_interfaces.py::test_an_obstacle_perspective_with_no_roster_fails_and_is_counted"
 status = "Accepted"

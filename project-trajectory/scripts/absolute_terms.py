@@ -86,18 +86,21 @@ Component: CMP-006
 Contracts: IF-252 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).
 
-Contract IF-252: the absolute-term rule surface `trace.py` imports. Rows in,
-    advisories out, and nothing else: no I/O, no git, no filesystem, no argv.
-    `absolute_advisories(needs, srs, llrs)` returns warn-only advisory strings,
-    one per row and scanned cell, each opening `<tier> <id> <cell> ` and naming
-    every unsuppressed absolute with the words that follow it; they never join a
-    failure set. `absolute_summary(advisories)` returns zero lines or one: the
-    console's count per tier, the list itself being the report's, whose section
-    `absolute_report_lines(advisories)` returns as lines. `absolutes(cell)`
-    returns one cell's unsuppressed `(term, context)` pairs, the tokenization and
-    predicate above. Needs are `spine_carrier.load_needs`' lower-case dicts keyed
-    `id`; requirement and design rows are the carrier's column-keyed dicts.
-    `ABSOLUTE_CELLS` is the tier matrix, and it has no test-case entry.
+Contract IF-252: request: the need, requirement and design rows; or the
+    advisories; or one cell's text; answer: one warn-only advisory per row and
+    scanned cell, each opening with the tier, the id and the cell and naming
+    each absolute over no closed domain with the words after it; the console's
+    one line counting them per tier, or none; the report's section listing
+    them, or a line saying there are none; or the cell's absolutes over no
+    closed domain, each a term with its context; with the scanned-cell matrix
+    per tier, which has no test-case tier
+
+IF-252 is `absolute_advisories(needs, srs, llrs)`,
+`absolute_summary(advisories)`, `absolute_report_lines(advisories)`,
+`absolutes(cell)` (the tokenization and predicate above) and `ABSOLUTE_CELLS`;
+the needs are `spine_carrier.load_needs`' rows. The rule is LLR-274's. Rows in,
+advisories out, and nothing else: no I/O, no git, no filesystem, no argv
+(pending the coordinator's ruling).
 """
 
 import re

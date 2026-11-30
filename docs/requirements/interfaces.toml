@@ -2133,7 +2133,15 @@ rationale = """The frame and need-tier rules are a pure join layer beside the co
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "gating: frame_system, stakeholder, need_source and mediation findings; advisory: the first two, sr_system_advisories; data: crossing_systems, source_documents"
+data = """
+request: the crossing rows; or the requirement rows with the
+crossings; or the needs with the stakeholder and entity rows; or the needs
+alone; or the needs with each source document's anchors, none for one that
+is not a file in the repository; or the entity rows; answer: the crossings'
+system failures and advisories; the mixed-system advisories; each crossing
+whose system is one of the pair, with that system; the stakeholder failures
+and advisories; the distinct documents the needs' sources name, sorted; the
+source failures; or the mediation failures"""
 version = "v1"
 status = "Drafted"
 notes = """source - frame_rules consumes NOTHING by design: rows in, findings out, with no I/O, no git and no filesystem, which is what lets every rule be driven on in-memory rows."""
@@ -2190,7 +2198,20 @@ rationale = """The assumption tier's rules are a pure join layer beside the fram
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-009"]
 channel = "call"
-data = "assumption_tier_findings -> (frame, integrity, advisories), its six rules and the two reach reports; data: da_citing_srs, classify_srs, reaching_parties"
+data = """
+request: the requirement, assumption, surrogate, entity and
+crossing rows; or the rows one rule of the tier reads alone; or the
+requirement rows; or the requirement and assumption rows; or, for the two
+reach reports, the assumption, requirement, need, stakeholder, entity,
+crossing and surrogate rows; or the need, stakeholder and entity rows;
+answer: the tier's frame failures, its integrity failures and its
+advisories; that rule's failures, its failures and advisories, or its
+advisories; each assumption the requirements cite, with the requirements
+citing it; each requirement's class, bridged, joint, coincident,
+unclassified or both, a requirement naming an undeclared assumption or
+sibling having none; the reach advisories and the need-frame gap
+advisories; or each need with the entities a crossing must belong to in
+order to reach it"""
 version = "v1"
 status = "Drafted"
 notes = """source - assumption_rules consumes nothing but the row vocabulary it reads from kitlib.spine: rows in, findings out, with no I/O, no git and no filesystem."""
@@ -2222,7 +2243,15 @@ rationale = "Every reader that asks whether a dial holds a rung - the loop's wri
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-008", "CMP-007"]
 channel = "call"
-data = "ACCEPTANCE_RUNGS, SPINE_ACCEPTANCE_RUNGS; rung_for -> rung|None; dial_from_config -> rung; dial_at -> rung; holds_under -> bool"
+data = """
+request: a registry's path, path stem or bare name; or a
+parsed policy; or a repository root with a revision, or none for the index;
+or a dial and a rung; answer: the registry's rung, or none when no map
+names it; the dial the policy declares, a rung or below the ladder, else
+the most-held rung; that dial for the revision's tree or the index, else
+the most-held rung; or whether the dial holds the rung for an operator;
+with the two rung maps, an off-spine registry's stem and a spine registry's
+path stem each to its rung"""
 version = "v1"
 status = "Drafted"
 notes = "source - authority consumes the ladder vocabulary and one git read: the dial of a named commit or of the index, read through the kit's git-or-None primitive, so no git, no repository and an unknown commit all read as the most-held rung. It prints nothing, and reads no spelling older than the current vocabulary: the vocabulary migrator rewrites one a repository stores."
@@ -2232,7 +2261,23 @@ rationale = """Which status cells and copied acceptance text a delta moves, and 
 owner = "CMP-006"
 requestors = ["CMP-008", "CMP-007", "CMP-006"]
 channel = "call"
-data = "status moves; held_status_lines; held_status_refusal; HELD_TIERS; HELD_PATHS; registry_held; held_claims; held_acceptance_lines; commit_held_acceptance_lines; marked_refusal"
+data = """
+request: a repository root with a base tree, a head tree or
+none for the index, and optionally the registry paths to read; or a root
+with a merge's parents; or a root alone; or a root with one commit; or a
+dial with status moves; or a dial with a registry; or two sides' live and
+copy rows by registry and id column, with which registries are held; or a
+root with base trees, a head tree or none for the index, and a dial; or a
+root with one commit, for its claims; or a root with a base, a head, a dial
+and the registry paths; answer: each status move as its registry, its row
+id and the values before and after, an absent side empty; the merge
+result's own moves; the moves of the commit in progress; one commit's moves
+against its first parent; one line per held move; the refusal joining them,
+or none; whether the dial holds the registry; each acceptance claim keyed
+by row, registry and id column, of kind a or b; one line per held claim;
+one line per held claim of that commit; or the marked arm's refusal, or
+none; with the held tiers and the carriers the rule reads, live and under
+the record"""
 version = "v1"
 status = "Drafted"
 notes = "A delta git cannot read is an empty list, the status-move readers' degrade; a registry side that does not parse is one move naming the registry, never an empty delta, so an unreadable change is refused where the rung is held. The needs file is shared by a spine tier and an off-spine one: the off-spine walk reads its stakeholder tier alone and the spine walk its needs, so each row is reported once. A delta git cannot read is a refusal rather than an empty claim where the lane rule reads it; a registry side that does not parse is a refusal naming the registry. A held claim is evaluated against every parent, so a refresh merge carrying trunk acceptance makes no lane claim."
@@ -2279,7 +2324,13 @@ rationale = """An observation test case's declaration is judged by the same pure
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-008", "CMP-009"]
 channel = "call"
-data = "observation_tc_findings -> (failures, advisories); data: is_observation_tc, sampling_model_declared, input_escape, input_path"
+data = """
+request: the test-case rows; or one test case; or one declared
+input; answer: the declaration failures and advisories, each naming its
+row; whether the case is an observation case, or whether it declares a
+sampling model; why the input names a path outside the repository, or none;
+or the repository-relative path an input inside it names, or none for one
+outside"""
 version = "v1"
 status = "Drafted"
 notes = """source - the declaration rules read the test-case rows and the two constants kitlib.spine declares for them, with no I/O, no git and no filesystem."""
@@ -2289,7 +2340,9 @@ rationale = """An assumption's citing requirements are derived in one place and 
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-008"]
 channel = "call"
-data = "da_citing_srs(srs) -> {assumption id: [requirement ids]}"
+data = """
+request: the requirement rows; answer: each assumption the
+rows cite, with the requirements citing it"""
 version = "v1"
 status = "Drafted"
 notes = """source - the derivation reads requirement rows alone, with no I/O; the stage derivation places an assumption-only test case by it and the census counts assumption evidence by it."""
@@ -2299,7 +2352,11 @@ rationale = """Two of the assumption tier's rules resolve a cell against another
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "interface_bridge_findings -> (failures, advisories); obstacle_hat_findings -> failures"
+data = """
+request: the interface and assumption rows; or the assumption
+rows with the roster's perspective names, none where there is no roster;
+answer: the bridging failures and advisories; or the obstacle-perspective
+failures"""
 version = "v1"
 status = "Drafted"
 notes = """source - assumption_rules consumes nothing but the row vocabulary it reads from kitlib.spine: rows in, findings out, with no I/O, no git and no filesystem."""
@@ -2329,7 +2386,19 @@ rationale = """The observation records are judged, and turned into a falsificati
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "observation_evidence_findings -> (integrity, advisories); record_policy_problem, falsification_worklist, accepted_risk_state"
+data = """
+request: the requirement, assumption, test-case and need rows,
+the crossings, the observation records and record files already read, each
+assumption's acceptance view and whether the assumption gate is on; or a
+case, its row or none, with one record's observation and expiry instants;
+or the records, the record files and the test cases; or the assumption,
+requirement and test-case rows with the records and whether the gate is on;
+or one assumption with its acceptance view, the needs, the test cases and
+the records; answer: the integrity failures and the advisories; why the
+case does not allow the record, or none; the record failures, each naming
+its file; the falsification worklist's lines; or the accepted risk's
+reading, covered, or unproven with its reasons, none when the assumption
+records no accepted risk"""
 version = "v1"
 status = "Drafted"
 notes = """The rules read no file, no clock and no git: the records and each accepted risk's act arrive already read. No evidence level is derived: an assumption carries none. The writer reads the one policy rule, record_policy_problem, so its refusal and the checker's finding are one statement."""
@@ -2369,7 +2438,16 @@ rationale = """An assumption is accepted for what it lets the requirements claim
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "assumption_chain(da_id, reg) -> {id, kind, row, citing, needs, landing, cases, falsifier, surrogate} or {id, kind, row, emulates, named_by}, or None"
+data = """
+request: an assumption or surrogate id and the rows already
+read, the requirements, needs, assumptions, surrogates, entities, crossings
+and test cases, a kind not given reading as none; answer: for an
+assumption, its row, its citing requirements each with id, title and text,
+its needs each with id and text, each landing crossing with its entity and
+the entity's name, the cases that can falsify it, its falsifier and, for a
+fidelity assumption, its surrogate's chain; for a surrogate, its row, the
+entities it emulates each with id and name, and the assumptions naming it
+each with id and text; or none for an id the rows do not declare"""
 version = "v1"
 status = "Drafted"
 notes = """Rows in, one dict out, with no I/O: the brief reads the registries once and hands them in. No result is read and no evidence level is shown: cases lists the test cases that can falsify the assumption."""
@@ -2442,7 +2520,22 @@ rationale = """Whether a requirement's argument holds is a join across rows the 
 owner = "CMP-006"
 requestors = ["CMP-007"]
 channel = "call"
-data = "boundary_gate_findings(srs, das, surs, reach, have_frame) · reach_gaps(...) -> {DA id: [reasons]} · crossing_gate_findings(srs, das, bifs) · interface_form_gate_findings(srs, ifs, llrs, homes, index, tcs) · if_reached_srs(ifs, llrs, homes, index, tcs) · module_srs(llrs, index) · release_gate_findings(das, srs, risks) -> [finding]"
+data = """
+request: the requirement, assumption and surrogate rows, each
+assumption's reach reasons and whether a frame is declared; or, for the
+reach reasons, the assumption, requirement, need, stakeholder, entity,
+crossing and surrogate rows; or the requirement and assumption rows with
+the crossings; or the requirement, interface and design rows, each
+interface's body file, none where no source is scanned, the back-link index
+and the test cases; or the design rows and the back-link index; or the
+assumption and requirement rows with each assumption's accepted-risk
+reading; or reach-caused lines, the stakeholder rows and what the lines
+count; answer: the boundary gate's findings; each assumption the reach
+check reports, with its reasons; the boundary arm's findings; the
+architecture arm's findings, or each boundary interface with the
+requirements it reaches; each realizing file with its requirements; the
+release gate's findings; or the lines, or one count line in their place
+while no stakeholder is agreed"""
 version = "v1"
 status = "Drafted"
 notes = """Rows and derived readings in, finding strings out, with no I/O. The relation between a boundary interface and the requirements it reaches is derived through its owner's design rows and never recorded on the interface."""
@@ -2508,7 +2601,15 @@ rationale = """The absolute-term rule carries its own vocabulary tables and toke
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "advisory: absolute_advisories(needs, srs, llrs), one per row and cell; absolute_summary and absolute_report_lines; absolutes(cell); ABSOLUTE_CELLS"
+data = """
+request: the need, requirement and design rows; or the
+advisories; or one cell's text; answer: one warn-only advisory per row and
+scanned cell, each opening with the tier, the id and the cell and naming
+each absolute over no closed domain with the words after it; the console's
+one line counting them per tier, or none; the report's section listing
+them, or a line saying there are none; or the cell's absolutes over no
+closed domain, each a term with its context; with the scanned-cell matrix
+per tier, which has no test-case tier"""
 version = "v1"
 status = "Drafted"
 notes = """source - absolute_terms consumes NOTHING by design: rows in, advisories out, with no I/O, no git and no filesystem, reading only the waiver marker the text rules declare."""
@@ -3075,7 +3176,11 @@ rationale = """A credential class is one decision with two sides, whether the co
 owner = "CMP-006"
 requestors = ["CMP-007", "CMP-008"]
 channel = "call"
-data = "SECRET_CLASSES: SecretClass(name, scan_pattern, redact_pattern) per credential class; SECRET_CLASSES_BY_NAME"
+data = """
+request: none, the table is read as data; answer: one entry
+per credential class, each its name, the pattern the commit floor scans for
+and the pattern the transcript redactor removes, either absent where that
+side leaves the class alone, and a lookup from each name to its entry"""
 version = "v1"
 status = "Drafted"
 notes = """source - pure data over re and typing with no sibling import, so the scaffolder may import it too. The requestors keep their public names (KEY_RE, TOKEN_RES, _SECRET_RES) as views built from the table."""
