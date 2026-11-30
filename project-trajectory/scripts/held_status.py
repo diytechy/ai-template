@@ -43,11 +43,6 @@ the merge slot's lane-commit walk), `marked_refusal(root, base, head, dial,
 paths)` and `HELD_PATHS`. The history check's moves are LLR-249's; the refusal
 and the held-rung rule LLR-246's. Each held claim's line names the tree, the
 row, its rung and the dial.
-
-Pending slice 4 (LLR-246): a delta git cannot read is `[]`; a list git cannot
-produce and a search git cannot run are lines naming them; a base side that
-fails counts every accepting row as a claim; and the marked arm's refusal has
-no exception.
 """
 
 import functools

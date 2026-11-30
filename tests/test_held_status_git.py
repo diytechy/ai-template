@@ -956,6 +956,89 @@ def test_a_handback_commit_outside_a_lane_refuses_a_held_status_move(
     assert _rev(wt, "HEAD") == tip  # nothing committed
 
 
+def _no_git(*_args, **_kwargs):
+    """Git answering nothing: the failure, injected."""
+    return None
+
+
+def test_a_verdict_search_git_cannot_run_is_a_line_naming_the_row(
+    tmp_path, monkeypatch
+):
+    """A held CLARITY re-acceptance bound to its exact text, admitted while
+    git can search for its verdict's binding, is refused by the lane rule on a
+    line naming the search and the row once the search cannot run. Witness: a
+    rule reading a failed search as an empty one would name the claim instead,
+    and one reading it as a match would admit the act.
+
+    Implements: TC-241
+    """
+    root = _clarity_lane(
+        tmp_path,
+        monkeypatch,
+        ("WI-401: amend SN-001", _amend()),
+        ("WI-401: the verdict", _bound_verdict()),
+        ("WI-401: re-accept SN-001", _reaccept()),
+    )
+    commit = _rev(root, "wi-401~1")
+    assert _rider_lines(root, commit) == ""
+    monkeypatch.setattr(held_status._kitgit, "grep_files", _no_git)
+    lines = _rider_lines(root, commit)
+    assert "git cannot search docs/reviews for the verdict binding SN-001" in lines, (
+        lines
+    )
+    assert "claims acceptance" not in lines, lines
+
+
+def test_a_base_side_that_does_not_parse_counts_every_accepting_row_as_a_claim(
+    tmp_path, monkeypatch
+):
+    """A commit whose parent's needs file does not parse is judged against a
+    base read as holding no rows: SN-001, accepted on trunk and unchanged by
+    the commit's tree, counts as a claim, while the Drafted SN-002 does not.
+    Witness: a rule passing over a base it cannot read would find no claim.
+
+    Implements: TC-241
+    """
+    root = _trunk(tmp_path, monkeypatch, needs=ACCEPTED)
+    _git(root, "checkout", "-q", "-b", "lane")
+    _unparseable(root)
+    _commit(root, "lane: break the needs file", when=T_CODE)
+    _write_needs(root, ACCEPTED)
+    _commit(root, "lane: mend it", when=T_LATER)
+    lines = _rider_lines(root, _rev(root, "HEAD"))
+    _assert_named_by_rule(lines, "SN-001", NEEDS_RUNG)
+    assert "its Status moved into acceptance" in lines, lines
+    assert "SN-002" not in lines, lines
+
+
+def test_the_marked_arm_refuses_a_bound_CLARITY_reacceptance_the_lane_rule_admits(
+    tmp_path, monkeypatch
+):
+    """Under the loop marker outside a lane, a staged CLARITY re-acceptance of
+    the held SN-001, its verdict binding the exact text, is refused by the hook
+    step naming the row, its rung and the dial, while the lane rule admits the
+    same staged tree: the marked arm grants no exception. Witness: a marked arm
+    applying the lane rule's exception would pass it.
+
+    Implements: TC-241
+    """
+    root = _trunk(tmp_path, monkeypatch, needs=ACCEPTED)
+    rows = _with(ACCEPTED, "SN-001", need="a team can use the kit")
+    _write_needs(root, rows)
+    need = _parsed_need(rows, "SN-001")
+    ids = {"SN-001": ar.accepted_text_digest(NEEDS, "SN-ID", need)}
+    _verdict(root, "amendment", ["SN-001"], identities=ids)
+    snap.copy_live(root, reaccepts=frozenset({"SN-001"}), verdict=VERDICT)
+    _git(root, "add", "-A")
+    lane_rule = held_status.held_acceptance_lines(root, ["HEAD"], None, DIAL)
+    assert lane_rule == [], lane_rule
+    monkeypatch.setenv(MARK, SESSION)
+    proc = run_py(STEP, cwd=root)
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 1, out
+    _assert_named_by_rule(out, "SN-001", NEEDS_RUNG)
+
+
 @pytest.mark.parametrize(
     "cell",
     [

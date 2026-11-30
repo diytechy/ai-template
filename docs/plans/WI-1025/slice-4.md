@@ -4633,6 +4633,185 @@ restored in the same process):
   the hook cannot read), the test's four cases unchanged; each still fails
   against its breakage (the rows above, rerun after the change).
 
+## 9. Group 8: the held-status refusal
+
+### 9.1 The bodies
+
+No body is migrated in this group: its clauses, held as docstring prose since slice 3, are classed in 9.2 with LLR-246's table.
+
+### 9.2 Group 8's rows and cases
+
+No body is migrated in this group: IF-196's body went in slice 3 (group 7). The
+coordinator's ruling on slice 3's section 18.1, item 3 (section 22, ruling 4)
+gives IF-196 a `constrains` link from LLR-246 (the builder adds it to LLR-246's
+`constrains` cell: a routed traced change the sitting judges) and states in
+LLR-246 the four clauses slice 3 held in the held-status module's docstring as
+"Pending slice 4 (LLR-246)". That paragraph is removed from the docstring: the
+paragraph above it already says the refusal and the held-rung rule are
+LLR-246's.
+
+| Clause (held as docstring prose) | Class | Disposition |
+|---|---|---|
+| "a delta git cannot read is `[]`;" | B | A-N, LLR-246 gains "and a delta git cannot read is reported as no move"; driven by `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move`; breakage: the off-spine move walk reports a move when git cannot answer |
+| "a list git cannot produce and a search git cannot run are lines naming them;" | B | A-N, LLR-246 gains "A changed-path list git cannot produce, and a search git cannot run for a verdict's binding, each yield a refusal line naming the base or the row."; driven by `tests/test_held_status.py::test_a_list_git_cannot_produce_is_a_line_naming_its_base` and `tests/test_held_status_git.py::test_a_verdict_search_git_cannot_run_is_a_line_naming_the_row`; breakages: the listing failure gives no line; a failed verdict search reads as no binding |
+| "a base side that fails counts every accepting row as a claim;" | B | A-N, LLR-246 gains "while a base side that cannot be read or does not parse reads as holding no rows, so every acceptance-claiming row of the side judged counts as a claim against it"; driven by `tests/test_held_status_git.py::test_a_base_side_that_does_not_parse_counts_every_accepting_row_as_a_claim`; breakage: a failed base side reads as the judged side |
+| "and the marked arm's refusal has no exception." | B | A-N, LLR-246 gains "the marked arm grants no exception and refuses every held copy claim, a CLARITY re-acceptance bound to its judged text included", and its clause granting the exception to every held claim is corrected to the arms (MEANING, below); driven by `tests/test_held_status_git.py::test_the_marked_arm_refuses_a_bound_CLARITY_reacceptance_the_lane_rule_admits`; breakage: the marked arm applies the lane rule's exception |
+
+**LLR-246** (MEANING; detail 3,378 to 3,738 characters: over 2,000; it gains
+IF-196 in its `constrains` cell). Rewritten whole in contract voice, every code
+name scrubbed (the two call signatures, the rung maps' module path and the
+coordinator's re-export, the dial reader, the working-tree reader, the loop
+refusal's composition, the claim's, the mint's, the bookkeeping commit's, the
+residue writer's and the telemetry writer's function names, the step's name,
+and git's two plumbing command names), each clause kept. It gains the four
+clauses above. **Corrected (MEANING):** the row said "A held claim is refused
+unless it is a copy claim whose live Status is unchanged and accepting on both
+sides, equals its copy at the commit, and has an accepted CLARITY amendment
+verdict binding its equal accepted-text digest", granting the exception to
+every held claim. The code grants it at landing alone: the lane rule (the
+merge slot's lane-commit walk, which an admitted squash runs too, and a
+non-admitted squash's one-commit reading of its index) asks the exception of
+each copy claim, while the marked arm (the hook step's judgement of a commit
+made under the loop marker outside a claimed lane, and every loop writer's)
+appends every held copy claim with no exception. The clause now reads "At
+landing a held claim is refused unless ...; the marked arm grants no exception
+and refuses every held copy claim, a CLARITY re-acceptance bound to its judged
+text included", and the dial sentence defines the marked arm on first use.
+Its parents agree: SR-208 grants the exception only to "a lane's acceptance
+claim" and refuses a marked autonomous commit outside a lane that "makes a
+held acceptance claim" with none; SR-228 limits a held re-acceptance to a
+CLARITY verdict and grants no path. One cut (CLARITY): "(re-exported by
+agent_common as ACCEPTANCE_RUNGS)", how the coordinator module shares the one
+table (a fact about this repository's code; its test still pins it). Clause to
+test (TC-241; `tests/test_integrate_admission.py` module-tagged by TC-241,
+`tests/test_held_status.py` and `tests/test_held_status_git.py` function-tagged,
+two `tests/test_loop_provenance.py` nodes in its evidence):
+
+| Clause | Test |
+|---|---|
+| the status-move reading reports every change to an off-spine status cell between two trees | `tests/test_integrate_admission.py::test_the_claim_writer_refuses_a_tree_carrying_a_held_status_change` (the tree the claim is about to commit against HEAD) |
+| or between a base and the index | `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` |
+| a row added or removed with a status included | `tests/test_held_status_git.py::test_a_marked_commit_adding_or_removing_a_held_status_row_is_refused` |
+| the needs file is read for its stakeholder tier | `tests/test_integrate_admission.py::test_a_stakeholder_status_is_held_at_the_needs_rung` |
+| a delta git cannot read is reported as no move (new) | `tests/test_held_status.py::test_a_delta_git_cannot_read_is_no_status_move` (new) |
+| the refusal names each move whose registry's rung the dial holds | `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` (registry, row and rung named); `tests/test_held_status_git.py::test_a_marked_held_SN_demotion_outside_a_lane_is_refused` |
+| the rung maps place the assumptions registry at DevStg-Boundary | `tests/test_loop_provenance.py::test_the_rung_map_names_every_off_spine_status_registry` |
+| and the needs file, needs and stakeholders alike, at DevStg-Needs | `tests/test_held_status_git.py::test_a_lane_accepting_a_held_SN_with_its_copy_is_refused` (a need at DevStg-Needs); `tests/test_integrate_admission.py::test_a_stakeholder_status_is_held_at_the_needs_rung` (a stakeholder at DevStg-Needs, released below it) |
+| an unmapped registry reads held | `tests/test_held_status.py::test_an_unmapped_registry_is_held`; `tests/test_integrate_admission.py::test_a_registry_missing_from_the_rung_map_is_held` |
+| every live judgement reads the dial committed in a named tree, or staged in the index | `tests/test_loop_provenance.py::test_the_live_dial_reads_the_current_spelling_silently_from_a_chosen_tree` (a chosen commit, HEAD, and the index) |
+| reading it as the acceptance level's working-tree reader does | same test (the working-tree reader gives the same rung) |
+| an absent or unrecognised dial as the most-held rung | same test (the retired ordinal, key and enum, an unrecognised value, no policy); `tests/test_integrate_admission.py::test_the_pre_commit_step_holds_a_retired_dial_as_the_writers_do` |
+| printing nothing | same two tests (nothing on either stream; no RETIRED line) |
+| no live judgement reads the working file | `tests/test_integrate_admission.py::test_the_writers_and_the_slot_read_the_committed_dial_not_the_working_file` |
+| every loop writer, under the loop marker, runs the refusal on the exact tree it is about to commit, immediately before it commits | `tests/test_held_status_git.py::test_each_loop_writer_outside_a_lane_refuses_a_held_acceptance` (claim, mint, telemetry; HEAD unchanged) |
+| against the dial committed on trunk | same test, and `tests/test_held_status_git.py::test_a_handback_commit_outside_a_lane_refuses_a_held_status_move` (the trunk's committed dial) |
+| the claim and the mint each commit through the one bookkeeping commit, which checks after writing the tree and before committing it | `tests/test_integrate_admission.py::test_the_claim_writer_refuses_a_tree_carrying_a_held_status_change`; `tests/test_integrate_admission.py::test_the_mint_writer_refuses_a_tree_carrying_a_held_status_change` (each refuses the tree it wrote, HEAD unchanged, its own write restored) |
+| against the dial committed in the commit's parent | `tests/test_integrate_admission.py::test_the_writers_and_the_slot_read_the_committed_dial_not_the_working_file` (the claim) |
+| every handback commit, the residue writer's included | `tests/test_held_status_git.py::test_a_handback_commit_outside_a_lane_refuses_a_held_status_move` (the handback writers' one commit, which the residue writer commits through) |
+| and the telemetry commit | `tests/test_integrate_admission.py::test_the_telemetry_writer_refuses_a_tree_carrying_a_held_status_change`; `tests/test_held_status_git.py::test_each_loop_writer_outside_a_lane_refuses_a_held_acceptance[telemetry]` |
+| the refusal fires only outside a claimed lane: a handback commit inside a lane passes, its lane judged at landing | `tests/test_held_status_git.py::test_a_marked_commit_inside_a_lane_passes_at_commit_and_is_judged_at_landing` |
+| a step in the pre-commit hook's failing set | `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` (the hook's failing-set line) |
+| judges a squash landing by its lane commits | `tests/test_held_status_git.py::test_a_squash_landing_is_judged_by_its_lane_commits` |
+| armed when the loop marker is set outside a claimed lane, judges a session commit through the hook, the index against the dial committed at HEAD | `tests/test_held_status_git.py::test_the_same_commit_marked_is_refused_by_the_hook_step`; `tests/test_integrate_admission.py::test_the_held_status_pre_commit_step_judges_only_a_marked_commit` |
+| during a merge, the staged result against its first parent, less each status a merged side already carries | `tests/test_integrate_admission.py::test_the_held_status_step_judges_a_merge_by_what_neither_side_had` |
+| a person's commit with no loop marker, other than a squash landing, is not judged where it is made | `tests/test_held_status_git.py::test_an_unmarked_plain_trunk_commit_accepting_a_held_row_passes`; `tests/test_held_status_git.py::test_a_squash_landing_is_judged_by_its_lane_commits[unmarked]` |
+| every lane is judged at landing | `tests/test_held_status_git.py::test_loop_coordinator_and_reclaimed_lanes_are_judged_alike`; `tests/test_integrate_admission.py::test_a_person_s_own_lane_is_judged_like_any_other` |
+| a held acceptance claim: a live status move into acceptance, a born-accepted row | `tests/test_held_status.py::test_a_live_flip_into_acceptance_is_a_claim` |
+| an acceptance-cell or Status movement in its copy, or a copied accepted row's retirement | `tests/test_held_status.py::test_a_copy_entry_move_or_retirement_is_a_claim`; `tests/test_held_status_git.py::test_a_held_retirement_is_refused` |
+| a claim only when present against every parent | `tests/test_held_status_git.py::test_a_refresh_merge_carrying_trunks_acceptances_lands` |
+| the held set is every tier of the snapshotted registries, an unmapped registry held | `tests/test_held_status.py::test_HELD_TIERS_equals_the_snapshotted_tiers`; `tests/test_held_status.py::test_an_unmapped_registry_is_held` |
+| the lane rule judges each lane commit after the parent-first rule | `tests/test_held_status.py::test_the_rule_rides_the_lane_commit_walk` |
+| the merge slot and an admitted squash both run it | `tests/test_held_status_git.py::test_a_lane_accepting_a_held_SN_with_its_copy_is_refused`; `tests/test_held_status_git.py::test_a_squash_landing_is_judged_by_its_lane_commits` |
+| a non-admitted squash judges its index as one lane commit | `tests/test_held_status_git.py::test_a_squash_not_admitted_is_judged_as_one_commit` |
+| the dial at trunk HEAD for a landing | `tests/test_integrate_admission.py::test_the_writers_and_the_slot_read_the_committed_dial_not_the_working_file` (the slot) |
+| and at the commit's parent for the marked arm | `tests/test_integrate_admission.py::test_the_pre_commit_step_holds_a_retired_dial_as_the_writers_do` (the dial committed at HEAD, the commit's parent) |
+| at landing, the exception: a copy claim | `tests/test_held_status_git.py::test_a_held_CLARITY_reacceptance_bound_to_the_exact_text_lands`; `tests/test_held_status_git.py::test_a_held_CLARITY_act_carrying_an_edited_Drafted_sibling_lands` |
+| whose live Status is unchanged and accepting on both sides | `tests/test_held_status_git.py::test_a_first_draft_under_a_bound_CLARITY_verdict_is_no_exception` |
+| equal to its copy at the commit | `tests/test_held_status_git.py::test_a_copy_unequal_to_its_live_row_is_no_exception` |
+| with an accepted CLARITY amendment verdict | `tests/test_held_status_git.py::test_an_unrecorded_or_unruled_CLARITY_binding_is_no_exception` (failed and pending outcomes, another row ruled); `tests/test_held_status_git.py::test_an_absent_or_unreadable_CLARITY_verdict_is_no_exception` |
+| binding its equal accepted-text digest | `tests/test_held_status_git.py::test_held_text_changed_after_its_CLARITY_verdict_is_refused_at_the_slot`; `tests/test_held_status_git.py::test_a_binding_with_no_identity_cell_is_refused` |
+| the marked arm grants no exception, refusing a bound CLARITY re-acceptance (new) | `tests/test_held_status_git.py::test_the_marked_arm_refuses_a_bound_CLARITY_reacceptance_the_lane_rule_admits` (new) |
+| an unreadable or unparseable live registry or copy on the side judged yields a refusal naming it | `tests/test_held_status_git.py::test_an_unreadable_or_unparseable_registry_or_copy_is_refused_by_name` |
+| a base side that cannot be read or does not parse reads as no rows, every acceptance-claiming row a claim (new) | `tests/test_held_status_git.py::test_a_base_side_that_does_not_parse_counts_every_accepting_row_as_a_claim` (new; the Drafted row is not) |
+| a changed-path list git cannot produce is a line naming the base (new) | `tests/test_held_status.py::test_a_list_git_cannot_produce_is_a_line_naming_its_base` (new; the lane rule's line, and the marked arm refusing on it) |
+| a search git cannot run for a verdict's binding is a line naming the row (new) | `tests/test_held_status_git.py::test_a_verdict_search_git_cannot_run_is_a_line_naming_the_row` (new) |
+| the merge slot runs no separate held-status rung for loop lanes | `tests/test_held_status.py::test_the_slot_no_longer_runs_a_loop_lane_held_status_rung` |
+| under the loop marker, a commit outside a claimed lane, other than a squash landing, is refused when it moves a held status | `tests/test_held_status_git.py::test_a_marked_held_SN_demotion_outside_a_lane_is_refused`; `tests/test_held_status_git.py::test_a_marked_commit_adding_or_removing_a_held_status_row_is_refused` |
+| or makes a held acceptance claim | `tests/test_held_status_git.py::test_the_same_commit_marked_is_refused_by_the_hook_step`; `tests/test_held_status_git.py::test_each_loop_writer_outside_a_lane_refuses_a_held_acceptance` |
+| a marked commit inside a lane is judged at landing | `tests/test_held_status_git.py::test_a_marked_commit_inside_a_lane_passes_at_commit_and_is_judged_at_landing` |
+| an unmarked plain trunk commit is not judged | `tests/test_held_status_git.py::test_an_unmarked_plain_trunk_commit_accepting_a_held_row_passes` |
+| a row tagged both MEANING and CLARITY reads MEANING | `tests/test_held_status_git.py::test_an_unrecorded_or_unruled_CLARITY_binding_is_no_exception[ruled MEANING then CLARITY]` and `[ruled CLARITY then MEANING]` |
+| a MEANING+BLESS ruling is no exception | `tests/test_held_status_git.py::test_a_held_MEANING_BLESS_reacceptance_is_refused` |
+
+Every clause is driven; none is brought back. The five new tests carry
+TC-241's function tag, as both modules' TC-241 tests do.
+
+**Cases amended** (text only, `Accepted`): **TC-241**'s method (2,086 to
+2,748 characters) gains the four new clauses as driven (a base side whose
+needs file does not parse read as holding no rows, an accepted need then a
+claim and a Drafted one not; a delta git cannot read reporting no move; a list
+git cannot produce and a verdict search git cannot run each a line naming the
+base or the row, the marked arm refusing on the listing line) and the marked
+arm refusing a staged CLARITY re-acceptance bound to its exact text that the
+lane rule admits on the same tree. Its expected (839 to 1,346) corrects "A
+held claim is refused unless ..." to the arms, as LLR-246 now reads, and
+states the base side, the unread delta, the listing and the search. It names
+no code. It states no clause another row owns.
+
+### 9.3 Group 8's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the off-spine move walk reports a move when git cannot answer | `test_a_delta_git_cannot_read_is_no_status_move` | `AssertionError: assert [{'registry':... 'after': ''}] == []` | 1 failed in 0.31s |
+| a changed-path list git cannot produce gives no line | `test_a_list_git_cannot_produce_is_a_line_naming_its_base` | `AssertionError: []` | 1 failed in 0.29s |
+| a verdict search git cannot run reads as no binding | `test_a_verdict_search_git_cannot_run_is_a_line_naming_the_row` | `AssertionError: commit b056f26a9f: stakeholder-needs SN-001 claims acceptance on a held rung (DevStg-Needs; operator_accepts_through = DevStg-Release)` | 1 failed in 17.58s |
+| a base side that fails reads as the judged side | `test_a_base_side_that_does_not_parse_counts_every_accepting_row_as_a_claim` | `AssertionError: ('SN-001', '')` | 1 failed in 9.45s |
+| the marked arm applies the lane rule's exception | `test_the_marked_arm_refuses_a_bound_CLARITY_reacceptance_the_lane_rule_admits` | `AssertionError:` | 1 failed in 15.70s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 8 commit" -->
+
+### 9.4 Group 8's items for the coordinator
+
+- **The constrains link to add (builder):** LLR-246 gains IF-196 in its
+  `constrains` cell (IF-196 stays constrained by LLR-249 as well). A routed
+  traced change, owed to the sitting with the row.
+- **The docstring edit (builder):** the held-status module's "Pending slice 4
+  (LLR-246): ..." paragraph is removed (DOCSTRING_EDITS); the paragraph above
+  it already names LLR-246 as the refusal's row. No test pins it, the module
+  builds no help text, and the line-number pin (`tests/test_generated_newlines.py`)
+  is in another file.
+- **MEANING correction:** LLR-246's exception clause, as above; TC-241's
+  expected likewise. Both now agree with SR-208, which grants the exception to
+  a lane's claim only.
+- **CLARITY cut:** "(re-exported by agent_common as ACCEPTANCE_RUNGS)" (how the
+  coordinator module shares the one table: a fact about this repository's code).
+- **Judgement, SR-208 (the sitting's lesson):** the new "a delta git cannot read
+  is reported as no move" is a fail-open of the status-move reading; SR-208
+  states no git-failure condition. In the marked arm the same failure is
+  refused by the claim half's listing line (both halves list the same diff
+  against the same base), so a commit is not admitted by it in practice, but no
+  code ties the two reads together. No SR amendment proposed; the coordinator
+  may prefer the move half to fail closed (a code change) or SR-208 to say so.
+  The other three new clauses refuse more (the base side, the two lines) or
+  follow SR-208 (the marked arm's no exception), so none narrows a parent.
+- **D7:** none. **X:** none. **Brought back:** none. **E rows touched:** none.
+- **Found, not fixed:** (1) The handback writers read the dial committed at the
+  trunk checkout's HEAD, while LLR-246 also says the marked arm reads the dial
+  at the commit's parent; the two agree when the handback's worktree is cut
+  from trunk's HEAD, as every test's is, and the row states both as it did
+  before. (2) The held-status module's move refusal (`held_status_refusal`)
+  has no caller in the kit's scripts, only an export list in a test; the marked
+  arm composes the same per-move lines itself. (3) A row entering its copy
+  accepted is a copy claim in the code; LLR-246 reads it as "a Status movement
+  in its copy" (from absent), unchanged.
+- **Pins:** none. No test reads LLR-246's or TC-241's text, the removed
+  paragraph, or an interface cell of IF-196.
+- **Smoke:** the two in-process tests join the smoke tier (+2);
+  `tests/test_held_status_git.py` is in `SLOW_MODULES` (+3 outside it).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.
