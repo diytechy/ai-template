@@ -175,6 +175,29 @@ def test_a_merge_in_progress_is_judged_against_both_parents(tmp_path, monkeypatc
     )
     contract_home.staged_handover_lines(root)
     assert len(seen) == 1 and len(seen[0]) == 2, seen
+    # The merge commit, once made, is judged against both its parents too.
+    fixture_commit(root, "the merge")
+    contract_home.commit_lines(root, fixture_git(root, "rev-parse", "HEAD"))
+    assert len(seen) == 2 and len(seen[1]) == 2, seen
+
+
+def test_an_index_with_no_commit_yet_is_not_judged(tmp_path):
+    """Implements: TC-693"""
+    root = tmp_path / "repo"
+    root.mkdir()
+    fixture_git(root, "init", "-q", "-b", "main")
+    fixture_git(root, "config", "core.autocrlf", "false")
+    # A stale cell, staged with no parent to judge it against.
+    _stage(
+        root,
+        {
+            "docs/stack.ini": STACK,
+            "docs/requirements/components.toml": COMPONENTS,
+            REG: _row("IF-001", "x y"),
+            "scripts/a.py": _mod({"IF-001": "x z"}),
+        },
+    )
+    assert contract_home.staged_handover_lines(root) == []
 
 
 def test_a_change_list_git_cannot_produce_is_a_refusal_naming_it(tmp_path, monkeypatch):

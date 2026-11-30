@@ -110,6 +110,23 @@ def test_the_reader_takes_the_row_until_one_file_states_the_body(tmp_path):
         "our reading of git's staged diff.", "scripts/b.py"
     )
     assert found["IF-005"] == Contract(None, None)
+    # A body runs to the next opener with no blank line between, or to the
+    # end of its header, and holds its own lines alone.
+    _repo(
+        tmp_path / "extent",
+        {
+            "scripts/d.py": _mod(
+                "CMP-001",
+                "Contracts: IF-008, IF-009 — seams.\n\n"
+                "Contract IF-008: one\n  two\nContract IF-009: three\n",
+            )
+        },
+        _row("IF-008", "CMP-001", ["CMP-002"], "x")
+        + _row("IF-009", "CMP-001", ["CMP-002"], "y"),
+    )
+    found = contract_home.effective_contracts(tmp_path / "extent")
+    assert found["IF-008"] == Contract("one\ntwo", "scripts/d.py")
+    assert found["IF-009"] == Contract("three", "scripts/d.py")
     # With no scan surface every interface's home is its row.
     _repo(tmp_path, {}, ROWS, mode="files")
     found = contract_home.effective_contracts(tmp_path)
@@ -543,6 +560,21 @@ def test_the_name_reader_takes_module_and_class_definitions_and_bindings(tmp_pat
     names = gen_arch_map.defined_names([tmp_path / "scripts"])
     assert {"LIMIT_MAX", "run_scan", "RowLoader", "fetch"} <= names
     assert "inner_helper" not in names
+
+
+def test_in_files_mode_only_the_call_grammar_is_judged(tmp_path):
+    """Implements: TC-694"""
+    rows_text = _row(
+        "IF-010", "CMP-001", ["CMP-002"], "request: `run_scan`; answer: rows"
+    ) + _row("IF-011", "CMP-001", ["CMP-002"], "rows")
+    _repo(tmp_path, {"scripts/names.py": NAMES_PY}, rows_text)
+    rows = spine_carrier.load(tmp_path / "docs/requirements/interfaces.toml", "IF-ID")
+    found = contract_home.interface_form_findings(rows, tmp_path)
+    # IF-010 writes a defined name as code, IF-011 leaves the grammar.
+    assert [ln.split()[1] for ln in found] == ["IF-010", "IF-011"], found
+    _repo(tmp_path, {}, rows_text, mode="files")
+    found = contract_home.interface_form_findings(rows, tmp_path)
+    assert [ln.split()[1] for ln in found] == ["IF-011"], found
 
 
 def _crossing(iid, channel="call", far=("CMP-002",)):

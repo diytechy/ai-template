@@ -336,3 +336,141 @@ from the tags.
   skill's own size 4,648 -> 4,714, under its 5,000 cap). `trace.py` 3885 ->
   3898, re-stamped with its reason.
 <!-- fig: cmd="python -m pytest -q -n 6 <the 29 modules>; python -m pytest -q -n 6 <the 7 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; wc -c PROCESS.md" rev="8c89f9ce1 with commit 2's changes" -->
+
+## 3. The new rows' strict wording (commit 3)
+
+LLR-581 to LLR-584 and TC-691 to TC-694 stay `Drafted`, phase 6; the
+coordinator's sitting after the merge takes their first acceptance with their
+parents' chain (SR-159 for LLR-581, SR-157 for the other three). Each is
+restated for what this slice builds; each clause is driven by a test its case
+names, in `tests/test_contract_home.py` unless another module is named ("git"
+is `tests/test_contract_handover_git.py`). No text names a code file, module,
+function, flag or test (scanned for backticks, underscores, file suffixes,
+flags and inner capitals: none).
+
+**What changed in each.**
+
+- **LLR-581**: its last clause read "the adjudication brief shows a linked
+  interface's form as read", which is false for an interface two files state
+  (the brief then shows the row's data cell, LLR-167's selection, while the
+  reader gives no form). It now reads "for a linked interface whose body one
+  file states the adjudication brief shows the form read from that body", the
+  clause its test drives. Nothing else changed; the body's extent ("to the next
+  opener, a blank line or the end of the header") gained a driving test.
+- **LLR-582**: the stale interface is an interface finding of the traceability
+  check, naming it and its file, failing its strict run; the trajectory
+  check's count line warns plain and is an error failing its strict run;
+  neither reports one under the interfaces-check opt-out. The console cut is
+  no longer this row's (the gating printer's).
+- **LLR-583**: "Each refusal fails the commit hook's step, which passes a
+  commit with none, and the merge slot refuses the lane at a lane commit with
+  one" replaces the warn-first sentence.
+- **LLR-584**: each breach is an interface finding of the traceability check,
+  listed in its report naming the interface and the rule, and for the second
+  rule the token and its shape, and the strict run fails on it.
+- **TC-691 to TC-694**: `method` and `expected` restated for the scenarios the
+  tests now drive (the console share and the warn-first exits gone; each
+  state's refusal and passing twin through the hook's step, the rider's
+  refusal, an index with no commit, a merge commit's two parents, the strict
+  runs over each call-form breach and over a stale cell, the files-mode form
+  findings, the body's extent). Their `evidence` is regenerated from the tags.
+
+### LLR-581 (SR-159), TC-691
+
+| Clause | Test |
+|---|---|
+| no body: the form is the row's data cell | `test_the_reader_takes_the_row_until_one_file_states_the_body` (IF-001) |
+| no body and no data cell: no form | same (IF-002) |
+| one file states the body: the whole body, line breaks kept, each line stripped | same (IF-003) |
+| the body runs from its opener to the next opener, a blank line or the end of the header | same (IF-003 to a blank line; IF-008 to the next opener; IF-009 to the header's end) |
+| an external party's interface is read the same way from its far-side file | same (IF-004) |
+| two or more files: no form | same (IF-005) |
+| no scan surface: every form is the data cell | same (files mode) |
+| the one normalization | `test_two_texts_are_one_form_when_only_their_layout_differs` |
+| the reference lists each body under its file and each cell-homed interface in its own section | `test_the_reference_lists_each_body_and_each_cell_homed_interface` |
+| the brief shows, for a linked interface one file states, the form read from that body | `test_the_brief_shows_a_linked_interface_form_as_read` |
+
+The last clause is narrowed from "the adjudication brief shows a linked
+interface's form as read": the brief takes the reader's form only where one
+file states the body, and its data cell otherwise, two bodies included, which
+is LLR-167's selection and its own case's to drive; the test asserts exactly
+the narrower clause.
+
+### LLR-582 (SR-157), TC-692
+
+| Clause | Test |
+|---|---|
+| the regeneration writes the cell as the body's form with its line breaks | `test_the_regeneration_writes_only_the_stale_cells_with_their_line_breaks`; `tests/test_contract_handover_git.py::test_the_regeneration_command_and_the_trajectory_checks_stale_finding` (the command) |
+| it writes no other cell, row or byte (a comment and a byte-order mark kept) | `test_the_regeneration_writes_only_the_stale_cells_with_their_line_breaks` |
+| a cell already the body's form is left unwritten | same (IF-006) |
+| it prints the interfaces written, or that every cell is current | same; the git test (the command's line) |
+| it refuses, writing nothing, a registry in another carrier | `test_the_regeneration_refuses_the_legacy_carrier_and_a_rewrite_that_will_not_read_back` |
+| it refuses, writing nothing, a rewrite that does not read back | same |
+| a body whose cell is not the same form is stale; a layout-only difference is not | `test_a_stale_cell_is_reported_naming_the_interface_and_its_file`; `test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes` |
+| the traceability check reports each stale interface as an interface finding naming it and its file | `test_the_traceability_check_lists_each_stale_cell_and_call_form`; `test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes` |
+| its strict run fails on it | `test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes` |
+| the trajectory check prints one line counting them and naming the report | `test_the_trajectory_check_counts_the_stale_cells_and_names_the_report`; the git test |
+| as a warning on a plain run, as an error failing its strict run | the git test (plain: `WARN`, exit 0; strict: `ERROR`, exit 1; regenerated: exit 0) |
+| neither reports a stale interface under the interfaces-check opt-out | `test_a_stale_cell_is_reported_naming_the_interface_and_its_file`; `test_the_traceability_check_lists_each_stale_cell_and_call_form` |
+
+### LLR-583 (SR-157), TC-693
+
+| Clause | Test |
+|---|---|
+| an interface is judged when its body, body presence or any row cell differs, a row added or retired included | `test_a_row_edit_to_a_cell_other_than_data_is_judged`; `test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone` (an unchanged one is not) |
+| a body exists in a tree when exactly one file on that tree's surface states it; a twice-stated interface is not judged | `test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone` |
+| no body in either: authored, not judged | `test_each_transition_state_is_judged_over_two_trees`; git `test_each_state_is_judged_over_the_index` |
+| a body in both: the cell is the body's form or stale | same; git `test_each_state_fails_the_commit_step_and_its_passing_twin_passes` |
+| a body introduced: the parent's cell's form, or the new cell's for an added row | same |
+| a cell's form changed while the body is introduced: refused | same |
+| a body removed: stated by another file, or the row retired, else refused | same (the move, the retirement, the unmoved removal) |
+| each refusal names the tree, the interface and its state, with its remedy | `test_each_hand_over_line_names_its_tree_interface_state_and_remedy`; git `test_each_state_is_judged_over_the_index` |
+| the hook judges the index against its parent, and the merge parent during a merge | git `test_each_state_is_judged_over_the_index`; git `test_a_merge_in_progress_is_judged_against_both_parents` |
+| the merge slot judges every lane commit against each of its parents | git `test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane`; git `test_a_merge_in_progress_is_judged_against_both_parents` (the merge commit) |
+| a tree with no parent is not judged | git `test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane` (the root commit); git `test_an_index_with_no_commit_yet_is_not_judged` |
+| a change list git cannot produce is a refusal naming it | git `test_a_change_list_git_cannot_produce_is_a_refusal_naming_it` |
+| each refusal fails the hook's step, which passes a commit with none | `test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line`; git `test_the_hook_step_fails_the_commit_on_each_line_and_passes_a_clean_one`; git `test_each_state_fails_the_commit_step_and_its_passing_twin_passes` |
+| the merge slot refuses the lane at a lane commit with one | `test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line`; git `test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane` |
+
+### LLR-584 (SR-157), TC-694
+
+| Clause | Test |
+|---|---|
+| judged: a call row whose far side names another component or an external party | `test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code` (IF-1 judged, IF-11 external judged, IF-12 another channel not) |
+| the grammar: `request:` then `; answer:`, both parts non-empty, in that order | same (IF-2 reversed, IF-3 no answer, IF-4 empty request) |
+| a defined name written as code: backticked, an underscore, an inner capital, followed by `(` | same (IF-5 to IF-8) |
+| a code-shaped word no script defines is admitted | same (IF-9, `Some_word`) |
+| defined: module- and class-level function and class definitions, module-level bindings; a nested function is not | `test_the_name_reader_takes_module_and_class_definitions_and_bindings`; IF-9 (`inner_helper`) |
+| an interface finding, listed in the report naming the interface, the rule, the token and its shape | `test_the_traceability_check_lists_each_stale_cell_and_call_form`; `test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes` (the token and its shape); `tests/test_trace_interfaces.py::test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all` (all twelve in the report) |
+| its strict run fails on it | `test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes`; `tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_fails_the_strict_check` |
+| an internal call row is not judged | `test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code` (IF-10) |
+| no scan surface: the name rule is not judged | same (names None); `test_in_files_mode_only_the_call_grammar_is_judged` |
+
+### 3.1 The tests added for clauses no test drove, and their breakages
+
+Four clauses had no driving test: the body's extent to the next opener and to
+the end of its header (LLR-581), the name rule off in files mode as the
+traceability check wires it (LLR-584), a merge commit judged against both its
+parents, and an index with no commit yet not judged (LLR-583). The tests
+were written after the code they drive (slice 1's), so each was proved by a
+deliberate breakage: a byte-exact replace in the kit source, the bytecode
+cleared, one test by node id, the source restored in the same process,
+`git status` clean after.
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a body runs past the next opener | `test_the_reader_takes_the_row_until_one_file_states_the_body` | `AssertionError: assert Contract(form...scripts/d.py') == Contract(form...scripts/d.py')` | 1 failed in 0.52s |
+| files mode still judges the name rule | `test_in_files_mode_only_the_call_grammar_is_judged` | `AssertionError: ["IF IF-010 call form names 'run_scan', ...` | 1 failed in 0.50s |
+| a merge commit judged against its first parent alone | git `test_a_merge_in_progress_is_judged_against_both_parents` | `AssertionError: [['cd04704741...', 'bfbd0b2541...'], ['cd0...` | 1 failed in 2.74s |
+| an index with no commit judged against the empty tree | git `test_an_index_with_no_commit_yet_is_not_judged` | `assert ['the index: ...rlier commit'] == []` | 1 failed in 1.29s |
+<!-- fig: cmd="breakage3.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="2aa45bf5d with commit 3's tests" -->
+
+### 3.2 The runs
+
+The modules holding TC-691 to TC-694's tests, the reader's other readers
+(`test_gen_arch_map`, `test_amendment_brief_links`), `test_llr_trace_cells`
+(the evidence column over this repository) and the four ratchet and sync
+modules, `-n 6`: `307 passed, 1 skipped in 135.71s (0:02:15)`.
+`trace.py --root . --strict` exit 0 with no form finding on the eight rows;
+`check_trajectory.py --root . --strict` exit 0.
+<!-- fig: cmd="python -m pytest -q -n 6 <the 10 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict" rev="2aa45bf5d with commit 3's changes" -->
