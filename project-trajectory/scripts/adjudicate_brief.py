@@ -91,36 +91,27 @@ Component: CMP-008
 Contracts: IF-115 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-115: `compose(root, row, verdict_path, prompt_templates)` returns
-    `(text, None)` when the row's brief could be filled IN FULL, else
-    `(None, reason)`. The brief is chosen by the row's DECLARED brief cell, not
-    inferred from its reference cell, because that inference is ambiguous — two
-    different judgements can carry the same reference. ALL-OR-NOTHING is the
-    whole contract: every assembler fills its template's slots from a real
-    derivation or returns a reason, an operator override that declares slots the
-    evidence cannot fill is a refusal too, and the caller therefore never
-    receives a partially-filled judge's brief. The reason is named so the caller
-    can act on it, and what the caller owes in return is the fail-closed half: a
-    row declaring a brief this cannot compose is HELD for an operator, never
-    dispatched as ordinary work, because a judge briefed as a builder ends its
-    session done like any other and the miss is silent. The amendment brief
-    states the identity of each row's accepted text it shows for judgement,
-    one `JUDGED-TEXT: <row id> <digest>` line per row, and none for a row it
-    lists as context for a moved link, together as one block; `bind_pending`
-    records those lines in the binding (IF-287) and `record_outcome` keeps
-    them when it rewrites the outcome, so a held CLARITY act is bound to the
-    text judged. A composed brief of any kind whose text reads as identity
-    lines other than exactly the ones its composer wrote, as one block of
-    distinct rows (a line of that shape in a shown cell, a later section or a
-    template; a composer's line its template moved off the start of a line),
-    or whose identity block ends its text, is refused, naming each such
-    line's row and where it sits; and `bind_pending` raises ValueError for a prompt whose
-    identity lines are not one block of distinct rows, or that carries any
-    while requesting no amendment, so text added to a composed brief after
-    its composition can neither add an identity nor replace one.
-    The dispute brief names the findings file it was composed over on its
-    `FINDINGS-FILE:` line (IF-290); `bind_pending` records that path in the
-    binding and `record_outcome` keeps it the same way.
+Contract IF-115: request: a repository root, an adjudication row, its verdict
+    path and, optionally, the operator's prompt overrides; or a verdict path,
+    its brief class, its composed prompt and whether the binding is created
+    exclusively; or a repository root, a verdict path, its brief class, its
+    requested kinds or none to read them back from the binding, whether the
+    call succeeded and the session; answer: the brief the row declares, filled
+    in full, or the reason it cannot be; or the kinds the prompt requests, with
+    the binding written beside the verdict, its outcome pending, or nothing
+    written when it requests none, refused when its judged-text identity lines
+    are not the one block its composer wrote or the binding cannot be written;
+    or recorded, or failed with the reason, the binding rewritten with that
+    outcome and committed
+
+The calls: `compose(root, row, verdict_path, prompt_templates=None,
+sitting=None)`, `bind_pending(verdict_path, brief, prompt, exclusive=False)`,
+which raises ValueError for the identity refusal, and `record_outcome(root,
+verdict_path, brief, kinds, call_ok, session)`. The brief is chosen by the
+declared cell, not inferred from the reference cell, because two different
+judgements can carry the same reference. What a composed brief holds and when
+it is refused is LLR-167's and LLR-359's; the binding and its recorded outcome
+are LLR-310's.
 """
 
 from __future__ import annotations

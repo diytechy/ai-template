@@ -1871,7 +1871,19 @@ notes = """the cross-component edge CMP-008 -> CMP-006, declared per the archite
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "compose(...) -> text | reason; record_outcome(...) -> (recorded | failed, why | None)"
+data = """
+request: a repository root, an adjudication row, its verdict
+path and, optionally, the operator's prompt overrides; or a verdict path,
+its brief class, its composed prompt and whether the binding is created
+exclusively; or a repository root, a verdict path, its brief class, its
+requested kinds or none to read them back from the binding, whether the
+call succeeded and the session; answer: the brief the row declares, filled
+in full, or the reason it cannot be; or the kinds the prompt requests, with
+the binding written beside the verdict, its outcome pending, or nothing
+written when it requests none, refused when its judged-text identity lines
+are not the one block its composer wrote or the binding cannot be written;
+or recorded, or failed with the reason, the binding rewritten with that
+outcome and committed"""
 version = "v1"
 status = "Drafted"
 notes = "intra-component (both CMP-008), declared because the fail-closed obligation lives on the CALLER and would otherwise be recorded nowhere. `ROUTED` names all eight shipped briefs with an assembler; `conflict` is retired, with its missing derivation named in the module header. The judging composer derives no acceptance-registry token; the act brief joins the retained identity of actable classes."
@@ -3225,7 +3237,15 @@ rationale = "The coordinator needs one declared argument surface for an adjudica
 owner = "CMP-008"
 requestors = ["external:coordinator"]
 channel = "cli"
-data = "adjudicate and act command lines; --route names an enabled entry (default ANTHROPIC-OPUS-STRONG@ADJUDICATOR); act --verdict PATH --wi WI-N [--route ID] [--root DIR] [--timeout SECONDS]; signin reads that entry account; --retained reports off without probing when retention is off; adjudicate carries wi"
+data = """
+three commands: adjudicate --brief-file F --brief CLASS --wi
+WI-N --verdict PATH [--route ID] [--root DIR] [--timeout SECONDS], F a file
+holding the composed brief in UTF-8 and CLASS one of the declared brief
+classes; act --verdict PATH --wi WI-N [--route ID] [--root DIR] [--timeout
+SECONDS], PATH relative to the repository root or an absolute path inside
+it; and signin [--route ID] [--root DIR] [--retained], --retained taking no
+value; ID an enabled entry, a registry id or ROUTE@ACCOUNT, by default
+ANTHROPIC-OPUS-STRONG@ADJUDICATOR; SECONDS an integer"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator invokes this local command from its own repository session; the locked frame declares no inbound crossing for that invocation. source - adjudicate uses the enabled default route when none is given and signin creates no home."
@@ -3235,7 +3255,14 @@ rationale = "The coordinator needs a result surface distinct from command argume
 owner = "CMP-008"
 consumers = ["external:coordinator"]
 channel = "exit-code"
-data = "adjudicate: 0 valid|1 failed|2 pre-launch/blackout refusal|7 account authentication, account-home, or launch-environment; act: 0 complete|1 after launch|2 pre-launch/blackout refusal|7 sign-in; signin: 0"
+data = """
+adjudicate: 0 a valid verdict written by a successful call · 1
+a failed call, or a missing or invalid verdict · 2 a refusal before launch,
+the blackout window's among them, or a command line the parser refuses · 7
+a launch refused because its account cannot authenticate or its launch
+environment conflicts; act: 0 the act complete · 1 a launched call that did
+not complete it · 2 and 7 as for adjudicate; signin: 0, or 2 for a command
+line the parser refuses"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator reads this local command result in its own repository session; the locked frame declares no outbound crossing for that result."
@@ -3245,7 +3272,26 @@ rationale = "The coordinator needs the command's human-readable operational read
 owner = "CMP-008"
 consumers = ["external:coordinator"]
 channel = "stdout"
-data = "adjudicate and act readings: keep, exit and refusal; act also reports owed-after, verdict-record writes or complete; stdout includes sign-in reading (account and token/login kind, ambient, retained-off, or unresolved), blackout refusal, and call outcome; see Contract IF-285."
+data = """
+adjudicate and act each print a keep line, keep: none (the
+dial does not retain this call); a fresh session, keep: minting a retained
+session, or keep: resuming <session> (generation <n>), then <command>: exit
+<code>, with (timed out) appended for a call that timed out; adjudicate
+then prints adjudicate: the call failed; its verdict is not read, or
+adjudicate: verdict missing: the call wrote nothing to <path>, or the
+verdict between a --- verdict <path> --- line and a --- end verdict ---
+line and then adjudicate: verdict valid or adjudicate: verdict <why it is
+not>; act then prints act: the call failed when it did, act: owed after the
+call: <acts>, act: wrote under <the review records' directory>: <paths>, or
+act: complete; a refusal before launch is <command>: refused: <why>, and a
+sign-in refusal <command>: <the launch's refusal>; signin prints signin
+[<account>] <token|login>: <status>, the status signed-in, missing or
+unknown, with (unverified) appended for an unverified login, then, for a
+token account, signin [<account>]: token_file_variable <variable>, for a
+login account reading missing, signin [<account>]: provision it yourself:
+<command>, and for an unverified login, signin [<account>]: UNVERIFIED:
+<why it is printed, not refused>; or one line, signin [-] ambient: ambient,
+signin [-] retained: off, or signin [-] unresolved: unknown (<why>)"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator reads this local command output in its own repository session; the locked frame declares no outbound crossing for that output."
@@ -3265,7 +3311,38 @@ rationale = "Combined brief composition, review verdict checking, merge-time dis
 owner = "CMP-008"
 requestors = ["CMP-008", "CMP-006"]
 channel = "call"
-data = "binding/path grammar; requested, identity and findings-file cells; outcome; combined-scope and review-verdict readers"
+data = """
+request: a combined row's scope tokens; a verdict's text; a
+claimed row's front matter, with a kind or without one; the claimed rows'
+front matter; a verdict's text, a kind and that kind's machine keyword; a
+verdict's text, its brief class and its requested kinds; a verdict path; a
+verdict path, a brief class, its kinds, an outcome, whether the binding is
+to be created and, optionally, the judged rows' identities and a dispute's
+findings file; a binding's text; a verdict and its binding, as texts or
+read at a commit or the index; a recorded verdict's parts; or a review
+round's text; answer: the combined brief class, the kinds it composes in
+section order, and each kind's machine line with the sitting line; the
+scope's row ids by kind and its malformed tokens; the verdict's kind
+sections in file order, none for a single-kind verdict; the row's brief,
+its row ids by kind and its malformed tokens, read as the adjudication
+route reads them, or its ids for that kind or none, and whether it bounds
+its lane's acts; the merge's refusal of a malformed combined scope, or
+none; that kind's own part of the verdict, or none when that is ambiguous;
+each judged kind's label and fields, or a refusal; the binding's path
+beside the verdict; the binding written, its brief class, kinds and
+outcome, then, when given, its findings file and its identity cell naming
+each judged row's id with its digest, sha256 and 16 lowercase hex digits,
+the entries semicolon-joined, refused as the file system refuses the write,
+a binding that exists among them when it is to be created; the binding's
+brief class, kinds and outcome, pending when it records none, or none when
+the text is no binding, its judged rows' digests or a refusal for no
+identity cell, more than one, a malformed entry or a repeated row, and its
+findings file, or none for no record or an empty one; each part of a
+verdict whose binding records it recorded and that parses against that
+binding, with its label, fields, text and row rulings, or none, and the
+identities such a verdict's binding records, or a refusal; each kind and
+row an accepting, clarity or blessed meaning ruling authorizes an act on;
+or the round's verdict label and finding count, or a refusal"""
 version = "v1"
 status = "Drafted"
 notes = "source - consumes no declared seam; pure functions. An identity cell is preserved when a pending binding is rewritten as recorded or failed; absent, malformed or repeated identities read as no identity with a reason. A findings-file record is carried the same way when a pending binding is rewritten as recorded or failed; an absent record reads as none."
@@ -3354,7 +3431,20 @@ rationale = "The coordinator needs one fail-closed derivation of the later act s
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "ACTABLE; owed_acts; left_owed; bound_brief; amendment retires; act_values; compose_act; held-text identity refusal; first-acceptance waiting flips; all-waiting refusal"
+data = """
+request: a repository root, a verdict path and a commit, the
+head by default, and, for the act brief and its slot values, the work item
+its commit trailer names; answer: the acts the verdict authorizes that the
+commit does not carry in full, an amendment part, its rows to re-accept,
+the retirements among them and whether the act names the verdict, before a
+first-acceptance part, its rows to flip by registry and the owed flips that
+wait on an unaccepted parent, each with its parents and their status, each
+part present only when something is owed there; or the act brief's slot
+values; or the act brief filled from them at the head; each of these, or a
+refusal naming why; or none when the commit carries every authorized act in
+full, else the acts still owed there, each waiting flip marked with its
+parents, or the derivation's refusal; or the brief class a recorded,
+actable verdict's binding records, or none"""
 version = "v1"
 status = "Drafted"
 notes = "intra-component: the owner reads committed verdict, registry, record and dial state and writes nothing. A missing, malformed or unequal held identity returns a row-naming refusal before an adjudicator is launched."
@@ -3508,7 +3598,9 @@ status = "Drafted"
 owner = "CMP-008"
 requestors = ["external:agent CLI"]
 channel = "file"
-data = "the verdict at the PATH adjudicate reserved, empty and exclusive, before launch; read only after a call that exits 0 within its deadline"
+data = """
+the adjudication verdict: a text file at the verdict path the
+judging command was given, in its brief class's verdict grammar"""
 version = "v1"
 status = "Drafted"
 interface_from_external = "B-10"

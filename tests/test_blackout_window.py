@@ -1233,7 +1233,7 @@ def test_a_keep_warm_tick_first_after_the_window_retires_and_never_refreshes(
 
 
 def test_the_sign_in_reading_is_off_while_retention_is_off(root, capsys):
-    """Implements: TC-344"""
+    """Implements: TC-344, TC-365"""
     args = coadj._parser().parse_args(["signin", "--root", str(root), "--retained"])
     assert coadj.signin(args) == 0
     assert capsys.readouterr().out.strip() == "signin [-] retained: off"

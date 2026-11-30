@@ -29,91 +29,56 @@ Component: CMP-008
 Contracts: IF-283, IF-284, IF-285, IF-321 — the interface seams this module
 declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-283: the coordinator's adjudication command line, its arguments.
-    `adjudicate --brief-file F --brief CLASS --wi WI-N --verdict PATH
-    [--route ID] [--root DIR] [--timeout SECONDS]` runs only from a lane:
-    DIR must be a linked worktree (not the primary checkout) on a branch that
-    holds a claim under `docs/work/active/<branch>/`, so the session log's
-    commit rides the lane and never lands on trunk. PATH must not exist: its
-    missing parent directories are created, then it is created empty and
-    exclusively before the launch, so no other call can claim it, and only
-    what this call's session writes into it is read; a call refused before
-    its launch removes it (the directories stay), and one that launched
-    leaves it, written or empty, for inspection.
-    It reads the composed brief from F (UTF-8) and launches it on the
-    enabled entry ID (a registry id, or `ROUTE@ACCOUNT`; default
-    `ANTHROPIC-OPUS-STRONG@ADJUDICATOR`, the strong Anthropic route on the
-    declared token account ADJUDICATOR, WI-798), which must resolve against
-    `docs/agents.toml` (its route a row, its account declared for that
-    route's CLI, the registry free of errors) and be named on
-    `docs/agents-enabled`, as an ADJUDICATE call of brief class CLASS for
-    WI-N, under that entry's account by the one launch-environment rule,
-    retained where the `[adjudicator]` dial covers it, and writes and commits
-    the call's session log.
-    `act --verdict PATH --wi WI-N [--route ID] [--root DIR] [--timeout
-    SECONDS]` runs only from a lane, as `adjudicate` does, with no
-    uncommitted change in it: it composes the act brief from the verdict at
-    PATH (repo-relative) and its binding as committed at the lane's HEAD,
-    launches it on the enabled entry ID as `adjudicate` resolves it, under
-    that entry's account by the same launch-environment rule, as an
-    ADJUDICATE call for WI-N, retained where the `[adjudicator]` dial
-    retains the verdict's bound class and fresh otherwise, and writes and
-    commits the call's session log. It reserves no verdict path, writes no
-    binding and records no outcome.
-    `signin [--route ID] [--root DIR] [--retained]` prints the sign-in
-    probe's reading for the account of entry ID (default the adjudicator's),
-    creating nothing and making no model call: for a token account whether
-    the long-lived token file its `token_file_variable` names can be read,
-    never the token or its path; for a login account its own home's status
-    command. With `--retained` it reads `off`, probing nothing, while the
-    `[adjudicator]` dial leaves retention off.
+Contract IF-283: three commands: adjudicate --brief-file F --brief CLASS --wi
+    WI-N --verdict PATH [--route ID] [--root DIR] [--timeout SECONDS], F a file
+    holding the composed brief in UTF-8 and CLASS one of the declared brief
+    classes; act --verdict PATH --wi WI-N [--route ID] [--root DIR] [--timeout
+    SECONDS], PATH relative to the repository root or an absolute path inside
+    it; and signin [--route ID] [--root DIR] [--retained], --retained taking no
+    value; ID an enabled entry, a registry id or ROUTE@ACCOUNT, by default
+    ANTHROPIC-OPUS-STRONG@ADJUDICATOR; SECONDS an integer
 
-Contract IF-284: the command's exit codes. `adjudicate` exits 0 for a valid
-    verdict; 1 for a call that failed, timed out or reported an error result
-    (`session_service.call_succeeded`), or a missing (still
-    empty) or invalid verdict; 2, before anything launches, for a root that
-    is not a lane, an unusable route, a brief file that cannot be read or
-    decoded, a brief whose judged-text identity lines are not the one block
-    its composer wrote, a PATH that exists or cannot be reserved, or a launch the
-    blackout window refuses (the session service admits only an
-    adjudication of a work item whose claim is active there); and 7 (needs an
-    operator) when the launch is refused because its account cannot
-    authenticate (a token that cannot be read, a login home absent or not
-    signed in) or its environment conflicts. `act` exits 0 only when
-    the call succeeded, HEAD then carries in full every act the verdict
-    authorizes, and nothing under docs/reviews/ changed; 1 otherwise after a
-    launch; 2, before anything launches, for a root that is not a lane, an
-    unusable route, a lane with uncommitted changes, a verdict that is not
-    accepted at HEAD, owes no act or judged a row in a state no act explains,
-    or a launch the blackout window refuses; and 7 as `adjudicate`. `signin`
-    exits 0.
+What each command does, and when it refuses, is LLR-306's. The default entry is
+the strong Anthropic route on the declared token account ADJUDICATOR
+(`DEFAULT_ROUTE`).
 
-Contract IF-285: the command's stdout readings. `adjudicate` prints the
-    call's keep, its exit, and, for a call that SUCCEEDED
-    (`session_service.call_succeeded`: exit 0, within its deadline, and no
-    error result the CLI reported), the verdict file at PATH with its
-    validity under the brief class's grammar, or that the verdict is missing
-    when the call left its reservation empty; any other call prints that it
-    failed and that its verdict is not read. `act` prints its keep and exit,
-    then the acts still owed at HEAD after the call, the paths it changed
-    under docs/reviews/, or `act: complete`; a refusal prints `act: refused:`
-    and why, naming the uncommitted paths or the inconsistent row. `signin`
-    prints one line
-    `signin [<ACCOUNT>] <token|login>: <status>` (status `signed-in`,
-    `missing` or `unknown`; `signin [-] retained: off` under `--retained` with retention off;
-    an unverified Claude login appends ` (unverified)` and a line saying it
-    is printed, not refused; a login account reading missing adds the
-    command that provisions it), `signin [-] ambient: ambient` for an
-    unqualified entry, or `signin [-] unresolved: unknown (<why>)`.
+Contract IF-284: adjudicate: 0 a valid verdict written by a successful call · 1
+    a failed call, or a missing or invalid verdict · 2 a refusal before launch,
+    the blackout window's among them, or a command line the parser refuses · 7
+    a launch refused because its account cannot authenticate or its launch
+    environment conflicts; act: 0 the act complete · 1 a launched call that did
+    not complete it · 2 and 7 as for adjudicate; signin: 0, or 2 for a command
+    line the parser refuses
 
-Contract IF-321: the verdict an adjudicator writes for `adjudicate`, the file
-    its session fills from outside the kit. Its path is PATH, which
-    `adjudicate` creates empty and exclusively before the launch, so no other
-    call can claim it. It is read only after a call that exits 0 within its
-    deadline and reports no error result: it is then the verdict, judged
-    under the brief class's grammar, and a reservation still empty is a
-    missing verdict. After any other call it is not read. A launched call
-    leaves the file, written or empty, for inspection.
+Which code each command returns when is LLR-306's; a call's success is
+`session_service.call_succeeded`'s answer.
+
+Contract IF-285: adjudicate and act each print a keep line, keep: none (the
+    dial does not retain this call); a fresh session, keep: minting a retained
+    session, or keep: resuming <session> (generation <n>), then <command>: exit
+    <code>, with (timed out) appended for a call that timed out; adjudicate
+    then prints adjudicate: the call failed; its verdict is not read, or
+    adjudicate: verdict missing: the call wrote nothing to <path>, or the
+    verdict between a --- verdict <path> --- line and a --- end verdict ---
+    line and then adjudicate: verdict valid or adjudicate: verdict <why it is
+    not>; act then prints act: the call failed when it did, act: owed after the
+    call: <acts>, act: wrote under <the review records' directory>: <paths>, or
+    act: complete; a refusal before launch is <command>: refused: <why>, and a
+    sign-in refusal <command>: <the launch's refusal>; signin prints signin
+    [<account>] <token|login>: <status>, the status signed-in, missing or
+    unknown, with (unverified) appended for an unverified login, then, for a
+    token account, signin [<account>]: token_file_variable <variable>, for a
+    login account reading missing, signin [<account>]: provision it yourself:
+    <command>, and for an unverified login, signin [<account>]: UNVERIFIED:
+    <why it is printed, not refused>; or one line, signin [-] ambient: ambient,
+    signin [-] retained: off, or signin [-] unresolved: unknown (<why>)
+
+Which lines each command prints when is LLR-306's.
+
+Contract IF-321: the adjudication verdict: a text file at the verdict path the
+    judging command was given, in its brief class's verdict grammar
+
+When the file is reserved, read and left is LLR-306's.
 
 Run with Python 3.11+:  python scripts/coordinator_adjudicate.py adjudicate \\
     --brief-file out/brief.md --brief amendment --wi WI-123 \\

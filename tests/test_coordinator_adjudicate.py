@@ -872,6 +872,81 @@ def test_the_adjudicate_reading_names_the_keep_the_exit_and_the_verdict(
     assert "adjudicate: verdict missing: the call wrote nothing to" in out, out
 
 
+def test_the_judging_turn_names_a_fresh_or_a_resumed_keep(
+    tmp_path, monkeypatch, launched, capsys
+):
+    """The judging turn's reading names its keep: a fresh session while the
+    dial retains nothing, and, on a second retained call, the session the
+    first minted, resumed.
+
+    Implements: TC-321
+    """
+    fresh = _repo(tmp_path / "fresh", dial=0)
+    _signed_in(monkeypatch)
+    assert _adjudicate(fresh) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "keep: none (the dial does not retain this call); a fresh session" in lines
+    kept = _repo(tmp_path / "kept", dial=50)
+    assert _adjudicate(kept) == 0
+    assert "keep: minting a retained session" in capsys.readouterr().out
+    assert _adjudicate(kept) == 0
+    first = launched["argv"][1]
+    minted = first[first.index("--session-id") + 1]
+    lines = capsys.readouterr().out.splitlines()
+    assert "keep: resuming {} (generation 1)".format(minted) in lines, lines
+
+
+def test_a_failed_call_leaves_its_written_verdict_for_inspection(
+    tmp_path, monkeypatch, launched
+):
+    """A launched call that fails after writing its verdict leaves the file
+    as written: the verdict is not read, and not removed.
+
+    Implements: TC-321
+    """
+    root = _repo(tmp_path)
+    _signed_in(monkeypatch)
+
+    def run(argv, root_, timeout, **kw):
+        VERDICT["path"].write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        return 1, _claude_stream(10), False
+
+    monkeypatch.setattr(svc, "run_session", run)
+    assert _adjudicate(root) == 1
+    assert VERDICT["path"].read_text(encoding="utf-8") == "VERDICT: MEANING rows=SR-1\n"
+
+
+def test_a_missing_or_invalid_verdict_is_recorded_failed_and_a_valid_one_recorded(
+    tmp_path, monkeypatch, launched
+):
+    """After a successful call, a reservation the call left empty and a
+    verdict that does not validate are each recorded failed in the binding;
+    a valid verdict is recorded.
+
+    Implements: TC-321
+    """
+    root = _repo(tmp_path)
+    _signed_in(monkeypatch)
+    ksitting = cli.adjudicate_brief.ksitting
+    outcomes = []
+    for text, code in (
+        ("", 1),
+        ("no machine line\n", 1),
+        ("VERDICT: MEANING rows=SR-1\n", 0),
+    ):
+
+        def run(argv, root_, timeout, text=text, **kw):
+            if text:
+                VERDICT["path"].write_text(text, encoding="utf-8")
+            return 0, _claude_stream(10), False
+
+        monkeypatch.setattr(svc, "run_session", run)
+        assert _adjudicate(root) == code
+        binding = Path(ksitting.requested_path(VERDICT["path"]))
+        outcomes.append(ksitting.read_requested(binding.read_text(encoding="utf-8"))[2])
+    assert outcomes == ["failed", "failed", "recorded"]
+
+
 def test_a_call_whose_session_writes_into_its_reservation_succeeds(
     tmp_path, monkeypatch, launched
 ):
