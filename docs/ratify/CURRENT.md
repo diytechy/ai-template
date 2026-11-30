@@ -149,6 +149,11 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 > **Rationale.** One assumption can sit under many requirements — every seam where the system consumes a model's output rests on the model runner honoring its contract — so when it is shown false, each of them loses part of its argument at once. Reporting the whole set turns one falsification into a worklist instead of a search. A failing sample is evidence against the assumption, but recording it as false is a judgment, so the report never flips the validity cell itself.
 
 
+### SR SR-201
+- **AcceptanceCriteria**
+  - before: A falsified assumption is reported with the requirements citing it, the needs they serve and the test cases that can show it false, each affected row listed once; a failing observation result is reported as falsification evidence against its assumption without changing the assumption's validity cell; an active assumption with no failing result produces no report; the report does not fail the check until the gate that relies on assumptions is enabled.
+  - after: A falsified assumption is reported with the requirements citing it, the needs they serve and the test cases that can show it false, each affected row listed once; a failing observation result is reported as falsification evidence against its assumption without changing the assumption's validity cell; an active assumption with no failing result produces no report; the report does not fail the check until the gate that relies on assumptions is enabled; the report is made only where the project's frame declares a crossing for an assumption to land on, and with none declared, as in a project declaring no frame, nothing is reported.
+
 ### LLR LLR-238
 - **Detail**
   - before: The falsification worklist takes each assumption whose standing reads falsified, or whose latest observation record for any case that can falsify it failed, and lists the requirements citing it, read through the one derivation of an assumption's citing requirements, the needs those requirements name, and the test cases citing it in Assumption-Refs, each row once. A failing record is reported as falsification evidence and never writes the standing cell. The list is advisory; with the gate enabled, a falsified assumption fails through the boundary gate's not-active condition instead, so it is never counted twice.
@@ -168,6 +173,11 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 
 > **Rationale.** A recorded accepted risk is a judgment about a particular assumption serving particular needs, so it cannot outlive a change to either, nor a sample showing the assumption failing. Binding the acceptance to the texts as they stood when it was made is what keeps a later, separate re-acceptance of a changed need from silently carrying the old risk forward. A clock would reopen it for no reason and teach readers to re-accept by reflex, so time alone never reopens it. Accepting again is a reviewed acceptance, like the first acceptance.
 
+
+### SR SR-202
+- **AcceptanceCriteria**
+  - before: An assumption with a recorded accepted risk is read as covered by that risk; the acceptance is bound to the assumption's text and to the text of each need it served at the moment the risk was accepted; a failed sample, or any later change to a bound text — including one later re-accepted on its own — reads the assumption as unproven and is reported naming the trigger; accepting the risk again in a reviewed acceptance restores it, and a passing result restores nothing; the passage of time alone never reopens it.
+  - after: An assumption with a recorded accepted risk is read as covered by that risk; the acceptance is bound to the assumption's text and to the text of each need it served at the moment the risk was accepted; a failed sample, or any later change to a bound text — including one later re-accepted on its own — reads the assumption as unproven and is reported naming the trigger; accepting the risk again in a reviewed acceptance restores it, and a passing result restores nothing; the passage of time alone never reopens it; an unproven reading is reported only where the project's frame declares a crossing for an assumption to land on, and with none declared, as in a project declaring no frame, it is not reported.
 
 ### LLR LLR-239
 - **Detail**
