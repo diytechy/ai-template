@@ -516,3 +516,359 @@ suite. The re-stamp commit sets `max-tests = 4405`, about 4% over the measured
 passed, 1 skipped` with the dogfood sync). No other module failed, so no
 module needed a re-run at the base.
 <!-- fig: cmd="python -m pytest -q -n 6 -p no:cacheprovider --basetemp D:/rt1025/s5/full; python -m pytest -q -m smoke --collect-only" rev="f998ae8a0" -->
+
+## 6. The Done-when audit, across the five slices
+
+| # | Done-when | Met by | Commits | Tests (case) |
+|---|---|---|---|---|
+| 1 | One reader, one normalization; the generated cell keeps the body's line breaks; rendering and the interface reference read the reader | slice 1 | `4bf383e55` (merged `daab741e2`) | `tests/test_contract_home.py`: the reader's homes and the body's extent, the normalization's pairs, the reference's two sections, the brief's form (TC-691); the regeneration's line breaks (TC-692) |
+| 2 | Transitions, commit against parent, warn-first then strict | slice 1 warn-first (`4bf383e55`, `f7f6df8ce`); slice 5 strict (`8c89f9ce1`) | as left | `tests/test_contract_home.py` (each state over two trees; the line's parts; the step and the rider refusing) and `tests/test_contract_handover_git.py` (each state over the index; each refusing state failing the step and its twin passing; the lane walk refusing the lane; the merge parent and a merge commit; an index with no commit; the failed list) (TC-693) |
+| 3 | Every body is its whole form with no behavioural claim; each moved sentence deleted as stated or added to the constraining row, accepted rows listed for adjudication | slices 2 to 4 (merged `9a2f2ded7`, `56264177d`, `55cbc473b`), judged by the seventeenth to twentieth sittings (WI-1095, WI-1096, WI-1098, WI-1099; SR-154, LLR-044 and TC-046 wait on SN-026, WI-1100) | the slices' group commits | each slice's red-first test per added clause; at the tip each of the 239 interfaces has one body and its cell is that body's form (no stale cell), which the strict checks now hold; appendix A maps each body to its rows |
+| 4 | The `call` form: grammar, no symbol; the name reader built once | slice 1 built; slices 2 to 4 rewrote the 76 crossing forms; slice 5 strict | `4bf383e55`; the slices; `8c89f9ce1` | `tests/test_contract_home.py` (the grammar, the four code shapes, the name reader, files mode, each breach failing the strict check and a typed form passing) and `tests/test_trace_interfaces.py` (TC-694) |
+| 5 | Each `external:`-owned row's far-side body checked against an authorized local endpoint | WI-1022's definition gate (LLR-398, D12); slice 1's reader; slice 2 shrank the four bodies | WI-1022; `4bf383e55`; slice 2 | `tests/test_if_owner_component.py::test_one_body_per_interface_in_a_file_of_the_right_component` (TC-463: a far-side body clean, one off the far side a finding); `tests/test_contract_home.py::test_the_reader_takes_the_row_until_one_file_states_the_body` (TC-691) |
+| 6 | The 160-character advisory retires for form cells; a form names no file | slice 1 (D9); slices 2 to 4 (`file` forms by artifact class); slice 5 (`INTERFACES.template.md`'s `Data` row) | `4bf383e55`; slices 2 to 4; `8c89f9ce1` | `tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line` (TC-694); at the tip no data cell names a path or a file name (`formscan.py`: the kit's path reader, `trace.contract_named_tokens`, and a file-name pattern over the 239 cells: 0) |
+| 7 | WI-1023's successor discharge LLR gains its clause | slice 5 | `2aa45bf5d` | `tests/test_llr_trace_cells.py` (TC-485), red first |
+| 8 | A RESYNC entry gives adopters the one-home rule and the migration steps | slice 1's entry (`a07e7ffac`) and slice 5's (`5e31dceb7`); slices 2 to 4 each added one | `4bf383e55`; `f998ae8a0` | `scripts/check_resync.py --root .` |
+| 9 | Strict checks clean; red-before tests for each transition state and the `call` form; every importer green | slice 5 | all | section 8 |
+<!-- fig: cmd="formscan.py (a scratch driver over the reader and trace.contract_named_tokens)" rev="f998ae8a0" -->
+
+No Done-when item is open. Item 3's "no behavioural claim" is a reading, not a
+mechanical fact: each slice's reviewers and sitting judged it per body, and
+the slices' records list every disposition.
+
+## 7. Rows amended and acts owed
+
+- **Amended, `Accepted`, text only, drifting** (commit 2): LLR-408
+  (`title`, `detail`, `rationale`); SR-248 (`title`, `requirement`,
+  `acceptance_criteria`, `rationale`); TC-485 (`method`, `expected`; its
+  `evidence` regenerated from the tags).
+- **First acceptance, `Drafted`** (commit 3): LLR-581, LLR-582, LLR-583,
+  LLR-584, TC-691, TC-692, TC-693, TC-694, with their parents' chain (SR-159
+  and SR-157, both `Accepted` and unchanged).
+- **Not amended**: TC-566 (verifies SR-248 and LLR-408; its parent-row
+  scenarios constrain no interface, so it stays true); LLR-201 (it places the
+  pass; LLR-408 says what the design tier requires there); LLR-041, LLR-042
+  (D13) and LLR-080 (D4 (a)).
+- **Still owed from slice 4**: SR-154, LLR-044 and TC-046.
+
+No id was minted, no status moved, no snapshot taken, and no decision record
+written: every choice this slice made is stated in a row or in this record for
+the coordinator.
+
+## 8. The tests run
+
+| Run | Summary | Where |
+|---|---|---|
+| Commit 1's tests red against the warn-first code | `8 failed, 18 passed in 16.04s` | 1.1 |
+| The interface-fixture, hand-over and ratchet modules (68), before the fixture fixes | `8 failed, 2535 passed, 2 skipped in 2681.89s (0:44:41)` | 1.3 |
+| The failed and contract modules after the fixes (11) | `329 passed, 1 skipped in 119.44s (0:01:59)` | 1.3 |
+| TC-485's tests red against commit 1 | `3 failed, 1 passed, 24 deselected in 1.01s` | 2.1 |
+| The discharge clause's modules (29) | `1 failed, 1262 passed, 2 skipped in 515.39s (0:08:35)` (the composer's pin) | 2.3 |
+| After the composer fix (7) | `320 passed, 1 skipped in 112.87s (0:01:52)` | 2.3 |
+| Commit 3's breakages | four rows, each `1 failed` | 3.1 |
+| The new rows' cases' modules (10) | `307 passed, 1 skipped in 135.71s (0:02:15)` | 3.2 |
+| **The unfiltered suite** at `f998ae8a0` | `1 failed, 9109 passed, 31 skipped, 15 warnings in 7175.10s (1:59:35)` (the membership ratchet, re-stamped) | 5 |
+| The membership ratchet after the re-stamp | `48 passed, 1 skipped in 9.75s` (with the dogfood sync) | 5 |
+| `run_menu.py smoke`, once, on the close-out tree | exit 0: the strict traceability and trajectory checks clean, `check_docs: OK - 3820 doc(s), 3893 intra-repo link(s), 0 broken.`, `check_resync: OK, 11 shipped path(s) changed; entry anchored at 5e31dceb7...`, the tier `4235 passed, 3 skipped, 15 warnings in 133.93s (0:02:13)` (membership 4238, under `max-tests = 4405`) and the report-only CPU line (`CPU 856.4 s vs 540 s`, the box loaded by other sessions), which the checks do not fail on | below |
+
+`trace.py --root . --strict` and `check_trajectory.py --root . --strict` exit
+0 after every commit (sections 1.3, 2.3, 3.2); the commit hook's
+`contract-handover` step passed each of the slice's commits, and the lane
+rider, run over the slice's commits (`contract_home.commit_lines`
+over `5e31dceb7..f998ae8a0`), returns no line for any. No other branch holds
+a commit trunk does not (`git rev-list --count refactor_again..<branch>` over
+`refs/heads`: only `maint/wi-1025`), so the strict rider refuses no lane in
+flight today.
+<!-- fig: derived="each line's command and revision are in the section it names" -->
+<!-- fig: cmd="python project-trajectory/scripts/run_menu.py smoke" rev="bfb12e109 with the close-out's changes" -->
+
+## 9. For the coordinator to rule
+
+1. **The discharge clause's opt-out exemption** (section 2): built and stated
+   in LLR-408 and SR-248; the plan names "no scan surface" alone. If refused,
+   one line of `arch_interfaces.realized_interfaces`, one clause of each row
+   and two test lines come out. And whether SR-248 cites SN-012 beside SN-002
+   for it.
+2. **The hand-over's fail-open git reads** (section 1.4): a failed blob read,
+   a failed listing or an unreadable profile reads as empty, and a `HEAD` git
+   cannot resolve reads as a first commit. Not stated in LLR-583; strict now
+   makes them matter.
+3. **No constant flipped** (section 1): the warn-first branches are deleted
+   instead of D5's switch set to true.
+4. **The second declaration-site scan** (section 2): about a second per
+   traceability run on this tree.
+5. **Trunk moved** three commits past the base (WI-1100 filed and critiqued,
+   the queue-drill hand-off); none touches this slice's files.
+
+No case of a clause narrowing its SR, or an SR narrowing its need, is left:
+LLR-581's brief clause was narrowed to the code within a `Drafted` row whose
+SR (SR-159) states nothing about the brief; LLR-582's opt-out clause is SR-157's
+own "declared opt-outs are vacuous"; LLR-584's internal-row and no-surface
+scope is the rule's own declaration, which SR-157's acceptance reads its scope
+from; SR-248's two exemptions narrow only the clause this slice adds, and SN-002
+states nothing about where a contract is stated.
+
+## 10. Found, not fixed
+
+1. **LLR-001 names three gating classes cut at ten lines**; the gating printer
+   cuts every class, the interface class (where the form findings now print)
+   among them. True as written; slice 3 found the same.
+2. **The readability report** printed `flag-axis worsened
+   tests/test_trajectory_arch.py: boolean-literal call sites 0 -> 1 (+1)` on
+   commit 1, whose change to that file adds no boolean literal (cell and body
+   strings and a docstring). Report-only; not chased.
+3. **The byte-budget skill's prose** says the skill has "about 10%" free; it
+   had 7% at 4,648 and has 6% at 4,714. Not this slice's sentence.
+4. **The interface class's console cut** mixes the form findings with the
+   endpoint, coverage and bridge findings: a project with many stale cells
+   sees ten lines of whichever comes first. The report lists every one.
+
+## Appendix A: the final body-to-row map
+
+Each live interface at the tip, its channel and owner, the file stating its
+body (a bare name is under `project-trajectory/scripts/`) and the requirement
+rows whose `constrains` names it, the destination of the behaviour its body
+no longer states (S5).
+
+| Interface | Channel | Owner | Body in | Constrained by |
+|---|---|---|---|---|
+| IF-001 | stdout | CMP-006 | `trace.py` | LLR-001 |
+| IF-002 | exit-code | CMP-007 | `check_docs.py` | LLR-012 |
+| IF-003 | exit-code | CMP-007 | `check_flows.py` | LLR-013 |
+| IF-004 | stdout | CMP-007 | `check_perf.py` | LLR-014 |
+| IF-005 | stdout | CMP-007 | `check_privacy.py` | LLR-493 |
+| IF-006 | exit-code | CMP-007 | `check_stubs.py` | LLR-016 |
+| IF-008 | stdout | CMP-007 | `check_doc_refs.py` | LLR-038 |
+| IF-009 | exit-code | CMP-006 | `check_trajectory.py` | LLR-034 |
+| IF-010 | cli | CMP-006 | `gen_arch_map.py` | LLR-023 |
+| IF-011 | exit-code | CMP-009 | `gen_trajectory.py` | LLR-130 |
+| IF-012 | exit-code | CMP-009 | `gen_okf.py` | LLR-039 |
+| IF-013 | exit-code | CMP-007 | `check.py` | LLR-006 |
+| IF-014 | bytes | CMP-009 | `bootstrap.py` | LLR-010 |
+| IF-015 | git | CMP-008 | `agent_loop.py` | LLR-028 |
+| IF-016 | stdout | CMP-007 | `check_vendored.py` | LLR-022 |
+| IF-017 | stdout | CMP-009 | `gen_cases.py` | LLR-024 |
+| IF-018 | file | CMP-009 | `gen_release_checklist.py` | LLR-033 |
+| IF-019 | file | CMP-009 | `gen_skills_index.py` | LLR-025 |
+| IF-020 | exit-code | CMP-007 | `subagent_gate.py` | LLR-040 |
+| IF-021 | file | CMP-006 | `docs/requirements/README.md` | LLR-166 |
+| IF-022 | file | CMP-007 | `docs/stack.ini` | LLR-007 |
+| IF-023 | file | CMP-006 | `docs/work/README.md` | LLR-388 |
+| IF-024 | file | CMP-006 | `docs/work/README.md` | LLR-035 |
+| IF-025 | file | CMP-006 | `README.md` | LLR-023 |
+| IF-026 | file | CMP-006 | `README.md` | LLR-016 |
+| IF-028 | call | CMP-006 | `gen_arch_map.py` | LLR-038 |
+| IF-029 | file | CMP-009 | `docs/runtime-flows.md` | LLR-013 |
+| IF-030 | file | CMP-009 | `docs/README.md` | LLR-012 |
+| IF-031 | file | CMP-006 | `docs/requirements/performance-budgets.csv` | LLR-014 |
+| IF-032 | git | external:git | `check_privacy.py` | LLR-017 |
+| IF-033 | file | CMP-006 | `docs/requirements/README.md` | LLR-039 |
+| IF-034 | file | CMP-006 | `docs/requirements/README.md` | LLR-033 |
+| IF-035 | file | CMP-009 | `project-trajectory/skills/README.md` | LLR-279 |
+| IF-036 | bytes | external:upstream docs | `check_vendored.py` | LLR-022 |
+| IF-037 | file | CMP-008 | `docs/process.toml` | LLR-031 |
+| IF-038 | file | CMP-008 | `docs/process.toml` | LLR-040 |
+| IF-039 | bytes | CMP-009 | `project-trajectory/registries/README.md` | LLR-171 |
+| IF-040 | exit-code | CMP-007 | `check.py` | LLR-006 |
+| IF-041 | cli | external:agent CLI | `agent_session.py` | LLR-026 |
+| IF-042 | exit-code | CMP-006 | `trace.py` | LLR-002 |
+| IF-043 | exit-code | CMP-007 | `check_privacy.py` | LLR-493 |
+| IF-045 | file | CMP-008 | `docs/agents.toml` | LLR-044 |
+| IF-046 | call | CMP-008 | `score_reviews.py` | LLR-046 |
+| IF-047 | file | CMP-008 | `score_reviews.py` | LLR-046 |
+| IF-048 | stdout | CMP-009 | `run_menu.py` | LLR-047 |
+| IF-049 | file | CMP-007 | `docs/stack.ini` | LLR-047 |
+| IF-050 | file | CMP-006 | `derive_stage.py` | LLR-186 |
+| IF-051 | file | CMP-006 | `docs/requirements/README.md` | LLR-393 |
+| IF-054 | file | CMP-006 | `docs/work/README.md` | LLR-058, LLR-288 |
+| IF-056 | call | CMP-006 | `check_trajectory.py` | LLR-035 |
+| IF-057 | file | CMP-006 | `docs/requirements/interfaces.toml` | LLR-069 |
+| IF-059 | file | CMP-006 | `docs/requirements/README.md` | LLR-071 |
+| IF-060 | exit-code | CMP-006 | `plan_coverage.py` | LLR-069 |
+| IF-068 | file | CMP-007 | `docs/stack.ini` | LLR-495 |
+| IF-069 | exit-code | CMP-007 | `check_coverage.py` | LLR-098 |
+| IF-070 | file | CMP-007 | `docs/coverage-floors` | LLR-098 |
+| IF-071 | call | CMP-008 | `schedule.py` | LLR-058 |
+| IF-072 | file | CMP-007 | `docs/declared-absences` | LLR-038 |
+| IF-073 | file | CMP-006 | `docs/requirements/open-items.toml` | LLR-288, LLR-299 |
+| IF-074 | file | CMP-009 | `gen_open_items.py` | LLR-118 |
+| IF-075 | call | CMP-006 | `trace.py` | LLR-565 |
+| IF-077 | call | CMP-007 | `check_docs.py` | LLR-077 |
+| IF-078 | call | CMP-006 | `wi_convert.py` | LLR-136 |
+| IF-079 | file | CMP-006 | `docs/work/README.md` | LLR-136 |
+| IF-080 | exit-code | CMP-008 | `integrate.py` | LLR-140 |
+| IF-081 | exit-code | CMP-008 | `trunk_step.py` | LLR-137 |
+| IF-082 | call | CMP-006 | `check_trajectory.py` | LLR-035 |
+| IF-083 | call | CMP-006 | `check_trajectory.py` | LLR-035 |
+| IF-084 | call | CMP-006 | `check_trajectory.py` | LLR-035 |
+| IF-085 | call | CMP-008 | `schedule.py` | LLR-058 |
+| IF-086 | exit-code | CMP-007 | `check_figures.py` | LLR-146 |
+| IF-088 | call | CMP-009 | `pending.py` | LLR-198 |
+| IF-089 | call | CMP-006 | `trace.py` | LLR-001 |
+| IF-091 | call | CMP-006 | `acceptance_record.py` | LLR-158 |
+| IF-092 | call | CMP-006 | `wi_convert.py` | LLR-136 |
+| IF-093 | call | CMP-008 | `kitlib/station.py` | LLR-056 |
+| IF-094 | call | CMP-008 | `schedule.py` | LLR-056 |
+| IF-098 | call | CMP-008 | `prompts.py` | LLR-162 |
+| IF-101 | call | CMP-006 | `trace.py` | LLR-362, LLR-363, LLR-526 |
+| IF-102 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-103 | bytes | CMP-006 | `migrate_carrier.py` | LLR-165, LLR-407, LLR-531 |
+| IF-104 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-105 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-106 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-107 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-108 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-109 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-110 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-111 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-112 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-114 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-115 | call | CMP-008 | `adjudicate_brief.py` | LLR-310 |
+| IF-118 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-119 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-120 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-121 | exit-code | CMP-007 | `check_need_form.py` | LLR-494 |
+| IF-122 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-123 | call | CMP-006 | `baseline_snapshot.py` | LLR-173, LLR-245, LLR-271 |
+| IF-124 | call | CMP-006 | `baseline_snapshot.py` | LLR-173 |
+| IF-125 | call | CMP-006 | `baseline_snapshot.py` | LLR-173 |
+| IF-126 | call | CMP-006 | `baseline_snapshot.py` | LLR-271, LLR-273 |
+| IF-129 | call | CMP-006 | `acceptance_record.py` | LLR-158, LLR-359 |
+| IF-131 | call | CMP-006 | `gen_arch_map.py` | LLR-365 |
+| IF-132 | call | CMP-006 | `gen_arch_map.py` | LLR-078 |
+| IF-133 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-134 | exit-code | CMP-007 | `project-trajectory/hooks/pre-commit` | LLR-019 |
+| IF-135 | exit-code | CMP-007 | `project-trajectory/hooks/pre-push` | LLR-020 |
+| IF-139 | exit-code | CMP-009 | `gen_components.py` | LLR-199 |
+| IF-140 | file | CMP-009 | `gen_components.py` | LLR-199 |
+| IF-141 | call | CMP-006 | `trace.py` | LLR-183 |
+| IF-142 | call | CMP-006 | `spine_carrier.py` | LLR-199 |
+| IF-144 | exit-code | CMP-007 | `check.py` | LLR-516 |
+| IF-145 | exit-code | CMP-006 | `trace.py` | LLR-001, LLR-002 |
+| IF-146 | file | CMP-006 | `trace.py` | LLR-001 |
+| IF-147 | exit-code | CMP-007 | `check_perf.py` | LLR-014 |
+| IF-148 | exit-code | CMP-007 | `check_privacy.py` | LLR-493 |
+| IF-149 | file | CMP-009 | `gen_okf.py` | LLR-039 |
+| IF-150 | exit-code | CMP-006 | `gen_arch_map.py` | LLR-023 |
+| IF-151 | cli | CMP-007 | `subagent_gate.py` | LLR-040 |
+| IF-152 | cli | CMP-006 | `plan_coverage.py` | LLR-069 |
+| IF-153 | file | CMP-006 | `plan_coverage.py` | LLR-069 |
+| IF-154 | cli | CMP-008 | `integrate.py` | LLR-140 |
+| IF-155 | cli | CMP-008 | `trunk_step.py` | LLR-137 |
+| IF-156 | file | CMP-008 | `docs/log.d/README.md` | LLR-137 |
+| IF-157 | cli | CMP-009 | `run_menu.py` | LLR-047 |
+| IF-158 | exit-code | CMP-009 | `run_menu.py` | LLR-047 |
+| IF-159 | file | CMP-006 | `docs/work/README.md` | LLR-136 |
+| IF-160 | file | CMP-008 | `score_reviews.py` | LLR-046 |
+| IF-161 | file | CMP-006 | `docs/test/README.md` | LLR-166 |
+| IF-162 | file | CMP-008 | `docs/agents-enabled` | LLR-044 |
+| IF-163 | file | CMP-008 | `docs/status.md` | LLR-075 |
+| IF-164 | file | CMP-009 | `traj_status.py` | LLR-124 |
+| IF-165 | exit-code | CMP-006 | `derive_stage.py` | LLR-186 |
+| IF-166 | file | CMP-006 | `trace.py` | LLR-001 |
+| IF-167 | file | CMP-007 | `check_perf.py` | LLR-014 |
+| IF-168 | file | CMP-008 | `docs/log.d/README.md` | LLR-137 |
+| IF-169 | stdout | CMP-007 | `subagent_gate.py` | LLR-040 |
+| IF-170 | file | CMP-007 | `subagent_gate.py` | LLR-040 |
+| IF-171 | cli | CMP-008 | `schedule.py` | LLR-058 |
+| IF-172 | stdout | CMP-008 | `schedule.py` | LLR-058 |
+| IF-175 | call | CMP-008 | `kitlib/verdict.py` | LLR-207 |
+| IF-176 | call | CMP-006 | `trace.py` | LLR-058 |
+| IF-177 | call | CMP-006 | `check_trajectory.py` | LLR-160 |
+| IF-178 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-179 | call | CMP-008 | `agent_common.py` | LLR-339 |
+| IF-180 | call | CMP-006 | `frame_rules.py` | LLR-213 |
+| IF-186 | call | CMP-008 | `bookkeeping.py` | LLR-151 |
+| IF-187 | exit-code | CMP-007 | `check_readability.py` | LLR-256 |
+| IF-188 | call | CMP-007 | `check_complexity.py` | LLR-256 |
+| IF-189 | call | CMP-008 | `agent_common.py` | LLR-339 |
+| IF-190 | call | CMP-006 | `assumption_rules.py` | LLR-219, LLR-223 |
+| IF-194 | call | CMP-008 | `kitlib/provenance.py` | LLR-247 |
+| IF-195 | call | CMP-006 | `kitlib/authority.py` | LLR-249 |
+| IF-196 | call | CMP-006 | `held_status.py` | LLR-246, LLR-249 |
+| IF-197 | exit-code | CMP-007 | `check.py` | LLR-247 |
+| IF-198 | exit-code | CMP-007 | `check_test_first.py` | LLR-257 |
+| IF-199 | call | CMP-006 | `gen_arch_map.py` | LLR-257 |
+| IF-200 | call | CMP-006 | `assumption_rules.py` | LLR-233 |
+| IF-201 | call | CMP-006 | `assumption_rules.py` | LLR-223 |
+| IF-208 | call | CMP-006 | `assumption_rules.py` | LLR-250, LLR-252 |
+| IF-214 | file | CMP-006 | `kitlib/observation.py` | LLR-234 |
+| IF-215 | cli | CMP-006 | `record_observation.py` | LLR-235 |
+| IF-216 | call | CMP-006 | `assumption_rules.py` | LLR-238, LLR-243 |
+| IF-217 | call | CMP-006 | `baseline_snapshot.py` | LLR-239 |
+| IF-220 | file | CMP-006 | `baseline_snapshot.py` | LLR-361, LLR-534 |
+| IF-224 | call | CMP-008 | `agent_common.py` | LLR-259 |
+| IF-226 | call | CMP-006 | `assumption_rules.py` | LLR-240 |
+| IF-227 | call | CMP-009 | `traj_parse.py` | LLR-258 |
+| IF-228 | call | CMP-008 | `rejudge.py` | LLR-254 |
+| IF-229 | cli | CMP-008 | `intake.py` | LLR-255 |
+| IF-230 | exit-code | CMP-007 | `check_assumption_gate.py` | LLR-242 |
+| IF-231 | call | CMP-006 | `assumption_rules.py` | LLR-243, LLR-244 |
+| IF-233 | cli | CMP-006 | `trace.py` | LLR-263 |
+| IF-239 | call | CMP-007 | `flag_axis.py` | LLR-261 |
+| IF-240 | cli | CMP-007 | `flag_axis.py` | LLR-261 |
+| IF-242 | call | CMP-008 | `kitlib/done_when.py` | LLR-262 |
+| IF-243 | cli | CMP-008 | `intake.py` | LLR-264 |
+| IF-244 | cli | CMP-008 | `intake.py` | LLR-265 |
+| IF-245 | call | CMP-008 | `session_adapters.py` | LLR-347 |
+| IF-246 | call | CMP-008 | `session_service.py` | LLR-269 |
+| IF-247 | file | CMP-008 | `session_keep.py` | LLR-270, LLR-290 |
+| IF-248 | call | CMP-008 | `session_keep.py` | LLR-270, LLR-290 |
+| IF-252 | call | CMP-006 | `absolute_terms.py` | LLR-274 |
+| IF-253 | file | CMP-008 | `agent_loop.py` | LLR-280 |
+| IF-254 | exit-code | CMP-009 | `gen_skills_index.py` | LLR-281 |
+| IF-255 | file | CMP-008 | `kitlib/decisions.py` | LLR-283 |
+| IF-256 | call | CMP-008 | `kitlib/decisions.py` | LLR-283 |
+| IF-257 | file | CMP-006 | `retire.py` | LLR-286 |
+| IF-258 | cli | CMP-006 | `retire.py` | LLR-286 |
+| IF-264 | call | CMP-008 | `schedule.py` | LLR-288 |
+| IF-265 | call | CMP-006 | `spine_carrier.py` | LLR-288 |
+| IF-266 | call | CMP-008 | `session_adapters.py` | LLR-290 |
+| IF-267 | cli | CMP-007 | `check.py` | LLR-291 |
+| IF-269 | call | CMP-008 | `observation_cadence.py` | LLR-293, LLR-294 |
+| IF-270 | call | CMP-006 | `spine_carrier.py` | LLR-166 |
+| IF-271 | call | CMP-008 | `coordinator_guard.py` | LLR-300 |
+| IF-272 | call | CMP-008 | `session_keep.py` | LLR-270 |
+| IF-273 | call | CMP-008 | `session_keep.py` | LLR-270 |
+| IF-274 | cli | CMP-008 | `coordinator_guard.py` | LLR-300, LLR-564 |
+| IF-275 | stdout | CMP-008 | `coordinator_guard.py` | LLR-300, LLR-564 |
+| IF-277 | env | external:agent CLI | `coordinator_guard.py` | LLR-423, LLR-424 |
+| IF-278 | env | CMP-008 | `coordinator_guard.py` | LLR-301 |
+| IF-279 | cli | CMP-008 | `coordinator_guard.py` | LLR-301 |
+| IF-280 | cli | CMP-008 | `coordinator_guard.py` | LLR-301 |
+| IF-281 | exit-code | CMP-008 | `coordinator_guard.py` | LLR-301 |
+| IF-282 | call | CMP-008 | `session_service.py` | LLR-305 |
+| IF-283 | cli | CMP-008 | `coordinator_adjudicate.py` | LLR-306 |
+| IF-284 | exit-code | CMP-008 | `coordinator_adjudicate.py` | LLR-306 |
+| IF-285 | stdout | CMP-008 | `coordinator_adjudicate.py` | LLR-306 |
+| IF-286 | call | CMP-008 | `kitlib/done_when.py` | LLR-307 |
+| IF-287 | call | CMP-008 | `kitlib/sitting.py` | LLR-310 |
+| IF-288 | cli | CMP-008 | `review_brief.py` | LLR-313 |
+| IF-289 | exit-code | CMP-008 | `review_brief.py` | LLR-313 |
+| IF-290 | call | CMP-008 | `kitlib/dispute.py` | LLR-314 |
+| IF-291 | call | CMP-008 | `agent_policy.py` | LLR-316 |
+| IF-292 | cli | CMP-009 | `dev-setup.template.sh` | LLR-320 |
+| IF-293 | exit-code | CMP-009 | `dev-setup.template.sh` | LLR-320 |
+| IF-294 | call | CMP-008 | `kitlib/adoption.py` | LLR-335 |
+| IF-295 | exit-code | CMP-008 | `plan_gate.py` | LLR-337 |
+| IF-296 | call | CMP-008 | `adjudicate_act.py` | LLR-338 |
+| IF-297 | call | CMP-008 | `kitlib/commit_hooks.py` | LLR-340 |
+| IF-298 | stdout | CMP-007 | `check_privacy.py` | LLR-031 |
+| IF-303 | call | CMP-008 | `adoption_record.py` | LLR-345 |
+| IF-304 | exit-code | CMP-008 | `adoption_record.py` | LLR-345 |
+| IF-305 | cli | CMP-008 | `usage_ingest.py` | LLR-355 |
+| IF-306 | stdout | CMP-008 | `usage_ingest.py` | LLR-355 |
+| IF-307 | exit-code | CMP-008 | `usage_ingest.py` | LLR-355 |
+| IF-308 | call | CMP-008 | `landing_rules.py` | LLR-358 |
+| IF-309 | call | CMP-008 | `review_set.py` | LLR-367 |
+| IF-310 | call | CMP-006 | `gen_arch_map.py` | LLR-367 |
+| IF-311 | call | CMP-006 | `spine_carrier.py` | LLR-367 |
+| IF-312 | call | CMP-006 | `migrate_vocabulary.py` | LLR-369 |
+| IF-314 | call | CMP-006 | `kitlib/secret_classes.py` | LLR-205 |
+| IF-315 | call | CMP-006 | `kitlib/observation.py` | LLR-234 |
+| IF-316 | call | CMP-006 | `arch_inputs.py` | LLR-397 |
+| IF-321 | file | CMP-008 | `coordinator_adjudicate.py` | LLR-306 |
+| IF-322 | file | CMP-008 | `kitlib/dispute.py` | LLR-314 |
+| IF-325 | call | CMP-006 | `spine_rules.py` | LLR-393 |
+| IF-326 | call | CMP-008 | `kitlib/done_when.py` | LLR-307 |
+<!-- fig: cmd="bodymap.py (a scratch driver: contract_home.effective_contracts and tomllib over the two requirement registries)" rev="f998ae8a0" -->
