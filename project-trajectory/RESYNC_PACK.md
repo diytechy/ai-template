@@ -13413,6 +13413,44 @@ docstrings only), `hooks/pre-commit` and `hooks/pre-push` (comments only),
 
 **Project-owned files:** none.
 
+### The kit's spine readers', traceability check's and acceptance machinery's contract bodies are their forms [since 57a7cbd72]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's fifth entry, third part; apply it after the entry above. It
+changes no behaviour.)*
+
+**What changed.** The `Contract IF-###:` bodies in the kit's spine carrier,
+traceability check, trajectory check, scheduler, stage producer,
+architecture-map generator, plan-coverage gate, migrations, acceptance record,
+baseline snapshot, observation writer, retirement command and the assumption,
+frame, authority, held-status, secret-class and absolute-term rules, and in
+`scripts/README.md`, now state each interface's form alone: each crossing call
+form reads `request: ...; answer: ...` and names no symbol, and each file form
+names its artifact by class. The behaviour those bodies described (which value
+when, a refusal, a side effect) is stated in the kit's design rows and, for
+each interface, in the kit's interface reference. No exit code, output form or
+command line changed: each changed script's code is the same with its
+docstrings set aside. Eight of the changed scripts (the traceability check,
+the trajectory check, the stage producer, the architecture-map generator, the
+scheduler, the work-item converter, the observation writer and the retirement
+command) build their `--help` text from their docstring: the contract
+paragraphs in that help text now state forms alone, each followed by a short
+plain paragraph carrying what left the body (the binding names, commentary
+kept for a reader, and the statements proposed to the kit's coordinator as
+docstring exceptions); the help prose around them is unchanged. The statements
+proposed as docstring exceptions stay as plain prose beside the bodies,
+claimed by no design row, until the coordinator rules on them.
+
+**What to do.** Nothing is required. A project that copied a kit body's text
+into its own registry's `data` cell regenerates that cell (variant F's fifth
+entry, step 1). Read the behaviour a kit script's contract paragraphs used to
+state in the kit's design rows or its interface reference.
+
+**Kit-owned files — overwrite:** the changed files under `scripts/` (their
+docstrings only) and `scripts/README.md`.
+
+**Project-owned files:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

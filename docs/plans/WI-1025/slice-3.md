@@ -27,7 +27,7 @@ case's tag), **A-N** (written into the row, with a new test shown red against
 a one-line breakage), **X** (false of the code: dropped, the code's real
 behaviour stated beside it, listed for the coordinator) or **D7** (proposed
 to the coordinator as a docstring exception, kept as plain prose outside the
-body "pending the coordinator's ruling"; section 15 batches them).
+body "pending the coordinator's ruling"; section 17 batches them).
 
 Every crossing `call` form is now `request: ...; answer: ...` naming no
 symbol, and the 8 internal `call` rows take the same shape (D10); every slice
@@ -37,14 +37,14 @@ group's cells were written through the same writer (`arch_tags.write_cells`
 over `contract_home.forms_regen`, the scratch driver `regen3.py`) for that
 group's interfaces alone, in the commit that changes their bodies. IF-312 is
 the one `Accepted` interface row: its cell's change is owed to the acceptance
-record (section 13).
+record (section 15).
 
 **Every touched row settled in its group.** As the brief asks, each row a
 group amends carries its whole clause-to-test table in that group's section
 (old and new clauses), and each clause no test drove was driven there by a
 new test, or cut as CLARITY (a purpose, a rationale, a convention, a fact
 about this repository: each cut listed for the coordinator), or, where the
-code does not meet it, brought back with its text unchanged (section 16).
+code does not meet it, brought back with its text unchanged (section 18).
 
 **The commits.** One per group of constraining rows. The groups are the
 components of the graph joining each body to its constraining rows at the
@@ -77,7 +77,7 @@ crossing `call` rows and 8 internal ones; 55 constraining design rows, all
 case text, its clause-to-test tables and its new tests were drafted in
 scratch by a sub-pass of this builder working on one group, which edited
 nothing in the repository and checked its package with the scratch driver
-`check3.py` (the mechanical checks of section 10, run over the package's
+`check3.py` (the mechanical checks of section 12, run over the package's
 edits in memory). This builder reviewed each package, applied it, ran its
 breakages and its tests, and committed it.
 
@@ -3208,7 +3208,7 @@ New form (the generated cell, joined): request: the requirement, assumption, tes
 | "returns `(integrity, advisories)`:" | F | stays: the form |
 | "every record file that is not a whole record or that its case does not allow joins the integrity floor, naming the file, with or without a frame;" | B | A-N, LLR-236 gains "fails, in the always-on integrity class and naming the file, whether or not the frame declares a crossing"; driven by `tests/test_observation_writer.py::test_no_lifetime_record_fails_the_integrity_floor_with_or_without_a_frame`; `tests/test_observation_writer.py::test_each_malformed_or_out_of_policy_record_fails_strict_naming_the_file`; E row: LLR-236 states the record check but not its class or the frame; it is rewritten whole (scrubbed) in this group and flagged; the first test is new, red first against the checker joining the record failures to the warn pipe, and against the composer reading the records only with no crossing declared |
 | "where the frame declares a crossing, the falsification worklist" | B | A-N, LLR-238 gains "The worklist is reported only where the frame declares a crossing; with none declared nothing is listed."; driven by `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared`; new; red first against the composer returning the worklist with no crossing declared |
-| "and each unproven accepted risk" | B | A-N, LLR-239 gains "An unproven accepted risk is reported only where the frame declares a crossing; with none declared it is not reported."; driven by `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared`; LLR-239 constrains IF-217 (G7's body); G9 carries its amendment, since G9 commits before G7 and G7 amends no LLR-239 text; the test, tagged TC-234, is new, red first against the composer returning the risk advisories with no crossing declared |
+| "and each unproven accepted risk" | B | A-N, LLR-239 gains "An unproven accepted risk is reported only where the frame declares a crossing; with none declared it is not reported."; driven by `tests/test_assumption_rules.py::test_worklist_and_unproven_risk_report_only_where_a_crossing_is_declared`; LLR-239 constrains IF-217 (group 8's body); group 7 carries its amendment, since group 7 commits before group 8, which amends no LLR-239 text; the test, tagged TC-234, is new, red first against the composer returning the risk advisories with no crossing declared |
 | "ride the warn pipe," | B | M, LLR-238: "The list is advisory" |
 | "the risk worded as reopened only where an act accepted it." | B | E, LLR-239: "for a risk an act accepted and a later difference or failing record undid, it says the risk has reopened" |
 | "Its rules are public:" | C | leaves the body; the request alternatives are the form's |
@@ -4957,6 +4957,418 @@ restored in the same process):
   dogfood-synced twin.
 - **Found, not fixed**: none.
 
-## The rest of this record
+## 11. The counts
 
-The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.
+| What | Count |
+|---|---:|
+| bodies migrated | 96 |
+| clauses classed | 1240 |
+| F (form, stays) | 218 |
+| S (a binding name, docstring prose) | 146 |
+| C (commentary, leaves) | 218 |
+| B (behaviour) | 658 |
+| B: M (the constraining row states it) | 452 |
+| B: E (another row states it) | 117 |
+| B: A-T (added; an existing test drives it) | 22 |
+| B: A-N (added; a new test, red first) | 26 |
+| B: X (false of the code; dropped, section 19) | 13 |
+| B: D7 (docstring exceptions proposed, section 17) | 24 |
+| B: brought back, kept as docstring prose pending a ruling (section 18.1, item 3) | 4 |
+| design rows amended (all `Accepted`, text only) | 22 |
+| system requirements amended | 0 |
+| test cases with text amended (all `Accepted`) | 22 |
+| test cases whose generated evidence alone moved | 0 |
+| new tests | 49 |
+| existing tests gaining a case's tag | 39 |
+| test fixtures re-pinned to the generated cells (section 4.4) | 4 modules, 9 tests |
+<!-- fig: derived="stats3.py and closing3.py (scratch drivers) over the nine data modules this record's tables are rendered from, and git diff 57a7cbd72 over tests/ and the registries" -->
+
+Slice 3's behavioural clauses fall 69% M, 18% E, 7% A (3% A-T, 4% A-N), 2%
+X and 4% D7 or brought back, against slice 2's 49% M, 18% E, 28% A, 2% X and
+3% D7 and the plan's sample (60% M, 16% E, 24% A). The M share is high
+because WI-1024 stated CMP-006's rows closely (LLR-166 alone matches 58 of
+group 1's 72 behavioural clauses) and because many of the bodies describe a
+requestor's use of a seam, which is commentary or another row's (E). Of the
+55 constraining rows, 21 gain text (LLR-239 among them, which also states a
+group 7 clause), and one E row, LLR-236, beside them: 22 rows to a sitting,
+against the plan's estimate of about 48 for slice 3.
+
+## 12. The mechanical checks (plan 3.6)
+
+Run over each group's package before its commit, and over the whole slice at
+its tip (`check3.py`, a scratch driver outside the repository, reading the
+tree through `contract_home.effective_contracts`,
+`contract_home.call_form_findings`, `gen_arch_map.defined_names` and
+`tomllib`):
+
+| Check | Result at the tip |
+|---|---|
+| no file path and no requirement, design, test, interface, work-item or open-item id or date in any of the 96 forms | 0 findings |
+| every crossing `call` form (54) passes the grammar and names no defined name written as code; the 8 internal `call` forms take the same shape (D10) | 0 findings |
+| every slice 3 cell is the generated form (byte-equal to the reader's form) | 96 of 96 current |
+| every touched row's and case's text (22 design rows, 22 cases) passes the code-name scan | 0 findings |
+| every M and E quote is a substring of its row's current text | 569 quotes, 0 missing |
+| every A clause's text is in its row | 39 texts, 0 missing (the other A clauses point to a sentence another clause added) |
+| every A clause's test exists and is named by a case verifying its row (module tag, function tag or evidence) | 0 missing |
+| every touched row's clause-to-test table | complete in its group's section but for the clauses section 18.1 brings back (LLR-058's "protected", LLR-158's "unrepresentable") |
+| the interface advisories over the whole registry, filtered to slice 3's 96 interfaces | 0 of 191 call-form advisories, 0 of 67 stale cells |
+| the requirement-form rules (vague and open-ended words) over every design row and case | 0 findings after the closing commit's fix to TC-001 and TC-002 (section 19, item 13) |
+<!-- fig: cmd="check3.py G1 G2 G3 G4 G5 G6 G9 G7 G8 --applied, and contract_home.interface_form_advisories filtered to the 96 (scratch drivers outside the repository)" rev="the worktree at the slice's tip" -->
+
+## 13. Rows amended
+
+Each is `Accepted`, amended in its `detail`, text only; each drifts and is owed to a sitting. MEANING marks a row whose existing text was corrected to the code as well as extended; CLARITY a row extended with clauses its tests already held or now hold, or cut of a purpose, rationale, history or fact about this repository (section 18.3). Sizes are the `detail` cell's characters, base to tip.
+
+| Row | Bodies (group) | Kind | Size |
+|---|---|---|---:|
+| LLR-001 | IF-001, IF-089, IF-145, IF-146, IF-166 (3) | CLARITY | 1,966 to 2,523 |
+| LLR-002 | IF-042, IF-145 (3) | CLARITY | 648 to 795 |
+| LLR-023 | IF-010, IF-025, IF-150 (6) | CLARITY | 1,714 to 1,648 |
+| LLR-034 | IF-009 (5) | CLARITY | 771 to 1,032 |
+| LLR-058 | IF-054, IF-071, IF-085, IF-171, IF-172, IF-176 (4) | CLARITY | 1,857 to 2,218 |
+| LLR-069 | IF-057, IF-060, IF-152, IF-153 (6) | CLARITY | 2,424 to 2,452 |
+| LLR-158 | IF-091, IF-129 (8) | CLARITY | 5,175 to 4,259 |
+| LLR-173 | IF-123, IF-124, IF-125 (8) | CLARITY | 3,150 to 2,719 |
+| LLR-205 | IF-314 (7) | MEANING (looser on four classes, not three) | 1,177 to 1,120 |
+| LLR-219 | IF-190 (7) | CLARITY | 1,058 to 1,122 |
+| LLR-233 | IF-200 (7) | CLARITY | 1,743 to 1,744 |
+| LLR-234 | IF-214, IF-315 (9) | CLARITY | 2,189 to 2,199 |
+| LLR-235 | IF-215 (9) | CLARITY | 1,902 to 1,996 |
+| LLR-236 | IF-216's record clause (7, an E row) | CLARITY | 506 to 615 |
+| LLR-238 | IF-216 (7) | CLARITY | 618 to 723 |
+| LLR-239 | IF-217 (8); IF-216's risk clause (7) | CLARITY | 2,081 to 2,119 |
+| LLR-250 | IF-208 (7) | CLARITY | 782 to 851 |
+| LLR-252 | IF-208 (7) | CLARITY | 526 to 492 |
+| LLR-361 | IF-220 (8) | CLARITY | 1,139 to 1,247 |
+| LLR-362 | IF-101 (3) | CLARITY | 1,055 to 1,608 |
+| LLR-534 | IF-220 (8) | CLARITY | 1,169 to 1,255 |
+| LLR-565 | IF-075 (3) | CLARITY | 2,035 to 2,067 |
+
+**Over 2,000 characters**: LLR-158 (4,259), LLR-173 (2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,218), LLR-234 (2,199), LLR-239 (2,119), LLR-565 (2,067).
+The constraining rows the slice did **not** amend (every clause of their bodies M, E, F, S, C, X or D7, or A in another row): LLR-035, LLR-071, LLR-078, LLR-136, LLR-160, LLR-165, LLR-166, LLR-183, LLR-186, LLR-213, LLR-223, LLR-240, LLR-243, LLR-244, LLR-245, LLR-249, LLR-263, LLR-271, LLR-273, LLR-274, LLR-286, LLR-288, LLR-299, LLR-359, LLR-363, LLR-365, LLR-367, LLR-369, LLR-388, LLR-393, LLR-397, LLR-407, LLR-526, LLR-531. No system requirement is amended: no row the slice corrected to the code had a parent stating the old behaviour (LLR-205's parents, SR-017 and SR-176, state no count).
+
+**Hat-Refs.** The trajectory check warns, for each amended row, that its `detail` moved while its `Hat-Refs` stayed put. Each is left deliberately, as in slice 2: every amendment states behaviour of a surface the row already constrained (or, for LLR-236 and LLR-239, a check the row already owned), so no perspective is gained or lost; the sitting reads the hats with the row.
+
+## 14. Test cases amended
+
+All `Accepted`, text only (`method`, `expected`), each owed to the sitting with its rows: TC-001, TC-002, TC-023, TC-037, TC-058, TC-069, TC-153, TC-167, TC-201, TC-217, TC-228, TC-229, TC-230, TC-231, TC-233, TC-234, TC-244, TC-246, TC-400, TC-401, TC-633, TC-664. Each now states every clause its row gained that its tests drive; where a case named code (a file, a flag, a function, a test name, a record key), the name is scrubbed. No case states a clause another row owns. Their generated `evidence` cells follow the test tags (no act owed for a generated cell).
+
+## 15. Acts owed
+
+For automated adjudication, each amended accepted row, by id and cell:
+
+- **design rows, `detail`**: LLR-001, LLR-002, LLR-023, LLR-034, LLR-058, LLR-069, LLR-158, LLR-173, LLR-205, LLR-219, LLR-233, LLR-234, LLR-235, LLR-236, LLR-238, LLR-239, LLR-250, LLR-252, LLR-361, LLR-362, LLR-534, LLR-565 (22 rows).
+- **system requirements**: none.
+- **test cases, `method` and `expected`**: the 22 of section 14.
+- **interface rows, `data`**: IF-312, the one `Accepted` interface row, whose cell is now its body's generated form (group 2), owed to the acceptance record like any amendment; the other 95 slice 3 rows are `Drafted`.
+
+No status was moved, no id minted, no snapshot taken.
+
+## 16. The tests run
+
+Per group, before its commit, the modules importing a changed module (by import, by the suite's script loader or by file name), the modules holding the tests tagged with each touched case, and the line-pin, prose-pin, layer, size, complexity, sync, contract and interface modules (builder rule 5), `-n 6`, `--basetemp` outside the repository:
+
+- group 1: 45 modules: `1947 passed, 2 skipped, 16 warnings in 1280.29s (0:21:20)`
+- group 2: 48 modules: `1841 passed, 1 skipped in 853.67s (0:14:13)`
+- group 3: 105 modules: `9 failed, 3857 passed, 3 skipped, 16 warnings in 3438.10s (0:57:18)`; the nine (IF-001 cell fixtures) re-pinned: `9 passed in 22.15s`; the four edited modules whole: `303 passed in 851.73s (0:14:11)`
+- group 4: 143 modules: `4888 passed, 3 skipped, 15 warnings in 4470.01s (1:14:30)`
+- group 5: 63 modules: `2585 passed, 1 skipped in 1640.09s (0:27:20)`
+- group 6: 29 modules: `1179 passed, 1 skipped, 15 warnings in 470.87s (0:07:50)`
+- group 7: 29 modules: `1243 passed, 2 skipped, 15 warnings in 1422.14s (0:23:42)`
+- group 8: 46 modules: `2066 passed, 1 skipped in 2533.70s (0:42:13)`
+- group 9: 24 modules: `1155 passed, 1 skipped in 964.55s (0:16:04)`
+<!-- fig: cmd="python -m pytest -q -n 6 <each group's modules, listed by imp3.py>" rev="the worktree ahead of each group's commit" -->
+
+**The closing run** (builder rule 5's set over the whole slice, with the
+closing commit's changes in the tree): 177 modules, the union of the nine
+groups' sets and the RESYNC pack's tests, `-n 6`: `1 failed, 5843 passed, 4 skipped, 15 warnings in 5286.37s (1:28:06)`. The one failure, `tests/test_derive_stage.py::test_this_repo_s_committed_stage_is_current`, read the derived stage record's fingerprint against the tree: the closing commit's rewording of TC-001 and TC-002 (section 19, item 13) had moved the registries after the last regeneration. The trunk step's regeneration (builder rule 6), which the closing commit carries, rewrote the record; the module then `32 passed in 39.83s`.
+
+**The traceability and trajectory checks at the tip**, with the closing
+commit's changes in the tree:
+
+- `trace.py --root . --strict`: exit 0. The coverage line: `interface
+  coverage: 239 interface(s): 239 through a constraining design row, 0
+  through a constraining requirement, 0 through a naming test case, 0 by
+  observation alone, 0 unreached`. The two cut lines: `... +181 more
+  call-form advisory(ies) in the report (191 in all)` (502 at the base, slice
+  2's tip: 311 fewer, every advisory on a slice 3 interface gone) and `...
+  +57 more stale form cell(s) in the report (67 in all)` (163 at the base: 96
+  fewer, one per slice 3 body). Of the 191 and the 67, none is on a slice 3
+  interface (section 12). `Traceability: SN=31 SR=141 LLR=382 TC=459
+  orphans=0 integrity=0 verified-mechanized=134 verified-demonstrated=7
+  verified-vouched=0 drafts=8 budgets=4 budget-findings=0 components=4
+  component-findings=0 interfaces=239 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=1.` Before the closing commit's fix to TC-001's and
+  TC-002's wording it exited 1 on two requirement-form findings (section 19,
+  item 13).
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1092 work item(s), 968 done (89%), 37 cancelled, graph acyclic).`; its
+  stale line now `check_trajectory: WARN - 67 interface data cell(s) are not
+  the form the body one file states for each; ...` (163 at the base). At each
+  group's commit the hook's run of the same check warned once for each
+  amended accepted row and case (the amendment owes a fresh read, section 15)
+  and again for each amended row (`Hat-Refs`, section 13).
+- `scripts/check_resync.py --root .`: exit 0, `check_resync: OK, 24 shipped
+  path(s) changed; entry anchored at
+  57a7cbd7226dab2145818c1df564973f9e4eee63`.
+
+**The smoke run**: `run_menu.py smoke`, once, at the tip with the closing
+commit's changes in the tree: exit 0. Both strict checks printed the lines above, then `check_docs: OK - 3805 doc(s), 3883 intra-repo link(s), 0 broken.`, then `check_resync: OK, 24 shipped path(s) changed; entry anchored at 57a7cbd7226dab2145818c1df564973f9e4eee63`, and the tier: `4206 passed, 3 skipped, 15 warnings in 138.93s (0:02:18)` (membership 4209, under `max-tests = 4235`, so no re-stamp; 26 places are left for slice 4's new tests). The report-only line: `smoke budget: CPU 841.0 s vs 540 s cpu-seconds; wall 139.9 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER` (slice 2 measured 698.6 s).
+<!-- fig: cmd="python -m pytest -q -n 6 <the closing set>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; run_menu.py smoke" rev="the worktree at a68398fe0 with the closing commit's changes, before that commit" -->
+
+## 17. D7 proposals, for the coordinator
+
+Each clause below is kept as plain docstring prose outside its body, worded "pending the coordinator's ruling", claimed by no row. None is decided by this builder. Most are the kinds slice 2's section 15 shows granted (purity, a line's wording, a design note no consumer observes); the reason is the sub-pass's, checked by this builder.
+
+| Group | Interface | Clause | Why it is proposed |
+|---|---|---|---|
+| 3 | IF-089 | "does no I/O," | purity: the judging call's result is stated as the findings from what was loaded (LLR-001), and no consumer observes whether it reads a file; slice 2's IF-199 "The function is pure" was granted |
+| 5 | IF-056 | "The loaders are importable without side effects" | an import-hygiene note, the module's purity at import (slice 2's IF-199 "The function is pure" was granted); no test drives it, and importing the module from an empty directory was seen to print and write nothing |
+| 5 | IF-177 | "Pure and warn-only: no I/O," | purity (slice 2's IF-199 "The function is pure" was granted); LLR-160 already states the answer is "computed from the rows it passes", and no test drives the absence of I/O |
+| 6 | IF-131 | "(the inventory, contract-grammar and scan-surface entry points) Every entry point is optional at the call site: an absent or older copy of this module degrades those rules to silence" | a mixed-version copy of the kit's own scripts, which ship and resync together, is outside the supported workflows; no consumer relies on the degradation and no test drives it (the import resolution's half is LLR-374's, above) |
+| 6 | IF-131 | "and its caller keeps no guard for an older copy, so a stale module fails loudly and never reads as a tree with no tags." | the same mixed-version copy, outside the supported workflows; no consumer relies on the loud failure and no test drives it |
+| 6 | IF-316 | "or `gen_arch_map` is not beside this script;" | the kit ships the generator beside this module, so a copy without it is outside the supported workflows; no consumer relies on the empty inventory there and no test drives it |
+| 6 | IF-316 | "and none writes." | purity, the kind slice 2's ruling 3 granted (IF-199): no consumer relies on it and no test drives it |
+| 7 | IF-190 | "and nothing else: no I/O, no git, no filesystem, no argv." | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-200 | "with no I/O." | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-201 | "Pure" | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-216 | "with no I/O, no git" | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-216 | "(the writer's refusal and the checker's finding, one statement)," | a design note no consumer observes (one function shared by the writer and the checker); what each side refuses is LLR-235's and LLR-236's, and LLR-236 now states the one condition it lacked (a case declaring no usable lifetime) |
+| 7 | IF-226 | "and reads no file:" | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-231 | "with no I/O;" | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-231 | "A `-000` row is never judged." | no consumer relies on the rules' own skip: their one caller, the gate's step, hands them the checker's working sets, which already leave every template example row out, and no test drives the skip; stating it would touch LLR-243 and LLR-244 for a defence the step never reaches (and the boundary half's skip is LLR-242's, slice 2's row) |
+| 7 | IF-180 | "and nothing else: no I/O, no git, no filesystem, no argv." | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-180 | "and no function writes to a row it is handed." | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it; the placement's own no-write-back is LLR-213's ("Nothing is written back to a requirement cell") |
+| 7 | IF-196 | "naming the tree, the row, its rung and the dial," | a line's wording, the kind the coordinator granted for slice 2's IF-169 (a reason "naming the dial and the value it read"); the refusal it joins is LLR-246's |
+| 7 | IF-314 | "read-only" | a design note no consumer observes (the lookup's immutability; no consumer writes to it) and no test drives |
+| 7 | IF-314 | "Importing the module reads no file" | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 7 | IF-252 | "and nothing else: no I/O, no git, no filesystem, no argv." | purity, the kind the coordinator granted for slice 2's IF-199 ("The function is pure"); no consumer observes it and no test drives it |
+| 8 | IF-091 | "Each reads git and writes nothing." | purity: the readers write nothing where nothing could be written; no consumer relies on it and no test drives it (slice 2's IF-199 and IF-017 kinds); two of the eight read no git at all (the tier lookup and the constant), so the clause is kept as plain prose, worded for what each does |
+| 8 | IF-129 | "serialized as sorted JSON." | how the identity's input is serialized: no consumer recomputes it (each reads it through this one call) and no test pins a value; the plan's design-note kind |
+| 8 | IF-217 | "Read-only;" | purity: a reader of git writes nothing where nothing could be written; no consumer relies on it and no test drives it (slice 2's IF-199 kind) |
+
+24 proposals. The four IF-196 clauses classed D7 with "brought back" are section 18.1's item 3.
+
+## 18. Clauses brought back, judgements to confirm, and the CLARITY cuts
+
+### 18.1 Brought back, the row text unchanged
+
+Each is an obligation a touched row (or a body) states that the code does
+not meet, or a clause with no row to land in that this slice could not
+settle without reaching outside its scope. None is cut, corrected or stated
+by this builder; each waits for the coordinator's ruling.
+
+1. **LLR-058's "protected" exclusion** (group 4). The row says the frontier
+   excludes "terminally closed, deferred, reserved, protected and
+   exclusive-conflicting work". A protected work item is an exclusive kind at
+   rank 3 and is on the frontier once its edges are met
+   (`tests/test_schedule.py::test_the_frontier_orders_one_concurrency_group_by_rank`).
+   The word is a remnant of the pre-carrier wording
+   ("protected-/exclusive-conflicting"). Proposed: cut "protected" (MEANING);
+   the dispatcher's exclusive barrier, not the frontier, runs a protected item
+   alone. TC-058 does not state it.
+2. **LLR-158's "a row that no reader saw is unrepresentable"** (group 8). A
+   `Founded` row whose text is amended while its status stands reaches none of
+   the walk's three readers (the amendment reader takes only rows reading
+   `Accepted` on both sides), nor does a row moved between `Accepted` and
+   `Founded` with its text moved. Proposed: narrow it to rows reading Drafted
+   or Accepted, or have the amendment reader take `Founded` rows (a code
+   change).
+3. **Four clauses of IF-196's held-status refusal** (group 7), kept as
+   docstring prose "pending the coordinator's ruling" (classed D7 in the
+   counts, brought back here): "A delta git cannot read is `[]`" (the refusal
+   fails open there); "a list git cannot produce and a search git cannot run
+   are lines naming them"; "a base side that fails counts every accepting row
+   as a claim"; and the marked arm's refusal "with no exception". No row states
+   them: their natural row, LLR-246 (SR-208), constrains no interface (WI-1024's
+   population gave IF-196 to LLR-249, the history check's row, though TC-241,
+   LLR-246's case, verifies IF-196), lies outside slice 3, and is a
+   3,378-character row whose text names code. Proposed: give IF-196 a
+   `constrains` link from LLR-246 and state the four there in slice 4 beside
+   CMP-008's held-status readers, or grant them as docstring exceptions. The
+   fourth also differs from LLR-246, which grants the CLARITY exception to every
+   held claim while the marked arm grants none (the code agrees with the body).
+
+### 18.2 Judgements for the coordinator to confirm
+
+1. **IF-145's acceptance-brief freshness check is A-T in LLR-001**, not E in
+   LLR-565 as plan 3.3 (entry 1) expected: no row stated the check's exit
+   contract, and LLR-565's parents (SR-146, SR-203) are about the prompts and
+   the assumption section, while SR-157's inventory names "the strict flag
+   families and their stated exit contracts" (group 3).
+2. **IF-165's "1 only under `--strict`" is E to LLR-209** ("findings print as
+   WARN and exit 0, and `--strict` alone promotes them to FAIL"): the row says
+   FAIL, its case TC-207 says exit 1, and
+   `tests/test_phase_rule.py::test_the_CLI_is_WARN_FIRST_and_STRICT_promotes`
+   drives it. The alternatives were A in LLR-209 (a long row whose text names
+   code, so a full scrub and table) or A in LLR-186, whose parents do not cover
+   the phase rule (group 4).
+3. **A requestor's own behaviour, described in an owner's body, is classed C**
+   ("the requestor's own behaviour; no promise of this seam"), not written into
+   the owner's row: group 1's six (IF-104's absent-tier skip, IF-119's header
+   check and error, IF-120's inapplicable step, IF-133's VACUOUS print, IF-178's
+   digest of an absent registry, IF-109's prose lifted verbatim) and group 5's
+   two (IF-078's planner filing its rows queued, IF-092's mint restoring what it
+   wrote), each a CMP-007, CMP-008 or CMP-009 behaviour no row states; group 5's
+   two are left for slice 4 (CMP-008). Plan 3.3's IF-104 sample read the
+   absent-tier skip as E to LLR-038, which does not state it.
+4. **Authoring instructions in IF-054's and IF-073's bodies are kept as
+   docstring prose** (C): a citing row's Done-when gaining the decided criteria,
+   the cells that move with a ruling, a claimed citer's ticked step and a
+   follow-up item naming its predecessor. No reader checks them; LLR-298
+   enforces only that each citing row's Done-when changes or the row closes
+   (E there). Plan 3.3's IF-054 sample read the ruling clause as "E twice"
+   (group 4).
+5. **IF-021's "a `-000` example row is inert" is M** on LLR-166's "with every
+   example row unless the caller asks for them left out", as plan 3.3's worked
+   sample (entry 6) has it; **IF-118's "[] only when the registry is genuinely
+   absent" is M** on "it returns no rows when the registry is absent", its
+   "only" read against the unreadable registry's refusal in the same sentence
+   (group 1).
+6. **LLR-238's frame clause** narrows SR-201, which does not mention the
+   frame; the narrowing is SR-191's applies-when for the whole tier ("a project
+   declaring no frame is vacuous"), and LLR-239's new clause rests on the same.
+   The sitting may want SR-201 and SR-202 to say so; neither is amended
+   (group 7).
+
+### 18.3 The CLARITY cuts made
+
+Each cut removes a purpose, a rationale, a convention, history, a statement
+about another row, or a fact about this repository, and no obligation; each
+is made in the row's text and listed here so the coordinator can restore one.
+Thirty-five in thirteen rows:
+
+| Row (group) | Cut |
+|---|---|
+| LLR-023 (6) | "The architecture-map target surface is ruled to retire; the obligation moves with the flows/dashboard rendering." (a ruling and this repository's history) |
+| LLR-034 (5) | "since the comma-separated registry home retired" (history); "while the declared migration window stays open" (a policy no code reads: the legacy opt-out file is read whenever the dial is not declared) |
+| LLR-219 (7) | "which reaches only DevStg-Impl" (a fact about another check); "the live watermark and" (a fact about this repository; the template's line stays, driven) |
+| LLR-233 (7) | the marker's rationale ("the one marker covering every judgment the harness cannot rerun, ...") |
+| LLR-252 (7) | "because Hat-Refs records attribution while this records which perspective raised the obstacle" (a rationale; "kept distinct from its Hat-Refs" stays, driven) |
+| LLR-205 (7) | "so the rows stating the floor (LLR-017) and the redactor (LLR-177) read unchanged" (a statement about other rows); "as its own contract says" (a pointer); the table's source convention and its rationale ("the table recording beside each class which side leaves it alone ..., because a false-positive redaction costs a reader nothing ...") |
+| LLR-236 (7) | "trace.main reads the records once after analyze, which stays free of file reads" (how and when the check reads; it named code) |
+| LLR-239 (7) | "because the comparison is with the acceptance act, not the latest recorded copy" (a rationale; the comparison with the act is stated earlier in the row) |
+| LLR-158 (8) | eleven: the opening rationale (no canonical text to hash, no separator, no second exclusion list, no digest engine); the id's and the status's reasons; "so the two can never disagree about what normative means"; the shared rule's purpose framing (the obligation, one rule for every reader, stays); the status fold's history; why the comparison replaced a hash; "The walk is shared rather than copied so that"; how the per-row judgement is arranged in the code; "Unrepresentable within a declared bound, and the bound is named rather than left as an absence" (a framing; the parameter over two declared sets stays); why the need tier is inside; "because it runs before any act" |
+| LLR-173 (8) | nine: "whose rows carry operator-only acceptance and state cells"; "or the next read would find the registry under both"; "which is what makes the unanchored rule decidable"; "because the first copy blesses whatever text is in the tree and must ride the operator's reviewed signing commit"; "because no record and an empty record are opposite claims ..."; "so no caller invents its own"; "so a regeneration never erases the lag between the record and live that they exist to show"; "since until then each act wrote its copy whole"; "This is why the copy must ride the acceptance commit." |
+| LLR-361 (8) | "and its act copied whole files" (a fact about the earlier writer; how the mirror reads such a record is LLR-178's) |
+| LLR-234 (9) | "so records written on different lanes never collide" (a purpose; the naming it explains stays, driven) |
+| LLR-235 (9) | "the fold the stage fingerprint uses" (an appositive, and not exact: the stage fingerprint also folds each resolved file's name; the shared part stays, driven) |
+
+## 19. Found, not fixed
+
+1. **Body clauses dropped as false of the code (X)**, thirteen, each stated
+   beside its clause in its group's table and none given to a row:
+
+   | Group | Interface | Clause | The code |
+   |---|---|---|---|
+   | 1 | IF-133 | "so each need arrives under today's column names" | each need comes back keyed by the need tier's own field names (its id, need, why, priority, acceptance and status among them) under either need carrier, not under today's column names, which are the row loader's |
+   | 1 | IF-161 | "and is skipped by every reader." | the carrier's live loader returns the example row unless its caller asks for it left out, and its text readers keep it (LLR-166: "with every example row unless the caller asks for them left out"); each consumer leaves it out itself |
+   | 2 | IF-023 | "rather than being skipped" | the one parse refuses such a spec, and the registry's row reader then reports it to its caller's error sink, where one is given, and skips it (silently with none), as LLR-388 states: "reports a spec the parse refuses to the error sink its caller gives, if any, and skips it"; tests/test_wi_folder_loaders.py::test_an_unknown_status_directory_is_refused_not_bucketed asserts the report and the empty row list |
+   | 3 | IF-145 | "having still printed every finding," | without a strict flag no finding line prints on standard output: the gating printer prints nothing, only the advisories and the three always-printed classes print as warning lines, and the report lists every finding |
+   | 4 | IF-165 | "alone." | a malformed command line is the argument parser's usage error, exit 2, which the form now lists |
+   | 5 | IF-009 | "or environment." | no environment condition exits 2: the check's only exit 2 is the argument parser's refusal of a command line it does not accept; a missing or unreadable input reads vacuous or is a finding (the Usage line's "2 usage/environment", docstring prose outside the body, says the same and is left: found, not fixed) |
+   | 5 | IF-056 | "and `TOP_VIEW_MAX` from it," | the dashboard's main module names the bound only in a comment and takes no bound through this surface; the software view takes it through IF-083's |
+   | 5 | IF-082 | "`read_rows`," | the dashboard's source layer does not call the CSV row reader: it reads the spine tiers through the carrier (its own comment says so), and names the reader only in prose |
+   | 5 | IF-083 | "`read_rows`," | the renderer does not call the CSV row reader: it reads the requirement tier through the carrier (its own comment says so) |
+   | 5 | IF-177 | "and a shared anchor-stripped `SpecRef`," | references are not compared anchor-stripped: two references share a spec when their files match and either their anchors are equal or one has none, so two sections of one document are two specs (LLR-160 states the code's rule) |
+   | 6 | IF-316 | "Every reader is lenient," | the interface and component rows are read through the registry carrier, which refuses a registry that exists and does not parse (it exits naming the file), so the interface-row reader and the component census are not lenient there; only the row loaders' skip of a malformed id, the inventory's dropping of a module it cannot read and the scan profile's defaults are |
+   | 8 | IF-126 | "and degrades to empty strings off a checkout," | the stamp read gives no entry, not empty strings, for a registry whose copy no commit answers for, so off a checkout it returns an empty list (a registry with no committed copy is left out rather than given another's commit); LLR-273's 'for each registry the record holds a committed copy of' already says which registries it names |
+   | 8 | IF-220 | "a `kept` that is not a sorted list of distinct ids," | the whole-ledger rule refuses a kept list holding a value that is not a row id (LLR-361's clause, M), but not an unsorted or repeating one: only the copied list is held to sorted and distinct |
+
+2. **An orphan paragraph in the carrier's module docstring** (group 1): between
+   IF-122's and IF-133's bodies a paragraph with no `Contract IF-###:` opener
+   describes the baseline snapshot's reads of the carrier. No reader takes it
+   as a body; either its opener was lost or it belongs to a baseline-snapshot
+   interface. Left as it is.
+3. **The trajectory check's Usage line** (group 5), docstring prose outside
+   IF-009's body, still says "2 usage/environment"; IF-009's "or environment"
+   was dropped as false (item 1).
+4. **TC-158 verifies SR-174 and IF-101 but no design row** (group 3); nine of
+   its tests now also carry TC-401's tag (two TC-002's), since they held the
+   only drivers of three LLR-362 clauses.
+5. **LLR-001 says three classes are cut at ten lines** (group 3); the gating
+   printer cuts every failing class the same way. True as written; not widened.
+6. **Nothing hands the scheduler's frontier structural evidence** (group 4):
+   the classifier's structural arm runs only on a direct call, so LLR-058's
+   structural clause holds only as the composition of its two driven halves.
+7. **Rows quoted as E that name code, untouched**: LLR-204, LLR-374, LLR-067
+   (group 6), LLR-278 (group 8), LLR-153 (group 3); a slice that amends one
+   must scrub it.
+8. **IF-028's slice 2 form says "public function rows"** where the record's
+   rows include a class's (group 6); not this slice's interface.
+9. **The walk's acceptance-act reader's docstring** (group 8) said the reader
+   "does not itself cross the IF-091 seam", while IF-091's old body listed it;
+   the new form leaves it out, so the docstring is now true.
+10. **IF-103's "consuming no other kit module"** (group 2) was a design note,
+    and not so (the converter imports the kit's shared spine package); it left
+    with the commentary.
+11. **Four test fixtures keyed on IF-001's old one-line cell** (group 3) broke
+    when the cell became the multi-line generated form, and were re-pinned in
+    group 3's commit (section 4.4). The group's run found them; the plan's pin
+    search (bodies, line numbers, help text) did not look for tests that copy
+    the live registry and edit a cell by its text or shape.
+12. **A sample credential in a breakage line** (group 7): the red-first table
+    first quoted the failing assertion's sample token whole, and the commit
+    floor's secrets scan refused the commit; the record now writes "the sample
+    token" in its place.
+13. **"minimal" in TC-001's and TC-002's new method text** (group 3) is a
+    word the requirement-form rules refuse ("no test can settle it"), so the
+    strict traceability check failed on the two cases from group 3's commit
+    (`8fe905d70`) to group 9's (`a68398fe0`); each commit's hook passed, since
+    it runs the integrity floor rather than the strict check, and no group's
+    test run reads the live registries under the strict check. The closing
+    commit rewords both ("Over a scaffolded project holding one linked
+    chain"), and the strict check passes (section 16). Every amended row and
+    case was then scanned for the rules' vague and open-ended words: none.
+
+## 20. The sitting's size
+
+Not estimated from the plan's per-row measure, as the brief asks. What a
+sitting would read: **22 accepted design rows** (section 13; their `title`
+and `detail` about 38,000 characters), **22 accepted test cases** (section
+14; their `method` and `expected` about 39,000 characters), the **IF-312
+data cell**, and, once per interface the amended rows constrain, its old
+body and new form: **37 interfaces** (IF-001, IF-009, IF-010, IF-025,
+IF-042, IF-054, IF-057, IF-060, IF-071, IF-075, IF-085, IF-089, IF-091,
+IF-101, IF-123, IF-124, IF-125, IF-129, IF-145, IF-146, IF-150, IF-152,
+IF-153, IF-166, IF-171, IF-172, IF-176, IF-190, IF-200, IF-208, IF-214,
+IF-215, IF-216, IF-217, IF-220, IF-314, IF-315). No system requirement is
+owed. The touched rows over 2,000 characters: **LLR-158 (4,259), LLR-173
+(2,719), LLR-001 (2,523), LLR-069 (2,452), LLR-058 (2,218), LLR-234 (2,199),
+LLR-239 (2,119) and LLR-565 (2,067)**. The untouched long rows of the slice
+(LLR-369 at 8,172, LLR-245 at 4,191, LLR-165 at 3,953, LLR-286 at 3,511,
+LLR-166 at 3,149) owe nothing. The coordinator dry-composes the brief and
+decides the split; the groups are independent (no row spans two), so any
+split along group lines keeps each row with every body it constrains, and
+LLR-239 sits with group 7's IF-216 and group 8's IF-217 alike. The clauses
+section 18 brings back should be ruled before the sitting, since a sitting
+that reads LLR-058 and LLR-158 whole would return them otherwise.
+<!-- fig: derived="closing3.py over the registries at the tip: the amended rows' title and detail, the amended cases' method and expected, and the slice 3 interfaces each amended row constrains" -->
+
+## 21. The RESYNC entry
+
+The entry "The kit's spine readers', traceability check's and acceptance
+machinery's contract bodies are their forms [since 57a7cbd72]" is added to
+the kit's RESYNC pack, in slice 2's shape, since the RESYNC check counts
+changed shipped paths, not behaviour, and refuses a slice that changes a
+shipped script without one (slice 2's section 17, item 8, and its ruling 1).
+What it claims was checked against the scripts the slice changes:
+
+- **No exit code, output form or command line changed.** Each of the 24
+  changed Python modules under the kit's scripts has the same syntax tree at the base and at
+  the tip once its docstrings are set aside (`astsame.py`, a scratch driver,
+  run before each group's commit and over the slice); the one other shipped
+  path, `scripts/README.md`, changed only in its contract header comment.
+- **The help text.** Eight changed scripts build `--help` from their
+  docstring: the traceability check, the trajectory check, the stage
+  producer, the architecture-map generator, the scheduler, the work-item
+  converter, the observation writer and the retirement command. Each one's
+  help output differs between the base and the tip (run from a copy of the
+  base's scripts, `git archive 57a7cbd72`), and each difference is a contract
+  paragraph stating its form and the short prose paragraph the body rewrite
+  placed after it; the rest of the docstring is unchanged by construction
+  (the rewrite replaces only each body's lines). The vocabulary migrator
+  builds its help from its first paragraph, unchanged; the carrier converter
+  and the plan-coverage gate print fixed help, unchanged; the other changed
+  modules have no command line.
+- `scripts/check_resync.py --root .`: section 16.
