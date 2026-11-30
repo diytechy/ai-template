@@ -45,6 +45,9 @@ empty file a consent it never gave.
 - **S5.** No state, boundary or code change.
 - **S6.** Needs WI-1099 (closed): the sitting whose verdict this answers.
 
+Critiqued 2026-11-30 (Sol and Neon low, both APPROVE with no finding;
+`docs/reviews/2026-11-30-scope-critiques/WI-1100.md`).
+
 ## Done-when
 
 - [ ] SN-026's `acceptance` says the consent surface turns managed selection

@@ -21,7 +21,34 @@ Twelfth session: the queue's consistency check (§3.8); F-5's slices 3 and
 building. Next: slice 5's review, merge and sitting, which closes F-5.
 **Start at §0.**
 
-## 0. Resume here (2026-11-30, twelfth session, first checkpoint)
+## 0. Resume here (2026-11-30, twelfth session, close-out)
+
+**Next, in order** (the twelfth session closed out here at the operator's
+word, with context full):
+1. **F-5 slice 5's builder was launched at `5e31dceb7` and was still
+   running at this close-out.** First check whether it still runs
+   (`ListAgents` lists it as this session's sub-agent; `SendMessage`
+   resumes it), then `git -C D:/ai-template-wt-wi1025 log --oneline -8` and
+   `git status --short`; its brief is `brief-1025-s5.md` (twelfth session's
+   scratchpad). Do not launch a second builder beside a live one. When it
+   reports: rule on its items (record `slice-5.md`), review it (Sol in two
+   halves with `build_review.py --part code|docs` and a record summary,
+   Neon low on the prose bundle, checks in `checks-1025s4.md` adapted to
+   slice 5), merge it (generated views from trunk, regenerate), smoke.
+2. **WI-1100** (SN-026 and LLR-044; the operator's ruling of the twentieth
+   sitting) is filed and critiqued (both APPROVE), not built. Its builder
+   brief is ready: `brief-1100.md` (fill `{BASE}`), worktree
+   `D:/ai-template-wt-wi1100` with the venv junction. Build, review (Sol,
+   Neon low), merge.
+3. **The twenty-first sitting** then takes, in one sitting if the dry
+   compose allows: slice 5's amendments (LLR-408, SR-248, TC-485) and first
+   acceptances (LLR-581 to 584, TC-691 to 694, with whatever their chain
+   needs), and WI-1100's SN-026 and LLR-044 with SR-154 and TC-046 (owed
+   since the twentieth). A first acceptance needs `first-acceptance:`
+   tokens in a combined spec (§9). That closes F-5 (WI-1025).
+4. Then: WI-1039 on a quiet box; F-6 (WI-1026: §3.6's third question is
+   due before its claim, its data in §2), F-8 (WI-1028), F-9 (WI-1029),
+   F-10 (WI-1030); the queue per §2 and §3.8.
 
 Trunk `refactor_again` is clean at this hand-off's commit. Drill
 worktrees are open on D:; **first run `git log --oneline -5` and
@@ -88,18 +115,21 @@ slice 4 launched.
   277,323 characters, Neon high 335 s): 53 MEANING+BLESS, 3 MEANING
   (SR-154, LLR-044, TC-046). Verdict `e9e4701c9`, recorded `3cda60523`,
   re-acceptance `b0945e972` (seq 215, 53 rows), closed `5e31dceb7`.
-- **For the operator: SN-026.** Slice 4 stated the code's rule that an
-  enable list present but holding no entry leaves managed selection off
-  (LLR-044, TC-046) and amended SR-154 to match; SN-026's acceptance still
-  says the consent surface's "presence turns managed selection on", so the
-  sitting read the chain as narrowing the need, which only the operator
-  amends. (a) Amend SN-026's acceptance so a present surface holding at
-  least one entry turns managed selection on, then one sitting takes
-  SN-026 (if the dial releases needs to it) with the three rows; or (b)
-  return the three rows to the presence trigger. The coordinator
-  recommends (a): the code already treats an empty list as no consent, the
-  ruled configuration design says an empty or absent pool means no managed
-  loop (WI-1033), and the template ships the pool empty.
+- **SN-026, ruled by the operator (2026-11-30, given in the coordinator's
+  session): option (a).** Slice 4 stated the code's rule that an enable
+  list present but holding no entry leaves managed selection off (LLR-044,
+  TC-046) and amended SR-154 to match; SN-026's acceptance said the consent
+  surface's "presence turns managed selection on", so the sitting read the
+  chain as narrowing the need. The operator chose to amend SN-026 (a
+  present surface holding at least one entry turns managed selection on)
+  and to bring it to the next sitting with SR-154, LLR-044 and TC-046,
+  the sitting judging the need's amendment rather than an operator act on
+  trunk. Filed as WI-1100 (`3de52fae0`), which also rewords LLR-044's
+  sentence that still called the enable list "the consent surface whose
+  presence turns managed selection on". Its reasons: the code already
+  treats an empty list as no consent, the ruled configuration design says
+  an empty or absent pool means no managed loop (WI-1033), and the
+  template ships the pool empty.
 - **F-5 slice 5 building** (fresh builder, brief `brief-1025-s5.md`,
   branch fast-forwarded to `5e31dceb7`): the strict switch (hand-over,
   stale report, `call`-form rule fail `--strict`), LLR-408's realization
@@ -273,7 +303,15 @@ halves, `record-summary.md`, `findings-r1.md`) and `rev1025s3r2/`,
 `crit10/` (WI-1097's critique), and under `sit/` the eighteenth sitting's
 `WI-1096-adjudicate-18th-sitting.md`, `preface-1096-src.md` (with a note
 to the adjudicator), `deliverable-1096.md`, `close_1096.py`,
-`act-1096.txt`, `act-reaccepts-1096.txt` and `spec-dry-18s3.md`.
+`act-1096.txt`, `act-reaccepts-1096.txt` and `spec-dry-18s3.md`. Later:
+`brief-1097.md`, `checks-1097.md` and `rev1097/` (WI-1097), `rev1025s4/`
+and `rev1025s4r2/` (slice 4's review; `record-summary.md`,
+`findings-r1.md`), `checks-1025s4.md`, `brief-1025-s5-top.md` and
+`brief-1025-s5.md` (slice 5's brief, launched), `brief-1100-top.md` and
+`brief-1100.md` (WI-1100's, not launched; fill `{BASE}`), `crit11/`
+(WI-1100's critique), and under `sit/` the nineteenth and twentieth
+sittings' specs, prefaces (`preface-1099-src.md` carries the SN-026 note),
+deliverables, close scripts and acts (`*-1098*`, `*-1099*`).
 
 Scratch tools, the eleventh session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/4894603d-4866-47d0-85a0-5289cb4f44e3/scratchpad`,
@@ -2165,3 +2203,9 @@ Append one line per step taken: the item, what happened, the commit.
   Verdict `e9e4701c9`, recorded `3cda60523`, re-acceptance `b0945e972`
   (seq 215), closed `5e31dceb7`. Slice 5 launched at `5e31dceb7`; SN-026's
   choice put to the operator (§0).
+- 2026-11-30 (twelfth session, close-out): the operator ruled SN-026
+  option (a) (amend the need, sit it with SR-154, LLR-044 and TC-046);
+  WI-1100 filed `3de52fae0` and critiqued (Sol and Neon low, both APPROVE),
+  its builder brief ready, not launched. Slice 5's builder still running at
+  close-out. The session closed at the operator's word (context full);
+  resume at §0's "Next, in order".
