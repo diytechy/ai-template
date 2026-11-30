@@ -10,16 +10,17 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
 (WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
 are merged, with the rows beside them (through WI-1085). The interface
-coverage and repeat checks fail `trace.py --strict` on trunk. Eighteen
+coverage and repeat checks fail `trace.py --strict` on trunk. Nineteen
 adjudication sittings have run; the eighteenth (WI-1096, twelfth session)
-blessed 40 of F-5 slice 3's 44 amendments and left LLR-238, TC-233,
-LLR-239 and TC-234 owed (WI-1097 answers them). Every interface is reached
-through a constraining design row; LLR-581 to 584 and TC-691 to 694 are
-`Drafted`, held for F-5's slice 5.
+blessed 40 of F-5 slice 3's 44 amendments, and the nineteenth (WI-1098)
+the remaining four with SR-201 and SR-202 (WI-1097). Every interface is
+reached through a constraining design row and no spine row differs from
+its recorded copy; LLR-581 to 584 and TC-691 to 694 are `Drafted`, held
+for F-5's slice 5.
 Twelfth session: the queue's consistency check (§3.8); F-5's slice 3
-merged and its sitting (WI-1096) run and closed; WI-1097 filed; slice 4
-building. Next: WI-1097, then F-5's slices 4 and 5, each merged and
-adjudicated in turn. **Start at §0.**
+merged and sat; WI-1097 built, merged and sat; slice 4 building. Next:
+F-5's slices 4 and 5, each merged and adjudicated in turn. **Start at
+§0.**
 
 ## 0. Resume here (2026-11-30, twelfth session, first checkpoint)
 
@@ -62,11 +63,17 @@ slice 4 launched.
   condition, which SR-201 and SR-202 do not state). Verdict `67773adb0`,
   recorded `9fd8dcddb`, re-acceptance `5f8e32a6f` (seq 213, 40 rows),
   closed `af48c5cdd` with WI-1097 filed.
-- **WI-1097** (`docs/work/queued/WI-1097-sr-201-202-frame-scope.md`):
-  SR-201 and SR-202 state SR-191's applies-when, text only; the
-  coordinator chose this over removing the restriction, since the code
-  already cites SR-191. Critique (Sol, Neon low) at this checkpoint; then
-  a quick build, review, merge, and the next sitting re-sits the six rows.
+- **WI-1097 merged** `301bc972e` (regen `fb708831b`; smoke `4206 passed`):
+  SR-201's and SR-202's acceptance criteria state SR-191's applies-when
+  (the report only where the frame declares a crossing; SR-202 conditions
+  the report, not the reading, which SR-206's release gate reads in every
+  project); the coordinator chose this over removing the restriction,
+  since the code already cites SR-191. Critique: Sol one MINOR (scope
+  confined to the two cells), Neon low APPROVE; review: both APPROVE.
+- **The nineteenth sitting, WI-1098** (filed `ec28eb72f`, 6 tokens,
+  39,021 characters, Neon high 146 s): all six MEANING+BLESS. Verdict
+  `782531a9a`, recorded `a05b48fd8`, re-acceptance `fba35b5aa` (seq 214),
+  closed `a5b2eace2`. No spine row drifts.
 - **F-5 slice 4 building** (fresh builder, brief `brief-1025-s4.md`,
   branch fast-forwarded to `af48c5cdd`): CMP-008's own bodies, IF-271 to
   IF-275, IF-179's cell and body, plus the carried items (IF-196 through
@@ -2080,3 +2087,26 @@ Append one line per step taken: the item, what happened, the commit.
   (seq 212), closed `919147e33`, regen `57a7cbd72`; smoke `4179 passed`.
   No spine row drifts; LLR-581 to 584 and TC-691 to 694 stay `Drafted`.
   Slice 3 launched at `57a7cbd72`.
+- 2026-11-29 to 30 (twelfth session, from the projects root, after a
+  `/clear`): the operator moved prose reviews to Neon low and asked for a
+  consistency and consolidation check of the queue: no row obsolete, §2
+  rewritten, §3.8 recorded with the operator's rulings (R1 to R6 kept
+  here; WI-1034 folded into WI-1032 and WI-1033; WI-1033 declares the
+  drill's reviewer routes), `609f4c268`. The eleventh session's slice 3
+  builder was still running and finished slice 3; the coordinator's
+  rulings (23 D7 granted and checked true, IF-089's refused as false, the
+  brought-back clauses settled) `688e9a495`; round 1 Sol (two halves) and
+  Neon low one shared MINOR (LLR-001), fixed `e0b43bf7c`, record-only
+  `63827749b`; round 2 both APPROVE. Merged `56264177d` (generated views
+  from trunk), regen `f1c3a01e6`; smoke `4206 passed, 3 skipped`. The
+  eighteenth sitting, WI-1096 (filed `368b77aa7`, 44 tokens, 152,829
+  characters, Neon 324 s): 38 MEANING+BLESS, 2 CLARITY, 4 MEANING
+  (LLR-238, TC-233, LLR-239, TC-234). Verdict `67773adb0`, recorded
+  `9fd8dcddb`, re-acceptance `5f8e32a6f` (seq 213), closed `af48c5cdd`
+  with WI-1097 filed. Slice 4 launched at `af48c5cdd`. WI-1097 critiqued
+  `09d0a5d4d`, built `7d36adcbf..3508cceb8`, both APPROVE, merged
+  `301bc972e`, regen `fb708831b`; smoke `4206 passed`. The nineteenth
+  sitting, WI-1098 (filed `ec28eb72f`, 6 tokens, 39,021 characters, Neon
+  146 s): all six MEANING+BLESS. Verdict `782531a9a`, recorded
+  `a05b48fd8`, re-acceptance `fba35b5aa` (seq 214), closed `a5b2eace2`.
+  No spine row drifts.
