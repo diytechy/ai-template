@@ -73,7 +73,7 @@ _directory declares (process.md §8; rows of record in interfaces.toml)._
 ### `docs/requirements/interfaces.toml`
 _docs/requirements/interfaces.toml — INTERFACE DEFINITIONS, the kit's own._
 
-**IF-057** — this registry as a RESOLUTION surface — one `[interface.IF-###]` table per seam, addressable by id, its cells as documented above. An `IF-###` cite in a proposed decomposition resolves against these ids: a cite matching no table is a finding, and an absent registry leaves such cites unvalidated with an honest note rather than manufacturing findings against a file that is not there.
+**IF-057** — the interface registry read as a resolution surface: one interface table per seam, keyed and addressable by its id, its cells as the header above defines them
 
 ### `docs/requirements/open-items.toml`
 _docs/requirements/open-items.toml — the owner decision registry._
@@ -140,7 +140,7 @@ _row of record in the adopting repo's interfaces registry)._
 ### `project-trajectory/scripts/README.md`
 _(process.md §8; rows of record in the adopting repo's interfaces registry)._
 
-**IF-025** — the declared source root read as the AST-INVENTORY surface. Every `*.py` beneath it offers, from its own syntax tree, a module summary, its public symbols with their signatures, the in-tree modules it imports and the seam ids its `Contracts:` marker declares — the material for the symbol map and the internal-import diagram. A file that cannot be decoded fails the generating pass loudly and is dropped from the advisory readers rather than silently mis-reported; a module contributing no summary, import, contract or symbol is skipped instead of rendered empty.
+**IF-025** — the declared source root read as the syntax-tree inventory surface: each Python file beneath it offers, from its own syntax tree, a module summary, its public symbols with their signatures, the in-tree modules it imports and the interface ids its contracts marker declares
 
 **IF-026** — the source root read as the stub-detection surface: each Python file offers its public functions and methods
 
@@ -205,7 +205,7 @@ _One headless agent session: argv/stdin construction, launch, and capture._
 ### `scripts/arch_inputs`
 _The inputs the architecture rules read: registries, dials, scan profile and inventory._
 
-**IF-316** — the architecture rules' shared inputs. `load_ifs(rows)` and `load_seams(root)` give the real interface rows, each resolved into its `owner` and its far side; `load_cmps(rows)` gives the real component rows; `arch_inventory(root)` gives the module names, their `Contracts:` declarations and their internal imports under the declared scan root, empty where that root is absent, the scan is files mode, or `gen_arch_map` is not beside this script; `_arch_scan_profile(root)` gives the `(src, mode)` it scans; `read_interfaces_check_enabled(root)` and `read_components_check_enabled(root)` read the two opt-out dials, on by default; `component_headers(root)` gives each in-scope file's `Component:` declaration and the census's findings, `({}, [])` with no live component row; `implements_index(root)` gives `{spine id: [file, ...]}` from the `Implements:` tags on that same surface, `{}` with none. The registry paths are repository-relative constants. Every reader is lenient, and none writes.
+**IF-316** — request: a repository root, or the interface or component rows read from it; answer: the live interface rows, each resolved into its owner and its far side; the live component rows; the source inventory's module names with their contract declarations and internal imports; the declared source root and scan mode; whether the interfaces check and the components check are on; each in-scope file's component declaration, with the component census's findings; and each spine id with the files whose back-link declarations name it
 
 ### `scripts/assumption_rules`
 _THE ASSUMPTION TIER'S RULES — pure joins over the assumptions registry._
@@ -422,15 +422,15 @@ _THE FRAME AND NEED-TIER RULES — pure joins over the depth-0 frame's rows._
 ### `scripts/gen_arch_map`
 _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
-**IF-010** — this generator's own invocation surface. `--doc`, `--cli-doc` and `--contracts-doc` are repeatable targets, each spliced in place between its marker pair; `--src` is repeatable and defaults to `src`; `--mode files` fills the same MODULE MAP block from file rows when no parser is handy. `--check` writes nothing and only reports; `--strict-parse` grades the scanned tree for parseability independently of staleness; `--backlink-coverage` is a report mode needing no `--doc`, measuring reverse `Implements:` coverage against the declared `[checks] backlink_coverage_min` minimum, with `--strict-backlinks` promoting a below-minimum reading from a warning.
+**IF-010** — --doc FILE, --cli-doc FILE and --contracts-doc FILE, each repeatable · --src SRC, repeatable · --mode symbols or files · --check, --strict-parse, --backlink-coverage and --strict-backlinks, each taking no value
 
 **IF-028** — request: the declared source roots, and whether a module that cannot be read ends the walk; answer: one record per module of the source tree, its path, summary, imports, contract declarations and public function rows, a module that will not parse recorded with a parse-error summary
 
-**IF-131** — the ARCH-INVENTORY and seam-declaration grammar the spine checks read. `scan_inventory(src_roots)` hands the coverage, containment and cross-component rules the live source AST, and `contracts_grammar_findings`, `file_contracts`, `file_grammar_findings`, `header_files`, `source_files` and `ContractsGrammarError` hand them the `Contracts:` marker, the `Contract IF-###:` body grammar and the scan surface they read. `resolve_import(token, importer, modules, packages)` names the one module an inventory import token reaches from its importer, or None for a token that names no module, names several, or climbs past the top; `package_paths(src_roots)` gives the `packages` it reads, the module paths whose file is an `__init__.py`. Every entry point is optional at the call site: an absent or older copy of this module degrades those rules to silence rather than breaking a run that also serves the pre-commit hook. `read_test_tags(root, tests_dir, live_tcs)` is the one exception. It hands the test-file tag rule `({TC id: sorted node ids}, [finding])`, each finding carrying `file`, `line`, `shape` (`misplaced`, `malformed`, `unknown` or `unreadable`) and `detail`, and its caller keeps no guard for an older copy, so a stale module fails loudly and never reads as a tree with no tags.
+**IF-131** — request: source roots; or a module or a file header; or an import token, its importer, the module paths and the package paths; or a repository root, a tests root and the live test cases; answer: per module its path, summary, imports, contract declarations and public rows; the contracts marker, the contract bodies and the grammar findings a module or file states, and the scan surface's files, a marker the grammar cannot read refused; the one module the import token reaches, or none; the package module paths; each test case with its sorted test nodes, and the findings, each naming its file, line, shape (misplaced, malformed, unknown or unreadable) and detail
 
-**IF-132** — the dashboard's How-SW module source — `scan_inventory(src_roots)` over the declared src root, from which the view keeps the modules carrying at least one public function symbol. Files mode and an absent src root yield no inventory, and the view omits itself rather than rendering half a picture.
+**IF-132** — request: the declared source roots; answer: one record per module of the source tree, its path, summary, imports, contract declarations and public rows, each public function's row carrying its signature
 
-**IF-150** — the freshness and parse verdict the harness reads back. 0 says every named target is current; 1 is returned when a `--doc`, `--cli-doc` or `--contracts-doc` target is stale under `--check`, when a module in the scanned tree fails to parse under `--strict-parse`, and when reverse `Implements:` coverage reads below the declared `[checks] backlink_coverage_min` minimum under `--strict-backlinks`. An absent `--cli-doc` or `--contracts-doc` target is vacuous and exits 0, while an absent `--doc` target, a `--doc` file missing its MODULE MAP marker pair, and no `--doc` at all are hard refusals with a message on stderr.
+**IF-150** — 0 every named target current · 1 a stale target under --check, an unparseable module under --strict-parse, back-link coverage below its declared minimum under --strict-backlinks, or a refused run: no --doc, a --doc target that does not exist, or one missing its marker pair
 
 **IF-199** — request: one line of text; answer: the spine ids that line declares; with the declaration token and the file types the reverse-coverage scan reads
 
@@ -596,11 +596,11 @@ _pending.py — the pending-operator-action read model: what the OPERATOR still 
 ### `scripts/plan_coverage`
 _The plan gate: make a plan's coverage of what it must deliver a checkable_
 
-**IF-060** — the exit alphabet the coverage step decides on. 0 clean, 1 findings, 2 malformed input, and the three are kept distinct because they mean different things to a round — 1 says the plans were read and something in them is wrong, so the `plan_coverage: FAIL - <planfile>:` lines on stdout name which plan is implicated; 2 says the inputs could not be read at all (no numbered clauses in the goal, no Done-when in the item, a missing file, no `Plan-WI` table in a plan) and the caller bounces the plans rather than reading a stale report. In either run an unexplained clause gap is a finding, so a plan cannot narrow its goal or item silently; a rival plan that is honestly incomplete says so with an `Excludes:` line.
+**IF-060** — 0 clean · 1 findings · 2 malformed input
 
-**IF-152** — the headless argv surface. Exactly one of `--goal GOAL.md` (DUAL) or `--item SPEC.md` (SINGLE) is required, and one or more plan paths are positional; `--findings FINDINGS.md` adds the `F#` clauses and is only valid with `--item`; `--root` (default `.`) names the repo root holding docs/requirements/ and docs/test/ for the SR, IF and TC reference checks, and `--out` names a file to write the report to as well as stdout. No other flag exists, and an absent input file is a malformed run rather than a finding.
+**IF-152** — exactly one of --goal GOAL or --item SPEC · --findings FINDINGS, only with --item · --root DIR · --out FILE · then one or more plan paths · no other flag
 
-**IF-153** — the `--out` report file. It is the same markdown the run prints — per-plan rows, covered, UNCOVERED and excluded clause lists, multi-covered clauses, a SINGLE run's SR/TC diff, then a pairwise `only A / only B / both / neither` diff — with the FAIL, OK and note lines deliberately left out, so it is the clean payload a critic brief embeds. It is written on a clean or findings run and NOT on a malformed one, which is why a leftover file from an earlier stage must never be read as this run's.
+**IF-153** — the plan coverage report, Markdown: per plan its row count, its covered, uncovered and excluded clause lists and its multi-covered clauses, and a single run's diff of the item's requirements and the test cases verifying them; then a pairwise diff of each two plans: only the one, only the other, both, neither
 
 ### `scripts/plan_gate`
 _plan_gate.py - a `single` row builds only after its plan passes (WI-913)._

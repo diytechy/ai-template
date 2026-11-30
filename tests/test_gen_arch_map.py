@@ -185,6 +185,29 @@ def test_the_map_targets_are_refused_unless_present_and_marked(
     assert run_py(base + ["--doc", doc, "--check"], cwd=tmp_path).returncode == 0
 
 
+def test_the_check_mode_names_each_stale_map_target(tmp_path, two_module_src):
+    # The check mode names each stale map target, and only the stale ones: two
+    # stale targets are both named; once one is regenerated, only the other is.
+    from conftest import run_py
+
+    script = SCRIPTS / "gen_arch_map.py"
+    stale = "# Map\n{}\nold\n{}\n".format(gen_arch_map.BEGIN, gen_arch_map.END)
+    one, two = tmp_path / "one.md", tmp_path / "two.md"
+    for doc in (one, two):
+        doc.write_text(stale, encoding="utf-8")
+    base = [script, "--src", two_module_src, "--doc", one, "--doc", two]
+    both = run_py(base + ["--check"], cwd=tmp_path)
+    assert both.returncode == 1, both.stdout + both.stderr
+    assert "STALE in {}".format(one) in both.stderr, both.stderr
+    assert "STALE in {}".format(two) in both.stderr, both.stderr
+    fresh = run_py([script, "--src", two_module_src, "--doc", one], cwd=tmp_path)
+    assert fresh.returncode == 0, fresh.stdout + fresh.stderr
+    only = run_py(base + ["--check"], cwd=tmp_path)
+    assert only.returncode == 1, only.stdout + only.stderr
+    assert "STALE in {}".format(two) in only.stderr, only.stderr
+    assert "STALE in {}".format(one) not in only.stderr, only.stderr
+
+
 def test_splice_refuses_duplicated_markers():
     b, e = gen_arch_map.BEGIN, gen_arch_map.END
     doc = "x\n{b}\nold\n{e}\ny\n{b}\nagain\n{e}\n".format(b=b, e=e)
@@ -1201,6 +1224,30 @@ def main():
     # And one regenerating run clears both.
     assert run_py([script] + args, cwd=tmp_path).returncode == 0
     assert run_py([script] + args + ["--check"], cwd=tmp_path).returncode == 0
+
+
+def test_every_report_mode_a_run_names_runs_and_the_worst_code_wins(tmp_path, cli_src):
+    # The report modes need no map target and compose: beside a reference
+    # target, a gating mapping-purpose report fails the run while the reference
+    # is still written, and a back-link coverage report beside a current
+    # reference passes. The verdict is the worst of the named modes' codes.
+    from conftest import run_py
+
+    cli_doc = tmp_path / "cli-reference.md"
+    cli_doc.write_text(
+        "# CLI\n\n<!-- BEGIN GENERATED CLI REFERENCE -->\n"
+        "<!-- END GENERATED CLI REFERENCE -->\n",
+        encoding="utf-8",
+    )
+    script = SCRIPTS / "gen_arch_map.py"
+    base = [script, "--src", cli_src, "--cli-doc", cli_doc, "--root", tmp_path]
+    gated = run_py(base + ["--mapping-purpose"], cwd=tmp_path)
+    assert gated.returncode == 1, gated.stdout + gated.stderr
+    assert "GATE" in gated.stderr, gated.stderr
+    assert "--tier" in cli_doc.read_text(encoding="utf-8")
+    backlink = run_py(base + ["--backlink-coverage", "--check"], cwd=tmp_path)
+    assert backlink.returncode == 0, backlink.stdout + backlink.stderr
+    assert "vacuous" in backlink.stdout + backlink.stderr
 
 
 def test_contracts_doc_is_vacuous_when_the_target_is_absent(tmp_path, contract_src):

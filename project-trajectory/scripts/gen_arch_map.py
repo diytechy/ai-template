@@ -112,16 +112,14 @@ Contracts: IF-010, IF-028, IF-131, IF-132, IF-150, IF-199, IF-310 — the
 interface seams this module declares (process.md §8; rows of record in
 docs/requirements/interfaces.toml).
 
-Contract IF-010: this generator's own invocation surface. `--doc`, `--cli-doc` and
-    `--contracts-doc` are repeatable targets, each spliced in place between its
-    marker pair; `--src` is repeatable and defaults to `src`; `--mode files`
-    fills the same MODULE MAP block from file rows when no parser is handy.
-    `--check` writes nothing and only reports; `--strict-parse` grades the
-    scanned tree for parseability independently of staleness;
-    `--backlink-coverage` is a report mode needing no `--doc`, measuring
-    reverse `Implements:` coverage against the declared `[checks]
-    backlink_coverage_min` minimum, with `--strict-backlinks` promoting a
-    below-minimum reading from a warning.
+Contract IF-010: --doc FILE, --cli-doc FILE and --contracts-doc FILE, each
+    repeatable · --src SRC, repeatable · --mode symbols or files · --check,
+    --strict-parse, --backlink-coverage and --strict-backlinks, each taking no
+    value
+
+What each flag does is LLR-023's; the back-link minimum and its strict arm are
+LLR-204's.
+
 Contract IF-028: request: the declared source roots, and whether a module that
     cannot be read ends the walk; answer: one record per module of the source
     tree, its path, summary, imports, contract declarations and public function
@@ -131,30 +129,38 @@ IF-028 is `scan_inventory(src_roots, strict=True)`, the `sym:` oracle; a module
 that will not parse costs only its own rows (LLR-038), and an unreadable one is
 dropped from the data walk (LLR-023).
 
-Contract IF-131: the ARCH-INVENTORY and seam-declaration grammar the spine checks
-    read. `scan_inventory(src_roots)` hands the coverage, containment and
-    cross-component rules the live source AST, and
-    `contracts_grammar_findings`, `file_contracts`, `file_grammar_findings`,
-    `header_files`, `source_files` and
-    `ContractsGrammarError` hand them the `Contracts:` marker, the
-    `Contract IF-###:` body grammar and the scan surface they read. `resolve_import(token, importer,
-    modules, packages)` names the one module an inventory import token reaches
-    from its importer, or None for a token that names no module, names
-    several, or climbs past the top; `package_paths(src_roots)` gives the
-    `packages` it reads, the module paths whose file is an `__init__.py`. Every
-    entry point is optional at the
-    call site: an absent or older copy of this module degrades those rules to
-    silence rather than breaking a run that also serves the pre-commit hook.
-    `read_test_tags(root, tests_dir, live_tcs)` is the one exception. It hands
-    the test-file tag rule `({TC id: sorted node ids}, [finding])`, each finding
-    carrying `file`, `line`, `shape` (`misplaced`, `malformed`, `unknown` or
-    `unreadable`) and `detail`, and its caller keeps no guard for an older copy,
-    so a stale module fails loudly and never reads as a tree with no tags.
-Contract IF-132: the dashboard's How-SW module source — `scan_inventory(src_roots)`
-    over the declared src root, from which the view keeps the modules carrying
-    at least one public function symbol. Files mode and an absent src root
-    yield no inventory, and the view omits itself rather than rendering half a
-    picture.
+Contract IF-131: request: source roots; or a module or a file header; or an
+    import token, its importer, the module paths and the package paths; or a
+    repository root, a tests root and the live test cases; answer: per module
+    its path, summary, imports, contract declarations and public rows; the
+    contracts marker, the contract bodies and the grammar findings a module or
+    file states, and the scan surface's files, a marker the grammar cannot read
+    refused; the one module the import token reaches, or none; the package
+    module paths; each test case with its sorted test nodes, and the findings,
+    each naming its file, line, shape (misplaced, malformed, unknown or
+    unreadable) and detail
+
+IF-131 is `scan_inventory(src_roots)`; `contracts_grammar_findings`,
+`file_contracts`, `file_grammar_findings`, `header_files`, `source_files` and
+`ContractsGrammarError` (the contracts marker, the body grammar and the scan
+surface); `resolve_import(token, importer, modules, packages)` and
+`package_paths(src_roots)`, whose resolution is LLR-374's; and
+`read_test_tags(root, tests_dir, live_tcs)`, whose reading is LLR-365's. Two
+statements stay here as prose, pending the coordinator's ruling (WI-1025 slice
+3, D7): every entry point but `read_test_tags` is optional at its call site, so
+an absent or older copy of this module degrades those rules to silence; and the
+test-tag rule's caller keeps no guard for an older copy, so a stale module
+fails loudly rather than reading as a tree with no tags.
+
+Contract IF-132: request: the declared source roots; answer: one record per
+    module of the source tree, its path, summary, imports, contract
+    declarations and public rows, each public function's row carrying its
+    signature
+
+IF-132 is `scan_inventory(src_roots)`, read by the dashboard's How-SW view
+(`traj_parse.sw_modules`); which modules the view keeps, and when it is
+omitted, is LLR-078's.
+
 Contract IF-310: request: a repository root, its declared tests root and the
     live test-case ids; answer: each live test case's id with its sorted test
     node ids, and the findings, each naming its file, line, shape (misplaced,
@@ -163,15 +169,13 @@ Contract IF-310: request: a repository root, its declared tests root and the
 IF-310 is `read_test_tags(root, tests_dir, live_tcs)`, which `review_set` reads
 from the lane checkout, refusing on any finding (LLR-367).
 
-Contract IF-150: the freshness and parse verdict the harness reads back. 0 says
-    every named target is current; 1 is returned when a `--doc`, `--cli-doc` or
-    `--contracts-doc` target is stale under `--check`, when a module in the
-    scanned tree fails to parse under `--strict-parse`, and when reverse
-    `Implements:` coverage reads below the declared `[checks]
-    backlink_coverage_min` minimum under `--strict-backlinks`. An absent
-    `--cli-doc` or `--contracts-doc` target is vacuous and exits 0, while an
-    absent `--doc` target, a `--doc` file missing its MODULE MAP marker pair,
-    and no `--doc` at all are hard refusals with a message on stderr.
+Contract IF-150: 0 every named target current · 1 a stale target under --check,
+    an unparseable module under --strict-parse, back-link coverage below its
+    declared minimum under --strict-backlinks, or a refused run: no --doc, a
+    --doc target that does not exist, or one missing its marker pair
+
+Which code is returned when is LLR-023's; the back-link threshold is LLR-204's.
+
 Contract IF-199: request: one line of text; answer: the spine ids that line
     declares; with the declaration token and the file types the
     reverse-coverage scan reads

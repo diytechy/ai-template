@@ -80,33 +80,24 @@ Component: CMP-006
 Contracts: IF-060, IF-152, IF-153 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-060: the exit alphabet the coverage step decides on. 0 clean, 1
-    findings, 2 malformed input, and the three are kept distinct because they
-    mean different things to a round — 1 says the plans were read and something
-    in them is wrong, so the `plan_coverage: FAIL - <planfile>:` lines on
-    stdout name which plan is implicated; 2 says the inputs could not be read
-    at all (no numbered clauses in the goal, no Done-when in the item, a
-    missing file, no `Plan-WI` table in a plan) and the caller bounces the
-    plans rather than reading a stale report. In either run an unexplained
-    clause gap is a finding, so a plan cannot narrow its goal or item
-    silently; a rival plan that is honestly incomplete says so with an
-    `Excludes:` line.
-Contract IF-152: the headless argv surface. Exactly one of `--goal GOAL.md`
-    (DUAL) or `--item SPEC.md` (SINGLE) is required, and one or more plan
-    paths are positional; `--findings FINDINGS.md` adds the `F#` clauses and
-    is only valid with `--item`; `--root` (default `.`) names the repo root
-    holding docs/requirements/ and docs/test/ for the SR, IF and TC reference
-    checks, and `--out` names a file to write the report to as well as stdout.
-    No other flag exists, and an absent input file is a malformed run rather
-    than a finding.
-Contract IF-153: the `--out` report file. It is the same markdown the run
-    prints — per-plan rows, covered, UNCOVERED and excluded clause lists,
-    multi-covered clauses, a SINGLE run's SR/TC diff, then a pairwise
-    `only A / only B / both / neither` diff — with the FAIL, OK and note lines
-    deliberately left out, so it is the clean payload a critic brief embeds.
-    It is written on a clean or findings run and NOT on a malformed one, which
-    is why a leftover file from an earlier stage must never be read as this
-    run's.
+Contract IF-060: 0 clean · 1 findings · 2 malformed input
+
+Which code is returned when is LLR-069's; what the coverage step does with each
+is LLR-073's.
+
+Contract IF-152: exactly one of --goal GOAL or --item SPEC · --findings
+    FINDINGS, only with --item · --root DIR · --out FILE · then one or more
+    plan paths · no other flag
+
+What each flag does is LLR-069's.
+
+Contract IF-153: the plan coverage report, Markdown: per plan its row count,
+    its covered, uncovered and excluded clause lists and its multi-covered
+    clauses, and a single run's diff of the item's requirements and the test
+    cases verifying them; then a pairwise diff of each two plans: only the one,
+    only the other, both, neither
+
+When it is written, and what it leaves out, is LLR-069's.
 """
 
 import argparse

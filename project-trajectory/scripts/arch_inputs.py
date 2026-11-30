@@ -14,20 +14,22 @@ Component: CMP-006
 Contracts: IF-316 — the interface seam this file declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-316: the architecture rules' shared inputs. `load_ifs(rows)` and
-`load_seams(root)` give the real interface rows, each resolved into its
-`owner` and its far side; `load_cmps(rows)` gives the real component rows;
-`arch_inventory(root)` gives the module names, their `Contracts:`
-declarations and their internal imports under the declared scan root, empty
-where that root is absent, the scan is files mode, or `gen_arch_map` is not
-beside this script; `_arch_scan_profile(root)` gives the `(src, mode)` it
-scans; `read_interfaces_check_enabled(root)` and
-`read_components_check_enabled(root)` read the two opt-out dials, on by
-default; `component_headers(root)` gives each in-scope file's `Component:`
-declaration and the census's findings, `({}, [])` with no live component
-row; `implements_index(root)` gives `{spine id: [file, ...]}` from the
-`Implements:` tags on that same surface, `{}` with none. The registry paths
-are repository-relative constants. Every reader is lenient, and none writes.
+Contract IF-316: request: a repository root, or the interface or component rows
+    read from it; answer: the live interface rows, each resolved into its owner
+    and its far side; the live component rows; the source inventory's module
+    names with their contract declarations and internal imports; the declared
+    source root and scan mode; whether the interfaces check and the components
+    check are on; each in-scope file's component declaration, with the
+    component census's findings; and each spine id with the files whose
+    back-link declarations name it
+
+IF-316 is `load_ifs(rows)`, `load_seams(root)`, `load_cmps(rows)`,
+`arch_inventory(root)`, `_arch_scan_profile(root)`,
+`read_interfaces_check_enabled(root)`, `read_components_check_enabled(root)`,
+`component_headers(root)` and `implements_index(root)`, beside the
+repository-relative registry path constants. Two statements stay here as prose,
+pending the coordinator's ruling (WI-1025 slice 3, D7): the inventory is empty
+where `gen_arch_map` is not beside this script, and no reader writes.
 """
 
 import re

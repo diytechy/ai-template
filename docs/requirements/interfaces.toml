@@ -227,12 +227,11 @@
 # Contracts: IF-057 — the interface seam this file declares (process.md §8; row of
 # record in docs/requirements/interfaces.toml).
 #
-# Contract IF-057: this registry as a RESOLUTION surface — one
-#     `[interface.IF-###]` table per seam, addressable by id, its cells as
-#     documented above. An `IF-###` cite in a proposed decomposition resolves
-#     against these ids: a cite matching no table is a finding, and an absent
-#     registry leaves such cites unvalidated with an honest note rather than
-#     manufacturing findings against a file that is not there.
+# Contract IF-057: the interface registry read as a resolution surface: one
+#     interface table per seam, keyed and addressable by its id, its cells as
+#     the header above defines them
+#
+# How a plan's interface citation resolves against these ids is LLR-069's.
 
 [interface.IF-001]
 owner = "CMP-006"
@@ -406,7 +405,11 @@ status = "Drafted"
 owner = "CMP-006"
 requestors = ["CMP-007", "CMP-008"]
 channel = "cli"
-data = "--doc | --cli-doc | --contracts-doc | --src | --mode | --check | --strict-parse | --backlink-coverage | --strict-backlinks"
+data = """
+--doc FILE, --cli-doc FILE and --contracts-doc FILE, each
+repeatable · --src SRC, repeatable · --mode symbols or files · --check,
+--strict-parse, --backlink-coverage and --strict-backlinks, each taking no
+value"""
 version = "v1"
 status = "Drafted"
 
@@ -414,7 +417,11 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-007", "CMP-008"]
 channel = "exit-code"
-data = "0 current · 1 a stale target under --check, an unparseable module under --strict-parse, or coverage below the minimum under --strict-backlinks"
+data = """
+0 every named target current · 1 a stale target under --check,
+an unparseable module under --strict-parse, back-link coverage below its
+declared minimum under --strict-backlinks, or a refused run: no --doc, a
+--doc target that does not exist, or one missing its marker pair"""
 version = "v1"
 status = "Drafted"
 
@@ -676,7 +683,7 @@ notes = """sink - the assembled briefs feed the round's fresh sessions (agent_lo
 owner = "CMP-006"
 consumers = ["CMP-008"]
 channel = "exit-code"
-data = "0 clean | 1 findings, including unexplained clause gaps or SINGLE SR/TC misses | 2 malformed input, including missing Done-when or findings"
+data = "0 clean · 1 findings · 2 malformed input"
 version = "v1"
 status = "Drafted"
 notes = """sink - the typed result feeds the coordinator's record() call (agent_loop.run_dual_plan_round drives it in-process)."""
@@ -685,7 +692,10 @@ notes = """sink - the typed result feeds the coordinator's record() call (agent_
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "cli"
-data = "--goal | --item [--findings], --root, --out, then the plan paths"
+data = """
+exactly one of --goal GOAL or --item SPEC · --findings
+FINDINGS, only with --item · --root DIR · --out FILE · then one or more
+plan paths · no other flag"""
 version = "v1"
 status = "Drafted"
 
@@ -693,7 +703,12 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-008"]
 channel = "file"
-data = "the --out coverage report: coverage and exclusions per plan, a SINGLE SR/TC diff, and a pairwise diff over two or more plans"
+data = """
+the plan coverage report, Markdown: per plan its row count,
+its covered, uncovered and excluded clause lists and its multi-covered
+clauses, and a single run's diff of the item's requirements and the test
+cases verifying them; then a pairwise diff of each two plans: only the one,
+only the other, both, neither"""
 version = "v1"
 status = "Drafted"
 
@@ -701,7 +716,10 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "one table per seam, keyed by IF id; cells per the file header"
+data = """
+the interface registry read as a resolution surface: one
+interface table per seam, keyed and addressable by its id, its cells as
+the header above defines them"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -728,6 +746,11 @@ channel = "file"
 version = "v1"
 status = "Drafted"
 notes = """gen_arch_map.scan_inventory is the sole direct AST walker of the tree; check_doc_refs/check_trajectory/traj_parse consume its computed OUTPUT (a separate script-to-script seam, IF-028 and its siblings), not the raw directory."""
+data = """
+the declared source root read as the syntax-tree inventory
+surface: each Python file beneath it offers, from its own syntax tree, a
+module summary, its public symbols with their signatures, the in-tree
+modules it imports and the interface ids its contracts marker declares"""
 
 [interface.IF-026]
 owner = "CMP-006"
@@ -1923,7 +1946,17 @@ rationale = """The rules read the live source AST instead of parsing the retired
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "call"
-data = "scan_inventory, resolve_import, package_paths, read_test_tags and the contract-header grammar readers; see Contract IF-131 in the owner module"
+data = """
+request: source roots; or a module or a file header; or an
+import token, its importer, the module paths and the package paths; or a
+repository root, a tests root and the live test cases; answer: per module
+its path, summary, imports, contract declarations and public rows; the
+contracts marker, the contract bodies and the grammar findings a module or
+file states, and the scan surface's files, a marker the grammar cannot read
+refused; the one module the import token reaches, or none; the package
+module paths; each test case with its sorted test nodes, and the findings,
+each naming its file, line, shape (misplaced, malformed, unknown or
+unreadable) and detail"""
 version = "v1"
 status = "Drafted"
 notes = """intra-CMP-006 import, declared anyway because gen_arch_map is multi-tagged (CMP-006/CMP-009 via LLR-080) and the multi-tag advisory names an undeclared edge into such a module; the seam of record is honest coverage, not silence. An import and not a copy: a second AST walk in the consumer is the silent-divergence hazard a duplicated parser always is."""
@@ -1933,7 +1966,11 @@ rationale = """The read replaces the retired parse of docs/architecture.md's com
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "scan_inventory(src_roots) -> per-module records; kept where the module has at least one public function symbol"
+data = """
+request: the declared source roots; answer: one record per
+module of the source tree, its path, summary, imports, contract
+declarations and public rows, each public function's row carrying its
+signature"""
 version = "v1"
 status = "Drafted"
 notes = """cross-component crossing declared per the architecture rule: this module is CMP-009 and gen_arch_map straddles CMP-006/CMP-009 (LLR-080). Same scan_inventory seam as IF-131; declared separately because the two consumers sit in different components and the rule covers PAIRS."""
@@ -3058,7 +3095,15 @@ rationale = """Every architecture rule reads the registry rows, the opt-out dial
 owner = "CMP-006"
 requestors = ["CMP-006", "CMP-009"]
 channel = "call"
-data = "registry paths, IF_ID_RE, CMP_ID_RE, the two dials, load_ifs, load_seams, load_cmps, arch_inventory, component_headers, implements_index, private helpers"
+data = """
+request: a repository root, or the interface or component rows
+read from it; answer: the live interface rows, each resolved into its owner
+and its far side; the live component rows; the source inventory's module
+names with their contract declarations and internal imports; the declared
+source root and scan mode; whether the interfaces check and the components
+check are on; each in-scope file's component declaration, with the
+component census's findings; and each spine id with the files whose
+back-link declarations name it"""
 version = "v1"
 status = "Drafted"
 
