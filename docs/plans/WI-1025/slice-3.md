@@ -897,13 +897,9 @@ status cell under the TOML carrier and the section holding it under the
 markdown carrier (the old body: "their section state", the markdown carrier's
 reading alone).
 
-### 2.3 Group 2's new tests, red first
-
-None: the group adds no clause to a row and so owes no test.
-
 ### 3.3 Group 2's new tests, red first
 
-None: no clause of this group needed a new test.
+None: the group adds no clause to a row and so owes no test.
 
 ### 3.4 Group 2's items for the coordinator
 
@@ -1501,6 +1497,615 @@ restored in the same process):
   rewrites it). `trace.py --help` prints the whole module docstring
   (`argparse` description), so its ten contract paragraphs change for the
   RESYNC entry's help-text sentence.
+
+## 5. Group 4: readiness, the schedule, the review set and the derived stage
+
+### 5.1 The bodies
+
+#### IF-054 (file, CMP-006; LLR-058, LLR-288) in `docs/work/README.md`
+
+Old body:
+
+    the same registry read for READINESS. A row offers its status,
+    its `needs` edges (an entry prefixed `~` is a SOFT edge and never blocks)
+    and the optional `priority`, `exclusive`, `est_tokens` and
+    `safety_class` keys. An absent optional key reads as its documented default,
+    and the defaults are chosen to fail closed: an absent safety class is
+    `unclassified` and is never scheduled, an absent priority is 0, an absent
+    exclusive is empty. A hard edge is satisfied only by an integrated `done`
+    predecessor — a cancelled one never satisfies it. An `OI-###` entry in
+    `needs` is the row's edge to an open item (IF-073,
+    requirements/open-items.toml): satisfied once the item leaves `pending`,
+    and until then the row reads `blocked`, the item named. A placeholder row
+    may hold nothing but its item — a title, a safety class, the `OI-###`
+    edge and a `specref` naming the item's registry record. RULING an item
+    updates every open row citing it in the same commit: its Done-when gains
+    the decided criteria citing the item (a gate on a person's act gets a
+    confirmation criterion), its `specref` names a real spec, and its title,
+    build tier, `sr_refs` and safety class move where the ruling changes them
+    — or the row closes. A commit that rules an item while a citing row's
+    Done-when stays untouched is refused, at the pre-commit hook and for every
+    lane commit at the merge slot.
+
+New form (the generated cell, joined): the work registry read for readiness: each row's status; its needs edges, each a work-item or open-item id, a tilde marking a soft edge; the optional priority (an integer, absent 0), exclusive keys (absent empty), estimated tokens and safety class (absent unclassified); a placeholder row holding a title, a safety class, its open-item edge and a spec reference
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same registry read for READINESS." | C | leaves the body; what the seam is |
+| "A row offers its status, its `needs` edges" | F | stays: the form |
+| "(an entry prefixed `~` is a SOFT edge" | F | stays: the form |
+| "and never blocks)" | B | M, LLR-058: "A soft edge, a needs entry marked with a tilde, never blocks" |
+| "and the optional `priority`, `exclusive`, `est_tokens` and `safety_class` keys." | F | stays: the form |
+| "An absent optional key reads as its documented default," | F | stays: the form; the schema's documented default, as plan 3.3's worked sample for this body puts it in the form |
+| "and the defaults are chosen to fail closed:" | C | leaves the body; rationale |
+| "an absent safety class is `unclassified`" | F | stays: the form; the documented default |
+| "and is never scheduled," | B | M, LLR-058: "a work item whose declared safety class is absent or outside the vocabulary, or contradicts its dual plan mode or the kind its structural evidence implies, reads as unclassified and is never on the frontier" |
+| "an absent priority is 0, an absent exclusive is empty." | F | stays: the form; the documented defaults |
+| "A hard edge is satisfied only by an integrated `done` predecessor — a cancelled one never satisfies it." | B | M, LLR-058: "The ready set contains exactly the work items whose hard work-item predecessors are done" |
+| "An `OI-###` entry in `needs` is the row's edge to an open item" | F | stays: the form; a needs edge may be an open-item id |
+| "(IF-073, requirements/open-items.toml):" | C | leaves the body; an interface citation and a path |
+| "satisfied once the item leaves `pending`," | B | M, LLR-058: "whose open-item edges name only items present in the open-items registry and not pending" |
+| "and until then the row reads `blocked`, the item named." | B | M, LLR-288: "such a row reads blocked, with one reason code per holding item naming it pending or unknown" |
+| "A placeholder row may hold nothing but its item — a title, a safety class, the `OI-###` edge and a `specref` naming the item's registry record." | F | stays: the form; the placeholder row's shape, as plan 3.3's worked sample puts it in the form |
+| "RULING an item updates every open row citing it in the same commit:" | B | E, LLR-298: "Every work row open in the parent tree whose needs cite the item must, in the same commit, close by moving under the archive, be removed, or keep a non-empty Done-when section whose raw text differs from its parent text" |
+| "its Done-when gains the decided criteria citing the item (a gate on a person's act gets a confirmation criterion)," | C | leaves the body; an authoring instruction (the process document's open-items section); no reader checks what the criteria say; kept as docstring prose |
+| "its `specref` names a real spec," | B | E, LLR-299: "report the row when the spec reference carries an open-item anchor naming an item its needs do not cite, and when none of the items it cites is pending or absent from the registry" |
+| "and its title, build tier, `sr_refs` and safety class move where the ruling changes them" | C | leaves the body; an authoring instruction; no reader checks it; kept as docstring prose |
+| "— or the row closes." | B | E, LLR-298: "close by moving under the archive, be removed" |
+| "A commit that rules an item while a citing row's Done-when stays untouched is refused," | B | E, LLR-298: "otherwise the commit is refused, naming the row and the item" |
+| "at the pre-commit hook" | B | E, LLR-298: "The pre-commit hook's ruling-sync step applies the comparison to HEAD and the staged tree" |
+| "and for every lane commit at the merge slot." | B | E, LLR-298: "merge admission applies it to the lane's commits one at a time" |
+
+#### IF-073 (file, CMP-006; LLR-288, LLR-299) in `docs/requirements/open-items.toml`
+
+Old body:
+
+    one `[open_item.OI-###]` table per owner decision, carrying
+    `title`, `status`, `raised`, `one_line`, `decision`, `blast_radius`,
+    `options` and `recommendation`. `status` is `pending` or `ruled`. WORK
+    ITEMS POINT TO OPEN ITEMS (WI-790): what an item is, and when one is
+    filed, is process.md §5, "Open items". The held work item
+    cites the item in its own `needs` and reads `blocked` until the item
+    leaves `pending`; an open item carries no work-item pointer. Rows filed
+    before WI-790 may carry `wi_refs`: it is history, preserved as written,
+    and no reader derives a relationship from it; new rows carry none.
+    Every pending row is filed together with a queued or claimed work item
+    citing it: a queued citer is the item's placeholder, and a claimed citer
+    holds a step its Done-when names. Only a pending row such a work item
+    cites renders as a brief card, and a pending row no queued or claimed
+    work item cites is an error. RULING an item
+    updates the rows that cite it IN THE SAME COMMIT: each citing row's
+    Done-when gains the decided criteria citing the item (a gate on a
+    person's act gets a confirmation criterion, e.g. "OI-98 ruled
+    2026-10-NN: the re-sync was performed"), its `specref` leaves this
+    registry for a real spec, and its `title`, `buildtier`, `sr_refs` and
+    `safety_class` move where the ruling changes them — or the row closes.
+    A commit that rules an item and leaves a citing row's Done-when
+    untouched is refused. A claimed citer's Done-when already names the
+    step: the ruling commit ticks that item and adds no evidence there.
+    A ruled row is history, and the Decisions log is
+    its record. What a ruling asked for stays findable: a ruled item is
+    carried when a work item in an open or complete directory names it in
+    its text, when a later open item names it and is `pending` (or `ruled`
+    and itself carried), or when its optional `follow_up` cell says what
+    carried the ruling out, or `none — <why>`. A follow-up item names the
+    item it continues. `gen_open_items.py --ruled-cover` reports each ruled
+    item none of these carries, warn-only. `-000` example rows are dropped,
+    and an absent registry renders an empty queue rather than failing, so a
+    repo carrying no decisions still has the surface.
+
+New form (the generated cell, joined): the open-items registry, TOML: one open_item table per owner decision, keyed by its open-item id, carrying title, status (pending or ruled), raised, one_line, decision, blast_radius, options and recommendation; an optional follow_up on a ruled item, saying what carried the ruling out or none with the reason; and, on rows filed before work items cited their items, a historical wi_refs
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "one `[open_item.OI-###]` table per owner decision, carrying `title`, `status`, `raised`, `one_line`, `decision`, `blast_radius`, `options` and `recommendation`." | F | stays: the form |
+| "`status` is `pending` or `ruled`." | F | stays: the form |
+| "WORK ITEMS POINT TO OPEN ITEMS (WI-790): what an item is, and when one is filed, is process.md §5, "Open items"." | C | leaves the body; a work-item citation and a pointer to the process document; kept as prose |
+| "The held work item cites the item in its own `needs`" | B | M, LLR-288: "Attach to each work row the id and title of every open item its needs cite" |
+| "and reads `blocked` until the item leaves `pending`;" | B | M, LLR-288: "is unmet while a cited item is pending or absent from the open-items registry; such a row reads blocked" |
+| "an open item carries no work-item pointer." | B | E, LLR-153: "with no work-item pointer" |
+| "Rows filed before WI-790 may carry `wi_refs`: it is history, preserved as written," | F | stays: the form; the historical optional key; the work-item citation leaves the form |
+| "and no reader derives a relationship from it;" | B | E, LLR-153: "an open item's wi_refs joins nothing" |
+| "new rows carry none." | B | E, LLR-153: "a draft carrying an [open_item] table also mints a pending open item from it, with no work-item pointer" |
+| "Every pending row is filed together with a queued or claimed work item citing it:" | B | M, LLR-299: "a pending open item that no queued or claimed work item cites in its needs" |
+| "a queued citer is the item's placeholder, and a claimed citer holds a step its Done-when names." | C | leaves the body; an authoring definition; no reader distinguishes the two beyond counting both as citers; kept as prose |
+| "Only a pending row such a work item cites renders as a brief card," | B | E, LLR-118: "the pending open items that queued or claimed work items cite in their needs, as decision briefs beside the queued or claimed rows citing them" |
+| "and a pending row no queued or claimed work item cites is an error." | B | M, LLR-299: "Report as an error, whatever the gate and before the checker's no-work-items return, a pending open item that no queued or claimed work item cites in its needs" |
+| "RULING an item updates the rows that cite it IN THE SAME COMMIT:" | B | E, LLR-298: "Every work row open in the parent tree whose needs cite the item must, in the same commit, close by moving under the archive, be removed, or keep a non-empty Done-when section whose raw text differs from its parent text" |
+| "each citing row's Done-when gains the decided criteria citing the item (a gate on a person's act gets a confirmation criterion, e.g. "OI-98 ruled 2026-10-NN: the re-sync was performed")," | C | leaves the body; an authoring instruction; no reader checks what the criteria say; kept as prose |
+| "its `specref` leaves this registry for a real spec," | B | M, LLR-299: "report the row when the spec reference carries an open-item anchor naming an item its needs do not cite, and when none of the items it cites is pending or absent from the registry" |
+| "and its `title`, `buildtier`, `sr_refs` and `safety_class` move where the ruling changes them" | C | leaves the body; an authoring instruction; no reader checks it; kept as prose |
+| "— or the row closes." | B | E, LLR-298: "close by moving under the archive, be removed" |
+| "A commit that rules an item and leaves a citing row's Done-when untouched is refused." | B | E, LLR-298: "otherwise the commit is refused, naming the row and the item" |
+| "A claimed citer's Done-when already names the step: the ruling commit ticks that item and adds no evidence there." | C | leaves the body; an authoring instruction; kept as prose |
+| "A ruled row is history, and the Decisions log is its record." | C | leaves the body; history; kept as prose |
+| "What a ruling asked for stays findable:" | C | leaves the body; purpose |
+| "a ruled item is carried when a work item in an open or complete directory names it in its text, when a later open item names it and is `pending` (or `ruled` and itself carried)," | B | E, LLR-370: "first covers each ruled item that a work item with a status in COVERING_STATUSES names (draft, queued, active and deferred, and done for complete/), each whose follow_up cell is not blank after trimming, and each that a later pending item names; it then covers each earlier ruled item that a covered ruled item names" |
+| "or when its optional `follow_up` cell says what carried the ruling out, or `none — <why>`." | F | stays: the form; the optional key and its value (whether it covers the item is LLR-370's, above) |
+| "A follow-up item names the item it continues." | C | leaves the body; an authoring instruction; kept as prose |
+| "`gen_open_items.py --ruled-cover` reports each ruled item none of these carries, warn-only." | B | E, LLR-370: "ruled_cover_lines renders the report: one WARN line per finding naming the item and its title, then the count, or one vacuous line with no registry" |
+| "`-000` example rows are dropped," | B | E, LLR-058: "the example row and a row whose id is not an open-item id left out" |
+| "and an absent registry renders an empty queue rather than failing," | B | E, LLR-118: "the page claiming an empty queue only when there is neither" |
+| "so a repo carrying no decisions still has the surface." | C | leaves the body; rationale |
+
+#### IF-071 (call, CMP-008; LLR-058) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    the frontier read a generated surface projects. The same
+    loaders and `frontier`/`evaluate` give a renderer the ordering an integrator
+    acts on, so the ranking is derived ONCE here and never recomputed in a
+    second ranker that could disagree. OPTIONAL by construction: this module may
+    be absent from a scaffold, and a guarded import that yields nothing must
+    degrade to an empty frontier block rather than an error.
+
+New form (the generated cell, joined): request: a repository root, then the work items read from it with the open-item states and, optionally, the reserved work items; answer: the work items, then each work item's readiness record in the deterministic order, or the ready ones alone
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the frontier read a generated surface projects." | C | leaves the body; who reads it |
+| "The same loaders and `frontier`/`evaluate`" | S | a binding name: docstring prose outside the body |
+| "give a renderer the ordering an integrator acts on," | B | M, LLR-058: "The status page's generated frontier block is drawn from this derivation, in its order" |
+| "so the ranking is derived ONCE here and never recomputed in a second ranker that could disagree." | C | leaves the body; rationale; kept as prose |
+| "OPTIONAL by construction: this module may be absent from a scaffold," | C | leaves the body; a fact about deployment; the requestor's posture is the next clause |
+| "and a guarded import that yields nothing must degrade to an empty frontier block rather than an error." | B | M, LLR-058: "a generator that finds no scheduler renders no frontier block rather than failing" |
+
+#### IF-085 (call, CMP-008; LLR-058) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    the same frontier read held at ONE import site for a family of
+    readers. Importing this module has no side effects — it defines constants
+    and functions and runs nothing, its CLI entry sitting behind the main guard
+    — so a single guarded import may be shared by siblings that read it through
+    that one home, and the absent case is a plain `None` every reader can test.
+
+New form (the generated cell, joined): request: one import of the scheduler, shared by its readers; answer: the scheduler, or none where the kit carries no scheduler
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same frontier read held at ONE import site for a family of readers." | C | leaves the body; what the seam is |
+| "Importing this module has no side effects — it defines constants and functions and runs nothing, its CLI entry sitting behind the main guard —" | B | A-N, LLR-058 gains "importing the scheduler runs nothing: its command runs only when it is invoked"; driven by `tests/test_schedule.py::test_importing_the_scheduler_runs_nothing`; a line printed at import |
+| "so a single guarded import may be shared by siblings that read it through that one home," | C | leaves the body; rationale (the requestors' arrangement); kept as prose |
+| "and the absent case is a plain `None` every reader can test." | F | stays: the form; the answer when absent |
+
+#### IF-171 (cli, CMP-008; LLR-058) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    the argv surface of the derivation, one required subcommand
+    deep. `--root` (default the cwd) belongs to the top-level parser and is
+    accepted ONLY before the subcommand; `ready` takes `--explain` (every WI
+    with its disposition and reason codes, not only the frontier) and
+    `--format text|json`; `simulate` takes `--jobs N` (default 2) and the same
+    `--format`. Nothing here writes, spawns or touches git — the surface
+    loads the work registry, derives, prints and exits. With no subcommand it
+    prints help and returns 2, the code an unknown subcommand or an unknown
+    flag also returns; a `--jobs` below 1 is refused with 2 like any malformed
+    flag.
+
+New form (the generated cell, joined): [--root DIR] before one required command: ready [--explain] [--format text|json], or simulate [--jobs N] [--format text|json], N an integer of at least 1
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the argv surface of the derivation, one required subcommand deep." | F | stays: the form; the grammar: one required command (what the seam is leaves) |
+| "`--root`" | F | stays: the form |
+| "(default the cwd)" | B | A-N, LLR-058 gains "reading the project root it is given, else the working directory"; driven by `tests/test_schedule.py::test_the_command_reads_the_working_directory_and_two_workers_when_given_neither`; the root's default moved off the working directory |
+| "belongs to the top-level parser and is accepted ONLY before the subcommand;" | F | stays: the form; the grammar's order; its refusal after the command is the unknown-option clause below |
+| "`ready` takes `--explain`" | F | stays: the form |
+| "(every WI with its disposition and reason codes, not only the frontier)" | B | M, LLR-058: "or with its explanation every work item with its disposition and reason codes" |
+| "and `--format text\|json`;" | F | stays: the form |
+| "`simulate` takes `--jobs N`" | F | stays: the form |
+| "(default 2)" | B | A-N, LLR-058 gains "simulating over the worker count it is given, else two"; driven by `tests/test_schedule.py::test_the_command_reads_the_working_directory_and_two_workers_when_given_neither`; the worker count's default one, not two |
+| "and the same `--format`." | F | stays: the form |
+| "Nothing here writes, spawns or touches git — the surface loads the work registry, derives, prints and exits." | B | A-N, LLR-058 gains "The derivation and its command write no file and start no process"; driven by `tests/test_schedule.py::test_the_derivation_and_its_command_write_no_file_and_start_no_process`; the ready command writes a file; the simulate command starts a process |
+| "With no subcommand it prints help and returns 2," | B | M, LLR-058: "Given no command, it prints its usage and exits 2" |
+| "the code an unknown subcommand or an unknown flag also returns;" | B | A-N, LLR-058 gains "A worker count below one, an unknown command or option and a root given after the command are each refused as a usage error, exiting 2."; driven by `tests/test_schedule.py::test_an_unknown_command_or_option_or_a_root_after_the_command_is_a_usage_error`; unknown arguments passed over (parse_known_args) |
+| "a `--jobs` below 1 is refused with 2 like any malformed flag." | B | A-T, LLR-058 (the usage-error clause added above, which now states the exit for a worker count below one); driven by `tests/test_schedule.py::test_cli_simulate_refuses_a_jobs_ceiling_below_one` |
+
+#### IF-172 (stdout, CMP-008; LLR-058) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    what the derivation PRINTS, two shapes over one computation.
+    `--format json` emits the same records the library returns: `ready` a JSON
+    array of per-WI objects keyed `id`, `status`, `concurrency`, `rank`,
+    `disposition`, `priority`, `downstream`, `hard_path`, `exclusive_keys` and
+    `reasons`, two-space indent with sorted keys, and `simulate` one object
+    carrying `jobs` and `rounds`, each round a list of WI ids. `--format text`
+    emits one fixed-width line per record — id, concurrency, rank, priority,
+    downstream count, hard-path length, with `--explain` adding the
+    disposition and the `;`-joined reason codes — or one `round N (k): ids`
+    line per simulated round. An empty answer is a printed sentence, never a
+    silent empty stream.
+
+New form (the generated cell, joined): ready, JSON: an array of per-work-item objects keyed id, status, concurrency, rank, disposition, priority, downstream, hard_path, exclusive_keys, reasons and open_items (each holding item's id and title), two-space indented with sorted keys; simulate, JSON: one object carrying jobs and rounds, each round a list of work-item ids, two-space indented; text: one fixed-width line per record giving its id, concurrency, rank=, P and its priority, down= and path=, the explained line adding its disposition after the id and its semicolon-joined reason codes last; one round N (k): ids line per simulated round; an empty text answer is one line: schedule: no ready work items, schedule: (empty registry) or schedule: nothing to schedule
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "what the derivation PRINTS, two shapes over one computation." | C | leaves the body; what the seam is |
+| "`--format json` emits the same records the library returns:" | B | M, LLR-058: "or as JSON (an array of the per-item records, an object carrying the rounds)" |
+| "`ready` a JSON array of per-WI objects keyed `id`, `status`, `concurrency`, `rank`, `disposition`, `priority`, `downstream`, `hard_path`, `exclusive_keys` and `reasons`," | F | stays: the form; the form adds open_items, the eleventh key the code emits (each holding item's id and title, since the open-item readiness change); the body's list was short of it |
+| "two-space indent with sorted keys," | F | stays: the form |
+| "and `simulate` one object carrying `jobs` and `rounds`, each round a list of WI ids." | F | stays: the form |
+| "`--format text` emits one fixed-width line per record — id, concurrency, rank, priority, downstream count, hard-path length, with `--explain` adding the disposition and the `;`-joined reason codes —" | F | stays: the form |
+| "or one `round N (k): ids` line per simulated round." | F | stays: the form |
+| "An empty answer is a printed sentence, never a silent empty stream." | B | M, LLR-058: "a text answer with nothing in it is one line saying so: that no work item is ready, that the registry is empty, or that there is nothing to schedule" |
+
+#### IF-176 (call, CMP-006; LLR-058) in `project-trajectory/scripts/trace.py`
+
+Old body:
+
+    `open_item_states(root) -> {OI-###: status} | None` — the
+    one reading of `docs/requirements/open-items.toml` the scheduler's
+    readiness gate shares with the spine checks. Each minted row maps to its
+    `status` stripped and lowercased; a `-000` example row, and a row whose id
+    does not start `OI-`, is left out. An absent registry answers None, never
+    `{}`: None means there is nothing to resolve an open-item edge against,
+    while an empty map means every named id is unresolved. The caller reads the
+    answer and writes nothing back.
+
+New form (the generated cell, joined): request: a repository root; answer: each open item's id with its status, or none where the repository carries no open-items registry, or a refusal naming a registry that does not parse
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`open_item_states(root) -> {OI-###: status} \| None` —" | S | a binding name: docstring prose outside the body; the call and its signature; the answer's shape is the form |
+| "the one reading of `docs/requirements/open-items.toml` the scheduler's readiness gate shares with the spine checks." | B | M, LLR-058: "Those states are the spine checker's one reading of that registry" |
+| "Each minted row maps to its `status` stripped and lowercased;" | B | M, LLR-058: "each open-item row's status, trimmed and in lower case" |
+| "a `-000` example row, and a row whose id does not start `OI-`, is left out." | B | M, LLR-058: "the example row and a row whose id is not an open-item id left out" |
+| "An absent registry answers None, never `{}`:" | F | stays: the form; the answer's alphabet: none, not an empty map |
+| "None means there is nothing to resolve an open-item edge against, while an empty map means every named id is unresolved." | C | leaves the body; what the two answers mean to a caller; kept as prose |
+| "The caller reads the answer and writes nothing back." | B | A-N, LLR-058 (the clause added for IF-171); driven by `tests/test_schedule.py::test_the_derivation_and_its_command_write_no_file_and_start_no_process` |
+
+#### IF-264 (call, CMP-008; LLR-288) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    `_load(root)` reads the work registry and the IF-073 operator
+    registry together; `load_wis(rows, open_items=())` attaches to each row the
+    id and title of every open item its `needs` cites. `hard_preds_satisfied`
+    is the shared readiness predicate, used by disposition and mutex selection:
+    an open-item edge is met once the item leaves `pending`. `evaluate` reads a
+    row held by an unmet open-item edge as `blocked`, its record's
+    `open_items` naming each item that holds it. Neither registry is mutated.
+    The open item carries no pointer to the row; the row cites the item.
+
+New form (the generated cell, joined): request: a repository root, or work rows with the open items they cite; then a work item with the work items' statuses and the open-item states; answer: the work items, each carrying the id and title of every open item its needs cite; whether the work item's every hard edge is met; and each work item's readiness record, naming the open items that hold it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`_load(root)`" | S | a binding name: docstring prose outside the body |
+| "reads the work registry and the IF-073 operator registry together;" | B | M, LLR-288: "the titles read from the open-items registry through the shared registry carrier in either of its forms" |
+| "`load_wis(rows, open_items=())`" | S | a binding name: docstring prose outside the body |
+| "attaches to each row the id and title of every open item its `needs` cites." | B | M, LLR-288: "Attach to each work row the id and title of every open item its needs cite" |
+| "`hard_preds_satisfied`" | S | a binding name: docstring prose outside the body |
+| "is the shared readiness predicate, used by disposition and mutex selection:" | B | M, LLR-288: "The shared readiness predicate, which mutex candidacy also reads" |
+| "an open-item edge is met once the item leaves `pending`." | B | M, LLR-288: "is unmet while a cited item is pending or absent from the open-items registry" |
+| "`evaluate` reads a row held by an unmet open-item edge as `blocked`," | B | M, LLR-288: "such a row reads blocked" |
+| "its record's `open_items` naming each item that holds it." | B | M, LLR-288: "its record lists exactly the holding items with their titles" |
+| "Neither registry is mutated." | B | E, LLR-058: "The derivation and its command write no file and start no process" |
+| "The open item carries no pointer to the row;" | B | E, LLR-153: "an open item's wi_refs joins nothing" |
+| "the row cites the item." | B | M, LLR-288: "every open item its needs cite" |
+
+#### IF-265 (call, CMP-006; LLR-288) in `project-trajectory/scripts/spine_carrier.py`
+
+Old body:
+
+    `load(path, "OI-ID")` supplies the scheduler's IF-073
+    operator-registry rows under carrier-neutral column names. An absent file
+    returns no rows; malformed content raises rather than publishing an empty
+    queue. Both TOML and legacy CSV use the same load boundary.
+
+New form (the generated cell, joined): request: the open-items registry's path under either carrier's spelling; answer: its rows under the carrier-neutral column names, no rows when neither carrier exists, or a refusal naming a registry that does not parse or stands under both carriers
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`load(path, "OI-ID")`" | S | a binding name: docstring prose outside the body |
+| "supplies the scheduler's IF-073 operator-registry rows under carrier-neutral column names." | F | stays: the form; the answer (the requestor and the interface citation leave) |
+| "An absent file returns no rows;" | F | stays: the form; the answer when the registry is absent |
+| "malformed content raises rather than publishing an empty queue." | B | M, LLR-288: "one that does not parse is refused, naming the file, rather than read as holding no item" |
+| "Both TOML and legacy CSV use the same load boundary." | B | M, LLR-288: "through the shared registry carrier in either of its forms, the TOML file or the legacy CSV" |
+
+#### IF-309 (call, CMP-008; LLR-367) in `project-trajectory/scripts/review_set.py`
+
+Old body:
+
+    `derive(lane, branch)` answers `(ReviewSet, None)` or `(None,
+    refusal)` and never raises for a bad input: a refusal is a value, opening
+    with its kind (`names no SR`, `malformed`, `empty`, `partial`), so the loop
+    can route it as a failure. `ReviewSet` supplies `files` (the sorted test paths,
+    the list a record digests), `listed` (evidence beside the set, never run),
+    `gaps` (reported on a row touching no code), `code_touching`, and the
+    printed `lines()` and `notes()`. Requestors do not interpret the derivation
+    or take a hand list.
+
+New form (the generated cell, joined): request: a lane checkout and the branch it is on; answer: the lane's review test set, holding its test files sorted, the evidence listed beside it, its gaps, whether the row touches code, and its printed lines and notes; or no set and a refusal opening with its kind: names no SR, malformed, empty or partial
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`derive(lane, branch)`" | S | a binding name: docstring prose outside the body |
+| "answers `(ReviewSet, None)` or `(None, refusal)`" | F | stays: the form |
+| "and never raises for a bad input: a refusal is a value," | F | stays: the form; the answer's alphabet: a refusal is returned as the answer, not raised |
+| "opening with its kind (`names no SR`, `malformed`, `empty`, `partial`)," | F | stays: the form |
+| "so the loop can route it as a failure." | C | leaves the body; who calls it; kept as prose |
+| "`ReviewSet` supplies `files` (the sorted test paths," | F | stays: the form; the answer; the row also states it: "It returns the sorted union of tagged test files" |
+| "the list a record digests)," | C | leaves the body; the requestor's use; kept as prose |
+| "`listed` (evidence beside the set," | F | stays: the form |
+| "never run)," | B | M, LLR-367: "lists a tagged test case's non-test evidence and declared non-executable evidence without running it" |
+| "`gaps`" | F | stays: the form |
+| "(reported on a row touching no code)," | B | M, LLR-367: "a row not touching code reports gaps without refusal" |
+| "`code_touching`, and the printed `lines()` and `notes()`." | F | stays: the form; the answer (the names stay as prose) |
+| "Requestors do not interpret the derivation or take a hand list." | B | E, LLR-207: "it reads the commit checks and derived test set from the lane's own declarations, with no default" |
+
+#### IF-310 (call, CMP-006; LLR-367) in `project-trajectory/scripts/gen_arch_map.py`
+
+Old body:
+
+    `read_test_tags(root, tests_dir, live_tcs)` for `review_set`,
+    which reads a row's tagged files from the lane checkout. The answer is
+    `({TC id: sorted node ids}, [finding])`; the requestor refuses on any
+    finding, passing its file, line and detail through unchanged.
+
+New form (the generated cell, joined): request: a repository root, its declared tests root and the live test-case ids; answer: each live test case's id with its sorted test node ids, and the findings, each naming its file, line, shape (misplaced, malformed, unknown or unreadable) and detail
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`read_test_tags(root, tests_dir, live_tcs)`" | S | a binding name: docstring prose outside the body |
+| "for `review_set`," | C | leaves the body; who calls it |
+| "which reads a row's tagged files from the lane checkout." | B | M, LLR-367: "The derivation reads the lane's own tree" |
+| "The answer is `({TC id: sorted node ids}, [finding])`;" | F | stays: the form |
+| "the requestor refuses on any finding," | B | M, LLR-367: "or a test-declaration refusal refuse by name" |
+| "passing its file, line and detail through unchanged." | B | M, LLR-367: "A test-declaration refusal carries each of the tag reader's findings unchanged, one to a line: its file, its line in that file, its shape and its detail" |
+
+#### IF-311 (call, CMP-006; LLR-367) in `project-trajectory/scripts/spine_carrier.py`
+
+Old body:
+
+    `review_set` reads the SR, LLR and TC tiers of a lane checkout
+    through `resolve(path)` then `load(live, id_col, keep_examples=False)`, the
+    live rows with the examples left out. An absent carrier is the requestor's
+    refusal, and the `SystemExit` a carrier that does not parse raises is its
+    refusal too, so a broken registry never reads as an empty one.
+
+New form (the generated cell, joined): request: a system-requirement, design-row or test-case registry's path in a lane checkout; answer: the live carrier's path, or none when neither carrier exists; then that registry's rows, its example rows left out, or a refusal naming a registry that does not parse or stands under both carriers
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`review_set` reads the SR, LLR and TC tiers of a lane checkout" | F | stays: the form; the request (who calls it leaves) |
+| "through `resolve(path)` then `load(live, id_col, keep_examples=False)`," | S | a binding name: docstring prose outside the body |
+| "the live rows with the examples left out." | F | stays: the form |
+| "An absent carrier is the requestor's refusal," | B | M, LLR-367: "unreadable or malformed registries" |
+| "and the `SystemExit` a carrier that does not parse raises is its refusal too," | B | M, LLR-367: "unreadable or malformed registries" |
+| "so a broken registry never reads as an empty one." | C | leaves the body; rationale |
+
+#### IF-050 (file, CMP-006; LLR-186) in `project-trajectory/scripts/derive_stage.py`
+
+Old body:
+
+    the derived stage RECORD at `docs/stage`. A plain run writes the
+    effective rung, its ordinal, the unfloored settled and live readings, the
+    per-phase and per-phase-live breakdowns, the drafted count and a SHA-256
+    FINGERPRINT of the declared derivation inputs, one `key = value` per line
+    under a comment header. Every field is addressed BY NAME, so a reordered
+    record can never hand a reader the wrong value. The fingerprint is the
+    contract for the two reading postures: a selection or acceptance consumer
+    reads through `kitlib.stage.read_stage`, which recomputes the fingerprint
+    and trusts the recorded values only on a match, deriving fresh in memory
+    otherwise, so none can act on a stale rung; a render leaf parses the
+    committed record as it stands, so the page and the file it cites describe
+    one commit. The record is DERIVED and never hand-set: it moves by accepting
+    artifacts in a reviewed commit, and a hand-edited or cross-ladder value
+    raises rather than reading as a rung.
+
+New form (the generated cell, joined): the derived stage record, plain text with LF line ends: a comment header, then one key = value line per field, addressed by name: stage (the effective rung), stage-ord (its ordinal), stage-of (the ladder's length), floored (yes or no), settled-stage, live-stage, phase (a number, or (none)), per-phase and per-phase-live (phase=rung pairs joined by semicolons, or (none)), drafted (a count) and fingerprint (sha256: and the hex digest of the declared derivation inputs); then a comment line giving the date and revision it was computed at
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the derived stage RECORD at `docs/stage`." | F | stays: the form; the artifact's class; the path leaves |
+| "A plain run writes" | B | M, LLR-186: "The producer that turns registry rows into the stage record" |
+| "the effective rung, its ordinal, the unfloored settled and live readings, the per-phase and per-phase-live breakdowns, the drafted count and a SHA-256 FINGERPRINT of the declared derivation inputs," | F | stays: the form; the fields; the form names all eleven the code writes (the body's list was short of stage-of, floored and phase), as the row does: "The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase, both per-phase breakdowns, the draft count and the input fingerprint" |
+| "one `key = value` per line under a comment header." | F | stays: the form |
+| "Every field is addressed BY NAME," | F | stays: the form |
+| "so a reordered record can never hand a reader the wrong value." | C | leaves the body; rationale |
+| "The fingerprint is the contract for the two reading postures:" | C | leaves the body; what the seam is |
+| "a selection or acceptance consumer reads through `kitlib.stage.read_stage`, which recomputes the fingerprint and trusts the recorded values only on a match, deriving fresh in memory otherwise," | B | E, LLR-185: "read_stage recomputes the fingerprint, returns the recorded record on a match with no registry parse, and derives fresh IN MEMORY otherwise" |
+| "so none can act on a stale rung;" | C | leaves the body; rationale |
+| "a render leaf parses the committed record as it stands, so the page and the file it cites describe one commit." | B | E, LLR-394: "The row whose rung is the recorded stage is marked current" |
+| "The record is DERIVED and never hand-set:" | B | E, SR-049: "caching it as a derived value" |
+| "it moves by accepting artifacts in a reviewed commit," | C | leaves the body; process; kept as prose |
+| "and a hand-edited or cross-ladder value raises rather than reading as a rung." | B | E, LLR-185: "the require_rung guard that REFUSES rather than truncating" |
+
+#### IF-165 (exit-code, CMP-006; LLR-186) in `project-trajectory/scripts/derive_stage.py`
+
+Old body:
+
+    the verdict every arm of this CLI answers in, 0 and 1 alone.
+    `--check` returns 1 on an ABSENT `docs/stage` and on a record the recompute
+    no longer reproduces, and 0 both on a record that still holds and on a file
+    carrying no stage field — the scaffold placeholder, never derived and stale
+    relative to nothing. The write run, `--print` and `--next-phase` return 0
+    having done their work; `--phase-rule` returns 0 on a warned finding and 1
+    only under `--strict`.
+
+New form (the generated cell, joined): 0 the record current, or the placeholder, under the freshness check; a write, print or next-phase run done; or a phase-rule run that only warns · 1 an absent or stale record under the freshness check, or a phase-rule finding under the strict switch · 2 a malformed command line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the verdict every arm of this CLI answers in, 0 and 1" | F | stays: the form; the alphabet (what the seam is leaves) |
+| "alone." | B | dropped as false of the code: a malformed command line is the argument parser's usage error, exit 2, which the form now lists |
+| "`--check` returns 1 on an ABSENT `docs/stage` and on a record the recompute no longer reproduces," | B | M, LLR-186: "The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block" |
+| "and 0 both on a record that still holds and on a file carrying no stage field —" | B | M, LLR-186: "and 0 when it does or the file is that placeholder" |
+| "the scaffold placeholder, never derived and stale relative to nothing." | B | M, LLR-186: "treats the comment-only scaffold placeholder as not-yet-derived rather than stale" |
+| "The write run, `--print` and `--next-phase` return 0 having done their work;" | B | M, LLR-186: "the write run, the run printing the record without writing it and the run printing the next phase each exit 0" |
+| "`--phase-rule` returns 0 on a warned finding" | B | E, LLR-209: "findings print as WARN and exit 0" |
+| "and 1 only under `--strict`." | B | E, LLR-209: "and `--strict` alone promotes them to FAIL" |
+
+### 5.2 Group 4's rows and cases
+
+**LLR-058** (CLARITY; detail 1,857 to 2,218 characters: over 2,000). Gains: the
+command reads the project root it is given, else the working directory, and
+simulates over the worker count it is given, else two; a worker count below
+one, an unknown command or option and a root given after the command are each
+refused as a usage error, exiting 2 (the existing "refusing a worker count
+below one as a usage error" folds into this sentence, which now states the
+exit its test already asserted); the derivation and its command write no file
+and start no process; importing the scheduler runs nothing, its command
+running only when it is invoked. No existing clause is corrected; one is
+brought back unchanged ("protected", below). Clause to test (TC-058;
+`tests/test_schedule.py` module-tagged; TC-253's three nodes in the same
+module):
+
+| Clause | Test |
+|---|---|
+| derived from the work-item registry | `tests/test_schedule.py::test_cli_ready_json_matches_library` (over a temporary registry) |
+| the states of the open items its rows cite | `tests/test_schedule.py::test_oi_edge_pending_holds_the_wi_blocked`; `tests/test_schedule.py::test_oi_edge_satisfied_once_ruled` |
+| the dispatcher reservations | `tests/test_schedule.py::test_deferred_reserved_excluded_with_reason_codes` |
+| never from prose | `tests/test_schedule.py::test_readiness_is_derived_from_the_registry_never_from_prose` (new: it had no test) |
+| terminally closed work excluded with its reason code | `tests/test_schedule.py::test_cancelled_wi_is_terminal_never_ready`; `tests/test_schedule.py::test_a_restructured_row_is_terminal_with_the_absorbed_reason_code`; `tests/test_handback.py::test_the_closed_spec_leaves_the_ready_frontier` (partial; gains TC-058's tag) |
+| deferred work excluded | `tests/test_schedule.py::test_deferred_reserved_excluded_with_reason_codes`; `tests/test_schedule.py::test_draft_is_never_ready_and_keeps_its_own_reason_code` |
+| reserved work excluded | `tests/test_schedule.py::test_deferred_reserved_excluded_with_reason_codes` |
+| "protected" work excluded | **false of the code; brought back unchanged** (items, below): `tests/test_schedule.py::test_the_frontier_orders_one_concurrency_group_by_rank` puts a protected row on the frontier at rank 3 |
+| exclusive-conflicting work excluded with its reason code | `tests/test_schedule.py::test_shared_exclusive_key_serializes`; `tests/test_schedule.py::test_reserved_wi_keeps_its_exclusive_key_even_unclassified` |
+| a command printing the frontier | `tests/test_schedule.py::test_cli_prints_the_frontier_and_the_simulation_as_text_lines` |
+| with its explanation, every work item with its disposition and reason codes | `tests/test_schedule.py::test_cli_explain_reports_every_wi_and_reasons`; `tests/test_schedule.py::test_cli_explain_text_formats_reason_lists` |
+| a simulated schedule over a given number of workers | `tests/test_schedule.py::test_cli_simulate_serial_and_parallel` |
+| text lines, one per record and one per round | `tests/test_schedule.py::test_cli_prints_the_frontier_and_the_simulation_as_text_lines` |
+| JSON: an array of the per-item records, an object carrying the rounds | `tests/test_schedule.py::test_cli_ready_json_matches_library`; `tests/test_schedule.py::test_cli_explain_reports_every_wi_and_reasons`; `tests/test_schedule.py::test_cli_simulate_serial_and_parallel` |
+| the root it is given, else the working directory (new) | `tests/test_schedule.py::test_the_command_reads_the_working_directory_and_two_workers_when_given_neither` (new); a given root by every command test above |
+| the worker count it is given, else two (new) | the same new test; a given count by `tests/test_schedule.py::test_cli_simulate_serial_and_parallel` |
+| a worker count below one: a usage error, exit 2 | `tests/test_schedule.py::test_cli_simulate_refuses_a_jobs_ceiling_below_one` |
+| an unknown command or option, or a root after the command: a usage error, exit 2 (new) | `tests/test_schedule.py::test_an_unknown_command_or_option_or_a_root_after_the_command_is_a_usage_error` (new) |
+| given no command, its usage and exit 2 | `tests/test_schedule.py::test_no_command_prints_the_usage_and_an_empty_text_answer_says_so` |
+| an empty text answer is one line: no ready work item, an empty registry, nothing to schedule | the same test |
+| the ready set: hard work-item predecessors done | `tests/test_schedule.py::test_hard_pred_satisfied_by_done_predecessor`; `tests/test_schedule.py::test_direct_and_transitive_hard_deps_never_coschedule`; `tests/test_schedule.py::test_cancelled_predecessor_does_not_satisfy_a_hard_dependency`; `tests/test_schedule.py::test_dangling_hard_pred_fails_closed` |
+| open-item edges naming only items present and not pending | `tests/test_schedule.py::test_oi_edge_pending_holds_the_wi_blocked`; `tests/test_schedule.py::test_oi_edge_satisfied_once_ruled`; `tests/test_schedule.py::test_absent_oi_edge_fails_closed`; `tests/test_schedule.py::test_mixed_wi_and_oi_edges_both_gate` |
+| the states are the spine checker's one reading | `tests/test_schedule.py::test_load_oi_status_resolves_a_real_open_items_registry`; `tests/test_schedule.py::test_load_oi_status_answers_empty_where_the_repo_has_no_registry` |
+| each status trimmed and in lower case; the example row and a non-open-item id left out | `tests/test_schedule.py::test_an_open_items_state_is_its_trimmed_status_and_only_open_item_ids_count`; `tests/test_schedule.py::test_load_oi_status_resolves_a_real_open_items_registry` |
+| no registry, no state, every open-item edge failing closed | `tests/test_schedule.py::test_load_oi_status_answers_empty_where_the_repo_has_no_registry` |
+| a soft edge never blocks | `tests/test_schedule.py::test_soft_edge_does_not_block` |
+| a safety class absent or outside the vocabulary: unclassified, never on the frontier, the others schedulable | `tests/test_schedule.py::test_missing_and_unknown_safetyclass_fail_closed_only_for_that_wi` |
+| contradicting its dual plan mode | `tests/test_schedule.py::test_planmode_dual_contradicting_safetyclass_quarantines` (the row excluded) |
+| contradicting the kind its structural evidence implies | `tests/test_schedule.py::test_ordinary_declaration_with_structural_spine_fails_closed` (it reads as unclassified), with an unclassified item never ready by `test_missing_and_unknown_safetyclass_fail_closed_only_for_that_wi` (items, below: no caller hands the frontier structural evidence) |
+| a lane stopped early leaves the frontier through its terminal partial move | `tests/test_handback.py::test_the_closed_spec_leaves_the_ready_frontier` (ready before the claim, terminal after the partial close; gains TC-058's tag) |
+| the status page's block drawn from the derivation, in its order | `tests/test_schedule.py::test_a_generated_view_projects_the_frontier_and_omits_it_without_the_scheduler` |
+| a generator with no scheduler renders no block rather than failing | the same test |
+| the derivation and its command write no file and start no process (new) | `tests/test_schedule.py::test_the_derivation_and_its_command_write_no_file_and_start_no_process` (new: every arm of the command over a registry citing an open item; the tree byte-identical and no process started) |
+| importing the scheduler runs nothing; its command runs only when invoked (new) | `tests/test_schedule.py::test_importing_the_scheduler_runs_nothing` (new) |
+
+Every clause is driven but the brought-back "protected". The row's text names
+no code. Against SR-148 (rule 3): the new clauses are the command's defaults,
+its usage refusals and that reading the registries writes and starts nothing,
+inside SR-148's "from the repository's tracked registries and git history
+alone"; none exceeds or contradicts it.
+
+**Rows constraining a group 4 body and not amended** (every clause of their
+bodies F, S, C, M, E or X): LLR-288 (IF-054, IF-073, IF-264, IF-265), LLR-299
+(IF-073), LLR-367 (IF-309, IF-310, IF-311), LLR-186 (IF-050, IF-165).
+
+**Cases amended** (text only): TC-058's `method`, which named the scheduler's
+script and its flags ("Run schedule.py ...; ... across ready --explain, ready
+--format json, simulate, and the dispatcher; ... Priority outranks ..."), now
+states in contract prose each LLR-058 clause its tests drive (prose taking no
+part, the defaults, the usage refusals at exit 2, no file written or process
+started, an import running nothing, the partial lane leaving the frontier)
+beside the LLR-123 ordering it already stated; its `expected`
+("Satisfies SR-148 AcceptanceCriteria via the LLR-058 and LLR-123 detail
+contracts") now says what holds. "And the dispatcher" is dropped: no test the
+case names drives the dispatcher, and LLR-123 names none, so the case no longer
+exceeds its rows. It does not state "protected" (brought back). Sizes: method
+311 to 1,686, expected 80 to 562. No other case moves; TC-253's tests drive no
+new clause.
+
+**Tags.** `tests/test_handback.py::test_the_closed_spec_leaves_the_ready_frontier`
+gains TC-058's function tag (its module is tagged TC-138, TC-156 and TC-184);
+`tests/test_handback.py` is a slow module (`SLOW_MODULES`), and it joins the
+group's run.
+
+### 5.3 Group 4's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the root's default is the docs directory, not the working directory | `test_the_command_reads_the_working_directory_and_two_workers_when_given_neither` | `AssertionError: assert ['schedule:'] == ['WI-001', 'WI-002', 'WI-003']` | 1 failed in 0.33s |
+| the worker count's default is one, not two | `test_the_command_reads_the_working_directory_and_two_workers_when_given_neither` | `AssertionError: assert ['round 1   (... (1): WI-003'] == ['round 1   (... (1): WI-003']` | 1 failed in 0.40s |
+| unknown arguments are passed over rather than refused | `test_an_unknown_command_or_option_or_a_root_after_the_command_is_a_usage_error[unknown-option]` | `Failed: DID NOT RAISE SystemExit` | 1 failed in 0.33s |
+| a root after the command is passed over rather than refused | `test_an_unknown_command_or_option_or_a_root_after_the_command_is_a_usage_error[root-after-the-command]` | `Failed: DID NOT RAISE SystemExit` | 1 failed in 0.33s |
+| the ready command writes a log file | `test_the_derivation_and_its_command_write_no_file_and_start_no_process` | `AssertionError: assert {'docs/requir...\n+++\n', ...} == {'docs/requir...r = 3\n+++\n'}` | 1 failed in 0.38s |
+| the simulate command starts a git process | `test_the_derivation_and_its_command_write_no_file_and_start_no_process` | `AssertionError: the scheduler started a process: (['git', '--version'],)` | 1 failed in 0.41s |
+| an import prints a line | `test_importing_the_scheduler_runs_nothing` | `AssertionError: assert ('imported\n', '') == ('', '')` | 1 failed in 0.32s |
+| a row's title is read for predecessor edges | `test_readiness_is_derived_from_the_registry_never_from_prose` | `AssertionError: assert [] == ['WI-001', 'WI-002']` | 1 failed in 0.29s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 4 commit" -->
+
+### 5.4 Group 4's items for the coordinator
+
+- **Brought back, unchanged: LLR-058's "protected" exclusion is false of the
+  code.** The row says the frontier "excludes terminally closed, deferred,
+  reserved, protected and exclusive-conflicting work". A protected work item
+  is an exclusive kind at rank 3 and is ready once its edges are met
+  (`tests/test_schedule.py::test_the_frontier_orders_one_concurrency_group_by_rank`
+  puts one on the frontier). The word is a remnant: the pre-carrier text read
+  "excludes blocked/deferred/reserved/protected-/exclusive-conflicting WIs",
+  meaning protected-serial and exclusive conflicts, before the safety ladder
+  was collapsed to two axes and the slashes were written out. The builder
+  proposes cutting "protected" (MEANING: it removes an exclusion the frontier
+  does not make; the dispatcher's exclusive barrier, not the frontier, is what
+  runs a protected item alone).
+- **A judgement, for confirmation: IF-165's "1 only under `--strict`"** is E to
+  LLR-209 ("findings print as WARN and exit 0, and `--strict` alone promotes
+  them to FAIL"); the exit 1 is stated by LLR-209's case TC-207 ("promotes the
+  same finding to FAIL and exit 1") and driven by
+  `tests/test_phase_rule.py::test_the_CLI_is_WARN_FIRST_and_STRICT_promotes`.
+  The row says FAIL, not exit 1. The alternatives are A in LLR-209 (a
+  2,200-character row whose text names code, so a full scrub and table) or A
+  in LLR-186, IF-165's constraining row, whose parents SR-139 and SR-049 do not
+  cover the phase rule (SR-181's), so the clause would exceed them.
+- **X: IF-165's "0 and 1 alone".** A malformed command line is the argument
+  parser's usage error, exit 2; the form lists "2 a malformed command line".
+- **Form corrections (F, not behaviour):** IF-172's JSON key list lacked
+  `open_items`, the eleventh key the code emits (each holding item's id and
+  title); IF-050's field list lacked `stage-of`, `floored` and `phase`, which
+  the code writes and LLR-186 already lists.
+- **Authoring instructions classed C** (IF-054, IF-073): a citing row's
+  Done-when gaining the decided criteria (a confirmation criterion for a gate
+  on a person's act), its title, build tier, `sr_refs` and safety class moving
+  with the ruling, a claimed citer's ticked step, a follow-up item naming the
+  item it continues, and what a queued and a claimed citer are. No reader
+  checks them; LLR-298 enforces only that each citing row's Done-when changes
+  or the row closes, which is E there. They stay as docstring prose. Plan 3.3's
+  sample read IF-054's ruling clause as "E twice, LLR-298 states both"; this
+  narrows it to the enforced half.
+- **Defaults in a file form** (IF-054: absent priority 0, exclusive keys empty,
+  safety class unclassified; the placeholder row's shape) are F, as plan 3.3's
+  worked sample for IF-054 has them; IF-171's command-line defaults are B (A-N
+  in LLR-058), as slice 2 classed command-line defaults.
+- **E judgements without a touch:** IF-073's "an absent registry renders an
+  empty queue rather than failing" is E to LLR-118's "the page claiming an
+  empty queue only when there is neither" (an absent registry holds neither);
+  IF-309's "requestors do not ... take a hand list" is E to LLR-207's "it reads
+  the commit checks and derived test set from the lane's own declarations, with
+  no default"; IF-311's absent registry is M to LLR-367's "unreadable or
+  malformed registries", which its case drives with three absent-registry arms
+  (`tests/test_review_set.py::test_each_unreadable_input_refuses_by_name`).
+  Quoted rows not touched: LLR-118, LLR-153, LLR-185, LLR-207, LLR-209,
+  LLR-298, LLR-299, LLR-370, LLR-394, SR-049.
+- **Found, not fixed:** nothing hands the scheduler's frontier structural
+  evidence. The classifier's structural arm runs only on a direct call (the
+  evaluation classifies with none, and no script passes any), so LLR-058's
+  structural clause holds only as the composition of its two driven halves.
+- **No D7 proposal.** IF-085's "importing has no side effects" (a purity kind)
+  and IF-171's "writes nothing" are A-N with new tests instead.
+- **Pins:** none. No test pins these bodies' prose or a source line in their
+  files (`tests/test_generated_newlines.py` pins only the open-items
+  generator's write site); the work README's twin comparison
+  (`tests/test_dogfood_sync.py`) skips the leading comment header that holds
+  IF-054; the open-items template carries no contract body. The scheduler's
+  and the stage producer's `--help` is built from their module docstrings, so
+  the contract paragraphs there print the forms.
+- **Imports:** the new tests need `import runpy`, `import subprocess` and
+  `import sys` in `tests/test_schedule.py`.
 
 ## The rest of this record
 

@@ -197,14 +197,14 @@ Contract IF-166: the traceability page, one self-contained HTML document,
 The page is `docs/test/report.html`, written only under `--html`; when it is
 written is LLR-001's.
 
-Contract IF-176: `open_item_states(root) -> {OI-###: status} | None` — the
-    one reading of `docs/requirements/open-items.toml` the scheduler's
-    readiness gate shares with the spine checks. Each minted row maps to its
-    `status` stripped and lowercased; a `-000` example row, and a row whose id
-    does not start `OI-`, is left out. An absent registry answers None, never
-    `{}`: None means there is nothing to resolve an open-item edge against,
-    while an empty map means every named id is unresolved. The caller reads the
-    answer and writes nothing back.
+Contract IF-176: request: a repository root; answer: each open item's id with
+    its status, or none where the repository carries no open-items registry, or
+    a refusal naming a registry that does not parse
+
+IF-176 is `open_item_states(root) -> {OI-###: status} | None`, over
+`docs/requirements/open-items.toml`. None means there is nothing to resolve an
+open-item edge against, while an empty map means every named id is unresolved.
+The reading's rules are LLR-058's.
 
 Contract IF-233: --tests-for MODULE, MODULE an indexed file's path, a trailing
     part of one, or its stem, with the optional --docs DIR and --root DIR: the

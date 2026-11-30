@@ -1058,7 +1058,15 @@ notes = """Published contract, not a single consumer: same population as IF-022/
 owner = "CMP-006"
 consumers = ["CMP-007", "CMP-008", "CMP-006", "CMP-009"]
 channel = "file"
-data = "docs/stage — key = value fields plus a sha256 fingerprint of the declared inputs"
+data = """
+the derived stage record, plain text with LF line ends: a
+comment header, then one key = value line per field, addressed by name:
+stage (the effective rung), stage-ord (its ordinal), stage-of (the ladder's
+length), floored (yes or no), settled-stage, live-stage, phase (a number,
+or (none)), per-phase and per-phase-live (phase=rung pairs joined by
+semicolons, or (none)), drafted (a count) and fingerprint (sha256: and the
+hex digest of the declared derivation inputs); then a comment line giving
+the date and revision it was computed at"""
 version = "v1"
 status = "Drafted"
 
@@ -1066,7 +1074,11 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-007", "CMP-008", "CMP-006"]
 channel = "exit-code"
-data = "0 fresh, placeholder, printed or written · 1 an absent or stale docs/stage under --check, or a --phase-rule finding under --strict"
+data = """
+0 the record current, or the placeholder, under the freshness
+check; a write, print or next-phase run done; or a phase-rule run that only
+warns · 1 an absent or stale record under the freshness check, or a
+phase-rule finding under the strict switch · 2 a malformed command line"""
 version = "v1"
 status = "Drafted"
 
@@ -1101,7 +1113,13 @@ notes = "intra-component"
 owner = "CMP-006"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = """status; needs edges (WI-### or OI-###; ~ is soft); pending OI blocks its citer; absent safety class = unclassified"""
+data = """
+the work registry read for readiness: each row's status; its
+needs edges, each a work-item or open-item id, a tilde marking a soft edge;
+the optional priority (an integer, absent 0), exclusive keys (absent
+empty), estimated tokens and safety class (absent unclassified); a
+placeholder row holding a title, a safety class, its open-item edge and a
+spec reference"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1158,7 +1176,11 @@ rationale = """The frontier DECISION seam, distinct from the derivation-loader s
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "load_registry_rows, load_wis, frontier, evaluate; empty when the module is absent"
+data = """
+request: a repository root, then the work items read from it
+with the open-item states and, optionally, the reserved work items; answer:
+the work items, then each work item's readiness record in the deterministic
+order, or the ready ones alone"""
 version = "v1"
 status = "Drafted"
 notes = """Completes the dashboard side IF-053 already names: the import was wired without this row."""
@@ -1179,7 +1201,13 @@ notes = """Built and consumed together. Every reader parses the file through kit
 owner = "CMP-006"
 consumers = ["CMP-009", "external:downstream adopter"]
 channel = "file"
-data = """status: pending | ruled; queued or claimed work-item needs edges cite pending items; optional follow_up on a ruled item"""
+data = """
+the open-items registry, TOML: one open_item table per owner
+decision, keyed by its open-item id, carrying title, status (pending or
+ruled), raised, one_line, decision, blast_radius, options and
+recommendation; an optional follow_up on a ruled item, saying what
+carried the ruling out or none with the reason; and, on rows filed before
+work items cited their items, a historical wi_refs"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1361,7 +1389,9 @@ rationale = """A seam is declared per importing module, and the guarded import t
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "the module object or None, the guarded import's two outcomes"
+data = """
+request: one import of the scheduler, shared by its readers;
+answer: the scheduler, or none where the kit carries no scheduler"""
 version = "v1"
 status = "Drafted"
 notes = """The guarded import lives in traj_parse, its one home, so the seam is IF-071's."""
@@ -1443,7 +1473,10 @@ notes = """seam driven by TC-056's station sync pin (test_station_barrier_and_ad
 owner = "CMP-008"
 requestors = ["external:downstream adopter"]
 channel = "cli"
-data = "--root before the subcommand; ready --explain --format text|json; simulate --jobs N --format text|json; no write, no spawn, no git"
+data = """
+[--root DIR] before one required command: ready [--explain]
+[--format text|json], or simulate [--jobs N] [--format text|json], N an
+integer of at least 1"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: the argv comes IN from the adopter's own session and the frame declares no IN crossing for an invocation - running the derivation is the session's own act; the delivered contract ties on the stdout row."
@@ -1452,7 +1485,18 @@ notes = "No tie-back: the argv comes IN from the adopter's own session and the f
 owner = "CMP-008"
 consumers = ["external:downstream adopter"]
 channel = "stdout"
-data = "the frontier or the simulation rounds: fixed-width text lines, or JSON - a record array for ready, a jobs/rounds object for simulate"
+data = """
+ready, JSON: an array of per-work-item objects keyed id,
+status, concurrency, rank, disposition, priority, downstream, hard_path,
+exclusive_keys, reasons and open_items (each holding item's id and title),
+two-space indented with sorted keys; simulate, JSON: one object carrying
+jobs and rounds, each round a list of work-item ids, two-space indented;
+text: one fixed-width line per record giving its id, concurrency, rank=, P
+and its priority, down= and path=, the explained line adding its
+disposition after the id and its semicolon-joined reason codes last; one
+round N (k): ids line per simulated round; an empty text answer is one
+line: schedule: no ready work items, schedule: (empty registry) or
+schedule: nothing to schedule"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1957,7 +2001,10 @@ notes = """Covers 18 shipped checkers: every checker script at the top of the ki
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "open_item_states(root) -> {OI-###: lowercased status}, or None where the repo carries no open-items registry"
+data = """
+request: a repository root; answer: each open item's id with
+its status, or none where the repository carries no open-items registry, or
+a refusal naming a registry that does not parse"""
 version = "v1"
 status = "Drafted"
 notes = """The scheduler reads ONE half of trace: the open-item STATES map, and nothing else. The registry rows are the readiness gate's other predecessor kind - a hard OI edge stays unsatisfied while its row reads `pending` - so the frontier derivation needs the same reading of that file the spine enforcer already owns, and a second parse in the scheduler is the two-readers-disagreeing failure this declaration exists to refuse. The row is directional on purpose: nothing here flows back, the caller treats the answer as read-only vocabulary, and the None-versus-empty distinction the owner draws (absent registry versus every id unresolved) is part of the surface rather than an implementation detail - the caller collapses None to an empty map at its own boundary, which is the non-adopter posture where there are no OI edges to resolve. THE IMPORT IS LAZY AND INSIDE THE FUNCTION, and that is a property of the seam and not a coding tic: the scheduler is a pure library that a generated surface, a dispatcher and the loop all import at load time, while the owner is the heaviest module in the kit's script tree; binding it at module scope would pull the whole enforcer into every one of those import graphs for a map most of their calls never ask for. Deferring it to the call keeps the requestor's load-time graph small and makes the dependency pay only where the readiness gate actually resolves an open-item edge."""
@@ -2523,7 +2570,12 @@ notes = """source - the module launches nothing and writes no log; its only effe
 owner = "CMP-008"
 consumers = ["CMP-009", "CMP-008"]
 channel = "call"
-data = """work rows and their needs OI edges -> readiness records carrying unmet item ids and titles"""
+data = """
+request: a repository root, or work rows with the open items
+they cite; then a work item with the work items' statuses and the open-item
+states; answer: the work items, each carrying the id and title of every
+open item its needs cite; whether the work item's every hard edge is met;
+and each work item's readiness record, naming the open items that hold it"""
 version = "v1"
 status = "Drafted"
 rationale = """One readiness calculation projects each unmet open-item edge as a blocked record, so every consumer presents the same held work and item title."""
@@ -2532,7 +2584,11 @@ rationale = """One readiness calculation projects each unmet open-item edge as a
 owner = "CMP-006"
 consumers = ["CMP-008"]
 channel = "call"
-data = "open-items registry path -> carrier-neutral OI rows"
+data = """
+request: the open-items registry's path under either carrier's
+spelling; answer: its rows under the carrier-neutral column names, no rows
+when neither carrier exists, or a refusal naming a registry that does not
+parse or stands under both carriers"""
 version = "v1"
 status = "Drafted"
 rationale = """Read the titles of cited open items through the carrier boundary, refusing unreadable data."""
@@ -2872,7 +2928,12 @@ rationale = "The three consumers need one derivation so a recorded, drawn, or re
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "derive -> review set or named refusal; the set supplies files, listed evidence, gaps, and printed lines"
+data = """
+request: a lane checkout and the branch it is on; answer: the
+lane's review test set, holding its test files sorted, the evidence listed
+beside it, its gaps, whether the row touches code, and its printed lines
+and notes; or no set and a refusal opening with its kind: names no SR,
+malformed, empty or partial"""
 version = "v1"
 status = "Drafted"
 notes = "Requestors do not interpret the derivation or create a hand list."
@@ -2882,7 +2943,11 @@ rationale = "The derivation needs one test-declaration reader so malformed decla
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "read test declarations over the lane tests root and live test cases -> declarations or refusal findings"
+data = """
+request: a repository root, its declared tests root and the
+live test-case ids; answer: each live test case's id with its sorted test
+node ids, and the findings, each naming its file, line, shape (misplaced,
+malformed, unknown or unreadable) and detail"""
 version = "v1"
 status = "Drafted"
 notes = "The requestor passes the owner's refusal through unchanged."
@@ -2892,7 +2957,12 @@ rationale = "The derivation needs the live requirement tiers from one carrier so
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "resolve and load over the SR, LLR, and TC tiers -> live rows or carrier refusal"
+data = """
+request: a system-requirement, design-row or test-case
+registry's path in a lane checkout; answer: the live carrier's path, or
+none when neither carrier exists; then that registry's rows, its example
+rows left out, or a refusal naming a registry that does not parse or stands
+under both carriers"""
 version = "v1"
 status = "Drafted"
 notes = "The requestor does not create a second registry interpretation."

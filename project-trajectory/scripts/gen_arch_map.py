@@ -155,10 +155,13 @@ Contract IF-132: the dashboard's How-SW module source — `scan_inventory(src_ro
     at least one public function symbol. Files mode and an absent src root
     yield no inventory, and the view omits itself rather than rendering half a
     picture.
-Contract IF-310: `read_test_tags(root, tests_dir, live_tcs)` for `review_set`,
-    which reads a row's tagged files from the lane checkout. The answer is
-    `({TC id: sorted node ids}, [finding])`; the requestor refuses on any
-    finding, passing its file, line and detail through unchanged.
+Contract IF-310: request: a repository root, its declared tests root and the
+    live test-case ids; answer: each live test case's id with its sorted test
+    node ids, and the findings, each naming its file, line, shape (misplaced,
+    malformed, unknown or unreadable) and detail
+
+IF-310 is `read_test_tags(root, tests_dir, live_tcs)`, which `review_set` reads
+from the lane checkout, refusing on any finding (LLR-367).
 
 Contract IF-150: the freshness and parse verdict the harness reads back. 0 says
     every named target is current; 1 is returned when a `--doc`, `--cli-doc` or

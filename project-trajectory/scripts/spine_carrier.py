@@ -62,10 +62,14 @@ Contract IF-270: request: a key of a spine tier's declared schema; answer: the
 IF-270 is `SPINE_COLUMN`, read with `kitlib.spine.REGISTRY_KEYS` by the case
 generator for a tier's ordered header.
 
-Contract IF-265: `load(path, "OI-ID")` supplies the scheduler's IF-073
-    operator-registry rows under carrier-neutral column names. An absent file
-    returns no rows; malformed content raises rather than publishing an empty
-    queue. Both TOML and legacy CSV use the same load boundary.
+Contract IF-265: request: the open-items registry's path under either carrier's
+    spelling; answer: its rows under the carrier-neutral column names, no rows
+    when neither carrier exists, or a refusal naming a registry that does not
+    parse or stands under both carriers
+
+IF-265 is `load(path, "OI-ID")`; what the scheduler does with the rows is
+LLR-288's.
+
 Contract IF-102: request: a registry's path under either carrier suffix with
     its tier's id column, or a registry's text with its id column and the
     carrier it was read under, or a TOML text and the tables to read, or a
@@ -258,11 +262,16 @@ Contract IF-142: request: the components, system-requirement, design-row or
 IF-142 is `load()`: the placement view passes `keep_examples=False`, and the
 probe for any real component keeps them and filters by id itself (LLR-199).
 
-Contract IF-311: `review_set` reads the SR, LLR and TC tiers of a lane checkout
-    through `resolve(path)` then `load(live, id_col, keep_examples=False)`, the
-    live rows with the examples left out. An absent carrier is the requestor's
-    refusal, and the `SystemExit` a carrier that does not parse raises is its
-    refusal too, so a broken registry never reads as an empty one.
+Contract IF-311: request: a system-requirement, design-row or test-case
+    registry's path in a lane checkout; answer: the live carrier's path, or
+    none when neither carrier exists; then that registry's rows, its example
+    rows left out, or a refusal naming a registry that does not parse or stands
+    under both carriers
+
+IF-311 is `resolve(path)` then `load(live, id_col, keep_examples=False)`, as
+`review_set` reads the SR, LLR and TC tiers of a lane checkout; an absent
+carrier and the `SystemExit` of one that does not parse are its refusals
+(LLR-367).
 
 Contract IF-178: request: a spine registry's path under either carrier suffix;
     answer: the live carrier file, or none when neither carrier exists, refused

@@ -78,7 +78,7 @@ _docs/requirements/interfaces.toml — INTERFACE DEFINITIONS, the kit's own._
 ### `docs/requirements/open-items.toml`
 _docs/requirements/open-items.toml — the owner decision registry._
 
-**IF-073** — one `[open_item.OI-###]` table per owner decision, carrying `title`, `status`, `raised`, `one_line`, `decision`, `blast_radius`, `options` and `recommendation`. `status` is `pending` or `ruled`. WORK ITEMS POINT TO OPEN ITEMS (WI-790): what an item is, and when one is filed, is process.md §5, "Open items". The held work item cites the item in its own `needs` and reads `blocked` until the item leaves `pending`; an open item carries no work-item pointer. Rows filed before WI-790 may carry `wi_refs`: it is history, preserved as written, and no reader derives a relationship from it; new rows carry none. Every pending row is filed together with a queued or claimed work item citing it: a queued citer is the item's placeholder, and a claimed citer holds a step its Done-when names. Only a pending row such a work item cites renders as a brief card, and a pending row no queued or claimed work item cites is an error. RULING an item updates the rows that cite it IN THE SAME COMMIT: each citing row's Done-when gains the decided criteria citing the item (a gate on a person's act gets a confirmation criterion, e.g. "OI-98 ruled 2026-10-NN: the re-sync was performed"), its `specref` leaves this registry for a real spec, and its `title`, `buildtier`, `sr_refs` and `safety_class` move where the ruling changes them — or the row closes. A commit that rules an item and leaves a citing row's Done-when untouched is refused. A claimed citer's Done-when already names the step: the ruling commit ticks that item and adds no evidence there. A ruled row is history, and the Decisions log is its record. What a ruling asked for stays findable: a ruled item is carried when a work item in an open or complete directory names it in its text, when a later open item names it and is `pending` (or `ruled` and itself carried), or when its optional `follow_up` cell says what carried the ruling out, or `none — <why>`. A follow-up item names the item it continues. `gen_open_items.py --ruled-cover` reports each ruled item none of these carries, warn-only. `-000` example rows are dropped, and an absent registry renders an empty queue rather than failing, so a repo carrying no decisions still has the surface.
+**IF-073** — the open-items registry, TOML: one open_item table per owner decision, keyed by its open-item id, carrying title, status (pending or ruled), raised, one_line, decision, blast_radius, options and recommendation; an optional follow_up on a ruled item, saying what carried the ruling out or none with the reason; and, on rows filed before work items cited their items, a historical wi_refs
 
 ### `docs/requirements/performance-budgets.csv`
 _docs/requirements/performance-budgets.csv — the PB-### budget registry._
@@ -116,7 +116,7 @@ _directory declares (process.md §8; rows of record in_
 
 **IF-024** — the same registry read as the roadmap DAG — each row's id, title and `needs` edges, with status taken from the directory — so a rendered roadmap shows what is queued, claimed, deferred and closed without a second statement of state anywhere.
 
-**IF-054** — the same registry read for READINESS. A row offers its status, its `needs` edges (an entry prefixed `~` is a SOFT edge and never blocks) and the optional `priority`, `exclusive`, `est_tokens` and `safety_class` keys. An absent optional key reads as its documented default, and the defaults are chosen to fail closed: an absent safety class is `unclassified` and is never scheduled, an absent priority is 0, an absent exclusive is empty. A hard edge is satisfied only by an integrated `done` predecessor — a cancelled one never satisfies it. An `OI-###` entry in `needs` is the row's edge to an open item (IF-073, requirements/open-items.toml): satisfied once the item leaves `pending`, and until then the row reads `blocked`, the item named. A placeholder row may hold nothing but its item — a title, a safety class, the `OI-###` edge and a `specref` naming the item's registry record. RULING an item updates every open row citing it in the same commit: its Done-when gains the decided criteria citing the item (a gate on a person's act gets a confirmation criterion), its `specref` names a real spec, and its title, build tier, `sr_refs` and safety class move where the ruling changes them — or the row closes. A commit that rules an item while a citing row's Done-when stays untouched is refused, at the pre-commit hook and for every lane commit at the merge slot.
+**IF-054** — the work registry read for readiness: each row's status; its needs edges, each a work-item or open-item id, a tilde marking a soft edge; the optional priority (an integer, absent 0), exclusive keys (absent empty), estimated tokens and safety class (absent unclassified); a placeholder row holding a title, a safety class, its open-item edge and a spec reference
 
 **IF-079** — the registry as one of the two interchangeable FORMS. The frontmatter keys, the filename rule and the status-by-directory bijection are this format's definition, and the legacy row-per-line CSV is the other form, kept for migrating in and exporting out. The verify mode round-trips the whole registry through a temporary directory and compares cell-exact, writing to neither live home; byte identity is reported, never asserted.
 
@@ -396,9 +396,9 @@ _The coordinator context guard: stop new lanes at a context threshold, close_
 ### `scripts/derive_stage`
 _Derive the EFFECTIVE STAGE from artifact states and cache it to `docs/stage`._
 
-**IF-050** — the derived stage RECORD at `docs/stage`. A plain run writes the effective rung, its ordinal, the unfloored settled and live readings, the per-phase and per-phase-live breakdowns, the drafted count and a SHA-256 FINGERPRINT of the declared derivation inputs, one `key = value` per line under a comment header. Every field is addressed BY NAME, so a reordered record can never hand a reader the wrong value. The fingerprint is the contract for the two reading postures: a selection or acceptance consumer reads through `kitlib.stage.read_stage`, which recomputes the fingerprint and trusts the recorded values only on a match, deriving fresh in memory otherwise, so none can act on a stale rung; a render leaf parses the committed record as it stands, so the page and the file it cites describe one commit. The record is DERIVED and never hand-set: it moves by accepting artifacts in a reviewed commit, and a hand-edited or cross-ladder value raises rather than reading as a rung.
+**IF-050** — the derived stage record, plain text with LF line ends: a comment header, then one key = value line per field, addressed by name: stage (the effective rung), stage-ord (its ordinal), stage-of (the ladder's length), floored (yes or no), settled-stage, live-stage, phase (a number, or (none)), per-phase and per-phase-live (phase=rung pairs joined by semicolons, or (none)), drafted (a count) and fingerprint (sha256: and the hex digest of the declared derivation inputs); then a comment line giving the date and revision it was computed at
 
-**IF-165** — the verdict every arm of this CLI answers in, 0 and 1 alone. `--check` returns 1 on an ABSENT `docs/stage` and on a record the recompute no longer reproduces, and 0 both on a record that still holds and on a file carrying no stage field — the scaffold placeholder, never derived and stale relative to nothing. The write run, `--print` and `--next-phase` return 0 having done their work; `--phase-rule` returns 0 on a warned finding and 1 only under `--strict`.
+**IF-165** — 0 the record current, or the placeholder, under the freshness check; a write, print or next-phase run done; or a phase-rule run that only warns · 1 an absent or stale record under the freshness check, or a phase-rule finding under the strict switch · 2 a malformed command line
 
 ### `scripts/dev-setup.template.sh`
 _dev-setup (Linux/macOS) — provision the *developer workstation* rung of the_
@@ -434,7 +434,7 @@ _The module/function AST walk behind the DERIVED architecture (WI-455)._
 
 **IF-199** — request: one line of text; answer: the spine ids that line declares; with the declaration token and the file types the reverse-coverage scan reads
 
-**IF-310** — `read_test_tags(root, tests_dir, live_tcs)` for `review_set`, which reads a row's tagged files from the lane checkout. The answer is `({TC id: sorted node ids}, [finding])`; the requestor refuses on any finding, passing its file, line and detail through unchanged.
+**IF-310** — request: a repository root, its declared tests root and the live test-case ids; answer: each live test case's id with its sorted test node ids, and the findings, each naming its file, line, shape (misplaced, malformed, unknown or unreadable) and detail
 
 ### `scripts/gen_cases`
 _Generate test-case combinations from a requirement's input dimensions._
@@ -639,7 +639,7 @@ _review_brief.py — an attended launcher's review and critique briefs, rendered
 ### `scripts/review_set`
 _review_set.py - a lane's review test set, derived from its row (WI-995)._
 
-**IF-309** — `derive(lane, branch)` answers `(ReviewSet, None)` or `(None, refusal)` and never raises for a bad input: a refusal is a value, opening with its kind (`names no SR`, `malformed`, `empty`, `partial`), so the loop can route it as a failure. `ReviewSet` supplies `files` (the sorted test paths, the list a record digests), `listed` (evidence beside the set, never run), `gaps` (reported on a row touching no code), `code_touching`, and the printed `lines()` and `notes()`. Requestors do not interpret the derivation or take a hand list.
+**IF-309** — request: a lane checkout and the branch it is on; answer: the lane's review test set, holding its test files sorted, the evidence listed beside it, its gaps, whether the row touches code, and its printed lines and notes; or no set and a refusal opening with its kind: names no SR, malformed, empty or partial
 
 ### `scripts/run_menu`
 _The run capability menu — one launcher that presents every major capability._
@@ -653,17 +653,17 @@ _The run capability menu — one launcher that presents every major capability._
 ### `scripts/schedule`
 _Derive the dependency-ready WI frontier and its deterministic schedule._
 
-**IF-071** — the frontier read a generated surface projects. The same loaders and `frontier`/`evaluate` give a renderer the ordering an integrator acts on, so the ranking is derived ONCE here and never recomputed in a second ranker that could disagree. OPTIONAL by construction: this module may be absent from a scaffold, and a guarded import that yields nothing must degrade to an empty frontier block rather than an error.
+**IF-071** — request: a repository root, then the work items read from it with the open-item states and, optionally, the reserved work items; answer: the work items, then each work item's readiness record in the deterministic order, or the ready ones alone
 
-**IF-085** — the same frontier read held at ONE import site for a family of readers. Importing this module has no side effects — it defines constants and functions and runs nothing, its CLI entry sitting behind the main guard — so a single guarded import may be shared by siblings that read it through that one home, and the absent case is a plain `None` every reader can test.
+**IF-085** — request: one import of the scheduler, shared by its readers; answer: the scheduler, or none where the kit carries no scheduler
 
 **IF-094** — the classification TABLES as read-only vocabulary. `_KIND_CONCURRENCY` maps a declared kind to `parallel` or `CONCURRENCY_EXCLUSIVE` and `_KIND_RANK` maps the same kinds to their integer order; the two are keyed alike and read from each other never, so a caller can derive the exclusive kinds in rank order instead of restating the list. Constants only: no call, no write, and a re-ruled kind moves every derived rendering with no second edit.
 
-**IF-171** — the argv surface of the derivation, one required subcommand deep. `--root` (default the cwd) belongs to the top-level parser and is accepted ONLY before the subcommand; `ready` takes `--explain` (every WI with its disposition and reason codes, not only the frontier) and `--format text|json`; `simulate` takes `--jobs N` (default 2) and the same `--format`. Nothing here writes, spawns or touches git — the surface loads the work registry, derives, prints and exits. With no subcommand it prints help and returns 2, the code an unknown subcommand or an unknown flag also returns; a `--jobs` below 1 is refused with 2 like any malformed flag.
+**IF-171** — [--root DIR] before one required command: ready [--explain] [--format text|json], or simulate [--jobs N] [--format text|json], N an integer of at least 1
 
-**IF-172** — what the derivation PRINTS, two shapes over one computation. `--format json` emits the same records the library returns: `ready` a JSON array of per-WI objects keyed `id`, `status`, `concurrency`, `rank`, `disposition`, `priority`, `downstream`, `hard_path`, `exclusive_keys` and `reasons`, two-space indent with sorted keys, and `simulate` one object carrying `jobs` and `rounds`, each round a list of WI ids. `--format text` emits one fixed-width line per record — id, concurrency, rank, priority, downstream count, hard-path length, with `--explain` adding the disposition and the `;`-joined reason codes — or one `round N (k): ids` line per simulated round. An empty answer is a printed sentence, never a silent empty stream.
+**IF-172** — ready, JSON: an array of per-work-item objects keyed id, status, concurrency, rank, disposition, priority, downstream, hard_path, exclusive_keys, reasons and open_items (each holding item's id and title), two-space indented with sorted keys; simulate, JSON: one object carrying jobs and rounds, each round a list of work-item ids, two-space indented; text: one fixed-width line per record giving its id, concurrency, rank=, P and its priority, down= and path=, the explained line adding its disposition after the id and its semicolon-joined reason codes last; one round N (k): ids line per simulated round; an empty text answer is one line: schedule: no ready work items, schedule: (empty registry) or schedule: nothing to schedule
 
-**IF-264** — `_load(root)` reads the work registry and the IF-073 operator registry together; `load_wis(rows, open_items=())` attaches to each row the id and title of every open item its `needs` cites. `hard_preds_satisfied` is the shared readiness predicate, used by disposition and mutex selection: an open-item edge is met once the item leaves `pending`. `evaluate` reads a row held by an unmet open-item edge as `blocked`, its record's `open_items` naming each item that holds it. Neither registry is mutated. The open item carries no pointer to the row; the row cites the item.
+**IF-264** — request: a repository root, or work rows with the open items they cite; then a work item with the work items' statuses and the open-item states; answer: the work items, each carrying the id and title of every open item its needs cite; whether the work item's every hard edge is met; and each work item's readiness record, naming the open items that hold it
 
 ### `scripts/score_reviews`
 _The substance scorer — score a review verdict block by how USEFUL it is, not_
@@ -738,11 +738,11 @@ _The requirement spine's registry CARRIER (OI-12 / docs/repo-lock.md D-5)._
 
 **IF-178** — request: a spine registry's path under either carrier suffix; answer: the live carrier file, or none when neither carrier exists, refused when both do
 
-**IF-265** — `load(path, "OI-ID")` supplies the scheduler's IF-073 operator-registry rows under carrier-neutral column names. An absent file returns no rows; malformed content raises rather than publishing an empty queue. Both TOML and legacy CSV use the same load boundary.
+**IF-265** — request: the open-items registry's path under either carrier's spelling; answer: its rows under the carrier-neutral column names, no rows when neither carrier exists, or a refusal naming a registry that does not parse or stands under both carriers
 
 **IF-270** — request: a key of a spine tier's declared schema; answer: the column name its cell is presented under, every declared key mapped
 
-**IF-311** — `review_set` reads the SR, LLR and TC tiers of a lane checkout through `resolve(path)` then `load(live, id_col, keep_examples=False)`, the live rows with the examples left out. An absent carrier is the requestor's refusal, and the `SystemExit` a carrier that does not parse raises is its refusal too, so a broken registry never reads as an empty one.
+**IF-311** — request: a system-requirement, design-row or test-case registry's path in a lane checkout; answer: the live carrier's path, or none when neither carrier exists; then that registry's rows, its example rows left out, or a refusal naming a registry that does not parse or stands under both carriers
 
 ### `scripts/spine_rules`
 _THE SPINE RULES: what a registry row means, and which stage rung a row set_
@@ -781,7 +781,7 @@ _Traceability join + orphan report for the SN->SR->LLR->TC registries._
 
 **IF-166** — the traceability page, one self-contained HTML document, styles inline and no script: the joined forest of needs, requirements, design rows and test cases as a collapsible tree of details elements, every node labelled with its status, its orphan flag and its title, orphan and draft nodes coloured; a surface for reading that promises a parser no grammar
 
-**IF-176** — `open_item_states(root) -> {OI-###: status} | None` — the one reading of `docs/requirements/open-items.toml` the scheduler's readiness gate shares with the spine checks. Each minted row maps to its `status` stripped and lowercased; a `-000` example row, and a row whose id does not start `OI-`, is left out. An absent registry answers None, never `{}`: None means there is nothing to resolve an open-item edge against, while an empty map means every named id is unresolved. The caller reads the answer and writes nothing back.
+**IF-176** — request: a repository root; answer: each open item's id with its status, or none where the repository carries no open-items registry, or a refusal naming a registry that does not parse
 
 **IF-233** — --tests-for MODULE, MODULE an indexed file's path, a trailing part of one, or its stem, with the optional --docs DIR and --root DIR: the linked test files, one path per line · exit 0 listed, 1 no indexed file matches, 2 several match, naming them
 

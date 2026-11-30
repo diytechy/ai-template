@@ -19,26 +19,20 @@ Contract IF-024: the same registry read as the roadmap DAG — each row's id,
     title and `needs` edges, with status taken from the directory — so a
     rendered roadmap shows what is queued, claimed, deferred and closed without
     a second statement of state anywhere.
-Contract IF-054: the same registry read for READINESS. A row offers its status,
-    its `needs` edges (an entry prefixed `~` is a SOFT edge and never blocks)
-    and the optional `priority`, `exclusive`, `est_tokens` and
-    `safety_class` keys. An absent optional key reads as its documented default,
-    and the defaults are chosen to fail closed: an absent safety class is
-    `unclassified` and is never scheduled, an absent priority is 0, an absent
-    exclusive is empty. A hard edge is satisfied only by an integrated `done`
-    predecessor — a cancelled one never satisfies it. An `OI-###` entry in
-    `needs` is the row's edge to an open item (IF-073,
-    requirements/open-items.toml): satisfied once the item leaves `pending`,
-    and until then the row reads `blocked`, the item named. A placeholder row
-    may hold nothing but its item — a title, a safety class, the `OI-###`
-    edge and a `specref` naming the item's registry record. RULING an item
-    updates every open row citing it in the same commit: its Done-when gains
-    the decided criteria citing the item (a gate on a person's act gets a
-    confirmation criterion), its `specref` names a real spec, and its title,
-    build tier, `sr_refs` and safety class move where the ruling changes them
-    — or the row closes. A commit that rules an item while a citing row's
-    Done-when stays untouched is refused, at the pre-commit hook and for every
-    lane commit at the merge slot.
+Contract IF-054: the work registry read for readiness: each row's status; its
+    needs edges, each a work-item or open-item id, a tilde marking a soft edge;
+    the optional priority (an integer, absent 0), exclusive keys (absent
+    empty), estimated tokens and safety class (absent unclassified); a
+    placeholder row holding a title, a safety class, its open-item edge and a
+    spec reference
+
+What the readiness read does with these keys is LLR-058's and LLR-288's. Ruling
+an item updates every open row citing it in the same commit (LLR-298): its
+Done-when gains the decided criteria citing the item (a gate on a person's act
+gets a confirmation criterion), its `specref` names a real spec (LLR-299), and
+its title, build tier, `sr_refs` and safety class move where the ruling changes
+them, or the row closes.
+
 Contract IF-079: the registry as one of the two interchangeable FORMS. The
     frontmatter keys, the filename rule and the status-by-directory bijection
     are this format's definition, and the legacy row-per-line CSV is the other

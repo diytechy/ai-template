@@ -40,27 +40,29 @@ Component: CMP-006
 Contracts: IF-050, IF-165 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-050: the derived stage RECORD at `docs/stage`. A plain run writes the
-    effective rung, its ordinal, the unfloored settled and live readings, the
-    per-phase and per-phase-live breakdowns, the drafted count and a SHA-256
-    FINGERPRINT of the declared derivation inputs, one `key = value` per line
-    under a comment header. Every field is addressed BY NAME, so a reordered
-    record can never hand a reader the wrong value. The fingerprint is the
-    contract for the two reading postures: a selection or acceptance consumer
-    reads through `kitlib.stage.read_stage`, which recomputes the fingerprint
-    and trusts the recorded values only on a match, deriving fresh in memory
-    otherwise, so none can act on a stale rung; a render leaf parses the
-    committed record as it stands, so the page and the file it cites describe
-    one commit. The record is DERIVED and never hand-set: it moves by accepting
-    artifacts in a reviewed commit, and a hand-edited or cross-ladder value
-    raises rather than reading as a rung.
-Contract IF-165: the verdict every arm of this CLI answers in, 0 and 1 alone.
-    `--check` returns 1 on an ABSENT `docs/stage` and on a record the recompute
-    no longer reproduces, and 0 both on a record that still holds and on a file
-    carrying no stage field — the scaffold placeholder, never derived and stale
-    relative to nothing. The write run, `--print` and `--next-phase` return 0
-    having done their work; `--phase-rule` returns 0 on a warned finding and 1
-    only under `--strict`.
+Contract IF-050: the derived stage record, plain text with LF line ends: a
+    comment header, then one key = value line per field, addressed by name:
+    stage (the effective rung), stage-ord (its ordinal), stage-of (the ladder's
+    length), floored (yes or no), settled-stage, live-stage, phase (a number,
+    or (none)), per-phase and per-phase-live (phase=rung pairs joined by
+    semicolons, or (none)), drafted (a count) and fingerprint (sha256: and the
+    hex digest of the declared derivation inputs); then a comment line giving
+    the date and revision it was computed at
+
+The record is `docs/stage`. A selection or acceptance consumer reads it through
+`kitlib.stage.read_stage` (LLR-185), and a render leaf parses it as it stands,
+so the page and the file it cites describe one commit. It moves by accepting
+artifacts in a reviewed commit, never by hand. What its fields mean, and when
+it is written, is LLR-186's.
+
+Contract IF-165: 0 the record current, or the placeholder, under the freshness
+    check; a write, print or next-phase run done; or a phase-rule run that only
+    warns · 1 an absent or stale record under the freshness check, or a
+    phase-rule finding under the strict switch · 2 a malformed command line
+
+The arms are `--check`, `--print`, `--next-phase` and `--phase-rule` (with
+`--strict`). Which code each returns when is LLR-186's, the phase rule's
+LLR-209's.
 """
 
 import argparse
