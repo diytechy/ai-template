@@ -10,17 +10,16 @@ WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 (WI-1021), F-2 (WI-1022), F-3 (WI-1023), F-4
 (WI-1024, all five slices; closed in the ninth session) and F-7 (WI-1027)
 are merged, with the rows beside them (through WI-1085). The interface
-coverage and repeat checks fail `trace.py --strict` on trunk. Nineteen
-adjudication sittings have run; the eighteenth (WI-1096, twelfth session)
-blessed 40 of F-5 slice 3's 44 amendments, and the nineteenth (WI-1098)
-the remaining four with SR-201 and SR-202 (WI-1097). Every interface is
-reached through a constraining design row and no spine row differs from
-its recorded copy; LLR-581 to 584 and TC-691 to 694 are `Drafted`, held
-for F-5's slice 5.
-Twelfth session: the queue's consistency check (§3.8); F-5's slice 3
-merged and sat; WI-1097 built, merged and sat; slice 4 building. Next:
-F-5's slices 4 and 5, each merged and adjudicated in turn. **Start at
-§0.**
+coverage and repeat checks fail `trace.py --strict` on trunk. Twenty
+adjudication sittings have run; the twentieth (WI-1099, twelfth session)
+blessed 53 of F-5 slice 4's 56 amendments and left SR-154, LLR-044 and
+TC-046 owed on the operator's SN-026 choice (§0). Every interface is
+reached through a constraining design row; LLR-581 to 584 and TC-691 to
+694 are `Drafted`, held for F-5's slice 5.
+Twelfth session: the queue's consistency check (§3.8); F-5's slices 3 and
+4 merged and sat; WI-1097 built, merged and sat; slice 5 (the last)
+building. Next: slice 5's review, merge and sitting, which closes F-5.
+**Start at §0.**
 
 ## 0. Resume here (2026-11-30, twelfth session, first checkpoint)
 
@@ -74,11 +73,41 @@ slice 4 launched.
   39,021 characters, Neon high 146 s): all six MEANING+BLESS. Verdict
   `782531a9a`, recorded `a05b48fd8`, re-acceptance `fba35b5aa` (seq 214),
   closed `a5b2eace2`. No spine row drifts.
-- **F-5 slice 4 building** (fresh builder, brief `brief-1025-s4.md`,
-  branch fast-forwarded to `af48c5cdd`): CMP-008's own bodies, IF-271 to
-  IF-275, IF-179's cell and body, plus the carried items (IF-196 through
-  LLR-246, IF-078 and IF-092, IF-248's false clause, IF-247 and LLR-270,
-  the smoke membership's 26 places). Record `slice-4.md`.
+- **F-5 slice 4 merged** `55cbc473b` (regen `8f54ac197`; smoke `4229
+  passed, 3 skipped`): CMP-008's 67 bodies, IF-271 to IF-275 and IF-179's
+  body cut to forms; 25 design rows, SR-154, SR-231, SR-243 and 28 cases
+  amended; LLR-270 constrains IF-247 and IF-248, LLR-246 IF-196; 46 new
+  tests; no call-form advisory or stale form cell left in the registry.
+  Record `slice-4.md`, its section 24 the coordinator's rulings (19 D7
+  granted; LLR-246's unread-delta fail-open withdrawn from the row, not
+  accepted; IF-092's restore E on LLR-151, TC-145 stating it). Review:
+  round 1 Sol code half and Neon low APPROVE, Sol document half two MINORs
+  (IF-294's purity false through a caller-supplied reader; SR-243
+  over-promising), fixed `ea5d27f10`; round 2 both APPROVE.
+- **The twentieth sitting, WI-1099** (filed `04f4a5588`, 56 tokens,
+  277,323 characters, Neon high 335 s): 53 MEANING+BLESS, 3 MEANING
+  (SR-154, LLR-044, TC-046). Verdict `e9e4701c9`, recorded `3cda60523`,
+  re-acceptance `b0945e972` (seq 215, 53 rows), closed `5e31dceb7`.
+- **For the operator: SN-026.** Slice 4 stated the code's rule that an
+  enable list present but holding no entry leaves managed selection off
+  (LLR-044, TC-046) and amended SR-154 to match; SN-026's acceptance still
+  says the consent surface's "presence turns managed selection on", so the
+  sitting read the chain as narrowing the need, which only the operator
+  amends. (a) Amend SN-026's acceptance so a present surface holding at
+  least one entry turns managed selection on, then one sitting takes
+  SN-026 (if the dial releases needs to it) with the three rows; or (b)
+  return the three rows to the presence trigger. The coordinator
+  recommends (a): the code already treats an empty list as no consent, the
+  ruled configuration design says an empty or absent pool means no managed
+  loop (WI-1033), and the template ships the pool empty.
+- **F-5 slice 5 building** (fresh builder, brief `brief-1025-s5.md`,
+  branch fast-forwarded to `5e31dceb7`): the strict switch (hand-over,
+  stale report, `call`-form rule fail `--strict`), LLR-408's realization
+  clause with SR-248 and TC-485 (a code change in the orphan pass), the
+  new rows' strict wording (LLR-581 to 584, TC-691 to 694, first
+  acceptance at its sitting), the Done-when audit, the second RESYNC
+  entry, the close-out, and one unfiltered suite on the branch. Record
+  `slice-5.md`.
 
 Done in the eleventh session: F-5's slice 2 reviewed in three rounds and
 merged, the seventeenth sitting (WI-1095, all 72 rows) run and closed,
@@ -219,7 +248,20 @@ Not filed from the twelfth session (for §3.8's R2, the acceptance briefs
 and acts): an amended `Founded` row, and a row the delta removes, reach
 none of the acceptance walk's three readers, so no sitting sees them
 (F-5 slice 3's LLR-158 ruling and its builder's finding; LLR-158 is now
-narrowed to the states the readers take).
+narrowed to the states the readers take). And the held-status move
+reading fails open: a delta git cannot read reads as no status move,
+refused in the marked arm only by the claim half's listing line, which no
+code ties to it (slice 4's ruling withdrew the clause from LLR-246; the
+move half should fail closed, a code change). Also from slice 4's record
+(`slice-4.md` section 20): stale rows outside the slice (LLR-144's "any
+open folder= handback", LLR-145's "every inbound link ... is redirected",
+LLR-182's "imports nothing", TC-340's interpreter clause no row states:
+WI-1018's kind); case text beside its row (TC-330, TC-333: R6's kind); the
+handback writers read the dial at the trunk checkout's HEAD where LLR-246
+says the commit's parent, and the module's move refusal has no caller;
+one keep test cannot fail on a carried-over flag, and the never-push
+census reads only literal git words (R3's kind); the agent loop's exit
+codes were corrected in its docstring in the slice.
 
 Scratch tools, the twelfth session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/bc4213ea-3230-4e85-b10d-2ef8fe50f234/scratchpad`,
@@ -2110,3 +2152,16 @@ Append one line per step taken: the item, what happened, the commit.
   146 s): all six MEANING+BLESS. Verdict `782531a9a`, recorded
   `a05b48fd8`, re-acceptance `fba35b5aa` (seq 214), closed `a5b2eace2`.
   No spine row drifts.
+- 2026-11-30 (twelfth session, later): F-5 slice 4 built (eleven commits
+  `2ec87cb3f..b7ffc5711`); the coordinator's rulings (19 D7 granted; SR-154,
+  SR-243, SR-231 amended in the slice; LLR-246's unread-delta fail-open
+  withdrawn from the row; IF-092's restore E on LLR-151) `8bcf6dbcf`;
+  round 1 Sol code half and Neon low APPROVE, Sol document half two MINORs,
+  fixed `ea5d27f10`; round 2 both APPROVE. Merged `55cbc473b` (generated
+  views from trunk; both sides' SR edits kept), regen `8f54ac197`; smoke
+  `4229 passed, 3 skipped`. The twentieth sitting, WI-1099 (filed
+  `04f4a5588`, 56 tokens, 277,323 characters, Neon 335 s): 53
+  MEANING+BLESS, 3 MEANING (SR-154, LLR-044, TC-046 against SN-026).
+  Verdict `e9e4701c9`, recorded `3cda60523`, re-acceptance `b0945e972`
+  (seq 215), closed `5e31dceb7`. Slice 5 launched at `5e31dceb7`; SN-026's
+  choice put to the operator (§0).
