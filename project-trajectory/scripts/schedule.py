@@ -106,13 +106,16 @@ Contract IF-085: request: one import of the scheduler, shared by its readers;
 IF-085 is the one guarded import of this module a generator's readers share;
 the absent case is `None`. That importing it runs nothing is LLR-058's.
 
-Contract IF-094: the classification TABLES as read-only vocabulary.
-    `_KIND_CONCURRENCY` maps a declared kind to `parallel` or
-    `CONCURRENCY_EXCLUSIVE` and `_KIND_RANK` maps the same kinds to their
-    integer order; the two are keyed alike and read from each other never, so a
-    caller can derive the exclusive kinds in rank order instead of restating the
-    list. Constants only: no call, no write, and a re-ruled kind moves every
-    derived rendering with no second edit.
+Contract IF-094: request: one import of the scheduler's classification tables;
+    answer: the concurrency table, mapping each declared kind to parallel or
+    exclusive, and the rank table, mapping the same kinds to their integer
+    order
+
+The two tables are `_KIND_CONCURRENCY` (a kind to `parallel` or
+`CONCURRENCY_EXCLUSIVE`) and `_KIND_RANK`, keyed alike and neither derived from
+the other. How the dashboard derives the exclusive kinds in rank order from
+them is LLR-056's; that importing the scheduler runs nothing is LLR-058's.
+
 Contract IF-171: [--root DIR] before one required command: ready [--explain]
     [--format text|json], or simulate [--jobs N] [--format text|json], N an
     integer of at least 1

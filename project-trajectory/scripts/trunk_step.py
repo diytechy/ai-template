@@ -59,24 +59,17 @@ Component: CMP-008
 Contracts: IF-081, IF-155 — the interface seams this module declares (process.md
 §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-081: the serial trunk lane's exit alphabet, and there are only two
-    letters in it. 0 is all clean — every selected operation finished, or found
-    nothing to do, which is the same answer here because a second run on a
-    clean trunk is a no-op. 1 is ANY failure, with the offending file named on
-    stderr: a fragment that fails validation, an unreadable merge order (off
-    git the order cannot be read and is never invented), or a generator that
-    returned nonzero and stopped the rest. There is no partial success to
-    report — the compile is all-or-nothing and the regen halts at the first
-    failure — because a failing trunk lane must halt claiming rather than fail
-    open. It never commits, so the caller reading this code owns what is left
-    staged.
-Contract IF-155: the argv surface of the trunk step. `--root` (default the cwd)
-    names the repository; `--compile-log` selects the fold and `--regen` the
-    re-derivation, and NEITHER flag runs both — compile first, because it can
-    move docs/log.md, which the generators then read. `--dry-run` applies to
-    whichever operations are selected: each prints what it would do and writes
-    nothing. No flag selects a subset of fragments or of generated families,
-    and none of them commits.
+Contract IF-081: 0 every selected operation finished or found nothing to do · 1
+    a failure, the offending fragment or generator named on the error stream ·
+    2 a command line the parser refuses
+
+Which code is returned when is LLR-137's; the regeneration's halt at its first
+failing generator is LLR-142's.
+
+Contract IF-155: [--root DIR] [--compile-log] [--regen] [--dry-run], the three
+    flags taking no value
+
+What each flag does, and the default root, are LLR-137's.
 """
 
 import argparse

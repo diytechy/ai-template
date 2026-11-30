@@ -1345,7 +1345,11 @@ status = "Drafted"
 owner = "CMP-008"
 consumers = ["external:downstream adopter"]
 channel = "exit-code"
-data = "claim | refresh | record-checks | integrate | done-when-hold | audit; nonzero exit on any refusal, with the reason named"
+data = """
+each command (claim, refresh, record-checks, integrate,
+done-when-hold, audit): 0 done, or nothing to do · 1 refused, flagged or
+left incomplete, the reason named on the error stream · 2 a command line
+the parser refuses"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1355,7 +1359,12 @@ bridged_by = ["DA-013", "DA-021", "DA-022"]
 owner = "CMP-008"
 requestors = ["CMP-008", "external:downstream adopter"]
 channel = "cli"
-data = "claim --wi --branch · refresh --branch --tier · record-checks --branch --checks --message-file · integrate --tier · done-when-hold (no arguments) · audit --since, each with --root"
+data = """
+[--root DIR] before one required command: claim --wi ID
+--branch NAME, ID one work-item id; refresh --branch NAME [--tier TIER];
+record-checks --branch NAME --checks commit [--message-file PATH];
+integrate [--tier TIER]; done-when-hold, taking no argument; or audit
+--since REV; no remote, push or force option"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the argv comes IN from the adopter's own session (a claim, an audit) or from the dispatcher's lane, and the frame declares no IN crossing for an invocation — driving our integrator is the session's own act, the reasoning the agent-CLI row records; the delivered contract ties on the exit-code row."""
@@ -1373,7 +1382,10 @@ notes = """The seam exists because two callers ask ONE question from two sides -
 owner = "CMP-008"
 consumers = ["CMP-008", "external:downstream adopter"]
 channel = "exit-code"
-data = "0 all clean · 1 any failure, the offending file named"
+data = """
+0 every selected operation finished or found nothing to do · 1
+a failure, the offending fragment or generator named on the error stream ·
+2 a command line the parser refuses"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1383,7 +1395,9 @@ bridged_by = ["DA-013"]
 owner = "CMP-008"
 requestors = ["CMP-008", "external:downstream adopter"]
 channel = "cli"
-data = "--compile-log · --regen · neither = both, compile first; --root and --dry-run on either"
+data = """
+[--root DIR] [--compile-log] [--regen] [--dry-run], the three
+flags taking no value"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the trunk step's argv comes IN from the integrator, the mint, or the adopter running it by hand, and the frame declares no IN crossing for an invocation; the delivered contract ties on the exit-code row."""
@@ -1392,7 +1406,13 @@ notes = """No tie-back: the trunk step's argv comes IN from the integrator, the 
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "file"
-data = "one fragment per session, <id>-<slug>.md, opening with a `## ` heading; links written relative to docs/log.d/"
+data = """
+the log fragment drop-box, a directory of Markdown fragments:
+one file per session, named by its id, a hyphen and a nonempty slug; each
+opening with a second-level heading of its own, none of the log's three
+reserved section headings (Sittings, Decisions log, Audit log); its
+relative links written relative to the drop-box; a dotfile is not a
+fragment"""
 version = "v1"
 status = "Drafted"
 
@@ -1400,7 +1420,10 @@ status = "Drafted"
 owner = "CMP-008"
 requestors = ["CMP-008", "external:downstream adopter"]
 channel = "file"
-data = "a session adds one fragment; trunk_step --compile-log unlinks each fragment it appended, all-or-nothing, the caller committing the removal"
+data = """
+the log fragment drop-box's two writes: a session adds one
+fragment under the fragment grammar, and the trunk step's log compile
+removes each fragment it appended"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a fragment enters through the same hook floor every governed write does, and that crossing's facing row is the hook's; this row states the mutation of the medium and stops."
@@ -1547,7 +1570,12 @@ rationale = """The dashboard's outcome vocabulary is READ from the vocabulary's 
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "OUTCOME_DIRS: complete · cancelled · partial; CHECKS_PASSED"
+data = """
+request: one import of the station's outcome vocabulary;
+answer: a read-only mapping from each of the three terminal status
+directories to the outcome it asserts (complete to merged, cancelled to
+cancelled, partial to partial), no open directory among them, and the
+passed-checks record's label"""
 version = "v1"
 status = "Drafted"
 notes = """sink - a render leaf: provides nothing across components (consumed only inside CMP-009 by the gen_trajectory facade); seam driven by TC-056's station sync pins. The provider was the merge coordinator until the vocabulary was given its own module below both: a render leaf reaching into a service that claims lanes and moves specs is the direction a layered system forbids, and that import was an edge of the runtime scripts' strongly connected component. The seam stays POLICED across the same component pair, because the new provider carries a single owning component rather than the shared kernel's usage tag"""
@@ -1556,7 +1584,11 @@ notes = """sink - a render leaf: provides nothing across components (consumed on
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "_KIND_CONCURRENCY, _KIND_RANK and CONCURRENCY_EXCLUSIVE, read as constants"
+data = """
+request: one import of the scheduler's classification tables;
+answer: the concurrency table, mapping each declared kind to parallel or
+exclusive, and the rank table, mapping the same kinds to their integer
+order"""
 version = "v1"
 status = "Drafted"
 notes = """seam driven by TC-056's station sync pin (test_station_barrier_and_admission_arms_pin_to_the_dispatcher: the rendered exclusive-kind list must equal the schedule-derived one)"""
@@ -2822,7 +2854,14 @@ rationale = "The staged check and lane-commit rider need one owner for parent-fi
 owner = "CMP-008"
 requestors = ["CMP-007", "CMP-008"]
 channel = "call"
-data = "staged_parent_first_lines(root) and commit_parent_first_lines(root, rev) return parent-first refusal lines; parent_first_tiers(root, prefix) returns the tiers that judgement reads and the registries that failed to read"
+data = """
+request: a repository root, for the commit being made; or a
+repository root and one commit; or a repository root and a tree, the index
+or a revision, for its registries alone; answer: refusal lines, each naming
+its tree and either an accepted child left under a parent that is not
+accepted, with the remedy, or a change list or registry the judgement could
+not read, none when the tree passes; or, for the registries, each tier's
+rows and the registries that failed to read"""
 version = "v1"
 status = "Drafted"
 notes = "source - reads staged or committed registry trees and their parents; writes nothing."
@@ -3200,7 +3239,10 @@ rationale = "Every agent route needs the same answer before it can begin governe
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "hooks_refusal(root) -> None | cause and matching repair text"
+data = """
+request: a checkout's root; answer: none when its commit hooks
+are on, otherwise one refusal line naming the cause found and the step that
+repairs it"""
 version = "v1"
 status = "Drafted"
 

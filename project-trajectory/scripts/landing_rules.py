@@ -36,23 +36,20 @@ Component: CMP-008
 Contracts: IF-308 — the interface seam this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-308: the parent-first commit judgement, offered as a call.
-    `staged_parent_first_lines(root)` judges the index against HEAD (and
-    MERGE_HEAD during a merge) and `commit_parent_first_lines(root, rev)` one
-    commit against every parent of its commit object; both return refusal
-    lines, `[]` when the tree passes, and both read through
-    `parent_first_lines(root, bases, head)`. A line names the tree (`the
-    index:` or `commit <sha10>:`) and an accepted child (`Accepted` or
-    `Founded`) left under a declared parent that is not accepted, where the
-    child's or the parent's status differs from that row's status in some
-    parent tree (an absent row counting as a value), with its own remedy
-    (`kitlib.spine.parent_first_line`). A tree whose name list touches no
-    carrier of the need, requirement, design or test registry is not read
-    further. A name list git cannot produce, or a commit-side registry that
-    is listed but cannot be read or does not parse, is a refusal line naming
-    it, never a skip; a parent-side registry that fails either way counts
-    every status as moved; an absent registry is no rows. No HEAD yet, or a
-    root commit, is not judged. Reads two trees and writes nothing.
+Contract IF-308: request: a repository root, for the commit being made; or a
+    repository root and one commit; or a repository root and a tree, the index
+    or a revision, for its registries alone; answer: refusal lines, each naming
+    its tree and either an accepted child left under a parent that is not
+    accepted, with the remedy, or a change list or registry the judgement could
+    not read, none when the tree passes; or, for the registries, each tier's
+    rows and the registries that failed to read
+
+The calls are `staged_parent_first_lines(root)` and
+`commit_parent_first_lines(root, rev)`, both reading through
+`parent_first_lines(root, bases, head)`, and `parent_first_tiers(root, prefix)`
+for the registries alone. Each line's relationship and remedy are
+`kitlib.spine.parent_first_line`'s (LLR-357); what is judged against which tree
+is LLR-358's. The judgement writes nothing (pending the coordinator's ruling).
 
 THE RULING SYNC (WI-790; OI-102 Q3) is a two-tree rule with no dial: a commit
 that takes an open item out of `pending` must, in the same diff, update the

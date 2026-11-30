@@ -407,7 +407,7 @@ def test_a_silent_live_holder_keeps_the_lease_however_long_it_is_quiet(root, tx)
 
 
 def test_a_non_holders_claim_refuses_naming_the_holder_and_the_release(root, tx):
-    """Implements: TC-316"""
+    """Implements: TC-316, TC-132"""
     held(root, tx)
     refusal = guard.claim_refusal(root, env={guard.SESSION_ENV: OTHER})
     assert COORD in refusal and "coordinator_guard.py release" in refusal
@@ -449,7 +449,7 @@ def test_a_guard_command_reads_its_root_from_the_agent_tools_project_variable(
 
 
 def test_with_no_lease_held_a_claim_refuses_naming_the_take(root):
-    """Implements: TC-316"""
+    """Implements: TC-316, TC-132"""
     refusal = guard.claim_refusal(root, env=ENV)
     assert "no coordinator lease" in refusal and "coordinator_guard.py take" in refusal
 

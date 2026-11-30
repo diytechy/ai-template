@@ -1359,6 +1359,24 @@ def test_audit_passes_a_window_of_bookkeeping_commits_only(tmp_path, capsys):
     assert "audit clean" in capsys.readouterr().out
 
 
+def test_audit_passes_a_trunk_commit_raising_the_id_watermark(tmp_path, capsys):
+    # The id watermark is trunk bookkeeping beside the work registry, the log
+    # fragments and the log: a mint raises it in its own trunk commit, and the
+    # audit does not flag that commit.
+    root = git_repo(tmp_path)
+    base = _rev(root, "HEAD")
+    mark = root / "docs" / "id-watermark"
+    text = mark.read_text(encoding="utf-8")
+    assert "WI = 401\n" in text
+    mark.write_text(
+        text.replace("WI = 401\n", "WI = 402\n"), encoding="utf-8", newline="\n"
+    )
+    _commit(root, "ids: raise the work-item mark", when=T_CODE)
+
+    assert integ.audit(root, base) == 0
+    assert "audit clean" in capsys.readouterr().out
+
+
 def test_audit_allows_product_changes_that_arrive_by_a_no_ff_merge(tmp_path, capsys):
     # The permitted shape, and the reason the audit reads `--first-parent
     # --no-merges`: the merge commit itself is excluded, and the branch's own

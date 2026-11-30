@@ -608,6 +608,7 @@ def test_a_drift_after_the_branch_cut_leaves_a_claim_the_next_one_re_cuts(
     # claim refuses naming the path and installs nothing; the branch it cut
     # holds a claim trunk never took, the abandoned-claim shape, and the next
     # claim re-cuts it once the operator has set the edit aside.
+    """Implements: TC-132"""
     root = trunk(tmp_path)
     head = _rev(root, "HEAD")
     status = root / "docs" / "status.md"
@@ -792,6 +793,62 @@ def test_no_bookkeeping_path_keeps_a_whole_tree_git_write():
     assert hits == []
 
 
+def _strings(nodes):
+    """The string literals among `nodes`."""
+    return [
+        n.value
+        for n in nodes
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    ]
+
+
+def _names_push(words):
+    """Whether literal git words carry the push subcommand; `stash push` is
+    not a push."""
+    return "push" in words and words[max(words.index("push") - 1, 0)] != "stash"
+
+
+def _pushing_calls(path):
+    """Each call in a module whose literal git words carry the push
+    subcommand, as a string argument or inside an argument list literal."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    hits = []
+    for call in _scan_calls(tree, None):
+        seqs = [_strings(call.args)]
+        seqs += [
+            _strings(a.elts) for a in call.args if isinstance(a, (ast.List, ast.Tuple))
+        ]
+        if any(_names_push(words) for words in seqs):
+            hits.append("{}:{}".format(path.name, call.lineno))
+    return hits
+
+
+def _kit_imports(path):
+    """The kit modules `path` imports, as the files beside it."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+            if node.module == "kitlib":
+                names.update("kitlib." + a.name for a in node.names)
+    files = (SCRIPTS / (name.replace(".", "/") + ".py") for name in names)
+    return sorted(f for f in files if f.is_file())
+
+
+def test_the_integrator_never_pushes():
+    """No git invocation the integrator's commands make, in its own module or
+    in a kit module it imports, names the push subcommand: each one is local.
+
+    Implements: TC-132"""
+    integrator = SCRIPTS / "integrate.py"
+    modules = [integrator] + _kit_imports(integrator)
+    assert len(modules) > 10, modules
+    assert [hit for path in modules for hit in _pushing_calls(path)] == []
+
+
 # --- the operator-only scratchpad does not stop the merge slot -------------------
 
 
@@ -817,6 +874,7 @@ def test_the_claim_never_rewrites_a_dirty_operator_scratchpad_naming_its_spec(
     # claim refused by name over their own notes. The pad is operator-only - no
     # kit step rewrites it - so the claim succeeds and leaves it byte-identical,
     # dirty edit and stale link alike, and the claim commit does not touch it.
+    """Implements: TC-132"""
     root = trunk(tmp_path)
     pad = root / integ.ac.OPERATOR_ONLY_PATHS[0]
     pad.write_text(

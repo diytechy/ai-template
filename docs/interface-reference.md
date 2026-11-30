@@ -46,9 +46,9 @@ _Paths this repo deliberately does NOT carry, each with the reason (WI-308)._
 ### `docs/log.d/README.md`
 _(process.md §8; rows of record in ../requirements/interfaces.toml)._
 
-**IF-156** — the log fragment drop-box. One `*.md` file per session named `<id>-<slug>.md` — a nonempty slug is what makes the name unique, and a unique name is what makes the medium conflict-free across parallel branches. A fragment must open with a `## ` heading of its own and may not claim one of `docs/log.md`'s reserved section headings (`## Sittings`, `## Decisions log`, `## Audit log`), and it must be COMMITTED: order is read from the commit that ADDED each file, oldest first with the filename breaking ties, so an uncommitted fragment has no position. Links are written relative to THIS directory and are rebased one level up as the fragment lands in `docs/log.md`; anchors, URLs and root-absolute targets are left exactly as written. Dotfiles are not fragments (`.gitkeep` holds the empty directory).
+**IF-156** — the log fragment drop-box, a directory of Markdown fragments: one file per session, named by its id, a hyphen and a nonempty slug; each opening with a second-level heading of its own, none of the log's three reserved section headings (Sittings, Decisions log, Audit log); its relative links written relative to the drop-box; a dotfile is not a fragment
 
-**IF-168** — what MUTATES this drop-box, and there are exactly two acts. A session ADDS one file under the fragment grammar and touches no other: the unique name is what keeps the medium conflict-free across parallel branches, so a branch's only write here is its own. `trunk_step.py --compile-log` REMOVES each fragment it compiled — the unlink runs in the working tree once every ordered fragment has been appended, all-or-nothing with the append, and the caller stages and commits the deletion; the step itself never commits. A refused compile writes nothing and leaves every fragment on disk, `--dry-run` names what it would fold and deletes nothing, and dotfiles and `README.md` are outside the fragment set and are never removed.
+**IF-168** — the log fragment drop-box's two writes: a session adds one fragment under the fragment grammar, and the trunk step's log compile removes each fragment it appended
 
 ### `docs/process.toml`
 _docs/process.toml — HOW ITEMS ARE PROCESSED. Hand-edited, machine-read._
@@ -494,9 +494,9 @@ _intake.py — the unified trunk-side intake mint (WI-388; docs/concurrency-v2.m
 ### `scripts/integrate`
 _integrate.py — the local integrator: the station protocol and its merge slot._
 
-**IF-080** — this module's CLI is the local integration seam, and each subcommand's refusal is the contract. `claim` performs the serial trunk claim — a queued spec moves to `docs/work/active/<branch>/` in one bookkeeping commit and the branch is cut from that commit — refusing before it writes anything on a declared pause, a dirty path it must write, an existing branch, an unsafe branch name, a non-ordinary spec or an off-frontier row. The operator's notes (the operator-only paths) are never rewritten: the move's relink passes them by, so they are never a path the claim must write and never a reason it refuses. `refresh` runs the station refresh on a claimed branch, refusing before its checks an undeclared expected-failure marker or a tree whose test files hold it, naming each file and its count. `record-checks` commits a lane's staged work carrying a `commit` record, refusing before any checks run on missing hooks, an undeclared commit checks or expected-failure marker, a worktree that holds work the index does not, or a test file whose expected-failure marker count rose outside the round's test set or fell without the lane's last commit record over the same set naming it, and committing nothing on failing checks or a named test's failure. `integrate` is the serial fail-closed merge queue: a `--no-ff` merge onto a candidate worktree, the trunk step folded in, then the DECLARED checks on the composed tree — a missing or empty declaration, or any SKIP in it, refuses — and the verdict gate with git-derived freshness before the fast-forward-only trunk advance; a lane whose changed Done-when no verdict or operator ruling binds is refused (WI-841). `done-when-hold` refuses a staged close of such a lane (the pre-commit hook's step), and on trunk any staged change of a claim copy's Done-when no verdict or ruling binds (WI-921); an index delta or a current branch git cannot read is refused too, naming why. `audit` is the non-merge product-commit window check. The trunk only ever moves inside the slot, to a branch whose own checks passed on exactly the tree being advanced, and nothing here ever pushes. Every subcommand exits nonzero on refusal with the reason named; the caller needs no other channel to know what happened.
+**IF-080** — each command (claim, refresh, record-checks, integrate, done-when-hold, audit): 0 done, or nothing to do · 1 refused, flagged or left incomplete, the reason named on the error stream · 2 a command line the parser refuses
 
-**IF-154** — the argv surface, one required subcommand deep. `--root` (default the cwd) precedes the subcommand; `claim` requires `--wi` (exactly one id; an empty value or a list in any separator is refused by name) and `--branch`; `refresh` requires `--branch` and takes `--tier` (default `all`, the full gate checks); `record-checks` requires `--branch` and `--checks commit` and takes `--message-file`, and its tests are the row's derived set, never an argument; `integrate` takes `--tier` alone and drains every finished claimed branch there is; `done-when-hold` takes nothing and judges the index; `audit` requires `--since`, the window's base revision. Nothing here accepts a remote, push or force option: the only repository it can move is `--root`.
+**IF-154** — [--root DIR] before one required command: claim --wi ID --branch NAME, ID one work-item id; refresh --branch NAME [--tier TIER]; record-checks --branch NAME --checks commit [--message-file PATH]; integrate [--tier TIER]; done-when-hold, taking no argument; or audit --since REV; no remote, push or force option
 
 ### `scripts/kitlib/adoption`
 _A disposition's ADOPTION of an already-filed successor: its block, the row it_
@@ -511,7 +511,7 @@ _Acceptance authority: which rung a registry's status cells are accepted into,_
 ### `scripts/kitlib/commit_hooks`
 _Whether this checkout's commit hooks are on: the one check every agent_
 
-**IF-297** — hooks_refusal(root) -> None | refusal text. None when the checkout's commit hooks are on; otherwise one line naming the cause found and the step that repairs it: for the hooks path, the setup step that turns them on (setup, or dev-setup where a repository carries no setup script) and the git command it runs; for a missing hook, restoring it; for a hook without its mode bit, making it executable. Every agent route calls it before any work and refuses on a text.
+**IF-297** — request: a checkout's root; answer: none when its commit hooks are on, otherwise one refusal line naming the cause found and the step that repairs it
 
 ### `scripts/kitlib/decisions`
 _The DELEGATED-DECISIONS RECORD: what one delegated run tells the operator about_
@@ -561,7 +561,7 @@ _A COMBINED lane-checkpoint sitting: its scope tokens and its verdict sections._
 ### `scripts/kitlib/station`
 _The station's TERMINAL-OUTCOME vocabulary — the lane-close read model._
 
-**IF-093** — the terminal-outcome vocabulary as CONSTANTS a render may import. `OUTCOME_DIRS` is the immutable mapping of declaring `docs/work/` status directory to the outcome it asserts — `complete` -> MERGED, `cancelled` -> CANCELLED, `partial` -> PARTIAL — and only those three: the open folders are absent on purpose, so a lane closing into one names no outcome and the merge slot refuses it. `CHECKS_PASSED` is the passed-checks record's label the refresh and `record-checks` share. Constants only — no call into a service, no write — and the module depends on nothing else in `scripts/`, which is what lets a view read the vocabulary without importing the coordinator that claims lanes, merges branches and moves specs. It is the same table the merge slot classifies a finished lane by, so the picture and the decision cannot drift apart.
+**IF-093** — request: one import of the station's outcome vocabulary; answer: a read-only mapping from each of the three terminal status directories to the outcome it asserts (complete to merged, cancelled to cancelled, partial to partial), no open directory among them, and the passed-checks record's label
 
 ### `scripts/kitlib/verdict`
 _THE VERDICT RECORD: which artifact carries a lane's governing review verdict,_
@@ -571,7 +571,7 @@ _THE VERDICT RECORD: which artifact carries a lane's governing review verdict,_
 ### `scripts/landing_rules`
 _THE LANDING RULES — what the coordinator's landing runs on top of the_
 
-**IF-308** — the parent-first commit judgement, offered as a call. `staged_parent_first_lines(root)` judges the index against HEAD (and MERGE_HEAD during a merge) and `commit_parent_first_lines(root, rev)` one commit against every parent of its commit object; both return refusal lines, `[]` when the tree passes, and both read through `parent_first_lines(root, bases, head)`. A line names the tree (`the index:` or `commit <sha10>:`) and an accepted child (`Accepted` or `Founded`) left under a declared parent that is not accepted, where the child's or the parent's status differs from that row's status in some parent tree (an absent row counting as a value), with its own remedy (`kitlib.spine.parent_first_line`). A tree whose name list touches no carrier of the need, requirement, design or test registry is not read further. A name list git cannot produce, or a commit-side registry that is listed but cannot be read or does not parse, is a refusal line naming it, never a skip; a parent-side registry that fails either way counts every status as moved; an absent registry is no rows. No HEAD yet, or a root commit, is not judged. Reads two trees and writes nothing.
+**IF-308** — request: a repository root, for the commit being made; or a repository root and one commit; or a repository root and a tree, the index or a revision, for its registries alone; answer: refusal lines, each naming its tree and either an accepted child left under a parent that is not accepted, with the remedy, or a change list or registry the judgement could not read, none when the tree passes; or, for the registries, each tier's rows and the registries that failed to read
 
 ### `scripts/migrate_carrier`
 _Convert the requirement registries from their `.md` + `.csv` carriers to one_
@@ -657,7 +657,7 @@ _Derive the dependency-ready WI frontier and its deterministic schedule._
 
 **IF-085** — request: one import of the scheduler, shared by its readers; answer: the scheduler, or none where the kit carries no scheduler
 
-**IF-094** — the classification TABLES as read-only vocabulary. `_KIND_CONCURRENCY` maps a declared kind to `parallel` or `CONCURRENCY_EXCLUSIVE` and `_KIND_RANK` maps the same kinds to their integer order; the two are keyed alike and read from each other never, so a caller can derive the exclusive kinds in rank order instead of restating the list. Constants only: no call, no write, and a re-ruled kind moves every derived rendering with no second edit.
+**IF-094** — request: one import of the scheduler's classification tables; answer: the concurrency table, mapping each declared kind to parallel or exclusive, and the rank table, mapping the same kinds to their integer order
 
 **IF-171** — [--root DIR] before one required command: ready [--explain] [--format text|json], or simulate [--jobs N] [--format text|json], N an integer of at least 1
 
@@ -798,9 +798,9 @@ _The --status snapshot (WI-280 split of gen_trajectory.py)._
 ### `scripts/trunk_step`
 _The serial trunk step — compile the log fragments, regenerate the trunk artifacts._
 
-**IF-081** — the serial trunk lane's exit alphabet, and there are only two letters in it. 0 is all clean — every selected operation finished, or found nothing to do, which is the same answer here because a second run on a clean trunk is a no-op. 1 is ANY failure, with the offending file named on stderr: a fragment that fails validation, an unreadable merge order (off git the order cannot be read and is never invented), or a generator that returned nonzero and stopped the rest. There is no partial success to report — the compile is all-or-nothing and the regen halts at the first failure — because a failing trunk lane must halt claiming rather than fail open. It never commits, so the caller reading this code owns what is left staged.
+**IF-081** — 0 every selected operation finished or found nothing to do · 1 a failure, the offending fragment or generator named on the error stream · 2 a command line the parser refuses
 
-**IF-155** — the argv surface of the trunk step. `--root` (default the cwd) names the repository; `--compile-log` selects the fold and `--regen` the re-derivation, and NEITHER flag runs both — compile first, because it can move docs/log.md, which the generators then read. `--dry-run` applies to whichever operations are selected: each prints what it would do and writes nothing. No flag selects a subset of fragments or of generated families, and none of them commits.
+**IF-155** — [--root DIR] [--compile-log] [--regen] [--dry-run], the three flags taking no value
 
 ### `scripts/usage_ingest`
 _Record the usage of a Claude Code session and its sub-agents, once per_

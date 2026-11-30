@@ -27,13 +27,12 @@ Component: CMP-008
 Contracts: IF-297 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).
 
-Contract IF-297: hooks_refusal(root) -> None | refusal text.
-    None when the checkout's commit hooks are on; otherwise one line naming
-    the cause found and the step that repairs it: for the hooks path, the
-    setup step that turns them on (setup, or dev-setup where a repository
-    carries no setup script) and the git command it runs; for a missing hook,
-    restoring it; for a hook without its mode bit, making it executable.
-    Every agent route calls it before any work and refuses on a text.
+Contract IF-297: request: a checkout's root; answer: none when its commit hooks
+    are on, otherwise one refusal line naming the cause found and the step that
+    repairs it
+
+The call is `hooks_refusal(root) -> None | refusal text`. When the hooks are
+on, and what each refusal names, are LLR-340's.
 """
 
 import os

@@ -447,6 +447,741 @@ restored in the same process):
 - **Smoke tier**: three new tests, all in smoke modules
   (`tests/test_blackout_window.py`, `tests/test_coordinator_guard.py`).
 
+## 3. Group 2: integration, the trunk step, the station, the landing rules and the commit hooks
+
+### 3.1 The bodies
+
+#### IF-080 (exit-code, CMP-008; LLR-140) in `project-trajectory/scripts/integrate.py`
+
+Old body:
+
+    this module's CLI is the local integration seam, and each
+    subcommand's refusal is the contract. `claim` performs the serial trunk
+    claim — a queued spec moves to `docs/work/active/<branch>/` in one
+    bookkeeping commit and the branch is cut from that commit — refusing
+    before it writes anything on a declared pause, a dirty path it must write,
+    an existing branch, an unsafe branch name, a non-ordinary spec or an
+    off-frontier row. The operator's notes (the operator-only paths) are never
+    rewritten: the move's relink passes them by, so they are never a path the
+    claim must write and never a reason it refuses.
+    `refresh` runs the station refresh on a claimed branch, refusing before
+    its checks an undeclared expected-failure marker or a tree whose test files hold it, naming
+    each file and its count. `record-checks` commits a
+    lane's staged work carrying a `commit` record, refusing before any
+    checks run on missing hooks, an undeclared commit checks or expected-failure marker, a
+    worktree that holds work the index does not, or a test file whose expected-failure
+    marker count rose outside the round's test set or fell without the lane's
+    last commit record over the same set naming it, and committing nothing on
+    failing checks or a named test's failure. `integrate` is the
+    serial fail-closed merge queue: a `--no-ff` merge onto a candidate
+    worktree, the trunk step folded in, then the DECLARED checks on the composed
+    tree — a missing or empty declaration, or any SKIP in it, refuses — and
+    the verdict gate with git-derived freshness before the fast-forward-only
+    trunk advance; a lane whose changed Done-when no verdict or operator ruling
+    binds is refused (WI-841). `done-when-hold` refuses a staged close of such
+    a lane (the pre-commit hook's step), and on trunk any staged change of a
+    claim copy's Done-when no verdict or ruling binds (WI-921); an index
+    delta or a current branch git cannot read is refused too, naming why.
+    `audit` is the non-merge
+    product-commit window check. The
+    trunk only ever moves inside the slot, to a branch whose own checks passed on
+    exactly the tree being advanced, and nothing here ever pushes. Every
+    subcommand exits nonzero on refusal with the reason named; the caller
+    needs no other channel to know what happened.
+
+New form (the generated cell, joined): each command (claim, refresh, record-checks, integrate, done-when-hold, audit): 0 done, or nothing to do · 1 refused, flagged or left incomplete, the reason named on the error stream · 2 a command line the parser refuses
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "this module's CLI is the local integration seam, and each subcommand's refusal is the contract." | C | leaves the body; what the seam is |
+| "`claim` performs the serial trunk claim —" | B | M, LLR-140: "The claim's trunk commit goes through the shared bookkeeping commit" |
+| "a queued spec moves to `docs/work/active/<branch>/` in one bookkeeping commit" | B | M, LLR-140: "each spec's link-aware move into the work registry's active directory for the branch" |
+| "and the branch is cut from that commit —" | B | A-T, LLR-140 gains "and the branch is cut at the claim commit before trunk advances"; driven by `tests/test_integrate.py::test_claim_moves_the_spec_commits_the_trunk_and_cuts_the_branch`; `tests/test_bookkeeping.py::test_a_drift_after_the_branch_cut_leaves_a_claim_the_next_one_re_cuts`; the row said the branch is cut before trunk advances but not where; the first test asserts the branch at the claim commit (module-tagged by TC-132); the second, which gains TC-132's tag, shows the branch cut while trunk has not advanced |
+| "refusing before it writes anything on a declared pause," | B | M, LLR-140: "It then runs the claim's refusal ladder before anything is written: a tracked pause" |
+| "a dirty path it must write," | B | M, LLR-140: "a dirty path in that scope refuses by name before any step or checkout write" |
+| "an existing branch," | B | M, LLR-140: "an existing branch that is not an abandoned claim" |
+| "an unsafe branch name," | B | M, LLR-140: "an unsafe branch name" |
+| "a non-ordinary spec" | B | dropped as false of the code: the claim refuses no spec for its safety class: the arm that refused a class other than ordinary was deleted when admission became the dispatcher's, and the ladder reads no class (LLR-151: 'the claim no longer refuses a work item whose safety class is not ordinary'); tests/test_integrate.py::test_a_spine_claim_succeeds_on_an_idle_station claims a spine row. The spec rungs the ladder does run are LLR-140's: a queued spec that is not exactly one file with readable frontmatter, a spec reference that does not resolve, the id in the status page's hand-authored prose |
+| "or an off-frontier row." | B | M, LLR-140: "and an id off the ready frontier" |
+| "The operator's notes (the operator-only paths) are never rewritten: the move's relink passes them by, so they are never a path the claim must write and never a reason it refuses." | B | A-T, LLR-140 gains "The operator's notes file is never among the files the move relinks, so the claim neither rewrites it nor refuses over an edit to it."; driven by `tests/test_bookkeeping.py::test_the_claim_never_rewrites_a_dirty_operator_scratchpad_naming_its_spec`; the test gains TC-132's tag (its module is tagged by TC-145, the bookkeeping commit's case) |
+| "`refresh` runs the station refresh on a claimed branch," | B | M, LLR-140: "a refresh (a branch, at the check tier given, else the full gate checks)" |
+| "refusing before its checks an undeclared expected-failure marker" | B | E, LLR-368: "every unavailable declaration state names the declaration, key, and cause" |
+| "or a tree whose test files hold it, naming each file and its count." | B | E, LLR-368: "Before either landing checks, the tree it checks refuse every marked test file with its count" |
+| "`record-checks` commits a lane's staged work carrying a `commit` record," | B | E, LLR-207: "One producer writes every passed-checks record: it fixes the staged tree before the checks" |
+| "refusing before any checks run on missing hooks," | B | E, LLR-207: "The record-checks route refuses before the checks when commit hooks are off" |
+| "an undeclared commit checks or expected-failure marker," | B | E, LLR-207: "refuses before either checks when either required declaration is unavailable" |
+| "a worktree that holds work the index does not," | B | E, LLR-207: "the worktree is dirty (including untracked files)" |
+| "or a test file whose expected-failure marker count rose outside the round's test set or fell without the lane's last commit record over the same set naming it," | B | E, LLR-368: "A raised count passes only when its test set names the path; a lowered count on a present path passes only when a verified reference record covers the same test set and the set names the path" |
+| "and committing nothing on failing checks or a named test's failure." | B | E, LLR-207: "refuses failing checks or one that leaves the index or worktree off that tree" |
+| "`integrate` is the serial fail-closed merge queue:" | B | M, LLR-140: "failing checks park the candidate and stop the queue rather than composing past it" |
+| "a `--no-ff` merge" | B | M, LLR-140: "Integrating a finished branch merges it without fast-forward and without committing" |
+| "onto a candidate worktree," | B | dropped as false of the code: the integrator holds no candidate worktree: the station refresh merges trunk into the branch in the lane's own worktree, and the merge slot merges the refreshed branch onto trunk in the trunk checkout (tests/test_integrate_station.py::test_claim_build_and_integrate_end_to_end asserts no integrator-owned worktree is left and the trunk is the only registration) |
+| "the trunk step folded in," | B | M, LLR-140: "folds the trunk step into the merge commit" |
+| "then the DECLARED checks on the composed tree —" | B | M, LLR-140: "runs the declared checks at the declared tier on the composed tree" |
+| "a missing or empty declaration," | B | M, LLR-140: "A missing stack profile or an empty product test declaration refuses the merge" |
+| "or any SKIP in it, refuses —" | B | M, LLR-140: "read fail-closed (a nonzero exit or any SKIP line refuses)" |
+| "and the verdict gate with git-derived freshness" | B | M, LLR-140: "The gate is governed by tree identity: a verdict counts only while it names the branch's current non-record tree at the work tip" |
+| "before the fast-forward-only trunk advance;" | B | M, LLR-140: "A passing branch advances trunk fast-forward only" |
+| "a lane whose changed Done-when no verdict or operator ruling binds is refused (WI-841)." | B | E, LLR-309: "The merge refusal ladder asks the same predicate after its close records and refuses an unblessed changed closed checklist." |
+| "`done-when-hold` refuses a staged close of such a lane (the pre-commit hook's step)," | B | E, LLR-309: "The pre-commit done-when-blessed step invokes the staged-close arm, which refuses an index move out of active when the index contains no binding blessing." |
+| "and on trunk any staged change of a claim copy's Done-when no verdict or ruling binds (WI-921);" | B | E, LLR-309: "On the trunk, an ordinary commit that changes a claimed specification's Done-when is judged against its parent and refuses without a binding blessing." |
+| "an index delta or a current branch git cannot read is refused too, naming why." | B | E, LLR-307: "An unreadable staged change set or branch identity holds naming the failed read" |
+| "`audit` is the non-merge product-commit window check." | B | M, LLR-140: "The audit reads the trunk's first-parent, non-merge commits since the window's base revision" |
+| "The trunk only ever moves inside the slot," | B | dropped as false of the code: the claim advances trunk by its bookkeeping commit outside the merge slot (LLR-140: 'the branch is cut at the claim commit before trunk advances'), holding the dispatch lock, not the slot; only the advance onto a branch, and the intake mint that follows it, run inside the slot. The module docstring's closing line outside the body says the same and is left (found, not fixed) |
+| "to a branch whose own checks passed on exactly the tree being advanced," | B | M, LLR-140: "runs the declared checks at the declared tier on the composed tree" |
+| "and nothing here ever pushes." | B | A-N, LLR-140 gains "The integrator never pushes."; driven by `tests/test_bookkeeping.py::test_the_integrator_never_pushes`; a git push in the claim's branch cut |
+| "Every subcommand exits nonzero on refusal with the reason named;" | B | M, LLR-140: "each of them, refusing, prints the reason and exits nonzero." |
+| "the caller needs no other channel to know what happened." | C | leaves the body; rationale |
+
+#### IF-154 (cli, CMP-008; LLR-140) in `project-trajectory/scripts/integrate.py`
+
+Old body:
+
+    the argv surface, one required subcommand deep. `--root`
+    (default the cwd) precedes the subcommand; `claim` requires `--wi` (exactly
+    one id; an empty value or a list in any separator is refused by name) and
+    `--branch`; `refresh` requires `--branch` and
+    takes `--tier` (default `all`, the full gate checks); `record-checks` requires
+    `--branch` and `--checks commit` and takes `--message-file`, and its tests are
+    the row's derived set, never an argument; `integrate` takes
+    `--tier` alone and drains every finished claimed branch there is;
+    `done-when-hold` takes nothing and judges the index; `audit`
+    requires `--since`, the window's base revision. Nothing here accepts a
+    remote, push or force option: the only repository it can move is `--root`.
+
+New form (the generated cell, joined): [--root DIR] before one required command: claim --wi ID --branch NAME, ID one work-item id; refresh --branch NAME [--tier TIER]; record-checks --branch NAME --checks commit [--message-file PATH]; integrate [--tier TIER]; done-when-hold, taking no argument; or audit --since REV; no remote, push or force option
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the argv surface, one required subcommand deep." | F | stays: the form; the grammar: one required command |
+| "`--root`" | F | stays: the form |
+| "(default the cwd)" | B | M, LLR-140: "runs one command against the repository root it is given, or the working directory" |
+| "precedes the subcommand;" | F | stays: the form; the grammar's order |
+| "`claim` requires `--wi`" | F | stays: the form |
+| "(exactly one id;" | F | stays: the form; the option's value |
+| "an empty value or a list in any separator is refused" | B | E, LLR-151: "empty or multi-item input refuses before any move, commit, branch or worktree" |
+| "by name)" | B | M, LLR-140: "each of them, refusing, prints the reason and exits nonzero." |
+| "and `--branch`;" | F | stays: the form |
+| "`refresh` requires `--branch` and takes `--tier`" | F | stays: the form |
+| "(default `all`, the full gate checks);" | B | A-N, LLR-140 gains "a refresh (a branch, at the check tier given, else the full gate checks)"; driven by `tests/test_integrate.py::test_the_command_line_runs_each_command_at_its_root_with_its_defaults`; the refresh's default tier is smoke; the merge queue's default tier is smoke; the root's default is the documentation directory |
+| "`record-checks` requires `--branch` and `--checks commit` and takes `--message-file`," | F | stays: the form |
+| "and its tests are the row's derived set, never an argument;" | B | E, LLR-207: "it reads the commit checks and derived test set from the lane's own declarations, with no default" |
+| "`integrate` takes `--tier` alone" | F | stays: the form |
+| "and drains every finished claimed branch there is;" | B | A-T, LLR-140 gains "integrate (every finished claimed branch in turn, at the check tier given, else the full gate checks)"; driven by `tests/test_integrate_station.py::test_the_pessimistic_sequence_runs_when_a_lane_loses_the_race`; `tests/test_integrate.py::test_a_refused_branch_stops_the_queue_before_the_next`; the first drains two finished branches through the command line (module-tagged by TC-132); the second, new, holds the queue's stop and its control, every finished branch merged when none is refused |
+| "`done-when-hold` takes nothing" | F | stays: the form |
+| "and judges the index;" | B | E, LLR-309: "which refuses an index move out of active when the index contains no binding blessing" |
+| "`audit` requires `--since`, the window's base revision." | F | stays: the form |
+| "Nothing here accepts a remote, push or force option:" | F | stays: the form; the grammar holds no such option |
+| "the only repository it can move is `--root`." | B | M, LLR-140: "runs one command against the repository root it is given" |
+
+#### IF-081 (exit-code, CMP-008; LLR-137) in `project-trajectory/scripts/trunk_step.py`
+
+Old body:
+
+    the serial trunk lane's exit alphabet, and there are only two
+    letters in it. 0 is all clean — every selected operation finished, or found
+    nothing to do, which is the same answer here because a second run on a
+    clean trunk is a no-op. 1 is ANY failure, with the offending file named on
+    stderr: a fragment that fails validation, an unreadable merge order (off
+    git the order cannot be read and is never invented), or a generator that
+    returned nonzero and stopped the rest. There is no partial success to
+    report — the compile is all-or-nothing and the regen halts at the first
+    failure — because a failing trunk lane must halt claiming rather than fail
+    open. It never commits, so the caller reading this code owns what is left
+    staged.
+
+New form (the generated cell, joined): 0 every selected operation finished or found nothing to do · 1 a failure, the offending fragment or generator named on the error stream · 2 a command line the parser refuses
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the serial trunk lane's exit alphabet," | F | stays: the form |
+| "and there are only two letters in it." | B | dropped as false of the code: a command line the argument parser refuses exits 2 (an unknown option, for one); the form lists it, LLR-137 now states it (MEANING), and tests/test_trunk_step.py::test_a_command_line_the_step_cannot_parse_exits_2 drives it |
+| "0 is all clean —" | F | stays: the form |
+| "every selected operation finished, or found nothing to do," | B | M, LLR-137: "The step exits 0 when every selected operation finished or found nothing to do" |
+| "which is the same answer here because a second run on a clean trunk is a no-op." | B | M, LLR-137: "A fragment-free run is a clean idempotent no-op." |
+| "1 is ANY failure," | B | M, LLR-137: "and 1 on any other failure" |
+| "with the offending file named on stderr:" | B | M, LLR-137: "naming the offending fragment or generator on its error stream" |
+| "a fragment that fails validation," | B | M, LLR-137: "Every fragment is validated first" |
+| "an unreadable merge order (off git the order cannot be read and is never invented)," | B | M, LLR-137: "and an adding commit required, on the checked-out history" |
+| "or a generator that returned nonzero and stopped the rest." | B | E, LLR-142: "stopping loudly at the first failure" |
+| "There is no partial success to report — the compile is all-or-nothing" | B | M, LLR-137: "the compile is all-or-nothing on any validation error" |
+| "and the regen halts at the first failure —" | B | E, LLR-142: "stopping loudly at the first failure" |
+| "because a failing trunk lane must halt claiming rather than fail open." | C | leaves the body; rationale |
+| "It never commits," | B | M, LLR-137: "Never commits; the caller owns the commit." |
+| "so the caller reading this code owns what is left staged." | B | M, LLR-137: "Never commits; the caller owns the commit." |
+
+#### IF-155 (cli, CMP-008; LLR-137) in `project-trajectory/scripts/trunk_step.py`
+
+Old body:
+
+    the argv surface of the trunk step. `--root` (default the cwd)
+    names the repository; `--compile-log` selects the fold and `--regen` the
+    re-derivation, and NEITHER flag runs both — compile first, because it can
+    move docs/log.md, which the generators then read. `--dry-run` applies to
+    whichever operations are selected: each prints what it would do and writes
+    nothing. No flag selects a subset of fragments or of generated families,
+    and none of them commits.
+
+New form (the generated cell, joined): [--root DIR] [--compile-log] [--regen] [--dry-run], the three flags taking no value
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the argv surface of the trunk step." | F | stays: the form |
+| "`--root`" | F | stays: the form |
+| "(default the cwd)" | B | A-N, LLR-137 gains "The step runs against the repository root it is given, else the working directory."; driven by `tests/test_trunk_step.py::test_given_no_root_the_step_runs_in_the_working_directory`; the root's default is the documentation directory, not the working directory |
+| "names the repository;" | F | stays: the form |
+| "`--compile-log` selects the fold and `--regen` the re-derivation," | B | M, LLR-137: "Asked for the compile, the regeneration, or neither, which runs both with the compile first, the step runs exactly those" |
+| "and NEITHER flag runs both — compile first," | B | M, LLR-137: "or neither, which runs both with the compile first" |
+| "because it can move docs/log.md, which the generators then read." | C | leaves the body; rationale |
+| "`--dry-run` applies to whichever operations are selected: each prints what it would do and writes nothing." | B | M, LLR-137: "a dry run prints what each selected operation would do and writes nothing" |
+| "No flag selects a subset of fragments or of generated families," | F | stays: the form; the grammar holds no such flag |
+| "and none of them commits." | B | M, LLR-137: "Never commits; the caller owns the commit." |
+
+#### IF-156 (file, CMP-008; LLR-137) in `docs/log.d/README.md`
+
+Old body:
+
+    the log fragment drop-box. One `*.md` file per session named
+    `<id>-<slug>.md` — a nonempty slug is what makes the name unique, and a
+    unique name is what makes the medium conflict-free across parallel
+    branches. A fragment must open with a `## ` heading of its own and may not
+    claim one of `docs/log.md`'s reserved section headings (`## Sittings`,
+    `## Decisions log`, `## Audit log`), and it must be COMMITTED: order is
+    read from the commit that ADDED each file, oldest first with the filename
+    breaking ties, so an uncommitted fragment has no position. Links are
+    written relative to THIS directory and are rebased one level up as the
+    fragment lands in `docs/log.md`; anchors, URLs and root-absolute targets
+    are left exactly as written. Dotfiles are not fragments (`.gitkeep` holds
+    the empty directory).
+
+New form (the generated cell, joined): the log fragment drop-box, a directory of Markdown fragments: one file per session, named by its id, a hyphen and a nonempty slug; each opening with a second-level heading of its own, none of the log's three reserved section headings (Sittings, Decisions log, Audit log); its relative links written relative to the drop-box; a dotfile is not a fragment
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the log fragment drop-box." | F | stays: the form |
+| "One `*.md` file per session named `<id>-<slug>.md` —" | F | stays: the form; the name grammar, as a member of the artifact's own layout; the file name pattern is written in words |
+| "a nonempty slug" | F | stays: the form |
+| "is what makes the name unique, and a unique name is what makes the medium conflict-free across parallel branches." | C | leaves the body; rationale |
+| "A fragment must open with a `## ` heading of its own" | B | M, LLR-137: "an opening second-level heading" |
+| "and may not claim one of `docs/log.md`'s reserved section headings (`## Sittings`, `## Decisions log`, `## Audit log`)," | B | M, LLR-137: "a reserved log section heading refused" |
+| "and it must be COMMITTED:" | B | M, LLR-137: "and an adding commit required, on the checked-out history" |
+| "order is read from the commit that ADDED each file, oldest first with the filename breaking ties," | B | M, LLR-137: "in the order of the commits that added them, oldest first, with the file name breaking a tie" |
+| "so an uncommitted fragment has no position." | C | leaves the body; consequence of the clause above |
+| "Links are written relative to THIS directory" | F | stays: the form |
+| "and are rebased one level up as the fragment lands in `docs/log.md`;" | B | M, LLR-137: "Relative links are rebased from the fragment directory to the log's" |
+| "anchors, URLs and root-absolute targets are left exactly as written." | B | A-T, LLR-137 gains "a bare anchor, a URL and a root-absolute target left as written"; driven by `tests/test_trunk_step.py::test_relative_links_are_rebased_out_of_log_d`; `tests/test_rule_sync.py::test_the_fragment_link_rebase_is_the_spec_moves`; both tagged by TC-130 |
+| "Dotfiles are not fragments" | B | M, LLR-137: "Dotfiles and the directory's own readme are not fragments and are never removed." |
+| "(`.gitkeep` holds the empty directory)." | C | leaves the body; what the scaffold's dotfile is for |
+
+#### IF-168 (file, CMP-008; LLR-137) in `docs/log.d/README.md`
+
+Old body:
+
+    what MUTATES this drop-box, and there are exactly two acts.
+    A session ADDS one file under the fragment grammar and touches no other:
+    the unique name is what keeps the medium conflict-free across parallel
+    branches, so a branch's only write here is its own. `trunk_step.py
+    --compile-log` REMOVES each fragment it compiled — the unlink runs in the
+    working tree once every ordered fragment has been appended, all-or-nothing
+    with the append, and the caller stages and commits the deletion; the step
+    itself never commits. A refused compile writes nothing and leaves every
+    fragment on disk, `--dry-run` names what it would fold and deletes
+    nothing, and dotfiles and `README.md` are outside the fragment set and are
+    never removed.
+
+New form (the generated cell, joined): the log fragment drop-box's two writes: a session adds one fragment under the fragment grammar, and the trunk step's log compile removes each fragment it appended
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "what MUTATES this drop-box, and there are exactly two acts." | F | stays: the form |
+| "A session ADDS one file under the fragment grammar" | F | stays: the form |
+| "and touches no other:" | C | leaves the body; the requestor's own behaviour; no promise of this seam, and nothing checks it |
+| "the unique name is what keeps the medium conflict-free across parallel branches, so a branch's only write here is its own." | C | leaves the body; rationale |
+| "`trunk_step.py --compile-log` REMOVES each fragment it compiled —" | B | M, LLR-137: "fragments are deleted after the append" |
+| "the unlink runs in the working tree once every ordered fragment has been appended," | B | M, LLR-137: "fragments are deleted after the append" |
+| "all-or-nothing with the append," | B | M, LLR-137: "the compile is all-or-nothing on any validation error" |
+| "and the caller stages and commits the deletion; the step itself never commits." | B | M, LLR-137: "Never commits; the caller owns the commit." |
+| "A refused compile writes nothing and leaves every fragment on disk," | B | M, LLR-137: "a refused compile leaving the log unchanged and every fragment in place" |
+| "`--dry-run` names what it would fold and deletes nothing," | B | M, LLR-137: "a dry run prints what each selected operation would do and writes nothing" |
+| "and dotfiles and `README.md` are outside the fragment set and are never removed." | B | M, LLR-137: "Dotfiles and the directory's own readme are not fragments and are never removed." |
+
+#### IF-093 (call, CMP-008; LLR-056) in `project-trajectory/scripts/kitlib/station.py`
+
+Old body:
+
+    the terminal-outcome vocabulary as CONSTANTS a render may
+    import. `OUTCOME_DIRS` is the immutable mapping of declaring `docs/work/`
+    status directory to the outcome it asserts — `complete` -> MERGED,
+    `cancelled` -> CANCELLED, `partial` -> PARTIAL — and only those three: the
+    open folders are absent on purpose, so a lane closing into one names no
+    outcome and the merge slot refuses it. `CHECKS_PASSED` is the passed-checks
+    record's label the refresh and `record-checks` share. Constants only — no call into a
+    service, no write — and the module depends on nothing else in `scripts/`, which is what
+    lets a view read the vocabulary without importing the coordinator that
+    claims lanes, merges branches and moves specs. It is the same table the
+    merge slot classifies a finished lane by, so the picture and the decision
+    cannot drift apart.
+
+New form (the generated cell, joined): request: one import of the station's outcome vocabulary; answer: a read-only mapping from each of the three terminal status directories to the outcome it asserts (complete to merged, cancelled to cancelled, partial to partial), no open directory among them, and the passed-checks record's label
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the terminal-outcome vocabulary as CONSTANTS a render may import." | F | stays: the form; the request (an import) and the answer's kind |
+| "`OUTCOME_DIRS` is" | S | a binding name: docstring prose outside the body |
+| "the immutable mapping of declaring `docs/work/` status directory to the outcome it asserts — `complete` -> MERGED, `cancelled` -> CANCELLED, `partial` -> PARTIAL —" | F | stays: the form; the answer; the path becomes the directories' class |
+| "and only those three: the open folders are absent" | F | stays: the form |
+| "on purpose," | C | leaves the body; rationale |
+| "so a lane closing into one names no outcome" | B | E, LLR-182: "answers None for BOTH ways the set fails to name one - naming no declared directory, and naming two" |
+| "and the merge slot refuses it." | B | A-T, LLR-140 gains "a finished branch whose claimed spec landed in no terminal directory, or in more than one, names no outcome and is refused, nothing merged"; driven by `tests/test_integrate_admission.py::test_a_close_into_an_OPEN_folder_names_no_outcome_at_all`; `tests/test_integrate_admission.py::test_a_claimed_spec_that_landed_TWICE_names_no_outcome_either`; `tests/test_integrate_admission.py::test_a_claimed_spec_that_landed_nowhere_names_no_outcome`; the merge slot's own behaviour, a CMP-008 row in this group: no row stated it (LLR-144's 'any open folder=handback' is stale, found not fixed); the three tests are module-tagged by TC-132 |
+| "`CHECKS_PASSED` is" | S | a binding name: docstring prose outside the body |
+| "the passed-checks record's label" | F | stays: the form |
+| "the refresh and `record-checks` share." | B | E, LLR-207: "One producer writes every passed-checks record" |
+| "Constants only —" | F | stays: the form; the answer's kind |
+| "no call into a service, no write —" | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 2's IF-199 and slice 3's import clauses (IF-056, IF-314): no consumer observes it and no test drives it. Checked true: importing the station module runs only imports of the standard library and of the package's own configuration and ladder modules, an enum class, a read-only mapping, string constants and one compiled pattern; the configuration module's and the ladder module's top levels hold only imports, constants and compiled patterns; reading either constant calls nothing |
+| "and the module depends on nothing else in `scripts/`," | B | E, LLR-181: "and the package imports no sibling at all" |
+| "which is what lets a view read the vocabulary without importing the coordinator that claims lanes, merges branches and moves specs." | C | leaves the body; rationale |
+| "It is the same table the merge slot classifies a finished lane by," | B | M, LLR-056: "read from the outcome vocabulary by which the merge slot classifies a finished lane" |
+| "so the picture and the decision cannot drift apart." | C | leaves the body; rationale |
+
+#### IF-094 (call, CMP-008; LLR-056) in `project-trajectory/scripts/schedule.py`
+
+Old body:
+
+    the classification TABLES as read-only vocabulary.
+    `_KIND_CONCURRENCY` maps a declared kind to `parallel` or
+    `CONCURRENCY_EXCLUSIVE` and `_KIND_RANK` maps the same kinds to their
+    integer order; the two are keyed alike and read from each other never, so a
+    caller can derive the exclusive kinds in rank order instead of restating the
+    list. Constants only: no call, no write, and a re-ruled kind moves every
+    derived rendering with no second edit.
+
+New form (the generated cell, joined): request: one import of the scheduler's classification tables; answer: the concurrency table, mapping each declared kind to parallel or exclusive, and the rank table, mapping the same kinds to their integer order
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the classification TABLES as read-only vocabulary." | F | stays: the form |
+| "`_KIND_CONCURRENCY`" | S | a binding name: docstring prose outside the body |
+| "maps a declared kind to `parallel` or `CONCURRENCY_EXCLUSIVE`" | F | stays: the form; the answer; the exclusive value's constant name is S |
+| "and `_KIND_RANK`" | S | a binding name: docstring prose outside the body |
+| "maps the same kinds to their integer order;" | F | stays: the form |
+| "the two are keyed alike" | F | stays: the form |
+| "and read from each other never," | C | leaves the body; a design note no consumer observes (neither table is derived from the other); kept as docstring prose |
+| "so a caller can derive the exclusive kinds in rank order instead of restating the list." | B | M, LLR-056: "the spine-barrier note lists the exclusive kinds read from the scheduler's classification tables, in rank order" |
+| "Constants only:" | F | stays: the form; the answer's kind |
+| "no call, no write," | B | E, LLR-058: "The derivation and its command write no file and start no process, and importing the scheduler runs nothing" |
+| "and a re-ruled kind moves every derived rendering with no second edit." | C | leaves the body; consequence of reading the tables rather than restating them (LLR-056's clause above) |
+
+#### IF-308 (call, CMP-008; LLR-358) in `project-trajectory/scripts/landing_rules.py`
+
+Old body:
+
+    the parent-first commit judgement, offered as a call.
+    `staged_parent_first_lines(root)` judges the index against HEAD (and
+    MERGE_HEAD during a merge) and `commit_parent_first_lines(root, rev)` one
+    commit against every parent of its commit object; both return refusal
+    lines, `[]` when the tree passes, and both read through
+    `parent_first_lines(root, bases, head)`. A line names the tree (`the
+    index:` or `commit <sha10>:`) and an accepted child (`Accepted` or
+    `Founded`) left under a declared parent that is not accepted, where the
+    child's or the parent's status differs from that row's status in some
+    parent tree (an absent row counting as a value), with its own remedy
+    (`kitlib.spine.parent_first_line`). A tree whose name list touches no
+    carrier of the need, requirement, design or test registry is not read
+    further. A name list git cannot produce, or a commit-side registry that
+    is listed but cannot be read or does not parse, is a refusal line naming
+    it, never a skip; a parent-side registry that fails either way counts
+    every status as moved; an absent registry is no rows. No HEAD yet, or a
+    root commit, is not judged. Reads two trees and writes nothing.
+
+New form (the generated cell, joined): request: a repository root, for the commit being made; or a repository root and one commit; or a repository root and a tree, the index or a revision, for its registries alone; answer: refusal lines, each naming its tree and either an accepted child left under a parent that is not accepted, with the remedy, or a change list or registry the judgement could not read, none when the tree passes; or, for the registries, each tier's rows and the registries that failed to read
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the parent-first commit judgement, offered as a call." | F | stays: the form; the request's kind |
+| "`staged_parent_first_lines(root)`" | S | a binding name: docstring prose outside the body |
+| "judges the index against HEAD (and MERGE_HEAD during a merge)" | B | M, LLR-358: "The staged check applies it to the staged tree against its current parent and the merge parent" |
+| "and `commit_parent_first_lines(root, rev)`" | S | a binding name: docstring prose outside the body |
+| "one commit against every parent of its commit object;" | B | M, LLR-358: "the lane-commit walk applies it to every lane commit against every commit parent" |
+| "both return refusal lines, `[]` when the tree passes," | F | stays: the form |
+| "and both read through `parent_first_lines(root, bases, head)`." | S | a binding name: docstring prose outside the body; the shared reader's name |
+| "A line names the tree (`the index:` or `commit <sha10>:`)" | B | M, LLR-358: "It prefixes a staged finding with the index: and a committed finding with commit <sha10>:." |
+| "and an accepted child (`Accepted` or `Founded`) left under a declared parent that is not accepted," | B | E, LLR-357: "It emits one finding for each child that claims acceptance whose declared parent does not" |
+| "where the child's or the parent's status differs from that row's status in some parent tree" | B | M, LLR-358: "returns a parent-first finding only when its child or parent status moved against at least one parent" |
+| "(an absent row counting as a value)," | B | A-N, LLR-358 gains "a row absent from a comparison tree counts as moved against it"; driven by `tests/test_parent_first.py::test_a_row_absent_from_a_comparison_tree_counts_as_moved_against_it`; a row the comparison tree lacks reads as unmoved |
+| "with its own remedy" | B | E, LLR-357: "renders that finding as <child> (<status>) is accepted under <parent> (<status>), which is not: accept <parent> in its own acceptance act, or return <child> to Drafted" |
+| "(`kitlib.spine.parent_first_line`)." | S | a binding name: docstring prose outside the body; the renderer's name |
+| "A tree whose name list touches no carrier of the need, requirement, design or test registry is not read further." | B | M, LLR-358: "Once any spine carrier changes, the commit judgement reads all four spine tiers at both trees" |
+| "A name list git cannot produce," | B | M, LLR-358: "It returns a refusal when it cannot list the relevant difference" |
+| "or a commit-side registry that is listed but cannot be read or does not parse, is a refusal line" | B | M, LLR-358: "when it cannot read or parse a current-side carrier" |
+| "naming it, never a skip;" | B | A-T, LLR-358 gains "or a refusal naming the carrier"; driven by `tests/test_parent_first.py::test_a_commit_side_registry_that_cannot_be_read_or_does_not_parse_is_refused_by_name`; the test asserts the registry's path in the line (tagged by TC-397) |
+| "a parent-side registry that fails either way counts every status as moved;" | B | M, LLR-358: "counts every resulting status as moved when a comparison-side carrier cannot be read or parsed" |
+| "an absent registry is no rows." | B | M, LLR-358: "treats an absent current-side carrier as no rows and an absent comparison-side carrier as no rows that make every current-side status moved" |
+| "No HEAD yet, or a root commit, is not judged." | B | M, LLR-358: "It returns no parent-first refusal for a true first commit" |
+| "Reads two trees" | B | dropped as false of the code: the judgement reads the tree it judges and every comparison tree: a staged commit during a merge reads three (the index, the current parent and the merge parent), and a merge commit is read with each of its parents |
+| "and writes nothing." | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity, the kind the coordinator granted for slice 3's IF-091 ('Each reads git and writes nothing'), whose readers this judgement shares: no consumer observes it and no test drives it. Checked true: the closure is git's changed-name listing, revision parsing, the commit-object read of the parents, the registry blob reads through the carrier (the readers slice 3 traced for IF-091: show, ls-tree, cat-file, diff only), the pure parent-first rule and its line renderer; no write, rename, removal, directory creation or process other than those reads |
+
+#### IF-297 (call, CMP-008; LLR-340) in `project-trajectory/scripts/kitlib/commit_hooks.py`
+
+Old body:
+
+    hooks_refusal(root) -> None | refusal text.
+    None when the checkout's commit hooks are on; otherwise one line naming
+    the cause found and the step that repairs it: for the hooks path, the
+    setup step that turns them on (setup, or dev-setup where a repository
+    carries no setup script) and the git command it runs; for a missing hook,
+    restoring it; for a hook without its mode bit, making it executable.
+    Every agent route calls it before any work and refuses on a text.
+
+New form (the generated cell, joined): request: a checkout's root; answer: none when its commit hooks are on, otherwise one refusal line naming the cause found and the step that repairs it
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "hooks_refusal(root) -> None \| refusal text." | S | a binding name: docstring prose outside the body; the call's signature; the form keeps its request and answer in words |
+| "None when the checkout's commit hooks are on;" | B | M, LLR-340: "returns no refusal only when the resolved hooks directory is the hooks directory at the top of the checkout or of the primary checkout and both commit hooks can run" |
+| "otherwise one line naming the cause found and the step that repairs it:" | B | M, LLR-340: "otherwise it returns a refusal naming the detected cause and its repair" |
+| "for the hooks path, the setup step that turns them on" | B | M, LLR-340: "activation for an unsuitable hooks path or unavailable Git answer" |
+| "(setup, or dev-setup where a repository carries no setup script) and the git command it runs;" | B | A-T, LLR-340 gains "naming the setup step that turns the hooks on, or the developer setup where a repository carries no setup step, and the Git command both run"; driven by `tests/test_commit_hooks.py::test_unset_hooks_path_is_not_on`; `tests/test_commit_hooks.py::test_another_directory_is_not_on`; both assert the setup script, the developer setup and the Git command in the refusal (tagged by TC-370); the repair's wording is the kind slice 2's ruling granted as a docstring exception, but a test its case names drives it, so it is stated |
+| "for a missing hook, restoring it;" | B | M, LLR-340: "restoration for a missing hook" |
+| "for a hook without its mode bit, making it executable." | B | M, LLR-340: "executable-mode repair for an unrunnable hook" |
+| "Every agent route calls it before any work and refuses on a text." | B | M, LLR-340: "Each route applies that result before it creates route-specific work" |
+
+### 3.2 Group 2's rows and cases
+
+**LLR-140** (MEANING; detail 4,133 to 4,268 characters: over 2,000). Gains: the
+branch is cut **at the claim commit** before trunk advances (IF-080); the
+operator's notes file is never among the files the claim's move relinks, so the
+claim neither rewrites it nor refuses over an edit to it (IF-080); a finished
+branch whose claimed spec landed in no terminal directory, or in more than one,
+names no outcome and is refused, nothing merged (IF-093's merge-slot clause,
+the slot being this CMP-008 row's); the refresh and the merge queue check at the
+tier given, else the full gate checks, and the merge queue takes every finished
+claimed branch in turn (IF-154); the integrator never pushes (IF-080).
+**Corrected to the code (MEANING):** the window audit's allowed set lacked the
+id watermark, which the code admits (a trunk commit raising the mark is not
+flagged). **CLARITY cuts:** "cheapest first" (a rationale for the ladder's
+order), "under that helper's isolation and install contract" (a statement about
+another row: the bookkeeping commit's contract is LLR-151's), "so it passes its
+own floor" (a rationale), "it is what the closing session did" (a rationale),
+and the trailer's rationale ("the trailer's writer is best-effort, so a stamp
+the evidence outruns is a missed stamp rather than a forgery, and understating
+cannot buy a merge the round files do not already buy"). Parent: SR-156, which
+names no audit set, notes file, push or tier default; nothing it states is
+narrowed. Clause to test (TC-132: `tests/test_integrate.py`,
+`tests/test_integrate_admission.py`, `tests/test_integrate_station.py` and
+`tests/test_integrate_record_checks.py` module-tagged, the blessing node in its
+evidence, and four tests gaining its tag; TC-205's verdict-record nodes; TC-317's
+and TC-370's guard and floor nodes):
+
+| Clause | Test |
+|---|---|
+| with the guard enabled, a claim off the dispatcher's route meets the guard's refusal first | `tests/test_coordinator_guard.py::test_the_crossing_replys_claim_refuses_with_no_hook_run`; `tests/test_coordinator_guard.py::test_only_the_claim_consults_the_guard_so_close_out_passes` (TC-317) |
+| with the guard off, no refusal | `tests/test_coordinator_guard.py::test_off_means_off_claims_pass_and_hooks_do_nothing` (TC-317) |
+| the live dispatcher's route (holding the dispatch lock) is not guarded | `tests/test_coordinator_guard.py::test_the_live_dispatchers_claim_route_is_untouched` (TC-317) |
+| no coordinator lease | `tests/test_coordinator_guard.py::test_with_no_lease_held_a_claim_refuses_naming_the_take` (gains TC-132's tag) |
+| a caller other than the lease holder | `tests/test_coordinator_guard.py::test_a_non_holders_claim_refuses_naming_the_holder_and_the_release` (gains TC-132's tag) |
+| a latched or threshold-crossing holder | `tests/test_coordinator_guard.py::test_the_crossing_replys_claim_refuses_via_the_pre_tool_use_reading`; `tests/test_coordinator_guard.py::test_the_crossing_replys_claim_refuses_with_no_hook_run` (TC-317) |
+| the ladder runs before anything is written: a tracked pause | `tests/test_integrate.py::test_claim_refuses_while_the_tracked_pause_is_present` |
+| an existing branch that is not an abandoned claim | `tests/test_integrate.py::test_claim_refuses_when_the_branch_already_exists`; `tests/test_integrate.py::test_a_crashed_claim_leaves_an_orphan_branch_the_next_claim_re_cuts` (the abandoned claim is re-cut) |
+| an unsafe branch name | `tests/test_integrate.py::test_claim_refuses_a_branch_name_that_is_not_a_flat_claim_dir` |
+| a queued spec that is not exactly one file with readable frontmatter | `tests/test_integrate.py::test_the_claim_refuses_a_queued_spec_that_is_not_one_file_with_readable_frontmatter` (new: no test drove the rung through the claim; none, two and no frontmatter) |
+| a spec reference that does not resolve | `tests/test_integrate.py::test_claim_refuses_a_specref_that_does_not_resolve` |
+| the id in the status page's hand-authored prose | `tests/test_integrate.py::test_claim_refuses_when_status_md_hand_prose_names_the_claimed_id` |
+| an id off the ready frontier | `tests/test_integrate.py::test_claim_refuses_a_wi_that_is_not_on_the_ready_frontier` |
+| the claim's trunk commit goes through the shared bookkeeping commit | `tests/test_integrate.py::test_claim_moves_the_spec_commits_the_trunk_and_cuts_the_branch` (the bookkeeping subject) |
+| scoped to the spec's link-aware move into the branch's active directory, every file it relinks and the regeneration's writes | `tests/test_integrate.py::test_claim_runs_the_link_aware_move_ritual`; `tests/test_integrate.py::test_claim_moves_the_spec_commits_the_trunk_and_cuts_the_branch` |
+| a dirty path in that scope refuses by name before any write | `tests/test_integrate.py::test_claim_refuses_a_dirty_path_it_must_write` |
+| the branch is cut at the claim commit (new: "at the claim commit") | `tests/test_integrate.py::test_claim_moves_the_spec_commits_the_trunk_and_cuts_the_branch` (branch tip equals the claim commit) |
+| before trunk advances | `tests/test_bookkeeping.py::test_a_drift_after_the_branch_cut_leaves_a_claim_the_next_one_re_cuts` (gains TC-132's tag: the cut branch exists while trunk did not advance) |
+| the operator's notes file is never relinked, rewritten or a reason to refuse (new) | `tests/test_bookkeeping.py::test_the_claim_never_rewrites_a_dirty_operator_scratchpad_naming_its_spec` (gains TC-132's tag) |
+| a claimed branch is finished when its tip holds no spec in its active directory | `tests/test_integrate.py::test_finished_is_the_move_to_complete_not_a_state_file` |
+| a finished branch naming no outcome or two is refused, nothing merged (new) | `tests/test_integrate_admission.py::test_a_close_into_an_OPEN_folder_names_no_outcome_at_all`; `tests/test_integrate_admission.py::test_a_claimed_spec_that_landed_TWICE_names_no_outcome_either`; `tests/test_integrate_admission.py::test_a_claimed_spec_that_landed_nowhere_names_no_outcome` |
+| integrating merges without fast-forward and without committing, folding the trunk step in | `tests/test_integrate_station.py::test_the_refresh_merges_trunk_in_regenerates_checks_then_commits` |
+| the declared checks at the declared tier on the composed tree | `tests/test_integrate_station.py::test_claim_build_and_integrate_end_to_end`; `tests/test_integrate_station.py::test_the_checks_stage_key_reaches_check_py` |
+| independent steps run concurrently; read fail-closed: a nonzero exit or any skipped step refuses | `tests/test_integrate.py::test_the_landing_checks_run_every_step_concurrently_and_read_fail_closed` (new: no test drove the concurrency or the skip refusal); `tests/test_integrate_station.py::test_failing_landing_checks_commit_nothing_and_leave_the_branch_clean` (nonzero) |
+| the verdict gate at the declared review-rounds count | `tests/test_integrate_admission.py::test_verdict_is_not_required_at_review_policy_zero`; `tests/test_integrate_admission.py::test_a_required_verdict_absent_from_the_branch_refuses_by_name`; `tests/test_verdict_record.py::test_policy_two_requires_both_independent_verdicts` |
+| over the branch's own round files | `tests/test_verdict_record.py::test_a_logged_reviewer_round_naming_this_tree_clears_the_gate` |
+| a fresh full-lane round in either mode, or a final round only with retention on and the final reviewer persisted | `tests/test_verdict_record.py::test_a_final_round_clears_the_gate_only_with_both_dials_on`; `tests/test_verdict_record.py::test_in_persisted_mode_the_final_reviewers_resumed_round_clears_the_gate`; `tests/test_verdict_record.py::test_in_fresh_mode_a_resumed_full_round_still_holds_the_gate` |
+| its scope from the lane's recorded claim base to the reviewed commit | `tests/test_verdict_record.py::test_the_gate_range_survives_a_trunk_refresh`; `tests/test_verdict_record.py::test_with_no_base_nothing_is_judged_and_only_a_verdict_judges` |
+| a narrow round and a retained full round never admit | `tests/test_verdict_record.py::test_a_lane_with_only_narrow_rounds_does_not_clear_the_gate`; `tests/test_verdict_record.py::test_a_full_round_from_a_retained_session_does_not_clear_the_gate`; `tests/test_verdict_record.py::test_a_retained_full_round_never_clears_the_gate_in_persisted_mode` |
+| governed by tree identity: a verdict counts only while it names the current non-record tree; no ordering rule, no time comparison | `tests/test_verdict_record.py::test_a_round_that_judged_an_earlier_tree_does_not_count`; `tests/test_verdict_record.py::test_a_record_only_commit_after_the_round_leaves_it_governing`; `tests/test_integrate_station.py::test_the_mechanical_refresh_does_not_stale_a_good_verdict` |
+| an unreadable claim commit holds by name | `tests/test_verdict_record.py::test_a_lane_with_no_claim_commit_holds_and_names_it` |
+| a narrow-only lane never clears | `tests/test_verdict_record.py::test_a_lane_with_only_narrow_rounds_does_not_clear_the_gate` |
+| a phase whose latest round is invalid holds by name | `tests/test_verdict_record.py::test_a_partial_or_refusable_round_file_does_not_clear_the_gate` |
+| an adjudication lane's owing a verdict is the dial, read through the scheduler's one function | `tests/test_verdict_record.py::test_the_dial_decides_when_an_adjudication_owes_a_round`; `tests/test_verdict_record.py::test_a_committing_adjudication_schedules_its_round_under_the_dial`; `tests/test_verdict_record.py::test_an_adjudication_lane_owing_no_round_merges_with_no_verdict_file` |
+| over the same input: one declared precedence, terminal first | `tests/test_verdict_record.py::test_the_scheduler_and_the_gate_read_one_spec_copy` |
+| the trailer: the newest at the tree under judgement | `tests/test_verdict_record.py::test_the_newest_trailer_at_a_tree_governs_the_cross_check` |
+| refusing on a differing verdict word | `tests/test_verdict_record.py::test_a_trailer_contradicting_the_rounds_refuses` |
+| or a round count above the evidence | `tests/test_verdict_record.py::test_a_trailer_OVERSTATING_the_governing_round_count_refuses` |
+| never on one below it | `tests/test_verdict_record.py::test_a_trailer_UNDERSTATING_the_governing_round_count_does_not` |
+| a passing branch advances trunk fast-forward only and is deleted | `tests/test_integrate_station.py::test_claim_build_and_integrate_end_to_end` |
+| a failing candidate is parked | `tests/test_integrate_station.py::test_failing_landing_checks_commit_nothing_and_leave_the_branch_clean` |
+| the audit: first-parent non-merge commits since the base; a path outside the allowed set flags its commit | `tests/test_integrate_admission.py::test_audit_flags_a_non_merge_trunk_commit_touching_product_paths`; `tests/test_integrate_admission.py::test_audit_allows_product_changes_that_arrive_by_a_no_ff_merge` |
+| allowed: the work registry, the fragments, the log | `tests/test_integrate_admission.py::test_audit_passes_a_window_of_bookkeeping_commits_only` |
+| the id watermark (corrected) | `tests/test_integrate_admission.py::test_audit_passes_a_trunk_commit_raising_the_id_watermark` (new) |
+| the declared generated set | `tests/test_integrate_admission.py::test_audit_passes_a_trunk_commit_of_every_regen_output_under_the_shipped_list` |
+| a missing stack profile or an empty product test declaration refuses the merge | `tests/test_integrate_admission.py::test_an_absent_stack_ini_is_a_refusal`; `tests/test_integrate_admission.py::test_a_declared_but_empty_test_command_is_a_refusal`; `tests/test_integrate_station.py::test_integrate_refuses_and_holds_the_trunk_when_the_checks_are_undeclared` |
+| failing checks stop the queue rather than composing past it | `tests/test_integrate.py::test_a_refused_branch_stops_the_queue_before_the_next` (new: no test drove the stop) |
+| the commit-floor refusal precedes the guard and the dispatch lock | `tests/test_hooks_on_routes.py::test_the_hooks_refusal_comes_before_the_coordinator_guards`; `tests/test_hooks_on_routes.py::test_claim_refuses_a_hookless_checkout_first` (TC-370) |
+| the command line runs one command against the root given, or the working directory | `tests/test_integrate.py::test_the_command_line_runs_each_command_at_its_root_with_its_defaults` (new); `tests/test_integrate_station.py::test_integrate_is_a_noop_when_no_claimed_branch_has_finished` |
+| a claim (one id and a branch) | `tests/test_integrate.py::test_a_multi_item_claim_refuses_before_any_state_change` |
+| a refresh at the tier given, else the full gate checks (new: the default) | `tests/test_integrate.py::test_the_command_line_runs_each_command_at_its_root_with_its_defaults` (new); `tests/test_integrate_station.py::test_the_refresh_cli_is_the_lane_side_entry_point` |
+| record checks (a branch and the commit check set) | `tests/test_integrate_record_checks.py::test_the_record_checks_cli_is_the_route_a_builder_calls` |
+| integrate: every finished claimed branch in turn (new) | `tests/test_integrate_station.py::test_the_pessimistic_sequence_runs_when_a_lane_loses_the_race` (two branches, one run); `tests/test_integrate.py::test_a_refused_branch_stops_the_queue_before_the_next` (the control: both, then the audit) |
+| at the tier given, else the full gate checks (new) | `tests/test_integrate.py::test_the_command_line_runs_each_command_at_its_root_with_its_defaults` (new) |
+| the Done-when hold | `tests/test_done_when_blessing.py::test_an_edit_with_no_verdict_holds_the_dispatch_and_the_close` |
+| the audit (the window's base) | `tests/test_integrate.py::test_the_command_line_runs_each_command_at_its_root_with_its_defaults` (new) |
+| each, refusing, prints the reason and exits nonzero | `tests/test_integrate.py::test_claim_refuses_while_the_tracked_pause_is_present` (claim); `tests/test_integrate_station.py::test_the_refresh_cli_is_the_lane_side_entry_point` (refresh); `tests/test_integrate_record_checks.py::test_the_record_checks_cli_is_the_route_a_builder_calls` (record checks); `tests/test_integrate_station.py::test_integrate_refuses_and_holds_the_trunk_when_the_checks_are_undeclared` (integrate); `tests/test_done_when_blessing.py::test_an_edit_with_no_verdict_holds_the_dispatch_and_the_close` (the hold); `tests/test_integrate_admission.py::test_audit_flags_a_non_merge_trunk_commit_touching_product_paths` (the audit) |
+| the integrator never pushes (new) | `tests/test_bookkeeping.py::test_the_integrator_never_pushes` (new, tagged TC-132: no git invocation in the integrator or a kit module it imports names the push subcommand) |
+
+**LLR-137** (MEANING; detail 1,361 to 1,470). Gains: a bare anchor, a URL and a
+root-absolute target are left as written when a fragment's links are rebased
+(IF-156); the step runs against the repository root it is given, else the
+working directory (IF-155). **Corrected (MEANING):** "1 on any failure" read a
+command line the parser refuses as exit 1, while it exits 2; the row now says 2
+for that and 1 for any other failure (IF-081's "only two letters" is X).
+**CLARITY cuts:** "The artifact-regen half is LLR-142." (a statement about
+another row) and "since it can move the log the generators read" (a rationale;
+the order itself stays, driven). Parents SR-170 and SR-173 state neither exit
+codes nor link forms; nothing is narrowed. Clause to test (TC-130: the
+function-tagged nodes of `tests/test_trunk_step.py` and
+`tests/test_rule_sync.py`):
+
+| Clause | Test |
+|---|---|
+| compiles the fragments into the log through the log's shared appender | `tests/test_trunk_step.py::test_fragments_are_appended_through_the_shared_log_appender` |
+| in the order of the adding commits, oldest first | `tests/test_trunk_step.py::test_fragments_compile_in_git_order_and_are_deleted` |
+| the file name breaking a tie | `tests/test_trunk_step.py::test_fragments_added_by_one_commit_fold_in_file_name_order` |
+| every fragment validated first: its name shape | `tests/test_trunk_step.py::test_one_bad_fragment_blocks_the_whole_batch` |
+| an opening second-level heading | `tests/test_trunk_step.py::test_missing_heading_is_rejected` |
+| a reserved section heading refused | `tests/test_trunk_step.py::test_reserved_section_headings_are_rejected` |
+| an adding commit required on the checked-out history | `tests/test_trunk_step.py::test_uncommitted_fragment_is_a_loud_error` |
+| or, while a merge is composed, on the branch being merged | `tests/test_trunk_step.py::test_a_merge_staged_fragment_compiles_from_merge_head_history` |
+| relative links rebased from the fragment directory to the log's | `tests/test_trunk_step.py::test_relative_links_are_rebased_out_of_log_d`; `tests/test_rule_sync.py::test_the_fragment_link_rebase_is_the_spec_moves` |
+| a bare anchor, a URL and a root-absolute target left as written (new) | `tests/test_trunk_step.py::test_relative_links_are_rebased_out_of_log_d`; `tests/test_rule_sync.py::test_the_fragment_link_rebase_is_the_spec_moves` |
+| fragments deleted after the append | `tests/test_trunk_step.py::test_fragments_compile_in_git_order_and_are_deleted` |
+| all-or-nothing on any validation error, the log unchanged and every fragment in place | `tests/test_trunk_step.py::test_one_bad_fragment_blocks_the_whole_batch`; `tests/test_trunk_step.py::test_uncommitted_fragment_is_a_loud_error` |
+| dotfiles and the directory's readme are not fragments and never removed | `tests/test_trunk_step.py::test_fragments_compile_in_git_order_and_are_deleted` (the dotfile stays); `tests/test_trunk_step.py::test_the_directorys_readme_is_its_declaration_home_not_a_fragment` |
+| never commits; the caller owns the commit | `tests/test_trunk_step.py::test_the_log_compile_never_commits_the_caller_owns_the_commit` |
+| a fragment-free run is a clean idempotent no-op | `tests/test_trunk_step.py::test_no_fragments_is_a_clean_idempotent_noop`; `tests/test_trunk_step.py::test_second_run_is_idempotent` |
+| runs against the root given, else the working directory (new) | `tests/test_trunk_step.py::test_given_no_root_the_step_runs_in_the_working_directory` (new) |
+| asked for the compile, the regeneration or neither (both, compile first), runs exactly those | `tests/test_trunk_step.py::test_the_step_runs_the_operations_it_is_asked_for_compile_first` |
+| a dry run prints each selected operation's plan and writes nothing | `tests/test_trunk_step.py::test_dry_run_plans_both_operations_without_writing` |
+| exits 0 when every selected operation finished or found nothing to do | `tests/test_trunk_step.py::test_no_fragments_is_a_clean_idempotent_noop`; `tests/test_trunk_step.py::test_dry_run_plans_both_operations_without_writing` |
+| 2 on a command line it cannot parse (corrected) | `tests/test_trunk_step.py::test_a_command_line_the_step_cannot_parse_exits_2` (new) |
+| 1 on any other failure, naming the fragment or generator on the error stream | `tests/test_trunk_step.py::test_uncommitted_fragment_is_a_loud_error` (fragment); `tests/test_trunk_step.py::test_regen_fails_loudly_on_a_broken_generator` (generator) |
+| a failed compile stops the step before the regeneration | `tests/test_trunk_step.py::test_the_step_runs_the_operations_it_is_asked_for_compile_first` |
+
+**LLR-358** (CLARITY; detail 1,201 to 1,303). Gains: the refusal for a
+current-side carrier it cannot read or parse **names the carrier** (IF-308's
+"naming it"); a row absent from a comparison tree counts as moved against it
+(IF-308's "an absent row counting as a value"). Parent SR-246 states the refusal
+and "an absent comparison-side registry as no rows that make every current-side
+status moved"; an absent row is the same rule at row grain, so nothing is
+narrowed. Clause to test (TC-397: the function-tagged nodes of
+`tests/test_parent_first.py` and `tests/test_parent_first_git.py`):
+
+| Clause | Test |
+|---|---|
+| once any spine carrier changes, reads the four tiers at both trees | `tests/test_parent_first_git.py::test_a_commit_touching_no_registry_is_not_read`; `tests/test_parent_first_git.py::test_staging_an_accepted_child_under_a_drafted_parent_is_refused` |
+| from the first listed carrier among TOML and legacy forms | `tests/test_parent_first.py::test_when_both_carriers_of_a_tier_exist_the_first_listed_decides`; `tests/test_parent_first_git.py::test_a_legacy_csv_carrier_is_judged_like_toml` |
+| a finding only when the child or parent status moved against at least one parent | `tests/test_parent_first.py::test_a_child_design_row_is_refused_at_the_commit_only_where_a_status_moved`; `tests/test_parent_first_git.py::test_demoting_a_parent_under_an_accepted_child_is_refused`; `tests/test_parent_first_git.py::test_a_commit_moving_neither_row_passes_over_a_standing_case` |
+| prefixes "the index:" and "commit <sha10>:" | `tests/test_parent_first_git.py::test_each_line_names_its_tree_before_the_relationship` |
+| a refusal when it cannot list the difference | `tests/test_parent_first.py::test_a_diff_git_cannot_produce_is_a_refusal_not_a_skip` |
+| a refusal naming the carrier it cannot read or parse on the current side (new: the naming) | `tests/test_parent_first.py::test_a_commit_side_registry_that_cannot_be_read_or_does_not_parse_is_refused_by_name` |
+| an unreadable or unparseable comparison-side carrier counts every status moved | `tests/test_parent_first.py::test_a_parent_side_that_does_not_parse_counts_every_status_as_moved`; `tests/test_parent_first.py::test_an_unreadable_parent_side_counts_every_status_as_moved` |
+| an absent current-side carrier is no rows | `tests/test_parent_first.py::test_a_tier_absent_on_the_commit_side_supplies_no_rows` |
+| an absent comparison-side carrier is no rows, every current-side status moved | `tests/test_parent_first_git.py::test_a_registry_added_with_a_violation_is_refused` |
+| a row absent from a comparison tree counts as moved (new) | `tests/test_parent_first.py::test_a_row_absent_from_a_comparison_tree_counts_as_moved_against_it` (new) |
+| no refusal for a true first commit | `tests/test_parent_first_git.py::test_the_first_commit_is_not_judged`; `tests/test_parent_first_git.py::test_a_root_commit_is_not_judged` |
+| nor for a tree changing no spine carrier | `tests/test_parent_first_git.py::test_a_commit_touching_no_registry_is_not_read` |
+| nor for a commit moving neither status | `tests/test_parent_first_git.py::test_a_commit_moving_neither_row_passes_over_a_standing_case` |
+| the staged check: against the current parent and the merge parent | `tests/test_parent_first_git.py::test_a_merge_assembling_a_violation_from_two_sides_is_refused`; `tests/test_parent_first_git.py::test_a_merge_bringing_a_standing_case_to_the_other_side_is_refused` |
+| the lane-commit walk: every lane commit against every parent | `tests/test_parent_first.py::test_the_rule_rides_the_lane_commit_walk`; `tests/test_parent_first_git.py::test_a_lane_merge_commit_is_judged_against_every_parent`; `tests/test_parent_first_git.py::test_a_no_verify_lane_commit_with_a_violation_is_refused_at_the_slot` |
+| the pre-commit hook runs the staged judgement as a commit step | `tests/test_parent_first.py::test_the_pre_commit_hook_runs_the_parent_first_step` |
+
+**LLR-340** (CLARITY; detail 588 to 797). Gains IF-246's clause from group 4's package (a session launch refused for its hooks releases its retained session's lease), applied here so that the row is amended in one commit, and: the activation repair names
+the setup step that turns the hooks on, or the developer setup where a
+repository carries no setup step, and the Git command both run (IF-297; the
+existing tests assert all three in the refusal). Parent SR-240 states the
+refusal and its repair; nothing is narrowed. Clause to test (TC-370):
+
+| Clause | Test |
+|---|---|
+| no refusal only when the resolved hooks directory is the top's of the checkout or the primary checkout and both hooks can run | `tests/test_commit_hooks.py::test_a_relative_githooks_is_on`; `tests/test_commit_hooks.py::test_an_absolute_githooks_is_on`; `tests/test_commit_hooks.py::test_a_linked_worktree_is_on_with_a_tracked_relative_githooks` |
+| otherwise a refusal naming the cause and its repair: activation for an unsuitable hooks path | `tests/test_commit_hooks.py::test_unset_hooks_path_is_not_on`; `tests/test_commit_hooks.py::test_another_directory_is_not_on` |
+| or an unavailable Git answer | `tests/test_commit_hooks.py::test_an_unanswering_git_is_not_on` |
+| the activation naming the setup step, the developer setup where there is none, and the Git command (new) | `tests/test_commit_hooks.py::test_unset_hooks_path_is_not_on`; `tests/test_commit_hooks.py::test_another_directory_is_not_on` |
+| restoration for a missing hook | `tests/test_commit_hooks.py::test_a_missing_hook_is_not_on` |
+| executable-mode repair for an unrunnable hook | `tests/test_commit_hooks.py::test_a_non_executable_hook_is_not_on` (POSIX only: skipped on Windows, where git runs a hook with no mode bit) |
+| each route applies the result before route-specific work | `tests/test_hooks_on_census.py::test_each_route_calls_the_check_first`; the `tests/test_hooks_on_routes.py` route nodes TC-370 names |
+| a session launch distinguishes this refusal from a blackout refusal | `tests/test_hooks_on_routes.py::test_through_blackout_does_not_wait_out_a_hooks_refusal` |
+| a session launch so refused releases its retained session's lease (new: IF-246's clause, group 4's, applied in this commit so that LLR-340 is amended once) | `tests/test_hooks_on_routes.py::test_act_refuses_a_hookless_checkout` (asserts the kept session's lease released) |
+
+**Cases amended** (text only, each `Accepted`):
+
+- **TC-130** (LLR-137), rewritten whole: it stated three clauses ("Run the
+  trunk-step suite: ...") and an expected naming two ids. Its method now states
+  each LLR-137 clause its tests drive, the two new ones and the corrected exit
+  code included; its expected the contract (method 239 to 1,471, expected 67 to
+  402).
+- **TC-132** (LLR-140; it also verifies LLR-207, group 6's row), four targeted
+  edits: the claim refusals gain the queued-spec rung and the guard's refusal
+  first; the claim cuts the branch at the claim commit before trunk advances and
+  leaves the operator's notes untouched; a branch naming no outcome or two is
+  refused; the landing checks run concurrently and refuse a nonzero exit or a
+  skipped step; the queue takes every finished branch and stops at a refused one;
+  the audit passes a raised id watermark; the command line's root and tier
+  defaults; and no git invocation pushes. "a --no-ff merge commit" is scrubbed to
+  "a no-fast-forward merge commit" (method 1,300 to 2,169; expected unchanged).
+- **TC-370** (LLR-340; it also verifies LLR-300, group 1's row), two targeted
+  edits: the activation names the setup step, the developer setup and the Git
+  command; and, from group 4's package, a session launch refused for its hooks
+  releases its retained session's lease, in the method and the expected
+  (method 890 to 1,047, expected 432 to 472).
+- **TC-397** (LLR-358): the method gains a row absent from the comparison tree;
+  the expected gains the registry named in a current-side refusal and the absent
+  row judged as moved (method 524 to 563, expected 774 to 873).
+
+No case states a clause another row owns.
+
+The constraining row this group does **not** amend: **LLR-056** (IF-093,
+IF-094): every clause of the two bodies is F, S, C, M, E or D7, or A in LLR-140
+(the merge slot's refusal), which owns it.
+
+### 3.3 Group 2's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the claim reads past an id with no queued spec | `test_the_claim_refuses_a_queued_spec_that_is_not_one_file_with_readable_frontmatter[none]` | `AttributeError: 'NoneType' object has no attribute 'read_text'` | 1 failed in 2.07s |
+| the one lookup takes the first of two queued specs | `test_the_claim_refuses_a_queued_spec_that_is_not_one_file_with_readable_frontmatter[two]` | `assert '2 queued specs carry WI-401' in 'integrate: WARNING - WI-401 (docs/work/queued/WI-401-copy.md) declares no Done-when; its reviewer has no chec` | 1 failed in 3.00s |
+| a spec with no frontmatter reads as an empty one | `test_the_claim_refuses_a_queued_spec_that_is_not_one_file_with_readable_frontmatter[no-frontmatter]` | `AssertionError: assert 'no +++ frontmatter' in 'integrate: REFUSED - WI-401 carries no SpecRef - an open WI without one fails R-E under --strict on ev` | 1 failed in 2.42s |
+| the refresh's default tier is smoke | `test_the_command_line_runs_each_command_at_its_root_with_its_defaults` | `AssertionError: assert [('refresh', ...), 'abc1234')] == [('refresh', ...), 'abc1234')]` | 1 failed in 0.27s |
+| the merge queue's default tier is smoke | `test_the_command_line_runs_each_command_at_its_root_with_its_defaults` | `AssertionError: assert [('refresh', ...), 'abc1234')] == [('refresh', ...), 'abc1234')]` | 1 failed in 0.30s |
+| the integrator's default root is the documentation directory | `test_the_command_line_runs_each_command_at_its_root_with_its_defaults` | `AssertionError: assert [('refresh', ...), 'abc1234')] == [('refresh', ...), 'abc1234')]` | 1 failed in 0.37s |
+| the landing checks run their steps one at a time | `test_the_landing_checks_run_every_step_concurrently_and_read_fail_closed` | `AssertionError: ['python', 'D:\\rt1025\\bt\\brk6\\test_the_landing_checks_run_ev0\\check.py', '--tier', 'smoke', '--trunk-lane']` | 1 failed in 0.28s |
+| a skipped landing step passes | `test_the_landing_checks_run_every_step_concurrently_and_read_fail_closed` | `AssertionError: checks PASS (1 steps, tier smoke)` | 1 failed in 0.33s |
+| a refused branch is passed over and the queue goes on | `test_a_refused_branch_stops_the_queue_before_the_next` | `AssertionError: assert 0 == 1` | 1 failed in 0.97s |
+| the audit flags a commit raising the id watermark | `test_audit_passes_a_trunk_commit_raising_the_id_watermark` | `AssertionError: assert 1 == 0` | 1 failed in 2.85s |
+| the claim's branch cut pushes | `test_the_integrator_never_pushes` | `AssertionError: assert ['integrate.py:904'] == []` | 1 failed in 0.68s |
+| the trunk step's default root is the documentation directory | `test_given_no_root_the_step_runs_in_the_working_directory` | `AssertionError: assert 'WI-16-here.md' in 'trunk_step: compile-log — 0 fragments; nothing to do.\n'` | 1 failed in 1.36s |
+| an unknown option is passed over rather than refused | `test_a_command_line_the_step_cannot_parse_exits_2` | `Failed: DID NOT RAISE SystemExit` | 1 failed in 1.37s |
+| a row the comparison tree lacks reads as unmoved | `test_a_row_absent_from_a_comparison_tree_counts_as_moved_against_it` | `AssertionError: assert [] == ['the index: ...1 to Drafted']` | 1 failed in 0.25s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 2 commit" -->
+
+### 3.4 Group 2's items for the coordinator
+
+- **D7 proposed** (kept as docstring prose outside the body, "pending the
+  coordinator's ruling"):
+  - IF-093, "no call into a service, no write" (importing the vocabulary):
+    purity, the kind granted for slice 2's IF-199 and slice 3's IF-056 and
+    IF-314 import clauses; no consumer observes it and no test drives it.
+    Checked true: the station module's top level is imports (the standard
+    library and the package's configuration module, whose own top level imports
+    the standard library and the ladder module), an enum class, a read-only
+    mapping, string constants and one compiled pattern; the configuration and
+    ladder modules' top levels are constants and compiled patterns; reading
+    either constant calls nothing.
+  - IF-308, "and writes nothing": purity, the kind granted for slice 3's IF-091
+    ("Each reads git and writes nothing"), whose readers this judgement shares.
+    Checked true: the closure is git's changed-name listing, revision parsing,
+    the commit-object read of the parents (cat-file), the registry blob reads
+    through the carrier (show, ls-tree; the readers slice 3 traced for IF-091),
+    the pure parent-first rule and its line renderer; nothing writes, renames,
+    removes, creates a directory or starts a process other than those reads.
+- **X (false of the code, dropped)**:
+  - IF-080, "a non-ordinary spec": the claim refuses no spec for its safety
+    class; the arm was deleted when admission became the dispatcher's (LLR-151
+    states it: "the claim no longer refuses a work item whose safety class is
+    not ordinary"), and `tests/test_integrate.py::test_a_spine_claim_succeeds_on_an_idle_station`
+    claims a spine row.
+  - IF-080, "onto a candidate worktree": the integrator holds no candidate
+    worktree; the refresh composes in the lane's worktree and the slot merges
+    onto trunk in the trunk checkout.
+  - IF-080, "The trunk only ever moves inside the slot": the claim advances
+    trunk by its bookkeeping commit outside the slot, under the dispatch lock;
+    only the advance onto a branch and the intake mint after it run inside the
+    slot.
+  - IF-081, "and there are only two letters in it": a command line the parser
+    refuses exits 2; LLR-137 is corrected to say so (MEANING) and a new test
+    drives it.
+  - IF-308, "Reads two trees": a staged commit during a merge reads three trees,
+    and a merge commit is read with each of its parents.
+- **MEANING corrections to the code** (each driven by a new test): LLR-140's
+  audit set gains the id watermark; LLR-137's exit clause gains 2 for a command
+  line it cannot parse.
+- **CLARITY cuts made** (seven): LLR-140's "cheapest first", "under that
+  helper's isolation and install contract", "so it passes its own floor", "it
+  is what the closing session did" and the trailer's best-effort rationale;
+  LLR-137's "The artifact-regen half is LLR-142." and "since it can move the log
+  the generators read".
+- **Obligations brought back**: none. **SR amendments needed**: none (no clause
+  written narrows SR-156, SR-170, SR-173, SR-246 or SR-240).
+- **E rows quoted, not touched**: LLR-142 (the regeneration's halt), LLR-151
+  (single-id claim input; the queue's restriction), LLR-181 (the package imports
+  no sibling), LLR-182 (the outcome vocabulary's two failures), LLR-207 (the
+  record-checks route, the one producer), LLR-307 (the unreadable staged change
+  set), LLR-309 (the Done-when holds), LLR-357 (the parent-first finding and its
+  rendered remedy), LLR-368 (the expected-failure mark), LLR-058 (importing the
+  scheduler runs nothing). LLR-151, LLR-181, LLR-182 and LLR-207 name code; a
+  slice that amends one must scrub it.
+- **Shared cases**: TC-132 also verifies LLR-207 (group 6) and TC-370 also
+  verifies LLR-300 (group 1); this group's edits to both are targeted
+  substrings, to be merged with any edit those groups make. TC-132's remaining
+  "a record-checks operation" names the command (LLR-207's part, left to group
+  5's scrub).
+- **Tags crossing cases**: four existing tests gain TC-132's tag: two in
+  `tests/test_bookkeeping.py` (TC-145's module: the operator's notes and the
+  branch cut before trunk advances) and two in `tests/test_coordinator_guard.py`
+  (TC-316's: no lease, a caller other than the holder), since LLR-140's cases
+  named no test driving those clauses.
+- **New tests outside smoke**: four of the nine go in `tests/test_integrate.py`
+  and one in `tests/test_integrate_admission.py`, both in `SLOW_MODULES`; each is
+  in-process and fast. The two in-process queue and landing-check tests replace
+  the slot's lock and reads (and the checks' process), so no lock descriptor is
+  taken despite the module's note that `integrate()` runs only as a subprocess.
+- **Found, not fixed**:
+  - `integrate.py`'s module docstring, outside IF-080's body, says "Never
+    pushes; the trunk only ever moves inside the slot, to a branch whose own
+    checks passed on this exact tree"; its "only ever moves inside the slot" is
+    the X above. Left.
+  - LLR-144 (no constraining link) says the merge reads "any open folder=
+    handback"; since every outcome became terminal, a close into an open folder
+    names no outcome and the merge refuses it (LLR-140's new clause). LLR-145
+    says "Every inbound link whose target resolves to the vacated path is
+    redirected"; the move skips the operator's notes file
+    (`tests/test_spec_move.py::test_the_operators_scratchpad_is_never_planned_or_rewritten`).
+    LLR-182 says the outcome module "imports nothing"; it imports the standard
+    library and the package's configuration module.
+  - IF-308's old cell named a third call (`parent_first_tiers(root, prefix)`,
+    the registries alone, which the act derivation reads) that its body never
+    stated; the new form states it, so the cell keeps what it promised.
+  - The drop-box directory also holds the retirement records' subdirectory
+    (IF-257's), a third writer of the directory, outside the fragment set the
+    compile reads; IF-168's form speaks of fragments.
+  - `tests/test_bookkeeping.py::test_the_integrator_never_pushes` is a census of
+    literal git words in the integrator and the kit modules it imports
+    directly; a push built from a variable argument list, or in a module
+    reached only indirectly, is outside it.
+- **Pins**: none found. No test pins these bodies' prose or a source line of
+  the changed files, and no test copies the live registry and edits one of
+  these cells. `integrate.py` and `trunk_step.py` build `--help` from the module
+  docstring, so their contract paragraphs change for the RESYNC entry's
+  help-text sentence; the generated CLI and interface references move with the
+  trunk step's regeneration. `docs/log.d/README.md`'s contract comment has no
+  template twin (the scaffold lays only the directory's dotfile).
+  `tests/test_acceptance_record.py` asserts `landing_rules.py` carries
+  "Contracts: IF-308 " and "Contract IF-308:", both kept.
+- **The complexity ratchet** (found at the commit): the never-push census's
+  first helper measured cognitive complexity 19 against the ratchet's 15; it
+  is split into two small helpers (the string literals among a call's
+  arguments, and whether a word list carries the push subcommand), the census
+  unchanged; the test passes and still fails against its breakage (the row
+  above).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.
