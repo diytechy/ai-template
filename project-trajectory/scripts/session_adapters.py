@@ -68,11 +68,14 @@ LLR-347, LLR-348, LLR-352, LLR-353 and LLR-354.
 Reading the codex result removes its scratch file (pending the coordinator's
 ruling).
 
-Contract IF-266: retained-call compaction observations. `compaction(stream,
-env, session_id)` returns an empty mapping for other runners; codex returns
-`reported` (a compacted rollout entry), `prompts` (rollout request inputs)
-and `totals` (exec turn.completed running inputs). The keep operation owns
-differencing across calls and clears its baseline on a kit reset.
+Contract IF-266: request: a finished call's output stream, its launch
+    environment and its session id; answer: for the codex runner, whether that
+    session's rollout holds a compacted entry, the rollout's per-request prompt
+    input counts in request order and the running input totals of the stream's
+    completed turns; for any other runner, nothing
+
+The call is `compaction(stream, env, session_id)` on each runner's adapter. The
+keep operation differences the observations across calls (LLR-290).
 """
 
 import json

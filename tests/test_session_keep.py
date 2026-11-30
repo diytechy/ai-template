@@ -2054,6 +2054,57 @@ def test_codex_kit_reset_discards_prompt_comparison(tmp_path):
     assert out.metrics["compaction-source"] == ""
 
 
+def _codex_thread_rollout(thread, prompts):
+    # Inline token_count variants of the live rollout for one thread, in
+    # request order (`_codex_rollout` writes the recorded thread's).
+    home = Path(os.environ["CODEX_HOME"]) / "sessions"
+    home.mkdir(parents=True, exist_ok=True)
+    event = next(
+        json.loads(line)
+        for line in _fixture("codex-rollout.jsonl").splitlines()
+        if json.loads(line).get("payload", {}).get("type") == "token_count"
+    )
+    lines = []
+    for prompt in prompts:
+        event["payload"]["info"]["last_token_usage"]["input_tokens"] = prompt
+        lines.append(json.dumps(event))
+    (home / f"rollout-test-{thread}.jsonl").write_text(
+        "\n".join(lines), encoding="utf-8"
+    )
+
+
+def test_codex_a_minted_session_carries_no_compaction_from_the_one_it_replaces(
+    tmp_path,
+):
+    # The first session infers a compaction; the same-artifact reset then
+    # retires it, and the session minted in its place starts with no compacted
+    # flag, no source and no comparison baseline: its own rising requests,
+    # the last of them below the retired session's baseline, infer nothing.
+    cfg = keep.KeepConfig(context_reset_pct=50, reset_on_same_artifact=True)
+
+    def turn(wi, total, thread):
+        retained = _keep(tmp_path, cfg, family="OPENAI", wi=wi)
+        runner = _launch(_codex_total(total, thread))
+        return svc.act(_call(tmp_path, "OPENAI", retained, runner))
+
+    _codex_thread_rollout("old-thread", [35911])
+    turn("WI-1", 35911, "old-thread")
+    _codex_thread_rollout("old-thread", [35911, 15717])
+    out = turn("WI-2", 51628, "old-thread")
+    assert out.metrics["compaction-source"] == "inferred"
+    _codex_thread_rollout("new-thread", [10000, 12000, 14000])
+    out = turn("WI-1", 36000, "new-thread")
+    assert out.metrics["session-gen"] == 2
+    assert out.metrics["compacted"] is False
+    assert out.metrics["compaction-source"] == ""
+    record = keep.store_load(tmp_path, "OPENAI", "OPENAI-ROUTE")
+    assert record["session_id"] == "new-thread"
+    assert record["compacted"] is False
+    assert record["compaction_source"] == ""
+    assert record["rollout_requests"] == 3
+    assert record["request_prompt"] == 14000
+
+
 def test_codex_equal_prompt_is_not_compaction(tmp_path):
     _codex_rollout(tmp_path, [10000])
     _codex_turn(tmp_path, 10000)

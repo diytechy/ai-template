@@ -238,6 +238,19 @@ def test_an_auth_failure_on_a_first_mint_leaves_no_record(tmp_path, monkeypatch)
     assert sk._state(tmp_path, TOK) is None  # the lease-only record is gone
 
 
+def test_an_auth_failure_on_a_mint_reports_no_generation_and_no_reset_reason(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-267"""
+    _token_file(tmp_path, monkeypatch, text=PLAIN)
+    outcome = sk._adjudicate(
+        tmp_path, sk.ON, _auth_failed_stream(), code=1, account=TOK
+    )
+    assert not sk.svc.call_succeeded(outcome)
+    assert outcome.metrics["session-gen"] == ""
+    assert outcome.metrics["reset-reason"] == ""
+
+
 def test_another_failure_still_retires_the_session(tmp_path, monkeypatch):
     """Only the CLI's `authentication_failed` tag keeps the session: the
     2026-10-06 OAuth-refresh failure was tagged `server_error`, and that, like

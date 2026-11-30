@@ -1855,6 +1855,532 @@ restored in the same process):
   the live interface registry and edits IF-245's, IF-246's or IF-282's cell
   (`tests/test_accounts.py` names IF-245 in two comments only).
 
+## 5. Group 4: the keep-warm lease
+
+### 5.1 The bodies
+
+#### IF-272 (call, CMP-008; LLR-270) in `project-trajectory/scripts/session_keep.py`
+
+Old body:
+
+    `primary_out_dir(root)` returns the primary checkout's
+    `out/` directory: the parent of the git common directory when that
+    directory is named `.git`, else `root` itself (git unavailable, or not a
+    repository).
+
+New form (the generated cell, joined): request: a repository root; answer: the primary checkout's untracked output directory
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`primary_out_dir(root)`" | S | a binding name: docstring prose outside the body; the call's name and signature; kept as docstring prose |
+| "returns the primary checkout's `out/` directory:" | F | stays: the form; the answer; the directory is named by its class, the primary checkout's untracked output directory, not its path |
+| "the parent of the git common directory when that directory is named `.git`," | B | M, LLR-270: "The primary checkout's output directory is the untracked output directory in the parent of the git common directory when that directory is named .git" |
+| "else `root` itself (git unavailable, or not a repository)." | B | M, LLR-270: "and in the root given otherwise (git gives no answer, or the root is in no repository)" |
+
+#### IF-273 (call, CMP-008; LLR-270) in `project-trajectory/scripts/session_keep.py`
+
+Old body:
+
+    `dir_lock(directory, wait=10.0)` is an exclusive-file
+    context manager: it creates `directory`, holds `directory/.lock` (created
+    exclusively; one older than two minutes is stale and taken over), yields
+    `directory`, and raises StoreBusy when the lock stays held past `wait`.
+    The exclusive create is read once per attempt. Created, the lock is the
+    caller's. Refused as existing, it is held and the stale rule applies.
+    Refused as access denied (a `PermissionError`, which Windows returns
+    while a holder's delete of the lock is still running), it is held and
+    retried within `wait` like an existing lock. Any other refusal is raised
+    as itself, at once. So an attempt reads the lock as the caller's, as held
+    by an existing lock, or as held by an access refusal, and only the last
+    attempt's reading is kept: past `wait`, StoreBusy names the lock path
+    and, when the last create was refused as access denied, that refusal.
+
+New form (the generated cell, joined): request: a directory and a wait in seconds; answer: the directory, created and held under its exclusive lock file until the holder leaves; or a busy refusal naming the lock file, with the last create's access-denied refusal when there was one; or any other refusal of the lock file's create, as itself
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`dir_lock(directory, wait=10.0)`" | S | a binding name: docstring prose outside the body; the call's name, its signature and its default wait; kept as docstring prose |
+| "is an exclusive-file" | B | M, LLR-270: "The directory lock is the exclusive-file lock of a named runtime-store directory" |
+| "context manager:" | F | stays: the form; the answer's kind: the directory, held for the caller's block until it leaves |
+| "it creates `directory`," | B | M, LLR-270: "it creates the directory" |
+| "holds `directory/.lock` (created exclusively;" | B | M, LLR-270: "holds a lock file there created exclusively" |
+| "one older than two minutes is stale and taken over)," | B | M, LLR-270: "A lock file older than two minutes is stale and is taken over" |
+| "yields `directory`," | F | stays: the form; the answer: the directory |
+| "and raises StoreBusy when the lock stays held past `wait`." | B | M, LLR-270: "a lock still held when the wait ends is refused as busy" |
+| "The exclusive create is read once per attempt." | C | leaves the body; how one attempt is read; each reading the next clauses give is LLR-270's; kept as docstring prose |
+| "Created, the lock is the caller's." | B | M, LLR-270: "holds a lock file there created exclusively" |
+| "Refused as existing, it is held and the stale rule applies." | B | M, LLR-270: "A lock file older than two minutes is stale and is taken over; a younger one is held." |
+| "Refused as access denied" | B | M, LLR-270: "A create of the lock file refused as access denied reads as the lock held" |
+| "(a `PermissionError`, which Windows returns while a holder's delete of the lock is still running)," | C | leaves the body; the platform's reason for the refusal and the exception's name; kept as docstring prose |
+| "it is held and retried within `wait` like an existing lock." | B | M, LLR-270: "reads as the lock held and is retried within the wait, as an existing lock is" |
+| "Any other refusal is raised as itself, at once." | B | M, LLR-270: "any other refusal of the create is raised after one attempt" |
+| "So an attempt reads the lock as the caller's, as held by an existing lock, or as held by an access refusal, and only the last attempt's reading is kept:" | C | leaves the body; a summary of the three readings above; which refusal the busy refusal names is the next clause; kept as docstring prose |
+| "past `wait`, StoreBusy names the lock path and, when the last create was refused as access denied, that refusal." | B | M, LLR-270: "a lock still held when the wait ends is refused as busy, the refusal naming the lock file and, when the last create was refused as access denied, that refusal" |
+
+#### IF-247 (file, CMP-008; LLR-270, LLR-290) in `project-trajectory/scripts/session_keep.py`
+
+Old body:
+
+    the retained-session record, one JSON object per route and
+    account at `out/adjudicator/<FAMILY>-<hash of the route id, then a NUL and
+    the scope when not empty, then a NUL, `account=` and the account when not
+    empty>.json` under the primary checkout (the git common directory's
+    parent, else the root given); a loop review session (WI-887) has a scope,
+    the adjudicator none. Its identity is `family`, `route_id`, `account`
+    (WI-798: "" for the person's ambient login, else the declared account the
+    call's entry names) and, when not empty, `scope`, kept verbatim; a record
+    lacking `account` (written before accounts) or naming another reads as
+    not its own, so the next launch mints once; `session_id` is the
+    runner's own id, `generation` counts the sessions this route has minted,
+    `state` is `active`, `draining` or `retired`, `reset_reason` says why it
+    left `active`, `judged` lists the work items it has judged, `cli_version`
+    is the runner's `--version` when it was minted, `lease` is `{holder,
+    until}` while one call owns it, and `governing_hash`, `window`,
+    `occupancy`, `pct`, `started`, `last_used` and `last_used_epoch` record
+    what it was last seen under. Codex records also keep `input_total` and
+    `request_prompt` as comparison baselines, `compacted` and
+    `compaction_source` (reported, inferred or empty). A fresh generation has
+    no prior compaction or comparison baseline. A route's first covered call
+    writes a LEASE-ONLY record (`family`, `route_id`, `account` and `lease`, no session
+    yet) before it launches, so a second first call meets the lease; its
+    bookkeeping completes the record and its abandonment removes it.
+    Every read-modify-write holds the store lock
+    (`out/adjudicator/.lock`, created exclusively, stale after two minutes);
+    a record is written whole through its own temporary file and a replace; a
+    file that does not parse, or names another family, route, account or
+    scope, reads as no session. Beside a record lie its pending STORE MARKERS (WI-858),
+    `<record stem>.<hash of the publisher id>.mark`, one JSON object each,
+    written whole without the lock: `family`, `route_id`, `account`, `scope`,
+    `publisher`, `session_id`, `generation`, `published` and `kind`
+    (`bookkeep` with the call's `observation`, `release`, or `retire` with
+    its `reason`). A locked read applies and deletes them; a record can lag
+    them until then.
+
+New form (the generated cell, joined): the retained-session store, one JSON object per record, a record per family, route, account and scope, named by its family in capitals and a hash of its route id, its scope when not empty and its account when not empty; a record's identity is family, route_id, account (empty for the ambient login, else the entry's declared account) and, when not empty, scope, each verbatim; a lease-only record holds its identity and its lease, an object of holder and until, and nothing else; a first-call-retired record adds state (retired) and reset_reason; a full record adds session_id (the runner's own), generation, state (active, draining or retired), reset_reason, judged (work-item ids), cli_version (the runner's version), governing_hash and, optionally, the lease, started, window, occupancy, pct, last_used and last_used_epoch, and, for a codex session, rollout_requests, request_prompt (an integer or null), input_total, compacted and compaction_source (reported, inferred or empty); beside a record, its store markers, one JSON object each, named by the record's name and a hash of its publisher, holding family, route_id, account, scope, publisher, session_id, generation, published and kind: bookkeep with the call's observation, release, or retire with its reason
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the retained-session record, one JSON object per route and account" | F | stays: the form; the artifact's class and format; the form gives the record's whole identity (family, route, account and scope) |
+| "at `out/adjudicator/" | B | M, LLR-270: "The retained-session store is a directory under it holding one record per family, route, account and scope" |
+| "<FAMILY>-<hash of the route id, then a NUL and the scope when not empty, then a NUL, `account=` and the account when not empty>.json`" | F | stays: the form; the record's name inside the store's layout, in words: its family and a hash of its route id, its scope and its account |
+| "under the primary checkout (the git common directory's parent, else the root given);" | B | M, LLR-270: "The primary checkout's output directory is the untracked output directory in the parent of the git common directory when that directory is named .git, and in the root given otherwise" |
+| "a loop review session (WI-887) has a scope," | B | M, LLR-270: "a loop review round, in either review phase, only on a named route with a non-empty scope" |
+| "the adjudicator none." | B | M, LLR-270: "an empty scope naming the route's adjudicator record" |
+| "Its identity is `family`, `route_id`, `account`" | B | M, LLR-270: "A retained record's identity is its family, route, account and scope" |
+| "(WI-798: "" for the person's ambient login, else the declared account the call's entry names)" | F | stays: the form; the account key's values; the work-item citation leaves |
+| "and, when not empty, `scope`, kept verbatim;" | F | stays: the form; the scope key, present when not empty, verbatim |
+| "a record lacking `account` (written before accounts) or naming another reads as not its own, so the next launch mints once;" | B | M, LLR-270: "a record lacking an account, or naming another, reads as no record and the call mints once" |
+| "`session_id` is the runner's own id," | F | stays: the form; the key and its value's domain |
+| "`generation` counts the sessions this route has minted," | B | M, LLR-270: "a mint's generation is one more than the record's last, so a route's first session is generation 1" |
+| "`state` is `active`, `draining` or `retired`," | F | stays: the form; the key and its alphabet |
+| "`reset_reason` says why it left `active`," | F | stays: the form; the key and its value's domain |
+| "`judged` lists the work items it has judged," | B | M, LLR-270: "and the work item joins those it judged" |
+| "`cli_version` is the runner's `--version` when it was minted," | F | stays: the form; the key and its value's domain (the runner's version at its mint); the drain rule that reads it is LLR-270's |
+| "`lease` is `{holder, until}`" | F | stays: the form; the key and its shape |
+| "while one call owns it," | B | M, LLR-270: "the store, its lock and the record's lease keep one call on a session and one writer on a record at a time" |
+| "and `governing_hash`, `window`, `occupancy`, `pct`, `started`, `last_used` and `last_used_epoch` record what it was last seen under." | F | stays: the form; the keys |
+| "Codex records also keep `input_total`" | B | M, LLR-290: "exec turn sums are retained only as a running-total baseline" |
+| "and `request_prompt` as comparison baselines," | B | M, LLR-290: "The rollout request cursor and latest prompt baseline live in the retained record" |
+| "`compacted` and `compaction_source` (reported, inferred or empty)." | F | stays: the form; the keys and the source's alphabet; when each is set is LLR-290's |
+| "A fresh generation has no prior compaction or comparison baseline." | B | A-N, LLR-290 gains "and never pass to a session minted in its place"; driven by `tests/test_session_keep.py::test_codex_a_minted_session_carries_no_compaction_from_the_one_it_replaces`; the baseline half is M on LLR-290's "a kit reset starts a new comparison"; the new test drives both; breakage: a minted session's record carries the retired one's fields |
+| "A route's first covered call writes a LEASE-ONLY record" | B | M, LLR-270: "Where no record exists, the keep writes, under the store lock and before the launch, a lease-only record holding the record's identity and the lease" |
+| "(`family`, `route_id`, `account` and `lease`, no session yet)" | F | stays: the form; the lease-only record's keys |
+| "before it launches, so a second first call meets the lease;" | B | M, LLR-270: "so a first mint holds the route" |
+| "its bookkeeping completes the record and its abandonment removes it." | B | M, LLR-270: "the first call's bookkeeping completes that record, and its abandonment removes it when the first mint raises" |
+| "Every read-modify-write holds the store lock" | B | M, LLR-270: "every write of a retained-session record holds it" |
+| "(`out/adjudicator/.lock`, created exclusively," | B | M, LLR-270: "The store lock is the directory lock on the retained-session store" |
+| "stale after two minutes);" | B | M, LLR-270: "A lock file older than two minutes is stale and is taken over" |
+| "a record is written whole through its own temporary file and a replace;" | B | M, LLR-270: "each record written whole through its own temporary file and a replace" |
+| "a file that does not parse," | B | M, LLR-270: "accepts only the lease-only, first-call-retired and full shapes its writers produce" |
+| "or names another family, route, account or scope," | B | M, LLR-270: "filed under its identity's own name" |
+| "reads as no session." | B | M, LLR-270: "is no record and the call mints" |
+| "Beside a record lie its pending STORE MARKERS (WI-858)," | B | M, LLR-270: "as one whole store marker beside the record" |
+| "`<record stem>.<hash of the publisher id>.mark`," | F | stays: the form; the marker's name inside the store's layout, in words |
+| "one JSON object each," | F | stays: the form; the marker's format |
+| "written whole without the lock:" | B | M, LLR-270: "are each first published without the lock, as one whole store marker beside the record" |
+| "`family`, `route_id`, `account`, `scope`, `publisher`, `session_id`, `generation`, `published` and `kind`" | F | stays: the form; the marker's keys |
+| "(`bookkeep` with the call's `observation`, `release`, or `retire` with its `reason`)." | F | stays: the form; the kinds and each kind's own key |
+| "A locked read applies" | B | M, LLR-270: "then folds the record's pending markers in publication order" |
+| "and deletes them;" | B | M, LLR-270: "Each applied or spent marker is deleted by its own name" |
+| "a record can lag them until then." | B | M, LLR-270: "or the marker stands for the next locked read" |
+
+#### IF-248 (call, CMP-008; LLR-270, LLR-290) in `project-trajectory/scripts/session_keep.py`
+
+Old body:
+
+    the keep call surface the session service composes.
+    `keep_config(root)` reads `[adjudicator]` and `[reviewer]` as a
+    `KeepConfig`; `applies(cfg, role, brief, route_id, scope="")` says whether
+    the operation covers a call (an adjudication with no scope, or a review
+    round with one under the review dial); `keep_for(root, cfg, role=, brief=,
+    family=, route_id=, wi=, rows=, cli_version=, template_paths=,
+    template_texts=, lease_seconds=, lease_wait=, prepared=, scope=,
+    account=)` returns
+    the `Keep` the call resumes or mints, holding the record's lease, or None when the layer does not apply or
+    the lease stays held past `lease_wait`. Every `Keep` carries its
+    `prepared` launch (the session service's `prepare_launch`), a REQUIRED
+    field, so no retained launch can be built unvalidated; `keep_argv(adapter, argv, keep)` is the resume or
+    mint argv; `keep_bookkeep(root, keep, minted, outcome, reported_error=,
+    *, compaction=, auth_failed=)` folds a finished call in, applies the reset
+    rules, releases the lease and returns the `session-gen` and `reset-reason`
+    columns and, with a codex observation supplied as `compaction=`,
+    `compacted` and `compaction-source`; with `auth_failed` (the runner
+    refused the credential) it changes nothing but releasing the call's lease
+    (`keep_release`) and returns the session's generation (blank for a mint)
+    and an empty `reset-reason`. `keep_abandon(root, keep, reason)` retires
+    the session of a launch that raised. `keep_release(root, keep)` releases
+    the call's lease and leaves its session's record as it was (a first
+    mint's lease-only record is removed). Each of the three, and
+    `retire_scope`, PUBLISHES a store marker first (`publish_marker`, no
+    lock) and then applies it if the store lock is had within `APPLY_WAIT`;
+    otherwise the next locked read (`load_honoured`: the clock, then the
+    markers in publication order, then the stale-lease rule) applies it, and
+    the lockless reads fold it in (`fold_marker`) without deleting it. None
+    raises StoreBusy; a deferred bookkeeping returns `reset-reason`
+    `pending` and the call's own `session-gen`; a failed publication raises
+    OSError.
+    `take_warm_lease(root, cfg, now=, work_pending=, holder=, prepare=)`
+    returns `(keep, reason)` for the next due keep-warm ping, `reason` naming
+    why a due ping cannot run now; `prepare(route_id, account)` returns
+    `(prepared, reason)` and is asked under the lock before any lease is taken, so a
+    refused ping holds nothing; a prepared row whose family differs from the
+    record's session is refused there too (`_prepare_warm`), and a warmed
+    Keep takes the prepared row's family and its account's home. The blackout window
+    (WI-834): `take_warm_lease` returns `(None, None)` inside it, and both it
+    and `keep_for` first retire a live session last used before the end of
+    the most recent window that ended (or with no last use), reset reason
+    `blackout` (`retire_after_blackout`), so the next call mints; a session
+    another call's live lease holds is left to that call, its bookkept last
+    use deciding at the next keep. A scoped record is never pinged.
+    `review_retention(root, worker, phase, narrow)` returns a
+    `ReviewRetention(scope, stage, pin)` for a loop review round: the
+    iteration scope and stage for a narrow round; for a gating round, after
+    retiring the lane's iteration session (`retire_scope`), no scope in
+    fresh mode or the final scope and stage in persisted mode; and for any
+    scope, the pin of its live entry. `scoped_route(root, scope)` is the
+    live entry (route, qualified by its account) kept under a scope, or None. A malformed or misfiled record
+    is no record to every load and scan (`_read_record`).
+
+New form (the generated cell, joined): request: a repository root, for the keep settings; the settings with a call's role, brief class, route and review scope, for whether the keep covers it; the settings with a call's role, brief class, family, route, work item, work rows, runner version, governing template paths and texts, lease length and wait, prepared launch, review scope and account, for its keep; a runner adapter, an argument list and a keep, for its launch arguments; a keep with the session id its call reported, the call's outcome, whether it reported an error, its compaction observation and whether its credential was refused, for its bookkeeping; a keep with a reason, for its abandonment; a keep, for its release; the settings with the clock, whether work is pending, a lease holder, a launch preparation and, optionally, the entries still enabled and a lease length, for the next keep-warm ping; a worker, a review phase and whether the round is narrow, for its review retention; a review scope, for the entry kept under it, or with a reason, for its retirement; each with the repository root where it reads the store; answer: the adjudicator and reviewer settings; whether the call is covered; the keep the call resumes or mints, holding the record's lease, or none; the resume or mint arguments with the session id a mint hands the runner, or none; the call's session generation and reset reason, with its compacted flag and compaction source for a compaction observation; nothing for an abandonment, a release or a retirement; the keep-warm ping's keep and the reason a due ping cannot run, either or both none; the round's scope, stage and preferred entries; the live entry kept under the scope, its route qualified by its account, or none
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the keep call surface the session service composes." | C | leaves the body; what the seam is and who calls it |
+| "`keep_config(root)` reads `[adjudicator]`" | B | M, LLR-270: "The keep operation reads the process configuration's adjudicator table" |
+| "and `[reviewer]` as a `KeepConfig`;" | B | M, LLR-270: "The reviewer table has one reader" |
+| "`applies(cfg, role, brief, route_id, scope="")`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "says whether the operation covers a call (an adjudication with no scope, or a review round with one under the review dial);" | B | M, LLR-270: "An adjudication is covered only on a named route, with no review scope, for a retained brief class while the reset percent is above 0; a loop review round, in either review phase, only on a named route with a non-empty scope while the reviewer reset percent is above 0" |
+| "`keep_for(root, cfg, role=, brief=, family=, route_id=, wi=, rows=, cli_version=, template_paths=, template_texts=, lease_seconds=, lease_wait=, prepared=, scope=, account=)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns the `Keep` the call resumes or mints, holding the record's lease," | B | M, LLR-270: "the call resumes or mints its retained session" |
+| "or None when the layer does not apply" | B | M, LLR-270: "A call that is not covered gets no keep" |
+| "or the lease stays held past `lease_wait`." | B | M, LLR-270: "while another call holds the record's lease or the store lock stays held, waits up to its lease wait and then runs the call unretained, saying what holds it" |
+| "Every `Keep` carries its `prepared` launch (the session service's `prepare_launch`), a REQUIRED field, so no retained launch can be built unvalidated;" | B | M, LLR-270: "and it hands the keep the selected route, the prepared family and the prepared launch, without which no keep is built" |
+| "`keep_argv(adapter, argv, keep)` is the resume or mint argv;" | B | M, LLR-270: "It resumes in its runner's own resume form, the codex runner's without its working-directory or ephemeral options; a mint hands the claude runner the session id before launch" |
+| "`keep_bookkeep(root, keep, minted, outcome, reported_error=, *, compaction=, auth_failed=)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "folds a finished call in," | B | M, LLR-270: "the call's session id, its reported occupancy and window, and its percent are folded into the record" |
+| "applies the reset rules," | B | M, LLR-270: "A non-zero exit, a timeout or a reported error retires the session at once" |
+| "releases the lease" | B | M, LLR-270: "bookkeeping and abandonment release it" |
+| "and returns the `session-gen` and `reset-reason` columns" | B | M, LLR-270: "The call's accounting gains its session generation and reset reason." |
+| "and, with a codex observation supplied as `compaction=`, `compacted` and `compaction-source`;" | B | M, LLR-290: "Retained bookkeeping records the compacted flag and its source in the call's compacted and compaction-source columns" |
+| "with `auth_failed` (the runner refused the credential) it changes nothing but releasing the call's lease (`keep_release`)" | B | M, LLR-270: "except an authentication failure, which records the failed call, releases only its lease and leaves the session record unchanged" |
+| "and returns the session's generation (blank for a mint) and an empty `reset-reason`." | B | A-N, LLR-270 gains "its accounting carrying the resumed session's generation, or none for a mint, and no reset reason"; driven by `tests/test_adjudicator_token.py::test_an_auth_failure_records_the_call_failed_and_keeps_the_session`; `tests/test_adjudicator_token.py::test_an_auth_failure_on_a_mint_reports_no_generation_and_no_reset_reason`; an E row's addition (LLR-270 states the bookkeeping): the resumed side is driven by the existing test (TC-267's tag), the mint side by a new one; breakage: a mint's authentication failure reports the keep's generation |
+| "`keep_abandon(root, keep, reason)` retires the session of a launch that raised." | B | M, LLR-270: "A launch that raises retires the session it resumed" |
+| "`keep_release(root, keep)` releases the call's lease and leaves its session's record as it was" | B | M, LLR-270: "A release drops its publisher's lease" |
+| "(a first mint's lease-only record is removed)." | B | M, LLR-270: "A lease-only record a fold leaves without a lease is removed." |
+| "Each of the three, and `retire_scope`, PUBLISHES a store marker first (`publish_marker`, no lock)" | B | M, LLR-270: "A lease release, a bookkeeping, an abandonment and a scope retirement are each first published without the lock, as one whole store marker beside the record" |
+| "and then applies it if the store lock is had within `APPLY_WAIT`;" | B | M, LLR-270: "The publisher then applies its marker under the store lock within a bounded wait" |
+| "otherwise the next locked read (`load_honoured`: the clock, then the markers in publication order, then the stale-lease rule) applies it," | B | M, LLR-270: "reads the clock first, then folds the record's pending markers in publication order, then applies the stale-lease rule" |
+| "and the lockless reads fold it in (`fold_marker`) without deleting it." | B | M, LLR-270: "fold the same markers without deleting them" |
+| "None raises StoreBusy;" | B | M, LLR-270: "or the marker stands for the next locked read" |
+| "a deferred bookkeeping returns `reset-reason` `pending` and the call's own `session-gen`;" | B | M, LLR-270: "a deferred one reports the reset reason pending and the call's own session generation" |
+| "a failed publication raises OSError." | B | M, LLR-270: "a publication that fails raises and leaves no marker" |
+| "`take_warm_lease(root, cfg, now=, work_pending=, holder=, prepare=)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns `(keep, reason)` for the next due keep-warm ping," | F | stays: the form; the answer: the ping's keep and a reason |
+| "`reason` naming why a due ping cannot run now;" | B | M, LLR-270: "a refused preparation skips the ping without a lease, saying why" |
+| "`prepare(route_id, account)` returns `(prepared, reason)`" | S | a binding name: docstring prose outside the body; the preparation step's signature, which the request carries |
+| "and is asked under the lock before any lease is taken, so a refused ping holds nothing;" | B | M, LLR-270: "Under the lock and before any lease, the keep-warm prepares the selected route; a refused preparation skips the ping without a lease" |
+| "a prepared row whose family differs from the record's session is refused there too (`_prepare_warm`)," | B | M, LLR-270: "a prepared family other than the record's skips it without a lease, saying why" |
+| "and a warmed Keep takes the prepared row's family and its account's home." | B | M, LLR-270: "otherwise the ping carries the prepared family and home and resumes the record's session" |
+| "The blackout window (WI-834):" | C | leaves the body; a heading and a work-item citation |
+| "`take_warm_lease` returns `(None, None)` inside it," | B | M, LLR-270: "No keep-warm ping is taken inside a window" |
+| "and both it" | B | M, LLR-270: "after one, the keep-warm retires a due session last used before the window's end the same way before it takes any lease" |
+| "and `keep_for` first retire a live session last used before the end of the most recent window that ended" | B | M, LLR-270: "At the first keep after a blackout window, an active or draining record with no last use, or last used before the most recent window's end, is retired with the reason blackout" |
+| "(or with no last use)," | B | dropped as false of the code: the clause gives the no-last-use retirement to the keep-warm lease and the keep alike; the keep-warm lease retires only a due session, and a session is due only when it records a last use (its idle time is measured from it), so the keep-warm never retires a session with no last use; only the keep does. LLR-270 already states each side as the code has it: the keep's ("an active or draining record with no last use, or last used before the most recent window's end, is retired with the reason blackout") and the keep-warm's ("the keep-warm retires a due session last used before the window's end"); the queue's consistency check found it, and WI-1090's plan (section 4) recorded it |
+| "reset reason `blackout` (`retire_after_blackout`), so the next call mints;" | B | M, LLR-270: "is retired with the reason blackout" |
+| "a session another call's live lease holds is left to that call," | B | M, LLR-270: "and leaves a session another call's live lease holds to that call" |
+| "its bookkept last use deciding at the next keep." | C | leaves the body; a consequence: the holder's bookkeeping records its last use, which the next keep's blackout rule reads; kept as docstring prose |
+| "A scoped record is never pinged." | B | M, LLR-270: "and is never due a keep-warm ping" |
+| "`review_retention(root, worker, phase, narrow)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns a `ReviewRetention(scope, stage, pin)` for a loop review round:" | B | M, LLR-270: "A loop draw's review retention gives its scope, stage and pin" |
+| "the iteration scope and stage for a narrow round;" | B | M, LLR-270: "a narrow round keeps the iteration stage" |
+| "for a gating round, after retiring the lane's iteration session (`retire_scope`)," | B | M, LLR-270: "a full round retires the lane's live iteration records through retirement markers" |
+| "no scope in fresh mode or the final scope and stage in persisted mode;" | B | M, LLR-270: "and runs unretained with a fresh final reviewer, or on the final stage with a persisted one" |
+| "and for any scope, the pin of its live entry." | B | M, LLR-270: "The pin is a live record of the settled scope, read with its pending markers folded" |
+| "`scoped_route(root, scope)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "is the live entry (route, qualified by its account) kept under a scope, or None." | F | stays: the form; the answer: the entry or none; that it is a live record is the clause before |
+| "A malformed or misfiled record is no record to every load and scan (`_read_record`)." | B | M, LLR-270: "The store's one reader, for loads and scans alike, accepts only the lease-only, first-call-retired and full shapes its writers produce" |
+
+#### IF-266 (call, CMP-008; LLR-290) in `project-trajectory/scripts/session_adapters.py`
+
+Old body:
+
+    retained-call compaction observations. `compaction(stream,
+    env, session_id)` returns an empty mapping for other runners; codex returns
+    `reported` (a compacted rollout entry), `prompts` (rollout request inputs)
+    and `totals` (exec turn.completed running inputs). The keep operation owns
+    differencing across calls and clears its baseline on a kit reset.
+
+New form (the generated cell, joined): request: a finished call's output stream, its launch environment and its session id; answer: for the codex runner, whether that session's rollout holds a compacted entry, the rollout's per-request prompt input counts in request order and the running input totals of the stream's completed turns; for any other runner, nothing
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "retained-call compaction observations." | C | leaves the body; what the seam is |
+| "`compaction(stream, env, session_id)`" | S | a binding name: docstring prose outside the body; the call's name and signature |
+| "returns an empty mapping for other runners;" | F | stays: the form; the answer for any runner but codex: nothing |
+| "codex returns `reported` (a compacted rollout entry)," | F | stays: the form; the answer's first part |
+| "`prompts` (rollout request inputs)" | F | stays: the form; the answer's second part |
+| "and `totals` (exec turn.completed running inputs)." | F | stays: the form; the answer's third part |
+| "The keep operation owns differencing across calls" | B | M, LLR-290: "otherwise inferred from any decrease across consecutive new rollout requests, starting with the stored latest prompt baseline and the first new request" |
+| "and clears its baseline on a kit reset." | B | M, LLR-290: "a kit reset starts a new comparison" |
+
+### 5.2 Group 4's rows and cases
+
+**The constraining rows, and the link this group proposes.** LLR-290 constrains IF-247,
+IF-248 and IF-266 (the codex compaction row); LLR-270 constrains IF-272 and IF-273. The
+coordinator asked whether LLR-270 should constrain IF-247 too. **It should**, and IF-248
+with it:
+
+- LLR-290 states only the codex compaction fields of IF-247's record and the compaction
+  columns of IF-248's bookkeeping. Every other behaviour IF-247's body carried (where the
+  store lives, a record's identity and the account rule, the lease-only first record, the
+  store lock, the whole-record write, the one reader, the markers beside a record and their
+  application) is LLR-270's, sentence for sentence: 26 of IF-247's 27 behavioural clauses
+  land on LLR-270. So LLR-270's stated behaviour is across IF-247's surface, the plan's test
+  for a `constrains` link (3.2, E). The same holds for IF-248, the keep call surface: 39 of
+  its 42 behavioural clauses are LLR-270's (the settings, the coverage, the keep, the
+  bookkeeping, the release and abandonment, the markers, the keep-warm lease, the blackout
+  and the review retention).
+- The cases already join them: TC-267, TC-329 and TC-351 verify IF-247 beside LLR-270, and
+  TC-266, TC-267, TC-341 and TC-351 verify IF-248 beside it.
+- WI-1090's plan (section 4) left both unlinked for this migration and recorded the
+  follow-up: linking then would have set LLR-270 against IF-248's false "(or with no last
+  use)" clause (dropped here as X, below) and made it gain IF-247's record format, about ten
+  format clauses. Under F-5 the format stays in IF-247's form, so linking now adds no
+  clause to LLR-270.
+- **The cost:** a `constrains` link is an adjudicated link, so LLR-270 (14,087 characters
+  after this group) owes a sitting whole, its every clause read. The text this group adds
+  to it (one clause, below) owes the same sitting anyway. Its whole clause-to-test table is
+  below: 89 entries, every one driven by a test one of its eight cases names, none
+  undriven, none cut, built on WI-1090's accounting of the row (its C1 to C85).
+
+**Applied:** the builder added `IF-247` and `IF-248` to LLR-270's `constrains` in this group's commit (routed traced changes, owed to the sitting with the row; the brief left IF-247's link to this slice's judgement, and IF-248's rests on the same reasoning and on WI-1090's recorded follow-up, so the coordinator is asked to confirm both). IF-247's and IF-248's LLR-270 clauses are therefore classed **M**; were IF-248's link ruled out, its 39 would read E on the same quotes.
+
+**LLR-270** (CLARITY; detail 13,988 to 14,087 characters: over 2,000; and its two new
+`constrains` links, proposed). Gains, in its AFTER A CALL part, that an authentication
+failure's accounting carries "the resumed session's generation, or none for a mint, and no
+reset reason" (IF-248's "returns the session's generation (blank for a mint) and an empty
+reset-reason"; an E row's addition, since LLR-270, not LLR-290, states the bookkeeping).
+The resumed side was already driven by
+`tests/test_adjudicator_token.py::test_an_auth_failure_records_the_call_failed_and_keeps_the_session`
+(tagged TC-267); the mint side by a new test. SR-227's clause ("an authentication failure
+records the failed call and leaves its session record unchanged") is not narrowed. Clause
+to test (TC-266, TC-267, TC-268, TC-322, TC-329, TC-341, TC-351, TC-364; SK
+`tests/test_session_keep.py` is module-tagged TC-266, TC-268 and TC-303, so its every test
+is named by two of LLR-270's cases; every other node carries its case's function tag or is
+named in its evidence; each node checked to exist and to be named, `table270.py`):
+
+| Clause | Test |
+|---|---|
+| a covered call's session is retained as one more step of that call, through the session service's ordinary launch and recording steps; the call resumes or mints its retained session | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes` |
+| the store, its lock and the record's lease keep one call on a session and one writer on a record at a time | `tests/test_session_keep.py::test_the_store_lock_excludes_a_second_holder`; `tests/test_session_keep.py::test_two_concurrent_first_calls_mint_one_session_and_run_one_unretained` |
+| at a reset percent of 0 the layer is inert | `tests/test_session_keep.py::test_at_dial_zero_an_adjudication_launches_exactly_as_a_fresh_session` |
+| the kit ships the layer off: the template declares both reset percents 0 and a fresh final reviewer | `tests/test_session_keep.py::test_the_shipped_dial_is_off_and_this_repo_shares_its_structure`; `tests/test_session_keep.py::test_the_shipped_reviewer_dial_is_off_and_fresh` |
+| the adjudicator table's four settings are read: the reset percent (an integer 0 to 100), the retained classes, the keep-warm minutes, the same-artifact reset | `tests/test_session_keep.py::test_the_keep_configuration_reads_each_adjudicator_setting` |
+| a missing table, or a value outside its type or range, reads as that setting's default | `tests/test_session_keep.py::test_a_missing_or_malformed_table_reads_as_the_off_dial`; `tests/test_session_keep.py::test_each_malformed_adjudicator_setting_reads_its_default` |
+| an adjudication is covered only on a named route, with no review scope, for a retained class while the percent is above 0 | `tests/test_session_keep.py::test_only_a_retained_adjudication_class_is_kept`; `tests/test_session_keep.py::test_a_call_on_no_named_route_or_outside_its_scope_is_never_kept` |
+| a loop review round, in either phase, only on a named route with a non-empty scope while the reviewer percent is above 0 | `tests/test_session_keep.py::test_a_call_on_no_named_route_or_outside_its_scope_is_never_kept`; `tests/test_session_keep.py::test_with_the_review_dial_off_nothing_changes` |
+| a call not covered gets no keep, decided before the runner's version or the store is read: nothing minted, no resume argument, no store written, a fresh session's launch, arguments and environment | `tests/test_session_keep.py::test_at_dial_zero_an_adjudication_launches_exactly_as_a_fresh_session`; `tests/test_session_keep.py::test_the_loop_retains_nothing_at_the_shipped_dial`; `tests/test_session_keep.py::test_at_dial_zero_a_first_call_writes_no_lease` |
+| at a reset percent of 0 no keep-warm is built | `tests/test_session_keep.py::test_the_dispatcher_keeps_nothing_warm_at_dial_zero` |
+| planning prepares the selected route's launch before it takes a keep: a refused preparation takes no lease and creates no home | `tests/test_adjudicator_token.py::test_a_route_declaring_a_competing_credential_is_refused_before_launch`; `tests/test_adjudicator_token.py::test_a_token_that_cannot_be_read_refuses_before_launch` |
+| it hands the keep the selected route, the prepared family and the prepared launch, without which no keep is built | `tests/test_adjudicator_token.py::test_a_retained_call_launches_its_prepared_route_not_the_callers`; `tests/test_session_keep.py::test_a_keep_is_never_built_without_its_prepared_launch` |
+| the primary checkout's output directory: the parent of the git common directory when it is named .git, so a lane worktree resolves its primary checkout's | `tests/test_session_keep.py::test_one_store_operation_resolves_the_primary_checkout_at_most_once` |
+| and the root given otherwise (git gives no answer, or the root is in no repository) | `tests/test_session_keep.py::test_outside_a_repository_the_output_directory_is_the_roots` |
+| the store a directory under it, one record per family, route, account and scope, an empty scope naming the adjudicator record, outliving the lane worktree | `tests/test_session_keep.py::test_the_empty_scope_keeps_the_adjudicators_file_name`; `tests/test_session_keep.py::test_a_second_lane_on_the_same_route_does_not_resume_the_first`; `tests/test_accounts.py::test_another_accounts_record_is_never_resumed`; `tests/test_session_keep.py::test_one_store_operation_resolves_the_primary_checkout_at_most_once` |
+| the directory lock creates the directory, holds a lock file created exclusively, deletes it when its holder leaves | `tests/test_session_keep.py::test_a_lock_create_refused_once_as_access_denied_is_retried_and_taken`; `tests/test_session_keep.py::test_the_store_lock_excludes_a_second_holder` |
+| a lock file older than two minutes is stale and taken over; a younger one is held | `tests/test_session_keep.py::test_a_lock_file_older_than_two_minutes_is_taken_over_and_a_younger_one_holds` |
+| a create refused as access denied reads as held and is retried within the wait | `tests/test_session_keep.py::test_a_lock_create_refused_once_as_access_denied_is_retried_and_taken` |
+| a lock still held when the wait ends is refused as busy, naming the lock file and, after an access-denied create, that refusal | `tests/test_session_keep.py::test_a_lock_create_refused_as_access_denied_past_the_wait_is_busy_and_named` |
+| any other refusal of the create is raised after one attempt | `tests/test_session_keep.py::test_any_other_lock_create_refusal_is_raised_at_once` |
+| the store lock is the directory lock on the store, and every record write holds it | `tests/test_session_keep.py::test_the_store_lock_is_the_directory_lock_on_the_store`; `tests/test_session_keep.py::test_a_keep_warm_lease_meeting_a_held_store_lock_writes_nothing` |
+| each record written whole through its own temporary file and a replace | `tests/test_session_keep.py::test_records_are_written_through_their_own_temporary_file`; `tests/test_session_keep.py::test_a_record_is_written_through_a_temporary_file_and_a_replace` |
+| a release, a bookkeeping, an abandonment and a scope retirement are first published without the lock, as one whole marker beside the record | `tests/test_session_keep.py::test_a_bookkept_call_under_contention_keeps_its_observation_and_resumes`; `tests/test_session_keep.py::test_an_auth_failure_release_under_contention_never_retires_the_session`; `tests/test_session_keep.py::test_a_raising_launch_under_a_held_store_lock_still_retires_its_session`; `tests/test_session_keep.py::test_retire_scope_under_contention_retires_on_the_next_read` |
+| named by the record and a hash of its publisher: the lease holder, or a fresh retirement id for a scope retirement | `tests/test_session_keep.py::test_a_reader_never_deletes_a_marker_it_did_not_apply`; `tests/test_session_keep.py::test_each_scope_retirement_publishes_its_own_whole_marker` |
+| a marker names the record's identity, its publisher, session, generation, publication time and kind (a bookkeeping with the raw observation, a release, a retirement with its reason) | `tests/test_session_keep.py::test_each_scope_retirement_publishes_its_own_whole_marker`; `tests/test_accounts.py::test_a_marker_names_its_account_and_another_accounts_read_ignores_it` |
+| the publisher applies its marker within a bounded wait, or the marker stands for the next locked read | `tests/test_session_keep.py::test_a_bookkept_call_under_contention_keeps_its_observation_and_resumes` |
+| a publication that fails raises and leaves no marker | `tests/test_session_keep.py::test_a_failed_publication_raises_to_the_caller` |
+| a record carries a lease naming its holder and when it expires; a keep takes it for the call's wall deadline plus 300 seconds | `tests/test_coordinator_adjudicate.py::test_the_loop_composes_the_same_keep_request_as_before`; `tests/test_session_keep.py::test_two_concurrent_first_calls_mint_one_session_and_run_one_unretained` |
+| while another call holds the lease or the store lock stays held, the keep waits up to its lease wait, then runs unretained saying what holds it | `tests/test_session_keep.py::test_an_adjudication_waits_out_a_keep_warm_lease_then_runs_unretained`; `tests/test_session_keep.py::test_a_first_call_whose_lock_create_is_refused_as_access_denied_runs_unretained` |
+| bookkeeping and abandonment release it | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes`; `tests/test_session_keep.py::test_a_raising_retained_launch_retires_the_session` |
+| where no record exists, a lease-only record holding the identity and the lease is written under the lock before the launch | `tests/test_session_keep.py::test_two_concurrent_first_calls_mint_one_session_and_run_one_unretained` |
+| the first call's bookkeeping completes it; its abandonment removes it when the first mint raises | `tests/test_session_keep.py::test_two_concurrent_first_calls_mint_one_session_and_run_one_unretained`; `tests/test_session_keep.py::test_a_first_mint_that_raises_removes_its_lease_only_record` |
+| an expired unreleased lease's session is never reused: a keep or a keep-warm lease retires it (lease expired unreleased), drops the stale lease, and the launch mints | `tests/test_session_keep.py::test_an_expired_unreleased_lease_retires_the_session_rather_than_reusing_it`; `tests/test_session_keep.py::test_a_keep_warm_lease_retires_an_expired_unreleased_lease` |
+| a crashed first call's lease-only record is retired the same way | `tests/test_session_keep.py::test_a_crashed_first_calls_lease_expires_and_is_retired` |
+| at the first keep after a blackout window, a live record with no last use or last used before the window's end retires (blackout), before the same-artifact, drain and chain rules | `tests/test_blackout_window.py::test_the_first_keep_call_after_a_window_retires_by_the_predicate`; `tests/test_blackout_window.py::test_a_draining_sessions_chain_does_not_survive_the_window`; `tests/test_blackout_window.py::test_the_blackout_retirement_comes_before_the_same_artifact_and_drain_rules` |
+| no keep-warm ping inside a window | `tests/test_blackout_window.py::test_no_keep_warm_ping_fires_inside_the_window` |
+| after one, the keep-warm retires a due session last used before the window's end before any lease, and leaves a session another call's live lease holds to that call | `tests/test_blackout_window.py::test_a_keep_warm_tick_first_after_the_window_retires_and_never_refreshes` |
+| before a launch, under the lock: a retired, absent or lease-only record mints; only an active or draining record resumes | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes`; `tests/test_session_keep.py::test_a_draining_session_retires_at_a_clear_point`; `tests/test_session_keep.py::test_a_first_mint_that_raises_removes_its_lease_only_record` |
+| with the same-artifact reset on, a session that judged the item retires; with it off, nothing retires | `tests/test_session_keep.py::test_the_same_artifact_guard_retires_before_rejudging`; `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes` |
+| an active session drains when its governing inputs change: the three guides, the process configuration, every skill file in the two tools' directories | `tests/test_session_keep.py::test_changed_governing_inputs_drain_the_session`; `tests/test_session_keep.py::test_a_changed_loaded_skill_drains_the_session` |
+| the template of every retained class (override text, else shipped), the act brief's for a class that acts, the questions home where a class composes it; one identity for every retained class; a class with no template adds nothing | `tests/test_session_keep.py::test_the_loop_folds_the_adjudication_template_into_the_governing_inputs`; `tests/test_coordinator_adjudicate.py::test_the_identity_covers_each_class_and_nothing_for_a_class_without_a_template`; `tests/test_coordinator_adjudicate.py::test_switching_retained_classes_with_nothing_edited_keeps_the_session`; `tests/test_coordinator_adjudicate.py::test_editing_another_retained_class_template_drains_the_session`; `tests/test_coordinator_adjudicate.py::test_an_operator_override_still_drains_the_session`; `tests/test_coordinator_adjudicate.py::test_the_identity_covers_the_act_brief_for_an_actable_retained_class`; `tests/test_coordinator_adjudicate.py::test_the_questions_home_joins_the_first_acceptance_and_combined_identities` |
+| or when its runner's version, read at planning, differs from its mint's, both known; an unknown version drains nothing | `tests/test_session_keep.py::test_cli_version_drift_drains_the_session`; `tests/test_session_keep.py::test_the_runner_version_is_read_for_a_retained_launch`; `tests/test_session_keep.py::test_an_unknown_runner_version_drains_nothing` |
+| otherwise it stays active | `tests/test_session_keep.py::test_a_session_under_the_dial_stays_active` |
+| a draining session retires at a clear point (no chain continued, no queued adjudication or active row in one); otherwise it resumes | `tests/test_session_keep.py::test_a_draining_session_resumes_while_its_chain_has_a_queued_adjudication`; `tests/test_session_keep.py::test_a_draining_session_resumes_while_a_lane_is_out_on_its_chain`; `tests/test_session_keep.py::test_a_draining_session_resumes_for_an_item_that_continues_its_chain`; `tests/test_session_keep.py::test_a_draining_session_retires_at_a_clear_point`; `tests/test_session_keep.py::test_a_queued_non_adjudication_row_never_holds_a_draining_session` |
+| the chain is the transitive lineage through Predecessors and Supersedes, a cycle ending; a re-adjudication naming only the worker is in its chain | `tests/test_session_keep.py::test_the_lineage_is_followed_through_supersession_and_survives_a_cycle`; `tests/test_session_keep.py::test_a_re_adjudication_naming_only_the_worker_keeps_the_chain_open`; `tests/test_session_keep.py::test_launching_the_re_adjudication_itself_continues_the_chain` |
+| a retained call is an ordinary call of the session service | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes` |
+| it resumes in its runner's resume form, codex's without its working-directory or ephemeral options; a mint hands claude the id; codex and opencode report theirs | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes`; `tests/test_session_keep.py::test_codex_resume_drops_a_working_directory_and_ephemeral_flag` |
+| it launches under the launch environment: a qualified entry's account home; an unqualified one's ambient environment, with no account home; no family has a home of its own | `tests/test_session_keep.py::test_a_retained_codex_route_runs_under_its_dedicated_home_and_reads_occupancy`; `tests/test_session_keep.py::test_an_unqualified_retained_route_retains_under_the_ambient_environment` |
+| the prepared launch supplies family, template, model, tier and executable, so the probe and the launch run one runner | `tests/test_adjudicator_token.py::test_a_retained_call_launches_its_prepared_route_not_the_callers`; `tests/test_adjudicator_token.py::test_the_probe_and_the_launch_run_the_one_prepared_executable` |
+| a record's identity is its family, route, account and scope; one lacking an account, or naming another, reads as no record and the call mints once | `tests/test_accounts.py::test_a_record_written_before_accounts_is_not_its_own_and_mints_once`; `tests/test_accounts.py::test_another_accounts_record_is_never_resumed`; `tests/test_session_keep.py::test_a_record_naming_another_scope_reads_as_no_record` |
+| after a call: its session id, reported occupancy and window and its percent fold into the record; the work item joins those judged | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes` |
+| a mint's generation is one more than the record's last; a route's first session is generation 1 | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes`; `tests/test_session_keep.py::test_a_draining_session_retires_at_a_clear_point` |
+| a non-zero exit, a timeout or a reported error retires the session at once | `tests/test_session_keep.py::test_an_errored_session_retires_at_once`; `tests/test_session_keep.py::test_a_timed_out_call_retires_its_session_at_exit_zero`; `tests/test_adjudicator_token.py::test_another_failure_still_retires_the_session` |
+| except an authentication failure: the failed call recorded, only its lease released, the session record unchanged | `tests/test_adjudicator_token.py::test_an_auth_failure_records_the_call_failed_and_keeps_the_session`; `tests/test_session_keep.py::test_an_auth_failure_release_under_contention_never_retires_the_session` |
+| (new) its accounting carrying the resumed session's generation, or none for a mint, and no reset reason | `tests/test_adjudicator_token.py::test_an_auth_failure_records_the_call_failed_and_keeps_the_session`; `tests/test_adjudicator_token.py::test_an_auth_failure_on_a_mint_reports_no_generation_and_no_reset_reason` |
+| an occupancy at the dial or above drains it, the OPENAI dial capped at 85; one below leaves it active | `tests/test_session_keep.py::test_cresting_the_dial_drains_and_does_not_retire`; `tests/test_session_keep.py::test_the_codex_dial_is_clamped_to_its_own_compaction_limit`; `tests/test_session_keep.py::test_a_session_under_the_dial_stays_active` |
+| an observation lands only while the record carries the call's own lease, a resumed call's only on its live session and generation; landing drops that lease | `tests/test_session_keep.py::test_an_overrun_calls_late_bookkeep_never_frees_its_successors_lease`; `tests/test_session_keep.py::test_a_resumed_calls_observation_never_lands_on_another_generation`; `tests/test_session_keep.py::test_a_replayed_bookkeep_marker_never_frees_a_newer_holders_lease` |
+| a record another call took over is left alone, the call landing on nothing with the reason store moved on, running or finished | `tests/test_session_keep.py::test_a_late_first_mint_never_replaces_the_session_that_took_its_lease_over`; `tests/test_session_keep.py::test_an_overrun_calls_late_bookkeep_never_frees_its_successors_lease`; `tests/test_session_keep.py::test_a_crashed_first_calls_lease_expires_and_is_retired` |
+| the call's accounting gains its session generation and reset reason | `tests/test_session_keep.py::test_a_first_adjudication_mints_and_the_next_resumes` |
+| bookkeeping never raises busy: a deferred one reports pending and the call's own generation | `tests/test_session_keep.py::test_a_bookkept_call_under_contention_keeps_its_observation_and_resumes` |
+| a launch that raises retires the session it resumed; a first mint that raises removes its lease-only record | `tests/test_session_keep.py::test_a_raising_retained_launch_retires_the_session`; `tests/test_session_keep.py::test_a_first_mint_that_raises_removes_its_lease_only_record` |
+| every locked read reads the clock, folds the pending markers in publication order, then applies the stale-lease rule | `tests/test_session_keep.py::test_a_reader_that_saw_expiry_after_a_release_was_published_does_not_retire`; `tests/test_session_keep.py::test_markers_fold_in_publication_order` |
+| a release drops its publisher's lease; a retirement retires only the live session and generation it names and drops a lease only its publisher holds | `tests/test_session_keep.py::test_a_replayed_release_is_inert`; `tests/test_session_keep.py::test_a_release_marker_never_makes_keep_warm_skip_the_record`; `tests/test_session_keep.py::test_a_retire_marker_spares_a_newer_session_and_a_lease_it_does_not_hold` |
+| a bookkeeping that no longer lands releases its holder's lease if still held | `tests/test_session_keep.py::test_a_bookkeeping_that_no_longer_lands_releases_its_own_lease` |
+| every marker takes effect at most once: a marker a failed delete left is inert on a later locked or lockless read | `tests/test_session_keep.py::test_a_replayed_bookkeep_marker_never_frees_a_newer_holders_lease`; `tests/test_session_keep.py::test_after_a_failed_unlink_two_competing_resumed_calls_get_one_session`; `tests/test_session_keep.py::test_a_replayed_release_is_inert`; `tests/test_session_keep.py::test_a_replayed_retire_is_inert`; `tests/test_session_keep.py::test_a_replayed_scope_retirement_spares_the_next_reviewer`; `tests/test_session_keep.py::test_a_replayed_marker_is_inert_on_a_lockless_read` |
+| a lease-only record a fold leaves without a lease is removed | `tests/test_adjudicator_token.py::test_an_auth_failure_on_a_first_mint_leaves_no_record` |
+| each applied or spent marker is deleted by its own name; an unreadable marker stays and holds back expiry retirement; a malformed one is deleted with one line on standard error | `tests/test_session_keep.py::test_a_reader_never_deletes_a_marker_it_did_not_apply`; `tests/test_session_keep.py::test_an_unreadable_marker_stays_and_holds_back_the_expired_lease`; `tests/test_session_keep.py::test_a_malformed_marker_is_deleted_with_one_line_and_read_as_absent` |
+| the lockless readers fold the markers without deleting them: a pending bookkeeping or release leaves a record due; a pending retirement makes it neither due nor pinned | `tests/test_session_keep.py::test_a_release_marker_never_makes_keep_warm_skip_the_record`; `tests/test_session_keep.py::test_a_pending_bookkeeping_leaves_the_record_due_for_keep_warm`; `tests/test_session_keep.py::test_retire_scope_under_contention_retires_on_the_next_read`; `tests/test_session_keep.py::test_a_keep_warm_ping_under_contention_leaves_no_lease_and_stays_warm` |
+| with the percent and the minutes on, the dispatcher builds a keep-warm from the routing registry and ticks it on its polls | `tests/test_session_keep.py::test_the_dispatcher_builds_its_warmer_from_the_routing_registry`; `tests/test_dispatch.py::test_a_dispatcher_poll_ticks_its_keep_warm_with_lanes_out` |
+| a ping is due only for an active ANTHROPIC adjudicator session idle the minutes while lanes are out | `tests/test_session_keep.py::test_keep_warm_is_due_only_for_an_active_anthropic_session_with_work` |
+| and taken only on a route whose runner bounds a call to one turn | `tests/test_session_keep.py::test_keep_warm_pings_only_a_route_whose_adapter_bounds_one_turn` |
+| under the lock and before any lease the keep-warm prepares the route: a refused preparation skips without a lease, saying why, the record as it was | `tests/test_adjudicator_token.py::test_a_keep_warm_ping_passes_the_token_or_skips_and_keeps_the_session`; `tests/test_session_keep.py::test_the_keep_warm_prepares_under_the_lock_and_carries_the_prepared_family` |
+| a prepared family other than the record's skips it without a lease, saying why | `tests/test_adjudicator_token.py::test_keep_warm_never_warms_a_record_of_another_family` |
+| a due session another call's live lease holds is skipped, naming the holder | `tests/test_session_keep.py::test_keep_warm_skips_a_session_an_adjudication_holds` |
+| otherwise the ping carries the prepared family and home and resumes the record's session | `tests/test_session_keep.py::test_the_keep_warm_prepares_under_the_lock_and_carries_the_prepared_family`; `tests/test_session_keep.py::test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it` |
+| the ping: an ordinary call with the keep-warm role and source, a one-word prompt, one turn, a 300-second wall, on its own thread so the tick never waits | `tests/test_session_keep.py::test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it` |
+| one ping at a time; a due ping while one is in flight is skipped and said; each skip or hold said once while it stays true | `tests/test_session_keep.py::test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it`; `tests/test_session_keep.py::test_keep_warm_skips_with_its_reason_when_an_adjudication_holds_the_lease`; `tests/test_session_keep.py::test_a_finished_ping_waits_for_a_clean_trunk_to_be_recorded` |
+| the dispatcher's thread records a finished ping's log between polls, to the primary-checkout spool from the primary checkout, only over a clean trunk; else it holds and says so | `tests/test_session_keep.py::test_a_keep_warm_ping_is_one_bounded_turn_off_the_tick_and_recorded_on_it`; `tests/test_session_keep.py::test_a_keep_warm_ping_from_the_primary_checkout_spools_its_log`; `tests/test_session_keep.py::test_a_finished_ping_waits_for_a_clean_trunk_to_be_recorded`; `tests/test_session_keep.py::test_the_warmer_reads_the_trunk_through_the_shared_dirty_check` |
+| at the run's end a ping in flight is waited out and recorded by the clean-trunk rule; over a dirty trunk no log, the reason printed and returned | `tests/test_session_keep.py::test_the_run_end_records_a_ping_still_in_flight`; `tests/test_session_keep.py::test_the_run_end_waits_out_a_ping_still_in_flight`; `tests/test_session_keep.py::test_the_run_end_records_a_finished_ping_only_over_a_clean_trunk` |
+| a ping whose launch could not end its process tree: the next tick or the run's end raises it, after recording over a clean trunk, unrecorded over a dirty one | `tests/test_session_keep.py::test_a_ping_whose_tree_cannot_be_ended_is_recorded_then_raised`; `tests/test_session_keep.py::test_over_a_dirty_trunk_the_unended_tree_is_raised_unrecorded`; `tests/test_session_keep.py::test_a_failed_recording_never_replaces_the_unended_tree` |
+| any other ping failure is recorded as an error call and the run continues | `tests/test_session_keep.py::test_an_ordinary_ping_failure_is_still_recorded_and_swallowed` |
+| the reviewer table's one reader: an integer percent 0 to 100, not a boolean; a persisted final reviewer only while positive; anything else off and fresh | `tests/test_session_keep.py::test_a_malformed_reviewer_dial_reads_off_and_fresh`; `tests/test_session_keep.py::test_each_malformed_reviewer_setting_reads_off_and_fresh`; `tests/test_session_keep.py::test_a_persisted_final_reviewer_reads_fresh_with_retention_off`; `tests/test_session_keep.py::test_a_malformed_final_reviewer_turns_retention_off_through_the_draw` |
+| a draw's retention gives scope, stage and pin: no scope for a phase that is no review, a lane with no claim base, or the dial off | `tests/test_session_keep.py::test_with_the_review_dial_off_nothing_changes`; `tests/test_session_keep.py::test_a_lane_with_no_claim_base_retains_no_reviewer`; `tests/test_session_keep.py::test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope` |
+| a narrow round keeps the iteration stage | `tests/test_session_keep.py::test_review_retention_names_the_stage_it_settled` |
+| a full round retires the lane's iteration records through retirement markers the lockless pin honours at once, and runs unretained fresh, or on the final stage persisted | `tests/test_session_keep.py::test_the_gating_round_in_fresh_mode_mints_fresh_and_retires_the_iteration`; `tests/test_session_keep.py::test_persisted_mode_resumes_only_the_final_reviewers_scope`; `tests/test_session_keep.py::test_retire_scope_under_contention_retires_on_the_next_read` |
+| the pin is a live record of the settled scope, its markers folded; an unavailable pin falls through to ordinary selection | `tests/test_session_keep.py::test_two_iteration_rounds_resume_one_review_session`; `tests/test_session_keep.py::test_an_unavailable_final_route_falls_back_and_mints`; `tests/test_accounts.py::test_a_scoped_records_pin_is_its_qualified_entry` |
+| a scoped record skips the same-artifact reset, drains at the reviewer percent, is at a clear point every round, and is never due a ping | `tests/test_session_keep.py::test_a_scoped_record_skips_the_same_artifact_reset`; `tests/test_session_keep.py::test_a_scoped_record_drains_at_the_reviewer_percent`; `tests/test_session_keep.py::test_keep_warm_never_pings_a_reviewer_record` |
+| the store's one reader accepts only the lease-only, first-call-retired and full shapes, typed, filed under their own name; anything else is no record and the call mints | `tests/test_session_keep.py::test_every_record_variant_the_store_writes_reads_back`; `tests/test_session_keep.py::test_a_record_of_the_wrong_shape_is_no_record_at_its_own_name`; `tests/test_session_keep.py::test_a_misfiled_or_non_object_record_is_no_record_for_every_scan`; `tests/test_session_keep.py::test_a_live_record_missing_a_field_its_consumers_read_mints_fresh`; `tests/test_session_keep.py::test_a_mistyped_optional_field_is_no_record_and_the_resumed_review_mints`; `tests/test_session_keep.py::test_an_unreadable_record_file_is_no_record_and_the_call_mints` |
+| the loop keeps a review draw's scope, stage and once-resolved template text in its routing state, passing the scope and text to a keep only for a review | `tests/test_session_keep.py::test_the_loop_draw_pins_a_narrow_round_and_its_launch_keeps_its_scope`; `tests/test_session_keep.py::test_a_review_rounds_brief_and_identity_share_one_template_read`; `tests/test_coordinator_adjudicate.py::test_the_loop_composes_the_same_keep_request_as_before` |
+
+**LLR-290** (CLARITY; detail 1,344 to 1,393 characters). Gains, beside "Once recorded,
+the compacted flag and its source hold for every later call of that retained session,
+though the call shows no new evidence", their other side: they "never pass to a session
+minted in its place" (IF-247's "A fresh generation has no prior compaction or comparison
+baseline"; the baseline half was already stated, "a kit reset starts a new comparison").
+No test drove the flag's half: `test_codex_kit_reset_discards_prompt_comparison` resets a
+session that never compacted, and its new session reads no rollout, so a carried-over flag
+or baseline would pass it. The new test infers a compaction in the first session, resets
+it by the same-artifact rule, and gives the new session a rollout of its own whose rising
+requests end below the old baseline: nothing is inferred and the record holds the new
+session's own cursor and baseline. SR-227 is not narrowed. Clause to test (TC-303;
+`tests/test_session_keep.py` module-tagged, and the one adapter test TC-303's evidence
+names):
+
+| Clause | Test |
+|---|---|
+| the codex adapter reads compacted entries and per-request input counts from the rollout of exactly the call's thread | `tests/test_session_keep.py::test_codex_reported_rollout_compaction_takes_precedence`; `tests/test_session_keep.py::test_codex_rollout_prompt_drop_labels_inference`; `tests/test_session_keep.py::test_codex_unrelated_rollout_cannot_report_compaction` |
+| under the codex home the launch environment names, or codex's own default home when it names none | `tests/test_session_keep.py::test_codex_context_and_compaction_receive_same_ambient_environment`; `tests/test_session_adapters.py::test_codex_occupancy_falls_back_to_codexs_default_home` |
+| and the running input totals of the exec stream's completed turns | `tests/test_session_keep.py::test_codex_legacy_record_learns_running_total_before_inference`; `tests/test_session_keep.py::test_codex_multiple_exec_totals_without_rollout_cannot_infer` |
+| bookkeeping records the compacted flag and its source in the call's compacted and compaction-source columns and in the retained record | `tests/test_session_keep.py::test_codex_rollout_prompt_drop_labels_inference`; `tests/test_session_keep.py::test_codex_reported_rollout_compaction_takes_precedence` |
+| reported for a rollout entry | `tests/test_session_keep.py::test_codex_reported_rollout_compaction_takes_precedence` |
+| otherwise inferred from any decrease across consecutive new rollout requests, from the stored latest prompt baseline and the first new request | `tests/test_session_keep.py::test_codex_scans_every_new_rollout_request_from_stored_baseline`; `tests/test_session_keep.py::test_codex_rollout_request_drop_is_inferred_without_reported_entry`; `tests/test_session_keep.py::test_codex_equal_prompt_is_not_compaction`; `tests/test_session_keep.py::test_codex_rollout_prompt_drop_labels_inference` |
+| only rollout per-request prompts drive inference; without a readable rollout no new inference; exec turn sums kept only as a running-total baseline | `tests/test_session_keep.py::test_codex_multiple_exec_totals_without_rollout_cannot_infer`; `tests/test_session_keep.py::test_codex_multi_request_exec_turn_then_smaller_turn_cannot_infer`; `tests/test_session_keep.py::test_codex_legacy_record_learns_running_total_before_inference` |
+| the rollout request cursor and latest prompt baseline live in the retained record, so old requests are not rechecked | `tests/test_session_keep.py::test_codex_legacy_rollout_learns_baseline_without_rechecking_old_drop`; `tests/test_session_keep.py::test_codex_reported_replaces_inferred_and_holds_on_new_drop` |
+| a kit reset starts a new comparison | `tests/test_session_keep.py::test_codex_kit_reset_discards_prompt_comparison`; `tests/test_session_keep.py::test_codex_a_minted_session_carries_no_compaction_from_the_one_it_replaces` |
+| a resumed legacy record lacking a rollout cursor first learns the latest prompt and cursor before inferring | `tests/test_session_keep.py::test_codex_legacy_rollout_learns_baseline_without_rechecking_old_drop`; `tests/test_session_keep.py::test_codex_legacy_record_learns_running_total_before_inference` |
+| reported evidence takes precedence over inferred | `tests/test_session_keep.py::test_codex_reported_replaces_inferred_and_holds_on_new_drop`; `tests/test_session_keep.py::test_codex_reported_rollout_compaction_takes_precedence` |
+| once recorded, the flag and its source hold for every later call of that session, though the call shows no new evidence | `tests/test_session_keep.py::test_codex_inferred_compaction_holds_on_later_rising_requests` |
+| (new) and never pass to a session minted in its place | `tests/test_session_keep.py::test_codex_a_minted_session_carries_no_compaction_from_the_one_it_replaces` |
+| a reported entry replaces an inferred source; an inferred drop never replaces a reported one | `tests/test_session_keep.py::test_codex_reported_replaces_inferred_and_holds_on_new_drop` |
+
+**Cases amended** (text only, each `Accepted`):
+
+- **TC-267**'s method gains, in its authentication-failure clause, "its accounting
+  carrying the resumed session's generation, or none for a mint, and no reset reason"
+  (6,346 to 6,445 characters; its expected, 869, is unchanged: "every ruled reset rule
+  holds").
+- **TC-303**'s method gains "the session minted after an inferred compaction carries
+  neither the compacted flag nor its source, its own rising requests, the last below the
+  retired session's baseline, inferring nothing" and states a clause of LLR-290 its tests
+  drove but its text did not: "the rollout is read under the codex home the launch
+  environment names, or codex's own default home when it names none"; "through act" (the
+  session service's call, by its code name) is scrubbed to "through the session service's
+  ordinary call" (1,183 to 1,528). Its expected gains "and no compaction carried into the
+  session minted after it" (113 to 172).
+
+No case states a clause another row owns. LLR-270's other six cases are unchanged.
+
+The constraining rows this group does not amend: none (LLR-270 and LLR-290 are the
+group's two rows, and both gain text).
+
+### 5.3 Group 4's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| a minted session's record carries the retired session's fields, its compaction among them | `test_codex_a_minted_session_carries_no_compaction_from_the_one_it_replaces` | `assert True is False` | 1 failed in 0.87s |
+| a mint's authentication failure reports the keep's generation | `test_an_auth_failure_on_a_mint_reports_no_generation_and_no_reset_reason` | `AssertionError: assert 0 == ''` | 1 failed in 0.58s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 4 commit" -->
+
+### 5.4 Group 4's items for the coordinator
+
+- **The `constrains` links (the coordinator's question): LLR-270 to IF-247, and to IF-248
+  beside it**, for the builder to add, with the reason and the cost above (LLR-270 read
+  whole at the sitting; its table is complete). If IF-248's link is ruled out, its 39 E
+  clauses stand as recorded; IF-247's 26 LLR-270 clauses would then read E.
+- **X (false of the code, dropped)**: IF-248's "(or with no last use)", the blackout
+  retirement attributed to the keep-warm lease and the keep alike. The keep-warm lease
+  retires only a due session, and a session is due only when it records a last use (its
+  idle time is measured from it), so the keep-warm never retires a session with no last
+  use; the keep does. LLR-270 already states each side as the code has it ("an active or
+  draining record with no last use, or last used before the most recent window's end, is
+  retired" at the first keep; "the keep-warm retires a due session last used before the
+  window's end"), so nothing is lost. The queue's consistency check (HANDOFF section 3.8)
+  and WI-1090's plan (section 4) found it.
+- **A clause added to a 14,087-character row**: LLR-270's authentication-failure accounting
+  (above). The row owes its sitting anyway once the links land; if the coordinator rules
+  both links out, this one clause is the only reason LLR-270 goes to a sitting, and the
+  alternative is to state nothing (the accounting column on an authentication failure, which
+  only the session log records); it is not a docstring-exception candidate, since the
+  resumed side is driven by a test.
+- **IF-247's old body was incomplete, not false**: it named the codex baselines
+  `input_total` and `request_prompt` but not the rollout request cursor
+  (`rollout_requests`), which the record carries and LLR-290 states; the new form lists all
+  three.
+- **D7 proposals**: none. **CLARITY cuts**: none. **Obligations brought back**: none.
+  **SR amendments needed**: none (no clause narrows SR-227, SR-238 or SR-239).
+- **E rows touched**: LLR-270, for IF-248 (an E row while its link is unruled).
+- **Found, not fixed**: `test_codex_kit_reset_discards_prompt_comparison` cannot fail on a
+  carried-over flag or baseline (its first session never compacts and its second reads no
+  rollout); the new test drives both halves, and the old one is left as it is.
+- **Pins**: none. No test pins these bodies' prose or a source line in `session_keep.py` or
+  `session_adapters.py`, no test edits these interfaces' registry cells, neither module
+  builds `--help` text from its docstring, and the module size ratchet counts no docstring
+  line. `docs/interface-reference.md` is regenerated by the trunk step. The two new tests
+  join smoke modules (2 more smoke items).
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

@@ -2921,7 +2921,25 @@ rationale = """A retained adjudicator session must outlive the lane worktree who
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "file"
-data = "out/adjudicator/<FAMILY>-<hash of route id, NUL scope, NUL account>.json; identity family, route_id, account, scope; missing account is not its own; .mark carries that identity"
+data = """
+the retained-session store, one JSON object per record, a
+record per family, route, account and scope, named by its family in
+capitals and a hash of its route id, its scope when not empty and its
+account when not empty; a record's identity is family, route_id, account
+(empty for the ambient login, else the entry's declared account) and, when
+not empty, scope, each verbatim; a lease-only record holds its identity and
+its lease, an object of holder and until, and nothing else; a
+first-call-retired record adds state (retired) and reset_reason; a full
+record adds session_id (the runner's own), generation, state (active,
+draining or retired), reset_reason, judged (work-item ids), cli_version
+(the runner's version), governing_hash and, optionally, the lease, started,
+window, occupancy, pct, last_used and last_used_epoch, and, for a codex
+session, rollout_requests, request_prompt (an integer or null),
+input_total, compacted and compaction_source (reported, inferred or empty);
+beside a record, its store markers, one JSON object each, named by the
+record's name and a hash of its publisher, holding family, route_id,
+account, scope, publisher, session_id, generation, published and kind:
+bookkeep with the call's observation, release, or retire with its reason"""
 version = "v1"
 status = "Drafted"
 notes = """No tie-back: the record is per-clone runtime state under the ignored out/ directory, read and written by the one module that owns it; it crosses no boundary and publishes nothing. Every record write holds the store lock; markers are written whole without it and are applied and deleted only under it. One reader decides every load and scan: a record naming another family, route or scope, not one of the declared variants with every consumed field typed and each optional field of its writer's type, or filed under another record's name, reads as no session, so the next launch mints."""
@@ -2931,7 +2949,31 @@ rationale = """The retention rules and the store are read by the service before 
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "KeepConfig; keep_for; keep_bookkeep; keep_release; keep_abandon; take_warm_lease; review_retention; scoped_route; retire_scope; publish_marker; fold_marker"
+data = """
+request: a repository root, for the keep settings; the
+settings with a call's role, brief class, route and review scope, for
+whether the keep covers it; the settings with a call's role, brief class,
+family, route, work item, work rows, runner version, governing template
+paths and texts, lease length and wait, prepared launch, review scope and
+account, for its keep; a runner adapter, an argument list and a keep, for
+its launch arguments; a keep with the session id its call reported, the
+call's outcome, whether it reported an error, its compaction observation
+and whether its credential was refused, for its bookkeeping; a keep with a
+reason, for its abandonment; a keep, for its release; the settings with the
+clock, whether work is pending, a lease holder, a launch preparation and,
+optionally, the entries still enabled and a lease length, for the next
+keep-warm ping; a worker, a review phase and whether the round is narrow,
+for its review retention; a review scope, for the entry kept under it, or
+with a reason, for its retirement; each with the repository root where it
+reads the store; answer: the adjudicator and reviewer settings; whether the
+call is covered; the keep the call resumes or mints, holding the record's
+lease, or none; the resume or mint arguments with the session id a mint
+hands the runner, or none; the call's session generation and reset reason,
+with its compacted flag and compaction source for a compaction observation;
+nothing for an abandonment, a release or a retirement; the keep-warm ping's
+keep and the reason a due ping cannot run, either or both none; the round's
+scope, stage and preferred entries; the live entry kept under the scope,
+its route qualified by its account, or none"""
 version = "v1"
 status = "Drafted"
 notes = """source - the module launches nothing and writes no log; its only effects are the retained-session records and the store lock under out/adjudicator, and the account home directories it creates there."""
@@ -2967,7 +3009,12 @@ rationale = """Read the titles of cited open items through the carrier boundary,
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "call"
-data = "compaction(stream, env, session_id) -> {reported: bool, prompts: list[int], totals: list[int]} for codex, else {}"
+data = """
+request: a finished call's output stream, its launch
+environment and its session id; answer: for the codex runner, whether that
+session's rollout holds a compacted entry, the rollout's per-request prompt
+input counts in request order and the running input totals of the stream's
+completed turns; for any other runner, nothing"""
 version = "v1"
 status = "Drafted"
 rationale = "Keep provider event shapes in the adapter while retained bookkeeping owns comparisons across calls and resets."
@@ -3019,7 +3066,9 @@ rationale = "The integrator must ask one guard-owned admission question, so ever
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "primary_out_dir(root) -> Path"
+data = """
+request: a repository root; answer: the primary checkout's
+untracked output directory"""
 version = "v1"
 status = "Drafted"
 rationale = "Coordinator and retained-session state must resolve the same primary checkout, or a lane worktree can split their runtime state."
@@ -3028,7 +3077,12 @@ rationale = "Coordinator and retained-session state must resolve the same primar
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "dir_lock(directory, wait=10.0) -> context manager yielding Path; raises StoreBusy"
+data = """
+request: a directory and a wait in seconds; answer: the
+directory, created and held under its exclusive lock file until the holder
+leaves; or a busy refusal naming the lock file, with the last create's
+access-denied refusal when there was one; or any other refusal of the lock
+file's create, as itself"""
 version = "v1"
 status = "Drafted"
 rationale = "One exclusive-file lock primitive keeps coordinator lease updates and other runtime-store updates from growing incompatible lock behavior."

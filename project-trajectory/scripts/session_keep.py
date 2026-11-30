@@ -30,112 +30,96 @@ Component: CMP-008
 Contracts: IF-247, IF-248, IF-272, IF-273 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
-Contract IF-272: `primary_out_dir(root)` returns the primary checkout's
-    `out/` directory: the parent of the git common directory when that
-    directory is named `.git`, else `root` itself (git unavailable, or not a
-    repository).
+Contract IF-272: request: a repository root; answer: the primary checkout's
+    untracked output directory
 
-Contract IF-273: `dir_lock(directory, wait=10.0)` is an exclusive-file
-    context manager: it creates `directory`, holds `directory/.lock` (created
-    exclusively; one older than two minutes is stale and taken over), yields
-    `directory`, and raises StoreBusy when the lock stays held past `wait`.
-    The exclusive create is read once per attempt. Created, the lock is the
-    caller's. Refused as existing, it is held and the stale rule applies.
-    Refused as access denied (a `PermissionError`, which Windows returns
-    while a holder's delete of the lock is still running), it is held and
-    retried within `wait` like an existing lock. Any other refusal is raised
-    as itself, at once. So an attempt reads the lock as the caller's, as held
-    by an existing lock, or as held by an access refusal, and only the last
-    attempt's reading is kept: past `wait`, StoreBusy names the lock path
-    and, when the last create was refused as access denied, that refusal.
+The call is `primary_out_dir(root)`, the `out/` directory. Where it resolves is
+LLR-270's.
 
-Contract IF-247: the retained-session record, one JSON object per route and
-    account at `out/adjudicator/<FAMILY>-<hash of the route id, then a NUL and
-    the scope when not empty, then a NUL, `account=` and the account when not
-    empty>.json` under the primary checkout (the git common directory's
-    parent, else the root given); a loop review session (WI-887) has a scope,
-    the adjudicator none. Its identity is `family`, `route_id`, `account`
-    (WI-798: "" for the person's ambient login, else the declared account the
-    call's entry names) and, when not empty, `scope`, kept verbatim; a record
-    lacking `account` (written before accounts) or naming another reads as
-    not its own, so the next launch mints once; `session_id` is the
-    runner's own id, `generation` counts the sessions this route has minted,
-    `state` is `active`, `draining` or `retired`, `reset_reason` says why it
-    left `active`, `judged` lists the work items it has judged, `cli_version`
-    is the runner's `--version` when it was minted, `lease` is `{holder,
-    until}` while one call owns it, and `governing_hash`, `window`,
-    `occupancy`, `pct`, `started`, `last_used` and `last_used_epoch` record
-    what it was last seen under. Codex records also keep `input_total` and
-    `request_prompt` as comparison baselines, `compacted` and
-    `compaction_source` (reported, inferred or empty). A fresh generation has
-    no prior compaction or comparison baseline. A route's first covered call
-    writes a LEASE-ONLY record (`family`, `route_id`, `account` and `lease`, no session
-    yet) before it launches, so a second first call meets the lease; its
-    bookkeeping completes the record and its abandonment removes it.
-    Every read-modify-write holds the store lock
-    (`out/adjudicator/.lock`, created exclusively, stale after two minutes);
-    a record is written whole through its own temporary file and a replace; a
-    file that does not parse, or names another family, route, account or
-    scope, reads as no session. Beside a record lie its pending STORE MARKERS (WI-858),
-    `<record stem>.<hash of the publisher id>.mark`, one JSON object each,
-    written whole without the lock: `family`, `route_id`, `account`, `scope`,
-    `publisher`, `session_id`, `generation`, `published` and `kind`
-    (`bookkeep` with the call's `observation`, `release`, or `retire` with
-    its `reason`). A locked read applies and deletes them; a record can lag
-    them until then.
+Contract IF-273: request: a directory and a wait in seconds; answer: the
+    directory, created and held under its exclusive lock file until the holder
+    leaves; or a busy refusal naming the lock file, with the last create's
+    access-denied refusal when there was one; or any other refusal of the lock
+    file's create, as itself
 
-Contract IF-248: the keep call surface the session service composes.
-    `keep_config(root)` reads `[adjudicator]` and `[reviewer]` as a
-    `KeepConfig`; `applies(cfg, role, brief, route_id, scope="")` says whether
-    the operation covers a call (an adjudication with no scope, or a review
-    round with one under the review dial); `keep_for(root, cfg, role=, brief=,
-    family=, route_id=, wi=, rows=, cli_version=, template_paths=,
-    template_texts=, lease_seconds=, lease_wait=, prepared=, scope=,
-    account=)` returns
-    the `Keep` the call resumes or mints, holding the record's lease, or None when the layer does not apply or
-    the lease stays held past `lease_wait`. Every `Keep` carries its
-    `prepared` launch (the session service's `prepare_launch`), a REQUIRED
-    field, so no retained launch can be built unvalidated; `keep_argv(adapter, argv, keep)` is the resume or
-    mint argv; `keep_bookkeep(root, keep, minted, outcome, reported_error=,
-    *, compaction=, auth_failed=)` folds a finished call in, applies the reset
-    rules, releases the lease and returns the `session-gen` and `reset-reason`
-    columns and, with a codex observation supplied as `compaction=`,
-    `compacted` and `compaction-source`; with `auth_failed` (the runner
-    refused the credential) it changes nothing but releasing the call's lease
-    (`keep_release`) and returns the session's generation (blank for a mint)
-    and an empty `reset-reason`. `keep_abandon(root, keep, reason)` retires
-    the session of a launch that raised. `keep_release(root, keep)` releases
-    the call's lease and leaves its session's record as it was (a first
-    mint's lease-only record is removed). Each of the three, and
-    `retire_scope`, PUBLISHES a store marker first (`publish_marker`, no
-    lock) and then applies it if the store lock is had within `APPLY_WAIT`;
-    otherwise the next locked read (`load_honoured`: the clock, then the
-    markers in publication order, then the stale-lease rule) applies it, and
-    the lockless reads fold it in (`fold_marker`) without deleting it. None
-    raises StoreBusy; a deferred bookkeeping returns `reset-reason`
-    `pending` and the call's own `session-gen`; a failed publication raises
-    OSError.
-    `take_warm_lease(root, cfg, now=, work_pending=, holder=, prepare=)`
-    returns `(keep, reason)` for the next due keep-warm ping, `reason` naming
-    why a due ping cannot run now; `prepare(route_id, account)` returns
-    `(prepared, reason)` and is asked under the lock before any lease is taken, so a
-    refused ping holds nothing; a prepared row whose family differs from the
-    record's session is refused there too (`_prepare_warm`), and a warmed
-    Keep takes the prepared row's family and its account's home. The blackout window
-    (WI-834): `take_warm_lease` returns `(None, None)` inside it, and both it
-    and `keep_for` first retire a live session last used before the end of
-    the most recent window that ended (or with no last use), reset reason
-    `blackout` (`retire_after_blackout`), so the next call mints; a session
-    another call's live lease holds is left to that call, its bookkept last
-    use deciding at the next keep. A scoped record is never pinged.
-    `review_retention(root, worker, phase, narrow)` returns a
-    `ReviewRetention(scope, stage, pin)` for a loop review round: the
-    iteration scope and stage for a narrow round; for a gating round, after
-    retiring the lane's iteration session (`retire_scope`), no scope in
-    fresh mode or the final scope and stage in persisted mode; and for any
-    scope, the pin of its live entry. `scoped_route(root, scope)` is the
-    live entry (route, qualified by its account) kept under a scope, or None. A malformed or misfiled record
-    is no record to every load and scan (`_read_record`).
+The call is `dir_lock(directory, wait=10.0)`, a context manager over
+`directory/.lock` that raises StoreBusy. Each attempt reads the exclusive
+create once: as the caller's, as held by an existing lock, or as held by an
+access refusal (a `PermissionError`, which Windows returns while a holder's
+delete of the lock is still running), and only the last attempt's reading is
+kept. What it does when is LLR-270's.
+
+Contract IF-247: the retained-session store, one JSON object per record, a
+    record per family, route, account and scope, named by its family in
+    capitals and a hash of its route id, its scope when not empty and its
+    account when not empty; a record's identity is family, route_id, account
+    (empty for the ambient login, else the entry's declared account) and, when
+    not empty, scope, each verbatim; a lease-only record holds its identity and
+    its lease, an object of holder and until, and nothing else; a
+    first-call-retired record adds state (retired) and reset_reason; a full
+    record adds session_id (the runner's own), generation, state (active,
+    draining or retired), reset_reason, judged (work-item ids), cli_version
+    (the runner's version), governing_hash and, optionally, the lease, started,
+    window, occupancy, pct, last_used and last_used_epoch, and, for a codex
+    session, rollout_requests, request_prompt (an integer or null),
+    input_total, compacted and compaction_source (reported, inferred or empty);
+    beside a record, its store markers, one JSON object each, named by the
+    record's name and a hash of its publisher, holding family, route_id,
+    account, scope, publisher, session_id, generation, published and kind:
+    bookkeep with the call's observation, release, or retire with its reason
+
+The store is `out/adjudicator/` under the primary checkout (`store_dir`), its
+lock `.lock` there; a record's name is `_record_name`, a marker's
+`_marker_name` (suffix `.mark`). When each field is written and what it means
+are LLR-270's (the store, the lease, the markers, the identity and the one
+reader) and LLR-290's (the codex compaction fields).
+
+Contract IF-248: request: a repository root, for the keep settings; the
+    settings with a call's role, brief class, route and review scope, for
+    whether the keep covers it; the settings with a call's role, brief class,
+    family, route, work item, work rows, runner version, governing template
+    paths and texts, lease length and wait, prepared launch, review scope and
+    account, for its keep; a runner adapter, an argument list and a keep, for
+    its launch arguments; a keep with the session id its call reported, the
+    call's outcome, whether it reported an error, its compaction observation
+    and whether its credential was refused, for its bookkeeping; a keep with a
+    reason, for its abandonment; a keep, for its release; the settings with the
+    clock, whether work is pending, a lease holder, a launch preparation and,
+    optionally, the entries still enabled and a lease length, for the next
+    keep-warm ping; a worker, a review phase and whether the round is narrow,
+    for its review retention; a review scope, for the entry kept under it, or
+    with a reason, for its retirement; each with the repository root where it
+    reads the store; answer: the adjudicator and reviewer settings; whether the
+    call is covered; the keep the call resumes or mints, holding the record's
+    lease, or none; the resume or mint arguments with the session id a mint
+    hands the runner, or none; the call's session generation and reset reason,
+    with its compacted flag and compaction source for a compaction observation;
+    nothing for an abandonment, a release or a retirement; the keep-warm ping's
+    keep and the reason a due ping cannot run, either or both none; the round's
+    scope, stage and preferred entries; the live entry kept under the scope,
+    its route qualified by its account, or none
+
+The calls: `keep_config(root)` (a `KeepConfig`); `applies(cfg, role, brief,
+route_id, scope="")`; `keep_for(root, cfg, role=, brief=, family=, route_id=,
+wi=, rows=, cli_version=, template_paths=, template_texts=, lease_seconds=,
+lease_wait=, prepared=, scope=, account=)`, a `Keep` carrying its required
+`prepared` launch (the session service's `prepare_launch`); `keep_argv(adapter,
+argv, keep)`; `keep_bookkeep(root, keep, minted, outcome, reported_error=, *,
+compaction=, auth_failed=)`, its `session-gen`, `reset-reason`, `compacted` and
+`compaction-source` columns; `keep_abandon(root, keep, reason)`;
+`keep_release(root, keep)`; `take_warm_lease(root, cfg, now=, work_pending=,
+holder=, prepare=)`, `(keep, reason)`, with `prepare(route_id, account)`
+returning `(prepared, reason)` and `_prepare_warm` matching its family;
+`review_retention(root, worker, phase, narrow)`, a `ReviewRetention(scope,
+stage, pin)`; `scoped_route(root, scope)`; and `retire_scope(root, scope,
+reason)`. A release, a bookkeeping, an abandonment and a scope retirement each
+publish a store marker (`publish_marker`) and apply it within `APPLY_WAIT`; the
+locked read is `load_honoured`, the lockless fold `fold_marker`, the blackout
+retirement `retire_after_blackout` and the one record reader `_read_record`; a
+failed publication raises OSError. A session another call's live lease holds is
+left to that call, whose bookkept last use the next keep's blackout rule reads.
+What each call does when is LLR-270's, and the compaction columns are
+LLR-290's.
 """
 
 import copy
