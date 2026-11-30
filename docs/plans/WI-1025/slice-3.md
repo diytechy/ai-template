@@ -2107,6 +2107,408 @@ restored in the same process):
 - **Imports:** the new tests need `import runpy`, `import subprocess` and
   `import sys` in `tests/test_schedule.py`.
 
+## 6. Group 5: the trajectory check and the work-item converter
+
+### 6.1 The bodies
+
+#### IF-009 (exit-code, CMP-006; LLR-034) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    the work-item registry's verdict, delivered as a CLI. Exit 0 when
+    the registry is clean, absent, placeholder-only or opted out; 1 on a hard
+    integrity error — a malformed or duplicated `WI-###`, a predecessor that
+    resolves to nothing, a cycle over the hard edges, a stray `work-items.csv`,
+    or a `Deliverable` that disagrees with `Status` (R-A); 2 on usage or
+    environment. R-A gates every run. R-D, R-E, R-F, the test-file tag rule and
+    the How-SW top-view bound are WARN plain and ERROR under `--strict`.
+    Architecture-connectivity coverage, the soft-edge cycle warn, the
+    long-Title warn and the phase-drop detector are advisory at every stage and
+    never reach the exit code.
+
+New form (the generated cell, joined): 0 clean, vacuous or opted out · 1 an error · 2 a command line it does not accept
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the work-item registry's verdict, delivered as a CLI." | C | leaves the body; what the seam is |
+| "Exit 0 when the registry is clean," | B | M, LLR-034: "The check exits 1 when it reports an error and 0 when it reports none, its warnings included" |
+| "absent, placeholder-only or opted out;" | B | M, LLR-034: "respects the absent/placeholder/opt-out vacuity rules" |
+| "1 on a hard integrity error —" | B | M, LLR-034: "The check exits 1 when it reports an error" |
+| "a malformed or duplicated `WI-###`," | B | M, LLR-034: "a malformed or duplicated id being a finding" |
+| "a predecessor that resolves to nothing," | B | M, LLR-034: "validates work-item ids, predecessor resolution, and hard-edge acyclicity" |
+| "a cycle over the hard edges," | B | M, LLR-034: "validates work-item ids, predecessor resolution, and hard-edge acyclicity" |
+| "a stray `work-items.csv`," | B | M, LLR-034: "a stray registry file in the retired comma-separated form is itself an integrity finding, never a second home" |
+| "or a `Deliverable` that disagrees with `Status` (R-A);" | B | E, LLR-077: "Enforces Deliverable iff done on every run" |
+| "2 on usage" | B | M, LLR-034: "a command line it does not accept exits 2" |
+| "or environment." | B | dropped as false of the code: no environment condition exits 2: the check's only exit 2 is the argument parser's refusal of a command line it does not accept; a missing or unreadable input reads vacuous or is a finding (the Usage line's "2 usage/environment", docstring prose outside the body, says the same and is left: found, not fixed) |
+| "R-A gates every run." | B | E, LLR-077: "Enforces Deliverable iff done on every run" |
+| "R-D," | B | E, LLR-075: "reporting each as a warning in the plain check and as an error that fails the strict check" |
+| "R-E," | B | E, LLR-077: "resolvable open-WI SpecRef under strict mode" |
+| "R-F," | B | E, LLR-097: "riding main's warn-plain/error-under-strict tier" |
+| "the test-file tag rule" | B | E, LLR-366: "Findings warn without strict checking and error under strict checking" |
+| "and the How-SW top-view bound are WARN plain and ERROR under `--strict`." | B | E, LLR-049: "An oversized uncontained view warns plain and fails --strict" |
+| "Architecture-connectivity coverage," | B | E, LLR-042: "The trajectory check prints each as a warning in its strict mode as in its plain one, and none changes its exit status" |
+| "the soft-edge cycle warn," | B | A-N, LLR-034 gains "A cycle closed only through soft edges, an open work item whose title runs over 120 characters, and a phase whose live stage reads below the rung a done phase-anchor work item recorded for it each draw a warning, while a closed work item's long title draws none; none of the three changes the exit code, under the strict mode as without it."; driven by `tests/test_trajectory.py::test_soft_only_cycle_warns_but_passes`; `tests/test_trajectory.py::test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict`; the plain side driven by the existing test; the strict side by the new one (red first) |
+| "the long-Title warn" | B | A-N, LLR-034 (the advisory sentence added for IF-009); driven by `tests/test_trajectory.py::test_overlong_open_title_warns_but_passes`; `tests/test_trajectory.py::test_overlong_closed_title_is_excluded_as_historical`; `tests/test_trajectory.py::test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict`; the two existing tests gain TC-037's tag; the strict side and the 120-character bound by the new test |
+| "and the phase-drop detector are advisory at every stage and never reach the exit code." | B | A-N, LLR-034 (the advisory sentence added for IF-009); driven by `tests/test_trajectory_phase.py::test_phase_drop_detector_warns`; `tests/test_trajectory_phase.py::test_a_phase_drop_warns_and_never_fails_the_check_even_under_strict`; the existing detector test gains TC-037's tag; the exit code, plain and strict, by the new test (red first) |
+
+#### IF-024 (file, CMP-006; LLR-035) in `docs/work/README.md`
+
+Old body:
+
+    the same registry read as the roadmap DAG — each row's id,
+    title and `needs` edges, with status taken from the directory — so a
+    rendered roadmap shows what is queued, claimed, deferred and closed without
+    a second statement of state anywhere.
+
+New form (the generated cell, joined): the work-item registry read as the roadmap graph: each row's id, title and needs edges, its status the directory its spec file sits in
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same registry read as the roadmap DAG — each row's id, title and `needs` edges," | F | stays: the form |
+| "with status taken from the directory —" | F | stays: the form |
+| "so a rendered roadmap shows what is queued, claimed, deferred and closed" | B | M, LLR-035: "The roadmap draws each work item by its id with its title and marks it with its own registry status, done, active, queued, draft, deferred and cancelled each reaching the page as itself" |
+| "without a second statement of state anywhere." | C | leaves the body; rationale |
+
+#### IF-056 (call, CMP-006; LLR-035) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    the derivation-loader surface the dashboard renders THROUGH.
+    `gen_trajectory` imports this module and takes `validate`,
+    `read_registry_rows`, `load_wis`, `load_known_srs`,
+    `read_trajectory_enabled`, `WI_CSV` and `TOP_VIEW_MAX` from it, so the
+    registry parse, the validity verdict and the right-sizing bound have one
+    home and the render can never disagree with the check. The loaders are
+    importable without side effects and the two modules are re-synced together.
+
+New form (the generated cell, joined): request: a repository root; a work-item registry location and, optionally, a list to take findings; the registry's rows; or the parsed work items with the known requirement and open-item ids; answer: whether the work-item check is on, the registry's legacy location, the registry's rows read from the work folder beside it (a stray legacy file and a malformed spec added to the findings list when one is passed), the work items parsed from the rows with their integrity findings, the system-requirement ids, the open-item ids (none without an open-items registry), and the graph's errors
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the derivation-loader surface the dashboard renders THROUGH." | C | leaves the body; what the seam is |
+| "`gen_trajectory` imports this module and takes" | C | leaves the body; who calls it |
+| "`validate`, `read_registry_rows`, `load_wis`, `load_known_srs`, `read_trajectory_enabled`, `WI_CSV`" | S | a binding name: docstring prose outside the body; the names the dashboard takes, kept as docstring prose (with `load_known_ois`, which the body's list left out and the dashboard also takes: the form states the open-item ids it answers) |
+| "and `TOP_VIEW_MAX` from it," | B | dropped as false of the code: the dashboard's main module names the bound only in a comment and takes no bound through this surface; the software view takes it through IF-083's |
+| "so the registry parse, the validity verdict" | B | M, LLR-035: "the check's opt-out, the registry's rows and the work items parsed from them, the check's graph validation" |
+| "and the right-sizing bound have one home" | B | M, LLR-035: "the software view counts the top view the check's right-sizing rule counts" |
+| "and the render can never disagree with the check." | C | leaves the body; rationale |
+| "The loaders are importable without side effects" | B | D7 proposed (docstring prose outside the body, pending the coordinator): an import-hygiene note, the module's purity at import (slice 2's IF-199 "The function is pure" was granted); no test drives it, and importing the module from an empty directory was seen to print and write nothing |
+| "and the two modules are re-synced together." | C | leaves the body; a fact about how the kit ships (the scaffold mapping) |
+
+#### IF-082 (call, CMP-006; LLR-035) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    the same loader surface as taken by `traj_parse`, the dashboard's
+    registry/doc/git source layer: `read_rows`, `spine_carrier`, `SR_CSV` and
+    `_arch_scan_profile` — the declared source-root profile the How-SW scan
+    walks. One parse of the spine registries feeds both validation and the view.
+
+New form (the generated cell, joined): request: a repository root, a registry path, a reference cell, or an interface row; answer: the system-requirement registry's location, the spine carrier that reads a registry's rows, the declared source root and scan mode, a reference cell's ids, and an interface row's owner and far side
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same loader surface as taken by `traj_parse`, the dashboard's registry/doc/git source layer:" | C | leaves the body; who calls it |
+| "`read_rows`," | B | dropped as false of the code: the dashboard's source layer does not call the CSV row reader: it reads the spine tiers through the carrier (its own comment says so), and names the reader only in prose |
+| "`spine_carrier`, `SR_CSV` and `_arch_scan_profile`" | S | a binding name: docstring prose outside the body; the names taken, kept as docstring prose with the two the body's list left out (`_split_refs` and the shared kernel's seam readers), which the form states |
+| "— the declared source-root profile the How-SW scan walks." | F | stays: the form |
+| "One parse of the spine registries feeds both validation and the view." | B | M, LLR-035: "It takes its inputs from the work-item check's own loaders rather than reading them a second way" |
+
+#### IF-083 (call, CMP-006; LLR-035) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    the same loader surface as taken by `traj_views`, the
+    What/When/How-SW renderer: `read_rows`, `load_seams`, `component_top_view`,
+    `_norm_module`, `_split_refs`, `SR_CSV` and `TOP_VIEW_MAX`. The picture and
+    the top-view bound this module enforces are computed by one join, so a
+    diagram that renders cannot contradict the finding that would fail it.
+
+New form (the generated cell, joined): request: a repository root, a module name, or a reference cell; answer: the interface rows, each resolved into its owner and far side; the software top view's containment, its source modules, components, their nesting, each module's components, the top-level roots, the uncontained modules and the item count; a module name made canonical; a reference cell's ids; the system-requirement registry's location; and the top view's bound
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same loader surface as taken by `traj_views`, the What/When/How-SW renderer:" | C | leaves the body; who calls it |
+| "`read_rows`," | B | dropped as false of the code: the renderer does not call the CSV row reader: it reads the requirement tier through the carrier (its own comment says so) |
+| "`load_seams`, `component_top_view`, `_norm_module`, `_split_refs`, `SR_CSV` and `TOP_VIEW_MAX`." | S | a binding name: docstring prose outside the body; the names taken, kept as docstring prose; the form states what each answers |
+| "The picture and the top-view bound this module enforces are computed by one join," | B | M, LLR-035: "the software view counts the top view the check's right-sizing rule counts" |
+| "so a diagram that renders cannot contradict the finding that would fail it." | C | leaves the body; rationale |
+
+#### IF-084 (call, CMP-006; LLR-035) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    the same loader surface as taken by `traj_status`, the `--status`
+    snapshot layer: `load_ifs`, `IF_CSV` and `spine_carrier`. The seam rows the
+    generated status block reports are the rows validation reads.
+
+New form (the generated cell, joined): request: a repository root or the interface registry's rows; answer: the interface registry's location, the spine carrier that reads a registry's rows and resolves its live file, and the real interface rows, each resolved into its owner and far side
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the same loader surface as taken by `traj_status`, the `--status` snapshot layer:" | C | leaves the body; who calls it |
+| "`load_ifs`, `IF_CSV` and `spine_carrier`." | S | a binding name: docstring prose outside the body; the names taken, kept as docstring prose |
+| "The seam rows the generated status block reports are the rows validation reads." | B | M, LLR-035: "the status block counts the interface rows the check reads, the example row left out" |
+
+#### IF-177 (call, CMP-006; LLR-160) in `project-trajectory/scripts/check_trajectory.py`
+
+Old body:
+
+    `queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`,
+    the queue-conflict detector's overlaps as edges rather than warn lines, read
+    by the consolidation census as its cluster seeds. `wis` is the loader's row
+    shape (`id`, `title`, `status`, `srs`, `specref`), and only rows in an open
+    status pair. Three signals, a near-identical title, a shared `SR-Refs` id and
+    a shared anchor-stripped `SpecRef`, each give one finding per pair, the ids
+    in sorted order, and the list is sorted. Pure and warn-only: no I/O, and the
+    validator's own rendering of the same pairs never reaches the exit code.
+
+New form (the generated cell, joined): request: the work items, each with its id, title, status, requirement ids and spec reference; answer: the overlapping pairs, each the first id, the second id and one finding
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "`queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`," | S | a binding name: docstring prose outside the body; the call and its signature |
+| "the queue-conflict detector's overlaps as edges" | F | stays: the form |
+| "rather than warn lines," | C | leaves the body; the contrast with the warning rendering |
+| "read by the consolidation census as its cluster seeds." | C | leaves the body; who calls it |
+| "`wis` is the loader's row shape (`id`, `title`, `status`, `srs`, `specref`)," | F | stays: the form |
+| "and only rows in an open status pair." | B | M, LLR-160: "Three signals over open rows only" |
+| "Three signals, a near-identical title," | B | M, LLR-160: "Jaccard over title token sets at a deliberately high threshold" |
+| "a shared `SR-Refs` id" | B | M, LLR-160: "a requirement id both rows' SR-Refs cells name" |
+| "and a shared anchor-stripped `SpecRef`," | B | dropped as false of the code: references are not compared anchor-stripped: two references share a spec when their files match and either their anchors are equal or one has none, so two sections of one document are two specs (LLR-160 states the code's rule) |
+| "each give one finding per pair," | B | M, LLR-160: "each reported once per pair per signal with both ids, in sorted order" |
+| "the ids in sorted order," | B | M, LLR-160: "one entry per pair per signal holding the first id, the second id and the finding, the list in sorted order" |
+| "and the list is sorted." | B | M, LLR-160: "one entry per pair per signal holding the first id, the second id and the finding, the list in sorted order" |
+| "Pure and warn-only: no I/O," | B | D7 proposed (docstring prose outside the body, pending the coordinator): purity (slice 2's IF-199 "The function is pure" was granted); LLR-160 already states the answer is "computed from the rows it passes", and no test drives the absence of I/O |
+| "and the validator's own rendering of the same pairs never reaches the exit code." | B | M, LLR-160: "the findings stay out of the exit code even under the strict mode" |
+
+#### IF-078 (call, CMP-006; LLR-136) in `project-trajectory/scripts/wi_convert.py`
+
+Old body:
+
+    plan_artifacts files a selected Plan-WI as a spec through this
+    module's write side — `work_dir_for(csv_path)` and `spec_paths(work_dir)`
+    to find the folder and what is already in it, then
+    `write_spec_file(work_dir, row)` to materialize the row. The filing home is
+    resolved from the row's own Status by `status_dir`, so a selected plan row
+    lands under `docs/work/queued/`; an unrecognized Status raises ConvertError
+    rather than being filed under a catch-all. Every write self-verifies —
+    the file is read back and reconstructed against the source row before the
+    relative path is returned — so a caller never receives the path of a spec
+    that does not read back as what it was given.
+
+New form (the generated cell, joined): request: the work-item registry's legacy location, a work folder, or a work folder and one registry row; answer: the work folder beside that location, the spec files under the folder's status directories, or the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "plan_artifacts files a selected Plan-WI as a spec through this module's write side —" | C | leaves the body; who calls it |
+| "`work_dir_for(csv_path)` and `spec_paths(work_dir)`" | S | a binding name: docstring prose outside the body; the two calls, kept as docstring prose |
+| "to find the folder and what is already in it," | F | stays: the form |
+| "then `write_spec_file(work_dir, row)`" | S | a binding name: docstring prose outside the body; the writer's call, kept as docstring prose |
+| "to materialize the row." | F | stays: the form |
+| "The filing home is resolved from the row's own Status by `status_dir`," | B | M, LLR-136: "It writes one row as one spec file under the row's status directory" |
+| "so a selected plan row lands under `docs/work/queued/`;" | C | leaves the body; the requestor's behaviour: the planner files its rows queued (no row states it; for the coordinator, the planner's own row, slice 4) |
+| "an unrecognized Status raises ConvertError rather than being filed under a catch-all." | B | M, LLR-136: "The converter refuses an unknown status naming its row" |
+| "Every write self-verifies — the file is read back and reconstructed against the source row before the relative path is returned —" | B | M, LLR-136: "then re-reads and re-parses the file before returning its path" |
+| "so a caller never receives the path of a spec that does not read back as what it was given." | B | M, LLR-136: "a file that does not reconstruct its source row cell-exact, the order key included, is refused naming the file and each mismatching cell and is left where it was written, and no path is returned for it" |
+
+#### IF-079 (file, CMP-006; LLR-136) in `docs/work/README.md`
+
+Old body:
+
+    the registry as one of the two interchangeable FORMS. The
+    frontmatter keys, the filename rule and the status-by-directory bijection
+    are this format's definition, and the legacy row-per-line CSV is the other
+    form, kept for migrating in and exporting out. The verify mode round-trips
+    the whole registry through a temporary directory and compares cell-exact,
+    writing to neither live home; byte identity is reported, never asserted.
+
+New form (the generated cell, joined): the work-item registry in two interchangeable forms: the spec folder, one Markdown file per row with TOML frontmatter between fence lines and the deliverable in its body, its filename the row's id and a slug of its title, its status the directory it sits in; and the legacy comma-separated form, one row per line
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the registry as one of the two interchangeable FORMS." | F | stays: the form |
+| "The frontmatter keys, the filename rule and the status-by-directory bijection are this format's definition," | F | stays: the form |
+| "and the legacy row-per-line CSV is the other form," | F | stays: the form |
+| "kept for migrating in and exporting out." | C | leaves the body; purpose |
+| "The verify mode round-trips the whole registry through a temporary directory and compares cell-exact," | B | M, LLR-136: "Its verify mode round-trips the CSV to spec files and back to CSV in a temporary directory, writing neither home, exits nonzero on any cell mismatch" |
+| "writing to neither live home;" | B | M, LLR-136: "writing neither home" |
+| "byte identity is reported, never asserted." | B | M, LLR-136: "and reports byte identity, with a reason when the bytes differ" |
+
+#### IF-092 (call, CMP-006; LLR-136) in `project-trajectory/scripts/wi_convert.py`
+
+Old body:
+
+    the unified mint builds its row against COLUMNS, the
+    schema this module owns, with AuthoringTags (the authoring tags,
+    `;`-joined, or empty), and materializes it with
+    `write_spec_file(work_dir, row)` — the format's single writer, so no spec
+    can be produced by a path that skips the read-back verification. A row this
+    module cannot file raises ConvertError, which is the mint's
+    all-or-nothing refusal input: nothing partially written, nothing filed
+    under a status the format does not know.
+
+New form (the generated cell, joined): request: the converter's column list, then a work folder and one registry row keyed by it, its authoring-tags cell the tags joined by semicolons or empty; answer: the column list, then the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the unified mint builds its row against COLUMNS," | S | a binding name: docstring prose outside the body; the column list's name, kept as docstring prose |
+| "the schema this module owns," | B | M, LLR-136: "The schema those rows are keyed by is the converter's column list" |
+| "with AuthoringTags (the authoring tags, `;`-joined, or empty)," | F | stays: the form |
+| "and materializes it with `write_spec_file(work_dir, row)` —" | S | a binding name: docstring prose outside the body; the writer's call |
+| "the format's single writer," | B | M, LLR-136: "The spec writer is the format's single writer" |
+| "so no spec can be produced by a path that skips the read-back verification." | C | leaves the body; rationale |
+| "A row this module cannot file raises ConvertError," | B | M, LLR-136: "The converter refuses an unknown status naming its row" |
+| "which is the mint's all-or-nothing refusal input: nothing partially written," | C | leaves the body; the requestor's behaviour: the mint restores what it wrote on a refusal (no row states it; for the coordinator, the mint's own row, slice 4) |
+| "nothing filed under a status the format does not know." | B | M, LLR-136: "The converter refuses an unknown status naming its row" |
+
+#### IF-159 (file, CMP-006; LLR-136) in `docs/work/README.md`
+
+Old body:
+
+    the WRITE side of this directory, and the format's single
+    writer — one registry row rendered as one spec file under the row's status
+    directory, the filename repeating the id, UTF-8 with LF endings on every
+    platform. The file is RE-READ and re-parsed before its path is returned: a
+    spec whose frontmatter does not reconstruct its source row cell-exact, the
+    order key included, raises — the mismatching file stays where the caller
+    can inspect it, and no path is returned for it. Bulk conversion
+    and single-item filing both go through it, so no spec is produced by a path
+    that skips that check. Moving a file between the status directories is a
+    state change, not a write of this format.
+
+New form (the generated cell, joined): one work item's spec file under its status directory: TOML frontmatter between fence lines, the deliverable in the body, the filename the row's id and a slug of its title, UTF-8 with LF line ends on every platform
+
+| Clause | Class | Disposition |
+|---|---|---|
+| "the WRITE side of this directory," | C | leaves the body; what the seam is |
+| "and the format's single writer —" | B | M, LLR-136: "The spec writer is the format's single writer" |
+| "one registry row rendered as one spec file under the row's status directory," | F | stays: the form |
+| "the filename repeating the id," | F | stays: the form |
+| "UTF-8 with LF endings on every platform." | F | stays: the form |
+| "The file is RE-READ and re-parsed before its path is returned:" | B | M, LLR-136: "then re-reads and re-parses the file before returning its path" |
+| "a spec whose frontmatter does not reconstruct its source row cell-exact, the order key included, raises —" | B | M, LLR-136: "a file that does not reconstruct its source row cell-exact, the order key included, is refused naming the file and each mismatching cell" |
+| "the mismatching file stays where the caller can inspect it," | B | M, LLR-136: "and is left where it was written" |
+| "and no path is returned for it." | B | M, LLR-136: "and no path is returned for it" |
+| "Bulk conversion and single-item filing both go through it," | B | M, LLR-136: "the bulk conversion and the filing of planned work items both go through it" |
+| "so no spec is produced by a path that skips that check." | C | leaves the body; rationale |
+| "Moving a file between the status directories is a state change, not a write of this format." | C | leaves the body; what the seam leaves out; kept as prose |
+
+### 6.2 Group 5's rows and cases
+
+**LLR-034** (CLARITY; detail 771 to 1,032 characters). Gains, for IF-009's
+advisory clauses: "A cycle closed only through soft edges, an open work item
+whose title runs over 120 characters, and a phase whose live stage reads below
+the rung a done phase-anchor work item recorded for it each draw a warning,
+while a closed work item's long title draws none; none of the three changes the
+exit code, under the strict mode as without it." Two clauses are cut as
+CLARITY, each a statement of history or policy no code reads: "since the
+comma-separated registry home retired" (the stray-file clause now names "the
+retired comma-separated form" itself) and "while the declared migration window
+stays open" (the legacy one-word file is read whenever the dial is not
+declared; no code closes a window). Clause to test (TC-037; its tests are
+tagged one by one in `tests/test_trajectory.py`, with one in
+`tests/test_wi_folder_loaders.py` and two in `tests/test_trajectory_phase.py`):
+
+| Clause | Test |
+|---|---|
+| loads the registry from the spec folder, its one home | `tests/test_trajectory.py::test_valid_graph_passes` (three work items read from the folder) |
+| a stray registry file in the retired comma-separated form is an integrity finding | `tests/test_wi_folder_loaders.py::test_the_validator_fails_the_run_on_a_stray_csv` |
+| validates work-item ids: a malformed id a finding | `tests/test_trajectory.py::test_malformed_id_fails` |
+| a duplicated id a finding | `tests/test_trajectory.py::test_duplicate_id_fails` |
+| predecessor resolution | `tests/test_trajectory.py::test_unresolved_predecessor_fails` |
+| hard-edge acyclicity | `tests/test_trajectory.py::test_cycle_fails` |
+| the absent vacuity rule | `tests/test_trajectory.py::test_absent_registry_is_vacuously_clean` |
+| the placeholder vacuity rule | `tests/test_trajectory.py::test_placeholder_only_is_vacuously_clean` |
+| the opt-out vacuity rule; the declared dial set to false | `tests/test_trajectory.py::test_opt_out_silences_even_a_broken_registry` (the dial, once the legacy file is gone) |
+| the legacy one-word opt-out file still read | same test (the file reading off) |
+| findings name the offending row | `tests/test_trajectory.py::test_duplicate_id_fails` (the finding names WI-001) |
+| a cycle closed only through soft edges draws a warning (new) | `tests/test_trajectory.py::test_soft_only_cycle_warns_but_passes` (plain); `tests/test_trajectory.py::test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict` (new: plain and strict) |
+| an open work item's title over 120 characters draws a warning (new) | `tests/test_trajectory.py::test_overlong_open_title_warns_but_passes` (150 characters; now tagged); the new test (121 characters warns, 120 does not, plain and strict) |
+| a closed work item's long title draws none (new) | `tests/test_trajectory.py::test_overlong_closed_title_is_excluded_as_historical` (now tagged) |
+| a phase below the rung its done anchor recorded draws a warning (new) | `tests/test_trajectory_phase.py::test_phase_drop_detector_warns` (and none back at the rung; now tagged); `tests/test_trajectory_phase.py::test_a_phase_drop_warns_and_never_fails_the_check_even_under_strict` (new: the whole check, plain and strict) |
+| none of the three changes the exit code, under the strict mode as without it (new) | the two new tests (exit 0 and no error line in both modes) |
+| exits 1 when it reports an error | `tests/test_trajectory.py::test_cycle_fails` |
+| exits 0 when it reports none, its warnings included | `tests/test_trajectory.py::test_valid_graph_passes`; `tests/test_trajectory.py::test_soft_only_cycle_warns_but_passes` |
+| a command line it does not accept exits 2 | `tests/test_trajectory.py::test_a_command_line_the_check_does_not_accept_exits_2` |
+
+Complete. The row stays within SR-157, whose requirement already says that
+advisory classes never change the exit code.
+
+**The constraining rows not amended** (every clause of their bodies F, S, C,
+M, E, X or D7): LLR-035 (IF-024, IF-056, IF-082, IF-083, IF-084), LLR-136
+(IF-078, IF-079, IF-092, IF-159) and LLR-160 (IF-177). IF-009's E clauses
+quote LLR-077, LLR-075, LLR-097, LLR-366, LLR-049 and LLR-042, none of them
+amended.
+
+**Cases amended** (text only): TC-037's method, which listed only the id,
+predecessor, cycle, placeholder, absent-registry and opt-out cases, and its
+expected, which said only that valid graphs pass and the broken ones fail with
+named offenders, now state every LLR-034 clause its tests drive: the stray file,
+the dial and the legacy file, the usage exit, and the three advisory findings
+with their exit code in the plain and the strict mode (method 90 to 688,
+expected 112 to 518 characters). It names no code. Its generated evidence gains
+the two new tests and the three newly tagged ones.
+
+### 6.3 Group 5's new tests, red first
+
+Each new test passed against the tree, then failed against a one-line breakage of the code it
+drives (one byte-exact replace, the module's bytecode cleared, one test by node id, the source
+restored in the same process):
+
+| Breakage | Test | Failing assertion | Result |
+|---|---|---|---|
+| the long-title warning becomes an error under the strict mode | `test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict` | `AssertionError: (('--strict',), 'check_trajectory: WARN - 1 open work item(s) carry a Title over 120 characters — keep the Title a con...nd put rati` | 1 failed in 1.24s |
+| the concise bound moves from 120 to 121 characters | `test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict` | `AssertionError: ((), 'check_trajectory: WARN - soft-edge cycle (advisory ordering hints conflict; not a blocker): WI-001 -> WI-002 -> WI-001` | 1 failed in 0.80s |
+| a cycle closed through soft edges is taken as a hard cycle | `test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict` | `AssertionError: ((), 'check_trajectory: WARN - 1 open work item(s) carry a Title over 120 characters — keep the Title a concise name a...ncheck_traj` | 1 failed in 0.81s |
+| a phase drop becomes an error under the strict mode | `test_a_phase_drop_warns_and_never_fails_the_check_even_under_strict` | `AssertionError: (['--strict'], "check_trajectory: WARN - phase 'v2' dropped to DevStg-Tests but its closed [v2]-[DevStg-Impl] anchor r...new [v2]-[Dev` | 1 failed in 0.44s |
+| the phase-drop detector no longer compares the live stage with the recorded reach | `test_a_phase_drop_warns_and_never_fails_the_check_even_under_strict` | `AssertionError: ([], '')` | 1 failed in 0.36s |
+<!-- fig: cmd="brk.py (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="the worktree ahead of the group 5 commit" -->
+
+### 6.4 Group 5's items for the coordinator
+
+- **D7 proposals** (kept as docstring prose outside the bodies, pending the
+  coordinator's ruling): IF-056's "The loaders are importable without side
+  effects" (purity at import; importing the module from an empty directory was
+  seen to print and write nothing; no test drives it) and IF-177's "Pure ...: no
+  I/O" (purity; LLR-160 already says the answer is "computed from the rows it
+  passes"). Both are the kind slice 2's IF-199 purity exception was granted
+  under.
+- **X clauses** (false of the code, dropped):
+  - IF-009's "or environment": the check exits 2 only when the argument parser
+    refuses a command line; no environment condition exits 2.
+  - IF-056's `TOP_VIEW_MAX`: the dashboard's main module names the bound only in
+    a comment. The software view takes the bound through IF-083.
+  - IF-082's and IF-083's `read_rows`: the dashboard's source layer and its
+    renderer read the spine tiers through the carrier and never call the CSV
+    row reader. Each module's own comment says so.
+  - IF-177's "anchor-stripped" spec reference: two references share a spec when
+    their files match and either their anchors are equal or one of them has
+    none. LLR-160 states that rule.
+- **CLARITY cuts made in LLR-034**: "since the comma-separated registry home
+  retired" and "while the declared migration window stays open" (above).
+- **Forms that state more than the old body listed**: IF-056's form states the
+  open-item ids, which the dashboard also takes (`load_known_ois`). IF-082's
+  form states the reference-cell split and an interface row's owner and far
+  side (`_split_refs`, and the shared kernel's seam readers reached through
+  this module), which the source layer also takes. Each is what crosses today.
+- **The requestors' behaviour no row states**, classed C here and left for
+  slice 4 (CMP-008):
+  - IF-078's "a selected plan row lands under queued": the planner files its
+    rows queued.
+  - IF-092's "the mint's all-or-nothing refusal input: nothing partially
+    written": the mint restores what it wrote when it refuses.
+- **Found, not fixed**: `check_trajectory.py`'s docstring Usage line, outside
+  the body, still says "2 usage/environment" (IF-009's X).
+- **Pins**: none. No test pins these bodies' prose or line numbers.
+  `tests/test_generated_newlines.py` pins a site in the open-items generator
+  only. The scripts' `--help`, built from their docstrings, is asserted by no
+  test. The `docs/work/README.md` header is excluded from the dogfood
+  byte-compare with its template (`_without_contract_header`).
+  `tests/test_module_size_ratchet.py` counts no docstring line. The interface
+  reference is regenerated by the trunk step.
+
 ## The rest of this record
 
 The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.

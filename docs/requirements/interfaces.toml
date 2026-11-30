@@ -396,7 +396,9 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-007"]
 channel = "exit-code"
-data = "0 clean · 1 hard error · 2 usage"
+data = """
+0 clean, vacuous or opted out · 1 an error · 2 a command line
+it does not accept"""
 version = "v1"
 status = "Drafted"
 
@@ -715,6 +717,9 @@ status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
 notes = """Published contract, not a single consumer: same population as IF-023/054/079 - the WI registry is read directly by gen_trajectory's own facade main() (this read stays local, unlike the docs/stage read it delegates to traj_parse, IF-052) alongside 8+ other kit scripts, and every downstream adopter's own registry is content they author. Ties to B-05 as the template's own delivered work-item format."""
+data = """
+the work-item registry read as the roadmap graph: each row's
+id, title and needs edges, its status the directory its spec file sits in"""
 
 [interface.IF-025]
 owner = "CMP-006"
@@ -1131,7 +1136,16 @@ rationale = """This is the DERIVATION seam (validate); the dashboard's ready-fro
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "check_trajectory loaders: validate, read_registry_rows, load_wis, load_known_srs, read_trajectory_enabled, WI_CSV, TOP_VIEW_MAX"
+data = """
+request: a repository root; a work-item registry location and,
+optionally, a list to take findings; the registry's rows; or the parsed
+work items with the known requirement and open-item ids; answer: whether
+the work-item check is on, the registry's legacy location, the registry's
+rows read from the work folder beside it (a stray legacy file and a
+malformed spec added to the findings list when one is passed), the work
+items parsed from the rows with their integrity findings, the
+system-requirement ids, the open-item ids (none without an open-items
+registry), and the graph's errors"""
 version = "v1"
 status = "Drafted"
 
@@ -1267,7 +1281,12 @@ status = "Drafted"
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "wi_convert.write_spec_file with work_dir_for and spec_paths; ConvertError on a status the format has no directory for"
+data = """
+request: the work-item registry's legacy location, a work
+folder, or a work folder and one registry row; answer: the work folder
+beside that location, the spec files under the folder's status directories,
+or the written spec's path relative to the folder, refused when the row's
+status has no directory or the written file does not read back as the row"""
 version = "v1"
 status = "Drafted"
 
@@ -1275,7 +1294,12 @@ status = "Drafted"
 owner = "CMP-006"
 consumers = ["CMP-006", "external:downstream adopter"]
 channel = "file"
-data = "the spec-folder form and the legacy row-per-line CSV form"
+data = """
+the work-item registry in two interchangeable forms: the spec
+folder, one Markdown file per row with TOML frontmatter between fence lines
+and the deliverable in its body, its filename the row's id and a slug of
+its title, its status the directory it sits in; and the legacy
+comma-separated form, one row per line"""
 version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -1286,7 +1310,11 @@ notes = """Published contract, not a single consumer: same population as IF-023/
 owner = "CMP-006"
 requestors = ["CMP-006"]
 channel = "file"
-data = "one spec file per row, written and read back cell-exact before its path is returned"
+data = """
+one work item's spec file under its status directory: TOML
+frontmatter between fence lines, the deliverable in the body, the filename
+the row's id and a slug of its title, UTF-8 with LF line ends on every
+platform"""
 version = "v1"
 status = "Drafted"
 
@@ -1359,7 +1387,12 @@ rationale = """A seam is declared per importing module, and the import that hold
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "check_trajectory loaders: read_rows, spine_carrier, SR_CSV, _arch_scan_profile"
+data = """
+request: a repository root, a registry path, a reference cell,
+or an interface row; answer: the system-requirement registry's location,
+the spine carrier that reads a registry's rows, the declared source root
+and scan mode, a reference cell's ids, and an interface row's owner and far
+side"""
 version = "v1"
 status = "Drafted"
 notes = """sink — gen_trajectory.py's decomposition moved the import, not the seam. Provides nothing across a component boundary: its only consumer is the gen_trajectory facade in the same CMP-009."""
@@ -1369,7 +1402,14 @@ rationale = """A seam is declared per importing module, and the import that hold
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "check_trajectory joins: read_rows, load_seams, component_top_view, _norm_module, _split_refs, SR_CSV, TOP_VIEW_MAX"
+data = """
+request: a repository root, a module name, or a reference
+cell; answer: the interface rows, each resolved into its owner and far
+side; the software top view's containment, its source modules, components,
+their nesting, each module's components, the top-level roots, the
+uncontained modules and the item count; a module name made canonical; a
+reference cell's ids; the system-requirement registry's location; and the
+top view's bound"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the import moved with the views; the seam is IF-056's. Provides nothing across a component boundary: its only consumer is the gen_trajectory facade in the same CMP-009."""
@@ -1379,7 +1419,11 @@ rationale = """A seam is declared per importing module, and the import that hold
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
-data = "check_trajectory loaders: load_ifs, IF_CSV, spine_carrier"
+data = """
+request: a repository root or the interface registry's rows;
+answer: the interface registry's location, the spine carrier that reads a
+registry's rows and resolves its live file, and the real interface rows,
+each resolved into its owner and far side"""
 version = "v1"
 status = "Drafted"
 notes = """sink — the import moved with the --status layer; the seam is IF-056's. Provides nothing across a component boundary: its only consumer is the gen_trajectory facade in the same CMP-009."""
@@ -1446,7 +1490,12 @@ status = "Drafted"
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "wi_convert.COLUMNS with AuthoringTags (authoring tags, ;-joined, or empty) and write_spec_file; ConvertError is the mint's refusal input"
+data = """
+request: the converter's column list, then a work folder and
+one registry row keyed by it, its authoring-tags cell the tags joined by
+semicolons or empty; answer: the column list, then the written spec's path
+relative to the folder, refused when the row's status has no directory or
+the written file does not read back as the row"""
 version = "v1"
 status = "Drafted"
 
@@ -2013,7 +2062,10 @@ notes = """The scheduler reads ONE half of trace: the open-item STATES map, and 
 owner = "CMP-006"
 requestors = ["CMP-008"]
 channel = "call"
-data = "queue_conflict_pairs(model) -> the (row, row, signal) pairs the queue-conflict detector reports; the consolidation census reads them as its cluster seeds"
+data = """
+request: the work items, each with its id, title, status,
+requirement ids and spec reference; answer: the overlapping pairs, each the
+first id, the second id and one finding"""
 version = "v1"
 status = "Drafted"
 notes = """The consolidation census (scripts/consolidate, CMP-008) seeds its clusters from the SAME queue-conflict detector check_trajectory runs at the gate, so a pair the validator would report is the pair the census offers a consolidate adjudicator — one detector, two readers, and the arrow is paid lazily (the import sits inside the census function) because the validator is heavy and only a census tick needs it. Declared 2026-09-05 by the supervising session after check_trajectory's cross-component ERROR at the DevStg-Impl gate; the seam existed since WI-583's merge (f395907b)."""

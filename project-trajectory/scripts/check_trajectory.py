@@ -169,43 +169,67 @@ Contracts: IF-009, IF-056, IF-082, IF-083, IF-084, IF-177 — the interface seam
 this module declares (process.md §8; rows of record in
 docs/requirements/interfaces.toml).
 
-Contract IF-009: the work-item registry's verdict, delivered as a CLI. Exit 0 when
-    the registry is clean, absent, placeholder-only or opted out; 1 on a hard
-    integrity error — a malformed or duplicated `WI-###`, a predecessor that
-    resolves to nothing, a cycle over the hard edges, a stray `work-items.csv`,
-    or a `Deliverable` that disagrees with `Status` (R-A); 2 on usage or
-    environment. R-A gates every run. R-D, R-E, R-F, the test-file tag rule and
-    the How-SW top-view bound are WARN plain and ERROR under `--strict`.
-    Architecture-connectivity coverage, the soft-edge cycle warn, the
-    long-Title warn and the phase-drop detector are advisory at every stage and
-    never reach the exit code.
-Contract IF-056: the derivation-loader surface the dashboard renders THROUGH.
-    `gen_trajectory` imports this module and takes `validate`,
-    `read_registry_rows`, `load_wis`, `load_known_srs`,
-    `read_trajectory_enabled`, `WI_CSV` and `TOP_VIEW_MAX` from it, so the
-    registry parse, the validity verdict and the right-sizing bound have one
-    home and the render can never disagree with the check. The loaders are
-    importable without side effects and the two modules are re-synced together.
-Contract IF-082: the same loader surface as taken by `traj_parse`, the dashboard's
-    registry/doc/git source layer: `read_rows`, `spine_carrier`, `SR_CSV` and
-    `_arch_scan_profile` — the declared source-root profile the How-SW scan
-    walks. One parse of the spine registries feeds both validation and the view.
-Contract IF-083: the same loader surface as taken by `traj_views`, the
-    What/When/How-SW renderer: `read_rows`, `load_seams`, `component_top_view`,
-    `_norm_module`, `_split_refs`, `SR_CSV` and `TOP_VIEW_MAX`. The picture and
-    the top-view bound this module enforces are computed by one join, so a
-    diagram that renders cannot contradict the finding that would fail it.
-Contract IF-084: the same loader surface as taken by `traj_status`, the `--status`
-    snapshot layer: `load_ifs`, `IF_CSV` and `spine_carrier`. The seam rows the
-    generated status block reports are the rows validation reads.
-Contract IF-177: `queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`,
-    the queue-conflict detector's overlaps as edges rather than warn lines, read
-    by the consolidation census as its cluster seeds. `wis` is the loader's row
-    shape (`id`, `title`, `status`, `srs`, `specref`), and only rows in an open
-    status pair. Three signals, a near-identical title, a shared `SR-Refs` id and
-    a shared anchor-stripped `SpecRef`, each give one finding per pair, the ids
-    in sorted order, and the list is sorted. Pure and warn-only: no I/O, and the
-    validator's own rendering of the same pairs never reaches the exit code.
+Contract IF-009: 0 clean, vacuous or opted out · 1 an error · 2 a command line
+    it does not accept
+
+Which rule fails the run and which only warns is each rule's own row's: LLR-034
+(the graph and its advisories), LLR-077 (R-A, R-E), LLR-075 (R-D), LLR-097
+(R-F), LLR-366 (the test-file tags), LLR-049 (the top view) and LLR-042
+(connectivity).
+
+Contract IF-056: request: a repository root; a work-item registry location and,
+    optionally, a list to take findings; the registry's rows; or the parsed
+    work items with the known requirement and open-item ids; answer: whether
+    the work-item check is on, the registry's legacy location, the registry's
+    rows read from the work folder beside it (a stray legacy file and a
+    malformed spec added to the findings list when one is passed), the work
+    items parsed from the rows with their integrity findings, the
+    system-requirement ids, the open-item ids (none without an open-items
+    registry), and the graph's errors
+
+IF-056 is what `gen_trajectory` takes from this module:
+`read_trajectory_enabled`, `read_registry_rows`, `load_wis`, `load_known_srs`,
+`load_known_ois`, `validate` and `WI_CSV`. Importing this module has no side
+effects (a docstring exception, pending the coordinator's ruling).
+
+Contract IF-082: request: a repository root, a registry path, a reference cell,
+    or an interface row; answer: the system-requirement registry's location,
+    the spine carrier that reads a registry's rows, the declared source root
+    and scan mode, a reference cell's ids, and an interface row's owner and far
+    side
+
+IF-082 is what `traj_parse` takes from this module: `spine_carrier`, `SR_CSV`,
+`_arch_scan_profile`, `_split_refs` and the shared kernel's seam readers
+(`_kitspine.seam_owner`, `seam_far_side`).
+
+Contract IF-083: request: a repository root, a module name, or a reference
+    cell; answer: the interface rows, each resolved into its owner and far
+    side; the software top view's containment, its source modules, components,
+    their nesting, each module's components, the top-level roots, the
+    uncontained modules and the item count; a module name made canonical; a
+    reference cell's ids; the system-requirement registry's location; and the
+    top view's bound
+
+IF-083 is what `traj_views` takes from this module: `load_seams`,
+`component_top_view`, `_norm_module`, `_split_refs`, `SR_CSV` and
+`TOP_VIEW_MAX`.
+
+Contract IF-084: request: a repository root or the interface registry's rows;
+    answer: the interface registry's location, the spine carrier that reads a
+    registry's rows and resolves its live file, and the real interface rows,
+    each resolved into its owner and far side
+
+IF-084 is what `traj_status` takes from this module: `load_ifs`, `IF_CSV` and
+`spine_carrier`.
+
+Contract IF-177: request: the work items, each with its id, title, status,
+    requirement ids and spec reference; answer: the overlapping pairs, each the
+    first id, the second id and one finding
+
+IF-177 is `queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`,
+which the consolidation census reads as its cluster seeds; `wis` is `load_wis`'
+row shape (`id`, `title`, `status`, `srs`, `specref`). It does no I/O (a
+docstring exception, pending the coordinator's ruling).
 """
 
 import argparse

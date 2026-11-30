@@ -114,13 +114,13 @@ _directory declares (process.md §8; rows of record in_
 
 **IF-023** — the work-item registry: one Markdown spec file per row, named for its id, opening with TOML front matter between two fence lines that carries id, title, workstream, sr_refs, needs and the optional scheduling keys, then a body that is empty or one Deliverable section; a row's status is the directory holding it, the work folder holding the rows in flight and its archive the four terminal states
 
-**IF-024** — the same registry read as the roadmap DAG — each row's id, title and `needs` edges, with status taken from the directory — so a rendered roadmap shows what is queued, claimed, deferred and closed without a second statement of state anywhere.
+**IF-024** — the work-item registry read as the roadmap graph: each row's id, title and needs edges, its status the directory its spec file sits in
 
 **IF-054** — the work registry read for readiness: each row's status; its needs edges, each a work-item or open-item id, a tilde marking a soft edge; the optional priority (an integer, absent 0), exclusive keys (absent empty), estimated tokens and safety class (absent unclassified); a placeholder row holding a title, a safety class, its open-item edge and a spec reference
 
-**IF-079** — the registry as one of the two interchangeable FORMS. The frontmatter keys, the filename rule and the status-by-directory bijection are this format's definition, and the legacy row-per-line CSV is the other form, kept for migrating in and exporting out. The verify mode round-trips the whole registry through a temporary directory and compares cell-exact, writing to neither live home; byte identity is reported, never asserted.
+**IF-079** — the work-item registry in two interchangeable forms: the spec folder, one Markdown file per row with TOML frontmatter between fence lines and the deliverable in its body, its filename the row's id and a slug of its title, its status the directory it sits in; and the legacy comma-separated form, one row per line
 
-**IF-159** — the WRITE side of this directory, and the format's single writer — one registry row rendered as one spec file under the row's status directory, the filename repeating the id, UTF-8 with LF endings on every platform. The file is RE-READ and re-parsed before its path is returned: a spec whose frontmatter does not reconstruct its source row cell-exact, the order key included, raises — the mismatching file stays where the caller can inspect it, and no path is returned for it. Bulk conversion and single-item filing both go through it, so no spec is produced by a path that skips that check. Moving a file between the status directories is a state change, not a write of this format.
+**IF-159** — one work item's spec file under its status directory: TOML frontmatter between fence lines, the deliverable in the body, the filename the row's id and a slug of its title, UTF-8 with LF line ends on every platform
 
 ### `project-trajectory/hooks/pre-commit`
 _Pre-commit hook — the agent-neutral *process floor*._
@@ -344,17 +344,17 @@ _check_test_first.py — the test-first order, read from committed history._
 ### `scripts/check_trajectory`
 _Validate the work-item registry — stdlib only._
 
-**IF-009** — the work-item registry's verdict, delivered as a CLI. Exit 0 when the registry is clean, absent, placeholder-only or opted out; 1 on a hard integrity error — a malformed or duplicated `WI-###`, a predecessor that resolves to nothing, a cycle over the hard edges, a stray `work-items.csv`, or a `Deliverable` that disagrees with `Status` (R-A); 2 on usage or environment. R-A gates every run. R-D, R-E, R-F, the test-file tag rule and the How-SW top-view bound are WARN plain and ERROR under `--strict`. Architecture-connectivity coverage, the soft-edge cycle warn, the long-Title warn and the phase-drop detector are advisory at every stage and never reach the exit code.
+**IF-009** — 0 clean, vacuous or opted out · 1 an error · 2 a command line it does not accept
 
-**IF-056** — the derivation-loader surface the dashboard renders THROUGH. `gen_trajectory` imports this module and takes `validate`, `read_registry_rows`, `load_wis`, `load_known_srs`, `read_trajectory_enabled`, `WI_CSV` and `TOP_VIEW_MAX` from it, so the registry parse, the validity verdict and the right-sizing bound have one home and the render can never disagree with the check. The loaders are importable without side effects and the two modules are re-synced together.
+**IF-056** — request: a repository root; a work-item registry location and, optionally, a list to take findings; the registry's rows; or the parsed work items with the known requirement and open-item ids; answer: whether the work-item check is on, the registry's legacy location, the registry's rows read from the work folder beside it (a stray legacy file and a malformed spec added to the findings list when one is passed), the work items parsed from the rows with their integrity findings, the system-requirement ids, the open-item ids (none without an open-items registry), and the graph's errors
 
-**IF-082** — the same loader surface as taken by `traj_parse`, the dashboard's registry/doc/git source layer: `read_rows`, `spine_carrier`, `SR_CSV` and `_arch_scan_profile` — the declared source-root profile the How-SW scan walks. One parse of the spine registries feeds both validation and the view.
+**IF-082** — request: a repository root, a registry path, a reference cell, or an interface row; answer: the system-requirement registry's location, the spine carrier that reads a registry's rows, the declared source root and scan mode, a reference cell's ids, and an interface row's owner and far side
 
-**IF-083** — the same loader surface as taken by `traj_views`, the What/When/How-SW renderer: `read_rows`, `load_seams`, `component_top_view`, `_norm_module`, `_split_refs`, `SR_CSV` and `TOP_VIEW_MAX`. The picture and the top-view bound this module enforces are computed by one join, so a diagram that renders cannot contradict the finding that would fail it.
+**IF-083** — request: a repository root, a module name, or a reference cell; answer: the interface rows, each resolved into its owner and far side; the software top view's containment, its source modules, components, their nesting, each module's components, the top-level roots, the uncontained modules and the item count; a module name made canonical; a reference cell's ids; the system-requirement registry's location; and the top view's bound
 
-**IF-084** — the same loader surface as taken by `traj_status`, the `--status` snapshot layer: `load_ifs`, `IF_CSV` and `spine_carrier`. The seam rows the generated status block reports are the rows validation reads.
+**IF-084** — request: a repository root or the interface registry's rows; answer: the interface registry's location, the spine carrier that reads a registry's rows and resolves its live file, and the real interface rows, each resolved into its owner and far side
 
-**IF-177** — `queue_conflict_pairs(wis) -> [(first_id, second_id, finding)]`, the queue-conflict detector's overlaps as edges rather than warn lines, read by the consolidation census as its cluster seeds. `wis` is the loader's row shape (`id`, `title`, `status`, `srs`, `specref`), and only rows in an open status pair. Three signals, a near-identical title, a shared `SR-Refs` id and a shared anchor-stripped `SpecRef`, each give one finding per pair, the ids in sorted order, and the list is sorted. Pure and warn-only: no I/O, and the validator's own rendering of the same pairs never reaches the exit code.
+**IF-177** — request: the work items, each with its id, title, status, requirement ids and spec reference; answer: the overlapping pairs, each the first id, the second id and one finding
 
 ### `scripts/check_vendored`
 _Drift check for vendored third-party docs (stdlib only, network-gated, warn-first)._
@@ -814,9 +814,9 @@ _Record the usage of a Claude Code session and its sub-agents, once per_
 ### `scripts/wi_convert`
 _Convert the work-item registry between its CSV row form and its spec-file form._
 
-**IF-078** — plan_artifacts files a selected Plan-WI as a spec through this module's write side — `work_dir_for(csv_path)` and `spec_paths(work_dir)` to find the folder and what is already in it, then `write_spec_file(work_dir, row)` to materialize the row. The filing home is resolved from the row's own Status by `status_dir`, so a selected plan row lands under `docs/work/queued/`; an unrecognized Status raises ConvertError rather than being filed under a catch-all. Every write self-verifies — the file is read back and reconstructed against the source row before the relative path is returned — so a caller never receives the path of a spec that does not read back as what it was given.
+**IF-078** — request: the work-item registry's legacy location, a work folder, or a work folder and one registry row; answer: the work folder beside that location, the spec files under the folder's status directories, or the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
 
-**IF-092** — the unified mint builds its row against COLUMNS, the schema this module owns, with AuthoringTags (the authoring tags, `;`-joined, or empty), and materializes it with `write_spec_file(work_dir, row)` — the format's single writer, so no spec can be produced by a path that skips the read-back verification. A row this module cannot file raises ConvertError, which is the mint's all-or-nothing refusal input: nothing partially written, nothing filed under a status the format does not know.
+**IF-092** — request: the converter's column list, then a work folder and one registry row keyed by it, its authoring-tags cell the tags joined by semicolons or empty; answer: the column list, then the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
 
 ## Forms on the row
 _No file states these interfaces' contract bodies yet, so each one's form is its row's data cell._

@@ -189,6 +189,7 @@ def _pin_reader(monkeypatch, root):
 
 
 def test_phase_drop_detector_warns(tmp_path, monkeypatch):
+    """Implements: TC-037"""
     ct = load_script("check_trajectory")
     # v2 closed at [g2] (recorded reach DevStg-Impl) but v2 now reads
     # DevStg-Tests — a TC went back to Drafted, i.e. reopened content.
@@ -224,6 +225,35 @@ def test_phase_findings_vacuous_without_anchors(tmp_path, monkeypatch):
     _pin_reader(monkeypatch, tmp_path)
     wis = _wis(ct, [{"WI-ID": "WI-220", "Title": "ordinary", "Status": "queued"}])
     assert ct.phase_findings(tmp_path, wis) == []
+
+
+def test_a_phase_drop_warns_and_never_fails_the_check_even_under_strict(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-037"""
+    # The whole check, in process so the stage reader can be pinned: v2's done
+    # anchors recorded DevStg-Impl, v2 now reads DevStg-Tests. The anchors are
+    # coherent closed rows (a Deliverable, no spec reference), so the strict
+    # mode's own rules find nothing and the drop is the only finding.
+    from test_trajectory import write_wis
+
+    ct = load_script("check_trajectory")
+    _write_stage(tmp_path, {"v1": "DevStg-Impl", "v2": "DevStg-Tests"})
+    _pin_reader(monkeypatch, tmp_path)
+    write_wis(
+        tmp_path,
+        "WI-210,[v2]-[g1] x,t,,,done,shipped\n"
+        "WI-211,[v2]-[g2] y,t,,WI-210,done,shipped\n",
+    )
+    for extra in ([], ["--strict"]):
+        monkeypatch.setattr(
+            sys, "argv", ["check_trajectory.py", "--root", str(tmp_path), *extra]
+        )
+        rc = ct.main()
+        out, err = capsys.readouterr()
+        assert rc == 0, (extra, out + err)
+        assert "phase 'v2' dropped to DevStg-Tests" in err, (extra, err)
+        assert "ERROR" not in err, (extra, err)
 
 
 # --- WI-146(b): the acceptance-brief hierarchy-view lint --------------------

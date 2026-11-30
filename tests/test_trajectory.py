@@ -337,6 +337,7 @@ def test_known_sr_ref_does_not_warn(tmp_path):
 
 
 def test_overlong_open_title_warns_but_passes(tmp_path):
+    """Implements: TC-037"""
     # A queued (open) WI with a Title past the concise-label bound: a WARN on
     # stderr naming the id and its length, a clean exit — never a failure and
     # never a rewrite of the cell.
@@ -357,6 +358,7 @@ def test_concise_open_title_does_not_warn(tmp_path):
 
 
 def test_overlong_closed_title_is_excluded_as_historical(tmp_path):
+    """Implements: TC-037"""
     # A `done` row keeps its long Title forever (a historical record) — this
     # advisory is scoped to OPEN_STATUSES and never asks anyone to reword it.
     long_title = "T" * 150
@@ -379,6 +381,36 @@ def test_many_overlong_open_titles_summarise_to_one_line(tmp_path):
     assert proc.stderr.count("carry a Title over") == 1
     assert "6 open work item(s)" in proc.stderr
     assert "(first 5 shown)" in proc.stderr
+
+
+def test_the_soft_cycle_and_long_title_warnings_never_fail_the_check_even_under_strict(
+    tmp_path,
+):
+    """Implements: TC-037"""
+    # Two open rows whose only cycle closes through soft edges, one of them
+    # titled one character past the concise bound, and a third titled exactly
+    # at it. Each cites a resolvable spec of its own, so the strict mode's own
+    # rules (an open row's spec reference, a live spec's open citer) find
+    # nothing: a failure here could only be one of the two warnings.
+    for name in ("s1", "s2", "s3"):
+        write_spec(tmp_path, "docs/specs/{}.md".format(name))
+    write_wis_sr(
+        tmp_path,
+        "WI-001,{},t,,~WI-002,queued,,docs/specs/s1.md\n"
+        "WI-002,B,t,,~WI-001,queued,,docs/specs/s2.md\n"
+        "WI-003,{},t,,,queued,,docs/specs/s3.md\n".format("T" * 121, "U" * 120),
+    )
+    for extra in ((), ("--strict",)):
+        proc = run_traj(tmp_path, *extra)
+        assert proc.returncode == 0, (extra, proc.stdout + proc.stderr)
+        assert "soft-edge cycle" in proc.stderr, (extra, proc.stderr)
+        assert "1 open work item(s) carry a Title over 120" in proc.stderr, (
+            extra,
+            proc.stderr,
+        )
+        assert "WI-001 (121 chars)" in proc.stderr, (extra, proc.stderr)
+        assert "(120 chars)" not in proc.stderr, (extra, proc.stderr)
+        assert "ERROR" not in proc.stderr, (extra, proc.stderr)
 
 
 # --- tolerant of messy input ----------------------------------------------------
