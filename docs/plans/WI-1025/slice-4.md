@@ -5524,6 +5524,54 @@ restored in the same process):
   their contract paragraphs change for the RESYNC entry's help-text sentence;
   the usage ingest prints only its first paragraph, unchanged.
 
-## The rest of this record
+## 11. IF-179's body, introduced
 
-The remaining groups' sections and the closing sections (the counts, the mechanical checks, the rows and cases amended, the acts owed, the tests run, the D7 proposals, the clauses brought back and found-not-fixed) follow in the slice's later commits.
+IF-179 (call, CMP-008 to CMP-009; LLR-339) was the one live interface with
+no body at the plan's base. Plan 3.5 and D17 bring its form to a body by the
+hand-over's own route: group 9's commit rewrote its cell to the call grammar
+through the kit's one cell writer (no body in either tree: the cell is
+authored and unchecked), and the commit after it introduces the body in the
+agent-common module, beside IF-189's and IF-224's, equal to that cell (the
+hand-over's introduction state). The module's `Contracts:` line now names
+IF-179 too. IF-179's old cell is classed in group 9's section (10.1) as the
+body it never had.
+
+The body:
+
+    Contract IF-179: request: a repository root and a git argument list, or a
+        repository root alone; answer: git's exit code and its output, git's error
+        output joined after it when the exit code is not zero; or the declared
+        trunk's name, or a refusal naming the declaration and the line to write
+
+    `git(root, *args)` runs git in the repository and returns `(returncode, text)`;
+    `trunk_name(root)` returns the declared trunk's name or raises
+    `TrunkUndeclared`.
+
+The cell was then regenerated through the same writer, for IF-179 alone, to
+carry the body's line breaks: the same form under the normalization, so a
+pure reflow (D6) and no change to the cell's form in the introducing commit.
+
+The checks, with the introducing commit's changes staged:
+
+- the hand-over over the index (`contract_home.staged_handover_lines`): no
+  line (the body introduced equals the parent's cell);
+- the reader: IF-179's form is its body's, and every cell in the registry is
+  its body's form (`contract_home.stale_contract_rows`: none; the
+  interface advisories over the whole registry: none);
+- `trace.py --root . --strict`: exit 0; `interface coverage: 239
+  interface(s): 239 through a constraining design row, 0 through a
+  constraining requirement, 0 through a naming test case, 0 by observation
+  alone, 0 unreached`; no call-form advisory and no stale form cell is left,
+  so neither cut line prints;
+- `check_trajectory.py --root . --strict`: exit 0, `check_trajectory: clean
+  (1094 work item(s), 969 done (89%), 37 cancelled, graph acyclic).`;
+- the tests a docstring or a registry cell can move (the line-number and
+  body-prose pins, the contract reader, the hand-over's git tests, the owner
+  and generator modules, the interface rules, the dogfood sync, the layer,
+  size and complexity ratchets, the stage record, the frame context, and the
+  modules naming the agent-common module or IF-179), 20 modules, `-n 6`:
+  `756 passed, 2 skipped in 243.76s (0:04:03)`. The change is the
+  agent-common module's docstring and one cell's line breaks, so group 9's
+  full set (section 17), run on the same code, was not repeated; the closing
+  run covers it.
+<!-- fig: cmd="contract_home.staged_handover_lines; trace.py --root . --strict; check_trajectory.py --root . --strict; python -m pytest -q -n 6 <the 20 modules>" rev="the worktree at 7569a3cc9 with the introducing commit's changes, before that commit" -->

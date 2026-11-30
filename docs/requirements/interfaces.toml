@@ -2300,7 +2300,11 @@ notes = """The consolidation's spine digest (§1.3 of the 2026-09-02 restructure
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
-data = "request: a repository root and a git argument list, or a repository root alone; answer: git's exit code and its output, git's error output joined after it when the exit code is not zero; or the declared trunk's name, or a refusal naming the declaration and the line to write"
+data = """
+request: a repository root and a git argument list, or a
+repository root alone; answer: git's exit code and its output, git's error
+output joined after it when the exit code is not zero; or the declared
+trunk's name, or a refusal naming the declaration and the line to write"""
 version = "v1"
 status = "Drafted"
 notes = """The rollup generator's off-trunk refusal (7ea3cce7, LLR-208's exclusive-writer clause enforced) asks agent_common which branch is the trunk — the one home for that question, shared with the loop's brief composer and the worker preflight — instead of deriving a second answer. The import is deferred into the refusal so `--check` pays nothing. Declared 2026-09-05 by the supervising session after the DevStg-Impl gate's cross-component ERROR."""
