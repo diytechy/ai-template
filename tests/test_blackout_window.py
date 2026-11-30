@@ -1414,6 +1414,32 @@ def test_each_occupied_shape_refuses_and_writes_nothing(tmp_path, capsys, shape,
     assert local.read_bytes() == before
 
 
+def test_a_settings_file_that_cannot_be_read_reads_occupied_and_nothing_is_written(
+    tmp_path, capsys
+):
+    """A machine-local settings path that cannot be read (a directory stands
+    where the file goes) reads occupied, named, as one that does not parse
+    does: the install is never asked and writes nothing, and the report
+    prints occupied and exits 1 naming the file.
+
+    Implements: TC-345
+    """
+    root = tmp_path / "repo"
+    local = root / ".claude" / "settings.local.json"
+    local.mkdir(parents=True)
+    source = example(tmp_path)
+    reading = guard.guard_hooks.hooks_state(root, source)
+    assert reading.word == "occupied", reading
+    assert any("settings.local.json" in problem for problem in reading.problems)
+    refusal = guard.guard_hooks.consent_install(root, source, _never_asked)
+    assert isinstance(refusal, str) and "settings.local.json" in refusal
+    assert _guard_cli(root, source) == 1
+    out = capsys.readouterr()
+    assert out.out.strip() == "occupied"
+    assert "settings.local.json" in out.err
+    assert local.is_dir() and not any(local.iterdir())
+
+
 def test_the_hook_opt_in_with_no_guard_hooks_changes_nothing(tmp_path, capsys):
     """Implements: TC-345"""
     # the take refuses a checkout without hooks
@@ -1542,6 +1568,49 @@ def test_a_declined_or_empty_or_eof_answer_writes_nothing_and_asks_again(
         assert reading.word == "absent", reading
     assert len(asked) == 2
     assert not (root / ".claude").exists()
+
+
+def test_the_hooks_offer_exits_0_after_a_yes_or_a_no_and_1_without_a_terminal(
+    tmp_path, monkeypatch, capsys
+):
+    """At absent, the guard's own offer run from its command line: with no
+    terminal it refuses naming the consent step, exit 1, and writes nothing;
+    after a no it writes nothing and prints only its skip line, exit 0; after
+    a yes whose install does not read on it refuses naming the file and the
+    fix, exit 1; after a yes whose re-read is on it prints nothing, exit 0.
+
+    Implements: TC-345
+    """
+    root = tmp_path / "repo"
+    local = root / ".claude" / "settings.local.json"
+    source = _kit_example(tmp_path)
+    monkeypatch.setattr(guard, "_terminal_ask", lambda: None)
+    assert _guard_cli(root, source, "--offer") == 1
+    out = capsys.readouterr()
+    assert out.out == ""
+    assert out.err.startswith("coordinator guard: "), out.err
+    assert "settings.local.json" in out.err and "dev-setup at a terminal" in out.err
+    assert not local.exists()
+    monkeypatch.setattr(guard, "_terminal_ask", lambda: lambda prompt: "n")
+    assert _guard_cli(root, source, "--offer") == 0
+    assert capsys.readouterr().out == guard.SKIPPED + "\n"
+    assert not local.exists()
+
+    def partial(path, text):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(text[: len(text) // 2], encoding="utf-8")
+
+    monkeypatch.setattr(guard, "_terminal_ask", lambda: _yes)
+    with monkeypatch.context() as patched:
+        patched.setattr(guard.guard_hooks, "write_atomic", partial)
+        assert _guard_cli(root, source, "--offer") == 1
+    err = capsys.readouterr().err
+    for part in ("settings.local.json", "did not read on", "move or repair that file"):
+        assert part in err, err
+    local.unlink()
+    assert _guard_cli(root, source, "--offer") == 0
+    assert capsys.readouterr().out == ""
+    assert guard.guard_hooks.hooks_state(root, source).word == "on"
 
 
 @pytest.mark.parametrize("bound", [True, False])

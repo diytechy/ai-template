@@ -2916,7 +2916,12 @@ rationale = "The generated legacy case header must use the registry vocabulary i
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "call"
-data = "claim_refusal(root, env=None) -> None | blackout or guard refusal text"
+data = """
+request: a repository root and, optionally, the environment
+the caller's session is read from, the process's own when none is given;
+answer: nothing when the claim may proceed, else the refusal text naming
+its reason: the open blackout window and its end, no lease held, a caller
+that is not the lease holder, or the holder's latched drain"""
 version = "v1"
 status = "Drafted"
 rationale = "The integrator must ask one guard-owned admission question, so every non-dispatcher route receives the same lease and drain decision."
@@ -2943,7 +2948,11 @@ rationale = "One exclusive-file lock primitive keeps coordinator lease updates a
 owner = "CMP-008"
 requestors = ["external:agent CLI"]
 channel = "cli"
-data = "hook event JSON on stdin: hook_event_name, session_id, transcript_path, agent_id?, reason?, trigger?, tool_name?, tool_input?"
+data = """
+one JSON object on standard input carrying hook_event_name,
+session_id and transcript_path; agent_id, reason and trigger where the
+event provides them; and, on a pre-tool-use event, tool_name and
+tool_input, a shell tool's input carrying its command"""
 version = "v1"
 status = "Drafted"
 rationale = "The guard can identify the lease holder and event only from the hook payload, so its accepted event vocabulary must have one declared surface."
@@ -2954,7 +2963,12 @@ notes = """No tie-back: the hook invocation and response are Claude Code's own p
 owner = "CMP-008"
 consumers = ["external:agent CLI"]
 channel = "stdout"
-data = "hook JSON: hookEventName/context; blackout denial adds permissionDecision=deny and reason, including unreadable command lines"
+data = """
+one line of JSON on standard output: an object whose
+hookSpecificOutput carries hookEventName and additionalContext; a refused
+tool call's carries hookEventName PreToolUse, permissionDecision deny and
+permissionDecisionReason, with additionalContext when the guard adds
+context beside the refusal"""
 version = "v1"
 status = "Drafted"
 rationale = "The hook caller needs one response shape so a latch instruction reaches the coordinator without turning a hook response into a tool refusal."
@@ -2980,7 +2994,7 @@ notes = """No tie-back: the agent CLI's process environment reaches the local gu
 owner = "CMP-008"
 requestors = ["CMP-008"]
 channel = "env"
-data = "PT_COORDINATOR_TAKE: successor token supplied for SessionStart lease take"
+data = "PT_COORDINATOR_TAKE, a string: the successor token"
 version = "v1"
 status = "Drafted"
 
@@ -2990,7 +3004,12 @@ rationale = "Both platform launchers set one successor-token environment surface
 owner = "CMP-008"
 consumers = ["CMP-008"]
 channel = "cli"
-data = "REPO_ROOT PROMPT_FILE TOKEN; POSIX reads PROMPT_FILE, Windows calls exec-claude --prompt-file"
+data = """
+the relaunch launcher, started with three positional
+arguments: the declared repository root, a prompt file holding the
+handoff's session prompt, and the successor token; the Windows launcher
+calls back into the guard's command line as exec-claude --prompt-file
+followed by that prompt file"""
 version = "v1"
 status = "Drafted"
 
@@ -3000,7 +3019,15 @@ rationale = "The guard launches both platform helpers through one argument shape
 owner = "CMP-008"
 requestors = ["external:agent CLI"]
 channel = "cli"
-data = "take | request-relaunch --handoff | handback --handoff | release --reason | clear --reason | status | window-check | hooks --example E [--offer]"
+data = """
+the guard's command line: an optional --root naming the
+repository root, then one operation: hook; status; take, with an optional
+--session and an optional --transcript; release or clear, each with a
+required --reason; request-relaunch or handback, each with a required
+--handoff and an optional --session; window-check; hooks, with a required
+--example naming the inert hook configuration and an optional --offer
+taking no value; or exec-claude, with a required --prompt-file, the
+relaunch launcher's step, left out of the help"""
 version = "v1"
 status = "Drafted"
 rationale = "Coordinator-facing operations need one declared argument surface, so recovery instructions and command invocation cannot drift."
@@ -3010,7 +3037,10 @@ notes = """No tie-back: a coordinator invokes this local command from its own re
 owner = "CMP-008"
 consumers = ["external:agent CLI"]
 channel = "exit-code"
-data = "0 success; 1 refusal or window-check inside blackout; 2 usage error; hook always 0"
+data = """
+0 success · 1 a refusal · 2 a command line the parser refuses
+· the launcher's prompt-file step: the agent command-line tool's own exit
+code"""
 version = "v1"
 status = "Drafted"
 rationale = "The agent CLI needs a separately declared result surface to distinguish success, refusal and usage error without conflating it with command arguments."

@@ -473,7 +473,7 @@ def test_the_operators_release_frees_the_lease_and_is_recorded(root, tx):
 
 
 def test_the_relaunched_successor_takes_the_lease_at_session_start(root, tx):
-    """Implements: TC-316"""
+    """Implements: TC-316, TC-318"""
     lease = held(root, tx)
     lease.update(draining=True, successor_token="tok")
     guard._save(guard.lease_dir(root), lease)
@@ -1255,6 +1255,31 @@ def test_exec_claude_passes_the_prompt_as_one_argument(tmp_path):
     seen = []
     guard.exec_claude(prompt, run=lambda argv: seen.append(argv) or 0)
     assert seen == [["claude", 'line one "quoted" & more\nline two %PATH%']]
+
+
+def test_the_prompt_file_step_exits_with_the_agent_tools_own_code(
+    tmp_path, monkeypatch
+):
+    """The Windows launcher's last step, run from the guard's command line,
+    exits with the agent command-line tool's own exit code, so a tool that
+    fails at once fails the launch within its grace period.
+
+    Implements: TC-318
+    """
+    prompt = tmp_path / "p.txt"
+    prompt.write_text("Resume.", encoding="utf-8")
+    seen = []
+    codes = iter([7, 7, 0])
+
+    def run(argv):
+        seen.append(argv)
+        return next(codes)
+
+    assert guard.exec_claude(prompt, run=run) == 7
+    monkeypatch.setattr(guard.exec_claude, "__defaults__", (run,))
+    assert guard.main(["exec-claude", "--prompt-file", str(prompt)]) == 7
+    assert guard.main(["exec-claude", "--prompt-file", str(prompt)]) == 0
+    assert seen == [["claude", "Resume."]] * 3
 
 
 # --- registration and the dry run -------------------------------------------------------
