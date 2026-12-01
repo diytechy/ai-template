@@ -13546,10 +13546,11 @@ warning now fails its check, and the discharge rule gains an interface half.
    to its form; put each crossing `call` form in the grammar, naming no
    symbol; give a `file` form its artifact's class.
 2. For each accepted design row whose `constrains` names an interface, make
-   sure one file of the interface's owner states its body (mint the header
-   first, `PROCESS.md` section 8), move a body stated in another component's
-   file into the owner's, or remove a second copy. A row whose interface has
-   no code yet stays `Drafted` until one file of the owner states its body.
+   sure one file of the interface's owner (for an `external:` owner, of a
+   component on its far side) states its body (mint the header first,
+   `PROCESS.md` section 8), move a body stated in another component's file
+   into that one, or remove a second copy. A row whose interface has no code
+   yet stays `Drafted` until such a file states its body.
 3. Find what fails before you upgrade: `python scripts/trace.py --strict`
    (exit 1 when any fails) lists the stale cells and the call forms under
    "Interface seams" and the constrained interfaces whose contract no file of

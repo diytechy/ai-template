@@ -360,20 +360,19 @@ def contract_body_findings(root):
         "grammar: {} — its declared rows count as unstated".format(label, msg)
         for label, msg in refused
     ]
-    stating = {}
     for rel, (_label, ids, bodies, _cid) in sorted(sites.items()):
         for iid in sorted(ids - set(bodies)):
             out.append(
                 "IF {} is declared by {!r} but states no `Contract {}:` body "
                 "there — a declaration with no definition".format(iid, rel, iid)
             )
-        for iid in bodies:
-            stating.setdefault(iid, []).append(rel)
-    out.extend(_uniqueness_findings(stating))
+    stating = _stating(sites)
+    paths = {iid: [rel for rel, _cid in files] for iid, files in stating.items()}
+    out.extend(_uniqueness_findings(paths))
     rows = {r["id"]: r for r in load_seams(root)}
-    for iid, rels in sorted(stating.items()):
-        if len(rels) == 1 and iid in rows:
-            out.extend(_external_body_findings(rows[iid], rels[0], sites[rels[0]][3]))
+    for iid, files in sorted(stating.items()):
+        if len(files) == 1 and iid in rows:
+            out.extend(_external_body_findings(rows[iid], *files[0]))
     return out
 
 
@@ -424,7 +423,9 @@ def _external_body_findings(row, rel, component):
 
 def _stating(sites):
     """`{IF id: [(repository path, component)]}`: each file on the surface
-    stating an interface's body, with the component its header declares."""
+    stating an interface's body, with the component its header declares. The
+    one stating map the definition gate, `contract_homes` and
+    `realized_interfaces` read."""
     stating = {}
     for rel, (_label, _ids, bodies, cid) in sorted(sites.items()):
         for iid in bodies:

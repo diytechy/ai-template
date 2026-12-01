@@ -45,7 +45,7 @@ WI-498 slice 5 measured them, so re-stamp on the way past.
 
 | File | Baseline | Stamped | Latest change |
 |---|---|---|---|
-| `project-trajectory/PROCESS.md` | 103,855 | 2026-11-30 | **+263** WI-1025 slice 5: §8 says the hand-over refuses, a stale cell or call-form breach fails `--strict`, and a constraining LLR is discharged only while the IF's body sits in one owner file |
+| `project-trajectory/PROCESS.md` | 103,857 | 2026-12-01 | **+265** WI-1025 slice 5: §8 says the hand-over refuses, a stale cell or call-form breach fails `--strict`, and a constraining LLR is discharged only while the IF's body sits in one owner file |
 | `project-trajectory/PROCESS_OPTIONS.md` | 202,221 | 2026-11-28 | **-359** WI-1024: the seam-TC promotion paragraph becomes the derived rule, pointing at process.md §8 |
 
 `docs/status.md` is deliberately **not** here: its length is the kit's shipped

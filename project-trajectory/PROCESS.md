@@ -1421,9 +1421,9 @@ another component than the owner (for an `external:` owner, one off the row's
 far side), or a retired cell (`Contract`, `Provider`, `Req-Refs`, `Signal`,
 `SignalNote`, `Component`) still on a row. A row no file states yet is valid:
 its `Data` cell is the contract until code states it. Once an LLR constraining
-it leaves `Drafted`, that LLR is discharged only while its body sits as above,
-in one file of the owner (a `--strict` orphan otherwise; not judged in files
-mode or under `interfaces_check = false`).
+it leaves `Drafted`, that LLR is discharged only while its body sits as above
+(a `--strict` orphan otherwise; not judged in files mode, with the scan root
+absent, or under `interfaces_check = false`).
 
 **Reason cells take the argument, never the citation.** `Rationale` is why the
 seam is drawn here; `Notes` is free prose; neither carries a work-item id,
