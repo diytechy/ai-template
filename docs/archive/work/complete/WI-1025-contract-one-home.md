@@ -141,8 +141,9 @@ record](../../../plans/WI-1025/slice-5.md), appendix A.
 ### Acts owed to automated adjudication
 
 - **Amended, `Accepted`, text only, drifting:** LLR-408 (`title`, `detail`,
-  `rationale`); SR-248 (`title`, `requirement`, `acceptance_criteria`,
-  `rationale`); TC-485 (`method`, `expected`; its `evidence` regenerated from
+  `rationale`); SR-248 (`title`, `sn_refs`, `requirement`,
+  `acceptance_criteria`, `rationale`; SN-012 added by the coordinator's
+  ruling, slice 5's record section 11); TC-485 (`method`, `expected`; its `evidence` regenerated from
   the tags).
 - **First acceptance, `Drafted`:** LLR-581, LLR-582, LLR-583, LLR-584,
   TC-691, TC-692, TC-693, TC-694, with their parents' chain (SR-159 for

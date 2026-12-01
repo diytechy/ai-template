@@ -1,9 +1,10 @@
 ## 2026-11-30 — WI-1025: a contract has one home at a time, the hand-over strict and a constraining design row discharged only while its interface's contract is stated in its component
 
-Deferred open items: none. The acts owed go to automated adjudication; the
-discharge clause's interfaces-check exemption, the hand-over's fail-open git
-reads and SR-248's need for that exemption (SN-012) are the coordinator's to
-rule, recorded in slice 5's record, section 9.
+Deferred open items: none. The acts owed go to automated adjudication. The
+coordinator ruled on slice 5's section 9 (its section 11): the discharge
+clause's interfaces-check exemption is accepted and SR-248 cites SN-012 for
+it; the hand-over's fail-open git reads are not obligations, recorded in the
+queue-drill hand-off for a later fail-closed row.
 
 Variant F's fifth row (F-5), built in five slices on the maintenance branch
 `maint/wi-1025`, each merged in turn and judged by the seventeenth to
@@ -29,9 +30,9 @@ and the five slice records under `../plans/WI-1025/`.
 - **Deviation**: the warn-first branches are deleted rather than a constant
   flipped (D5's switch would leave a constant nothing reads); the discharge
   clause also exempts the interfaces-check opt-out, beyond the plan's "no scan
-  surface" (for the coordinator to confirm).
+  surface" (accepted by the coordinator; SR-248 cites SN-012 for it).
 - **Acts owed**: LLR-408 (`title`, `detail`, `rationale`), SR-248 (`title`,
-  `requirement`, `acceptance_criteria`, `rationale`) and TC-485 (`method`,
+  `sn_refs`, `requirement`, `acceptance_criteria`, `rationale`) and TC-485 (`method`,
   `expected`) amended; LLR-581 to LLR-584 and TC-691 to TC-694 owe a first
   acceptance. Still owed from slice 4: SR-154, LLR-044 and TC-046 (WI-1100).
 - **Size ratchet**: `trace.py` 3884 -> 3898, `check_trajectory.py` 1651 ->

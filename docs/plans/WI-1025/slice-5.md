@@ -582,7 +582,7 @@ flight today.
 <!-- fig: derived="each line's command and revision are in the section it names" -->
 <!-- fig: cmd="python project-trajectory/scripts/run_menu.py smoke" rev="bfb12e109 with the close-out's changes" -->
 
-## 9. For the coordinator to rule
+## 9. For the coordinator to rule (ruled: section 11)
 
 1. **The discharge clause's opt-out exemption** (section 2): built and stated
    in LLR-408 and SR-248; the plan names "no scan surface" alone. If refused,
@@ -622,6 +622,20 @@ states nothing about where a contract is stated.
 4. **The interface class's console cut** mixes the form findings with the
    endpoint, coverage and bridge findings: a project with many stale cells
    sees ten lines of whichever comes first. The report lists every one.
+
+## 11. The coordinator's rulings (2026-12-01)
+
+The coordinator ruled on section 9 after the build, and applied ruling 1 in
+the commit that carries this section. No status moved, no id was minted and
+no snapshot was taken.
+
+| # | Ruling | Applied |
+|---|---|---|
+| 1 | The discharge clause's exemption under the interfaces-check opt-out is accepted: under the opt-out the definition gate, the stale report and interface coverage are all off, and judging where a contract is stated there would charge a project for a layer it declared it does not keep. SR-248 cites SN-012 beside SN-002, so the sitting reads the exemption as the need's own proportionality and not as a narrowing of SN-002 | SR-248's `sn_refs` reads `["SN-002", "SN-012"]`; its rationale's exemption sentence ends "; a project that turned the interface checks off pays nothing for them (SN-012: an opt-in layer costs a repository that does not use it nothing)." LLR-408 and TC-485 unchanged. SR-248 stays `Accepted`, drifting, owed to the next sitting with LLR-408 and TC-485 |
+| 2 | The hand-over's four fail-open git reads (section 1.4) are not accepted as obligations and not stated in LLR-583, as slice 4 ruled for LLR-246's unread delta: a fail-open is recorded for a later fail-closed row, never made a row's promise. The coordinator records them in the queue-drill hand-off beside section 3.8's first and second groups | none on the branch |
+| 3 | Deleting the warn-first branches, rather than setting D5's switch to true, is accepted: set to true, the switch would be a constant nothing else reads, and D5 gives adopters no dial | none needed |
+| 4 | The second declaration-site scan (about 1 s per traceability run) is accepted; sharing one scan is not worth the extra parameter through `interface_findings` now | none needed |
+| 5 | Trunk's three commits past the base touch none of the slice's files; the merge takes them | none needed |
 
 ## Appendix A: the final body-to-row map
 
