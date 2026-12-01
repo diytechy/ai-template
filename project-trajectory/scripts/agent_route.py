@@ -40,8 +40,8 @@ per (model x route) pair.
     each optionally qualified `@ACCOUNT`, this repo may use, in **preference
     order**, one per line (`#` comments allowed); an unqualified entry runs
     under the person's ambient login. It is the consent surface: routing selects only from this pool,
-    and its **presence** is what turns on managed routing at all. Absent
-    enable-list -> the loop keeps today's single `AGENT_CMD`/`AGENT_MODEL`
+    and an entry in it is what turns on managed routing at all. Absent,
+    empty or comment-only -> the loop keeps today's single `AGENT_CMD`/`AGENT_MODEL`
     behavior, so a fresh scaffold pays nothing (no silent model swap: consent =
     the enabled set + these declared rules). A token that exactly matches a row
     Id resolves to it; otherwise it resolves over rows whose normalized
@@ -985,7 +985,7 @@ def load_enabled_entries(path):
 def load_enabled(path):
     """The ordered enable-list ids (docs/agents-enabled): the first field of
     every non-empty, non-# line, in preference order. Absent/empty -> [] (routing
-    off). This is the consent surface — its presence is what turns managed routing
+    off). This is the consent surface — holding an entry is what turns managed routing
     on; per-phase draw-weight annotations (WI-236) are stripped here and read via
     `load_enabled_entries`."""
     entries, _errors = load_enabled_entries(path)

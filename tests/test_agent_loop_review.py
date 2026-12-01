@@ -1,5 +1,5 @@
 """Loop-side reviewer dispatch + docs/agents.csv routing (WI-059, S8). Managed
-mode: the enable-list's presence turns on model routing + reviewer scheduling.
+mode: an entry in the enable-list turns on model routing + reviewer scheduling.
 Exercised end-to-end against a fake agent that plays both implementer and
 reviewer, so no test touches a real CLI. Absent files keep the legacy behavior
 (covered byte-for-byte by test_agent_loop.py)."""

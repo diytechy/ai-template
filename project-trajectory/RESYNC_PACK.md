@@ -13570,6 +13570,28 @@ longer the retired 160-character ceiling), `README.md`.
 bodies (steps 1 and 2) and your design rows' `constrains` and statuses
 (step 2); your `docs/interfaces.md`'s `Data` row if you keep the template's.
 
+### The routing docstrings say an entry in the enable list, not its presence, turns managed routing on [since aa22cb7a0]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed, only docstrings. The loop has always
+turned managed routing on only when `docs/agents-enabled` holds at least one
+entry; an absent, empty or comment-only file leaves it off. Three docstrings
+said the file's presence was the switch, and now say an entry is:
+
+- the routing module's description of the enable list;
+- its enable-list reader's;
+- the loop's routing setup's (an entry, not its resolvability, is the switch).
+
+No command's output, help text or exit code changed.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/agent_route.py`,
+`scripts/agent_loop.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
