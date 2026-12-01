@@ -34,6 +34,8 @@ acts owed.
   routing docstrings (two shipped scripts and one test module) say an entry,
   not presence, is the switch, with a RESYNC entry anchored at `aa22cb7a0`
   (docstrings only, nothing to do).
+- **Review:** Sol (low, the whole diff) and Neon low (the prose, with the
+  four rows and the twentieth sitting's lines), both APPROVE in one round.
 - **Deviations from the spec:** none.
 - **Byte deltas on budgeted files:** none (no budgeted file touched).
 - **Tests:** the registry-reading, TC-046 and whole-tree modules gave `466

@@ -159,6 +159,12 @@ docstrings say what the amended need now denies:
 - No smoke run on the branch: only docstrings changed; the coordinator runs
   smoke on trunk after the merge.
 
+**Review.** By the coordinator's reviewers on the branch at `5d84d9978`
+(the close-out with the coordinator's rulings): OpenAI Sol at low effort over
+the whole diff, and Gemini Neon at low effort over the prose and requirement
+text with the four rows whole and the twentieth sitting's lines. Both `APPROVE
+findings=0` in one round.
+
 **Acts owed to automated adjudication.** All four for the next sitting,
 together (the operator's choice: the sitting judges the need's amendment
 with its chain).
