@@ -36,8 +36,9 @@ read no refusal.
   amended acceptance (a consent surface turns managed selection on only
   when it is present and holds at least one entry) and recommends it to
   the operator for acceptance on its merits. SN-026 stays at its recorded
-  text until the operator signs; the coordinator asks the operator in the
-  queue-drill hand-off.
+  text until the operator signs. **Signed by the operator on 2026-12-01**
+  (given in the coordinator's session) and re-accepted in `55fd66247`, the
+  act ledger citing this verdict.
 - **Returned, 5 rows, all `Drafted`, follow-up filed as WI-1102:** TC-692
   (LLR-582's trajectory-check opt-out unverified); LLR-583 (silent on the
   interfaces-check opt-out its siblings state); TC-693 (follows LLR-583;
@@ -50,8 +51,8 @@ read no refusal.
 - **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
   `Drafted` interface rows).
 
-After the act, SN-026 is the one spine row that differs from its recorded
-copy, and LLR-583, LLR-584 and TC-692 to TC-694 are the five `Drafted`
+After the act and the operator's signature, no spine row differs from its
+recorded copy, and LLR-583, LLR-584 and TC-692 to TC-694 are the five `Drafted`
 spine rows. WI-1025 (F-5) owes no other act.
 
 ## Context

@@ -962,6 +962,20 @@ before it depends on it.
 
 **Answer:** Agreed, will wait.
 
+**Answer (2026-12-01, given in the coordinator's session): (a), tags only,
+as filed.** The operator asked first whether an import check is valid, and
+whether an interface published for an external user would fail it. The
+coordinator's answer, which the operator took: an import check can judge
+only `call` rows between two local components (imports show none of the
+136 rows on other channels), it misfires where a function is handed in as
+an argument, and it would have to skip `external:`-owned rows (nothing local
+to import); an interface an external party consumes has no file and no tag
+here, so no check reaches it. Tags-only was filed because §3.1 Q1(a)
+retired WI-1015's item 3, not because of external users. F-6's "cover at
+the file" already refuses a cross-component import whose file lacks the
+`Requests` tag; option (c) would only add the reverse (a leftover tag), which
+the "losing a citation" rule largely covers. Recorded in WI-1026's Context.
+
 ### 3.7 The adjudication sitting (§3.6's first question): how it runs
 
 The operator ruled the sitting: after F-2 merges, before F-3's batch act,

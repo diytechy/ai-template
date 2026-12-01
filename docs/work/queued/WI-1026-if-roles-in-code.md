@@ -33,6 +33,14 @@ carry the tag itself. WI-1015's item 3 (each requestor imports the owner)
 is retired as stated (HANDOFF §3.1 Q1): a citation is checked against the
 row, not against the import graph.
 
+**The operator's ruling (2026-12-01, the queue-drill hand-off §3.6, its
+third question): tags for every channel, as filed.** No hybrid reading of
+requestors from imports, and no reverse check that a `Requests` tag's file
+imports the owner: the cover-at-the-file rule (Done-when 5) already refuses
+a cross-component import whose file lacks the tag, and a reverse check would
+need carve-outs for `external:` owners and for functions handed in as
+arguments.
+
 ## Scope answers
 
 - **S1.** One deliverable: the tag grammar, the per-endpoint hand-over and

@@ -8,7 +8,7 @@ needs = ["WI-1101"]
 buildtier = "medium"
 safety_class = "ordinary"
 priority = 2
-planmode = "none"
+planmode = "single"
 +++
 
 ## Context
@@ -65,16 +65,28 @@ reads the project's declared source root.
 
 ## Scope answers
 
-- **S1.** One deliverable: the opt-out in two places, and the five rows'
-  text and tests, all one mechanism (F-5's), all under SR-157.
+- **S1.** Three deliverables, each able to land on its own, kept in one
+  row because all five rows go to one sitting together and share SR-157's
+  opt-out clause; on the branch they land in this order, each in its own
+  commit: (1) the hand-over stands down under the opt-out, with LLR-583 and
+  TC-693 (its added-row refusal included); (2) the call-form rule stands
+  down under the opt-out, the form-less crossing row and the finding's
+  message, with LLR-584 and TC-694; (3) TC-692's trajectory-check opt-out.
+  The RESYNC entry and the close-out follow.
 - **S2.** No new authority: SR-157's own opt-out clause.
 - **S3.** The choices are ruled above; the build settles none.
-- **S4.** `planmode = "none"`: the code change is two guards and one
-  message; the rest is row text and tests.
+- **S4.** `single`: the row adds behaviour over the opt-out's two states
+  at two seams (the commit hook's step and the merge slot's lane-commit
+  walk) and over the call-form rule's inputs (a form-less row, a twice-stated
+  body), so the plan maps each state to its red-first test before the
+  build.
 - **S5.** No new id: the five rows are `Drafted` and are re-worded in
   place. A RESYNC entry is owed (a shipped script's behaviour changes under
   the opt-out, and a finding's message changes).
 - **S6.** Needs WI-1101 (its verdict, the specref).
+
+Critiqued 2026-12-01 (Neon low APPROVE; Sol two MAJORs, S1 and S4, both
+adopted above; `docs/reviews/2026-12-01-scope-critiques/WI-1102.md`).
 
 ## Done-when
 

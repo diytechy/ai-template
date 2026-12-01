@@ -1,9 +1,8 @@
 ## 2026-12-01 — WI-1101: the twenty-first adjudication sitting (WI-1025's slice 5, and SN-026 with its chain)
 
-Deferred open items: one operator signature, named in the queue-drill
-hand-off: SN-026's amended acceptance, which the sitting judged MEANING and
-recommends for acceptance, waits for the operator's signature (the need
-tier is held for an operator).
+Deferred open items: none. SN-026's amended acceptance, which the sitting
+judged MEANING and recommended (the need tier is held for an operator), was
+signed by the operator the same day and re-accepted (`55fd66247`).
 
 Run on trunk by the queue drill's coordinator, by hand, as WI-1076 was
 (queue-drill HANDOFF §3.7): Gemini Neon (`gemini-4-neon-high`) through the
@@ -17,4 +16,4 @@ brief over 15 rows. The record is in the row's Deliverable
 - TC-692, LLR-583, TC-693, LLR-584 and TC-694 returned (the
   interfaces-check opt-out unstated or unverified, a form-less crossing
   `call` row, an added row's refusal): WI-1102 filed.
-- SN-026 left MEANING for the operator.
+- SN-026 left MEANING for the operator, who signed it (`55fd66247`).
