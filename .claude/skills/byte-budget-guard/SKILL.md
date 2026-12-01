@@ -31,7 +31,7 @@ before you edit and again before you commit.
 |---|---|---|---|---|
 | `project-trajectory/AGENTS.template.md` | **10,000** (≥2k under Gemini's ~12k cap) | 9,964 | 2026-11-16 | -35: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
 | `CLAUDE.md` | **8,500** | 8,052 | 2026-11-16 | +15: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
-| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,648 | 2026-11-29 | Restamps the PROCESS.md row below |
+| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,714 | 2026-11-30 | Restamps the PROCESS.md row below |
 
 **`AGENTS.template.md` has less than 1% free**; `CLAUDE.md` about 6% and this skill
 about 10%. The DOC gives — a cap is load-bearing (AGENTS reserves ≥2k for the adopter's own
@@ -45,7 +45,7 @@ WI-498 slice 5 measured them, so re-stamp on the way past.
 
 | File | Baseline | Stamped | Latest change |
 |---|---|---|---|
-| `project-trajectory/PROCESS.md` | 103,592 | 2026-11-29 | **+533** WI-1025: §8 states the contract's one home, its generated cell and the hand-over, and drops the 160-character ceiling |
+| `project-trajectory/PROCESS.md` | 103,857 | 2026-12-01 | **+265** WI-1025 slice 5: §8 says the hand-over refuses, a stale cell or call-form breach fails `--strict`, and a constraining LLR is discharged only while the IF's body sits in one owner file |
 | `project-trajectory/PROCESS_OPTIONS.md` | 202,221 | 2026-11-28 | **-359** WI-1024: the seam-TC promotion paragraph becomes the derived rule, pointing at process.md §8 |
 
 `docs/status.md` is deliberately **not** here: its length is the kit's shipped

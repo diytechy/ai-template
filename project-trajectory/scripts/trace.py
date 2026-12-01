@@ -402,6 +402,7 @@ except ImportError:  # pragma: no cover - in-process fallback
 # reader, the generated form cell and the crossing `call` form rule. Imported
 # unguarded, as `check_trajectory` (imported below) imports it: a scaffold
 # ships it beside this script.
+import arch_interfaces  # noqa: E402
 import contract_home  # noqa: E402
 
 
@@ -1870,10 +1871,16 @@ def interface_findings(ifs, cmp_ids, parties, root=None):
     definition lives in a `Contract IF-###:` body, and a row's place in the
     component view is derived from its endpoints.
 
+    So is each FORM finding over a tree (`contract_home.interface_form_findings`,
+    WI-1025): a data cell that is not the form its one body states, and a
+    crossing `call` row whose form is not a typed request and answer or writes
+    a defined name as code.
+
     Implements: SR-159, LLR-041
     """
     findings, advisories = [], []
     findings.extend(_retired_cell_findings(ifs, root))
+    findings.extend(contract_home.interface_form_findings(ifs, root))
     for r in ifs:
         iid = r["IF-ID"]
         has_req = bool((r.get("Requestors") or "").strip())
@@ -2765,10 +2772,7 @@ def if_data_advisories(ifs, root=None):
                 "sentence is a rationale; move the ARGUMENT to the Rationale "
                 "column, and any citation inside it to the log (process.md §8)."
             )
-    # The cell is the interface's form (WI-1025): it is the body's once a body
-    # exists, and a crossing `call` row's form is a typed request and answer
-    # naming no symbol, each read through the reader.
-    return out + (contract_home.interface_form_advisories(ifs, root) if root else [])
+    return out
 
 
 # The IF tier's three REASON cells. `Notes` records why a crossing is shaped as
@@ -5263,6 +5267,9 @@ class Registries:
     # The `[checks] interfaces_check` opt-out, read at load: it silences the
     # interface coverage check as it silences the connectivity checks.
     interfaces_check: bool = True
+    # The interfaces whose contract is realized (WI-1025), read at load: the
+    # scan surface is an input. None when not judged (no surface, the opt-out).
+    realized: object = None
 
 
 @dataclass(frozen=True)
@@ -5550,6 +5557,7 @@ def load_registries(docs):
         # registry's header here for the same reason (revision 35).
         if_parties=load_if_parties(docs),
         interfaces_check=check_trajectory.read_interfaces_check_enabled(docs.parent),
+        realized=arch_interfaces.realized_interfaces(docs.parent),
     )
 
 
@@ -5762,6 +5770,24 @@ def _assumption_findings(reg, srs, tcs, ifs, exts, bifs):
     )
 
 
+def _orphan_pass(reg, sr_ids, llr_ids):
+    """`coherence.spine_orphan_findings` over the loaded registries, with the
+    declared assumptions and the realized interfaces the load read; split out
+    of `analyze` so the composer stays within its budget."""
+    return spine_orphan_findings(
+        reg.srs,
+        reg.llrs,
+        reg.tcs,
+        reg.ifs,
+        sr_ids,
+        llr_ids,
+        reg.sn_ids,
+        reg.sn_draft,
+        {r["DA-ID"] for r in reg.das},
+        realized=reg.realized,
+    )
+
+
 def analyze(reg, args):
     """The whole checker pass over loaded registries: orphan rules, off-spine
     back-link/membership checks, the --require-verified status criterion
@@ -5790,10 +5816,7 @@ def analyze(reg, args):
     sr_ids = {r["SR-ID"] for r in srs}
     llr_ids = {r["LLR-ID"] for r in llrs}
 
-    da_ids = {r["DA-ID"] for r in reg.das}
-    orphans, orphan_ids = spine_orphan_findings(
-        srs, llrs, tcs, ifs, sr_ids, llr_ids, reg.sn_ids, reg.sn_draft, da_ids
-    )
+    orphans, orphan_ids = _orphan_pass(reg, sr_ids, llr_ids)
     budget_findings = budget_backlink_findings(reg.pbs, sr_ids | llr_ids)
     module_findings = delegation_findings(reg.mods, sr_ids)
     component_findings = component_membership_findings(cmps, ifs, reg.parts, reg.assets)
@@ -6530,7 +6553,7 @@ def render_console(reg, findings, args, out, html_out):
     # a fifth lint no longer costs this routine a branch.
     for a in (
         advisories
-        + contract_home.console_lines(interface_advisories)
+        + interface_advisories
         + knowledge_advisories
         + paraphrase
         + ears

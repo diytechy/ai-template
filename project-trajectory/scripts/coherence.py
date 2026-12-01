@@ -229,7 +229,8 @@ def _llr_orphan_findings(llrs, sr_ids, tc_refs, tree):
     rule is a design row's discharge: any live case naming the row in
     `Verifies` discharges it, whatever its kind, and a Drafted row owes none.
     A parent row is discharged the same way, by a case naming it: its
-    children's cases name the children.
+    children's cases name the children. The discharge's other half, each
+    constrained interface realized, is `_realization_findings`.
 
     Implements: SR-248, LLR-408"""
     parents = set(tree.parent_of.values())
@@ -249,6 +250,32 @@ def _llr_orphan_findings(llrs, sr_ids, tc_refs, tree):
     return out
 
 
+def _realization_findings(llrs, if_ids, realized):
+    """A design row's discharge, its interface half, as ``[(at_fault_id,
+    finding), ...]``: each live interface (`if_ids`) a design row past Drafted
+    constrains is realized (`realized`, the ids `arch_interfaces.
+    realized_interfaces` read off the scan surface), or the row is named with
+    it. `realized` None judges nothing: no scan surface, or the interfaces
+    check turned off. An id naming no live interface is the `Constrains`
+    cell's own finding (`constrains_findings`), not this one's.
+
+    Implements: SR-248, LLR-408"""
+    if realized is None:
+        return []
+    return [
+        (
+            r["LLR-ID"],
+            "LLR {} constrains {}, whose contract no single file of the "
+            "component answering for it states (its owner, or for an external "
+            "party a component on its far side)".format(r["LLR-ID"], iid),
+        )
+        for r in llrs
+        if not is_drafted(r)
+        for iid in refs(r.get("Constrains"))
+        if iid in if_ids and iid not in realized
+    ]
+
+
 def _sn_orphan_findings(sn_ids, sr_sn_refs, sn_draft):
     """The need tier's one rule, as ``[(at_fault_id, finding), ...]``.
 
@@ -265,12 +292,23 @@ def _sn_orphan_findings(sn_ids, sr_sn_refs, sn_draft):
 
 
 def spine_orphan_findings(
-    srs, llrs, tcs, ifs, sr_ids, llr_ids, sn_ids, sn_draft, da_ids=frozenset()
+    srs,
+    llrs,
+    tcs,
+    ifs,
+    sr_ids,
+    llr_ids,
+    sn_ids,
+    sn_draft,
+    da_ids=frozenset(),
+    realized=None,
 ):
     """The child-completeness and parent-resolution rules over the four spine
     tiers: an SR with no LLR / no TC / no SN, an LLR with no SR parent / no TC
-    or a broken place in the requirement tree (`_llr_parentage_findings`), a
-    TC citing an id that does not exist, and an SN nothing cites. Pure.
+    or a broken place in the requirement tree (`_llr_parentage_findings`) or
+    constraining an interface whose contract is not realized
+    (`_realization_findings`; `realized` None judges none), a TC citing an id
+    that does not exist, and an SN nothing cites. Pure.
 
     Returns `(findings, at-fault ids)` — the id set is what the rendered views
     (outline / graph / HTML) flag, so they mark the same nodes the text lists.
@@ -293,6 +331,7 @@ def spine_orphan_findings(
     pairs = (
         _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids)
         + _llr_orphan_findings(llrs, sr_ids, tc_refs, llr_tree(llrs))
+        + _realization_findings(llrs, {r["IF-ID"] for r in ifs}, realized)
         + tc_citation_findings(tcs, sr_ids | llr_ids, ifs, da_ids)
         + _sn_orphan_findings(sn_ids, sn_cited_ids(srs), sn_draft)
     )

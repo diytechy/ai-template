@@ -124,11 +124,12 @@ def _ifs(root, body):
 
 def _every_endpoint_cell_is_judged_and_a_clean_row_is_silent(tmp_path):
     """The owner and each far-side entry are held to the forms; a path in
-    any of them is a strict finding naming the row and the cell."""
+    any of them is a strict finding naming the row and the cell. (The rows
+    are not `call` rows: a crossing call form is held to its own grammar.)"""
     rows = _ifs(
         tmp_path,
-        _row("IF-001", "CMP-001", ["CMP-002", "external:git"])
-        + _row("IF-002", "scripts/check", ["CMP-002"])
+        _row("IF-001", "CMP-001", ["CMP-002", "external:git"], channel="exit-code")
+        + _row("IF-002", "scripts/check", ["CMP-002"], channel="exit-code")
         + _row("IF-003", "CMP-001", ["scripts/trace"], key="consumers", channel="file")
         + _row("IF-004", "CMP-001", ["external:coordinator"], channel="cli"),
     )
@@ -148,7 +149,7 @@ def _an_all_external_row_stays_refused_and_the_component_cell_is_retired(tmp_pat
     rows = _ifs(
         tmp_path,
         _row("IF-001", "external:git", ["external:downstream adopter"], channel="git")
-        + _row("IF-002", "CMP-001", ["CMP-002"]).rstrip("\n")
+        + _row("IF-002", "CMP-001", ["CMP-002"], channel="exit-code").rstrip("\n")
         + '\ncomponent = "CMP-001"\n\n',
     )
     parties = frozenset({"git", "downstream adopter"})

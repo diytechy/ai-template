@@ -184,7 +184,8 @@ def test_if_tier_integrity(scaffold):
     # A clean seam: the owner is a module path LLR-001's `Module` names.
     _write_ifs(
         scaffold,
-        'IF-001,Provides,src/demo,downstream adopter,"cli --help exits 0",'
+        "IF-001,Provides,src/demo,downstream adopter,"
+        '"request: a command line; answer: cli --help exits 0",'
         "SR-001,v1,Stable,Active,,\n",
     )
     proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
@@ -268,7 +269,7 @@ def test_a_row_with_no_in_tree_endpoint_is_a_strict_finding(scaffold):
 # drift of. Both halves are pinned, per rule.
 
 CLEAN_IF = (
-    'IF-001,Provides,src/demo,external:git,"reads the ref state",'
+    'IF-001,Provides,src/demo,external:git,"request: a ref; answer: reads the ref state",'
     "SR-001,v1,Accepted,Active,,\n"
 )
 
@@ -335,6 +336,7 @@ def test_a_retired_cell_is_a_strict_finding(scaffold):
         'owner = "CMP-001"\n'
         'consumers = ["external:git"]\n'
         'channel = "call"\n'
+        'data = "request: a ref; answer: its state"\n'
         'version = "v1"\n'
         'status = "Drafted"\n',
         encoding="utf-8",
@@ -374,8 +376,10 @@ def test_a_retired_column_in_a_legacy_csv_header_is_a_strict_finding(scaffold):
     (req / "interfaces.csv").write_text(
         "# External party: git\n"
         "IF-ID,Owner,Consumers,Channel,Data,Version,Status\n"
-        "IF-001,CMP-001,external:git,call,the ref state,v1,Drafted\n"
-        "IF-002,CMP-001,external:git,call,the commit range,v1,Drafted\n",
+        'IF-001,CMP-001,external:git,call,"request: a ref; answer: its state",v1,'
+        "Drafted\n"
+        'IF-002,CMP-001,external:git,call,"request: a range; answer: commits",v1,'
+        "Drafted\n",
         encoding="utf-8",
     )
     proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
@@ -402,7 +406,7 @@ def test_an_empty_retired_cell_and_a_nested_sub_table_are_refused_by_the_carrier
         'owner = "CMP-001"\n'
         'consumers = ["external:git"]\n'
         'channel = "call"\n'
-        'data = "the ref state"\n'
+        'data = "request: a ref; answer: its state"\n'
         'status = "Drafted"\n'
     )
     ifs.write_text(clean, encoding="utf-8")
@@ -609,18 +613,34 @@ def test_a_long_form_cell_draws_no_length_line(scaffold):
     assert "characters (ceiling" not in out
 
 
-def test_a_crossing_call_form_off_the_grammar_warns_without_failing(scaffold):
+def _finding_run(scaffold, body):
+    """`--strict` over the IF rows `body` that is expected to FAIL: (stdout,
+    its FINDING lines)."""
+    _write_ifs(scaffold, body)
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    return proc.stdout, [x for x in proc.stdout.splitlines() if x.startswith("FINDING")]
+
+
+OFF_GRAMMAR_IF = CLEAN_IF.replace(
+    "request: a ref; answer: reads the ref state", "reads the ref state"
+)
+
+
+def test_a_crossing_call_form_off_the_grammar_fails_the_strict_check(scaffold):
     """Implements: TC-694"""
-    # The clean row is a call row whose far side is an external party, and its
-    # form is no typed request and answer: one warning, the exit untouched.
+    # The clean row is a call row whose far side is an external party: in the
+    # grammar it passes; as no typed request and answer it is one finding,
+    # and the strict check fails.
     make_minimal_project(scaffold)
     out = _warn_run(scaffold, CLEAN_IF)
-    assert "IF IF-001 call form is not a typed request and answer" in out
-    out = _warn_run(
-        scaffold,
-        CLEAN_IF.replace("reads the ref state", "request: a ref; answer: its state"),
-    )
     assert "call form" not in out
+    _out, found = _finding_run(scaffold, OFF_GRAMMAR_IF)
+    assert found == [
+        "FINDING (interface): IF IF-001 call form is not a typed request and "
+        "answer: a crossing call row's form reads `request: <what is passed>; "
+        "answer: <what returns>`, in that order"
+    ], found
 
 
 def test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all(
@@ -629,12 +649,12 @@ def test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all(
     """Implements: TC-694"""
     make_minimal_project(scaffold)
     rows = "".join(
-        CLEAN_IF.replace("IF-001,", "IF-{:03d},".format(i), 1) for i in range(1, 13)
+        OFF_GRAMMAR_IF.replace("IF-001,", "IF-{:03d},".format(i), 1)
+        for i in range(1, 13)
     )
-    out = _warn_run(scaffold, rows)
-    shown = [ln for ln in out.splitlines() if "call form is not" in ln]
-    assert len(shown) == 10, shown
-    assert "... +2 more call-form advisory(ies) in the report (12 in all)" in out
+    out, found = _finding_run(scaffold, rows)
+    assert len([x for x in found if "call form is not" in x]) == 10, found
+    assert "... +2 more interface finding(s) in the report" in out
     assert _report(scaffold).count("call form is not a typed request") == 12
 
 
@@ -706,7 +726,7 @@ def _if_row(**kw):
         "owner": "CMP-001",
         "consumers": '["external:git"]',
         "channel": "call",
-        "data": "reads the ref state",
+        "data": "request: a ref; answer: reads the ref state",
         "version": '"v1"',
         "status": '"Drafted"',
     }
@@ -1070,7 +1090,7 @@ def _bridge_if(iid, **cells):
         'owner = "CMP-001"',
         'consumers = ["external:git"]',
         'channel = "call"',
-        'data = "reads the ref state"',
+        'data = "request: a ref; answer: reads the ref state"',
         'version = "v1"',
         'status = "Drafted"',
     ]

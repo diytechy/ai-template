@@ -1405,10 +1405,11 @@ reference; a declared seam with no body is listed there as unstated. **One
 home at a time:** until one file states its body, the row's `Data` cell is the
 contract; after, the whole body is the form and `trace.py --regen-forms`
 writes the cell from it, line breaks kept. The commit hook's
-`contract-handover` step and the merge slot report a stale cell, a body
+`contract-handover` step and the merge slot refuse a stale cell, a body
 introduced unlike the cell or beside a cell change, and a body removed with no
 move or retirement; a crossing `call` row's form reads `request: ...; answer:
-...` and names no symbol (all warn-first). The row
+...` and names no symbol; a stale cell and a breach of that form fail
+`--strict`. The row
 is the cross-validated link: it declares the seam and stops. **Mint
 header-first.** A work item that creates a module mints its seam rows and the
 module's stub header — marker and bodies — BEFORE any code, so a worker
@@ -1419,7 +1420,10 @@ grammar refuses, a body two files state, a body whose file's header names
 another component than the owner (for an `external:` owner, one off the row's
 far side), or a retired cell (`Contract`, `Provider`, `Req-Refs`, `Signal`,
 `SignalNote`, `Component`) still on a row. A row no file states yet is valid:
-its `Data` cell is the contract until code states it.
+its `Data` cell is the contract until code states it. Once an LLR constraining
+it leaves `Drafted`, that LLR is discharged only while its body sits as above
+(a `--strict` orphan otherwise; not judged in files mode, with the scan root
+absent, or under `interfaces_check = false`).
 
 **Reason cells take the argument, never the citation.** `Rationale` is why the
 seam is drawn here; `Notes` is free prose; neither carries a work-item id,

@@ -110,9 +110,11 @@
 #   it, the row's `data` cell is the contract's home. ONE HOME AT A TIME:
 #   once a body exists it is the whole form, and `trace.py --regen-forms`
 #   writes this cell from it, line breaks kept; the commit hook's
-#   `contract-handover` step and the merge slot report a stale cell, a body
+#   `contract-handover` step and the merge slot refuse a stale cell, a body
 #   introduced unlike the cell or beside a cell change, and a body removed
-#   with no move or retirement (warn-first).
+#   with no move or retirement, and `trace.py --strict` fails on a stale
+#   cell and on a crossing `call` row's form that leaves its grammar or
+#   names a symbol.
 #
 #   THE GATE IS ARMED, AND IT IS UNIQUENESS. At most one file on the scan
 #                    surface states each `Contract IF-###:` body: the shipped

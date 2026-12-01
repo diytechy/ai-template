@@ -17,7 +17,9 @@ root and returns finding strings, `[]` when `[checks] interfaces_check =
 false` or its input is vacuous: `interface_findings`,
 `contract_body_findings` and `unchecked_contract_rows`.
 `contract_homes(root)` gives the one file stating each interface's body, for
-the interface-form gate's reach. The caller decides each finding's severity,
+the interface-form gate's reach, and `realized_interfaces(root)` the
+interfaces whose one body sits in a file of the component answering for them,
+for a design row's discharge. The caller decides each finding's severity,
 and the module performs no writes.
 """
 
@@ -358,20 +360,19 @@ def contract_body_findings(root):
         "grammar: {} — its declared rows count as unstated".format(label, msg)
         for label, msg in refused
     ]
-    stating = {}
     for rel, (_label, ids, bodies, _cid) in sorted(sites.items()):
         for iid in sorted(ids - set(bodies)):
             out.append(
                 "IF {} is declared by {!r} but states no `Contract {}:` body "
                 "there — a declaration with no definition".format(iid, rel, iid)
             )
-        for iid in bodies:
-            stating.setdefault(iid, []).append(rel)
-    out.extend(_uniqueness_findings(stating))
+    stating = _stating(sites)
+    paths = {iid: [rel for rel, _cid in files] for iid, files in stating.items()}
+    out.extend(_uniqueness_findings(paths))
     rows = {r["id"]: r for r in load_seams(root)}
-    for iid, rels in sorted(stating.items()):
-        if len(rels) == 1 and iid in rows:
-            out.extend(_external_body_findings(rows[iid], rels[0], sites[rels[0]][3]))
+    for iid, files in sorted(stating.items()):
+        if len(files) == 1 and iid in rows:
+            out.extend(_external_body_findings(rows[iid], *files[0]))
     return out
 
 
@@ -420,6 +421,18 @@ def _external_body_findings(row, rel, component):
     ]
 
 
+def _stating(sites):
+    """`{IF id: [(repository path, component)]}`: each file on the surface
+    stating an interface's body, with the component its header declares. The
+    one stating map the definition gate, `contract_homes` and
+    `realized_interfaces` read."""
+    stating = {}
+    for rel, (_label, _ids, bodies, cid) in sorted(sites.items()):
+        for iid in bodies:
+            stating.setdefault(iid, []).append((rel, cid))
+    return stating
+
+
 def contract_homes(root):
     """`{IF id: repository path}`: the one file stating each interface's body,
     for every id exactly one file on the surface states; None with no surface
@@ -431,8 +444,30 @@ def contract_homes(root):
     sites, _refused = _declaration_sites(root)
     if sites is None:
         return None
-    stating = {}
-    for rel, (_label, _ids, bodies, _cid) in sites.items():
-        for iid in bodies:
-            stating.setdefault(iid, []).append(rel)
-    return {iid: rels[0] for iid, rels in stating.items() if len(rels) == 1}
+    return {
+        iid: files[0][0] for iid, files in _stating(sites).items() if len(files) == 1
+    }
+
+
+def realized_interfaces(root):
+    """The ids of the interface rows whose contract is realized: exactly one
+    file on the scan surface states the body, and its `Component:` header names
+    the row's owner or, for an `external:`-owned row, a component on its far
+    side (the definition gate's own header rule, `_external_body_findings`).
+    None where realization is not judged: no surface (`files` mode, an absent
+    scan root) or the `[checks] interfaces_check` opt-out.
+
+    Implements: SR-248, LLR-408
+    """
+    if not read_interfaces_check_enabled(root):
+        return None
+    sites, _refused = _declaration_sites(root)
+    if sites is None:
+        return None
+    stating = _stating(sites)
+    return frozenset(
+        row["id"]
+        for row in load_seams(root)
+        if len(stating.get(row["id"], ())) == 1
+        and not _external_body_findings(row, *stating[row["id"]][0])
+    )

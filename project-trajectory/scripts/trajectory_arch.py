@@ -73,6 +73,7 @@ from arch_interfaces import (
     contract_body_findings,
     contract_homes,
     interface_findings,
+    realized_interfaces,
     unchecked_contract_rows,
 )
 from arch_tags import (
@@ -238,6 +239,7 @@ __all__ = (
     "_external_body_findings",
     "_uniqueness_findings",
     "contract_homes",
+    "realized_interfaces",
     "tc_tag_findings",
     "generated_evidence",
     "evidence_input_missing",

@@ -188,11 +188,12 @@ def commit_text_then_act_lines(root, rev):
 # parent-first step has none: a squash's staged tree is judged like any other.
 def commit_handover_lines(root, rev):
     """The contract hand-over's rider (WI-1025): `contract_home`'s judgement of
-    one lane commit, imported here so a walk that never reaches it loads none
-    of the contract scan."""
+    one lane commit against each of its parents, whose lines refuse the lane;
+    imported here so a walk that never reaches it loads none of the contract
+    scan."""
     import contract_home
 
-    return contract_home.commit_handover_lines(root, rev)
+    return contract_home.commit_lines(root, rev)
 
 
 LANE_COMMIT_RIDERS = (

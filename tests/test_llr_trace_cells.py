@@ -35,6 +35,7 @@ arch_tags = load_script("arch_tags")
 gen_components = load_script("gen_components")
 migrate_carrier = load_script("migrate_carrier")
 trace = load_script("trace")
+arch_interfaces = load_script("arch_interfaces")
 
 LLR_REL = "docs/requirements/low-level-requirements.toml"
 TC_REL = "docs/test/test-cases.toml"
@@ -177,6 +178,206 @@ def test_a_design_row_is_discharged_by_a_case_of_any_kind():
     ]
     assert "LLR-003" in at_fault
     assert not {"LLR-001", "LLR-002", "LLR-004"} & at_fault
+
+
+# --- TC-485: the discharge's interface half (WI-1025 slice 5) ---------------
+# A design row constraining an interface is discharged only while that
+# interface's contract is stated by exactly one file of the scan surface, a file
+# of its owner (for an external party's interface, of a component on its far
+# side); a Drafted row owes neither half yet.
+
+NOT_STATED = (
+    "whose contract no single file of the component answering for it states "
+    "(its owner, or for an external party a component on its far side)"
+)
+
+
+def test_a_design_row_is_discharged_only_while_each_constrained_contract_is_stated():
+    """Implements: TC-485"""
+    srs = [{"SR-ID": "SR-001", "Status": "Accepted"}]
+    llrs = [
+        {"LLR-ID": "LLR-001", "SR-Refs": "SR-001", "Status": "Accepted"},
+        {"LLR-ID": "LLR-002", "SR-Refs": "SR-001", "Status": "Accepted"},
+        {"LLR-ID": "LLR-003", "SR-Refs": "SR-001", "Status": "Accepted"},
+        {"LLR-ID": "LLR-004", "SR-Refs": "SR-001", "Status": "Drafted"},
+    ]
+    for row, named in zip(llrs, ("IF-001", "IF-002; IF-001", "IF-404", "IF-002")):
+        row["Constrains"] = named
+    tcs = [{"TC-ID": "TC-001", "Verifies": "SR-001; LLR-001; LLR-002; LLR-003"}]
+    ifs = [{"IF-ID": "IF-001"}, {"IF-ID": "IF-002"}]
+    llr_ids = {r["LLR-ID"] for r in llrs}
+
+    def judged(realized):
+        findings, at_fault = coherence.spine_orphan_findings(
+            srs, llrs, tcs, ifs, {"SR-001"}, llr_ids, set(), set(), realized=realized
+        )
+        return [f for f in findings if f.startswith("LLR ")], at_fault & llr_ids
+
+    # IF-001's contract is stated, IF-002's is not; IF-404 is no interface row,
+    # the constrains cell's own finding; the Drafted row owes nothing yet.
+    found, at_fault = judged(frozenset({"IF-001"}))
+    assert found == ["LLR LLR-002 constrains IF-002, " + NOT_STATED], found
+    assert at_fault == {"LLR-002"}
+    # Nothing to judge (no scan surface, or the interface checks off): none.
+    assert judged(None) == ([], set())
+
+
+def _module(component, bodies):
+    """A module of `component` stating `bodies` ({IF id: text})."""
+    ids = ", ".join(sorted(bodies))
+    text = "".join(
+        "Contract {}: {}\n\n".format(i, b) for i, b in sorted(bodies.items())
+    )
+    return '"""A module.\n\nComponent: {}\n\nContracts: {} — seams.\n\n{}"""\n'.format(
+        component, ids, text
+    )
+
+
+def _homes_project(root, mode=None):
+    """Three components and six interfaces, their bodies laid out so that only
+    IF-001 (its owner's file) and IF-005 (an external party's, a far-side
+    component's file) have their contract stated where it belongs: IF-002 has
+    no body, IF-003's sits in another component's file, two of its owner's
+    files state IF-004's, and IF-006's sits off its far side."""
+    stack = "[paths]\nsrc = scripts\n"
+    if mode:
+        stack += "[arch-map]\nmode = {}\n".format(mode)
+    _write(root, "docs/stack.ini", stack)
+    _write(
+        root,
+        "docs/requirements/components.toml",
+        "".join(
+            '[component.{0}]\nname = "{0}"\ncategory = "software"\n'
+            'status = "Accepted"\n\n'.format(c)
+            for c in ("CMP-001", "CMP-002", "CMP-003")
+        ),
+    )
+    rows = [
+        ("IF-001", "CMP-001", "requestors", "CMP-002"),
+        ("IF-002", "CMP-001", "requestors", "CMP-002"),
+        ("IF-003", "CMP-001", "requestors", "CMP-002"),
+        ("IF-004", "CMP-001", "requestors", "CMP-002"),
+        ("IF-005", "external:git", "consumers", "CMP-002"),
+        ("IF-006", "external:git", "consumers", "CMP-002"),
+    ]
+    _write(
+        root,
+        "docs/requirements/interfaces.toml",
+        "# External party: git\n\n"
+        + "".join(
+            '[interface.{}]\nowner = "{}"\n{} = ["{}"]\nchannel = "exit-code"\n'
+            'data = "0 ok"\n\n'.format(*row)
+            for row in rows
+        ),
+    )
+    ok = "0 ok"
+    _write(
+        root,
+        "scripts/a.py",
+        _module("CMP-001", dict.fromkeys(["IF-001", "IF-004", "IF-006"], ok)),
+    )
+    _write(
+        root,
+        "scripts/b.py",
+        _module("CMP-002", dict.fromkeys(["IF-003", "IF-005"], ok)),
+    )
+    _write(root, "scripts/c.py", _module("CMP-001", {"IF-004": ok}))
+
+
+def test_a_contract_is_stated_by_one_file_of_the_component_answering_for_it(tmp_path):
+    """Implements: TC-485"""
+    _homes_project(tmp_path)
+    assert arch_interfaces.realized_interfaces(tmp_path) == {"IF-001", "IF-005"}
+    # Nothing judged with no scan surface, or with the interface checks off.
+    _homes_project(tmp_path, mode="files")
+    assert arch_interfaces.realized_interfaces(tmp_path) is None
+    _homes_project(tmp_path)
+    shutil.rmtree(tmp_path / "scripts")
+    assert arch_interfaces.realized_interfaces(tmp_path) is None
+    _homes_project(tmp_path)
+    _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
+    assert arch_interfaces.realized_interfaces(tmp_path) is None
+
+
+def _strict(monkeypatch, capsys, root):
+    """`trace.py --strict` over `root`: (exit, its FINDING lines)."""
+    monkeypatch.setattr(sys, "argv", ["trace.py", "--root", str(root), "--strict"])
+    try:
+        trace.main()  # a clean run returns; a failing one exits nonzero
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    out = capsys.readouterr().out
+    return code, [ln for ln in out.splitlines() if ln.startswith("FINDING")]
+
+
+def _discharge_project(root, stated, mode=None):
+    """One requirement, one Accepted design row constraining IF-001 and IF-002
+    and one case verifying both; CMP-001 owns both interfaces, and its one
+    file states the bodies of `stated`."""
+    for rel in ("scripts", "docs"):
+        shutil.rmtree(root / rel, ignore_errors=True)
+    stack = "[paths]\nsrc = scripts\n"
+    if mode:
+        stack += "[arch-map]\nmode = {}\n".format(mode)
+    _write(root, "docs/stack.ini", stack)
+    _write(
+        root,
+        "docs/requirements/components.toml",
+        '[component.CMP-001]\nname = "CMP-001"\ncategory = "software"\n'
+        'status = "Accepted"\n',
+    )
+    _write(
+        root,
+        "docs/requirements/interfaces.toml",
+        "# External party: git\n\n"
+        + "".join(
+            '[interface.{}]\nowner = "CMP-001"\nconsumers = ["external:git"]\n'
+            'channel = "exit-code"\ndata = "0 ok"\n\n'.format(i)
+            for i in ("IF-001", "IF-002")
+        ),
+    )
+    _write(root, "scripts/a.py", _module("CMP-001", dict.fromkeys(stated, "0 ok")))
+    _write(
+        root,
+        "docs/requirements/system-requirements.toml",
+        '[requirement.SR-001]\ntitle = "t"\nrequirement = "The system shall add."\n'
+        'acceptance_criteria = "adds"\nverification_method = "Test"\n'
+        'status = "Accepted"\nphase = 1\n',
+    )
+    _write(
+        root,
+        LLR_REL,
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "t"\ndetail = "d."\n'
+        'status = "Accepted"\nphase = 1\nconstrains = ["IF-001", "IF-002"]\n',
+    )
+    _write(
+        root,
+        TC_REL,
+        '[test.TC-001]\nverifies = ["SR-001", "LLR-001"]\nlevel = "Unit"\n'
+        'method = "m"\ntier = "Smoke"\nexpected = "e"\nautomated = "Yes"\n'
+        'status = "Accepted"\nevidence = "tests/test_a.py"\nphase = 1\n',
+    )
+    trace.bump_watermark(root)
+
+
+def test_the_strict_check_fails_on_a_constrained_contract_no_file_states(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-485"""
+    _discharge_project(tmp_path, ["IF-001"])
+    assert _strict(monkeypatch, capsys, tmp_path) == (
+        1,
+        ["FINDING (orphan): LLR LLR-001 constrains IF-002, " + NOT_STATED],
+    )
+    _discharge_project(tmp_path, ["IF-001", "IF-002"])
+    assert _strict(monkeypatch, capsys, tmp_path) == (0, [])
+    # Not judged in files mode, nor with the interface checks off.
+    _discharge_project(tmp_path, ["IF-001"], mode="files")
+    assert _strict(monkeypatch, capsys, tmp_path) == (0, [])
+    _discharge_project(tmp_path, ["IF-001"])
+    _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
+    assert _strict(monkeypatch, capsys, tmp_path) == (0, [])
 
 
 LLR_ROW = '[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "t"\nstatus = "Drafted"\n'
