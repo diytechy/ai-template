@@ -3687,12 +3687,12 @@ class RoutingSetup:
 
 def resolve_routing_setup(docs):
     """The S8 routing layer (process-options.md "Unattended operation" ->
-    routing/escalation). The enable-list's PRESENCE turns managed routing +
-    loop-side reviewer dispatch on; ABSENT files keep exactly today's single
+    routing/escalation). An ENTRY in the enable-list turns managed routing +
+    loop-side reviewer dispatch on; ABSENT or EMPTY files keep today's single
     AGENT_CMD/AGENT_MODEL behavior, so a fresh scaffold pays nothing (no silent
     model swap — consent = the enabled set + the declared rules).
 
-    Presence, not resolvability, is the switch: an unresolvable token must fail
+    An entry, not its resolvability, is the switch: an unresolvable token must fail
     preflight rather than silently fall back to the legacy path. Malformed
     per-phase draw-weight annotations (WI-236), unresolvable tokens and
     conflicting weight redeclarations therefore all come back as errors under

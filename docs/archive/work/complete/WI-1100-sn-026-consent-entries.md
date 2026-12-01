@@ -17,7 +17,9 @@ Built on the maintenance branch `maint/wi-1100`, cut from `refactor_again`
 at `aa22cb7a0`, with the commit hooks on and no plan phase
 (`planmode = "none"`). No code or test changed. No id was minted, no status
 moved, no snapshot was taken, and there is no decisions record: the two
-cells state the choice the operator ruled (option (a), 2026-11-30).
+cells state the choice the operator ruled (option (a), 2026-11-30). The
+coordinator's rulings after the build (below) amend SR-154's rationale and
+correct three docstrings and a test module's docstring, with a RESYNC entry.
 
 - `21ad5ece7`: SN-026's acceptance and LLR-044's detail, and the
   regenerated views, in one commit.
@@ -76,7 +78,7 @@ gave `1 passed in 0.39s`.
 | Check | Finding |
 |---|---|
 | SR-154 against the amended SN-026 | Its acceptance criteria ("the declared consent surface's presence, holding at least one entry, is what turns managed selection on — absent, or holding no entry, managed selection is off and no row is resolved; present with an entry, exactly one row resolves per in-process phase and tier") are the need's condition in the requirement's terms. Its requirement cell ("only while the declared consent surface that turns managed selection on is present") makes presence necessary, not sufficient, so it agrees too. SR-154 no longer narrows its need. |
-| SR-154's rationale (described, not changed) | The rationale still says "the `docs/agents-enabled` surface whose presence turns managed selection on", and it names two files (`docs/agents.toml`, `docs/agents-enabled`). It states no obligation and no criterion, and the twentieth sitting's MEANING on SR-154 read only its acceptance criteria, but a sitting reading the whole row will find the presence wording there. SR-154 is owed at its current text, so this row leaves it; the coordinator may scope it. |
+| SR-154's rationale (described by the builder; amended by the coordinator's ruling below) | The rationale still says "the `docs/agents-enabled` surface whose presence turns managed selection on", and it names two files (`docs/agents.toml`, `docs/agents-enabled`). It states no obligation and no criterion, and the twentieth sitting's MEANING on SR-154 read only its acceptance criteria, but a sitting reading the whole row will find the presence wording there. SR-154 is owed at its current text, so this row leaves it; the coordinator may scope it. |
 | LLR-044 against SR-154 and the amended SN-026 | The reworded sentence and the next one (absent, empty and comment-only lists hold no entry, so managed selection is off) are SR-154's "absent, or holding no entry" and the need's "absent, or holding none". The row no longer contradicts itself. Its unreadable-list clause (refused as an error rather than read as absent) names a state neither parent names; it contradicts neither, since an unreadable list is neither absent nor known to hold none, and it leaves no run on the single-model path. The rest of the cell (column parsing, resolution, environment merge, entry keys, the preflight errors, the notes) is unchanged from what the twentieth sitting read; its stated reasons for not blessing LLR-044 were only the empty and comment-only rule, now the parents' own condition, and the self-contradiction, now gone. |
 | TC-046 against SR-154, LLR-044 and the amended SN-026 | Its method ("an absent enable list, an empty one and one holding only blank and comment lines leave managed selection off, while one entry line turns it on") and expected cell ("managed selection is on only for an enable list holding an entry") match all three. The reworded LLR-044 sentence is driven by tests it names (the red above). It neither exceeds nor contradicts. |
 | SN-026 against its other SRs (SR-040, SR-155, SR-175, SR-222, SR-223, SR-243, SR-244) | None states what turns managed selection on. SR-175 speaks of "the consent the enabling surface grants" and "what enabling consents to": enabling is what the surface still does once it holds an entry, so it agrees. SR-040's fallback to the single declared command is the unmanaged path, which the amended need now reaches in one more case (a surface holding none); it agrees. SR-155 (the planner pair), SR-222, SR-243 and SR-244 (usage records) and SR-223 (guardrails payloads) do not touch the consent surface. Each still serves the need. |
@@ -89,6 +91,37 @@ in `project-trajectory/scripts/agent_loop.py` ("The enable-list's PRESENCE
 turns managed routing ... on"; "Presence, not resolvability, is the
 switch"), and the module docstring of `tests/test_agent_loop_review.py`,
 still say presence. The code beside them keys on an entry line.
+
+**The coordinator's rulings (2026-12-01), on the two observations above.**
+Both are fixed here, since the next sitting reads SR-154 whole and the
+docstrings say what the amended need now denies:
+
+- SR-154's `rationale`: "the `docs/agents-enabled` surface whose presence
+  turns managed selection on" now reads "the `docs/agents-enabled` surface
+  that turns managed selection on when it is present and holds at least one
+  entry", its own acceptance criteria's condition and the amended need's. Its
+  two file names stay: scrubbing code and file names from requirement text is
+  F-8's (WI-1028). SR-154 stays `Accepted`, drifting, and goes to the sitting
+  with its criteria as the twentieth sitting left them.
+- The docstrings say an entry, not presence, turns managed routing on: the
+  routing module's enable-list description and `load_enabled` in
+  `project-trajectory/scripts/agent_route.py`, `resolve_routing_setup` in
+  `project-trajectory/scripts/agent_loop.py` ("An entry, not its
+  resolvability, is the switch"), and the module docstring of
+  `tests/test_agent_loop_review.py`. No line was added or removed, and no
+  contract body is touched. Two shipped scripts changed, so the kit's RESYNC
+  pack gains an entry anchored at `aa22cb7a0` ("The routing docstrings say an
+  entry in the enable list, not its presence, turns managed routing on"):
+  docstrings only, nothing to do beyond the overwrite, no output, help text
+  or exit code changed. `scripts/check_resync.py`: "check_resync: OK, 2
+  shipped path(s) changed; entry anchored at aa22cb7a0...".
+- Tests on the rulings: `tests/test_agent_route.py`,
+  `tests/test_agent_loop_review.py`, `tests/test_agent_loop_env.py`,
+  `tests/test_dogfood_sync.py`, `tests/test_module_size_ratchet.py`,
+  `tests/test_resync_pack.py`, `tests/test_check_resync.py`,
+  `tests/test_import_layers.py`: `203 passed, 1 skipped in 319.93s
+  (0:05:19)`; `trace.py --strict`, `check_trajectory.py --strict` and
+  `check_docs.py` clean.
 
 **Done-when 4: the checks and the tests.**
 
@@ -120,9 +153,11 @@ still say presence. The code beside them keys on an entry line.
 - The commit hook on `21ad5ece7` passed. Three of its WARN lines name the
   two rows: each row's amendment riding as drift, and LLR-044's Hat-Refs
   reminder, read above.
-- `scripts/check_resync.py`: "check_resync: OK, no shipped path changed
-  (base aa22cb7a0...)", so no RESYNC entry is owed.
-- No smoke run: no script or test changed.
+- `scripts/check_resync.py` at the build: "check_resync: OK, no shipped
+  path changed (base aa22cb7a0...)"; after the coordinator's rulings, OK
+  with the entry (above).
+- No smoke run on the branch: only docstrings changed; the coordinator runs
+  smoke on trunk after the merge.
 
 **Acts owed to automated adjudication.** All four for the next sitting,
 together (the operator's choice: the sitting judges the need's amendment
@@ -132,7 +167,7 @@ with its chain).
 |---|---|---|
 | SN-026 (`Accepted`) | `acceptance` | re-acceptance (MEANING: managed selection turns on only while the consent surface is present and holds at least one entry) |
 | LLR-044 (`Accepted`) | `detail` | re-acceptance: the reworded consent-surface sentence, with the rest of the cell still owed from the twentieth sitting |
-| SR-154 (`Accepted`) | `acceptance_criteria` | still owed from the twentieth sitting, unchanged here |
+| SR-154 (`Accepted`) | `acceptance_criteria`, `rationale` | `acceptance_criteria` still owed from the twentieth sitting, unchanged here; `rationale` amended by the coordinator's ruling (the consent condition) |
 | TC-046 (`Accepted`) | `method`, `expected` | still owed from the twentieth sitting, unchanged here |
 
 ## Context
