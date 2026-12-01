@@ -138,6 +138,25 @@ record](../../../plans/WI-1025/slice-5.md), appendix A.
   `run_menu.py smoke`, once, on the close-out tree: exit 0: the strict traceability and trajectory checks clean, `check_docs: OK - 3820 doc(s), 3893 intra-repo link(s), 0 broken.`, `check_resync: OK, 11 shipped path(s) changed; entry anchored at 5e31dceb7...`, the tier `4235 passed, 3 skipped, 15 warnings in 133.93s (0:02:13)` (membership 4238, under `max-tests = 4405`) and the report-only CPU line (`CPU 856.4 s vs 540 s`, the box loaded by other sessions), which the checks do not fail on.
 <!-- fig: derived="each total is one slice 5's record (../../../plans/WI-1025/slice-5.md, sections 1.3, 2.3, 3.2, 5 and 8) declares with its command and revision" -->
 
+### Slice 5's review
+
+Reviewed by the coordinator's reviewers on the branch at `beff8c63f` (the
+close-out with the coordinator's rulings, slice 5's record section 11): OpenAI
+Sol at low effort in two halves (the code; the registries and documents, with
+the record) and Gemini Neon at low effort on the prose and requirement text.
+Round 1: Neon low `APPROVE findings=0`; Sol three MINORs, all adopted and fixed
+in `5bc1135ab`: the definition gate built its own stating map beside the
+shared one (both halves; it now reads the one map, unchanged in result); the
+second RESYNC entry's step 2 and the template's `Data` row asked for an owner
+file where an `external:` owner takes a far-side component; `PROCESS.md`
+section 8's discharge sentence left out the absent scan root and the far-side
+rule (`PROCESS.md` 103,857 bytes, the byte-budget row re-stamped). Tests on
+the fix: `35 passed` (the definition gate's and the discharge clause's
+modules), `413 passed, 1 skipped` (the architecture, contract, interface,
+RESYNC, skill-sync and whole-tree modules); the strict checks,
+`check_resync.py` and `check_docs.py` clean. Round 2 over `beff8c63f..5bc1135ab`:
+Sol and Neon low each `APPROVE findings=0`.
+
 ### Acts owed to automated adjudication
 
 - **Amended, `Accepted`, text only, drifting:** LLR-408 (`title`, `detail`,

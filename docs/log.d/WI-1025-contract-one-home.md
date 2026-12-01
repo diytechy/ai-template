@@ -45,5 +45,9 @@ and the five slice records under `../plans/WI-1025/`.
   `check_trajectory.py --strict` clean after every commit; `run_menu.py
   smoke` exit 0: the strict traceability and trajectory checks clean, `check_docs: OK - 3820 doc(s), 3893 intra-repo link(s), 0 broken.`, `check_resync: OK, 11 shipped path(s) changed; entry anchored at 5e31dceb7...`, the tier `4235 passed, 3 skipped, 15 warnings in 133.93s (0:02:13)` (membership 4238, under `max-tests = 4405`) and the report-only CPU line (`CPU 856.4 s vs 540 s`, the box loaded by other sessions), which the checks do not fail on.
   <!-- fig: derived="the totals are those slice 5's record (../plans/WI-1025/slice-5.md sections 1.1, 2.1, 5 and 8) declares, each with its command and revision" -->
-- **Byte deltas**: `PROCESS.md` 103,592 -> 103,855 (+263); the byte-budget
+- **Review** (slice 5): Sol (low, two halves) and Neon low; round 1 Neon low
+  APPROVE, Sol three MINORs adopted in `5bc1135ab` (the definition gate reads
+  the one stating map; the far-side owner and the absent scan root stated in
+  the RESYNC step, the template and `PROCESS.md`); round 2 both APPROVE.
+- **Byte deltas**: `PROCESS.md` 103,592 -> 103,857 (+265); the byte-budget
   skill 4,648 -> 4,714 (+66), under its 5,000 cap.
