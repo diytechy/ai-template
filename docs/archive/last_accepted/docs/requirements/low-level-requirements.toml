@@ -3371,7 +3371,7 @@ title = "An interface's form is read from one home: its body once one file state
 detail = "An interface's form is read from one of two homes. While no file on the declared scan surface states the interface's contract body, its form is the row's data cell, and it has none when the row carries no data cell. Once exactly one file states the body, its form is the whole body, from the text after its opener to the next opener, a blank line or the end of the header, each line's surrounding whitespace dropped and its line breaks kept; an interface an external party owns is read the same way from the file stating its body. An interface whose body two or more files state has no form. With no scan surface, every interface's form is its data cell. Two forms are the same when they are equal after their line endings become line feeds, each line is stripped, the empty lines are dropped and the rest are joined with single spaces. The interface reference lists every stated body under its file and every interface whose form is its data cell in a section of its own, and for a linked interface whose body one file states the adjudication brief shows the form read from that body."
 rationale = "A contract stated twice drifts, so it lives in one place at a time: the row until code states it, then the code, and every reader takes it from whichever home holds it. One comparison rule keeps a re-wrapped or re-indented form from reading as a changed one."
 test_refs = "TC-691"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-582]
@@ -3380,7 +3380,7 @@ title = "An interface's data cell is generated from its body, and a stale cell i
 detail = "Where exactly one file states an interface's contract body, the form regeneration writes the row's data cell as the body's form with its line breaks, writing no other cell, row or byte of the registry and leaving a cell already equal to it unwritten, and prints the interfaces it wrote or that every cell is current. It refuses, writing nothing, a registry kept in a carrier other than the keyed-table form, and a rewrite that does not read back as exactly those cells changed. An interface whose body exists and whose data cell is not the same form as that body is stale. The traceability check reports each stale interface as an interface finding naming it and the file stating its body, and its strict run fails on it; the trajectory check prints one line counting the stale interfaces and naming the traceability check's report, as a warning on a plain run and as an error that fails its strict run; and neither check reports a stale interface under the process settings' interfaces-check opt-out."
 rationale = "Once code states a contract the row's cell is a copy, and a hand-kept copy drifts; generating it from the body keeps the row readable where reviewers look while the body stays the one statement."
 test_refs = "TC-692"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-583]

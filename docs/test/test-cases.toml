@@ -5084,7 +5084,7 @@ method = "Read the forms of a project's interfaces: one with a data cell and no 
 tier = "Smoke"
 expected = "The first reads its cell, the second has no form, the third reads its body's three lines with their breaks and without the indentation, the external one reads its far-side body, the twice-stated one has no form, and the two whose bodies end at the next opener and at the end of the header each read their own lines alone; in files mode each reads its cell. The texts differing only in layout are the same form and the two differing in a word are not. The reference lists the bodies under their files and the cell-homed interfaces in their own section; the brief shows the body's form for the interface one file states, and takes no form from a body for the other two."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_contract_home.py::test_the_brief_shows_a_linked_interface_form_as_read; tests/test_contract_home.py::test_the_reader_takes_the_row_until_one_file_states_the_body; tests/test_contract_home.py::test_the_reference_lists_each_body_and_each_cell_homed_interface; tests/test_contract_home.py::test_two_texts_are_one_form_when_only_their_layout_differs"
 
