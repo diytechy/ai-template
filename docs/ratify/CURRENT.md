@@ -13,7 +13,7 @@ _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 217, dated 2026-12-01, added by commit 877c778bf61a._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 218, dated 2026-12-01; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -21,16 +21,6 @@ _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies
 
 - `docs/requirements/interfaces.toml` — 237 changed, 2 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
 - `docs/requirements/components.toml` — 1 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022.
-
-## Stakeholder needs and stakeholders owing an act
-
-_A drifted row's accepted text moved from its `docs/archive/last_accepted` copy: once its meaning is ruled, re-anchor it with `intake.py snapshot --reaccepts <ROW-ID>`; until then an act copying the needs registry is refused. A row with no `Status` cell, or a `Drafted` one, owes its first acceptance._
-
-### SN-026 — DRIFTED
-
-- **Acceptance**
-  - before: A declared agent roster carries (family × model × tier) pair-rows and a separate consent surface, whose presence turns managed selection on. The coordinator resolves a row per in-process phase and tier, prefers a cross-family draw for the reviewer, critic and planner-pair sessions, degrades to the *documented* same-family mode when only one family is routable rather than silently skipping the second opinion, and logs every selection before launch — never a silent model swap.
-  - after: A declared agent roster carries (family × model × tier) pair-rows and a separate consent surface, which turns managed selection on when it is present and holds at least one entry (absent, or holding none, managed selection stays off). The coordinator resolves a row per in-process phase and tier, prefers a cross-family draw for the reviewer, critic and planner-pair sessions, degrades to the *documented* same-family mode when only one family is routable rather than silently skipping the second opinion, and logs every selection before launch — never a silent model swap.
 
 
 _No chain on a rung the operator-acceptance dial holds owes an act; every chain in this brief waits for automated adjudication._

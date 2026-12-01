@@ -1391,3 +1391,12 @@ accepted = ["LLR-581", "LLR-582", "TC-691"]
 reaccepted = []
 copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
 kept = []
+
+[[act]]
+seq = 218
+date = "2026-12-01"
+accepted = []
+reaccepted = ["SN-026"]
+copied = ["docs/requirements/stakeholder-needs.toml"]
+kept = []
+verdict = "docs/reviews/wi-1101-adjudicate-21st-sitting/001-ADJUDICATE-c7c00a6.md"
