@@ -752,11 +752,13 @@ union ran them all over the last tree:
    names it with its reason. If the sitting reads SR-157 as spine rows only,
    the refusal's parent is SR-163 (inventory integrity), which LLR-276's
    gating malformed-entry class already serves at the mapping-purpose report.
+   *Ruled (section 10, item 4): LLR-601 cites SR-163 beside SR-157.*
 5. **LLR-601 does not state one refusal the shell makes**: a judged tree
    whose own inventory module holds no literal list reads `<tree>: <module>
    does not read as the shipped-file inventory's literal list` and fails.
    No test drives it. Left as it is: the sitting's questions did not reach
-   it, and stating it owes a test (a later slice, or a trunk row).
+   it, and stating it owes a test (a later slice, or a trunk row). *Noted
+   by the coordinator (section 10, item 5), with item 2; no change now.*
 6. **Stale claims kept in reworded interface rows**: IF-132's straddle
    (above), and the reader counts the plan did not re-count. Drafted rows,
    owing no act; for the interface rows' own next pass.
@@ -772,16 +774,19 @@ union ran them all over the last tree:
 
 - **First acceptance, `Drafted`, phase 6** (`4136664fd`): LLR-601,
   LLR-602, TC-716 and TC-717, the twenty-third sitting's returns, with
-  their parent chain (SR-157, `Accepted`, unchanged). Owed: their first
-  acceptance at this slice's sitting.
+  their parent chain (SR-157, `Accepted`, unchanged; and SR-163, also
+  `Accepted` and unchanged, for LLR-601 and TC-716 since the rulings'
+  commit, section 10). Owed: their first acceptance at this slice's
+  sitting.
 - **Amended, `Accepted`, now drifting** (`0a716bba8`): SR-036
   (`rationale`), SR-046 (`rationale`), SR-151 (`rationale`), SR-154
   (`rationale`), SR-162 (`rationale`, `acceptance_criteria`), SR-166
   (`rationale`), SR-181 (`rationale`, `acceptance_criteria`), SR-182
   (`acceptance_criteria`). Owed: each one's re-acceptance (the amendment
-  act). `docs/ratify/CURRENT.md` lists the nine chains, all "waiting for
+  act). `docs/ratify/CURRENT.md` lists ten chains, all "waiting for
   automated adjudication": SR-036, SR-046, SR-151, SR-154, SR-157 (the four
-  returned rows), SR-162, SR-166, SR-181 and SR-182.
+  returned rows), SR-162, SR-163 (LLR-601 and TC-716, since the rulings'
+  commit), SR-166, SR-181 and SR-182.
 - **Off-spine, `Accepted`, drifting**: CMP-006, CMP-007, CMP-008 and
   CMP-009 (`notes`); CMP-006's drift since WI-1021 rides the same rows.
   The plan (3.2) re-anchors them after this slice's review and merge with
@@ -795,9 +800,10 @@ union ran them all over the last tree:
   not refuse the act. **But no sitting can judge the four:** the
   adjudication brief shows no off-spine row, so a sitting asked for them
   alone composes nothing (the queue-drill hand-off's note on IF-312 and
-  CMP-006). The act would re-anchor text no adjudicator read; whether the
-  coordinator takes it on this record, or the rows wait (as CMP-006 has
-  since WI-1021), is the coordinator's call.
+  CMP-006). The act would re-anchor text no adjudicator read. **Ruled
+  (section 10, item 1): the act is NOT taken.** The four rows stay
+  drifted and owed, beside IF-312's and CMP-006's earlier drift; the
+  coordinator records the growing off-spine drift in the hand-off.
 - **Interface rows**: thirty-nine `Drafted` rows reworded, IF-247's data
   regenerated; none owes an act.
 - **Not amended**: every design row but LLR-601 and LLR-602, every test
@@ -805,3 +811,72 @@ union ran them all over the last tree:
 
 No id was minted; the watermark did not move. No status moved, no snapshot
 taken, no decision record written.
+
+## 10. The coordinator's rulings (2026-12-02)
+
+Given on sections 8 and 9 over `834bf70d8`; applied in the commit carrying
+this section.
+
+1. **The component rows' re-anchoring act: not taken.** No sitting can be
+   shown an off-spine row, so the act would re-anchor text no adjudicator
+   read, which the act's guidance calls laundering. CMP-006 to CMP-009 stay
+   drifted and owed beside IF-312's and CMP-006's earlier drift; the
+   coordinator records the growing off-spine drift in the hand-off
+   (section 9 says so).
+2. **SR-151's rationale reworded, not removed** (section 8, item 1):
+   accepted; the sitting judges it.
+3. **SR-162's flag spelled in words** (section 8, item 3): accepted; row
+   rule 1 governs the whole row once a sitting re-judges it. Its `signal`
+   clause stays WI-1105's.
+4. **`orphans=0` and the runtime's command names left** (section 3):
+   accepted.
+5. **LLR-601 cites SR-163 beside SR-157.** Its inventory-entry refusal
+   enforces SR-163's inventory integrity at commit time, as LLR-203 cites
+   both. LLR-601's `sr_refs` now read SR-157 and SR-163. TC-716, which
+   verifies LLR-601, follows as TC-718 did in slice 1 (its section 9, item
+   4: TC-718 cited SR-157 once LLR-203 did): its `verifies` now read SR-157,
+   SR-163 and LLR-601. No text cell moved. The rule-3 checks, both ways:
+   - *LLR-601 within SR-157:* unchanged from section 2: each token refusal
+     is a row-and-cell-attributed finding gating at its declared gate. The
+     inventory-entry refusal no longer leans on SR-157's "row and cell"; it
+     is SR-163's.
+   - *LLR-601 within SR-163:* SR-163 reports, under the declared
+     warning-to-gating policy, stale inventory entries among its classes;
+     an entry the inventory's reader refuses (malformed, or of an unknown
+     class) is an inventory declaration that maps nothing, the gating
+     malformed-entry class LLR-276 puts under SR-163. LLR-601 refuses such an
+     entry only at a commit that changes the inventory, which is that gate
+     class applied where the entry is written: it refuses no warn-class
+     finding (an unmapped file, an unresolved reference) and changes nothing
+     the mapping-purpose report decides, so it neither exceeds nor
+     contradicts SR-163. Its token classes do not lean on SR-163, which they
+     never served.
+   - *SR-157 within its children:* the no-code rule stays decomposed into
+     its input (LLR-203's class), its commit refusal (LLR-601) and its
+     standing list (LLR-602). *SR-163 within its children:* LLR-203 (the
+     inventory and its arms), LLR-275 (the independent package walk) and
+     LLR-276 (the finding classes and the policy) as before, and now
+     LLR-601's commit-time refusal of an entry the reader refuses; none of
+     them asks SR-163 for more than its stated classes.
+   - *TC-716 within LLR-601 and its SRs:* its inventory cases (the tree's
+     own inventory deciding the class, the unknown-class and five-element
+     entries refused when the inventory changes, none when it does not) are
+     LLR-601's SR-163 clauses; its token, git-read, opt-out and wiring cases
+     are its SR-157 clauses. It states nothing beyond LLR-601.
+   - The views regenerated: the acceptance brief now shows LLR-601 and
+     TC-716 in SR-163's chain too (ten chains waiting for automated
+     adjudication).
+6. **The module-stem gap and the unstated non-literal-inventory refusal**
+   (section 8, items 2 and 5): noted, no change now; both stay in section 8.
+7. **Membership left to the headers; the interface notes reworded only**
+   (section 8, items 6 to 8): accepted as built, their stale claims kept in
+   section 8.
+
+**The runs** (no code changed, so no smoke run). `check_docs: OK - 3844
+doc(s), 3900 intra-repo link(s), 0 broken.`; `trace.py --root . --strict`
+exit 0 (`Traceability: SN=31 SR=141 LLR=388 TC=466 orphans=0 integrity=0
+... drafts=4 ... interfaces=241 interface-findings=0`, the standing list
+unchanged at 464 in all); `check_trajectory: clean (1103 work item(s), 979
+done (89%), 37 cancelled, graph acyclic).`; the modules holding TC-716's
+tests, `41 passed in 26.83s`.
+<!-- fig: cmd="check_docs.py --root .; trace.py --root . --strict; check_trajectory.py --root . --strict; python -m pytest -q -n 6 tests/test_no_code_row_text.py tests/test_no_code_row_text_git.py" rev="834bf70d8 with the rulings applied" -->
