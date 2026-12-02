@@ -23,6 +23,7 @@ hook step reads it as no squash to exempt, and the slot refuses the lane in
 git's own words.
 
 Component: CMP-008
+Requests: IF-091, IF-196
 """
 
 from pathlib import PurePosixPath

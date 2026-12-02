@@ -60,6 +60,8 @@ documentation aid; the module is library-first):
     python scripts/plan_briefs.py hats                 # print the hat->template map
 
 Component: CMP-008
+Consumes: IF-059
+Requests: IF-108
 """
 
 import argparse

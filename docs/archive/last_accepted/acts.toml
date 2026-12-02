@@ -1400,3 +1400,19 @@ reaccepted = ["SN-026"]
 copied = ["docs/requirements/stakeholder-needs.toml"]
 kept = []
 verdict = "docs/reviews/wi-1101-adjudicate-21st-sitting/001-ADJUDICATE-c7c00a6.md"
+
+[[act]]
+seq = 219
+date = "2026-12-02"
+accepted = []
+reaccepted = ["LLR-067", "LLR-069", "LLR-322", "TC-067"]
+copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
+kept = []
+
+[[act]]
+seq = 220
+date = "2026-12-02"
+accepted = ["LLR-583", "LLR-584", "LLR-585", "LLR-586", "LLR-587", "LLR-588", "TC-692", "TC-693", "TC-694", "TC-695", "TC-696", "TC-697", "TC-698"]
+reaccepted = []
+copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
+kept = []

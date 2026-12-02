@@ -207,9 +207,14 @@ kit_policy pre-commit commit || exit 1
 #                        and its code body is judged against the transition
 #                        rules (a stale generated cell, a body introduced
 #                        unlike the cell or beside a cell change, a body
-#                        removed with no move or retirement). Each line prints
+#                        removed with no move or retirement), and each local
+#                        endpoint a file has taken with a role tag (WI-1026:
+#                        its last tag lost while the row keeps it, a row
+#                        dropping it while a tag cites it, a tag the row does
+#                        not name). Each line prints
 #                        as a FAIL and refuses the commit. The merge slot asks
-#                        the same of each lane commit.
+#                        the same of each lane commit. Neither judges under the
+#                        checkout's `[checks] interfaces_check = false`.
 #      - done-when-blessed  reads the index too (WI-841, WI-921, WI-925): it
 #                        refuses a staged close whose changed Done-when no
 #                        recorded verdict or operator ruling in the index binds,

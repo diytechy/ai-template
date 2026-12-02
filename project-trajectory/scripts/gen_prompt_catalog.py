@@ -31,6 +31,7 @@ Usage:
     python scripts/gen_prompt_catalog.py --print    # write nothing, print it
 
 Component: CMP-009
+Requests: IF-098
 """
 
 import argparse

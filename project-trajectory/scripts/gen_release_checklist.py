@@ -38,6 +38,8 @@ Usage:
     default    Writes docs/release-checklist.md.
 
 Component: CMP-009
+Consumes: IF-034, IF-161
+Requests: IF-107, IF-200, IF-228
 
 Contracts: IF-018 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).

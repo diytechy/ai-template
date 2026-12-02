@@ -6,98 +6,20 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-01 (a4aa0bb82)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-01 (877c778bf)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-01 (877c778bf)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-02 (8f1d29c85)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-02 (8f1d29c85)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 218, dated 2026-12-01, added by commit 55fd6624740e._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 220, dated 2026-12-02, added by commit 8f1d29c85c1a._
 
 ## Off-spine census
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 2 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
+- `docs/requirements/interfaces.toml` — 237 changed, 4 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
 - `docs/requirements/components.toml` — 1 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022.
 
-
-_No chain on a rung the operator-acceptance dial holds owes an act; every chain in this brief waits for automated adjudication._
-
-## Waiting for automated adjudication
-
-_Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
-
-<details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-157</summary>
-
-## SR-157 — Spine and work-registry rules fail the harness verdict
-
-> **Requirement.** The delivered harness shall report every declared spine and work-registry rule violation — broken joins, integrity and schema faults, leftover placeholders, requirement-form findings and work-item coherence contradictions — naming the at-fault row and cell, gating the declared failure set at the declared gate while advisory classes never change the exit code.
-
-> **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
-
-
-### LLR LLR-583 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-583
-- **SR-Refs**: SR-157
-- **Title**: A commit hands an interface's contract between its two homes only as the transition states allow
-- **Detail**: For each interface whose body, body presence or any cell of its row differs between a commit and a parent, a row added or retired included, the hand-over judgement compares the two trees, a body existing in a tree when exactly one file on that tree's declared scan surface states it. With no body in either tree the data cell is authored and not judged. With a body in both, the commit's data cell must be the same form as the commit's body, or the cell is stale. A body the commit introduces must be the same form as the parent's data cell, or, for a row the commit adds, as the commit's data cell; and a commit that changes the data cell's form while it introduces the body is refused. A body the commit removes must be stated by another file in the same commit, or its row retired in it, or the removal is refused. Each refusal names the tree, the interface and its state, with its remedy. The commit hook judges the index against its parent, and against the merge parent during a merge; the merge slot judges every lane commit against each of its parents. A tree with no parent is not judged, nor is an interface two or more files state on either side. A changed path list git cannot produce is a refusal naming it. Each refusal fails the commit hook's step, which passes a commit with none, and the merge slot refuses the lane at a lane commit with one.
-- **Rationale**: Presence alone is an incomplete rule: deleting the last body would silently make the generated cell authored again, and a body introduced unlike the agreed cell would change the contract unseen. Judging each commit against its parent catches both where they are made.
-- **TestRefs**: TC-693
-- **Status**: Drafted
-- **Phase**: 6
-
-### LLR LLR-584 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-584
-- **SR-Refs**: SR-157
-- **Title**: A crossing call interface's form is a typed request and answer that names no code
-- **Detail**: The form of each live interface whose channel is call and whose far side names a component other than its owner, or an external party, reads, once its lines are joined, as request: then what is passed, then a semicolon and answer: then what returns, both parts non-empty and in that order. No token of the form is a name the shipped scripts define written as code: a name a source module defines at module or class level by a function or class definition, or binds at module level by assignment, counts when it is backticked, contains an underscore, carries a capital after its first letter, or is followed by an opening parenthesis. Each form breaking either rule is an interface finding of the traceability check, listed in its report naming the interface and the rule, and for the second the token and its shape, and the check's strict run fails on it. An internal call interface is not judged; with no scan surface the name rule is not judged.
-- **Rationale**: A form that names a function couples the row to a spelling the code may change, and a crossing is agreed between components, so its form states what is passed and what returns in the words both sides share.
-- **TestRefs**: TC-694
-- **Status**: Drafted
-- **Phase**: 6
-
-### TC TC-692 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-692
-- **Verifies**: SR-157;LLR-582
-- **Level**: Unit
-- **Method**: Regenerate the forms of a project whose registry holds a row with a stale cell over a two-line body, a row whose cell is already its body's form, a row with no body, a comment and a byte-order mark; regenerate again; then over the legacy carrier, and over a rewrite forced not to read back. Run the trajectory check, plain and strict, over the stale project, and read the traceability check's form findings over it, again under the interfaces-check opt-out. Run the strict traceability check over a project whose one body has a stale cell, then a cell differing from the body only in layout.
-- **Tier**: Smoke
-- **Expected**: The first run writes the stale row's cell as the body's two lines and changes no other byte, and names that row; the second says every cell is current. The legacy carrier and the forced rewrite are refused with nothing written. The trajectory check prints one line counting the one stale interface and naming the traceability report, not a line naming it: a warning on the plain run, which exits 0, and an error on the strict run, which exits 1; once the cell is regenerated the strict run prints no such line and exits 0. The traceability check's form findings name the stale interface and its file and are among its interface findings, not its advisories, and there is none under the opt-out. The strict traceability check fails on the stale cell with one finding naming the interface and its file, and passes on the cell differing only in layout.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_contract_home.py::test_a_stale_cell_is_reported_naming_the_interface_and_its_file; tests/test_contract_home.py::test_the_regeneration_refuses_the_legacy_carrier_and_a_rewrite_that_will_not_read_back; tests/test_contract_home.py::test_the_regeneration_writes_only_the_stale_cells_with_their_line_breaks; tests/test_contract_home.py::test_the_traceability_check_lists_each_stale_cell_and_call_form; tests/test_contract_home.py::test_the_trajectory_check_counts_the_stale_cells_and_names_the_report; tests/test_contract_handover_git.py::test_the_regeneration_command_and_the_trajectory_checks_stale_finding; tests/test_contract_home.py::test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes
-
-### TC TC-693 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-693
-- **Verifies**: SR-157;LLR-583
-- **Level**: Integration
-- **Method**: Over two trees, and over git repositories committing and staging in turn: a cell change with no body; a body edit leaving the cell stale; the same edit with the cell regenerated; a body moved to another file of the owner; a body introduced equal to the parent's cell, unequal to it, and equal to it while the cell changes; a row added with its body and its generated cell; a body removed while the row stays, and removed with the row retired; and a row edit to its requestors alone over a stale cell and over a fresh one. Judge the index, an index with no commit yet, a merge in progress, a merge commit and a lane's commits through the merge slot's walk; judge a root commit and an interface two files state; judge with the changed-path list made to fail. Run the commit hook's step over each refusing state and over its passing twin, and the merge slot's rider over a lane commit with a refusal and over one with none.
-- **Tier**: Full
-- **Expected**: The authored cell change, the regenerated edit, the move, the matching introduction, the added row and the retirement pass; the stale cell, the unmatched introduction, the introduction with a cell change and the unmoved removal are each one line naming its tree, interface and state with its remedy, and so is the requestors edit over the stale cell, while the one over the fresh cell passes; the merge parent, both parents of a merge commit and each lane commit are judged; the index with no commit yet, the root commit and the twice-stated interface are not; the failed list is a refusal naming it. The hook's step prints each refusal as a failure and exits 1, and on each passing twin prints that no contract changes home unlike its rule and exits 0; on the merge slot's walk the rider returns a lane commit's refusals, so the walk refuses the lane at that commit, and returns none for a commit with none.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_contract_handover_git.py::test_a_change_list_git_cannot_produce_is_a_refusal_naming_it; tests/test_contract_handover_git.py::test_a_merge_in_progress_is_judged_against_both_parents; tests/test_contract_handover_git.py::test_each_state_is_judged_over_the_index; tests/test_contract_home.py::test_each_hand_over_line_names_its_tree_interface_state_and_remedy; tests/test_contract_home.py::test_each_transition_state_is_judged_over_two_trees; tests/test_contract_home.py::test_the_hand_over_leaves_an_unchanged_or_twice_stated_interface_alone; tests/test_contract_home.py::test_the_hand_over_runs_in_the_commit_floor_and_on_the_merge_slots_walk; tests/test_contract_home.py::test_a_row_edit_to_a_cell_other_than_data_is_judged; tests/test_contract_handover_git.py::test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane; tests/test_contract_handover_git.py::test_each_state_fails_the_commit_step_and_its_passing_twin_passes; tests/test_contract_handover_git.py::test_the_hook_step_fails_the_commit_on_each_line_and_passes_a_clean_one; tests/test_contract_home.py::test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line; tests/test_contract_handover_git.py::test_an_index_with_no_commit_yet_is_not_judged
-
-### TC TC-694 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-694
-- **Verifies**: SR-157;LLR-584
-- **Level**: Unit
-- **Method**: Over a project whose scripts define a function, a class with a method, a module constant and a nested function, check crossing call forms: one in the grammar naming none; one with the parts reversed, one lacking its answer, one with an empty request; one naming the function backticked, one naming the constant, one naming the class with its capital, one naming the method followed by a parenthesis, one naming the nested function and one naming a code-shaped word no script defines; an internal call row breaking both rules; a crossing row to an external party and a crossing row on another channel; then the same project with no scan surface, and the traceability check's form findings over a project in the scan profile's files mode. Run the strict traceability check over a project whose one crossing call row's form, stated by its owner's file, is in turn in the grammar, each of the three grammar breaches and each of the four code shapes of a defined name; and over twelve crossing rows breaking the grammar.
-- **Tier**: Smoke
-- **Expected**: The grammatical form passes; the three malformed ones are each reported for the grammar; the four defined names are each reported naming the token and its shape; the nested function's name and the undefined word are not; the internal row and the other channel are not judged, and the crossing to an external party is; with no scan surface, and in files mode, only the grammar is judged. The strict check passes over the grammatical form and fails over each breach with one interface finding naming the interface and the rule, and for a defined name the token and its shape; over twelve rows its report lists all twelve and it fails.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_contract_home.py::test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code; tests/test_contract_home.py::test_the_name_reader_takes_module_and_class_definitions_and_bindings; tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line; tests/test_contract_home.py::test_the_traceability_check_lists_each_stale_cell_and_call_form; tests/test_trace_interfaces.py::test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all; tests/test_contract_home.py::test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes; tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_fails_the_strict_check; tests/test_contract_home.py::test_in_files_mode_only_the_call_grammar_is_judged
-
-</details>
+_No spine row differs from its `docs/archive/last_accepted` copy, and no row awaits a first acceptance._

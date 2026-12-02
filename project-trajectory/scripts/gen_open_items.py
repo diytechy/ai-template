@@ -82,6 +82,8 @@ Stdlib only, cross-platform, deterministic (sorted inputs, no clocks) so the
 gated compare is byte-stable.
 
 Component: CMP-009
+Consumes: IF-073, IF-220
+Requests: IF-075, IF-118, IF-126
 
 Contracts: IF-074 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).

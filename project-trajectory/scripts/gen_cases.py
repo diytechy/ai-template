@@ -48,6 +48,7 @@ Examples:
     python scripts/gen_cases.py --spec "mode=set{Mirror,HashAddressed}; compress=bool; count=range[0..1e6]" --format params
 
 Component: CMP-009
+Requests: IF-270
 
 Contracts: IF-017 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

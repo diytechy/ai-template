@@ -48,6 +48,7 @@ Pure data and comparisons over `kitlib.ladder`, plus one git read (`dial_at`,
 through `kitlib.git`); no argv, and nothing printed.
 
 Component: CMP-006
+Consumes: IF-037
 
 Contracts: IF-195 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

@@ -47,6 +47,7 @@ Usage:
 four artifact paths default under <root>/docs unless given explicitly.
 
 Component: CMP-007
+Consumes: IF-031
 
 Contracts: IF-004, IF-147, IF-167 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 

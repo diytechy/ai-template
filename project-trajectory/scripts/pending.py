@@ -55,6 +55,8 @@ the one caller that discriminates (the dispatcher, which excludes the pause)
 needs, and it is a FIELD rather than a substring match on the prose.
 
 Component: CMP-009
+Consumes: IF-073, IF-255
+Requests: IF-125, IF-256
 
 Contracts: IF-088 — the seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

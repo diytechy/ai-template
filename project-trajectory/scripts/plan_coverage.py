@@ -76,9 +76,10 @@ Malformed inputs (no clauses in the goal, no Done-when in the item, no
 findings in a findings file or one mixing both shapes, no plan table) exit 2.
 
 Component: CMP-006
+Requests: IF-046, IF-242, IF-287, IF-290
 
-Contracts: IF-060, IF-152, IF-153 — the interface seams this module declares
-(process.md §8; rows of record in docs/requirements/interfaces.toml).
+Contracts: IF-060, IF-152, IF-153, IF-328 — the interface seams this module
+declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
 Contract IF-060: 0 clean · 1 findings · 2 malformed input
 
@@ -98,6 +99,20 @@ Contract IF-153: the plan coverage report, Markdown: per plan its row count,
     only the other, both, neither
 
 When it is written, and what it leaves out, is LLR-069's.
+
+Contract IF-328: request: a findings file's text; or a text with the pattern
+    its declared clauses are read by; or a cited dispute verdict with the
+    finding's id and clause text, the repository root and a revision; answer:
+    the findings as clauses in order by id, a text mixing a verdict's finding
+    lines with declared clauses refused; the declared clauses in order by id,
+    an id declared twice refused; or why the cited ruling does not resolve the
+    finding, or nothing when it does; beside the patterns that match a dispute
+    verdict citation and a declared finding
+
+IF-328 is `finding_clauses(text)`, `parse_goal(text, decl)`,
+`ruling_problem(root, cite, fid, text, rev)`, `RULING_CITE_RE` and
+`FINDING_DECL_RE`, read in process by the review brief (WI-1026: the
+cross-component import's own call row, once cover binds at the file).
 """
 
 import argparse

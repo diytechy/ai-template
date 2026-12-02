@@ -40,6 +40,7 @@ git cannot list. Text then act's squash exemption is keyed to the acceptance-act
 registries, so it is not borrowed.
 
 Component: CMP-008
+Requests: IF-091
 
 Contracts: IF-303, IF-304 - the seams this module declares (process.md §8;
 rows of record in docs/requirements/interfaces.toml).

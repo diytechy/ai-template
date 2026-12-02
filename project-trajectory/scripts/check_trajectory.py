@@ -165,6 +165,8 @@ Exit codes: 0 clean / vacuous / opted-out, 1 a hard error, 2 a command line the
 parser refuses.
 
 Component: CMP-006
+Consumes: IF-037, IF-047, IF-163
+Requests: IF-077, IF-194, IF-269
 
 Contracts: IF-009, IF-056, IF-082, IF-083, IF-084, IF-177 — the interface seams
 this module declares (process.md §8; rows of record in
@@ -320,6 +322,7 @@ except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import trajectory_arch as _trajectory_arch
 import contract_home as _contract_home  # the stale form cell (WI-1025)
+import role_home as _role_home  # the role tags in code (WI-1026)
 
 _first_declared_line = _trajectory_arch._first_declared_line
 _process_check = _trajectory_arch._process_check
@@ -3370,10 +3373,13 @@ def main():
     # ...and the loop-commit held-status report (SR-210) rides it too: the
     # change has already landed, so it asks for an operator's look, never a failure.
     # ...and the count of IF rows the definition gate below passed unjudged
-    # rides it too: it names a vacuous pass, and changes no verdict.
+    # rides it too: it names a vacuous pass, and changes no verdict; so does
+    # each local interface endpoint no file has taken with a role tag yet.
+    role_errors, role_warnings = _role_home.role_findings(root)
     for w in (
         interface_findings(root)
         + unchecked_contract_rows(root)
+        + role_warnings
         + loop_held_status_findings(root)
         + observation_rubric_findings(
             spine_carrier.load(root / "docs/test/test-cases.toml", "TC-ID")
@@ -3407,11 +3413,13 @@ def main():
     # items still gets them. (The direct seam-to-test-case promotion that rode
     # this severity from WI-488 retired at WI-1024, for trace.py's interface
     # coverage.) The one line counting the stale form cells (WI-1025) rides
-    # the same severity: a body exists and its row's cell is not its form.
+    # the same severity: a body exists and its row's cell is not its form; so
+    # does each role-tag fault (WI-1026).
     body_tag_errors = []
     for msg in (
         contract_body_findings(root)
         + _contract_home.stale_summary(root)
+        + role_errors
         + tc_tag_findings(root, _tests_dir(root))
     ):
         if args.strict:

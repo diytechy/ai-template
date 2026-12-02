@@ -31,6 +31,8 @@ interface's stated contract is read through the architecture component's
 contract harvest, imported where it is read.
 
 Component: CMP-008
+Consumes: IF-161
+Requests: IF-075, IF-123, IF-124, IF-129
 """
 
 from __future__ import annotations

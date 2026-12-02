@@ -7,6 +7,8 @@ resolution built from those declarations. Coordinator locks, Git, subprocess
 harnessing, assignment state, and telemetry remain in ``agent_common``.
 
 Component: CMP-008
+Consumes: IF-050
+Requests: IF-195, IF-196
 
 Contracts: IF-291 — the interface seam this file declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).

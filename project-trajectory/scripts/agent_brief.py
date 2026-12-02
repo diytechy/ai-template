@@ -7,6 +7,8 @@ route-neutral brief assembly, guardrails payload selection, and the lane facts
 those briefs render live here together.
 
 Component: CMP-008
+Consumes: IF-161
+Requests: IF-109
 
 ``agent_loop`` imports the brief constructors, prompt-routing
 helpers, and assignment evidence readers from this module and re-exports their

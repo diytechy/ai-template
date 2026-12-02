@@ -73,6 +73,7 @@ facts); the scoreboard (`score_reviews.py`) stays **advisory** — the declared
 policy picks, nothing auto-optimizes.
 
 Component: CMP-008
+Requests: IF-119
 
 Model routing as a PURE selection library the coordinator calls.
 `load_registry` reads the declared pair-row model registry and

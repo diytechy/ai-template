@@ -23,6 +23,8 @@ agent_loop re-exports the names it historically exposed, so its public
 surface is unchanged. Stdlib only, Python 3.11+, Windows/POSIX.
 
 Component: CMP-008
+Consumes: IF-068
+Requests: IF-314
 
 Contracts: IF-179, IF-189, IF-224 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

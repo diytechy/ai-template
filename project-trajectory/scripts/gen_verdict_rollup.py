@@ -38,6 +38,8 @@ Usage:
     python scripts/gen_verdict_rollup.py --root .   # repository root
 
 Component: CMP-009
+Consumes: IF-047
+Requests: IF-046, IF-175, IF-179
 """
 
 import argparse

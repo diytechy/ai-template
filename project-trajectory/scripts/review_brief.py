@@ -50,6 +50,8 @@ reviewer's judgement, labelled a claim under judgement, never the premise.
 Stdlib only, Python 3.11+, Windows/POSIX.
 
 Component: CMP-008
+Consumes: IF-060, IF-153, IF-161
+Requests: IF-152, IF-328
 
 Contracts: IF-288, IF-289 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
