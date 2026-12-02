@@ -152,9 +152,7 @@ def test_references_read_in_an_adopters_repo():
     for number, quote in home_quotes:
         assert quote in _section(home, number), (number, quote)
 
-    destinations = {
-        dst for _src, dst, _ref in load_script("bootstrap").mapping_entries()
-    }
+    destinations = {e.dst for e in load_script("bootstrap").mapping_entries()}
     for named in ("docs/process.md", "docs/process-options.md"):
         assert named in destinations, named
     assert "prompts/spine-questions.md" in destinations
@@ -165,7 +163,12 @@ def test_the_manifest_seeds_it_once_with_its_purpose():
     is slow). Adequacy: a row without its purpose reference warns as unmapped,
     and a second row seeding the same destination is a copy conflict."""
     entries = load_script("bootstrap").mapping_entries()
-    row = ("rubrics/architecture-decomposition.template.md", SEEDED, "SR-186")
+    row = (
+        "rubrics/architecture-decomposition.template.md",
+        SEEDED,
+        "SR-186",
+        "boundary",
+    )
     assert row in entries
     assert [e for e in entries if e[1] == SEEDED] == [row]
     assert (ROOT / SEEDED).is_file()
@@ -178,9 +181,7 @@ def test_the_scaffold_layout_an_adopter_reads_names_every_seeded_rubric():
     bootstrap = load_script("bootstrap")
     layout = bootstrap.__doc__
     seeded = [
-        dst
-        for _src, dst, _ref in bootstrap.mapping_entries()
-        if dst.startswith("docs/rubrics/")
+        e.dst for e in bootstrap.mapping_entries() if e.dst.startswith("docs/rubrics/")
     ]
     assert SEEDED in seeded
     for dst in seeded:

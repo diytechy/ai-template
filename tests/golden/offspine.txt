@@ -115,6 +115,10 @@ None. No requirement cell names a concrete artifact.
 
 None. No need's acceptance names a concrete artifact.
 
+## No-code row-text advisories (warn-only)
+
+- SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
+
 ## Provenance-citation advisories (warn-only)
 
 None. No living spine cell carries a citation frame.
@@ -201,6 +205,7 @@ WARNING (advisory): SR SR-002 AcceptanceCriteria uses 'identical' without a name
 WARNING (advisory): TC TC-002 is an observation test case declaring no Inputs (the inputs its judgment reads) — declare it so its result can go stale
 WARNING (advisory): TC TC-002 is an observation test case declaring no MaxAge (its lifetime) — declare it so its result can go stale
 WARNING (advisory): CMP CMP-001 Knowledge ref 'docs/knowledge/missing-pack' names no pack (docs/knowledge/missing-pack.md)
+WARNING (advisory): SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
 WARNING (advisory): id-watermark monotonicity NOT checked — no committed docs/id-watermark to compare against (first commit, shallow clone, or off a work tree); the live-id and complete-space rules still ran
 placement: 0 design row(s) placed, 1 unplaced (LLR-001); unplaced is counted, never refused
 interface coverage: 1 interface(s): 0 through a constraining design row, 0 through a constraining requirement, 0 through a naming test case, 0 by observation alone, 1 unreached

@@ -11,7 +11,7 @@ exactly what it exercises. Its pass over the independently enumerated REAL
 DELIVERY UNIVERSE is the standing every-file-maps evidence.
 """
 
-from conftest import ROOT, load_script
+from conftest import ROOT, SCRIPTS, load_script
 
 bootstrap = load_script("bootstrap")
 gen_arch_map = load_script("gen_arch_map")
@@ -36,20 +36,201 @@ def _findings_by_class(findings):
 
 
 def test_mapping_entries_reads_pairs_and_triples_tolerantly():
+    """Implements: TC-718"""
     entries = bootstrap.mapping_entries()
-    # every row normalizes to a 3-tuple; a bare pair yields ref None.
-    assert all(len(e) == 3 for e in entries)
-    refs = [ref for _s, _d, ref in entries]
+    # every row normalizes to source, destination, reference and file class; a
+    # bare pair yields ref None.
+    assert all(len(e) == 4 for e in entries)
+    refs = [e.ref for e in entries]
     assert None in refs, "a bare pair must survive as ref=None (no flag day)"
     assert any(ref is not None for ref in refs), "the burn-down has begun"
 
 
 def test_mapping_entries_matches_the_raw_mapping_rows():
+    """Implements: TC-718"""
     # The reader adds no rows and drops none — it only normalizes arity.
     assert len(bootstrap.mapping_entries()) == len(bootstrap.MAPPING)
-    for (src, dst, ref), row in zip(bootstrap.mapping_entries(), bootstrap.MAPPING):
+    for (src, dst, ref, file_class), row in zip(
+        bootstrap.mapping_entries(), bootstrap.MAPPING
+    ):
         assert (src, dst) == (row[0], row[1])
         assert ref == (row[2] if len(row) > 2 else None)
+        assert file_class == (row[3] if len(row) > 3 else None)
+
+
+# ── the boundary class and the Trust ruling (WI-1028) ──
+
+manifest = load_script("bootstrap_manifest", SCRIPTS / "kitlib")
+
+
+def test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations():
+    """Implements: TC-718"""
+    rows = [
+        ("a.template", "docs/a"),
+        ("b.template", "docs/b", "SR-900"),
+        ("c.template", "docs/c.toml", None, "boundary"),
+        ("d.template", "d.cmd", "SR-900", "boundary"),
+    ]
+    entries, findings = manifest.parse_mapping(rows)
+    assert findings == []
+    assert [(e.dst, e.ref, e.file_class) for e in entries] == [
+        ("docs/a", None, None),
+        ("docs/b", "SR-900", None),
+        ("docs/c.toml", None, "boundary"),
+        ("d.cmd", "SR-900", "boundary"),
+    ]
+    assert manifest.boundary_destinations(rows) == frozenset({"docs/c.toml", "d.cmd"})
+    assert manifest.boundary_sources(rows) == frozenset({"c.template", "d.template"})
+
+
+def test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file():
+    """Implements: TC-718"""
+    rows = [
+        ("a.template", "docs/a", None, "code"),
+        ("b.template", "docs/b", None, "Boundary"),
+        ("c.template", "docs/c", None, ""),
+        ("d.template", "docs/d", None, 7),
+        ("e.template", "docs/e", None, None),
+    ]
+    entries, findings = manifest.parse_mapping(rows)
+    assert [e.dst for e in entries] == [
+        "docs/a",
+        "docs/b",
+        "docs/c",
+        "docs/d",
+        "docs/e",
+    ]
+    assert all(e.file_class is None for e in entries)
+    assert [(cls, where) for cls, where, _detail in findings] == [
+        ("malformed_entry", "docs/a"),
+        ("malformed_entry", "docs/b"),
+        ("malformed_entry", "docs/c"),
+        ("malformed_entry", "docs/d"),
+    ]
+    assert manifest.boundary_destinations(rows) == frozenset()
+    assert manifest.manifest_findings(rows) == findings
+
+
+def test_a_malformed_entry_is_a_finding_and_is_left_out():
+    """Implements: TC-718"""
+    rows = [
+        ("only-one",),
+        ("a", "b", None, "boundary", "extra"),
+        "not-a-tuple",
+        ("", "docs/x"),
+        ("x.template", 5),
+        ("y.template", "docs/y", 12),
+        ("w.template", "docs/w", "not an id", "boundary"),
+        ("z.template", "docs/z", None, "boundary"),
+        ("v.template", "docs/v", "SR-404", "boundary"),
+    ]
+    entries, findings = manifest.parse_mapping(rows)
+    # A reference that is an id but resolves to nothing is the checker's
+    # warn-class unresolved reference, never a malformed entry.
+    assert [e.dst for e in entries] == ["docs/z", "docs/v"]
+    assert [where for _cls, where, _detail in findings] == [
+        "entry 1",
+        "entry 2",
+        "entry 3",
+        "entry 4",
+        "entry 5",
+        "entry 6",
+        "entry 7",
+    ]
+    assert {cls for cls, _w, _d in findings} == {"malformed_entry"}
+    assert manifest.boundary_destinations(rows) == frozenset({"docs/z", "docs/v"})
+
+
+def test_the_checker_gates_a_malformed_entry():
+    """Implements: TC-718"""
+    policy = gen_arch_map.MAPPING_FINDING_POLICY
+    assert policy["malformed_entry"] == "gate"
+    planted = [("malformed_entry", "entry 3", "is not a tuple")]
+    findings = gen_arch_map.mapping_purpose_findings(
+        [("clean.tmpl", "docs/clean", "SR-900", "boundary")],
+        present=lambda _dst: True,
+        sr_by_id=SR_BY_ID,
+        sn_ids=SN_IDS,
+        manifest_findings=planted,
+    )
+    assert findings == planted
+    lines, ok = gen_arch_map.mapping_purpose_report(findings)
+    assert not ok
+    assert "mapping purpose: malformed_entry — 1 finding(s) [GATE]" in lines
+    assert "mapping purpose: GATE malformed_entry — entry 3 (is not a tuple)" in lines
+
+
+# Every registry, template, configuration file and launcher the kit ships is a
+# boundary file; the scripts, their package, the shell implementation scripts
+# and the commit hooks are code.
+_CODE_SHELL = {
+    "scripts/setup.sh",
+    "scripts/setup.ps1",
+    "scripts/check.sh",
+    "scripts/check.ps1",
+}
+
+
+def test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_file():
+    """Implements: TC-718"""
+    assert manifest.manifest_findings() == []
+    for e in manifest.mapping_entries():
+        code = (
+            e.dst.endswith(".py")
+            or e.dst.startswith(".githooks/")
+            or e.dst in _CODE_SHELL
+        )
+        assert e.file_class == (None if code else "boundary"), e
+    boundary = manifest.boundary_destinations()
+    for dst in (
+        "docs/requirements/low-level-requirements.toml",
+        "docs/test/test-cases.toml",
+        "docs/stack.ini",
+        "docs/process.toml",
+        "docs/stage",
+        "prompts/spine-questions.md",
+        "run.cmd",
+        "agent-resume.sh",
+        "scripts/onboard.cmd",
+        "scripts/dev-setup.ps1",
+        ".github/workflows/check.yml",
+    ):
+        assert dst in boundary, dst
+    assert "scripts/trace.py" not in boundary
+    assert ".githooks/pre-commit" not in boundary
+
+
+def test_the_copy_pass_reads_the_inventory_through_its_reader(tmp_path, monkeypatch):
+    """Implements: TC-718"""
+    # The scaffolder's copy pass is a consumer of the same reader: a malformed
+    # entry is left out rather than crashing the pass, and an entry with an
+    # unknown class still ships (the class decides naming, not delivery).
+    plan = bootstrap.ScaffoldPlan(
+        stack="python",
+        omit=frozenset(),
+        agent_choice="none",
+        agents=[],
+        domain="any",
+        skills=[],
+        gate_policy="attended",
+        push_policy="operator",
+        privacy_check="false",
+        force=False,
+        dry_run=True,
+    )
+    monkeypatch.setattr(
+        bootstrap._kitmanifest,
+        "MAPPING",
+        [
+            ("AGENTS.template.md", "AGENTS.md", None, "boundary"),
+            ("broken",),
+            ("GLOSSARY.md", "docs/planted-glossary.md", None, "Boundary"),
+        ],
+    )
+    outcome = bootstrap.copy_kit_files(tmp_path, plan)
+    assert {"AGENTS.md", "docs/planted-glossary.md"} <= set(outcome.created)
+    assert "docs/process.md" not in outcome.created
+    assert outcome.missing == []
 
 
 # ── the resolver, the SR-163 join in one direction ──
@@ -215,7 +396,7 @@ def test_every_filled_reference_resolves():
     # an unresolved one is the class the checker exists to surface.
     sr_by_id, sn_ids = gen_arch_map.load_spine_index(ROOT)
     unresolved = []
-    for _src, dst, ref in bootstrap.mapping_entries():
+    for _src, dst, ref, _cls in bootstrap.mapping_entries():
         if ref is None:
             continue
         reason = gen_arch_map.resolve_requirement_reference(ref, sr_by_id, sn_ids)
@@ -230,7 +411,7 @@ def test_burndown_has_begun_and_the_baseline_is_measurable():
     entries = bootstrap.mapping_entries()
     filled = [e for e in entries if e[2] is not None]
     assert filled, "no reference has been filled — the burn-down has not begun"
-    mapped_destinations = {dst for _src, dst, _ref in entries}
+    mapped_destinations = {e.dst for e in entries}
     unmapped = [
         dst
         for cls, dst, _d in _real_mapping_findings()
@@ -242,7 +423,7 @@ def test_burndown_has_begun_and_the_baseline_is_measurable():
 def test_delivery_census_classifies_every_physical_package_source():
     """Implements: TC-204"""
     sources, exclusions, conditional, _generated = bootstrap.delivery_inventory()
-    classified = {src for src, _dst, _ref in bootstrap.mapping_entries()}
+    classified = {e.src for e in bootstrap.mapping_entries()}
     classified.update(exclusions)
     classified.update(src for src, _dst in conditional)
     assert sources == classified

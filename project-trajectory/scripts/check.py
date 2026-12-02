@@ -299,6 +299,7 @@ BUILTIN_STEP_NAMES = frozenset(
         "text-then-act",
         "parent-first",
         "contract-handover",
+        "row-text-no-code",
         "done-when-blessed",
         "plan-gate",
         "adoption-record",
@@ -1266,6 +1267,17 @@ def steps(coverage, tier, stage, phase=None, profile=None):
             "contract-handover",
             (),
             [sys.executable, str(_SCRIPTS / "check.py"), "--contract-handover"],
+            _kitladder.STAGE_NEEDS,
+            "process",
+        ),
+        # The no-code row-text check (WI-1028): a commit adds to a requirement
+        # or architecture row no token naming code, and no boundary file's name
+        # outside a design row; the slot asks it of each lane commit. Each line
+        # fails the step.
+        (
+            "row-text-no-code",
+            (),
+            [sys.executable, str(_SCRIPTS / "row_text_gate.py"), "--staged"],
             _kitladder.STAGE_NEEDS,
             "process",
         ),

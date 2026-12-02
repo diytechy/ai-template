@@ -2219,12 +2219,28 @@ def defined_names(src_roots):
 
     Implements: SR-157, LLR-584
     """
-    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-    names = set()
+    texts = []
     for _root, _base, path in _walk_roots(src_roots, "*.py"):
         try:
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, SyntaxError):
+            texts.append(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return defined_names_from_texts(texts)
+
+
+def defined_names_from_texts(texts):
+    """`defined_names` over module TEXTS rather than files, so a git tree's
+    blobs are read by the same walk: one home for what a defined name is. A
+    text that does not parse contributes nothing.
+
+    Implements: SR-157, LLR-584, LLR-601
+    """
+    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    names = set()
+    for text in texts:
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
             continue
         names.update(name for _line, name in _top_level_targets(tree))
         for node in tree.body:
@@ -2574,6 +2590,9 @@ def backlink_report(src_roots, root, exts=BACKLINK_EXTS, registry=LLR_REGISTRY):
 # `bootstrap.mapping_entries()` (source, destination, optional requirement id);
 # a bare pair is by definition an unmapped-entry warning, so the reference
 # burn-down IS the migration and no flag day is forced (OI-72, 2026-08-31).
+# An entry the inventory's reader refuses (`manifest_findings`: a malformed
+# row, or a file class outside the closed set) gates: it is a declaration
+# someone maintains, wrong in one edit, and the no-code rule reads its class.
 #
 # THE DECLARED WARN-VS-GATE POLICY, one home. Unresolved references and unmapped
 # files START warn — filling references is a migration, and the SHIPPED default
@@ -2585,6 +2604,7 @@ def backlink_report(src_roots, root, exts=BACKLINK_EXTS, registry=LLR_REGISTRY):
 MAPPING_FINDING_POLICY = {
     "missing_file": "gate",
     "stale_entry": "gate",
+    "malformed_entry": "gate",
     "unresolved_reference": "warn",
     "unmapped_file": "warn",
 }
@@ -2634,7 +2654,7 @@ def resolve_requirement_reference(ref, sr_by_id, sn_ids):
 def _delivery_source_findings(entries, delivery):
     """Manifest/exclusion drift against the physical package source census."""
     sources, source_exclusions, conditional, _generated = delivery
-    mapped = {src for src, _dst, _ref in entries}
+    mapped = {entry[0] for entry in entries}
     delivery_sources = {src for src, _dst in conditional}
     classified = mapped | set(source_exclusions) | delivery_sources
     findings = [
@@ -2659,7 +2679,7 @@ def _delivery_source_findings(entries, delivery):
 def _inherited_delivery_entries(entries, delivery, present):
     """Generated/materialized outputs, carrying their source row's reference."""
     _sources, _exclusions, conditional, generated = delivery
-    mapped = {src: ref for src, _dst, ref in entries}
+    mapped = {entry[0]: entry[2] for entry in entries}
     inherited = [(src, dst, mapped.get(src)) for src, dst in generated]
     inherited.extend(
         (src, dst, mapped.get(src)) for src, dst in conditional if present(dst)
@@ -2668,15 +2688,23 @@ def _inherited_delivery_entries(entries, delivery, present):
 
 
 def mapping_purpose_findings(
-    entries, *, present, sr_by_id, sn_ids, declared_absences=(), delivery=None
+    entries,
+    *,
+    present,
+    sr_by_id,
+    sn_ids,
+    declared_absences=(),
+    delivery=None,
+    manifest_findings=(),
 ):
-    """The four SR-163 finding classes over a shipped-file inventory, as a list
+    """The five SR-163 finding classes over a shipped-file inventory, as a list
     of `(class, destination, detail)` tuples. PURE: every environment fact is an
     injected value, so the same function grades the real
     `kitlib.bootstrap_manifest.MAPPING` and a planted scaffold identically.
 
-      `entries`            — iterable of `(src, dst, ref)` (bootstrap.mapping_entries
-                             shape; `ref` None for a bare pair).
+      `entries`            — iterable of `(src, dst, ref[, file class])`
+                             (bootstrap.mapping_entries shape; `ref` None for a
+                             bare pair).
       `present(dst)`       — True when the destination materializes (physically
                              present, or served in place from the kit tree).
       `sr_by_id`/`sn_ids`  — the spine index from `load_spine_index`.
@@ -2694,23 +2722,28 @@ def mapping_purpose_findings(
                              row remains observable. Conditional outputs are
                              graded only when materialized; generated outputs
                              inherit their generator source's reference.
+      `manifest_findings`  — the entries the inventory's reader refused
+                             (`bootstrap.manifest_findings()`), each reported
+                             as it stands.
 
     Classes (each carried by `MAPPING_FINDING_POLICY`):
       unmapped_file        — a bare pair: the file ships with no recorded purpose.
       unresolved_reference — a reference that does not resolve SR → live need.
       missing_file         — a declared destination that is absent and not excluded.
       stale_entry          — a declared exclusion whose destination is now present.
+      malformed_entry      — an entry the reader refused: a malformed row, or a
+                             file class outside the closed set.
 
     Implements: SR-163, LLR-276
     """
     entries = list(entries)
     absences = dict(declared_absences)
     absent_paths = {str(path).rstrip("/") for path in absences}
-    findings = []
+    findings = list(manifest_findings)
     if delivery is not None:
         findings.extend(_delivery_source_findings(entries, delivery))
         entries.extend(_inherited_delivery_entries(entries, delivery, present))
-    for _src, dst, ref in entries:
+    for _src, dst, ref, *_cls in entries:
         if ref is None:
             findings.append(
                 ("unmapped_file", dst, "ships with no requirement reference")
@@ -2807,7 +2840,7 @@ def mapping_purpose_over_repo(
             return True
         if dst in bootstrap.GITKEEP_DIRS and (root / dst).is_dir():
             return True
-        for src, d, _ref in entries:
+        for src, d, *_rest in entries:
             if (
                 d == dst
                 and dst.startswith("scripts/")
@@ -2823,15 +2856,16 @@ def mapping_purpose_over_repo(
         sn_ids=sn_ids,
         declared_absences=absences,
         delivery=delivery,
+        manifest_findings=bootstrap.manifest_findings(),
     )
 
 
 def _mapping_purpose_exit(src_roots, args):
     """Print the SR-163 mapping-purpose report and return the process exit code.
     Warn-first by policy: the report gates (exit 1) only on a gate-classed finding
-    (a missing file or a stale exclusion); unmapped bare pairs and unresolved
-    references are reported and counted but never fail the run, so the reference
-    burn-down is visible on every invocation without a flag day. Ignores
+    (a missing file, a stale exclusion or a malformed entry); unmapped bare pairs
+    and unresolved references are reported and counted but never fail the run, so
+    the reference burn-down is visible on every invocation without a flag day. Ignores
     `src_roots` — the inventory it grades is
     `kitlib.bootstrap_manifest.MAPPING`, not the scanned source tree — and takes
     `--root` for the repo whose spine and ledger it reads, the same knob
@@ -2940,8 +2974,8 @@ def main():
         "inventory (kitlib.bootstrap_manifest.MAPPING) for SR-163 — each entry maps "
         "through a requirement reference to a live stakeholder need, its destination exists, "
         "and no declared exclusion is stale. Warn-first: exits 1 only on a "
-        "gate-class finding (missing file / stale exclusion); unmapped and "
-        "unresolved rows are reported but never gate (the burn-down)",
+        "gate-class finding (missing file / stale exclusion / malformed entry); "
+        "unmapped and unresolved rows are reported but never gate (the burn-down)",
     )
     ap.add_argument(
         "--root",

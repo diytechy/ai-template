@@ -184,7 +184,8 @@ def commit_text_then_act_lines(root, rev):
 # first rider; the adoption record's rule (WI-969) the second, the
 # parent-first rule (`landing_rules.commit_parent_first_lines`) the third
 # and the held-rung lane rule (`held_status.commit_held_acceptance_lines`) the
-# fourth, each carrying its own remedy. The merge slot walks every rider; each
+# fourth; the contract hand-over and the no-code row-text rule close the
+# tuple, each carrying its own remedy. The merge slot walks every rider; each
 # hook step's squash path walks only its own rule (`squash_walk`), and the
 # parent-first step has none: a squash's staged tree is judged like any other.
 def commit_handover_lines(root, rev):
@@ -197,12 +198,23 @@ def commit_handover_lines(root, rev):
     return contract_home.commit_lines(root, rev)
 
 
+def commit_no_code_lines(root, rev):
+    """The no-code row-text rule's rider (WI-1028): `row_text_gate`'s judgement
+    of one lane commit against each of its parents, whose lines refuse the
+    lane; imported here so a walk that never reaches it loads none of the row
+    scan."""
+    import row_text_gate
+
+    return row_text_gate.commit_lines(root, rev)
+
+
 LANE_COMMIT_RIDERS = (
     commit_text_then_act_lines,
     adoption_record.commit_adoption_record_lines,
     commit_parent_first_lines,
     commit_held_acceptance_lines,
     commit_handover_lines,
+    commit_no_code_lines,
 )
 
 

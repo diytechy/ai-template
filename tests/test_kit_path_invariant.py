@@ -47,6 +47,7 @@ rather than hand-listed, so the pin cannot drift from the one home for the
 inventory it is a claim about.
 """
 
+import ast
 import re
 
 from conftest import KIT, ROOT
@@ -98,12 +99,11 @@ def _mapping_sources():
         "regex - MAPPING's shape changed; update "
         "tests/test_kit_path_invariant.py's `_mapping_sources` to match."
     )
-    # A MAPPING row may carry a third element (its SR-163 requirement
-    # reference) after the (source, dest) pair; the optional tail keeps this
-    # source-inventory reader tolerant of both pairs and triples.
-    pairs = re.findall(
-        r'\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*(?:,\s*"[^"]+"\s*)?\)', m.group(1)
-    )
+    # A MAPPING row may carry a requirement reference and a file class after
+    # the (source, dest) pair, and a long row wraps one element a line with a
+    # trailing comma: read the list as the literal it is, never by a pattern
+    # that would silently drop a row shape it did not foresee.
+    pairs = [(row[0], row[1]) for row in ast.literal_eval("[" + m.group(1) + "]")]
     assert pairs, (
         "tests/test_kit_path_invariant.py parsed bootstrap_manifest.py's "
         "MAPPING as empty - the parsing regex is stale."

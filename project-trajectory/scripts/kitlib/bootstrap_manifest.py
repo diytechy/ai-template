@@ -2,29 +2,38 @@
 """The portable-kit scaffold inventory and its normalized reader.
 
 The manifest is one behavior decision: which kit sources become which adopter
-paths, with an optional requirement reference. File generation, profile
-selection, policy migration, and writes remain in ``bootstrap``.
+paths, with an optional requirement reference and an optional file class. File
+generation, profile selection, policy migration, and writes remain in
+``bootstrap``.
 
 Component: CMP-009
 
-``bootstrap`` imports and re-exports ``MAPPING`` and
-``mapping_entries`` from this module. Consumers receive the ordered scaffold
-inventory as source/destination/reference triples; this module performs no I/O
-and imports no command-layer sibling.
+``bootstrap`` imports and re-exports ``MAPPING`` and the reader from this
+module. Consumers receive the ordered scaffold inventory as `MappingEntry`
+values (source, destination, reference, file class) through `mapping_entries`,
+and the entries the reader refuses through `manifest_findings`; this module
+performs no I/O and imports no command-layer sibling.
 """
 
-# (source relative to KIT, destination relative to --dest)
+import re
+from collections import namedtuple
+
+# (source relative to KIT, destination relative to --dest[, requirement
+# reference[, file class]]). The fourth element is the closed file class
+# (`FILE_CLASSES`): `"boundary"` marks a registry, template, configuration file
+# or launcher, the shipped files a design row or a test case may name in its
+# text (the no-code row-text rule, WI-1028); an entry without it is code.
 # Implements: SR-010, SR-191, SR-192, LLR-010, LLR-218
 MAPPING = [
     # Agent guide: full content in AGENTS.md, thin stubs for tools that prefer
     # their own filename. All three copied unconditionally (see module docstring).
-    ("AGENTS.template.md", "AGENTS.md"),
-    ("CLAUDE.stub.template.md", "CLAUDE.md"),
-    ("GEMINI.stub.template.md", "GEMINI.md"),
-    ("PROCESS.md", "docs/process.md"),
-    ("PROCESS_OPTIONS.md", "docs/process-options.md"),
+    ("AGENTS.template.md", "AGENTS.md", None, "boundary"),
+    ("CLAUDE.stub.template.md", "CLAUDE.md", None, "boundary"),
+    ("GEMINI.stub.template.md", "GEMINI.md", None, "boundary"),
+    ("PROCESS.md", "docs/process.md", None, "boundary"),
+    ("PROCESS_OPTIONS.md", "docs/process-options.md", None, "boundary"),
     # The kit glossary: every working term defined once, linked from process.md.
-    ("GLOSSARY.md", "docs/glossary.md"),
+    ("GLOSSARY.md", "docs/glossary.md", None, "boundary"),
     # The machine-readable derived STAGE — the rung the settled spine has
     # earned, its per-phase breakdown, and a fingerprint of the declared
     # derivation inputs that lets any reader tell a current record from a stale
@@ -39,7 +48,7 @@ MAPPING = [
     # a second axis over the same rows; the ladder now answers both questions
     # with one value. An adopter's `docs/gate` is DELETED at re-sync, not
     # migrated: nothing reads it.
-    ("stage.template", "docs/stage", "SR-049"),
+    ("stage.template", "docs/stage", "SR-049", "boundary"),
     # The id watermark (docs/id-watermark): the high-water mark per id space, so
     # a deleted row's number is never re-minted. REQUIRED, because trace.py
     # treats an absent mark as an error rather than as "no id is taken".
@@ -50,7 +59,7 @@ MAPPING = [
     # this file is the only record of ids that have been DELETED, so overwriting
     # it with the fresh-scaffold marks destroys information nothing can recover.
     # `copy_file` therefore exempts it from --force (see WATERMARK_DEST).
-    ("id-watermark.template", "docs/id-watermark"),
+    ("id-watermark.template", "docs/id-watermark", None, "boundary"),
     # THE ONE POLICY HOME (SN-028). Every process dial — gate authority, the
     # operator-acceptance level, push authority, the reviewer count, the privacy
     # toggle, the secrets floor, guardrails, the blackout window — declared once
@@ -61,7 +70,7 @@ MAPPING = [
     # `migrate_legacy_config`). The three --gate-policy/--push-policy/
     # --privacy-check flags now rewrite a KEY in this file rather than writing
     # their own file.
-    ("process.toml.template", "docs/process.toml", "SR-137"),
+    ("process.toml.template", "docs/process.toml", "SR-137", "boundary"),
     # THE PROMPTS (plan §8). Every brief the loop sends is a FILE now, not a
     # Python string constant, and `scripts/prompts.py` resolves them
     # SCRIPT-RELATIVELY — in a scaffolded repo `scripts/` sits at the root, so
@@ -72,54 +81,73 @@ MAPPING = [
     # tolerable for an opt-in layer and is not for the ordinary session path.)
     # Kit-owned: a re-sync overwrites them, and a repo that wants different
     # prose wires its own file through --prompt-map instead of editing these.
-    ("prompts/README.md", "prompts/README.md"),
-    ("prompts/worker.template.md", "prompts/worker.template.md", "SR-146"),
-    ("prompts/reviewer.template.md", "prompts/reviewer.template.md", "SR-146"),
-    ("prompts/critique.template.md", "prompts/critique.template.md", "SR-146"),
+    ("prompts/README.md", "prompts/README.md", None, "boundary"),
+    ("prompts/worker.template.md", "prompts/worker.template.md", "SR-146", "boundary"),
+    (
+        "prompts/reviewer.template.md",
+        "prompts/reviewer.template.md",
+        "SR-146",
+        "boundary",
+    ),
+    (
+        "prompts/critique.template.md",
+        "prompts/critique.template.md",
+        "SR-146",
+        "boundary",
+    ),
     (
         "prompts/adjudicate-amendment.template.md",
         "prompts/adjudicate-amendment.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/adjudicate-first-acceptance.template.md",
         "prompts/adjudicate-first-acceptance.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/adjudicate-disposition.template.md",
         "prompts/adjudicate-disposition.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/adjudicate-consolidate.template.md",
         "prompts/adjudicate-consolidate.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/adjudicate-evidence-gap.template.md",
         "prompts/adjudicate-evidence-gap.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/adjudicate-rejudge.template.md",
         "prompts/adjudicate-rejudge.template.md",
         "SR-215",
+        "boundary",
     ),
     (
         "prompts/adjudicate-done-when.template.md",
         "prompts/adjudicate-done-when.template.md",
         "SR-156",
+        "boundary",
     ),
     (
         "prompts/adjudicate-combined.template.md",
         "prompts/adjudicate-combined.template.md",
         "SR-156",
+        "boundary",
     ),
     (
         "prompts/adjudicate-dispute.template.md",
         "prompts/adjudicate-dispute.template.md",
         "SR-146",
+        "boundary",
     ),
     # The act brief (WI-912): the later adjudicator turn that takes the act a
     # committed verdict authorizes; `scripts/adjudicate_act.py` fills it.
@@ -127,30 +155,35 @@ MAPPING = [
         "prompts/adjudicate-act.template.md",
         "prompts/adjudicate-act.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/plan-single.template.md",
         "prompts/plan-single.template.md",
         "SR-146",
+        "boundary",
     ),
     # The ONE home of the adjudicator's per-tier questions: the first-acceptance
     # and amendment briefs compose it at render time (an absent copy refuses
     # them), and the spine-authoring skill points at it.
-    ("prompts/spine-questions.md", "prompts/spine-questions.md", "SR-146"),
+    ("prompts/spine-questions.md", "prompts/spine-questions.md", "SR-146", "boundary"),
     (
         "prompts/dual-plan-planner.template.md",
         "prompts/dual-plan-planner.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/dual-plan-critic.template.md",
         "prompts/dual-plan-critic.template.md",
         "SR-146",
+        "boundary",
     ),
     (
         "prompts/dual-plan-arbiter.template.md",
         "prompts/dual-plan-arbiter.template.md",
         "SR-146",
+        "boundary",
     ),
     # The model REGISTRY the coordinator's router reads (WI-059, S8): one row per
     # usable model keyed [PROVIDER]-[MODEL_NAME]-[VERSION], with example rows for
@@ -159,7 +192,7 @@ MAPPING = [
     # created — routing then selects from that pool (process-options.md
     # "Unattended operation" -> routing/escalation). Absent both files = today's
     # single AGENT_CMD/AGENT_MODEL behavior.
-    ("agents.template.toml", "docs/agents.toml"),
+    ("agents.template.toml", "docs/agents.toml", None, "boundary"),
     # (The gate-policy / push-policy / review-policy / privacy-check / blackout
     # one-word files folded into docs/process.toml at SN-028 — see the
     # process.toml.template row above. Their `*.template` files stay in the kit
@@ -167,11 +200,16 @@ MAPPING = [
     # reading an un-migrated adoption. `migrate_legacy_config` does NOT read
     # them: it reads the adopting repo's own `docs/<file>`, so the templates
     # are documentation, not an input.)
-    ("STATUS.template.md", "docs/status.md"),
+    ("STATUS.template.md", "docs/status.md", None, "boundary"),
     # The operator decision briefs status.md's Needs-<operator> bullets link to
     # (process-options.md "Trajectory / work-items layer"): one OI-N section
     # per pending decision, deleted when the ruling lands in log.md Decisions.
-    ("registries/open-items.template.toml", "docs/requirements/open-items.toml"),
+    (
+        "registries/open-items.template.toml",
+        "docs/requirements/open-items.toml",
+        None,
+        "boundary",
+    ),
     # (SN-029's separate attestation ledger was scaffolded here until it was
     # retired, and the on-row anchor that was to replace it was ruled
     # unnecessary complexity in turn — operator directive 2026-08-15. What an
@@ -187,63 +225,86 @@ MAPPING = [
     (
         "registries/last-accepted-README.template.md",
         "docs/archive/last_accepted/README.md",
+        None,
+        "boundary",
     ),
     # The append-only history status.md points at (Thread 36, process.md §5):
     # sign-offs, verdicts, and accepted decisions append here, keeping the
     # per-session status.md reload cheap.
-    ("LOG.template.md", "docs/log.md"),
+    ("LOG.template.md", "docs/log.md", None, "boundary"),
     # The sequenced work-plan the plan/build cadence runs on (WI-1.29,
     # process-options.md "Unattended operation" → Plan/build cadence): PLAN
     # sessions write blocks here, BUILD sessions execute them; status.md stays
     # the lean resume surface and points at it.
-    ("PLAN.template.md", "docs/plan.md"),
+    ("PLAN.template.md", "docs/plan.md", None, "boundary"),
     # The authored-narrative half of the architecture record (sitting-2
     # decision 8, WI-455): the Runtime flows check_flows.py verifies from
     # DevStg-Tests on. The structural half is DERIVED (dashboard + checks read
     # the registries and source AST), so no docs/architecture.md is scaffolded.
-    ("RUNTIME_FLOWS.template.md", "docs/runtime-flows.md"),
-    ("INTERFACES.template.md", "docs/interfaces.md", "SR-159"),
+    ("RUNTIME_FLOWS.template.md", "docs/runtime-flows.md", None, "boundary"),
+    ("INTERFACES.template.md", "docs/interfaces.md", "SR-159", "boundary"),
     (
         "registries/stakeholder-needs.template.toml",
         "docs/requirements/stakeholder-needs.toml",
         "SR-147",
+        "boundary",
     ),
     (
         "registries/system-requirements.template.toml",
         "docs/requirements/system-requirements.toml",
         "SR-147",
+        "boundary",
     ),
     (
         "registries/low-level-requirements.template.toml",
         "docs/requirements/low-level-requirements.toml",
         "SR-147",
+        "boundary",
     ),
     (
         "registries/interfaces.template.toml",
         "docs/requirements/interfaces.toml",
         "SR-159",
+        "boundary",
     ),
-    ("registries/external.template.toml", "docs/requirements/external.toml"),
+    (
+        "registries/external.template.toml",
+        "docs/requirements/external.toml",
+        None,
+        "boundary",
+    ),
     # The assumptions registry beside the frame it lands on (SR-191, SR-192):
     # every profile that scaffolds the frame scaffolds it, inert until its
     # `-000` rows are replaced.
-    ("registries/assumptions.template.toml", "docs/requirements/assumptions.toml"),
+    (
+        "registries/assumptions.template.toml",
+        "docs/requirements/assumptions.toml",
+        None,
+        "boundary",
+    ),
     (
         "registries/performance-budgets.template.csv",
         "docs/requirements/performance-budgets.csv",
         "SR-157",
+        "boundary",
     ),
     (
         "registries/procurement.template.csv",
         "docs/requirements/procurement.csv",
+        None,
+        "boundary",
     ),
     (
         "registries/assets.template.csv",
         "docs/requirements/assets.csv",
+        None,
+        "boundary",
     ),
     (
         "registries/components.template.toml",
         "docs/requirements/components.toml",
+        None,
+        "boundary",
     ),
     # The HATS ROSTER (SN-036, ruled at OI-19 2026-08-13): the declared expert
     # perspectives a decomposition must face, injected into the planner brief by
@@ -254,7 +315,12 @@ MAPPING = [
     # `applies_when` against their own vocabulary), which is the only thing that
     # keeps a roster inherited from a template honest. Deleting the file is a
     # supported opt-out; the composers proceed without hats.
-    ("registries/hats.template.toml", "docs/requirements/hats.toml", "SR-161"),
+    (
+        "registries/hats.template.toml",
+        "docs/requirements/hats.toml",
+        "SR-161",
+        "boundary",
+    ),
     # registries/work-items.template.csv is deliberately NOT mapped: since the
     # Phase 2c authority flip the work-item registry scaffolds as the docs/work/
     # spec folder below, and the CSV template survives only as the legacy-format
@@ -265,10 +331,15 @@ MAPPING = [
     # holds a REAL spec, so a fresh scaffold's CSV stays authoritative and the
     # `-000` example is documentation, exactly like the `-000` row it mirrors.
     # The status directories themselves are created below (GITKEEP_DIRS).
-    ("work/WI-000.template.md", "docs/work/queued/WI-000-example.md"),
+    ("work/WI-000.template.md", "docs/work/queued/WI-000-example.md", None, "boundary"),
     # The delegated-decisions record's format, as the -000 example beside where
     # each run's record lands (SR-225); inert, since its one entry is -000.
-    ("decisions.template.toml", "docs/decisions/run-000-example.toml", "SR-225"),
+    (
+        "decisions.template.toml",
+        "docs/decisions/run-000-example.toml",
+        "SR-225",
+        "boundary",
+    ),
     # ...and the location->status contract, stated INSIDE the registry it governs.
     # The WI-000 exemplar documents the SPEC FORMAT; this README documents the
     # FOLDER — the eight status directories, and the one rule a reader keeps
@@ -278,36 +349,42 @@ MAPPING = [
     # `docs/work/archive/` must never materialize. That is the half `docs/specs/`
     # answers the other way (rule R-F archives a spec-of-record at close), and a
     # reader with only the specs README in hand generalizes the wrong lifecycle.
-    ("work/README.template.md", "docs/work/README.md"),
+    ("work/README.template.md", "docs/work/README.md", None, "boundary"),
     # ...and the declaration that makes it pass: a work spec is a REGISTRY
     # ENTRY that happens to be Markdown, not a page anyone navigates to, so
     # `docs/work/*` is a declared expected-live-orphan class rather than a wall
     # of check_docs warnings (WI-228's census idiom, one glob with its reason).
-    ("orphans-allow.template", "docs/orphans-allow"),
-    ("registries/test-cases.template.toml", "docs/test/test-cases.toml"),
+    ("orphans-allow.template", "docs/orphans-allow", None, "boundary"),
+    (
+        "registries/test-cases.template.toml",
+        "docs/test/test-cases.toml",
+        None,
+        "boundary",
+    ),
     # Specs-of-record (process-options.md "Trajectory / work-items layer"): the
     # per-WI spec directory the work-items.csv `SpecRef` column points at (rule
     # R-E). A README explaining the layer + an inert WI-000 example carrying the
     # Done-when checklist. Nothing gates on the -000 file (check_trajectory
     # ignores the WI-000 row), so a fresh scaffold stays vacuously clean.
-    ("specs/README.template.md", "docs/specs/README.md"),
-    ("specs/WI-000.template.md", "docs/specs/WI-000.md"),
+    ("specs/README.template.md", "docs/specs/README.md", None, "boundary"),
+    ("specs/WI-000.template.md", "docs/specs/WI-000.md", None, "boundary"),
     # Durable, hand-owned project knowledge: one topic per pack, indexed by this
     # README so documentation checks discover every pack. Packs are advisory;
     # requirements remain authoritative in the spine.
-    ("knowledge/README.template.md", "docs/knowledge/README.md"),
+    ("knowledge/README.template.md", "docs/knowledge/README.md", None, "boundary"),
     # Critique rubrics (process-options.md "Critique verification & the critique
     # loop", WI-068): the judgment reference a VerificationMethod=Critique requirement is
     # scored against — written from the SN/SR intent (not the possibly-lax TC),
     # carrying numbered good/bad anchors that accumulate at rework. A README
     # explaining the convention + an inert rubric-000 example. Nothing gates on the
     # -000 file, so a fresh scaffold that never uses Critique carries it for free.
-    ("rubrics/README.template.md", "docs/rubrics/README.md"),
-    ("rubrics/rubric-000.template.md", "docs/rubrics/rubric-000.md"),
+    ("rubrics/README.template.md", "docs/rubrics/README.md", None, "boundary"),
+    ("rubrics/rubric-000.template.md", "docs/rubrics/rubric-000.md", None, "boundary"),
     (
         "rubrics/architecture-decomposition.template.md",
         "docs/rubrics/architecture-decomposition.md",
         "SR-186",
+        "boundary",
     ),
     # THE SHARED-HELPER PACKAGE (operator ruling D-8, `OI-16`, executed WI-448) —
     # AND THIS BLOCK IS THE WHOLE DOWNSTREAM RISK SURFACE OF THAT RULING.
@@ -543,6 +620,10 @@ MAPPING = [
     # (WI-1026): `contract_home`, `arch_seams`, `trace` and `check_trajectory`
     # import it unguarded.
     ("scripts/role_home.py", "scripts/role_home.py"),
+    # The no-code row-text check's shell (WI-1028): the commit hook's
+    # `row-text-no-code` step runs it, the merge slot's rider and `trace.py`
+    # import it.
+    ("scripts/row_text_gate.py", "scripts/row_text_gate.py"),
     # The `last_accepted` snapshot reader/writer (operator directive 2026-08-15).
     # Shipped because it is a SIBLING IMPORT of `intake.py` — the adjudication
     # flip copies the registries in the same act — and because `trace.py` reads
@@ -640,13 +721,18 @@ MAPPING = [
     # dev-setup. Optional + consent-first; a project fills the onboarder's clone
     # URL and dev-setup's EDIT-FOR-YOUR-STACK block, and may serve the onboarder
     # as a Release asset.
-    ("scripts/onboard.template.sh", "scripts/onboard.sh"),
-    ("scripts/onboard.template.command", "scripts/onboard.command"),
-    ("scripts/onboard.template.cmd", "scripts/onboard.cmd"),
-    ("scripts/dev-setup.template.sh", "scripts/dev-setup.sh"),
-    ("scripts/dev-setup.template.ps1", "scripts/dev-setup.ps1"),
-    ("scripts/dev-setup.template.command", "scripts/dev-setup.command"),
-    ("scripts/dev-setup.template.cmd", "scripts/dev-setup.cmd"),
+    ("scripts/onboard.template.sh", "scripts/onboard.sh", None, "boundary"),
+    ("scripts/onboard.template.command", "scripts/onboard.command", None, "boundary"),
+    ("scripts/onboard.template.cmd", "scripts/onboard.cmd", None, "boundary"),
+    ("scripts/dev-setup.template.sh", "scripts/dev-setup.sh", None, "boundary"),
+    ("scripts/dev-setup.template.ps1", "scripts/dev-setup.ps1", None, "boundary"),
+    (
+        "scripts/dev-setup.template.command",
+        "scripts/dev-setup.command",
+        None,
+        "boundary",
+    ),
+    ("scripts/dev-setup.template.cmd", "scripts/dev-setup.cmd", None, "boundary"),
     # The evaluator's rungs (WI-1.12): a README skeleton the kickoff agent
     # builds out from the project brief (never overwritten — an adopted repo
     # keeps its own README), and root double-clickable product launchers, one
@@ -656,21 +742,21 @@ MAPPING = [
     # prints guidance); a pure library deletes
     # them. Root, not scripts/: the double-click use case is "open the checkout
     # folder and click" — one hop shallower matters for a non-code evaluator.
-    ("README.template.md", "README.md"),
+    ("README.template.md", "README.md", None, "boundary"),
     # The operator's private scratchpad (FB3, owner-feedback-2026-07-11): a root
     # file for the operator to keep free-form notes. Its loud header tells LLM
     # agents not to read/cite/act on it, and check_docs.py exempts it entirely
     # (links, orphans, stale hints) — operator notes never gate. Always scaffolded
     # like the README front door; a repo that doesn't want it just deletes it.
-    ("OPERATOR_SCRATCHPAD.template.md", "OPERATOR_SCRATCHPAD.md"),
+    ("OPERATOR_SCRATCHPAD.template.md", "OPERATOR_SCRATCHPAD.md", None, "boundary"),
     # The capability-menu reader the launchers delegate to (WI-067): reads the
     # docs/stack.ini [run] section and presents a menu / launches by name /
     # lists for an agent, so the launch commands live once in stack.ini instead
     # of duplicated across the platform launchers.
     ("scripts/run_menu.py", "scripts/run_menu.py"),
-    ("scripts/run.template.cmd", "run.cmd"),
-    ("scripts/run.template.sh", "run.sh"),
-    ("scripts/run.template.command", "run.command"),
+    ("scripts/run.template.cmd", "run.cmd", None, "boundary"),
+    ("scripts/run.template.sh", "run.sh", None, "boundary"),
+    ("scripts/run.template.command", "run.command", None, "boundary"),
     # The work-resume counterpart (Thread 33): root agent launchers over the
     # unattended-coordinator engine. Inert until AGENT_CMD is filled (seeded
     # when --agents chose an agent); deletable like run.* — see the module
@@ -818,9 +904,9 @@ MAPPING = [
         "scripts/kitlib/bootstrap_manifest.py",
         "scripts/kitlib/bootstrap_manifest.py",
     ),
-    ("scripts/agent-resume.template.cmd", "agent-resume.cmd"),
-    ("scripts/agent-resume.template.sh", "agent-resume.sh"),
-    ("scripts/agent-resume.template.command", "agent-resume.command"),
+    ("scripts/agent-resume.template.cmd", "agent-resume.cmd", None, "boundary"),
+    ("scripts/agent-resume.template.sh", "agent-resume.sh", None, "boundary"),
+    ("scripts/agent-resume.template.command", "agent-resume.command", None, "boundary"),
     # Agent-neutral enforcement: POSIX hooks (opt-in via
     # `git config core.hooksPath .githooks`, which setup.sh/ps1 set). commit-msg
     # scans the message; pre-push is the privacy-review backstop (Thread 39) —
@@ -838,25 +924,113 @@ MAPPING = [
     # pytest.ini) with the Python-reference values — it's the one file a stack
     # swap edits, so every scaffold gets it (a non-Python scaffold's OI checklist
     # points here). Deleting it falls back to check.py's identical built-ins.
-    ("stack.ini.template", "docs/stack.ini"),
-    ("pytest.ini", "pytest.ini"),
-    ("gitignore.template", ".gitignore"),
+    ("stack.ini.template", "docs/stack.ini", None, "boundary"),
+    ("pytest.ini", "pytest.ini", None, "boundary"),
+    ("gitignore.template", ".gitignore", None, "boundary"),
     # eol=lf pin for the sh-based git hook (a CRLF shebang breaks it under
     # Windows autocrlf). Skipped if the repo already has a .gitattributes —
     # merge the .githooks/pre-commit rule in by hand (ADOPTING.md §1).
-    ("gitattributes.template", ".gitattributes"),
-    ("ci/check.yml", ".github/workflows/check.yml", "SR-151"),
+    ("gitattributes.template", ".gitattributes", None, "boundary"),
+    ("ci/check.yml", ".github/workflows/check.yml", "SR-151", "boundary"),
 ]
 
 
-def mapping_entries():
-    """`MAPPING` normalized to `(src, dst, requirement_ref)` triples.
+BOUNDARY = "boundary"
+# The closed file-class vocabulary: one class, the boundary file.
+FILE_CLASSES = frozenset({BOUNDARY})
+
+# One normalized inventory entry; `ref` and `file_class` are None when absent.
+MappingEntry = namedtuple("MappingEntry", "src dst ref file_class")
+
+FINDING_CLASS = "malformed_entry"
+# A requirement reference's shape: a registry id (`SR-163`). Whether it resolves
+# to a live requirement reaching a live need is the purpose checker's warn-class
+# question, not the reader's.
+_ID_RE = re.compile(r"[A-Z]+-\d+")
+
+
+def _entry_problem(row):
+    """Why one raw `MAPPING` row is not an entry, or None."""
+    if not isinstance(row, (tuple, list)):
+        return "is not a tuple"
+    if not 2 <= len(row) <= 4:
+        return (
+            "has {} elements; an entry is a source, a destination, an optional "
+            "requirement reference and an optional file class".format(len(row))
+        )
+    if not all(isinstance(p, str) and p.strip() for p in row[:2]):
+        return "needs a source and a destination, each a non-empty path"
+    ref = row[2] if len(row) > 2 else None
+    if ref is not None and not (isinstance(ref, str) and _ID_RE.fullmatch(ref)):
+        return "carries a requirement reference that is not an id"
+    return None
+
+
+def _file_class(row):
+    """`(class, problem)` for one well-formed row: its class, or None with the
+    reason when the row names a class outside `FILE_CLASSES`."""
+    cls = row[3] if len(row) > 3 else None
+    if cls is None or (isinstance(cls, str) and cls in FILE_CLASSES):
+        return cls, None
+    return None, "carries the file class {!r}; the one class is {!r}".format(
+        cls, BOUNDARY
+    )
+
+
+def parse_mapping(rows=None):
+    """`(entries, findings)` over `rows` (`MAPPING` when None): THE ONE READER of
+    the shipped-file inventory, which every consumer reads through.
 
     A row may carry an OPTIONAL third element — a system-specification id stating
-    why the file ships (SR-163). The reader is TOLERANT: a bare `(src, dst)` pair
-    is accepted and yields `ref = None`, and a bare pair is by definition an
-    unmapped-entry warning. So a downstream inventory keeps working with no flag
-    day and the reference burn-down IS the migration — references are filled row
-    by row, each one retiring one warning, rather than all at once behind a gate.
+    why the file ships (SR-163) — and an OPTIONAL fourth, its file class. The
+    reader is TOLERANT: a bare `(src, dst)` pair is accepted and yields `ref =
+    None`, and a bare pair is by definition an unmapped-entry warning. So a
+    downstream inventory keeps working with no flag day and the reference
+    burn-down IS the migration — references are filled row by row, each one
+    retiring one warning, rather than all at once behind a gate.
+
+    THE TRUST RULING (WI-1028): an entry with no class, or a class outside
+    `FILE_CLASSES`, is not a boundary file. An unknown class is a finding, its
+    entry kept with no class; a malformed row (not a tuple, the wrong arity, an
+    empty source or destination, a reference that is not an id) is a finding
+    and is left out. Each finding is `("malformed_entry", where, detail)`,
+    `where` the destination or, for a malformed row, `entry <n>` (1-based).
+
+    Implements: SR-163, LLR-203
+    """
+    entries, findings = [], []
+    for n, row in enumerate(MAPPING if rows is None else rows, start=1):
+        problem = _entry_problem(row)
+        if problem:
+            findings.append((FINDING_CLASS, "entry {}".format(n), problem))
+            continue
+        cls, problem = _file_class(row)
+        if problem:
+            findings.append((FINDING_CLASS, row[1], problem))
+        ref = row[2] if len(row) > 2 else None
+        entries.append(MappingEntry(row[0], row[1], ref, cls))
+    return entries, findings
+
+
+def mapping_entries(rows=None):
+    """The inventory's entries as `MappingEntry` values (`parse_mapping`).
     `gen_arch_map.mapping_purpose_findings` is the checker that reads these."""
-    return [(row[0], row[1], row[2] if len(row) > 2 else None) for row in MAPPING]
+    return parse_mapping(rows)[0]
+
+
+def manifest_findings(rows=None):
+    """The entries the reader refuses, each `("malformed_entry", where,
+    detail)` (`parse_mapping`)."""
+    return parse_mapping(rows)[1]
+
+
+def boundary_destinations(rows=None):
+    """The destination paths of the entries whose class is boundary."""
+    return frozenset(e.dst for e in mapping_entries(rows) if e.file_class == BOUNDARY)
+
+
+def boundary_sources(rows=None):
+    """The kit-relative source paths of the entries whose class is boundary, so
+    a launcher shipped from a template under the scripts directory reads as the
+    boundary file it becomes."""
+    return frozenset(e.src for e in mapping_entries(rows) if e.file_class == BOUNDARY)

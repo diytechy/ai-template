@@ -23,7 +23,7 @@
 [derived]
 components = 4
 design_rows = 211
-design_rows_unplaced = 206
+design_rows_unplaced = 208
 seam_rows = 241
 requirements_placed = 95
 requirements_unplaced = 46
@@ -252,6 +252,7 @@ modules = [
   "project-trajectory/scripts/record_rows.py",
   "project-trajectory/scripts/retire.py",
   "project-trajectory/scripts/role_home.py",
+  "project-trajectory/scripts/row_text_gate.py",
   "project-trajectory/scripts/spine_carrier.py",
   "project-trajectory/scripts/spine_rules.py",
   "project-trajectory/scripts/trace.py",
@@ -1371,5 +1372,7 @@ llr_refs = [
   "LLR-586",
   "LLR-587",
   "LLR-588",
+  "LLR-601",
+  "LLR-602",
 ]
 seam_refs = []

@@ -16,6 +16,8 @@ Split out of `trace.py`, which owns the JOIN — this module owns the question
 | `sn_artifact_advisories`    | advisory | a need's acceptance names an artifact  |
 | `sr_fanout_advisories`      | advisory | an SR's direct-LLR fan-out is merged   |
 | `ears_advisories`           | advisory | a condition stated outside EARS        |
+| `no_code_findings`          | advisory | a row's text names code (standing)     |
+| `added_no_code_findings`    | gating   | a commit adds code to a row's text     |
 
 They are PURE predicates — rows in, findings out. No I/O, no git, no
 filesystem, no argv — which is the pure-core / I-O-shell split process.md §3
@@ -41,7 +43,10 @@ return GATING findings that join `trace.py --strict`'s exit code;
 `ac_advisories`, `paraphrase_advisories`, `provenance_advisories`,
 `off_spine_advisories`, `sr_artifact_advisories`, `sn_artifact_advisories`,
 `sr_fanout_advisories` and `ears_advisories` return warn-only advisories
-that never join a failure set. `refs`, `is_example` and `is_drafted` are the
+that never join a failure set. The no-code row-text rule (WI-1028) is the same
+kind of predicate: `no_code_findings(tiers, universe)` the standing view,
+`added_no_code_findings(bases, head, universe)` the tokens a commit adds, which
+its shell (`row_text_gate`) refuses at the commit hook and the merge slot. `refs`, `is_example` and `is_drafted` are the
 shared row primitives, re-exported from `kitlib.spine` so the dependency
 runs one way. The finding STRINGS are part of this promise: the golden
 files assert them byte for byte, so a reworded finding is a deliberate,
@@ -63,6 +68,7 @@ LLR-179 (ears_advisories).
 
 import re
 import sys
+from collections import namedtuple
 from pathlib import Path
 
 # THE SHIPPED SHARED-HELPER PACKAGE (operator ruling D-8, `OI-16`). Same guarded
@@ -1099,11 +1105,11 @@ def sr_artifact_advisories(srs):
     requirement that names `trace.py` has decided two things in one row — that
     the capability exists, and that *this artifact* carries it — so the row
     cannot be re-carried without re-writing an obligation, and the binding is
-    stated in a tier that has no business holding it. The concrete name has three
-    better homes: `AcceptanceCriteria` as rewritable current-carrier evidence
-    ("read off the current carrier, as the current set: ..."), an `Implements:`
-    tag in the implementing file (who implements), and the shipped-file
-    inventory (why it ships).
+    stated in a tier that has no business holding it. The concrete name has
+    three better homes: an `Implements:` tag in the implementing file (who
+    implements), a test case's `Evidence` cell (what verifies it), and the
+    shipped-file inventory (why it ships). Acceptance criteria are no home:
+    the no-code row-text rule below reads them like every SR cell (WI-1028).
 
     Two independent censuses, deliberately not folded together:
 
@@ -1141,9 +1147,9 @@ def sr_artifact_advisories(srs):
         out.append(
             "SR {} Requirement names concrete artifact {} — an SR states the "
             "delivered capability or the artifact CLASS ('the delivered "
-            "harness', 'the launchers at the repository root'); move the "
-            "concrete name to AcceptanceCriteria as current-carrier evidence, "
-            "or to an Implements: tag in the implementing file (process.md §3 'a requirement cell never "
+            "harness', 'the launchers at the repository root'); move carrier "
+            "identity to an Implements: tag in the implementing file or a test "
+            "case's Evidence cell (process.md §3 'a requirement cell never "
             "names a concrete artifact'; warn-only, never the exit code)".format(
                 rid, ", ".join(repr(t) for t in named)
             )
@@ -1201,10 +1207,9 @@ def sn_artifact_advisories(needs):
     re-writing what the stakeholder asked for — and the stakeholder, who is the
     only reader this tier exists for, cannot validate a sentence naming a file
     they have never opened. The condition ("the strict traceability check reports
-    zero orphans") survives every re-carry; the carrier's name belongs at SR
-    `AcceptanceCriteria` as rewritable current-carrier evidence, in an
-    `Implements:` tag in the implementing file, or in the shipped-file
-    inventory.
+    zero orphans") survives every re-carry; the carrier's name belongs in an
+    `Implements:` tag in the implementing file, a test case's `Evidence` cell,
+    or the shipped-file inventory.
 
     SCANS `acceptance` ONLY, and that is a division of labour rather than an
     oversight. The `need` cell already has a stronger, more specific enforcer in
@@ -1248,9 +1253,10 @@ def sn_artifact_advisories(needs):
             "SN {} acceptance names concrete artifact {} — a need states the "
             "observable CONDITION, not the instrument that observes it ('the "
             "strict traceability check reports zero orphans', not "
-            "'`trace.py --strict` reports zero orphans'); move the concrete "
-            "name to the SR AcceptanceCriteria as current-carrier evidence, or "
-            "record the reason it is unavoidable as `recorded waiver: <reason>` "
+            "'`trace.py --strict` reports zero orphans'); move carrier "
+            "identity to an Implements: tag in the implementing file or a test "
+            "case's Evidence cell, or record the reason it is unavoidable as "
+            "`recorded waiver: <reason>` "
             "in `why` "
             "(process.md §3 'a requirement cell never names a concrete "
             "artifact'; warn-only, never the exit code)".format(
@@ -1380,4 +1386,270 @@ def placement_line(llrs, tcs, ifs):
         "never refused".format(
             placed, len(unplaced), " ({})".format(shown) if unplaced else ""
         )
+    )
+
+
+# --- THE NO-CODE ROW-TEXT RULE (WI-1028) ----------------------------------------
+# No requirement or architecture row names an implementation carrier, and a
+# shipped boundary file (a registry, template, configuration file or launcher)
+# is named by a design row or a test case only. Three CLOSED token classes,
+# judged in the text cells below; any other text is admitted here and left to
+# the judgement layer (the sitting brief's contract-voice question). The rule is
+# pure: the universe it judges against (`NoCodeUniverse`) is read by its shell,
+# `row_text_gate`, from a git tree or the working tree.
+#
+#   source    the repository path of a file under the declared source root that
+#             is not a boundary file, a trailing part of that path at a
+#             separator, or its basename with a suffix;
+#   name      a name the declared source defines (`gen_arch_map`'s reader)
+#             written as code: a backticked identifier or dotted identifier,
+#             or a name containing an underscore, carrying an internal capital
+#             (a lowercase letter and a capital after the first) or followed
+#             by `(`; inside a backticked phrase (a command line, a grammar)
+#             only a name in one of those three shapes counts, and not one
+#             glued to a hyphen, a slash or an angle bracket (a flag, a path, a
+#             placeholder);
+#   boundary  a boundary file's destination path, a trailing part of it, or a
+#             basename carrying a dot or a hyphen (so the bare word `stage`
+#             never matches `docs/stage`), refused at every tier but the design
+#             row's. A basename two files share reads as the boundary file.
+# The scanned cells, one table per tier; pointer cells (a need's source, a
+# component's ruling) and test cases are not scanned.
+NO_CODE_COLS = (
+    ("SN", "SN-ID", ("Need", "Why", "Acceptance")),
+    (
+        "SR",
+        "SR-ID",
+        ("Title", "Requirement", "Rationale", "AcceptanceCriteria", "Coincident"),
+    ),
+    ("LLR", "LLR-ID", ("Title", "Detail", "Rationale")),
+    ("IF", "IF-ID", ("Data", "Notes", "Rationale", "Coincident")),
+    ("CMP", "CMP-ID", ("Name", "Notes")),
+)
+_NO_CODE_TABLE = {label: (key, cols) for label, key, cols in NO_CODE_COLS}
+# The one tier whose text may name a boundary file.
+BOUNDARY_NAMING_TIERS = frozenset({"LLR"})
+
+# The judged universe: `sources` the repository paths of the non-boundary files
+# under the declared source root (empty with none), `boundary` the boundary
+# files' destination paths, `names` the defined names (None where no name is
+# read: files mode, or no source root).
+NoCodeUniverse = namedtuple("NoCodeUniverse", "sources boundary names")
+
+_PATH_RUN_RE = re.compile(r"[A-Za-z0-9_./-]+")
+_BACKTICK_RE = re.compile(r"`([^`\n]*)`")
+_IDENT_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*")
+_DOTTED_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+_GLUE = frozenset("-/<>")
+
+
+def path_tails(path):
+    """Every trailing part of `path` at a separator, the whole path first and
+    the basename last.
+
+    Implements: SR-157, LLR-601, LLR-602
+    """
+    segs = path.split("/")
+    return ["/".join(segs[i:]) for i in range(len(segs))]
+
+
+def _path_index(paths, bare_marks):
+    """`{token: path}` for every trailing part of each of `paths`; a bare
+    basename only when it carries one of `bare_marks`."""
+    out = {}
+    for path in sorted(paths):
+        for token in path_tails(path):
+            if "/" in token or any(m in token for m in bare_marks):
+                out.setdefault(token, path)
+    return out
+
+
+def _indexes(universe):
+    """The boundary index, then the source index, of one universe."""
+    return (
+        _path_index(universe.boundary, ".-"),
+        _path_index(universe.sources or (), "."),
+    )
+
+
+def _code_shape(name, after):
+    """How `name` is written as code, given the character after it, or None."""
+    if after == "(":
+        return "followed by a parenthesis"
+    if "_" in name:
+        return "containing an underscore"
+    if any(c.islower() for c in name) and any(c.isupper() for c in name[1:]):
+        return "with an internal capital"
+    return None
+
+
+def _shaped_names(text, names, glue=frozenset()):
+    """`[(name, shape)]` for each defined name `text` writes in a code shape,
+    a name glued to a character of `glue` left out."""
+    out = []
+    for m in _IDENT_RE.finditer(text):
+        before = text[m.start() - 1] if m.start() else ""
+        after = text[m.end()] if m.end() < len(text) else ""
+        if before in glue or after in glue or m.group() not in names:
+            continue
+        shape = _code_shape(m.group(), after)
+        if shape:
+            out.append((m.group(), shape))
+    return out
+
+
+def _backticked_names(span, names):
+    """`[(name, shape)]` for each defined name one backticked span writes as
+    code: every segment of a bare or dotted identifier, else each name inside
+    the phrase written in a code shape."""
+    span = span.strip()
+    if _DOTTED_RE.fullmatch(span):
+        return [(seg, "backticked") for seg in span.split(".") if seg in names]
+    shaped = _shaped_names(span, names, _GLUE)
+    return [(n, "backticked, " + shape) for n, shape in shaped]
+
+
+def _path_tokens(text, indexes):
+    """`([(kind, token, path)], text with each matched path blanked)`."""
+    boundary, sources = indexes
+    found, chars = [], list(text)
+    for m in _PATH_RUN_RE.finditer(text):
+        token, start = m.group().rstrip("."), m.start()
+        if token.startswith("./"):
+            token, start = token[2:], start + 2
+        kind = (
+            "boundary" if token in boundary else "source" if token in sources else None
+        )
+        if kind is None:
+            continue
+        found.append(
+            (kind, token, (boundary if kind == "boundary" else sources)[token])
+        )
+        chars[start : start + len(token)] = " " * len(token)
+    return found, "".join(chars)
+
+
+def no_code_tokens(text, universe, label, indexes=None):
+    """`[(kind, token, detail)]` for each token of one `label`-tier cell the
+    rule refuses: paths first, then backticked names, then the names written
+    as code outside backticks. `detail` is the path a path token resolves to,
+    or a name's shape.
+
+    Implements: SR-157, LLR-601, LLR-602
+    """
+    indexes = indexes or _indexes(universe)
+    paths, rest = _path_tokens(text or "", indexes)
+    out = [p for p in paths if p[0] != "boundary" or label not in BOUNDARY_NAMING_TIERS]
+    names = universe.names
+    if names is None:
+        return out
+    for m in _BACKTICK_RE.finditer(rest):
+        out.extend(("name", n, d) for n, d in _backticked_names(m.group(1), names))
+    rest = _BACKTICK_RE.sub(lambda m: " " * len(m.group()), rest)
+    return out + [("name", n, d) for n, d in _shaped_names(rest, names)]
+
+
+def _live_rows(rows, key):
+    """`(id, row)` for each live row of `rows`, a list or an `{id: row}`,
+    example rows left out."""
+    for row in rows.values() if isinstance(rows, dict) else rows:
+        rid = str(row.get(key) or "").strip()
+        if rid and not is_example(rid):
+            yield rid, row
+
+
+def _no_code_cells(tiers):
+    """`(label, id, cell, text)` for each scanned cell of each live row of
+    `tiers`, an iterable of `(label, rows)`."""
+    for label, rows in tiers:
+        key, cols = _NO_CODE_TABLE[label]
+        for rid, row in _live_rows(rows, key):
+            for col in cols:
+                if row.get(col):
+                    yield label, rid, col, str(row[col])
+
+
+def _no_code_census(tiers, universe, indexes):
+    """`{(label, id, cell): {(kind, token): [count, detail]}}` over `tiers`."""
+    census = {}
+    for label, rid, col, text in _no_code_cells(tiers):
+        for kind, token, detail in no_code_tokens(text, universe, label, indexes):
+            cell = census.setdefault((label, rid, col), {})
+            cell.setdefault((kind, token), [0, detail])[0] += 1
+    return census
+
+
+def no_code_findings(tiers, universe):
+    """`[(label, id, cell, kind, token, detail)]`, one per distinct token each
+    scanned cell carries: the standing view over `tiers`, an iterable of
+    `(label, rows)`.
+
+    Implements: SR-157, LLR-602
+    """
+    census = _no_code_census(tiers, universe, _indexes(universe))
+    return [
+        key + token + (detail,)
+        for key, cell in census.items()
+        for token, (_n, detail) in cell.items()
+    ]
+
+
+def added_no_code_findings(bases, head, universe):
+    """`no_code_findings`' tuples for the tokens `head` carries in a cell more
+    often than every one of `bases` (each a `tiers` like `head`) carries them
+    there: a token a parent carried is inherited, a second occurrence or a
+    token moved into another cell is added. One universe judges every side, so
+    a token is added only by the text.
+
+    Implements: SR-157, LLR-601
+    """
+    indexes = _indexes(universe)
+    base_census = [_no_code_census(b, universe, indexes) for b in bases]
+    out = []
+    for key, cell in _no_code_census(head, universe, indexes).items():
+        for token, (n, detail) in cell.items():
+            had = max(
+                (c.get(key, {}).get(token, [0])[0] for c in base_census), default=0
+            )
+            if n > had:
+                out.append(key + token + (detail,))
+    return out
+
+
+def _no_code_phrase(kind, token, detail):
+    """What one refused token is, in words: a path token with the path it
+    resolves to where that differs from the token as written."""
+    if kind == "name":
+        return "{!r}, a name the scanned code defines, written as code ({})".format(
+            token, detail
+        )
+    where = "" if detail == token else " ({})".format(detail)
+    if kind == "source":
+        return "the code file {!r}{}, which is not a boundary file".format(token, where)
+    return "the boundary file {!r}{}, which only a design row may name".format(
+        token, where
+    )
+
+
+def no_code_advisory(finding):
+    """The standing view's warn-only line for one `no_code_findings` tuple.
+
+    Implements: SR-157, LLR-602
+    """
+    label, rid, col, kind, token, detail = finding
+    return (
+        "{} {} {} names {}; a requirement or architecture row states its "
+        "obligation in contract terms, naming no code (warn-only until the row is "
+        "rewritten)".format(label, rid, col, _no_code_phrase(kind, token, detail))
+    )
+
+
+def no_code_refusal(finding):
+    """The commit check's refusal for one `added_no_code_findings` tuple.
+
+    Implements: SR-157, LLR-601
+    """
+    label, rid, col, kind, token, detail = finding
+    return "{} {} {} adds {}; state the obligation in contract terms, naming no code".format(
+        label, rid, col, _no_code_phrase(kind, token, detail)
     )
