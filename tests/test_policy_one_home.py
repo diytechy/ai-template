@@ -633,3 +633,15 @@ def test_every_declared_file_reader_strips_the_mark_and_refuses_a_hyphen(tmp_pat
     assert [n for n, _line in unparsed] == [3, 4]
 
     assert kitlib_config.declared_entries(tmp_path / "absent") == ([], [])
+
+
+def test_the_one_walk_returns_each_entry_whole_and_each_other_line_by_number(tmp_path):
+    """Implements: TC-447"""
+    path = tmp_path / "declared"
+    _declared_file(path, "first", "second", "third")
+    entries, unparsed = kitlib_config.declared_entries(path)
+    assert entries == [(1, "first", "the first entry", "first — the first entry")]
+    assert unparsed == [
+        (3, "second - a hyphen separator"),
+        (4, "third—an em dash with no spaces"),
+    ]

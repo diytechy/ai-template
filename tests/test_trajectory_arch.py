@@ -1243,6 +1243,20 @@ def test_top_view_off_switch_silences(tmp_path):
     assert "How-SW top view" not in proc.stderr
 
 
+def test_the_process_settings_opt_out_silences_the_top_view(tmp_path):
+    """The opt-out the row names, set in the process settings rather than in
+    the older single-file form the test above drives.
+
+    Implements: TC-049"""
+    write_arch(tmp_path, _arch_n(12))
+    (tmp_path / "docs" / "process.toml").write_text(
+        "[checks]\ncomponents_check = false\n", encoding="utf-8"
+    )
+    proc = run_traj(tmp_path, "--strict")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "How-SW top view" not in proc.stderr
+
+
 def test_ten_module_inventory_is_vacuous(tmp_path):
     """Implements: TC-049"""
     # Exactly at the bound with no CMP rows -> passes trivially (the bound, not
@@ -3098,3 +3112,20 @@ def test_a_derivation_finding_warns_plain_and_fails_strict(tmp_path):
     strict = run_traj(tmp_path, "--strict")
     assert strict.returncode == 1, strict.stdout + strict.stderr
     assert "ERROR - " + CMP_CSV_PATH + " CMP-001: no derivation record" in strict.stderr
+
+
+def test_this_repository_holds_its_record_on_one_row_and_the_others_cite_it():
+    """(i) The kit's own partition, read from the live registry: CMP-006 holds
+    every element of the derivation record, CMP-007 to CMP-009 cite it, and
+    the pass reports nothing over it.
+
+    Implements: TC-166"""
+    import spine_carrier
+
+    rows = spine_carrier.load(ROOT / CMP_CSV_PATH, "CMP-ID")
+    by_id = {r["CMP-ID"]: r for r in rows}
+    for key in RECORD:
+        assert by_id["CMP-006"].get(key.capitalize()), key
+    cites = {rid: r["Derivation"] for rid, r in by_id.items() if r.get("Derivation")}
+    assert cites == {"CMP-007": "CMP-006", "CMP-008": "CMP-006", "CMP-009": "CMP-006"}
+    assert trajectory_arch.derivation_record_findings(rows) == []

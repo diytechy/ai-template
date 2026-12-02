@@ -190,6 +190,21 @@ def test_an_older_generator_without_the_resolver_leaves_the_rule_silent(
     assert arch_seams.cross_component_findings(tmp_path) == []
 
 
+@pytest.mark.parametrize("kept", ["resolve_import", "package_paths"])
+def test_a_generator_lacking_either_entry_leaves_the_rule_silent(
+    tmp_path, monkeypatch, kept
+):
+    # The row's "without the resolver or the package reader": each missing
+    # alone, beside the case above that lacks both.
+    _tree(tmp_path, "user.py", "import helper")
+    older = types.SimpleNamespace(
+        scan_inventory=gen_arch_map.scan_inventory,
+        **{kept: getattr(gen_arch_map, kept)},
+    )
+    monkeypatch.setattr(arch_seams, "gen_arch_map", older)
+    assert arch_seams.cross_component_findings(tmp_path) == []
+
+
 def test_the_dependency_diagram_resolves_through_the_same_resolver(tmp_path):
     # The arrow the diagram's own resolver missed: a relative import written in
     # a package's __init__.py, here one with no module under it, so only the

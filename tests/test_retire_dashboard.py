@@ -15,7 +15,7 @@ project.
 import subprocess
 
 from conftest import load_script, pin_autocrlf
-from traj_fixtures import gen, html_of, make_repo
+from traj_fixtures import gen, html_of, make_repo, write_stage
 
 rt = load_script("retire")
 # The panel is reached through the facade, the one consumer seam of the family.
@@ -172,6 +172,31 @@ def test_the_caption_counts_the_ids_retired_before_the_record():
     assert "108 ids retired before the record began" in panel
 
 
+def test_the_panel_keeps_the_given_order_and_says_when_the_commit_is_read():
+    """Implements: TC-300"""
+    rows = [
+        {"id": "TC-009", "date": "d", "successor": "", "reason": "r", "commit": "c"},
+        {"id": "SR-002", "date": "d", "successor": "", "reason": "r", "commit": "c"},
+    ]
+    _tab, panel = views.retired_panel(rows, 0)
+    body = panel.split("<tbody>", 1)[1]
+    # Out of tier order on purpose: the panel keeps the order it is given.
+    assert body.index("TC-009") < body.index("SR-002")
+    assert "read from git when this page is rendered" in panel
+
+
+def test_the_view_is_empty_until_a_record_exists_and_counts_the_census(tmp_path):
+    """Implements: TC-300"""
+    assert views._retired_view(tmp_path) == ([], [])
+    _record(tmp_path, "SR-009")
+    census = tmp_path / "docs" / "log.d" / "retired" / rt.CENSUS
+    census.write_text('SR = "4-5"\nTC = "1"\n', encoding="utf-8")
+    tabs, panels = views._retired_view(tmp_path)
+    assert len(tabs) == 1 and 'id="tab-retired"' in tabs[0]
+    assert len(panels) == 1
+    assert "3 ids retired before the record began" in panels[0]
+
+
 # --- (c) the whole document ---------------------------------------------------
 
 
@@ -243,3 +268,29 @@ def test_any_other_change_to_a_record_is_stale(tmp_path):
         text.replace("Gone.", "Gone!"), encoding="utf-8", newline="\n"
     )
     assert gen(tmp_path, "--check").returncode == 1
+
+
+def test_the_retired_tab_follows_the_process_tab(tmp_path):
+    """Implements: TC-300"""
+    make_repo(tmp_path)
+    write_stage(tmp_path)  # the Process tab renders only over a stage record
+    _record(tmp_path, "SR-009")
+    proc = gen(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    text = html_of(tmp_path)
+    assert text.index('id="tab-process"') < text.index('id="tab-retired"')
+    assert text.index('<section id="process"') < text.index('<section id="retired"')
+
+
+def test_the_freshness_view_drops_the_stamp_and_only_unresolved_commits():
+    """Implements: TC-300"""
+    page = (
+        '<p class="asof">state as of commit abc1234</p>\n'
+        '<code class="retcommit" data-id="SR-001">1111111</code>\n'
+        '<code class="retcommit" data-id="SR-002">2222222</code>\n'
+    )
+    assert views.fresh_view(page, {"SR-002"}) == (
+        "\n"
+        '<code class="retcommit" data-id="SR-001">1111111</code>\n'
+        '<code class="retcommit" data-id="SR-002"></code>\n'
+    )

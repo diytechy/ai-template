@@ -21,6 +21,7 @@ gen_arch_map = load_script("gen_arch_map")
 arch_inputs = load_script("arch_inputs")
 arch_seams = load_script("arch_seams")
 arch_components = load_script("arch_components")
+arch_interfaces = load_script("arch_interfaces")
 
 
 @pytest.fixture(autouse=True)
@@ -352,3 +353,48 @@ def test_an_edge_inside_one_component_is_silent_and_the_advisory_is_gone(tmp_pat
     _edge_repo(tmp_path, "CMP-001", "CMP-001")
     assert arch_seams.cross_component_findings(tmp_path) == []
     assert not hasattr(arch_seams, "cross_component_advisories")
+
+
+NAMING_TWO = (
+    '[interface.IF-001]\nowner = "CMP-002"\nrequestors = ["CMP-001"]\n'
+    'channel = "call"\ndata = "g()"\n'
+)
+
+
+def test_every_membership_reader_reads_the_one_join(tmp_path, monkeypatch):
+    """The top view, the cross-component scan and the per-component
+    connectivity warns each read membership from the join's one home, so a
+    stubbed join moves all three; the top view and the scan keep only the ids
+    the component registry declares, so an id naming no component row makes no
+    membership there, while the connectivity warns count what the join answers.
+
+    Implements: TC-435"""
+    _edge_repo(tmp_path, "CMP-001", "CMP-002", ifs=NAMING_TWO)
+    join = arch_components._kitspine
+    monkeypatch.setattr(
+        join,
+        "module_components",
+        lambda declared: {"scripts/a": {"CMP-404"}, "scripts/b": {"CMP-404"}},
+    )
+    view = arch_components.component_top_view(tmp_path)
+    assert view["uncontained"] == ["scripts/a", "scripts/b"]
+    findings = arch_seams.cross_component_findings(tmp_path)
+    assert len(findings) == 1 and "unclassified" in findings[0], findings
+    monkeypatch.setattr(
+        join, "module_components", lambda declared: {"scripts/a": {"CMP-003"}}
+    )
+    warns = arch_interfaces.interface_findings(tmp_path)
+    assert any("component 'CMP-003' holds 1 inventory module(s)" in w for w in warns), (
+        warns
+    )
+
+
+def test_the_containment_render_and_the_bound_share_one_top_view():
+    """The dashboard's containment render calls the top-view derivation the
+    right-sizing bound reads, not a copy.
+
+    Implements: TC-435"""
+    import arch_components as shared
+    from rendering import traj_views
+
+    assert traj_views.ct.component_top_view is shared.component_top_view
