@@ -1739,3 +1739,383 @@ with the cases their rulings reach (TC-141, TC-163, TC-180, TC-193, TC-200
 and perhaps TC-128, TC-182 and TC-189), would add about 50K by the brief's
 3.7K a row.
 <!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 27 design rows and 24 cases>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="36aac6019" -->
+
+## 12. The coordinator's rulings (2026-12-02)
+
+Given on sections 7 and 10 over `8e5b74904`; applied in `679c25078`. The
+principle: a clause that states what the code does not do, and that no need
+or operator ruling requires, is a false statement, not a live obligation, so it
+is corrected to what the code does. **Each corrected row below is a MEANING
+change the sitting judges**, said per row. Each amended row went before its
+audit whole again: every clause of title, detail and rationale is tied to a test
+its verifying case names; every new or newly tagged test is red by a one-line
+breakage (section 12.10); every case whose text must state a clause is amended,
+its code names scrubbed. No parent SR names DevStg-Tests (SR-049, SR-149 and
+SR-163 checked), so no SR is touched.
+
+### 12.1 The rung: LLR-169, LLR-204 and LLR-147 (ruling 1)
+
+The gate harness promotes the strict arm, and selects the orphan listing's
+strict run, from DevStg-Impl; each row now says so.
+
+**LLR-169** (SR-149; TC-163) — amended: detail; TC-163 amended: method,
+expected. **MEANING: the rung the strict flag is added from, DevStg-Tests to
+DevStg-Impl.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Retired-vocabulary enforcer" | unchanged | — |
+| "Walks the tree, classifies each file through in_scope (declared carve-out globs for historical, generated and acceptance-quoting surfaces" | kept, the function now "the scope classifier" | `tests/test_stage_ladder.py::test_the_ruled_carve_outs_are_never_reported`, `::test_a_deep_path_under_a_carved_out_directory_is_still_exempt` |
+| "plus a text-suffix filter)" | kept verbatim | **new** `::test_a_file_off_the_text_suffixes_is_not_read` |
+| "reports one finding per offending LINE - not per tag, since a line naming three tags is one sentence to rewrite" | kept verbatim | **new** `::test_a_line_naming_several_tags_is_one_finding` |
+| "Matching is TAG-SCOPED (a whole-word alternation over the retired G tags), never the word 'gate'" | kept verbatim | `::test_the_WORD_gate_survives_wherever_it_means_a_check_that_can_fail`, `::test_a_retired_tag_in_a_live_surface_is_reported` |
+| "Declaration sites opt out through an explicit in-file marker rather than a heuristic" | kept verbatim | `::test_the_allow_markers_exempt_a_declaration_site` |
+| "Wired into check.py at EVERY stage with --strict added from DevStg-Tests on" | **"Wired into the gate harness at EVERY stage with strict checking added from DevStg-Impl on"** | **new** `::test_the_harness_runs_the_step_at_every_rung_strict_from_impl` (selected at every rung; strict exactly from DevStg-Impl); the command's two severities `::test_severity_is_WARN_FIRST_and_promotes_under_strict` |
+| "mirroring check_trajectory's severity ladder" | kept, "the trajectory check's" | the same new test (the trajectory step promoted at the same rungs) |
+| "the surfaces the tags regrow into are authored hardest at the lowest stage" | kept verbatim | (reason) |
+
+All of TC-163's tests sit in the stage-ladder module, which its evidence names
+whole. *Row rule 3:* SR-149 asks a severity that warns by default and fails
+under strict; which rung the harness promotes at is the design's, and the row
+now states the code's. *TC-163 within LLR-169:* its added cases (the suffix
+filter, the three-tag line, the step's wiring at every rung) are row clauses;
+"check_vocab.py" and "--strict" are now the check and a strict run.
+
+**LLR-204** (SR-163; TC-200) — amended: detail; TC-200 amended: method.
+**MEANING: the rung the harness appends the strict arm from (the tests rung to
+the implementation rung), and the mapping checker's class count (four to five,
+each named).**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title | unchanged | — |
+| "backlink_ids is the ONE definition of a purpose declaration ... an Implements token OPENING a line ... a line whose token is preceded by prose declaring nothing" | kept, "The back-link grammar" | `tests/test_gen_arch_map.py::test_backlink_ids_is_the_one_definition_of_a_declaration` |
+| "scan_backlinks runs that grammar over the declared source roots and implements_report joins its result against the live design rows" | kept, "The back-link scan", "the coverage report" | `::test_backlink_cli_is_warn_first_and_strict_only_on_demand` (a real scaffold's design row, its source unscanned) |
+| "read_backlink_min reads the threshold from the one policy home, and the report WARNS at exit zero below that threshold, failing only when the caller asks for the strict arm" | kept, "the dial reader" | `::test_backlink_cli_is_warn_first_and_strict_only_on_demand`; **newly tagged** `::test_the_report_is_vacuous_without_llr_rows_and_gates_only_above_the_dial` |
+| "which the harness appends from the tests rung onward" | **"from the implementation rung onward"** | **newly tagged** `tests/test_check_harness.py::test_backlink_coverage_step_is_wired_at_the_right_stages` (selected from DevStg-Impl, not below; the strict arm at DevStg-Impl and DevStg-Release) |
+| "delivered and driven end to end on a real scaffold" | kept verbatim | the command-line test above |
+| "and shipped at a threshold that costs a repository declaring nothing" | kept verbatim | **new** `tests/test_gen_arch_map.py::test_the_kit_ships_the_dial_at_zero`; the tagged vacuity test (a zero dial reports and gates nothing) |
+| NOT DISCHARGED: the DIRECTION and UNIVERSE gaps | kept verbatim | (the row's argument, bounding this mechanism) |
+| "AND THE PARENT DID NOT COME THIS WAY ... its four finding classes are graded against a separate policy table" | **"its five finding classes - a missing file, a stale entry, an unmapped file, an unresolved reference and a malformed entry - are graded against a separate policy table"** | (the row's argument; the five classes and their policy are LLR-276's, driven under TC-204 and TC-718, which a case of this row's cannot claim: TC-200's expected says SR-163's join is not covered here) |
+| rationale | unchanged | (argument) |
+
+*Row rule 3:* within SR-163, the dial is the warning-to-gating shape SR-163's
+fourth clause asks for; the rung and the count are facts about the harness and
+the sibling checker, asking nothing more of SR-163. *TC-200 within LLR-204:* its
+added WIRING AND SHIPPED DIAL paragraph states the rung clause and the shipped
+threshold, both row clauses.
+
+**LLR-147** (SR-049; TC-141) — amended: title, detail, rationale; TC-141
+amended: method. **MEANING: the orphan rule's strictness rung (DevStg-Tests to
+DevStg-Impl); the dead history frame dropped, as the brief allowed.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "SN-coverage stage rung, folded into spine_stage" | "SN-coverage stage rung, folded into the stage derivation" | — |
+| "Narrowed: this row named a standalone `sn_gate` function ... no field carrying an uncovered COUNT survives." | **dropped: the dead history frame** (the brief's allowance) | — |
+| "What the row actually served ... is still enforced, folded directly into `spine_stage` (`spine_rules.py:711-715`)" | "What the row serves ... is enforced by the stage derivation's need-coverage rung" | `tests/test_spine_rules.py::test_uncovered_accepted_sn_holds_the_NEEDS_rung` |
+| "`spine_stage` reads the cited set `sn_cited_ids` builds from SR SN-Refs (ONE home — `kitlib/spine.py`, re-exported by both modules; ...)" | "it reads the cited set built from SR SN-Refs (ONE home, the shared spine vocabulary, which the stage derivation and the traceability check both read, so their agreement cannot break rather than being detected)" | `::test_covering_the_sn_releases_the_NEEDS_rung`; **new** `::test_the_coverage_rung_and_the_orphan_listing_read_one_cited_set` (both readers bind the one home) |
+| "it was a duplicate of trace.py's parse held equal by a test_rule_sync pin, and the pin retired with the copy" | **dropped: dead history frame** | — |
+| "returns `DevStg-Needs` for an ACCEPTED SN cited by zero SRs — an accepted-but-unanswered need has not earned the next rung" | kept (the label's backticks dropped) | `::test_uncovered_accepted_sn_holds_the_NEEDS_rung` |
+| "while a Draft SN stays exempt from the coverage check and rides the existing draft rung" | kept verbatim | `::test_each_tier_in_work_holds_the_rung_rung_tiers_names` |
+| "the itemized 'SN has no SR' listing remains trace.py's orphan rule at DevStg-Tests strictness, reading the SAME cited set" | **"... remains the traceability check's orphan rule at DevStg-Impl strictness, reading the SAME cited set"** | the new one-cited-set test (an uncited accepted need holds the rung and is listed; citing it clears both); **new** `tests/test_check_harness.py::test_the_orphan_listing_gates_from_the_implementation_rung` (the strict traceability step is selected from DevStg-Impl, not DevStg-Tests) |
+| "The per-phase call passes the repo's whole settled SR set as `cited_srs` so a phase's own rows are never read as the coverage scope (spine_stage's own docstring, `:685-693`)" | kept, "as the cited requirements", the pointer dropped | **new** `tests/test_derive_stage.py::test_phases_answering_their_own_needs_read_no_need_uncovered`; the existing `::test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases`, newly tagged, but it passes under that breakage (both its phases cite one need), so the new test is the driver |
+| "The uncovered COUNT this row also claimed is not carried forward ... recorded here as dropped" | **dropped: the dropped-count note** (the brief's allowance) | — |
+| rationale: "orphaning only at DevStg-Tests strictness, which is the ruled boundary" | **"orphaning only where the traceability check runs strict, which is the ruled boundary"** (history of the state before the rung, now naming no rung) | (argument) |
+| rest of the rationale (the census before landing) | unchanged | — |
+
+*TC-141* is corrected where it named a pin "between [the traceability check]
+and [the stage rules] across the separator/empty/absent-cell battery (in the
+rule-sync tests)", which no longer exists: it now states what its tests drive,
+the one-reader agreement on one registry state, the listing's rung and the
+per-phase scope. *Row rule 3:* SR-049 asks the stage derived from artifact
+states alone; the rung's reader, its scope and its sibling listing state how,
+nothing more.
+
+### 12.2 LLR-197: the three stale clauses (ruling 2)
+
+**LLR-197** (SR-157 and SR-049; TC-193, TC-439) — amended: detail, rationale;
+TC-193 amended: method. **MEANING: what the module imports (a cut), the
+placeholder test's home, and the module's shared-kernel standing.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title | unchanged | — |
+| the three Status predicates, the LLR-exemption set and predicate ("which is the direction review 017 caught"), the Phase digit extraction, the SN id scrape and SN-Refs citation set, the ref split, the -000 placeholder test and the registry CSV loader | kept; "review 017" now "an earlier adversarial review" | `tests/test_rule_sync.py::test_the_spine_row_vocabulary_is_one_home` (identity), `::test_the_status_predicates_answer_by_value`, `::test_the_llr_exemption_answers_by_value`, `::test_the_sn_scrapes_answer_by_value`, `::test_the_list_cell_split_is_one_home` |
+| "The module imports only csv and re and no sibling of scripts/, which is the package rule that keeps the scaffolder's import graph small." | **"The module imports no sibling of the scripts directory, which is the package rule ..." — CUT: "only csv and re"**, a code-structure fact (the module's import list) that is false (it also imports the standard library's io, collections and pathlib and its own package's configuration module), that no test drives and no SR needs | **newly tagged** `tests/test_bootstrap.py::test_bootstrap_imports_only_the_common_package` (no module of the package imports a script sibling) |
+| "sn_draft_ids is DELIBERATELY NOT HERE ... both former holders bind that sibling function directly" | kept, "The need tier's draft-id reader", "the spine carrier" | the identity test |
+| "TWO ROW-WHOLE STATEMENTS ... The per-tier SCHEMA OF RECORD (`REGISTRY_KEYS` ...) ... the TOML value/line emitter (`toml_string`/...) ...; both former holders now bind them" | kept, the names now "the registry key table", "the TOML value and line emitter (a string, a value and a run of fields)", "the spine carrier", "the work-item converter" | **newly tagged** `::test_the_toml_emitter_is_one_home` |
+| "The reader is `bootstrap.py`, which may import this package and NO other sibling" | kept, "the scaffolder" | the newly tagged scaffolder-imports test |
+| "Both pins are now deleted, because both copies are" | kept verbatim | (history; the identity tests are the warrant) |
+| "The emitter move also settled a real disagreement ... a cell carrying a control character emitted a basic string tomllib then REFUSES to read back" | kept, "the standard TOML reader" | **newly tagged** `tests/test_wi_convert.py::test_the_toml_emitter_escapes_what_tomllib_must_read_back` |
+| "NOT CLAIMED: that these are the only shared row rules - is_example still has a third home in gen_release_checklist.py, pinned by test_rule_sync rather than consolidated." | **"NOT CLAIMED: that these are the only shared row rules. The -000 placeholder test has no other home: the release-checklist generator binds this one rather than holding a copy."** | **newly tagged** `::test_the_cell_shape_rules_are_one_home` (the generator's binding is the vocabulary's object) |
+| rationale: the nine pins, the policy duplication, the F5 rule, the frozen-set type, its own module rather than the work-registry module | kept, code names reworded | (argument; the type: `::test_the_llr_exemption_answers_by_value`) |
+| rationale: "The component tag is single for LLR-184's reason: the readers straddle nothing today (every consumer is CMP-006), so no kernel declaration is warranted yet, and the multi-membership advisory keeps surfacing the module if that changes." | **"Its component header names CMP-006 alone, and it is declared on the shared-kernel list because its readers span every component."** (the retired advisory removed) | **new** `::test_the_row_vocabulary_is_a_declared_shared_kernel_module` (the header, the list entry, and readers in CMP-006 to CMP-009) |
+
+**The cut, listed (ruling 2):** "only csv and re" (the module's import list).
+Nothing else is cut; the NOT CLAIMED disclaimer stays, its stale example
+corrected. *TC-193* is rewritten whole (it named test functions, modules,
+`is`, a review number and the inventory constant): it states each identity,
+value, shipping and standing case its tests drive. *TC-439* still states more
+than the row (section 10, item 8). *Row rule 3:* one home for the cell rules
+the checker (SR-157) and the stage derivation (SR-049) both read; the standing
+sentence is a fact about the module, asking nothing of either SR.
+
+### 12.3 LLR-135: the word rule (ruling 3)
+
+**LLR-135** (SR-157; TC-128) — amended: detail; TC-128 amended: method.
+**MEANING: "alphabetic runs" becomes the code's rule, runs of letters and
+underscores.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Paraphrase advisory" | unchanged | — |
+| "paraphrase_advisories compares a child cell's significant words ... against its parent's" | kept, "The paraphrase advisory" | `tests/test_trace_rules.py::test_a_child_that_rewords_its_parent_warns_but_never_gates` |
+| "(alphabetic runs of four characters or more, lowercased)" | **"(runs of four or more letters and underscores, lowercased)"** | **new** `::test_the_overlap_is_the_childs_share_of_its_long_words` (a shouted echo warns; an overlap only in words under four characters is none; an underscore-joined token is one word, so a child that would share three of four words split shares one of three whole) |
+| "reports when the share of the CHILD's words that also appear in the parent exceeds the declared threshold — the child is the denominator" | kept verbatim | the new overlap test (a short echo of a long parent warns; a long child holding a short parent whole does not) |
+| "Reported in its own advisory pipe, which never joins a failure set" | kept verbatim | **new** `::test_the_paraphrase_advisory_never_gates` (strict, the integrity floor and plain: 0) |
+| the two watched relationships | kept verbatim | `::test_a_child_that_rewords_its_parent_warns_but_never_gates` |
+| "each finding emits a stdout WARNING plus a report line with the exit code unchanged" | kept verbatim | **new** `tests/test_trace.py::test_a_paraphrase_prints_a_warning_and_a_report_line_and_keeps_the_exit` |
+| rationale | unchanged | (reasons) |
+
+The existing test's never-gates half set an attribute and asserted it truthy;
+the new test calls the exit. "the declared threshold" holds two literals (0.55
+for an SR rationale, 0.6 for a design row), one per relationship; kept.
+*Row rule 3:* within SR-157, a never-gating advisory, as its acceptance names.
+
+### 12.4 LLR-185: the dials removed (ruling 4)
+
+**LLR-185** (SR-139; TC-180) — amended: detail, rationale; TC-180 amended:
+method. **MEANING: "plus the declared dials" removed from the declared input
+set.** The operator's ruling of 2026-08-21 (recorded beside the input list in
+the stage carrier, amending the stage-unification plan's §2 list) keeps the
+process settings out of the stage inputs: dials govern who may accept, not
+what stage is derived, and a dial edit must not stale the committed
+fingerprint. `tests/test_kitlib_stage.py::test_process_toml_is_NOT_an_input`
+asserts it and is now tagged TC-180.
+
+| Accepted clause | Now | Driving test (stage = `tests/test_kitlib_stage.py`) |
+|---|---|---|
+| title; "The stage axis's carrier, one rung above the ladder vocabulary and below every consumer of it" | unchanged | `::test_the_module_imports_no_sibling` (newly tagged) |
+| "the DECLARED derivation input set as one list (the spine registries by logical name with their carrier alternatives, plus the declared dials)" | **"... with their carrier alternatives)" — "plus the declared dials" removed** | `::test_the_declared_input_set_is_stated_once_and_resolves_by_carrier`, `::test_process_toml_is_NOT_an_input` (both newly tagged) |
+| the fingerprint: SHA-256 of LF-normalized content, folded with the declared name and the answering carrier, so a carrier migration and an absent registry both move it | kept verbatim | `::test_the_fingerprint_is_INVARIANT_under_CRLF_working_tree_churn`; newly tagged `::test_content_still_moves_the_fingerprint`, `::test_an_ABSENT_input_is_a_fingerprint_VALUE_not_a_gap` |
+| the ordering admitting the per-phase DevStg-Below sentinel without letting it reach the headline | kept verbatim | `::test_DevStg_Below_participates_in_ordering_without_raising`; newly tagged `::test_the_sentinel_is_refused_as_a_HEADLINE_but_legal_per_phase` |
+| "the require_rung guard that REFUSES rather than truncating" | kept, "the rung guard" | `::test_a_hyphenated_label_is_REFUSED_not_truncated_to_a_valid_rung`, `::test_a_token_that_is_not_a_rung_is_refused_by_the_stage_reader` |
+| the selection FLOOR, the per-phase fold | kept verbatim | `::test_an_empty_fold_is_the_FLOOR_and_never_raises`, `::test_a_phase_with_nothing_settled_does_not_lower_the_fold`; newly tagged `::test_the_fold_is_a_MIN_over_the_phases_that_earned_something`, `::test_a_reading_below_the_floor_is_floored_and_SAYS_SO` |
+| the docs/stage key=value format | kept verbatim (a boundary file) | newly tagged `::test_render_parse_round_trips_every_compared_field` |
+| "read_stage: the one function every consumer of the current stage calls" | kept, "the common reader" | **new** `::test_every_reader_of_the_current_stage_calls_the_one_reader` (every kit script naming the stage record calls it, the producer, the dashboard's committed-record readers and the act's past-revision read aside, none a consumer of the current stage) |
+| the reader recomputes, returns the record on a match with no parse, derives fresh in memory otherwise; never writes | kept, "The reader" | `::test_the_fingerprint_FAST_PATH_actually_skips_the_derivation`, `::test_the_reader_returns_FRESH_values_when_an_input_changes_mid_process`, `::test_READERS_NEVER_WRITE`; a hand-edited record: newly tagged `::test_a_hand_edited_record_RAISES_rather_than_healing_silently` |
+| "The derivation is passed IN as an argument rather than imported" | kept verbatim | newly tagged `::test_the_module_imports_no_sibling` |
+| rationale | kept, "kitlib" now "the shared helper package", "ladder" "the ladder vocabulary" | (argument) |
+
+Ten existing tests are newly tagged TC-180 (nine the audit found untagged,
+and the dials test); one test is new. *Row rule 3:* within SR-139, the carrier
+holds the derived stage SR-139 compares against, and the guard's refusal of
+an unknown label is its "unreadable input resolving toward MORE operator
+involvement"; removing the dials claims less, never more.
+
+### 12.5 LLR-187: not this slice's (ruling 5)
+
+Left exactly as accepted; the coordinator adds it to WI-1105's scope on
+trunk. Its three standing tokens stay on the list until WI-1105.
+
+### 12.6 LLR-194: the needs tier's Status entry (ruling 6)
+
+**LLR-194** (SR-164; TC-189) — amended: detail, rationale; TC-189 amended:
+method. **MEANING: "SN carries no REQUIRED_FIELDS or ENUM_FIELDS entry"
+becomes the code's: no scope entry in those tables, its one entry there a
+closed Status vocabulary (since 2026-08-17) read by the always-on integrity
+check.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Scope's schema-tier seam, not yet extended to SN" | unchanged | — |
+| "schema_findings scans the real, non-placeholder rows of one labelled table. A column listed in REQUIRED_FIELDS[label] left empty reports its row and column" | kept, "The schema check", "that table's required-field list" | `tests/test_trace_interfaces.py::test_missing_required_if_field_is_a_warn` |
+| "a value present but outside ENUM_FIELDS[label]'s closed set reports its row, the offending value and the allowed set" | kept, "that table's closed vocabulary" | `tests/test_trace.py::test_out_of_vocabulary_aspect_is_a_schema_finding` |
+| "SN-039 designates this mechanism as scope's home" | kept verbatim | (the row's citation of its need) |
+| "NOT DISCHARGED: SN carries no REQUIRED_FIELDS or ENUM_FIELDS entry" | **"NOT DISCHARGED: SN carries no scope entry in the required-field or closed-vocabulary tables (its one entry there, a closed Status vocabulary, is read by the always-on integrity check)"** | **new** `tests/test_trace_rules.py::test_the_needs_tier_has_only_its_status_vocabulary` (the needs tier has no required-field entry and one closed-vocabulary column, Status; no tier's table names a scope column; a need's out-of-vocabulary Status is an integrity finding) |
+| "no dict, checker branch or test in the shipped scripts names scope" | kept, "no table, checker branch or test" | the new test's tables half: the schema check's branches are its table entries, so no scope entry is no scope branch; that no shipped script holds a scope checker of another shape is an absence no test can enumerate (section 12.9) |
+| "and the whole-registry schema tier does not run over the needs registry at all" | kept verbatim | the new test (the strict schema run reports nothing for the need whose Status the integrity check refuses) |
+| "This row records the seam ...; a module or symbol implementing scope-checking does not exist to cite" | kept verbatim | (the row's argument) |
+| rationale | kept, code names reworded | (argument) |
+
+**TC-189, amended beyond ruling 9's letter** (section 12.9): it must state the
+new test's clauses, and once amended its whole text is judged. Its accepted
+method was false in two places its own tests show: "(IF today, since no SN
+entry exists yet)" (the needs tier has had its Status entry since 2026-08-17,
+and the out-of-vocabulary test drives the requirement tier, not the interface
+tier) and "gated only under --strict and never by the bare read" (its test
+asserts exit 0 on a strict run: the interface tier's required columns are
+advisory at every gate). Both are now what the tests drive. *Row rule 3:*
+SR-164 asks scope checked; the row still says it is not, and why.
+
+### 12.7 The rows a sitting might return (ruling 7)
+
+- **LLR-172** (SR-165; TC-166) — detail; TC-166 method. **MEANING (narrowing):**
+  "the one home that already reads docs/requirements/components.toml and
+  already emits CMP findings, ... rather than adding a second reader" now reads
+  "which already reads docs/requirements/components.toml and already emits CMP
+  findings, ... so those rules have that one home rather than a second reader
+  of the same registry": many modules read the component registry, and the
+  one home is the derivation-record rules'. **New**
+  `tests/test_trajectory_arch.py::test_the_derivation_record_rules_have_one_home`
+  (defined once, in the component conformance pass; the architecture pass binds
+  that pass's functions); TC-166 gains case (j) stating it.
+- **LLR-206** (SR-183; TC-202, TC-203) — detail. **MEANING (narrowing):** "prints
+  the three sanctioned remedies on a finding" now "on a growth finding", which
+  is exactly what the command does (an improvement finding says to re-stamp
+  downward or delete the row). Driven by
+  `tests/test_check_complexity_cli.py::test_a_growth_finding_names_the_three_sanctioned_remedies`;
+  TC-203 already states the growth reading, so no case moves.
+- **LLR-201** (SR-157; TC-197) — title: "Checker cross-row coherence module below
+  its engine" now "The checker's cross-row rules, in one module below its
+  engine" (row rule 1: the old title named the module by its stem). A
+  clarity change, no meaning moved.
+- **LLR-373's** identity pin: accepted as built.
+
+### 12.8 TC-166 and the base-tree items (rulings 8 and 9)
+
+TC-166's amendment closing WI-1018 B9's test-case half: accepted; the
+coordinator narrows WI-1018 at F-8's close. The duplicate census's 3/3/37
+against the stamped 2/2/32, the unused import and TC-439 stay in section 10;
+TC-189 is the exception section 12.6 explains.
+
+### 12.9 Found while applying, for the coordinator
+
+1. **TC-189 is amended against ruling 9's letter.** Ruling 6 makes LLR-194 state
+   a clause only a new test drives, so TC-189 must state it (the brief's
+   rule); a re-acceptance is per row, so its two false sentences are corrected
+   to its tests under the rulings' principle rather than left for the sitting
+   to return. Revert to a TC-189 carrying only the added sentence if the
+   coordinator prefers the letter.
+2. **Two absences in LLR-194 are bounded, not enumerated:** "no ... checker
+   branch or test in the shipped scripts names scope" is driven for the schema
+   mechanism (no table names a scope column) but not for a scope checker of
+   any other shape, which no test can list. The sitting reads it as the row's
+   NOT DISCHARGED argument.
+3. **LLR-204's five classes are the sibling checker's, not this row's case's.**
+   They sit in the row's argument for why the parent did not come this way;
+   TC-200 cannot claim them (its expected excludes SR-163's join), and TC-204
+   and TC-718 drive them under LLR-276.
+4. **The shipped process settings template still says the back-link step runs
+   "from DevStg-Tests on"** (its comment beside the dial), and the back-link
+   command-line test's docstring repeats it. Both are code comments, not rows;
+   the template is a shipped file outside this slice. A later row should
+   correct them with the harness test's own account.
+5. **One existing test that was to drive LLR-147's per-phase clause did not**:
+   `test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases` passes with the
+   per-phase scope removed (both its phases cite one need). It stays tagged,
+   and the new test drives the clause.
+6. **One breakage is a block, not a line**: the absent-input tag's proof
+   replaces the fingerprint's per-input fold (present and absent) with nothing,
+   since any fold of a present file's content already moves on absence.
+
+### 12.10 The breakage runs for the rulings
+
+Each new or newly tagged test, one byte-exact replace, one node, restored (the
+broken files' `git status` empty after each):
+
+| Row | Breakage (one replace in the kit, restored) | Test | First failing line | Result |
+|---|---|---|---|---|
+| LLR-135 | the paraphrase advisory joined to the strict exit | `test_the_paraphrase_advisory_never_gates` | `AssertionError: assert 1 == 0` | 1 failed in 0.39s |
+| LLR-135 | the parent's words as the denominator | `test_the_overlap_is_the_childs_share_of_its_long_words` | `AssertionError: assert []` | 1 failed in 0.43s |
+| LLR-135 | words compared as written, not lowercased | `test_the_overlap_is_the_childs_share_of_its_long_words` | `AssertionError: assert []` | 1 failed in 0.34s |
+| LLR-135 | a word of any length counted | `test_the_overlap_is_the_childs_share_of_its_long_words` | `AssertionError: assert not ['LLR LLR-103 Detail mostly re-words SR-103 — a child adds detail (module, mecha...` | 1 failed in 0.32s |
+| LLR-135 | an underscore splits a word | `test_the_overlap_is_the_childs_share_of_its_long_words` | `AssertionError: assert not ['LLR LLR-104 Detail mostly re-words SR-104 — a child adds detail (module, mecha...` | 1 failed in 0.33s |
+| LLR-135 | the advisory left out of the console and report | `test_a_paraphrase_prints_a_warning_and_a_report_line_and_keeps_the_exit` | `assert False` | 1 failed in 7.88s |
+| LLR-147 | the orphan listing's step selected from DevStg-Tests | `test_the_orphan_listing_gates_from_the_implementation_rung` | `AssertionError: assert 'DevStg-Tests' == 'DevStg-Impl'` | 1 failed in 0.37s |
+| LLR-147 | the stage rules wrap the cited-set reader | `test_the_coverage_rung_and_the_orphan_listing_read_one_cited_set` | `AssertionError: assert <function <lambda> at 0x0000015E411F5F80> is <function sn_cited_ids at 0x0000015E412...` | 1 failed in 5.45s |
+| LLR-147 | the per-phase call scoped to its own rows | `test_phases_answering_their_own_needs_read_no_need_uncovered` | `assert 'DevStg-Needs' not in dict_values(['DevStg-Needs', 'DevStg-Needs'])` | 1 failed in 6.78s |
+| LLR-169 | every file read whatever its suffix | `test_a_file_off_the_text_suffixes_is_not_read` | `assert ['docs/blob.b...docs/live.md'] == ['docs/live.md']` | 1 failed in 0.45s |
+| LLR-169 | one finding per tag | `test_a_line_naming_several_tags_is_one_finding` | `ValueError: too many values to unpack (expected 1)` | 1 failed in 0.26s |
+| LLR-169 | the step never promoted | `test_the_harness_runs_the_step_at_every_rung_strict_from_impl` | `assert ('--strict' in ['D:\\ai-template-wt-wi1028\\.venv\\Scripts\\python.exe', 'D:\\ai-template-wt-wi1028\...` | 1 failed in 0.29s |
+| LLR-172 | a second home for the derivation-record rules | `test_the_derivation_record_rules_have_one_home` | `assert ['arch_compon...'schedule.py'] == ['arch_components.py']` | 1 failed in 0.44s |
+| LLR-185 | the sentinel admitted as a headline (tagged) | `test_the_sentinel_is_refused_as_a_HEADLINE_but_legal_per_phase` | `Failed: DID NOT RAISE ValueError` | 1 failed in 0.32s |
+| LLR-185 | the fold a max (tagged) | `test_the_fold_is_a_MIN_over_the_phases_that_earned_something` | `AssertionError: assert 'DevStg-Impl' == 'DevStg-LLReqs'` | 1 failed in 0.33s |
+| LLR-185 | no floor (tagged) | `test_a_reading_below_the_floor_is_floored_and_SAYS_SO` | `AssertionError: assert ('DevStg-Needs', False) == ('DevStg-Reqs', True)` | 1 failed in 0.32s |
+| LLR-185 | the fingerprint field not parsed back (tagged) | `test_render_parse_round_trips_every_compared_field` | `assert 'fingerprint' in {'stage': 'DevStg-Tests', 'stage-ord': 5, 'stage-of': 8, 'floored': False, ...}` | 1 failed in 0.38s |
+| LLR-185 | one carrier per input (tagged) | `test_the_declared_input_set_is_stated_once_and_resolves_by_carrier` | `AttributeError: 'NoneType' object has no attribute 'name'` | 1 failed in 0.35s |
+| LLR-185 | an input's presence or absence not folded (tagged) | `test_an_ABSENT_input_is_a_fingerprint_VALUE_not_a_gap` | `AssertionError: assert 'sha256:e4f2f2a530c8f754f2140fa48aef2d499435420c01f00a9fedcebf4c0c3e2b8e' != 'sha256...` | 1 failed in 0.34s |
+| LLR-185 | content not digested (tagged) | `test_content_still_moves_the_fingerprint` | `AssertionError: assert 'sha256:446582450f03c8fdfb066654a4788841f5da98c50c8e4c8134dcc0d80f521e8b' != 'sha256...` | 1 failed in 0.38s |
+| LLR-185 | a hand-edited record not refused (tagged) | `test_a_hand_edited_record_RAISES_rather_than_healing_silently` | `Failed: DID NOT RAISE ValueError` | 1 failed in 0.35s |
+| LLR-185 | the carrier imports a sibling (tagged) | `test_the_module_imports_no_sibling` | `assert not ({'hashlib', 'pathlib', 're', 'spine_carrier', 'subprocess', 'sys'} & {'absolute_terms', 'accept...` | 1 failed in 0.34s |
+| LLR-185 | the process settings made an input (tagged) | `test_process_toml_is_NOT_an_input` | `AssertionError: assert 'sha256:21b62...4bae42c7475dd' == 'sha256:3197e...5a6ea6dd50840'` | 1 failed in 0.34s |
+| LLR-185 | the harness reads the record around the one reader | `test_every_reader_of_the_current_stage_calls_the_one_reader` | `assert '.read_stage(' in '#!/usr/bin/env python3\n"""The check harness — one command that runs every qualit...` | 1 failed in 0.38s |
+| LLR-194 | a need's Status vocabulary not checked | `test_the_needs_tier_has_only_its_status_vocabulary` | `assert []` | 1 failed in 0.39s |
+| LLR-194 | the strict schema run reads the needs | `test_the_needs_tier_has_only_its_status_vocabulary` | `KeyError: 'SN'` | 1 failed in 0.57s |
+| LLR-194 | a scope column in the needs tier's table | `test_the_needs_tier_has_only_its_status_vocabulary` | `AssertionError: assert {'Scope', 'Status'} == {'Status'}` | 1 failed in 0.35s |
+| LLR-197 | the converter wraps the emitter (tagged) | `test_the_toml_emitter_is_one_home` | `AssertionError: assert <function <lambda> at 0x000001E86A1D5F80> is <function toml_value at 0x000001E8685A9...` | 1 failed in 0.41s |
+| LLR-197 | the release generator wraps the placeholder test (tagged) | `test_the_cell_shape_rules_are_one_home` | `AssertionError: assert <function <lambda> at 0x000002627E645440> is <function is_example at 0x000002627D983...` | 1 failed in 0.46s |
+| LLR-197 | the vocabulary imports a script sibling (tagged) | `test_bootstrap_imports_only_the_common_package` | `assert not ({'trace'} & ({'absolute_terms', 'acceptance_record', 'adjudicate_act', 'adjudicate_brief', 'ado...` | 1 failed in 0.46s |
+| LLR-197 | a control character left unescaped (tagged) | `test_the_toml_emitter_escapes_what_tomllib_must_read_back` | `tomllib.TOMLDecodeError: Illegal character '\x07' (at line 1, column 10)` | 1 failed in 0.32s |
+| LLR-197 | the vocabulary off the shared-kernel list | `test_the_row_vocabulary_is_a_declared_shared_kernel_module` | `assert 'scripts/kitlib/spine' in {'scripts/kitlib': 'WI-448/OI-48(d): the package root; a bare 'import kitl...` | 1 failed in 0.43s |
+| LLR-204 | the back-link step selected from DevStg-Tests (tagged) | `test_backlink_coverage_step_is_wired_at_the_right_stages` | `assert 'DevStg-Tests' == 'DevStg-Impl'` | 1 failed in 0.32s |
+| LLR-204 | a zero dial not report-only (tagged) | `test_the_report_is_vacuous_without_llr_rows_and_gates_only_above_the_dial` | `IndexError: list index out of range` | 1 failed in 0.36s |
+| LLR-204 | the kit ships a nonzero dial | `test_the_kit_ships_the_dial_at_zero` | `assert 50 == 0` | 1 failed in 0.35s |
+<!-- fig: cmd="python D:/rt1028/s3/breakage.py D:/rt1028/s3/break_R.json (a scratch runner outside the repository): one byte-exact replace per row, one pytest node, restore" rev="679c25078" -->
+
+### 12.11 The runs, the standing list, the sitting's size and the acts owed
+
+`-n 6`, `--basetemp` under `D:/rt1028/s3/`, at `679c25078`'s tree:
+
+- Every module holding the tests of each touched case (TC-128, TC-141,
+  TC-163, TC-166, TC-180, TC-189, TC-193, TC-200 and the cases of LLR-172,
+  LLR-201 and LLR-206), every module a test was added to or tagged in, and the
+  four whole-tree modules (import layers, the size and complexity ratchets,
+  dogfood sync); 22 modules: `955 passed, 3 skipped in 399.00s (0:06:39)`.
+- Fourteen new tests and seventeen newly tagged existing tests (the commit
+  message's "twenty" for each is loose; these are the counts), each proved by
+  one breakage: 35 runs, every one `1 failed` (section 12.10).
+- `trace.py --root . --strict`: exit 0, `WARNING (advisory): ... +316 more
+  no-code advisory(ies) in the report (326 in all)`, `Traceability: SN=31
+  SR=141 LLR=388 TC=466 orphans=0 integrity=0 verified-mechanized=134
+  verified-demonstrated=7 verified-vouched=0 budgets=4 budget-findings=0
+  components=4 component-findings=0 interfaces=241 interface-findings=0
+  ac-advisories=1 paraphrase-advisories=1`; `check_trajectory.py --root .
+  --strict`: exit 0, `check_trajectory: clean (1104 work item(s), 980 done
+  (89%), 37 cancelled, graph acyclic).`; the hook's `row-text-no-code` step
+  `ok` on `679c25078`.
+- `check_docs.py --root .`: `check_docs: OK - 3850 doc(s), 3903 intra-repo
+  link(s), 0 broken.` (with this section
+  in the tree).
+- `run_menu.py smoke`, once, at `679c25078`: exit 0; `... (326 in all)`; the
+  same traceability and trajectory lines; `check_docs: OK - 3850 doc(s), 3903
+  intra-repo link(s), 0 broken.`; `check_resync: OK, no shipped path changed
+  (base 76037cb7699a17c91bfa383571e3c1b0972fef81)`; the tier `4316 passed, 3
+  skipped, 15 warnings in 136.10s (0:02:16)` (membership 4319, under
+  `max-tests = 4405`: no re-stamp) and the report-only CPU line (`smoke
+  budget: CPU 881.3 s vs 540 s cpu-seconds; wall 136.9 s vs 600 s
+  wall-seconds; meter windows-job; 24 logical CPUs -> OVER`), which the checks
+  do not fail on.
+<!-- fig: cmd="python -m pytest -q -n 6 <the 22 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; run_menu.py smoke" rev="679c25078" -->
+<!-- fig: cmd="python D:/rt1028/s1/standing.py project-trajectory/scripts .; amendment_brief.amendment_values('.', {'Adjudicates': <the 34 design rows and 31 cases>}), each value's length" rev="679c25078" -->
+
+**Standing list:** 464 tokens over 121 design rows at the base, 361 over 94 at
+section 8, **326 over 87 now** (the seven corrected rows' 35 tokens gone;
+LLR-187's three stay, WI-1105's).
+
+**The sitting's size:** the amendment brief's assembler over this tree, for
+the 34 design rows and 31 cases below: 188,074 characters of evidence (the
+rows' before and after 176,188, the tier questions 8,243, the identity lines
+2,893), with the 14,709-character template about **203K**, under the 400K
+ceiling. `docs/ratify/CURRENT.md` lists **22 chains**, all "waiting for
+automated adjudication": SR-006, SR-049, SR-138, SR-139, SR-140, SR-147,
+SR-149, SR-150, SR-157, SR-158, SR-159, SR-161, SR-163, SR-164, SR-165, SR-166,
+SR-169, SR-170, SR-181, SR-182, SR-183 and SR-226.
+
+**Acts owed, replacing section 11's lists** (each `Accepted`, text only, its
+re-acceptance owed to automated adjudication; evidence cells are traced):
+
+- design rows (34): LLR-003, LLR-049, LLR-097, LLR-134, LLR-135, LLR-141,
+  LLR-156, LLR-169, LLR-170, LLR-179, LLR-202, LLR-204, LLR-206, LLR-209,
+  LLR-260, LLR-272, LLR-275, LLR-277, LLR-287, LLR-374, LLR-382, LLR-383 and
+  LLR-387 (`detail`); LLR-172, LLR-181, LLR-184, LLR-185, LLR-194, LLR-195,
+  LLR-197, LLR-302 and LLR-373 (`detail`, `rationale`); LLR-201 (`title`,
+  `detail`, `rationale`); LLR-147 (`title`, `detail`, `rationale`);
+- test cases (31): TC-003, TC-049, TC-127, TC-128, TC-141, TC-152, TC-174,
+  TC-176, TC-179, TC-180, TC-189, TC-190, TC-193, TC-197, TC-198, TC-200,
+  TC-202, TC-203 and TC-207 (`method`); TC-100, TC-163, TC-164, TC-166,
+  TC-270, TC-272, TC-435, TC-436, TC-438, TC-440 and TC-447 (`method`,
+  `expected`); TC-300 (`method`, `expected`, `parameters`).
+
+No SR, no id, no status moved; no snapshot taken.
