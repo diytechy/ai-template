@@ -120,10 +120,14 @@ def test_a_malformed_entry_is_a_finding_and_is_left_out():
         ("", "docs/x"),
         ("x.template", 5),
         ("y.template", "docs/y", 12),
+        ("w.template", "docs/w", "not an id", "boundary"),
         ("z.template", "docs/z", None, "boundary"),
+        ("v.template", "docs/v", "SR-404", "boundary"),
     ]
     entries, findings = manifest.parse_mapping(rows)
-    assert [e.dst for e in entries] == ["docs/z"]
+    # A reference that is an id but resolves to nothing is the checker's
+    # warn-class unresolved reference, never a malformed entry.
+    assert [e.dst for e in entries] == ["docs/z", "docs/v"]
     assert [where for _cls, where, _detail in findings] == [
         "entry 1",
         "entry 2",
@@ -131,9 +135,10 @@ def test_a_malformed_entry_is_a_finding_and_is_left_out():
         "entry 4",
         "entry 5",
         "entry 6",
+        "entry 7",
     ]
     assert {cls for cls, _w, _d in findings} == {"malformed_entry"}
-    assert manifest.boundary_destinations(rows) == frozenset({"docs/z"})
+    assert manifest.boundary_destinations(rows) == frozenset({"docs/z", "docs/v"})
 
 
 def test_the_checker_gates_a_malformed_entry():

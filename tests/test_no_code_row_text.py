@@ -371,6 +371,35 @@ def test_the_standing_view_reads_the_working_tree(tmp_path):
     assert _kinds(found, "LLR") == [("name", "run_scan"), ("source", "engine.py")]
 
 
+def test_the_declared_source_root_reads_as_a_repository_relative_path(tmp_path):
+    """Implements: TC-716, TC-717"""
+    for raw, src in (
+        ("scripts", "scripts"),
+        ("./scripts", "scripts"),
+        ("scripts/", "scripts"),
+        (".\\scripts\\", "scripts"),
+        (".", ""),
+        ("./", ""),
+    ):
+        assert row_text_gate.source_root(raw) == src, raw
+    # The repository root holds every file but a hidden or cache one.
+    assert row_text_gate._under("engine.py", "")
+    assert row_text_gate._under("scripts/engine.py", "")
+    assert not row_text_gate._under(".github/check.yml", "")
+    assert not row_text_gate._under("scripts/__pycache__/engine.pyc", "scripts")
+    # The standing view reads the same tree whichever way the root is spelled.
+    for stack in ("[paths]\nsrc = ./scripts\n", "[paths]\nsrc = scripts/\n"):
+        _tree(tmp_path, stack)
+        assert _kinds(_standing(tmp_path), "SR") == [
+            ("boundary", "docs/stack.ini"),
+            ("name", "run_scan"),
+            ("source", "engine.py"),
+        ], stack
+    _tree(tmp_path, "[paths]\nsrc = .\n")
+    assert ("name", "run_scan") in _kinds(_standing(tmp_path), "SR")
+    assert ("source", "engine.py") in _kinds(_standing(tmp_path), "SR")
+
+
 def test_each_opt_out_stands_down_only_what_it_names(tmp_path):
     """Implements: TC-717"""
     _tree(tmp_path)

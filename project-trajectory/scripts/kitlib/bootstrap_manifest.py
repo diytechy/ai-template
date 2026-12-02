@@ -15,6 +15,7 @@ and the entries the reader refuses through `manifest_findings`; this module
 performs no I/O and imports no command-layer sibling.
 """
 
+import re
 from collections import namedtuple
 
 # (source relative to KIT, destination relative to --dest[, requirement
@@ -942,6 +943,10 @@ FILE_CLASSES = frozenset({BOUNDARY})
 MappingEntry = namedtuple("MappingEntry", "src dst ref file_class")
 
 FINDING_CLASS = "malformed_entry"
+# A requirement reference's shape: a registry id (`SR-163`). Whether it resolves
+# to a live requirement reaching a live need is the purpose checker's warn-class
+# question, not the reader's.
+_ID_RE = re.compile(r"[A-Z]+-\d+")
 
 
 def _entry_problem(row):
@@ -956,7 +961,7 @@ def _entry_problem(row):
     if not all(isinstance(p, str) and p.strip() for p in row[:2]):
         return "needs a source and a destination, each a non-empty path"
     ref = row[2] if len(row) > 2 else None
-    if ref is not None and not (isinstance(ref, str) and ref.strip()):
+    if ref is not None and not (isinstance(ref, str) and _ID_RE.fullmatch(ref)):
         return "carries a requirement reference that is not an id"
     return None
 

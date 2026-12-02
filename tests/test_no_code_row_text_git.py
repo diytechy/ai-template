@@ -163,7 +163,20 @@ def test_a_blob_or_a_commit_git_cannot_read_is_a_refusal_naming_it(
 
     monkeypatch.setattr(row_text_gate._kitgit, "git_bytes", no_batch)
     assert row_text_gate.staged_lines(root) == [
-        "the index: its source files cannot be read"
+        "the index: scripts/engine.py cannot be read; its row text was not judged"
+    ]
+    monkeypatch.undo()
+    # One blob among several git cannot read: the refusal names that blob.
+    _stage(root, {"scripts/a.py": "A = 1\n", "scripts/b.py": "B = 2\n"})
+
+    def one_missing(root, args, stdin=None):
+        if args[0] == "cat-file":
+            stdin = stdin.replace(b":scripts/b.py", b":scripts/gone.py")
+        return real(root, args, stdin=stdin)
+
+    monkeypatch.setattr(row_text_gate._kitgit, "git_bytes", one_missing)
+    assert row_text_gate.staged_lines(root) == [
+        "the index: scripts/b.py cannot be read; its row text was not judged"
     ]
     monkeypatch.undo()
     # A commit whose object git cannot read is refused by name, never a root.
@@ -249,6 +262,17 @@ def test_an_absent_source_root_judges_the_boundary_class_alone(tmp_path):
     _stage(root, {SR: '[requirement.SR-001]\nrationale = "set in docs/stack.ini"\n'})
     lines = row_text_gate.staged_lines(root)
     assert len(lines) == 1 and "'docs/stack.ini'" in lines[0], lines
+
+
+@pytest.mark.parametrize("src", ["./scripts", "scripts/", "."])
+def test_a_source_root_spelled_with_a_dot_or_a_slash_is_judged(tmp_path, src):
+    """Implements: TC-716"""
+    root = _repo(tmp_path)
+    _write(root, {"docs/stack.ini": "[paths]\nsrc = {}\n".format(src)})
+    _stage(root, {LLR: _design("uses run_scan in engine.py")})
+    lines = row_text_gate.staged_lines(root)
+    assert len(lines) == 2, lines
+    assert "'run_scan'" in lines[0] + lines[1] and "'engine.py'" in lines[0] + lines[1]
 
 
 def test_files_mode_reads_no_name_and_keeps_the_paths(tmp_path):

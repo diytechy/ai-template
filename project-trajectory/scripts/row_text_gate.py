@@ -43,8 +43,9 @@ Component: CMP-006
 
 import argparse
 import ast
+import os
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 try:
     import acceptance_record
@@ -58,6 +59,7 @@ try:
     )
     from kitlib import bootstrap_manifest as _kitmanifest
     from kitlib import git as _kitgit
+    from kitlib import spine as _kitspine
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import acceptance_record
@@ -71,6 +73,7 @@ except ImportError:  # pragma: no cover - in-process fallback
     )
     from kitlib import bootstrap_manifest as _kitmanifest
     from kitlib import git as _kitgit
+    from kitlib import spine as _kitspine
 
 STEP = "row-text-no-code"
 # The registry each judged tier lives in, with its id column.
@@ -102,19 +105,34 @@ def judged_tiers(root):
     return [t for t in REGISTRIES if t[0] not in off]
 
 
+def source_root(raw):
+    """The declared source root as a repository-relative path, the ONE reading
+    every reader here takes: a backslash read as a slash, a leading `./` and a
+    trailing slash dropped, and the repository root itself `""`.
+
+    Implements: SR-157, LLR-601, LLR-602
+    """
+    src = raw.strip().replace("\\", "/")
+    while src.startswith("./"):
+        src = src[2:]
+    src = src.rstrip("/")
+    return "" if src == "." else src
+
+
 def _scan_profile(root):
     """`(source root, files mode)` from the checkout's stack profile."""
     src, mode = _arch_scan_profile(Path(root))
-    return src.strip().replace("\\", "/").strip("/"), mode.strip() == "files"
+    return source_root(src), mode.strip() == "files"
 
 
 def _under(path, src):
-    """Whether `path` is a file the source root `src` holds: below it, with no
-    dot-led or cache directory between."""
-    if not src or not path.startswith(src + "/"):
+    """Whether `path` is a file the source root `src` (`""`: the repository
+    root) holds: below it, and hidden by no dot-led or cache part
+    (`kitlib.spine.hidden_rel`, the name reader's own rule)."""
+    if src and not path.startswith(src + "/"):
         return False
-    parts = path[len(src) + 1 :].split("/")
-    return not any(p.startswith(".") or p == "__pycache__" for p in parts[:-1])
+    rel = path[len(src) + 1 :] if src else path
+    return not _kitspine.hidden_rel(PurePosixPath(rel))
 
 
 def universe(files, rows, names):
@@ -141,12 +159,33 @@ def universe(files, rows, names):
 
 
 def _disk_files(root, src):
-    """The repository paths of the files under the source root on disk."""
-    base = Path(root) / src
-    if not src or not base.is_dir():
+    """The repository paths of the files under the source root on disk, a
+    hidden or cache directory never entered."""
+    root = Path(root)
+    base = root / src if src else root
+    if not base.is_dir():
         return []
-    rels = (p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file())
-    return sorted(r for r in rels if _under(r, src))
+    found = []
+    for here, dirs, names in os.walk(base):
+        dirs[:] = sorted(
+            d for d in dirs if not d.startswith(".") and d != "__pycache__"
+        )
+        rel = Path(here).relative_to(root).as_posix()
+        found += ["{}/{}".format(rel, n) if rel != "." else n for n in names]
+    return sorted(r for r in found if _under(r, src))
+
+
+def _disk_names(root, files):
+    """The names the Python files among `files` define, read from disk through
+    the one name reader."""
+    texts = []
+    for rel in files:
+        if rel.endswith(".py"):
+            try:
+                texts.append((Path(root) / rel).read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError):
+                continue
+    return gen_arch_map.defined_names_from_texts(texts)
 
 
 def standing_findings(root):
@@ -158,9 +197,7 @@ def standing_findings(root):
     root = Path(root)
     src, files_mode = _scan_profile(root)
     files = _disk_files(root, src)
-    names = None
-    if files and not files_mode:
-        names = gen_arch_map.defined_names([root / src])
+    names = _disk_names(root, files) if files and not files_mode else None
     tiers = [
         (label, spine_carrier.load(root / rel, col))
         for label, rel, col in judged_tiers(root)
@@ -217,20 +254,19 @@ def _changed(root, base, head):
 
 
 def _tree_files(root, ref, src):
-    """The files under the source root in the tree `ref` (None: the index), or
-    None when git cannot list them."""
-    if not src:
-        return []
+    """The files under the source root (`""`: the repository root) in the tree
+    `ref` (None: the index), or None when git cannot list them."""
     args = ["ls-files"] if ref is None else ["ls-tree", "-r", "--name-only", ref]
-    listed = _kitgit.git_paths(root, args + ["--", src])
+    listed = _kitgit.git_paths(root, args + ["--", src or "."])
     return None if listed is None else [p for p in listed if _under(p, src)]
 
 
 def _texts(root, ref, paths):
-    """`{path: text}` for each of `paths` in the tree `ref`, read in ONE `git
-    cat-file --batch`, or None when git cannot read every one of them."""
+    """`({path: text}, None)` for each of `paths` in the tree `ref`, read in ONE
+    `git cat-file --batch`; `(None, path)` naming the first of them git could
+    not read (the first of all when the batch itself failed)."""
     if not paths:
-        return {}
+        return {}, None
     feed = "".join(_prefix(ref) + p + "\n" for p in paths)
     out = _kitgit.git_bytes(
         root, ["cat-file", "--batch"], stdin=feed.encode("utf-8", "surrogateescape")
@@ -240,11 +276,11 @@ def _texts(root, ref, paths):
         end = out.find(b"\n", at) if out is not None else -1
         header = out[at:end].split() if end >= 0 else []
         if len(header) != 3 or header[1] != b"blob":
-            return None
+            return None, path
         size = int(header[2])
         texts[path] = out[end + 1 : end + 1 + size].decode("utf-8", "replace")
         at = end + 2 + size
-    return texts
+    return texts, None
 
 
 def _literal_mapping(text):
@@ -316,9 +352,10 @@ def _head_universe(root, head, files, label, files_mode):
     manifest = _manifest_path(files)
     wanted = [f for f in files if f.endswith(".py")] if not files_mode else []
     wanted += [manifest] if manifest and manifest not in wanted else []
-    texts = _texts(root, head, wanted)
-    if texts is None:
-        return None, None, None, "{}: its source files cannot be read".format(label)
+    texts, unread = _texts(root, head, wanted)
+    if unread:
+        refusal = "{}: {} cannot be read; its row text was not judged"
+        return None, None, None, refusal.format(label, unread)
     rows = None
     if manifest:
         rows = _literal_mapping(texts[manifest])
