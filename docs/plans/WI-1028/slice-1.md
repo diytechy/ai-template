@@ -632,3 +632,7 @@ broken.`; `check_resync: OK, 12 shipped path(s) changed; entry anchored at
 skipped, 15 warnings in 96.62s (0:01:36)` (membership 4288, under
 `max-tests = 4405`) and the report-only CPU line (`CPU 688.0 s vs 540 s`).
 <!-- fig: cmd="python -m pytest -q -n 6 <the 27 modules>; run_menu.py smoke" rev="61dd001ce" -->
+
+### 10.1 Review round 2
+
+Narrow, over `aff44c8ba..b085a357a`, with round 1's findings and the coordinator's rulings prepended: OpenAI Sol (low) and Gemini Neon (low) each `APPROVE findings=0`. The plan was written by the Antigravity CLI planner (Gemini Neon at high effort) and answered by the coordinator; the build was a Claude builder's.
