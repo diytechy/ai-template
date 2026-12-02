@@ -36,6 +36,7 @@ def _findings_by_class(findings):
 
 
 def test_mapping_entries_reads_pairs_and_triples_tolerantly():
+    """Implements: TC-718"""
     entries = bootstrap.mapping_entries()
     # every row normalizes to source, destination, reference and file class; a
     # bare pair yields ref None.
@@ -46,6 +47,7 @@ def test_mapping_entries_reads_pairs_and_triples_tolerantly():
 
 
 def test_mapping_entries_matches_the_raw_mapping_rows():
+    """Implements: TC-718"""
     # The reader adds no rows and drops none — it only normalizes arity.
     assert len(bootstrap.mapping_entries()) == len(bootstrap.MAPPING)
     for (src, dst, ref, file_class), row in zip(
@@ -62,6 +64,7 @@ manifest = load_script("bootstrap_manifest", SCRIPTS / "kitlib")
 
 
 def test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations():
+    """Implements: TC-718"""
     rows = [
         ("a.template", "docs/a"),
         ("b.template", "docs/b", "SR-900"),
@@ -81,6 +84,7 @@ def test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations(
 
 
 def test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file():
+    """Implements: TC-718"""
     rows = [
         ("a.template", "docs/a", None, "code"),
         ("b.template", "docs/b", None, "Boundary"),
@@ -108,6 +112,7 @@ def test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file():
 
 
 def test_a_malformed_entry_is_a_finding_and_is_left_out():
+    """Implements: TC-718"""
     rows = [
         ("only-one",),
         ("a", "b", None, "boundary", "extra"),
@@ -132,6 +137,7 @@ def test_a_malformed_entry_is_a_finding_and_is_left_out():
 
 
 def test_the_checker_gates_a_malformed_entry():
+    """Implements: TC-718"""
     policy = gen_arch_map.MAPPING_FINDING_POLICY
     assert policy["malformed_entry"] == "gate"
     planted = [("malformed_entry", "entry 3", "is not a tuple")]
@@ -161,6 +167,7 @@ _CODE_SHELL = {
 
 
 def test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_file():
+    """Implements: TC-718"""
     assert manifest.manifest_findings() == []
     for e in manifest.mapping_entries():
         code = (
@@ -189,6 +196,7 @@ def test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_
 
 
 def test_the_copy_pass_reads_the_inventory_through_its_reader(tmp_path, monkeypatch):
+    """Implements: TC-718"""
     # The scaffolder's copy pass is a consumer of the same reader: a malformed
     # entry is left out rather than crashing the pass, and an entry with an
     # unknown class still ships (the class decides naming, not delivery).

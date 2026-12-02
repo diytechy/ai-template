@@ -52,6 +52,7 @@ def _stage(root, files):
 
 
 def test_the_index_is_judged_against_head_and_only_its_additions_refused(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path, "uses run_scan")
     # A row edited for another reason keeps its inherited token unjudged.
     _stage(root, {LLR: _design("uses run_scan, reworded")})
@@ -65,6 +66,7 @@ def test_the_index_is_judged_against_head_and_only_its_additions_refused(tmp_pat
 
 
 def test_a_name_only_the_index_defines_is_code(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(
         root,
@@ -78,6 +80,7 @@ def test_a_name_only_the_index_defines_is_code(tmp_path):
 
 
 def test_a_merge_in_progress_is_judged_against_both_parents(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     fixture_git(root, "checkout", "-q", "-b", "side")
     _stage(root, {LLR: _design("the scan reads rows; uses run_scan")})
@@ -94,6 +97,7 @@ def test_a_merge_in_progress_is_judged_against_both_parents(tmp_path):
 
 
 def test_nothing_is_judged_before_the_first_commit_or_on_a_root_commit(tmp_path):
+    """Implements: TC-716"""
     root = tmp_path / "repo"
     root.mkdir()
     fixture_git(root, "init", "-q", "-b", "main")
@@ -105,11 +109,13 @@ def test_nothing_is_judged_before_the_first_commit_or_on_a_root_commit(tmp_path)
 
 
 def test_nothing_is_judged_off_git(tmp_path):
+    """Implements: TC-716"""
     _write(tmp_path, {"scripts/engine.py": ENGINE, LLR: _design("uses run_scan")})
     assert row_text_gate.staged_lines(tmp_path) == []
 
 
 def test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(root, {LLR: _design("uses run_scan")})
     fixture_commit(root, "lane adds a token past the hook")
@@ -122,6 +128,7 @@ def test_each_lane_commit_is_judged_and_the_rider_refuses_the_lane(tmp_path):
 
 
 def test_a_merge_commit_inherits_each_parents_tokens(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     fixture_git(root, "checkout", "-q", "-b", "side")
     _stage(root, {LLR: _design("uses run_scan")})
@@ -135,6 +142,7 @@ def test_a_merge_commit_inherits_each_parents_tokens(tmp_path):
 
 
 def test_a_change_list_git_cannot_produce_is_a_refusal_naming_it(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     lines = row_text_gate.judge(root, ["0" * 40], None)
     assert len(lines) == 1, lines
@@ -144,6 +152,7 @@ def test_a_change_list_git_cannot_produce_is_a_refusal_naming_it(tmp_path):
 def test_a_blob_or_a_commit_git_cannot_read_is_a_refusal_naming_it(
     tmp_path, monkeypatch
 ):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(root, {LLR: _design("uses the scan, reworded")})
     # The batch read of the judged tree's source files fails: a refusal.
@@ -163,6 +172,7 @@ def test_a_blob_or_a_commit_git_cannot_read_is_a_refusal_naming_it(
 
 
 def test_a_commit_side_registry_that_does_not_parse_is_a_refusal(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(root, {LLR: "[design.LLR-001\ntitle = broken\n"})
     lines = row_text_gate.staged_lines(root)
@@ -170,6 +180,7 @@ def test_a_commit_side_registry_that_does_not_parse_is_a_refusal(tmp_path):
 
 
 def test_a_parent_side_registry_that_does_not_parse_holds_no_row(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(root, {LLR: "[design.LLR-001\ntitle = broken\n"})
     fixture_commit(root, "a broken parent")
@@ -179,6 +190,7 @@ def test_a_parent_side_registry_that_does_not_parse_holds_no_row(tmp_path):
 
 
 def test_the_trees_own_inventory_decides_the_boundary_class(tmp_path):
+    """Implements: TC-716"""
     manifest = (
         "MAPPING = [\n"
         '    ("stack.ini.template", "docs/stack.ini", None, "boundary"),\n'
@@ -205,6 +217,7 @@ def test_the_trees_own_inventory_decides_the_boundary_class(tmp_path):
 
 
 def test_the_checkouts_opt_outs_stand_down_their_tiers(tmp_path):
+    """Implements: TC-716"""
     ifs = "docs/requirements/interfaces.toml"
     root = _repo(tmp_path, extra={ifs: '[interface.IF-001]\nowner = "CMP-001"\n'})
     _stage(root, {ifs: '[interface.IF-001]\nowner = "CMP-001"\nnotes = "run_scan"\n'})
@@ -228,6 +241,7 @@ def test_the_checkouts_opt_outs_stand_down_their_tiers(tmp_path):
 
 
 def test_an_absent_source_root_judges_the_boundary_class_alone(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _write(root, {"docs/stack.ini": "[paths]\nsrc = nowhere\n"})
     _stage(root, {SR: '[requirement.SR-001]\nrationale = "run_scan, engine.py"\n'})
@@ -238,6 +252,7 @@ def test_an_absent_source_root_judges_the_boundary_class_alone(tmp_path):
 
 
 def test_files_mode_reads_no_name_and_keeps_the_paths(tmp_path):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _write(
         root, {"docs/stack.ini": "[paths]\nsrc = scripts\n[arch-map]\nmode = files\n"}
@@ -251,6 +266,7 @@ def test_files_mode_reads_no_name_and_keeps_the_paths(tmp_path):
 def test_the_hook_step_fails_the_commit_on_each_line_and_passes_a_clean_one(
     tmp_path, dirty
 ):
+    """Implements: TC-716"""
     root = _repo(tmp_path)
     _stage(root, {LLR: _design("uses run_scan" if dirty else "reads the rows")})
     proc = run_py([SCRIPTS / "row_text_gate.py", "--staged"], root)

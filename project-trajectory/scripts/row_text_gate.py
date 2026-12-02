@@ -91,7 +91,7 @@ def judged_tiers(root):
     interfaces-check opt-out and the component tier under its components-check
     opt-out.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601, LLR-602
     """
     root = Path(root)
     off = set()
@@ -125,7 +125,7 @@ def universe(files, rows, names):
     destinations. An entry with no class or an invalid one is not a boundary
     file (the inventory reader's ruling).
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601, LLR-602
     """
     entries = _kitmanifest.mapping_entries(rows)
     boundary = [e for e in entries if e.file_class == _kitmanifest.BOUNDARY]
@@ -153,7 +153,7 @@ def standing_findings(root):
     """`trace_text.no_code_findings` over the working tree's rows, under the
     checkout's opt-outs, its source root and the running kit's inventory.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     root = Path(root)
     src, files_mode = _scan_profile(root)
@@ -171,7 +171,7 @@ def standing_findings(root):
 def standing_lines(root):
     """The standing view's warn-only lines.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     return [trace_text.no_code_advisory(f) for f in standing_findings(root)]
 
@@ -179,7 +179,7 @@ def standing_lines(root):
 def console_lines(lines, shown=SHOWN):
     """The first `shown` advisory lines and one line counting the rest.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     if len(lines) <= shown:
         return list(lines)
@@ -193,7 +193,7 @@ def console_lines(lines, shown=SHOWN):
 def report_lines(lines):
     """The report's section: its heading, then every advisory line.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     body = ["- " + ln for ln in lines] or [
         "None. No requirement or architecture row names code."
@@ -376,7 +376,7 @@ def judge(root, bases, head):
     judged registry, or its own inventory, against every base: a tree equal to
     one parent there adds nothing.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     root = Path(root)
     label = "the index" if head is None else "commit {}".format(head[:10])
@@ -412,7 +412,7 @@ def staged_lines(root):
     MERGE_HEAD during a merge. Off git, or before the first commit, nothing is
     judged.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     if _kitgit.git_out(root, ["rev-parse", "--is-inside-work-tree"]) is None:
         return []
@@ -427,7 +427,7 @@ def commit_lines(root, rev):
     root commit is not judged, and a commit or parent git cannot read is a
     refusal naming it.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     parents, unread = acceptance_record._commit_parents(
         root, rev, "it adds code to a requirement or architecture row"
@@ -441,7 +441,7 @@ def main(argv=None):
     """`--staged`: the commit hook's step. Each refusal prints as a FAIL and the
     step exits 1; with none it prints ok and exits 0.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     ap = argparse.ArgumentParser(
         description="The no-code row-text check (WI-1028): refuse a token the "

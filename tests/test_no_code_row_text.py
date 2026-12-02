@@ -56,6 +56,7 @@ def _found(label, text, universe=U, rid=None):
 
 
 def test_the_rule_judges_the_five_tiers_text_cells():
+    """Implements: TC-716, TC-717"""
     assert [t[0] for t in trace_text.NO_CODE_COLS] == ["SN", "SR", "LLR", "IF", "CMP"]
     cols = {label: cells for label, _key, cells in trace_text.NO_CODE_COLS}
     assert cols["SN"] == ("Need", "Why", "Acceptance")
@@ -72,6 +73,7 @@ def test_the_rule_judges_the_five_tiers_text_cells():
 
 
 def test_a_source_file_that_is_not_a_boundary_file_is_refused_in_every_tier():
+    """Implements: TC-716, TC-717"""
     text = "reads src/pkg/engine.py, pkg/kitlib/spine.py and engine.py."
     for label in TIERS:
         assert sorted(_found(label, text)) == [
@@ -82,6 +84,7 @@ def test_a_source_file_that_is_not_a_boundary_file_is_refused_in_every_tier():
 
 
 def test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape():
+    """Implements: TC-716, TC-717"""
     cases = {
         "the `fetch` step": ("fetch", "backticked"),
         "the `pkg.engine` module": ("engine", "backticked"),
@@ -106,6 +109,7 @@ def test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape()
 
 
 def test_a_slash_joined_list_of_names_is_code_and_a_glued_name_in_a_phrase_is_not():
+    """Implements: TC-716, TC-717"""
     assert _found("LLR", "reuses run_scan/RowLoader") == [
         ("name", "run_scan"),
         ("name", "RowLoader"),
@@ -126,6 +130,7 @@ NAMES_TEXT = (
 
 
 def test_the_name_reader_reads_a_trees_texts_as_it_reads_files(tmp_path):
+    """Implements: TC-716"""
     # Module- and class-level `def`, `async def` and `class`, and module-level
     # bindings (unpacked and annotated); not a nested function, not a
     # class-level assignment; a text that does not parse defines nothing.
@@ -139,6 +144,7 @@ def test_the_name_reader_reads_a_trees_texts_as_it_reads_files(tmp_path):
 
 
 def test_text_outside_the_three_classes_is_admitted():
+    """Implements: TC-716, TC-717"""
     admitted = (
         "the engine scans the tree",  # a defined name, bare and lowercase
         "DERIVED and LIMIT rows",  # all capitals, no internal capital
@@ -155,6 +161,7 @@ def test_text_outside_the_three_classes_is_admitted():
 
 
 def test_a_boundary_file_is_refused_except_in_a_design_row():
+    """Implements: TC-716, TC-717"""
     text = (
         "set in docs/stack.ini, stack.ini, interfaces.toml, run.cmd, id-watermark, "
         "docs/stage and README.md"
@@ -177,6 +184,7 @@ def test_a_boundary_file_is_refused_except_in_a_design_row():
 
 
 def test_pointer_cells_and_example_rows_are_not_judged():
+    """Implements: TC-716, TC-717"""
     found = trace_text.no_code_findings(
         [
             ("SN", [{"SN-ID": "SN-001", "Source": "src/pkg/engine.py"}]),
@@ -190,6 +198,7 @@ def test_pointer_cells_and_example_rows_are_not_judged():
 
 
 def test_no_names_and_no_sources_judge_only_the_boundary_class():
+    """Implements: TC-716, TC-717"""
     # Files mode reads no defined names; an absent source root no source file.
     files_mode = U._replace(names=None)
     assert _found("SR", "run_scan and engine.py", files_mode) == [
@@ -218,6 +227,7 @@ def _added(bases, head):
 
 
 def test_only_a_token_the_commit_adds_is_refused():
+    """Implements: TC-716"""
     # An inherited token is never judged; a second occurrence is an addition.
     assert _added([("uses run_scan",)], ("uses run_scan, rewritten",)) == []
     assert _added([("uses run_scan",)], ("uses run_scan and run_scan",)) == [
@@ -239,11 +249,13 @@ def test_only_a_token_the_commit_adds_is_refused():
 
 
 def test_the_standing_view_reports_each_distinct_token_once():
+    """Implements: TC-717"""
     text = "run_scan reads engine.py; engine.py feeds run_scan( again"
     assert sorted(_found("SR", text)) == [("name", "run_scan"), ("source", "engine.py")]
 
 
 def test_each_line_names_the_row_cell_token_and_what_it_is():
+    """Implements: TC-716, TC-717"""
     finding = (
         "SR",
         "SR-001",
@@ -272,6 +284,7 @@ FILES = ["kit/scripts/engine.py", "kit/scripts/run.template.cmd"]
 
 
 def test_the_universe_takes_the_boundary_class_from_the_inventory():
+    """Implements: TC-716"""
     universe = row_text_gate.universe(FILES, ROWS, frozenset({"run_scan"}))
     assert universe.sources == frozenset({"kit/scripts/engine.py"})
     assert universe.boundary == frozenset({"run.cmd", "docs/stack.ini"})
@@ -279,7 +292,10 @@ def test_the_universe_takes_the_boundary_class_from_the_inventory():
 
 
 def test_an_entry_with_no_class_or_an_invalid_one_is_not_a_boundary_file():
-    """The Trust ruling, shared by every consumer of the inventory's reader."""
+    """The Trust ruling, shared by every consumer of the inventory's reader.
+
+    Implements: TC-716
+    """
     for cls in (None, "Boundary", "code"):
         rows = [(ROWS[0][0], ROWS[0][1], None, cls)] + ROWS[1:]
         universe = row_text_gate.universe(FILES, rows, frozenset())
@@ -343,6 +359,7 @@ def _kinds(found, label):
 
 
 def test_the_standing_view_reads_the_working_tree(tmp_path):
+    """Implements: TC-717"""
     _tree(tmp_path)
     found = _standing(tmp_path)
     for label in ("SN", "SR", "IF", "CMP"):
@@ -355,6 +372,7 @@ def test_the_standing_view_reads_the_working_tree(tmp_path):
 
 
 def test_each_opt_out_stands_down_only_what_it_names(tmp_path):
+    """Implements: TC-717"""
     _tree(tmp_path)
     _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
     found = _standing(tmp_path)
@@ -378,6 +396,7 @@ def test_each_opt_out_stands_down_only_what_it_names(tmp_path):
 
 
 def test_the_step_rides_the_commit_hooks_floor_and_the_rider_the_merge_slot():
+    """Implements: TC-716"""
     hook = (KIT / "hooks" / "pre-commit").read_text(encoding="utf-8")
     floor = next(ln for ln in hook.splitlines() if "--run-steps" in ln and "$PY" in ln)
     assert "row-text-no-code" in floor.split("--run-steps", 1)[1].split()[0].split(",")
@@ -390,6 +409,7 @@ def test_the_step_rides_the_commit_hooks_floor_and_the_rider_the_merge_slot():
 
 
 def test_the_console_prints_ten_lines_and_counts_the_rest():
+    """Implements: TC-717"""
     lines = ["line {}".format(i) for i in range(12)]
     assert row_text_gate.console_lines(lines) == lines[:10] + [
         "... +2 more no-code advisory(ies) in the report (12 in all)"
@@ -417,7 +437,10 @@ def test_the_traceability_check_warns_and_never_changes_its_exit(
     """Four requirement rows each naming three tokens: twelve advisories, the
     console printing ten and a line counting the rest, the report listing all
     twelve; the strict run's exit is the one the same rows give in contract
-    voice."""
+    voice.
+
+    Implements: TC-717
+    """
     said = "uses run_scan in engine.py, set in docs/stack.ini"
     _write(tmp_path, "docs/stack.ini", "[paths]\nsrc = scripts\n")
     _write(tmp_path, "scripts/engine.py", ENGINE)

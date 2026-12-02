@@ -2233,7 +2233,7 @@ def defined_names_from_texts(texts):
     blobs are read by the same walk: one home for what a defined name is. A
     text that does not parse contributes nothing.
 
-    Implements: SR-157, LLR-584
+    Implements: SR-157, LLR-584, LLR-601
     """
     defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
     names = set()

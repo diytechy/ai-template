@@ -1447,7 +1447,7 @@ def path_tails(path):
     """Every trailing part of `path` at a separator, the whole path first and
     the basename last.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601, LLR-602
     """
     segs = path.split("/")
     return ["/".join(segs[i:]) for i in range(len(segs))]
@@ -1535,7 +1535,7 @@ def no_code_tokens(text, universe, label, indexes=None):
     as code outside backticks. `detail` is the path a path token resolves to,
     or a name's shape.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601, LLR-602
     """
     indexes = indexes or _indexes(universe)
     paths, rest = _path_tokens(text or "", indexes)
@@ -1584,7 +1584,7 @@ def no_code_findings(tiers, universe):
     scanned cell carries: the standing view over `tiers`, an iterable of
     `(label, rows)`.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     census = _no_code_census(tiers, universe, _indexes(universe))
     return [
@@ -1601,7 +1601,7 @@ def added_no_code_findings(bases, head, universe):
     token moved into another cell is added. One universe judges every side, so
     a token is added only by the text.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     indexes = _indexes(universe)
     base_census = [_no_code_census(b, universe, indexes) for b in bases]
@@ -1634,7 +1634,7 @@ def _no_code_phrase(kind, token, detail):
 def no_code_advisory(finding):
     """The standing view's warn-only line for one `no_code_findings` tuple.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-602
     """
     label, rid, col, kind, token, detail = finding
     return (
@@ -1647,7 +1647,7 @@ def no_code_advisory(finding):
 def no_code_refusal(finding):
     """The commit check's refusal for one `added_no_code_findings` tuple.
 
-    Implements: SR-157
+    Implements: SR-157, LLR-601
     """
     label, rid, col, kind, token, detail = finding
     return "{} {} {} adds {}; state the obligation in contract terms, naming no code".format(
