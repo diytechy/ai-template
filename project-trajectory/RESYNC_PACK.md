@@ -13811,7 +13811,7 @@ such a name is refused.
 **What to do.**
 
 1. Overwrite the kit-owned files below; if you keep per-agent skill copies,
-   run `python scripts/bootstrap.py --dest . --sync`.
+   run `python project-trajectory/scripts/bootstrap.py --dest . --sync`.
 2. If you added entries of your own to `MAPPING`, give each registry,
    template, configuration file or launcher among them a fourth element
    `"boundary"` (with `None` as the third where it names no requirement).
