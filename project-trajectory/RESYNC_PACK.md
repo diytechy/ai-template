@@ -13592,6 +13592,46 @@ No command's output, help text or exit code changed.
 
 **Project-owned files — edit:** none.
 
+### The contract hand-over and the crossing `call` form stand down under the interfaces-check opt-out, and the name rule's finding names the declared source [since 55cdbde83]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** For a project whose `docs/process.toml` sets `[checks]
+interfaces_check = false` (or, in the migration window, whose
+`docs/interfaces-check` reads `off`), the last two contract checks that did
+not read the opt-out now do; the stale-cell report already did.
+
+- The commit hook's `contract-handover` step (`check.py
+  --contract-handover`) judges nothing: it prints `ok    contract-handover
+  no interface's contract changes home unlike its transition rule` and exits 0
+  for any staged change, where it refused a stale cell, a body introduced
+  unlike its cell or beside a cell change, a body removed unmoved, or a change
+  list git could not produce. The merge slot's lane-commit rider returns no
+  line, so it refuses no lane on the hand-over's account. The setting read is
+  the one in the checkout the check runs in (the merge slot's, not a lane
+  commit's own), so a lane commit that turns the checks off inside itself is
+  still judged by a checkout that keeps them on.
+- `trace.py`, `--strict` included, reports no crossing `call` form finding,
+  neither the grammar (`request: <what is passed>; answer: <what returns>`)
+  nor a defined name written as code, as it already reported no stale cell.
+
+With the checks on, behaviour is unchanged, but the name rule's finding now
+reads `IF <id> call form names '<name>', a name the declared source defines,
+written as code (<shape>); ...` in place of `... a name the shipped scripts
+define, ...`: the names are the ones your `[paths] src` modules define, not
+the kit's. A crossing `call` row with no form (no `data` cell and no body, or
+a body two files state) is reported for the grammar, as before.
+
+**What to do.** Nothing beyond the overwrite. If a script or test of yours
+matches the name rule's finding text, match the new wording. A project that
+turned the interface checks off and had kept its staged contract bodies and
+cells in step only to get past the hand-over may stop.
+
+**Kit-owned files — overwrite:** `scripts/contract_home.py`,
+`hooks/pre-commit` (its step comment), `PROCESS.md` (section 8).
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
