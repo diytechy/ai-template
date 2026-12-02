@@ -1409,7 +1409,7 @@ writes the cell from it, line breaks kept. The commit hook's
 introduced unlike the cell or beside a cell change, and a body removed with no
 move or retirement; a crossing `call` row's form reads `request: ...; answer:
 ...` and names no symbol; a stale cell and a breach of that form fail
-`--strict`. The row
+`--strict`; none is judged under `interfaces_check = false`. The row
 is the cross-validated link: it declares the seam and stops. **Mint
 header-first.** A work item that creates a module mints its seam rows and the
 module's stub header — marker and bodies — BEFORE any code, so a worker
