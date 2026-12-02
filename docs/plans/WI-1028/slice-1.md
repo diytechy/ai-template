@@ -249,12 +249,12 @@ Clause by clause against the accepted text:
 | the normative cells: SR Title/Requirement/Rationale/AcceptanceCriteria, LLR Title/Detail/Rationale, TC Method/Expected/Parameters | kept, each cell named in words |
 | pointer columns out of scope; each finding names the registry, row and cell | kept verbatim |
 | not a finding: an artifact path, a rubric, a sibling spine id, a port-script name | kept, as "not provenance findings" (a script name is now the no-code rule's finding) |
-| "the ten declared external ports (ten script names) — the script-name carve-out reaching no wider than that set" | **removed**: the ten names are code names, and the bound is enforced by nothing: the provenance check reports no script name at all (TC-126's negative half drives one outside the ten as no finding) and the kit declares no external-port set any more |
+| "the ten declared external ports (ten script names) — the script-name carve-out reaching no wider than that set" | **dropped because nothing enforces it** (a MEANING change for the sitting to judge): the provenance check reports no script name at all, inside the ten or outside them (TC-126's negative half drives one outside the ten as no finding), and the kit declares no external-port set any more; the ten names were code names besides |
 
 The rationale is unchanged. TC-126's method and expected already state every
 kept clause and name no code.
 
-### LLR-203 (SR-163; TC-199 and TC-718) — amended: title, detail, rationale
+### LLR-203 (SR-157 and SR-163; TC-199 and TC-718) — amended: sr_refs, title, detail, rationale
 
 Every accepted clause is kept, its code names replaced by what they are: the
 inventory for `MAPPING`, "the inventory's one reader" for `mapping_entries`,
@@ -439,14 +439,20 @@ five new rows wait for their sitting, as F-5's slices did.
 
 ## 8. Rows amended and acts owed
 
-- **Amended, `Accepted`, text only, now drifting** (commit 4): LLR-133
-  (`detail`); LLR-203 (`title`, `detail`, `rationale`); LLR-276 (`title`,
-  `detail`, `rationale`). Owed: their re-acceptance (the amendment act).
+- **Amended, `Accepted`, now drifting** (commit 4, and `03a8fed81` for
+  LLR-203's parent): LLR-133 (`detail`); LLR-203 (`sr_refs`, SR-157 joining
+  SR-163, and `title`, `detail`, `rationale`); LLR-276 (`title`, `detail`,
+  `rationale`). Owed: their re-acceptance (the amendment act); LLR-203's new
+  parent puts it, and the unchanged TC-199 that verifies it, in SR-157's
+  chain as well as SR-163's.
 - **First acceptance, `Drafted`, phase 6** (commit 4): LLR-601, LLR-602,
-  TC-716, TC-717, TC-718, with their parents' chain (SR-157 and SR-163, both
-  `Accepted` and unchanged). Owed: their first acceptance.
-- `docs/ratify/CURRENT.md` lists exactly those eight under SR-157 and SR-163,
-  "waiting for automated adjudication".
+  TC-716, TC-717, TC-718 (which verifies SR-157 too since `03a8fed81`), with
+  their parents' chain (SR-157 and SR-163, both `Accepted` and unchanged).
+  Owed: their first acceptance.
+- `docs/ratify/CURRENT.md` lists those eight, "waiting for automated
+  adjudication": under SR-157 LLR-133, LLR-203, LLR-601, LLR-602, TC-716,
+  TC-717 and TC-718, with TC-199 shown unchanged as the chain's new member;
+  under SR-163 LLR-203, LLR-276 and TC-718.
 - **Not amended**: TC-126 (its text already states LLR-133's kept clauses and
   names no code), TC-199, TC-204 and TC-274 (section 7, item 2).
 
@@ -454,3 +460,84 @@ five new rows wait for their sitting, as F-5's slices did.
 no id outside LLR 601 to 615 and TC 716 to 730 was used. No status moved, no
 snapshot taken, no decision record written: every choice is stated in a row
 or in this record for the coordinator.
+
+## 9. The coordinator's rulings (2026-12-02)
+
+Given on section 7 and section 0's deviations, over `c8aa6fd21`; applied in
+`03a8fed81`.
+
+1. **The kernel-allow entry for the inventory module: accepted as written**
+   (the kitlib precedent: the ladder, stage, evidence and spine modules sit
+   on that list as data and pure readers for the same reason). No interface
+   row.
+2. **The four deviations: accepted.** D3's glue rule inside a backticked
+   phrase only; the opt-outs and the scan profile read from the checkout the
+   check runs in, as the hand-over reads them; an entry the inventory
+   refuses refused only when the commit changes the inventory; and LLR-133's
+   "ten declared external ports" clause dropped because nothing enforces it,
+   which the sitting will judge as a MEANING change (section 5's LLR-133 row
+   says so).
+3. **TC-204's partly stale method: not amended here** (D7); the coordinator
+   records it in the hand-off with section 3.8's R6 group.
+4. **Parent fit.** The boundary class serves the no-code rule, which is
+   SR-157's, not SR-163's mapping rule: LLR-203's `sr_refs` now read SR-157
+   and SR-163, and its rationale gains one sentence ("The class itself
+   exists for SR-157's rule on what requirement and architecture text may
+   name; this row declares it, and LLR-601 states what it admits."). TC-718,
+   which verifies LLR-203, cites SR-157 too. LLR-276 stays under SR-163
+   alone: its malformed-entry class is inventory integrity, within SR-163's
+   stale-entry reporting. The rule-3 checks, both ways:
+   - *LLR-203 within SR-163:* its inventory, reference, dogfood and package
+     arms, exclusion carriers and burn-down are SR-163's mapping through the
+     declared inventory and its recorded exclusions, as before; the class
+     clauses no longer lean on SR-163, which they never served. *SR-163
+     within its children:* unchanged; LLR-203, LLR-275 and LLR-276 decompose
+     it as they did.
+   - *LLR-203 within SR-157:* the row declares the class and the reader's
+     ruling an SR-157 rule reads (SR-157's acceptance takes a rule added at a
+     declared site into its scope, recorded there), and reports nothing at a
+     row and cell itself, so it states no violation class SR-157 does not;
+     nothing in it contradicts SR-157. *SR-157 within its children:* the
+     no-code rule is now decomposed into its input (LLR-203's class), its
+     commit refusal (LLR-601) and its standing list (LLR-602).
+   - *TC-718 within LLR-203 (and LLR-276):* each clause of its method and
+     expected (the four-part entry, the bare pair, the boundary set, the
+     unknown class kept and not a boundary file, the malformed entry left
+     out, the live inventory's classes, the copy pass) is an LLR-203 clause,
+     the gating malformed entry and its report line LLR-276's; it states
+     nothing beyond them, and citing SR-157 claims only the class those
+     clauses already state.
+   - The views regenerated: the acceptance brief now shows LLR-203 and the
+     unchanged TC-199 in SR-157's chain as well (section 8).
+5. **PROCESS.md section 3** no longer sends a concrete file name to an SR's
+   acceptance criteria as current-carrier evidence: the clause now reads
+   "and which tier may name a file at all is `prompts/spine-questions.md`
+   §0's" (104,468 -> 104,372 bytes, -96). The byte-budget skill's watched
+   PROCESS.md row and its own capped row (4,623 -> 4,607) are re-stamped,
+   its three copies byte-equal. No test pins the replaced sentence (the one
+   "current-carrier evidence" pin asserts the phrase absent from every
+   tier's questions). The bullet's lead and its waiver paragraph are
+   unchanged: the waiver they describe is the artifact advisories' valve,
+   which the spine questions' §2(d) already limits to an accepted cell's
+   kept name.
+6. **Lanes in flight:** none in this repository. The RESYNC entry's step 4
+   now reads: a lane cut before the upgrade is judged commit by commit at
+   the merge slot, so a commit that added a code token is refused even if a
+   later commit removed it; squash or rewrite such a lane before landing
+   it. PROCESS.md joined the entry's kit-owned files.
+
+**The runs** (no code changed, so no smoke rerun). `check_docs: OK - 3838
+doc(s), 3897 intra-repo link(s), 0 broken.`; `trace.py --root . --strict`
+exit 0 (`Traceability: SN=31 SR=141 LLR=388 TC=466 orphans=0 integrity=0
+... interfaces=241 interface-findings=0`, the standing list unchanged at 558
+in all); `check_trajectory: clean (1100 work item(s), 978 done (89%), 37
+cancelled, graph acyclic).`; `check_resync: OK, 12 shipped path(s) changed;
+entry anchored at 597e0dcaf3f18c93fcf6615b04513a294cd15996`; the hook's
+`row-text-no-code` step `ok` on `03a8fed81`. The modules holding TC-718,
+the skills-sync, prompts, rule-sync, kit-path, RESYNC, check-resync and
+trace-rules tests with the two byte-cap nodes: `296 passed in 37.92s`; the
+three byte-budget nodes (`test_agents_template_stays_within_size_budget`,
+`test_always_loaded_docs_stay_within_byte_caps`,
+`test_capped_doc_baselines_match_the_real_sizes`): `3 passed, 72
+deselected in 0.13s`.
+<!-- fig: cmd="check_docs.py --root .; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the modules named>" rev="03a8fed81" -->
