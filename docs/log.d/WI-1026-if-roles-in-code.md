@@ -50,5 +50,7 @@ breakages, D4's three rows and the acts owed.
   sentence is qualified; two list fixes. Red first `5 failed, 4 passed`;
   the round's 23 modules `667 passed, 1 skipped`. Smoke once after it: `4257 passed, 3 skipped, 15
   warnings in 107.06s (0:01:47)`, its CPU over `cpu-seconds` (warn-only).
+- **Review round 2** (narrow, over `191a4ca37..61b46aeaf`): Sol and Neon
+  low both APPROVE. Plan by the Antigravity CLI planner (Gemini Neon high).
 - Deferred open items: none — every choice is ruled in the spec or answered
   in the plan; the acts owed are listed in the Deliverable for the sitting.

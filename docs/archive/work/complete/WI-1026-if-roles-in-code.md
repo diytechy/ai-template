@@ -357,6 +357,12 @@ Neon (low, via agy) on the prose, over `0a573bf9b..191a4ca37`; the
 coordinator adopted all six findings, fixed in `3ad3510cc` (code, red first)
 and the commit recording this round (documents).
 
+**Review round 2** (narrow, over `191a4ca37..61b46aeaf`, the round-1
+findings and the coordinator's rulings prepended): Sol (low) and Neon low
+each `APPROVE findings=0`. The plan was written by the Antigravity CLI
+planner (Gemini Neon at high effort) and answered by the coordinator; the
+build was a Claude builder's.
+
 1. [MAJOR] A git blob keeps a module's byte-order mark, which the disk read
    strips: the role reader got no component and no tags from a marked
    module's blob, so its transitions were skipped and adding a mark falsely
