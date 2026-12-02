@@ -31,7 +31,7 @@ before you edit and again before you commit.
 |---|---|---|---|---|
 | `project-trajectory/AGENTS.template.md` | **10,000** (≥2k under Gemini's ~12k cap) | 9,964 | 2026-11-16 | -35: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
 | `CLAUDE.md` | **8,500** | 8,052 | 2026-11-16 | +15: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
-| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,642 | 2026-12-01 | Restamps the PROCESS.md row below |
+| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,623 | 2026-12-01 | Restamps the PROCESS.md row below |
 
 **`AGENTS.template.md` has less than 1% free**; `CLAUDE.md` about 6% and this skill
 about 10%. The DOC gives — a cap is load-bearing (AGENTS reserves ≥2k for the adopter's own
@@ -45,7 +45,7 @@ WI-498 slice 5 measured them, so re-stamp on the way past.
 
 | File | Baseline | Stamped | Latest change |
 |---|---|---|---|
-| `project-trajectory/PROCESS.md` | 103,906 | 2026-12-01 | **+49** WI-1102: §8 says the hand-over, the stale cell and the call form are not judged under `interfaces_check = false` |
+| `project-trajectory/PROCESS.md` | 104,468 | 2026-12-01 | **+562** WI-1026: §8 states the role tags, the per-endpoint hand-over and cover at the importing file |
 | `project-trajectory/PROCESS_OPTIONS.md` | 202,221 | 2026-11-28 | **-359** WI-1024: the seam-TC promotion paragraph becomes the derived rule, pointing at process.md §8 |
 
 `docs/status.md` is deliberately **not** here: its length is the kit's shipped

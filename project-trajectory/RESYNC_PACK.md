@@ -13632,6 +13632,95 @@ cells in step only to get past the hand-over may stop.
 
 **Project-owned files — edit:** none.
 
+### A file consuming or requesting an interface cites it with a role tag, and each local endpoint hands over from the row to the code [since 0a573bf9b]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's sixth entry; apply it after WI-1025's five entries and WI-1102's above.)*
+
+**What changed.** An interface row's consumers and requestors were authored
+on the row alone. A file now cites each interface it consumes or requests on
+a header line, and each local endpoint of a row is generated from those
+citations once a file takes it.
+
+- **The tag.** In the header that carries a file's `Component:` line (a
+  module's docstring; the top `#` lines of a shell, PowerShell, TOML, INI, CSV
+  or extensionless file; the top `REM` lines of a batch file; a Markdown
+  file's opening `<!-- -->` comment), a line reading exactly
+  `Consumes: IF-###[, IF-### ...]` or `Requests: IF-###[, IF-### ...]` cites
+  those interfaces; repeat the line to wrap a long list. Only those two
+  words are tags. `scripts/role_home.py` (new) reads them over the scan
+  surface.
+- **Five findings, strict.** `trace.py --strict` reports each as an
+  interface finding, and `check_trajectory.py` as a `WARN` on a plain run and
+  an `ERROR` under `--strict`: a line opening `consumes:` or `requests:` in
+  any case that is not exactly a tag; tags in a file with no valid
+  `Component:` line; a tag naming no live row (an `-000` example included); a
+  tag citing an interface the file's own component owns; and a tag whose
+  row's matching side (`consumers` for `Consumes`, `requestors` for
+  `Requests`) does not name the file's component, so a design names an
+  endpoint before a file takes it. A far-side file citing an `external:`-owned
+  interface is fine.
+- **Each endpoint hands over on its own.** A local endpoint (a component id
+  other than the owner) is authored until a file of that component carries
+  the matching tag, then generated from the tags. Other local endpoints on
+  the same side stay authored until taken, and `trace.py` and
+  `check_trajectory.py` print one warning per untaken endpoint (never a
+  failure); an `external:` endpoint, an endpoint naming the owner's own
+  component, and the owner stay authored for good. There is no command that
+  rewrites a row from the tags: the row is checked against them.
+- **The hand-over over (parent, commit).** The commit hook's
+  `contract-handover` step (`check.py --contract-handover`) and the merge
+  slot's lane-commit rider now also refuse, naming the interface, side,
+  component, state and remedy: a commit whose row still names a taken
+  endpoint after its last citing file lost the tag, was deleted, or changed
+  its `Component:` (`role-lost-citation`: give the tag to another file of that
+  component, or drop the endpoint from the row, in the same commit); a row
+  edit, or a retirement, dropping an endpoint a file still cites
+  (`role-stale`); and a tag the row does not name (`role-unnamed`). Adding an
+  endpoint to a row and its tag in one commit passes. A commit whose
+  `docs/requirements/components.toml` will not parse is a refusal naming it.
+- **Cover at the file.** Once a file takes a `call` row's requestor endpoint,
+  the cross-component rule counts that row as cover for an import only from a
+  file carrying the `Requests:` tag itself; while no file has taken it, the
+  row covers any file of the component, as before. An uncovered import from
+  an untagged sibling reads `... has no declared IF-### seam at the importing
+  file ...`. Nothing checks that a file carrying a `Requests:` tag imports the
+  owner.
+- All of it stands down under `[checks] interfaces_check = false` (or the
+  legacy `docs/interfaces-check` reading `off`), in `[arch-map] mode = files`,
+  with the `[paths] src` root absent, and, for the findings and warnings, with
+  no interface registry; the cover then stays at the row.
+
+**What to do.**
+
+1. Overwrite the kit-owned files below, then run `python scripts/trace.py
+   --strict` and `python scripts/check_trajectory.py --strict`: they pass as
+   before, with one warning per local endpoint no file has taken yet.
+2. Component by component, add a `Consumes:` or `Requests:` line below the
+   `Component:` line of each file that reads or calls an interface another
+   component owns, naming the interfaces its row's matching side names for
+   that file's component. Before tagging an import, make sure the imported
+   file's component owns a `call` row naming the importer's component among
+   its requestors (mint one, or add the component, first): once one file of
+   a component takes a requestor endpoint, each other file of that component
+   importing the owner needs the tag too.
+3. From then on, when you delete the last file or tag citing an endpoint, or
+   change that file's `Component:`, give the tag to another file of the
+   component or remove the endpoint from the row in the same commit.
+
+**Kit-owned files — overwrite:** `scripts/role_home.py` (new; the scaffold's
+manifest ships it), `scripts/gen_arch_map.py`, `scripts/contract_home.py`,
+`scripts/arch_seams.py`, `scripts/trace.py`, `scripts/check_trajectory.py`,
+`scripts/plan_coverage.py` and `scripts/kitlib/guard_hooks.py` (each states a
+new `call` contract), `scripts/kitlib/bootstrap_manifest.py`, every other
+`scripts/` file whose header gained a tag, `hooks/pre-commit` (its step
+comment), `PROCESS.md` (section 8), `INTERFACES.template.md`,
+`registries/interfaces.template.toml` (its header), `README.md`.
+
+**Project-owned files — edit:** your source and header files (step 2), and
+your interface registry where a design must name an endpoint, or a `call`
+row, before a file takes it.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

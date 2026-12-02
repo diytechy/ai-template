@@ -61,6 +61,15 @@
 #                    definitions move. A `call` row owned by component Y naming
 #                    X among its requestors is what covers an import from a
 #                    file of X into a file of Y (the cross-component rule).
+#                    A LOCAL ENTRY HANDS OVER TO CODE (WI-1026): an entry
+#                    naming a component other than the owner is authored
+#                    here until a file of that component cites the row on a
+#                    `Consumes:` or `Requests:` line below its `Component:`
+#                    line, then generated from those tags: the row keeps
+#                    naming it, a commit dropping its last tag while the row
+#                    names it is refused, and a taken `call` requestor
+#                    covers only an import from a file carrying its tag. An
+#                    `external:` entry and the owner's own stay authored.
 #
 #   external parties THE CLOSED LIST an `external:` endpoint names from, one
 #                    line each, `# External party: <name>`. A row introducing a
