@@ -89,7 +89,7 @@ _accepted — re-acceptance owed_
 _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_kitlib_ladder.py::test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER; tests/test_kitlib_ladder.py::test_stage_ord_is_the_position_and_RAISES_on_an_unknown_label; tests/test_kitlib_ladder.py::test_the_module_imports_NOTHING; tests/test_kitlib_ladder.py::test_every_reader_resolves_to_this_one_object
-  - after: tests/test_kitlib_ladder.py::test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER; tests/test_kitlib_ladder.py::test_stage_ord_is_the_position_and_RAISES_on_an_unknown_label; tests/test_kitlib_ladder.py::test_the_module_imports_NOTHING; tests/test_kitlib_ladder.py::test_every_reader_resolves_to_this_one_object; tests/test_kitlib_ladder.py::test_every_rung_has_a_description_and_nothing_else_does; tests/test_kitlib_ladder.py::test_the_stage_rule_library_re_exports_every_ladder_name_it_held
+  - after: tests/test_kitlib_ladder.py::test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER; tests/test_kitlib_ladder.py::test_stage_ord_is_the_position_and_RAISES_on_an_unknown_label; tests/test_kitlib_ladder.py::test_the_module_imports_NOTHING; tests/test_kitlib_ladder.py::test_every_reader_resolves_to_this_one_object; tests/test_kitlib_ladder.py::test_every_rung_has_a_description_and_nothing_else_does; tests/test_kitlib_ladder.py::test_the_stage_rule_library_re_exports_every_ladder_name_it_held; tests/test_kitlib_ladder.py::test_the_labels_do_NOT_alphabetize_which_is_why_the_lookup_exists
 
 ## SR-140 — Each acceptance is recorded by a copy riding its own acceptance commit
 

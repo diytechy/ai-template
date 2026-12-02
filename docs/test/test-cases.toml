@@ -1913,7 +1913,7 @@ method = """Three claims, driven separately. THE SHAPE: assert the rung order wh
 tier = "Smoke"
 expected = "Satisfies the acceptance folded into LLR-184 (parent SR-139)"
 automated = "Yes"
-evidence = "tests/test_kitlib_ladder.py::test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER; tests/test_kitlib_ladder.py::test_stage_ord_is_the_position_and_RAISES_on_an_unknown_label; tests/test_kitlib_ladder.py::test_the_module_imports_NOTHING; tests/test_kitlib_ladder.py::test_every_reader_resolves_to_this_one_object; tests/test_kitlib_ladder.py::test_every_rung_has_a_description_and_nothing_else_does; tests/test_kitlib_ladder.py::test_the_stage_rule_library_re_exports_every_ladder_name_it_held"
+evidence = "tests/test_kitlib_ladder.py::test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER; tests/test_kitlib_ladder.py::test_stage_ord_is_the_position_and_RAISES_on_an_unknown_label; tests/test_kitlib_ladder.py::test_the_module_imports_NOTHING; tests/test_kitlib_ladder.py::test_every_reader_resolves_to_this_one_object; tests/test_kitlib_ladder.py::test_every_rung_has_a_description_and_nothing_else_does; tests/test_kitlib_ladder.py::test_the_stage_rule_library_re_exports_every_ladder_name_it_held; tests/test_kitlib_ladder.py::test_the_labels_do_NOT_alphabetize_which_is_why_the_lookup_exists"
 status = "Accepted"
 phase = 5
 

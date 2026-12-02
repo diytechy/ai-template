@@ -91,7 +91,10 @@ def test_the_labels_do_NOT_alphabetize_which_is_why_the_lookup_exists():
     invert rungs 1 and 3 under the same comparison, so the accident is gone and
     the ban has teeth. If this assertion ever fails, the ordering operators are
     no longer wrong-by-construction and `tests/test_stage_ladder.py`'s grep is
-    the only thing left holding the rule."""
+    the only thing left holding the rule.
+
+    Implements: TC-179
+    """
     assert sorted(ladder.STAGE_ORDER) != ladder.STAGE_ORDER
     assert sorted(["DevStg-Boundary", "DevStg-Arch"]) == [
         "DevStg-Arch",
