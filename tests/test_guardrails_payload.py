@@ -74,7 +74,7 @@ def test_the_kit_ships_no_payload_so_every_model_gets_the_default_core(tmp_path)
     sources, _exclusions, conditional, generated = boot.delivery_inventory()
     shipped = sorted(p for p in sources if payload.search(p))
     assert shipped == [], shipped
-    destinations = [dst for _src, dst, _ref in boot.mapping_entries()]
+    destinations = [e.dst for e in boot.mapping_entries()]
     destinations += [dst for _src, dst in conditional + generated]
     assert [d for d in destinations if payload.search(d)] == []
     assert sorted((ROOT / "docs" / "guardrails").glob("core.?*.md")) == []

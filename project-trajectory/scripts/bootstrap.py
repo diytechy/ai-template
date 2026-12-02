@@ -397,6 +397,7 @@ except ImportError:  # pragma: no cover - in-process fallback
 KIT = Path(__file__).resolve().parent.parent  # the project-trajectory/ folder
 MAPPING = _kitmanifest.MAPPING
 mapping_entries = _kitmanifest.mapping_entries
+manifest_findings = _kitmanifest.manifest_findings
 
 
 def _write_text_lf(path, text):
@@ -2587,9 +2588,10 @@ def copy_kit_files(dest, plan):
     Implements: SR-011, LLR-011
     """
     created, skipped, missing = [], [], []
-    # Tolerant unpack: a MAPPING row may carry a third element (its
-    # requirement reference, SR-163) that the copy pass ignores.
-    for src_rel, dst_rel, *_ref in MAPPING:
+    # Through the inventory's one reader, which leaves a malformed row out
+    # (`manifest_findings` names it); the reference and the file class are
+    # the purpose checker's and the no-code rule's, not the copy pass's.
+    for src_rel, dst_rel, _ref, _cls in mapping_entries():
         src = KIT / src_rel
         dst = dest / dst_rel
         if dst_rel == "pytest.ini" and _pytest_ini_withheld(dst, dest, plan):
