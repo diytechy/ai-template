@@ -14,10 +14,13 @@ Implements: TC-202
 """
 
 import ast
+import configparser
+import sys
+from pathlib import Path
 
 import pytest
 
-from conftest import load_script
+from conftest import ROOT, load_script
 
 cc = load_script("check_complexity")
 
@@ -337,6 +340,26 @@ def f(x, y):
     assert score(src) == 3  # match +1, if +1 + nesting 1
 
 
+def test_async_loops_and_nested_async_defs_score_like_their_plain_forms():
+    """An asynchronous loop is an increment with nesting like a loop, and a
+    nested asynchronous function a nesting increment with no base increment,
+    like a nested function.
+
+    Implements: TC-202
+    """
+    src = """
+async def f(xs):
+    async for x in xs:
+        if x:
+            pass
+    async def inner(y):
+        if y:
+            pass
+"""
+    assert score(src) == 5
+    assert score(src.replace("async ", "")) == 5
+
+
 # --- oracle: transliterated Sonar white-paper examples ------------------------
 
 
@@ -611,3 +634,59 @@ def test_the_checker_passes_its_own_check():
     rows, _ = cc.census(own.parent, (own.name,))
     worst = max(rows, key=lambda r: r[2])
     assert worst[2] < cc.DEFAULT_THRESHOLD, worst
+
+
+def test_the_census_does_not_read_a_bytecode_cache_directory(repo):
+    """Implements: TC-202"""
+    cache = repo / "project-trajectory" / "scripts" / "__pycache__"
+    cache.mkdir()
+    (cache / "cached.py").write_text("def cached(a):\n    return a\n", encoding="utf-8")
+    rows, modules = cc.census(repo, cc.DEFAULT_INCLUDE)
+    assert "cached" not in [r[1] for r in rows]
+    assert [m[0] for m in modules] == ["project-trajectory/scripts/mod.py"]
+
+
+def test_the_checker_imports_the_standard_library_alone():
+    """The census uses the standard library only, beside the kit's own
+    stdlib-only shared package.
+
+    Implements: TC-202
+    """
+    tree = ast.parse(Path(cc.__file__).read_text(encoding="utf-8"))
+    tops = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            tops |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            tops.add(node.module.split(".")[0])
+    assert tops - {"kitlib"} <= set(sys.stdlib_module_names), sorted(tops)
+
+
+def test_the_shipped_stack_profile_arms_no_complexity_step():
+    """The shipped downstream profile stays report-only: it declares no
+    complexity step, so enforcing is an adopter's opt-in.
+
+    Implements: TC-202
+    """
+    profile = configparser.ConfigParser(interpolation=None, strict=False)
+    profile.read_string(
+        (ROOT / "project-trajectory" / "stack.ini.template").read_text(encoding="utf-8")
+    )
+    assert not profile.has_section("step:complexity")
+
+
+def test_this_repository_arms_the_census_in_enforce_mode_over_scripts_and_tests():
+    """This repository's opt-in: a product-layer step from DevStg-Impl running
+    the census in enforce mode over its default roots, the kit's scripts and
+    the tests.
+
+    Implements: TC-202
+    """
+    check = load_script("check")
+    profile = check.load_profile(ROOT / "docs" / "stack.ini")
+    steps = {s[0]: s for s in check.extra_steps(profile, {"py": "python"})}
+    _name, _requires, cmd, threshold, layer = steps["complexity"]
+    assert (layer, threshold) == ("product", "DevStg-Impl")
+    assert cmd[cmd.index("--mode") + 1] == "enforce"
+    assert "--include" not in cmd
+    assert cc.DEFAULT_INCLUDE == ("project-trajectory/scripts/**/*.py", "tests/**/*.py")

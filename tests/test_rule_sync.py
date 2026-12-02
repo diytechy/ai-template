@@ -1300,6 +1300,7 @@ _DECLARED_LINE_CASES = [
 
 
 def test_the_five_declared_line_names_are_one_function(tmp_path):
+    """Implements: TC-176"""
     # The deletion's warrant: the three `_first_declared_line` copies and
     # agent_common.read_declared are no longer copies at all, so nothing can
     # drift between them. Asserted by IDENTITY, not by value — a value battery
@@ -1319,6 +1320,7 @@ def test_the_five_declared_line_names_are_one_function(tmp_path):
 
 
 def test_the_subagent_copy_diverges_only_where_its_docstring_now_says(tmp_path):
+    """Implements: TC-176"""
     # subagent_gate.read_declared's docstring used to call itself "the same
     # declared-policy parse the hooks and agent_loop use" with no further
     # qualification. Measured here: the LINE-SELECTION rule is the same —
@@ -1786,6 +1788,82 @@ def test_the_plan_table_walk_is_one_home():
     for mod, fn in ((pc, "parse_plan"), (pa, "parse_plan_wis")):
         assert "plan_table_rows" in inspect.getsource(getattr(mod, fn)), fn
     assert not hasattr(pc, "_cells") and not hasattr(pc, "_plan_header")
+
+
+def test_the_git_read_answers_no_value_on_any_failure(tmp_path, monkeypatch):
+    """The shared package's best-effort git read answers no value, never an
+    exception, on any failure: a command git refuses, a directory that does not
+    exist, and git itself missing; the caller decides what that means.
+
+    Implements: TC-176
+    """
+    import kitlib.git as KITGIT
+
+    assert KITGIT.git_out(ROOT, ["rev-parse", "--verify", "HEAD"])
+    assert (
+        KITGIT.git_out(ROOT, ["rev-parse", "--verify", "refs/heads/no/such/ref"])
+        is None
+    )
+    assert KITGIT.git_out(tmp_path / "absent", ["rev-parse", "HEAD"]) is None
+
+    def no_git(*_args, **_kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(KITGIT.subprocess, "run", no_git)
+    assert KITGIT.git_out(ROOT, ["rev-parse", "HEAD"]) is None
+
+
+def test_the_scope_cell_reader_admits_a_list_of_plain_tokens_alone():
+    """The one raw scope-cell reader: an absent cell reads empty, a TOML list of
+    non-empty, semicolon-free strings reads trimmed, and every other shape is
+    refused, never coerced.
+
+    Implements: TC-176
+    """
+    read = KITREGISTRY.adjudicates_tokens
+    assert read({}, "w") == []
+    assert read({"adjudicates": [" SR-001 ", "first-acceptance:SR-002"]}, "w") == [
+        "SR-001",
+        "first-acceptance:SR-002",
+    ]
+    for bad in (["SR-001", " "], ["SR-001; SR-002"], "SR-001", {"SR-001": "x"}, [1]):
+        with pytest.raises(ValueError, match="adjudicates"):
+            read({"adjudicates": bad}, "w")
+
+
+def test_the_shared_package_is_themed_and_holds_its_readers_alone():
+    """The package is themed modules, no generic common file, and is the one
+    home of the readers it took over: no script outside it defines the
+    declared-line reader or its adapters, the spec-folder reader, the git read
+    or the scope-cell reader.
+
+    Implements: TC-176
+    """
+    package = KIT / "scripts" / "kitlib"
+    stems = {p.stem for p in package.glob("*.py")}
+    assert not stems & {"common", "util", "utils", "helpers", "misc", "shared"}, stems
+    homed = {
+        "first_declared_line",
+        "read_declared",
+        "read_declared_lower",
+        "read_spec_rows",
+        "parse_spec_row",
+        "parse_spec_frontmatter",
+        "git_out",
+        "adjudicates_tokens",
+    }
+    copies = []
+    for path in sorted((KIT / "scripts").rglob("*.py")):
+        if package in path.parents or "__pycache__" in path.parts:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        copies += [
+            (path.name, node.name)
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name in homed
+        ]
+    assert copies == [], copies
 
 
 def test_the_if_citation_sweep_is_the_shared_engine():

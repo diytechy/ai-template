@@ -427,3 +427,63 @@ def test_delivery_census_classifies_every_physical_package_source():
     classified.update(exclusions)
     classified.update(src for src, _dst in conditional)
     assert sources == classified
+
+
+def test_the_delivery_census_walks_the_package_tree_and_not_the_inventory(
+    monkeypatch,
+):
+    """The independent universe is the package tree itself: emptying the
+    inventory leaves the census's sources unchanged, and no bytecode cache
+    file is among them.
+
+    Implements: TC-204
+    """
+    from kitlib import bootstrap_manifest
+
+    sources = bootstrap.delivery_inventory()[0]
+    assert "scripts/trace.py" in sources
+    assert not [
+        s for s in sources if "__pycache__" in s.split("/") or s.endswith(".pyc")
+    ]
+    monkeypatch.setattr(bootstrap_manifest, "MAPPING", [])
+    assert bootstrap.mapping_entries() == []
+    assert bootstrap.delivery_inventory()[0] == sources
+
+
+def test_the_census_reasons_each_exclusion_and_names_each_outputs_generator():
+    """Every exclusion carries its reason, a this-repo skill's files with that
+    scope as the reason; each kit-scope skill materializes once per agent's
+    skills directory; and each generated output a fresh scaffold writes names
+    the generator source it inherits its reference from.
+
+    Implements: TC-204
+    """
+    sources, exclusions, conditional, generated = bootstrap.delivery_inventory()
+    assert exclusions and all(reason.strip() for reason in exclusions.values())
+    scoped = sorted(
+        s for s, r in exclusions.items() if r.startswith("scope: this-repo")
+    )
+    assert scoped and all(s.startswith("skills/") for s in scoped)
+    assert "skills/coordinator-cycle/SKILL.md" in scoped
+    for spec in bootstrap.AGENTS.values():
+        if spec.get("hooks_src"):
+            assert (spec["hooks_src"], spec["hooks_dst"]) in conditional
+    kit_skill = "skills/antidote/SKILL.md"
+    assert sorted(dst for src, dst in conditional if src == kit_skill) == sorted(
+        "{}/antidote/SKILL.md".format(spec["skills_dir"])
+        for spec in bootstrap.AGENTS.values()
+    )
+    assert (
+        "knowledge/web-rendering.md",
+        "docs/knowledge/web-rendering.md",
+    ) in conditional
+    for pair in (
+        ("LICENSE", "docs/kit-license"),
+        ("scripts/bootstrap.py", "docs/kit-version"),
+        ("scripts/trace.py", "docs/test/report.md"),
+        ("scripts/gen_open_items.py", "docs/open-items.html"),
+    ):
+        assert pair in generated, pair
+    kept = {dst for src, dst in generated if src == "scripts/bootstrap.py"}
+    assert set(bootstrap.GITKEEP_DIRS) <= kept
+    assert all(src in sources for src, _dst in generated)

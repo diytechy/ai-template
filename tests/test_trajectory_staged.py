@@ -1079,6 +1079,23 @@ def test_hat_refs_arm_is_silent_on_a_tier_that_carries_no_such_column(tmp_path):
     assert [f.split(":")[0] for f in found] == ["LLR-001"], found
 
 
+def test_the_hat_refs_arm_warns_only_on_the_staged_run(tmp_path):
+    """Warn-first and printed only by the staged run: the staged run prints the
+    arm's warning and exits zero, and the plain trajectory check over the same
+    staged amendment prints nothing of it.
+
+    Implements: TC-198
+    """
+    run_git = _init_spine_repo(tmp_path)
+    _amend_sr(tmp_path, "the AMENDED text", "Accepted")
+    run_git("add", "-A")
+    staged = run_traj(tmp_path, "--staged")
+    assert staged.returncode == 0, staged.stdout + staged.stderr
+    assert "perspective record did not" in staged.stderr
+    plain = run_traj(tmp_path)
+    assert "perspective record did not" not in plain.stdout + plain.stderr
+
+
 # --- the carrier cutover ------------------------------------------------------
 # The spine moves from CSV to TOML. Every check below reads a registry through
 # `git show`, so each one has a revision where the live carrier does not exist.

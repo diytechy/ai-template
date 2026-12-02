@@ -96,6 +96,43 @@ def test_enforce_fails_when_a_baselined_function_vanishes(tmp_path):
     assert "RE-STAMP" in proc.stderr
 
 
+def test_a_growth_finding_names_the_three_sanctioned_remedies(tmp_path):
+    """Implements: TC-203"""
+    _write_sample_repo(tmp_path)
+    drive(tmp_path, "--restamp")
+    mod = tmp_path / "project-trajectory" / "scripts" / "mod.py"
+    mod.write_text(
+        SAMPLE.replace("    return a\n", "    if b:\n        return a\n"),
+        encoding="utf-8",
+    )
+    proc = drive(tmp_path, "--mode", "enforce")
+    assert proc.returncode == 1
+    for remedy in (
+        "decompose OUTWARD",
+        "express the branches as a data table",
+        "define the error out of existence",
+    ):
+        assert remedy in proc.stderr, remedy
+
+
+def test_a_restamp_rewrites_the_baseline_and_compares_nothing(tmp_path):
+    """Implements: TC-203"""
+    _write_sample_repo(tmp_path)
+    drive(tmp_path, "--restamp")
+    mod = tmp_path / "project-trajectory" / "scripts" / "mod.py"
+    mod.write_text(
+        SAMPLE.replace("    return a\n", "    if b:\n        return a\n"),
+        encoding="utf-8",
+    )
+    proc = drive(tmp_path, "--mode", "enforce", "--restamp")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "re-stamped" in proc.stdout
+    assert "FAIL" not in proc.stdout + proc.stderr
+    assert "\ttangled\t22\t" in (tmp_path / "docs" / "complexity-baseline").read_text(
+        encoding="utf-8"
+    )
+
+
 def test_a_suppression_shaped_comment_changes_nothing(tmp_path):
     """There is no inline pragma: a `# noqa`-shaped comment in the source is
     inert, so the census reads it the same as any other function."""

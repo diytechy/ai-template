@@ -8,7 +8,7 @@ own live population (which drifts every commit).
 Implements: TC-190
 """
 
-from conftest import SCRIPTS, run_py
+from conftest import ROOT, SCRIPTS, load_script, run_py
 
 DUPE_FN = """
 def {name}():
@@ -99,3 +99,58 @@ def test_no_scripts_dir_is_vacuously_ok(tmp_path):
     proc = census(tmp_path)
     assert proc.returncode == 0
     assert "OK" in proc.stdout
+
+
+SHORT_FN = """
+def {name}():
+    a = 1
+    return a
+"""
+
+
+def test_a_body_under_four_lines_is_not_counted(tmp_path):
+    """Two identical three-line functions are no duplicate group: bodies under
+    four lines are excluded from the census.
+
+    Implements: TC-190
+    """
+    make_scripts_repo(
+        tmp_path,
+        {"a.py": SHORT_FN.format(name="f1"), "b.py": SHORT_FN.format(name="f2")},
+    )
+    proc = census(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "0 group(s)" in proc.stdout
+
+
+def test_a_bytecode_cache_directory_is_not_walked(tmp_path):
+    """A duplicated function under a bytecode cache directory of the script
+    tree is not read.
+
+    Implements: TC-190
+    """
+    make_scripts_repo(tmp_path, {"a.py": UNIQUE_FN})
+    cache = tmp_path / "project-trajectory" / "scripts" / "__pycache__"
+    cache.mkdir()
+    (cache / "x.py").write_text(DUPE_FN.format(name="f1"), encoding="utf-8")
+    (cache / "y.py").write_text(DUPE_FN.format(name="f2"), encoding="utf-8")
+    proc = census(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "0 group(s)" in proc.stdout
+
+
+def test_this_repository_runs_the_census_as_a_product_step_from_impl():
+    """This repository's stack profile wires the census as a declared step of
+    the product layer from DevStg-Impl, running the census without the strict
+    flag.
+
+    Implements: TC-190
+    """
+    check = load_script("check")
+    profile = check.load_profile(ROOT / "docs" / "stack.ini")
+    steps = {s[0]: s for s in check.extra_steps(profile, {"py": "python"})}
+    _name, _requires, cmd, threshold, layer = steps["dupes-census"]
+    assert layer == "product"
+    assert threshold == "DevStg-Impl"
+    assert any(part.endswith("check_dupes_census.py") for part in cmd), cmd
+    assert "--strict" not in cmd
