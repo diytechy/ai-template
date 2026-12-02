@@ -23,20 +23,18 @@ critiqued; plans now come from the Antigravity CLI (§6). **Start at §0.**
 ## 0. Resume here (2026-12-01, thirteenth session)
 
 **Next, in order:**
-1. **F-8 (WI-1028) slice 2 building** (Claude builder, brief
-   `brief-1028-s2.md` in the thirteenth session's scratchpad) in
-   `D:/ai-template-wt-wi1028` (`maint/wi-1028` at trunk `f782326cf`).
-   First it rewords the four rows the twenty-third sitting returned
-   (LLR-601, LLR-602, TC-716, TC-717: the defined-name rule's slash-joined
-   lists and backticked phrases; an inventory refusal's wording); then it
-   rewrites every SR, CMP and IF row the standing no-code list names (8
-   SRs, 4 CMPs, 39 IFs; IF-247's body and cell), keeping every obligation;
-   record `slice-2.md`, no close-out (D8). **First check whether its
-   builder is still running** (`ListAgents`, the worktree's `git log` and
-   file times). Then review (Sol in two halves, Neon low), merge, smoke,
-   its sitting (the four returned rows' first acceptance with the amended
-   SRs). Slices 3 to 5 rewrite the LLRs (36, 37, 47), each merged and
-   adjudicated before the next.
+1. **F-8 (WI-1028) slice 3 building** (Claude builder, brief
+   `brief-1028-s3.md` in the thirteenth session's scratchpad) in
+   `D:/ai-template-wt-wi1028` (`maint/wi-1028` at trunk `76037cb76`): the
+   36 LLRs of the spine, architecture, inventory and checks families,
+   rewritten to name no code, every clause of each touched row driven by a
+   test its case names (an undriven clause gets a test, red first; a clause
+   the code does not do is reported for a ruling, never cut). Record
+   `slice-3.md`, no close-out (D8). **First check whether its builder is
+   still running** (`ListAgents`, the worktree's `git log` and file
+   times). Then review (Sol in two halves, Neon low), merge, smoke, its
+   sitting. Slices 4 (37 LLRs) and 5 (47 LLRs and the close) follow, each
+   merged and adjudicated before the next; the briefs follow slice 3's.
 2. **WI-1104** (re-cut LLR-050, LLR-157 and LLR-159 with their cases) and
    **WI-1105** (SR-162's retired `signal` clause): filed `8fbd5bc7a` at
    slice 1's merge (F-8's D6), critiqued `8fb05a4cf` (both now need
@@ -56,7 +54,7 @@ critiqued; plans now come from the Antigravity CLI (§6). **Start at §0.**
 
 Trunk `refactor_again` is clean at this hand-off's commit; the remote is
 still at `4c8de47d2` (§0's "For the operator"). Drill worktrees open on D::
-`D:/ai-template-wt-wi1028` (F-8, slice 2 building). **First run `git log --oneline -5` and `git
+`D:/ai-template-wt-wi1028` (F-8, slice 3 building). **First run `git log --oneline -5` and `git
 status --short` in each**, and treat uncommitted work as unreviewed. The
 sessions run from `C:\Projects`, not the repository root, at the operator's
 wish; end every command that `cd`s into the repository with `cd
@@ -148,7 +146,26 @@ Done in the thirteenth session (details in §10):
   accepted `658a8842b`; LLR-601, LLR-602, TC-716, TC-717 returned to slice
   2 (the coordinator's ruling: the row's own `Drafted` rows, no new row).
   Closed `f782326cf`.
-- **F-8 slice 2 launched** at `f782326cf`. TC-204's method is partly stale
+- **F-8 slice 2** built (Claude builder, about 1 hour 25 minutes): the
+  four returned rows reworded to the matcher's behaviour; 8 SRs, 4 CMP rows
+  and 39 IF rows rewritten (IF-247's body and cell, a RESYNC entry). The
+  coordinator's rulings `82f1042bd`: LLR-601 cites SR-163 beside SR-157
+  for its inventory refusal; **the CMP rows' re-anchor act not taken** (no
+  sitting is shown an off-spine row, so re-anchoring them would bless text
+  nobody judged). Review: Sol (two halves) and Neon low APPROVE in one
+  round. **Merged** `6670d43ff` (regen `595a9ba58`; smoke `4285 passed, 3
+  skipped`). Standing no-code list 464 tokens, all LLRs.
+- **The twenty-fourth sitting, WI-1107** (filed `7016245df`, 12 tokens,
+  267,850 characters, Neon high 5 minutes): all 8 SRs CLARITY, re-accepted
+  `4be739704`; LLR-601, LLR-602, TC-716, TC-717 accepted `fc2f9fc0f`.
+  Closed `76037cb76`. No spine row drifts or is `Drafted`.
+- **Off-spine drift is accumulating (for the operator):** IF-312 and
+  CMP-006 (since F-5) and now CMP-007 to CMP-009 (F-8 slice 2's notes)
+  differ from their recorded copies, and no sitting is ever shown an
+  off-spine row, so nothing in the drill can accept them. §3.8's R2 group
+  is the place for a route (a sitting brief that shows off-spine rows, or
+  an operator act).
+- **F-8 slice 3 launched** at `76037cb76`. TC-204's method is partly stale
   (it reads inventory entries as three elements; slice 1 added a fourth),
   left by F-8's D7: with section 3.8's R6 group.
 - **F-8 (WI-1028) planned** by agy Neon high (24 minutes, 90 KB; D1 to D12
@@ -2306,3 +2323,6 @@ Append one line per step taken: the item, what happened, the commit.
   (smoke `4285 passed`); WI-1104 and WI-1105 filed; the twenty-third
   sitting WI-1106 (3 re-accepted, 1 accepted, 4 returned to slice 2),
   closed `f782326cf`; slice 2 building.
+- 2026-12-02 (thirteenth session, later): F-8 slice 2 merged `6670d43ff`
+  (smoke `4285 passed`); the twenty-fourth sitting WI-1107 all blessed and
+  accepted, closed `76037cb76`; slice 3 building.
