@@ -242,8 +242,10 @@ def role_findings(root, rows=None):
 
 def role_tree(rows, cmp_ids, texts):
     """A `RoleTree` from one git tree: its interface rows `{IF id: row}`, its
-    live component ids, and `{path: text}` for each file on its scan surface,
-    each file's component and tags read through the carrier its type uses.
+    live component ids (None: a registry that could not be read, where every
+    exact declaration counts), and `{path: text}` for each file on its scan
+    surface, each file's component and tags read through the carrier its type
+    uses.
 
     Implements: SR-157, LLR-587
     """
@@ -251,7 +253,7 @@ def role_tree(rows, cmp_ids, texts):
     for path, text in texts.items():
         suffix = PurePosixPath(path).suffix
         cid, _problem = gen_arch_map.text_component(text, suffix)
-        components[path] = cid if cid in cmp_ids else None
+        components[path] = cid if cmp_ids is None or cid in cmp_ids else None
         found, _bad = gen_arch_map.text_role_tags(text, suffix)
         if any(found.values()):
             tags[path] = found

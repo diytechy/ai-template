@@ -576,3 +576,13 @@ def test_the_untaken_warnings_stand_down_on_the_opt_out_no_surface_and_no_regist
     _endpoints(tmp_path)
     (tmp_path / "docs/requirements/interfaces.toml").unlink()
     assert role_home.role_findings(tmp_path) == ([], [])
+
+
+def test_a_byte_order_mark_opening_a_text_is_not_part_of_its_carrier():
+    """Implements: TC-695"""
+    # The text a git blob gives keeps a module's byte-order mark; the reader
+    # drops it, as the disk read does.
+    text = "\ufeff" + _mod("CMP-002", "Consumes: IF-001")
+    want = {"consumers": frozenset({"IF-001"}), "requestors": frozenset()}
+    assert gen_arch_map.text_role_tags(text, ".py") == (want, [])
+    assert gen_arch_map.text_component(text, ".py") == ("CMP-002", None)

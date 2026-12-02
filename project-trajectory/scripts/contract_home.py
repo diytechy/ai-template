@@ -415,18 +415,23 @@ def _bodies_of(texts):
     return stating
 
 
-def _registry_rows(root, ref, registry=IF_CSV, id_col="IF-ID"):
+def _registry_rows(root, ref, registry=IF_CSV, id_col="IF-ID", unreadable=False):
     """`({id: row}, unread)`: the tree's rows of `registry` (the interface
     registry by default) under either carrier, example rows left out; `unread`
-    names a registry that will not parse."""
+    names a registry that will not parse, as `<path> does not parse`. With
+    `unreadable`, a read git cannot answer is `<path> cannot be read` rather
+    than an absent registry (the component registry's read, WI-1026)."""
     stem = registry[: -len(".toml")]
     for suffix in spine_carrier.CARRIERS:
-        text = (_blobs(root, ref, [stem + suffix]) or {}).get(stem + suffix)
+        found = _blobs(root, ref, [stem + suffix])
+        if found is None and unreadable:
+            return {}, "{} cannot be read".format(stem + suffix)
+        text = (found or {}).get(stem + suffix)
         if text is None:
             continue
         rows = spine_carrier.rows_from_text(text, id_col, suffix)
         if rows is None:
-            return {}, stem + suffix
+            return {}, "{} does not parse".format(stem + suffix)
         return {k: v for k, v in rows.items() if not _kitspine.is_example(k)}, None
     return {}, None
 
@@ -492,11 +497,7 @@ def _judged(root, base, head, label, changed):
     rows0, _unread0 = _registry_rows(root, base)
     rows1, unread1 = _registry_rows(root, head)
     if unread1:
-        return [
-            "{}: {} does not parse; its contract hand-over was not judged".format(
-                label, unread1
-            )
-        ]
+        return ["{}: {}; its contract hand-over was not judged".format(label, unread1)]
     found = judge_handover(
         Tree(rows0, _bodies_of(texts0)), Tree(rows1, _bodies_of(texts1))
     )
@@ -517,21 +518,20 @@ def _has_source(files, profile):
 
 def _role_lines(root, refs, label, rows, texts):
     """The role hand-over's refusal lines (WI-1026, `role_home.judge_roles`)
-    over the two trees already read; a commit-side component registry that
-    will not parse is a line naming it.
+    over the two trees already read. A commit-side component registry that
+    will not parse, or that git cannot read, is a line naming it. A
+    parent-side one counts every exact declaration on that side as live
+    (`role_home.role_tree`): the parent's citations are over-counted, never
+    lost, so the judgement can only refuse more, never pass a refused change.
 
     Implements: SR-157, LLR-587
     """
     trees = []
     for side, (ref, tree_rows, tree_texts) in enumerate(zip(refs, rows, texts)):
-        cmps, unread = _registry_rows(root, ref, CMP_CSV, "CMP-ID")
+        cmps, unread = _registry_rows(root, ref, CMP_CSV, "CMP-ID", unreadable=True)
         if unread and side == 1:
-            return [
-                "{}: {} does not parse; its role hand-over was not judged".format(
-                    label, unread
-                )
-            ]
-        live = role_home.live_component_ids(cmps)
+            return ["{}: {}; its role hand-over was not judged".format(label, unread)]
+        live = None if unread else role_home.live_component_ids(cmps)
         trees.append(role_home.role_tree(tree_rows, live, tree_texts))
     return [
         role_home.role_line(label, *found) for found in role_home.judge_roles(*trees)

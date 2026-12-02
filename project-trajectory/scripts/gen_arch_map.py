@@ -771,11 +771,14 @@ def file_contracts(path):
 def text_contracts(text, suffix):
     """`file_contracts` over a file's TEXT and its suffix: the same grammar for
     a blob read from a git tree as for a file on disk (WI-1025). A Python text
-    is read through its docstring; any other through its comment header.
+    is read through its docstring; any other through its comment header. A
+    leading byte-order mark, which a git blob keeps, is dropped (WI-1026's
+    review: a module's mark otherwise refused its parse and hid its bodies).
 
     Implements: SR-159, LLR-583
     """
     if suffix.lower() == ".py":
+        text = text.removeprefix("﻿")
         tree, lines = ast.parse(text), text.splitlines()
         return module_contracts(tree, lines), module_contract_bodies(tree, lines)
     return _declared_bodies(header_text_lines(text, suffix))
@@ -912,7 +915,9 @@ def _docstring_text_lines(text):
     tokens: string literals, and then the end of the statement. Anything else
     (an expression, a byte string, a module that will not tokenize) is no
     docstring, which is what `ast.get_docstring` answers for each, at the cost
-    of one token pass rather than a parse of the whole module."""
+    of one token pass rather than a parse of the whole module. A leading
+    byte-order mark, which a git blob keeps, is not part of it."""
+    text = text.removeprefix("﻿")
     parts = []
     try:
         for tok in tokenize.generate_tokens(io.StringIO(text).readline):

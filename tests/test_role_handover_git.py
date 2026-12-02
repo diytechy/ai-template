@@ -216,3 +216,84 @@ def test_a_component_registry_the_commit_cannot_parse_is_a_refusal(tmp_path):
         "the index: docs/requirements/components.toml does not parse; its role "
         "hand-over was not judged"
     )
+
+
+BOM = "\ufeff"
+
+
+def test_a_byte_order_mark_neither_hides_nor_loses_a_citation(tmp_path):
+    """Implements: TC-697"""
+    # A tagged module opening with a byte-order mark: its citation is read
+    # from the git blob, so deleting the tag is refused, and adding or
+    # removing the mark alone is no transition.
+    marked = {
+        "scripts/a.py": BOM + _mod("CMP-001", "Requests: IF-001"),
+        "scripts/c.py": _mod("CMP-003"),
+    }
+    root = _repo(tmp_path / "marked", files=marked)
+    _stage(root, {"scripts/a.py": BOM + _mod("CMP-001")})
+    (line,) = contract_home.staged_handover_lines(root)
+    assert "role-lost-citation" in line and "scripts/a.py (tag deleted)" in line
+    fixture_git(root, "reset", "-q", "--hard")
+    _stage(root, {"scripts/a.py": _mod("CMP-001", "Requests: IF-001")})
+    assert contract_home.staged_handover_lines(root) == []
+    plain = _repo(tmp_path / "plain")
+    _stage(plain, {"scripts/a.py": BOM + _mod("CMP-001", "Requests: IF-001")})
+    assert contract_home.staged_handover_lines(plain) == []
+
+
+def _failing_reads(monkeypatch, failing):
+    """`contract_home._blobs` answering None (git cannot read it) for the
+    component registry on each tree `failing` names (None: the index)."""
+    real = contract_home._blobs
+
+    def blobs(root, ref, paths):
+        paths = list(paths)
+        if ref in failing and any(
+            p.startswith("docs/requirements/components.") for p in paths
+        ):
+            return None
+        return real(root, ref, paths)
+
+    monkeypatch.setattr(contract_home, "_blobs", blobs)
+
+
+def test_a_component_registry_the_commit_cannot_read_is_a_refusal(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-697"""
+    root = _repo(tmp_path)
+    _stage(root, {"scripts/a.py": _mod("CMP-001")})
+    _failing_reads(monkeypatch, {None})
+    (line,) = contract_home.staged_handover_lines(root)
+    assert line == (
+        "the index: docs/requirements/components.toml cannot be read; its role "
+        "hand-over was not judged"
+    )
+
+
+def test_a_parent_component_registry_it_cannot_read_loses_no_refusal(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-697"""
+    # The parent's registry cannot be read, then will not parse: its
+    # citations are still counted, so a lost citation is refused, while a
+    # commit that only repairs the registry, or that keeps every tag, passes.
+    root = _repo(tmp_path)
+    head = fixture_git(root, "rev-parse", "HEAD")
+    _failing_reads(monkeypatch, {head})
+    _stage(root, {"scripts/a.py": _mod("CMP-001")})
+    (line,) = contract_home.staged_handover_lines(root)
+    assert "role-lost-citation" in line, line
+    fixture_git(root, "reset", "-q", "--hard")
+    _stage(root, {"scripts/c.py": _mod("CMP-003", "Requests: IF-001")})
+    assert contract_home.staged_handover_lines(root) == []
+    monkeypatch.undo()
+    fixture_git(root, "reset", "-q", "--hard")
+    _write(root, {CMP_REG: COMPONENTS + "[component.CMP-004\n"})
+    fixture_commit(root, "a broken component registry")
+    _stage(root, {CMP_REG: COMPONENTS})
+    assert contract_home.staged_handover_lines(root) == []
+    _stage(root, {CMP_REG: COMPONENTS, "scripts/a.py": _mod("CMP-001")})
+    (line,) = contract_home.staged_handover_lines(root)
+    assert "role-lost-citation" in line, line
