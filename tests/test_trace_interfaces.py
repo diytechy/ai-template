@@ -117,8 +117,9 @@ def make_minimal_project(root):
     Its interface checks dial is off. These scenarios are the interface row
     rules, and since WI-1024 a fixture interface no test case reaches fails
     the strict run; that coverage rule is `tests/test_constrains.py`'s
-    subject, and the dial silences it alone (the seam-citation case below
-    turns it back on, since it reads the rule)."""
+    subject. The dial silences it, and the stale and call-form findings with
+    it, so the seam-citation and call-form cases below turn it back on, since
+    they read those rules."""
     _make_minimal_project(root)
     _live_component(root)
     _interface_checks(root, on=False)
@@ -613,6 +614,18 @@ def test_a_long_form_cell_draws_no_length_line(scaffold):
     assert "characters (ceiling" not in out
 
 
+def _cases_name(scaffold, ids):
+    """TC-001's verifies cell names the interfaces `ids` beside its
+    requirements, so with the interface checks on each fixture row reaches a
+    test case and interface coverage adds no finding of its own."""
+    cases = scaffold / "docs" / "test" / "test-cases.csv"
+    text = cases.read_text(encoding="utf-8")
+    old = "TC-001,SR-001;LLR-001,"
+    assert old in text
+    new = "TC-001,SR-001;LLR-001;{},".format(";".join(ids))
+    cases.write_text(text.replace(old, new), encoding="utf-8")
+
+
 def _finding_run(scaffold, body):
     """`--strict` over the IF rows `body` that is expected to FAIL: (stdout,
     its FINDING lines)."""
@@ -631,8 +644,11 @@ def test_a_crossing_call_form_off_the_grammar_fails_the_strict_check(scaffold):
     """Implements: TC-694"""
     # The clean row is a call row whose far side is an external party: in the
     # grammar it passes; as no typed request and answer it is one finding,
-    # and the strict check fails.
+    # and the strict check fails. The interface checks are on: under their
+    # opt-out the call form is not judged.
     make_minimal_project(scaffold)
+    _interface_checks(scaffold, on=True)
+    _cases_name(scaffold, ["IF-001"])
     out = _warn_run(scaffold, CLEAN_IF)
     assert "call form" not in out
     _out, found = _finding_run(scaffold, OFF_GRAMMAR_IF)
@@ -648,6 +664,8 @@ def test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all(
 ):
     """Implements: TC-694"""
     make_minimal_project(scaffold)
+    _interface_checks(scaffold, on=True)
+    _cases_name(scaffold, ["IF-{:03d}".format(i) for i in range(1, 13)])
     rows = "".join(
         OFF_GRAMMAR_IF.replace("IF-001,", "IF-{:03d},".format(i), 1)
         for i in range(1, 13)

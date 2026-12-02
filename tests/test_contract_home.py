@@ -5,8 +5,9 @@ The cell is generated from the body (`trace.py --regen-forms`) and a stale one
 is reported (LLR-582); a commit hands the contract between the two homes only
 as the transition states allow (`contract_home.judge_handover`, LLR-583); a
 crossing `call` row's form reads `request: ...; answer: ...` and names no name
-the shipped scripts define written as code (LLR-584). All warn-first in slice
-1. The real-repository cases of the hand-over live in
+the declared source defines written as code (LLR-584). Under the checkout's
+interfaces-check opt-out none of them reports. The real-repository cases of
+the hand-over live in
 `test_contract_handover_git.py` (slow tier); this module is their in-process
 pin.
 """
@@ -30,6 +31,8 @@ spine = contract_home._kitspine
 Contract = spine.Contract
 
 PARTIES = "# External party: git\n"
+# The process settings turning interface checks off.
+OPTED_OUT = "[checks]\ninterfaces_check = false\n"
 
 
 def _write(root, rel, text):
@@ -293,9 +296,11 @@ def test_the_traceability_check_lists_each_stale_cell_and_call_form(tmp_path):
     )
     assert set(found) <= set(findings)
     assert not [a for a in advisories if " call form " in a or "data cell is" in a]
+    # Under the interfaces-check opt-out neither the stale cell nor either call
+    # form is reported.
     _write(tmp_path, "docs/process.toml", "[checks]\ninterfaces_check = false\n")
     found = contract_home.interface_form_findings(rows, tmp_path)
-    assert not [ln for ln in found if "data cell is not the form" in ln]
+    assert found == [], found
 
 
 # --- the strict check over a project (slice 5) ----------------------------------
@@ -395,8 +400,80 @@ def test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes(
         assert len(found) == 1, found
         assert found[0].startswith(
             "FINDING (interface): IF IF-001 call form names {!r}, a name the "
-            "shipped scripts define, written as code ({}".format(name, shape)
+            "declared source defines, written as code ({}".format(name, shape)
         ), found
+
+
+def test_the_interfaces_check_opt_out_silences_call_form_findings(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-694"""
+    # A grammar breach, then a defined name written as code: each fails the
+    # strict check with interface checks on, and neither is reported under
+    # the process settings' opt-out.
+    for form in ("request: a path", "request: `run_scan`; answer: its rows"):
+        _strict_project(tmp_path, form)
+        (tmp_path / "docs" / "process.toml").unlink(missing_ok=True)
+        code, found = _strict(monkeypatch, capsys, tmp_path)
+        assert code == 1 and len(found) == 1, (form, found)
+        assert found[0].startswith("FINDING (interface): IF IF-001 call form "), found
+        _write(tmp_path, "docs/process.toml", OPTED_OUT)
+        assert _strict(monkeypatch, capsys, tmp_path) == (0, []), form
+
+
+GRAMMAR_FINDING = (
+    "FINDING (interface): IF IF-001 call form is not a typed request and "
+    "answer: a crossing call row's form reads `request: <what is passed>; "
+    "answer: <what returns>`, in that order"
+)
+
+
+def _formless_project(root, stating, cell):
+    """`_strict_project` with IF-001's form taken away: each file of `stating`
+    (none, or two of its owner's) states its body, and its row's data cell is
+    `cell` (None: no data cell). The case names IF-001 and no design row
+    constrains it, so neither the discharge rule nor interface coverage adds
+    a finding of its own."""
+    _strict_project(root, TYPED)
+    contracts = "Contracts: IF-001 — a seam.\n\nContract IF-001: {}\n".format(
+        TYPED.replace("\n", "\n    ")
+    )
+    for rel, body in (("scripts/a.py", NAMES_MOD), ("scripts/b.py", "Y = 2\n")):
+        _write(root, rel, _mod("CMP-001", contracts if rel in stating else "", body))
+    _write(
+        root,
+        "docs/requirements/interfaces.toml",
+        PARTIES + "\n" + _row("IF-001", "CMP-001", ["CMP-002"], cell),
+    )
+    for rel, old, new in (
+        (
+            "docs/requirements/low-level-requirements.toml",
+            'constrains = ["IF-001"]\n',
+            "",
+        ),
+        ("docs/test/test-cases.toml", '"LLR-001"]', '"LLR-001", "IF-001"]'),
+    ):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert old in text, (rel, old)
+        _write(root, rel, text.replace(old, new))
+    trace.bump_watermark(root)
+
+
+def test_a_form_less_crossing_call_row_is_a_grammar_breach(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-694"""
+    # No data cell and no stated body: no form, so the grammar breaks.
+    _formless_project(tmp_path / "none", (), None)
+    assert _strict(monkeypatch, capsys, tmp_path / "none") == (1, [GRAMMAR_FINDING])
+    # A body two files state beside a grammatical data cell: no form either.
+    twice = tmp_path / "twice"
+    _formless_project(twice, ("scripts/a.py", "scripts/b.py"), TYPED)
+    assert _strict(monkeypatch, capsys, twice) == (1, [GRAMMAR_FINDING])
+    # The definition gate's own uniqueness finding stays distinct from it.
+    gate = contract_home.arch_interfaces.contract_body_findings(twice)
+    assert [ln for ln in gate if ln.startswith("IF IF-001 is stated by 2 files")]
+    assert not [ln for ln in gate if " call form " in ln], gate
 
 
 def test_a_stale_cell_fails_the_strict_check_and_a_current_one_passes(
@@ -435,9 +512,6 @@ def test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line(
     for lines in (["commit 0123456789: IF-9 (stale): x"], []):
         monkeypatch.setattr(live, "commit_lines", lambda root, rev, got=lines: got)
         assert text_then_act.commit_handover_lines(".", "0123456789") == lines
-
-
-OPTED_OUT = "[checks]\ninterfaces_check = false\n"
 
 
 def test_the_hand_over_stands_down_under_the_interfaces_check_opt_out(
@@ -672,12 +746,14 @@ def test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code():
     }
     rows = [_crossing(iid) for iid in forms]
     rows.append(_crossing("IF-10", far=("CMP-001",)))  # internal: not judged
+    rows.append(_crossing("IF-13"))  # no form: no data cell and no body
     contracts = {iid: Contract(form, None) for iid, form in forms.items()}
     contracts["IF-10"] = Contract("`run_scan`", None)
+    contracts["IF-13"] = Contract(None, None)
     found = contract_home.call_form_findings(rows, contracts, names)
     by = {iid: [ln for ln in found if "IF {} ".format(iid) in ln] for iid in contracts}
     assert by["IF-1"] == [] and by["IF-9"] == [] and by["IF-10"] == []
-    for iid in ("IF-2", "IF-3", "IF-4"):
+    for iid in ("IF-2", "IF-3", "IF-4", "IF-13"):
         assert len(by[iid]) == 1 and "request" in by[iid][0], by[iid]
     for iid, token in (
         ("IF-5", "run_scan"),

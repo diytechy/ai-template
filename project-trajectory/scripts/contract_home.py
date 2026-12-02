@@ -28,16 +28,16 @@ is the one home of that rule:
                         lane-commit walk
     the call form       `call_form_findings(rows, contracts, names)`: a crossing
                         `call` row's form reads `request: ...; answer: ...` and
-                        names no name the shipped scripts define written as
-                        code (`gen_arch_map.defined_names`)
+                        names no name the declared source defines written
+                        as code (`gen_arch_map.defined_names`)
 
 STRICT. Every finding here fails its check: a hand-over line fails the commit
 step and refuses the lane at the merge slot, and a stale or call-form line is
 an interface finding of the traceability check's strict run; the trajectory
 check's line counting the stale cells warns on a plain run and fails a strict
 one, beside the definition gate's findings. Under the interfaces-check opt-out
-of the checkout a check runs in, the stale report and the hand-over report
-nothing.
+of the checkout a check runs in, the stale report, the hand-over and the call
+form report nothing.
 
 Component: CMP-006
 
@@ -590,7 +590,7 @@ def call_form_findings(rows, contracts, names):
         for name, shape in _code_tokens(form) if names is not None else ():
             if name in names:
                 out.append(
-                    "IF {} call form names {!r}, a name the shipped scripts define, "
+                    "IF {} call form names {!r}, a name the declared source defines, "
                     "written as code ({}); a crossing call row's form names no "
                     "symbol".format(iid, name, shape)
                 )
@@ -599,19 +599,18 @@ def call_form_findings(rows, contracts, names):
 
 def interface_form_findings(rows, root):
     """The traceability check's form findings over the working tree, the
-    reader run once: each stale form cell (none under the interfaces-check
-    opt-out), then `call_form_findings` with the name reader over the declared
-    source root, or none with no surface. They join the interface tier's
-    strict failure set. With no tree (`root` None) there is nothing to read.
+    reader run once: each stale form cell, then `call_form_findings` with the
+    name reader over the declared source root, or none with no surface. They
+    join the interface tier's strict failure set. With no tree (`root` None)
+    there is nothing to read, and under the interfaces-check opt-out of the
+    checkout at `root` nothing is judged.
 
     Implements: SR-157, LLR-582, LLR-584
     """
-    if root is None:
+    if root is None or not read_interfaces_check_enabled(Path(root)):
         return []
     contracts = effective_contracts(root)
-    out = []
-    if read_interfaces_check_enabled(Path(root)):
-        out = _stale_lines(rows, contracts)
+    out = _stale_lines(rows, contracts)
     if not any(_crossing_call(r) for r in rows):
         return out
     src, mode = _arch_scan_profile(Path(root))
