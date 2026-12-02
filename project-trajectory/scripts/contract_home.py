@@ -25,7 +25,9 @@ is the one home of that rule:
                         `handover_lines(root, bases, head)` over git trees,
                         `staged_handover_lines(root)` for the commit hook and
                         `commit_lines(root, rev)` for the merge slot's
-                        lane-commit walk
+                        lane-commit walk; the role hand-over
+                        (`role_home.judge_roles`, WI-1026) rides the same
+                        judgement of each parent over the same blobs
     the call form       `call_form_findings(rows, contracts, names)`: a crossing
                         `call` row's form reads `request: ...; answer: ...` and
                         names no name the declared source defines written
@@ -68,7 +70,13 @@ except ImportError:  # pragma: no cover - in-process fallback
 import arch_interfaces
 import arch_tags
 import gen_arch_map
-from arch_inputs import IF_CSV, _arch_scan_profile, read_interfaces_check_enabled
+import role_home
+from arch_inputs import (
+    CMP_CSV,
+    IF_CSV,
+    _arch_scan_profile,
+    read_interfaces_check_enabled,
+)
 
 Contract = _kitspine.Contract
 # One tree's side of the hand-over: `rows` {IF id: row}, `bodies` {IF id:
@@ -407,15 +415,16 @@ def _bodies_of(texts):
     return stating
 
 
-def _registry_rows(root, ref):
-    """`({IF id: row}, unread)`: the tree's interface rows under either carrier,
-    example rows left out; `unread` names a registry that will not parse."""
-    stem = IF_CSV[: -len(".toml")]
+def _registry_rows(root, ref, registry=IF_CSV, id_col="IF-ID"):
+    """`({id: row}, unread)`: the tree's rows of `registry` (the interface
+    registry by default) under either carrier, example rows left out; `unread`
+    names a registry that will not parse."""
+    stem = registry[: -len(".toml")]
     for suffix in spine_carrier.CARRIERS:
         text = (_blobs(root, ref, [stem + suffix]) or {}).get(stem + suffix)
         if text is None:
             continue
-        rows = spine_carrier.rows_from_text(text, "IF-ID", suffix)
+        rows = spine_carrier.rows_from_text(text, id_col, suffix)
         if rows is None:
             return {}, stem + suffix
         return {k: v for k, v in rows.items() if not _kitspine.is_example(k)}, None
@@ -430,11 +439,11 @@ def _changed_paths(root, base, head):
 
 
 def _touches(changed, profiles):
-    """Whether the change list reaches a scan surface, its profile or the
-    interface registry."""
-    stem = IF_CSV[: -len(".toml")]
+    """Whether the change list reaches a scan surface, its profile, the
+    interface registry or the component registry."""
+    stems = tuple(r[: -len("toml")] for r in (IF_CSV, CMP_CSV))
     for path in changed:
-        if path == "docs/stack.ini" or path.startswith(stem + "."):
+        if path == "docs/stack.ini" or path.startswith(stems):
             return True
         if any(_on_surface(path, p[0]) or path in p[2] for p in profiles):
             return True
@@ -491,7 +500,42 @@ def _judged(root, base, head, label, changed):
     found = judge_handover(
         Tree(rows0, _bodies_of(texts0)), Tree(rows1, _bodies_of(texts1))
     )
-    return [handover_line(label, iid, state, rel) for iid, state, rel in found]
+    lines = [handover_line(label, iid, state, rel) for iid, state, rel in found]
+    if _has_source(files0, profiles[0]) and _has_source(files1, profiles[1]):
+        lines += _role_lines(
+            root, (base, head), label, (rows0, rows1), (texts0, texts1)
+        )
+    return lines
+
+
+def _has_source(files, profile):
+    """Whether a tree has a scan surface the role hand-over reads: a file under
+    its source root, in symbols mode (`_surface_files` lists none in files
+    mode)."""
+    return any(_on_surface(p, profile[0]) for p in files)
+
+
+def _role_lines(root, refs, label, rows, texts):
+    """The role hand-over's refusal lines (WI-1026, `role_home.judge_roles`)
+    over the two trees already read; a commit-side component registry that
+    will not parse is a line naming it.
+
+    Implements: SR-157, LLR-587
+    """
+    trees = []
+    for side, (ref, tree_rows, tree_texts) in enumerate(zip(refs, rows, texts)):
+        cmps, unread = _registry_rows(root, ref, CMP_CSV, "CMP-ID")
+        if unread and side == 1:
+            return [
+                "{}: {} does not parse; its role hand-over was not judged".format(
+                    label, unread
+                )
+            ]
+        live = role_home.live_component_ids(cmps)
+        trees.append(role_home.role_tree(tree_rows, live, tree_texts))
+    return [
+        role_home.role_line(label, *found) for found in role_home.judge_roles(*trees)
+    ]
 
 
 def staged_handover_lines(root):

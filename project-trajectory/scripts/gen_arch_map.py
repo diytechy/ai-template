@@ -897,15 +897,21 @@ def component_declaration(lines):
 
 
 def _docstring_lines(path):
-    """A Python module's docstring as lines, read off its first statement's
-    tokens: string literals, and then the end of the statement. Anything else
-    (an expression, a byte string, a module that will not tokenize or decode)
-    is no docstring, which is what `ast.get_docstring` answers for each, at the
-    cost of one token pass rather than a parse of the whole module."""
+    """A Python module's docstring as lines (`_docstring_text_lines`), or none
+    for a file that cannot be read or decoded."""
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return []
+    return _docstring_text_lines(text)
+
+
+def _docstring_text_lines(text):
+    """A Python module's docstring as lines, read off its first statement's
+    tokens: string literals, and then the end of the statement. Anything else
+    (an expression, a byte string, a module that will not tokenize) is no
+    docstring, which is what `ast.get_docstring` answers for each, at the cost
+    of one token pass rather than a parse of the whole module."""
     parts = []
     try:
         for tok in tokenize.generate_tokens(io.StringIO(text).readline):
@@ -944,6 +950,77 @@ def file_component(path):
 def states_contract_body(path):
     """Whether a non-Python file's header opens a `Contract IF-###:` body."""
     return any(_BODY_OPEN_RE.match(line.strip()) for line in header_lines(path))
+
+
+# --- the role tags (WI-1026) ------------------------------------------------------
+# A file names each interface it consumes or requests on a line of the header
+# that holds its `Component:` declaration, one keyword per line, a line of either
+# keyword as often as the list needs. Only these two keywords are tags.
+ROLE_TAG_RE = re.compile(r"(Consumes|Requests): (IF-\d+(?:,\s*IF-\d+)*)")
+ROLE_OF = {"Consumes": "consumers", "Requests": "requestors"}
+# A line opening like a tag, in any case. One that is not exactly the form is
+# named, never read as citing nothing.
+_ROLE_TAG_SHAPE_RE = re.compile(r"^(?:consumes|requests)\s*:", re.I)
+
+
+def role_tag_declarations(lines):
+    """`(tags, problems)` over a header's lines: `tags` is `{"consumers":
+    frozenset of IF ids, "requestors": ...}`, the union of every exact
+    `Consumes:` and `Requests:` line, and `problems` each stripped line that
+    opens like a tag and is not one. A malformed line cites nothing and leaves
+    the exact lines beside it read.
+
+    Implements: SR-159, LLR-585
+    """
+    found = {role: set() for role in ROLE_OF.values()}
+    problems = []
+    for line in lines:
+        text = line.strip()
+        m = ROLE_TAG_RE.fullmatch(text)
+        if m:
+            found[ROLE_OF[m.group(1)]].update(IF_ID_RE.findall(m.group(2)))
+        elif _ROLE_TAG_SHAPE_RE.match(text):
+            problems.append(text)
+    return {role: frozenset(ids) for role, ids in found.items()}, problems
+
+
+def _carrier_text_lines(text, suffix):
+    """The lines of the carrier `file_component` reads, over a file's text."""
+    if suffix.lower() == ".py":
+        return _docstring_text_lines(text)
+    return header_text_lines(text, suffix, _COMPONENT_FORMS)
+
+
+def text_component(text, suffix):
+    """`file_component` over a file's TEXT and its suffix: a blob read from a
+    git tree declares through the same carrier as a file on disk.
+
+    Implements: SR-157, LLR-587
+    """
+    return component_declaration(_carrier_text_lines(text, suffix))
+
+
+def text_role_tags(text, suffix):
+    """`role_tag_declarations` over a file's TEXT and its suffix, through the
+    carrier its `Component:` declaration is read from.
+
+    Implements: SR-159, LLR-585
+    """
+    return role_tag_declarations(_carrier_text_lines(text, suffix))
+
+
+def file_role_tags(path):
+    """THE ONE READER of a file's role tags: `text_role_tags` over the file,
+    no tag and no problem for a file that cannot be read or decoded.
+
+    Implements: SR-159, LLR-585
+    """
+    path = Path(path)
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        text = ""
+    return text_role_tags(text, path.suffix)
 
 
 # A module path reduced to a naming-convention-neutral key (strip a leading

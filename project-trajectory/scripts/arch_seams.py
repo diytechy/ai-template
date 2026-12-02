@@ -5,7 +5,9 @@
 inside one component and that no `call` row covers, and each edge touching a
 file with no valid `Component:` declaration, as unclassified. An import from a
 file of component X into a file of component Y is covered only by a `call`
-row owned by Y that names X among its requestors. An edge into a module
+row owned by Y that names X among its requestors; once a file of X has taken
+that requestor endpoint with its role tag (WI-1026, `role_home`), the row
+covers only an import from a file carrying that tag. An edge into a module
 declared in `docs/kernel-modules-allow` is not a seam. The edges come
 from `arch_inputs.arch_inventory` and resolve through
 `gen_arch_map.resolve_import`; membership is the files' headers
@@ -38,6 +40,7 @@ except ImportError:  # pragma: no cover - in-process fallback
     from kitlib import config as _kitconfig
     from kitlib import spine as _kitspine
 
+import role_home
 import spine_carrier
 from arch_inputs import (
     CMP_CSV,
@@ -47,6 +50,7 @@ from arch_inputs import (
     arch_inventory,
     component_headers,
     load_cmps,
+    read_interfaces_check_enabled,
 )
 
 try:
@@ -70,8 +74,9 @@ KERNEL_ALLOW_SEP = _kitconfig.DECLARED_SEP  # the one declared-file separator
 
 
 def _call_cover(root):
-    """The `(requestor, owner)` component pairs the `call` rows declare: the
-    cover of the cross-component rule (variant F, WI-1015's first loophole).
+    """The `(requestor, owner)` component pairs the `call` rows declare with an
+    authored requestor endpoint: the component-level cover of the
+    cross-component rule (variant F, WI-1015's first loophole).
 
     Only a `call` row covers an import, and only in its own direction: the
     imported file's component owns the call and the importer's is among its
@@ -79,18 +84,62 @@ def _call_cover(root):
     names both components in some cell covers nothing, because none of them
     declares that the importer calls into the owner. Each endpoint is a
     component id or an `external:` party; a party pairs with nothing an import
-    can reach.
+    can reach. A requestor endpoint a file has taken with its `Requests:` tag
+    is not here: it covers only at the files carrying that tag (`_cover`).
 
     Implements: SR-159, LLR-067
     """
-    covered = set()
-    for row in spine_carrier.load(root / IF_CSV, "IF-ID"):
-        if (row.get("Channel") or "").strip() != "call":
-            continue
+    return _cover(root)[0]
+
+
+def _cover(root):
+    """`(authored, files, keyed)`: the cross-component rule's cover. `authored`
+    is the `(requestor, owner)` pairs of each `call` row's requestor endpoints
+    still authored on the row (no file of that component has taken it, or the
+    interfaces check is off, or there is no scan surface); `files` the
+    `(path, requestor, owner)` of each file carrying the `Requests:` tag of a
+    requestor endpoint it has taken (WI-1026, cover at the file); `keyed` each
+    module key's Python files with their components, for the importing file.
+
+    Implements: SR-159, LLR-067
+    """
+    cited, keyed = _taken(root)
+    authored, files = set(), set()
+    calls = spine_carrier.load(root / IF_CSV, "IF-ID")
+    for row in (r for r in calls if (r.get("Channel") or "").strip() == "call"):
         owner = _kitspine.seam_owner(row)
-        for requestor in _kitspine.seam_requestors(row):
-            covered.add((requestor, owner))
-    return covered
+        sides = role_home.effective_sides(row, cited)["requestors"]
+        named = [ep for ep in sides if ep.named]
+        files.update((rel, ep.component, owner) for ep in named for rel in ep.files)
+        authored.update((ep.component, owner) for ep in named if not ep.files)
+    return authored, files, keyed
+
+
+def _taken(root):
+    """`(cited, keyed)`: the endpoints the role tags cite
+    (`role_home.endpoints`) and each module key's Python files with their
+    components; both empty under the interfaces-check opt-out or with no scan
+    surface, where every endpoint stays authored."""
+    scan = role_home.role_tags(root) if read_interfaces_check_enabled(root) else None
+    if scan is None:
+        return {}, {}
+    keyed = {}
+    for rel, cid in sorted(scan.components.items()):
+        if rel.endswith(".py"):
+            keyed.setdefault(_norm_module(rel), []).append((rel, cid))
+    return role_home.endpoints(scan.tags, scan.components), keyed
+
+
+def _covered(pair, src_n, cover):
+    """Whether an import from module `src_n` is covered for one `(importer's
+    component, imported file's component)` pair: by an authored requestor
+    endpoint, or by every Python file of that component on the importer's key
+    carrying the matching `Requests:` tag."""
+    authored, files, keyed = cover
+    if pair in authored:
+        return True
+    rels = [rel for rel, cid in keyed.get(src_n, ()) if cid == pair[0]]
+    return bool(rels) and all((rel,) + pair in files for rel in rels)
 
 
 def _parse_kernel_allow(root):
@@ -234,6 +283,16 @@ def _classifiable_edges(root):
 
 
 _SCAN_CACHE = {}
+# The finding for an import whose pair a `call` row covers only at the files
+# that took its requestor endpoint, the importing file not among them.
+_AT_THE_FILE = (
+    "cross-component import {} has no declared IF-### seam at the importing "
+    "file — a `call` row owned by the imported file's component names the "
+    "importer's among its requestors, and a file of that component has taken "
+    "it with a `Requests:` tag, so it covers only a file carrying that tag: "
+    "add the tag to the importing file's header, or set docs/process.toml "
+    "[checks] components_check = false"
+)
 
 
 def _edge_label(src_n, src_cmps, dst_n, dst_cmps):
@@ -291,22 +350,39 @@ def _cross_component_scan(root):
             )
             continue
         if covered is None:
-            covered = _call_cover(root)
+            covered = _cover(root)
             kernel = read_kernel_modules(root)
         if len(src_cmps) == 1 and src_cmps == dst_cmps:
             continue
-        pairs = {(a, b) for a in src_cmps for b in dst_cmps}
-        if pairs <= covered or dst_n in kernel:
+        bare = _bare(src_n, src_cmps, dst_cmps, covered)
+        if not bare or dst_n in kernel:
             continue
-        findings.append(
-            "cross-component import {} has no declared IF-### seam — declare "
-            "a `call` row in {} owned by the imported file's component naming "
-            "the importer's among its requestors, or the component in the "
-            "header, or set docs/process.toml [checks] components_check = "
-            "false".format(edge, IF_CSV)
-        )
+        findings.append(_seam_finding(edge, bare, covered[1]))
     _SCAN_CACHE[str(root)] = findings
     return findings
+
+
+def _bare(src_n, src_cmps, dst_cmps, cover):
+    """The `(importer's component, imported file's component)` pairs of an
+    edge from module `src_n` that `cover` (`_cover`'s) does not cover."""
+    pairs = {(a, b) for a in src_cmps for b in dst_cmps}
+    return {p for p in pairs if not _covered(p, src_n, cover)}
+
+
+def _seam_finding(edge, bare, files):
+    """The finding for an edge whose component pairs `bare` nothing covers:
+    at the importing file when every such pair's row has been taken by a
+    file of the importer's component (`files`, `_cover`'s), else the row is
+    missing."""
+    if bare <= {(a, b) for _rel, a, b in files}:
+        return _AT_THE_FILE.format(edge)
+    return (
+        "cross-component import {} has no declared IF-### seam — declare "
+        "a `call` row in {} owned by the imported file's component naming "
+        "the importer's among its requestors, or the component in the "
+        "header, or set docs/process.toml [checks] components_check = "
+        "false".format(edge, IF_CSV)
+    )
 
 
 def cross_component_findings(root):

@@ -240,6 +240,13 @@ def run_traj(root, *extra):
     return run_py([SCRIPTS / "check_trajectory.py", "--root", root, *extra], cwd=root)
 
 
+def _without_untaken(text):
+    """`text` less the untaken-endpoint warnings (WI-1026): a fixture whose
+    rows name a far-side component no file has taken with a role tag draws
+    one per endpoint, a class of its own and not the rule a test is about."""
+    return "\n".join(ln for ln in text.splitlines() if "has taken with a `" not in ln)
+
+
 # --- WI-056: architecture-connectivity coverage (warn-first, opt-out default-on)
 # The views-checker runs at the same `trajectory` step; every finding is a WARN
 # (never an exit-code change, even under --strict) and the meta driver is the
@@ -567,7 +574,7 @@ def test_an_interface_no_test_case_names_draws_no_connectivity_finding(tmp_path)
         proc = run_traj(tmp_path, *flags)
         assert proc.returncode == 0, proc.stdout + proc.stderr
         assert "declares no Consumes seam" not in proc.stderr  # symmetric
-        assert "IF-002" not in proc.stderr, proc.stderr
+        assert "IF-002" not in _without_untaken(proc.stderr), proc.stderr
         assert "cited by no TC" not in proc.stderr
         assert "allowlist" not in proc.stderr
 
@@ -711,7 +718,7 @@ def test_a_row_no_file_states_is_valid_and_not_warned(tmp_path):
     root = _gate_repo(tmp_path, '"""A, silent."""\n')
     proc = run_traj(root, "--strict")
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "IF IF-001" not in proc.stderr
+    assert "IF IF-001" not in _without_untaken(proc.stderr)
     assert check_trajectory.contract_body_findings(root) == []
 
 
@@ -1679,6 +1686,56 @@ def test_cross_cmp_import_with_declared_seam_is_silent(tmp_path):
     assert "cross-component import" not in proc.stderr
 
 
+def test_an_untagged_importer_of_a_taken_requestor_warns_plain_fails_strict(tmp_path):
+    """Implements: TC-067"""
+    # mod_a and mod_c (CMP-001) both import mod_b (CMP-002), and IF-001 names
+    # CMP-001 a requestor. mod_a takes the endpoint with its tag, so the row
+    # covers mod_a's import alone: mod_c's warns plain and fails strict until
+    # mod_c carries the tag too.
+    write_arch(
+        tmp_path,
+        ARCH_2MOD_IMPORT.replace(
+            "### `scripts/mod_b`",
+            "### `scripts/mod_c`\n_C._\nImports (internal): `mod_b`\n\n### `scripts/mod_b`",
+        ),
+    )
+    write_cmps(tmp_path, TWO_CMPS)
+    declare_components(
+        tmp_path,
+        [
+            ("scripts/mod_a", "CMP-001"),
+            ("scripts/mod_b", "CMP-002"),
+            ("scripts/mod_c", "CMP-001"),
+        ],
+    )
+    _write_call_row(tmp_path, "CMP-002", "CMP-001")
+    _write_tc_citing(tmp_path, "IF-001")
+
+    def tag(module):
+        path = tmp_path / "scripts" / (module + ".py")
+        text = path.read_text(encoding="utf-8").replace(
+            "Component: CMP-001\n", "Component: CMP-001\nRequests: IF-001\n"
+        )
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    tag("mod_a")
+    edge = "cross-component import scripts/mod_c (CMP-001) -> scripts/mod_b (CMP-002)"
+    plain = run_traj(tmp_path)
+    assert plain.returncode == 0, plain.stdout + plain.stderr
+    assert (
+        "WARN - " + edge + " has no declared IF-### seam at the importing file"
+        in plain.stderr
+    )
+    assert "scripts/mod_a (CMP-001) ->" not in plain.stderr
+    strict = run_traj(tmp_path, "--strict")
+    assert strict.returncode == 1, strict.stdout + strict.stderr
+    assert "ERROR - " + edge in strict.stderr
+    tag("mod_c")
+    strict = run_traj(tmp_path, "--strict")
+    assert strict.returncode == 0, strict.stdout + strict.stderr
+    assert "cross-component import" not in strict.stderr
+
+
 def test_cross_cmp_seam_covers_only_its_own_direction(tmp_path):
     """Implements: TC-067"""
     # The row authored the other way round (CMP-001 owns it, CMP-002 calls)
@@ -1693,6 +1750,7 @@ def test_cross_cmp_seam_covers_only_its_own_direction(tmp_path):
 
 
 def test_intra_cmp_import_is_silent(tmp_path):
+    """Implements: TC-067"""
     # Both endpoints in CMP-001: internal wiring, never a finding.
     _cross_cmp_repo(tmp_path, cmp_b="CMP-001")
     proc = run_traj(tmp_path, "--strict")
@@ -1723,6 +1781,7 @@ def test_cross_cmp_unmapped_endpoint_is_unclassified(tmp_path):
 
 
 def test_cross_cmp_no_imports_lines_is_vacuous(tmp_path):
+    """Implements: TC-067"""
     # An arch-map without `Imports (internal):` lines (older gen, or no internal
     # imports) contributes no edges — the rule costs nothing.
     write_arch(tmp_path, ARCH_2MOD)
