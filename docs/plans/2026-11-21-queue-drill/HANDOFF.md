@@ -23,34 +23,31 @@ critiqued; plans now come from the Antigravity CLI (§6). **Start at §0.**
 ## 0. Resume here (2026-12-01, thirteenth session)
 
 **Next, in order:**
-1. **F-6 (WI-1026) building** (Claude builder, brief
-   `brief-1026.md` in the thirteenth session's scratchpad) in
-   `D:/ai-template-wt-wi1026` (`maint/wi-1026`: the plan by agy Neon high,
-   answered D1 to D8 `86d9a072f`; trunk merged in at `2b8b67295`). Ids: LLR
-   585 to 588, TC 695 to 698, IF 327 to 328. **First check whether its
-   builder is still running** (`ListAgents`, the worktree's `git log` and
-   file times). Then review (Sol, Neon low), merge, smoke.
-2. **The twenty-second sitting** takes WI-1102's five `Drafted` rows
-   (LLR-583, LLR-584, TC-692 to TC-694, first acceptance) with F-6's rows
-   (its new LLR-585 to 588 and TC-695 to 698, first acceptance; LLR-067,
-   TC-067, and LLR-322 and LLR-069's new `constrains` links, amendments).
-   Dry-compose first.
-3. **F-8 (WI-1028)**: planned by agy Neon high and answered D1 to D12
-   (`af7fb5f76`, `D:/ai-template-wt-wi1028`); five slices, each merged and
-   adjudicated before the next. It builds after F-6 merges: merge trunk into
-   its branch first. Ids: LLR 601 to 615, TC 716 to 730. At slice 1's
-   merge the coordinator files the re-cut rows (LLR-050, LLR-157, LLR-159)
-   and SR-162's retired `signal` clause on trunk (its D6).
-4. Then F-10 (WI-1030) and F-9 (WI-1029), each `single`, planned by agy;
-   the unfiltered suite when F closes. **WI-1039** (the smoke tier's CPU
-   budget, `single`) on a quiet box: it measures CPU, so not beside a
-   build or a planner (the tier read 880 to 895 CPU s against 540 this
-   session). Then the queue per §2 and §3.8.
+1. **F-8 (WI-1028) slice 1 building** (Claude builder, brief
+   `brief-1028-s1.md` in the thirteenth session's scratchpad) in
+   `D:/ai-template-wt-wi1028` (`maint/wi-1028`: the plan by agy Neon high,
+   answered D1 to D12 `af7fb5f76`; trunk merged in at `a54937c7f`). Slice 1:
+   the `boundary` class, the commit check on added tokens (hook step and
+   merge-slot rider, fail-closed git reads), the standing warn-only
+   advisory, layer 3 and the recipe, the S5 rows (LLR-133, LLR-203,
+   LLR-276 amended; LLR-601, LLR-602, TC-716 to TC-718 new), the first
+   RESYNC entry; record `docs/plans/WI-1028/slice-1.md`, no close-out
+   (D8). **First check whether its builder is still running**
+   (`ListAgents`, the worktree's `git log` and file times). Then review
+   (Sol in two halves, Neon low), merge, smoke, its sitting; at its merge
+   the coordinator files on trunk the re-cut rows LLR-050, LLR-157 and
+   LLR-159 and SR-162's retired `signal` clause (D6). Slices 2 to 5 then
+   rewrite the existing rows (8 SRs, 4 CMPs, 39 IFs; then 36, 37 and 47
+   LLRs), each merged and adjudicated before the next.
+2. Then F-10 (WI-1030) and F-9 (WI-1029), each `single`, planned by agy
+   when their turn comes; the unfiltered suite when F closes. **WI-1039**
+   (the smoke tier's CPU budget, `single`) on a quiet box: it measures
+   CPU, so not beside a build or a planner (the tier read 730 to 895 CPU s
+   against 540 this session). Then the queue per §2 and §3.8.
 
 Trunk `refactor_again` is clean at this hand-off's commit; the remote is
 still at `4c8de47d2` (§0's "For the operator"). Drill worktrees open on D::
-`D:/ai-template-wt-wi1026` (F-6, building) and `D:/ai-template-wt-wi1028`
-(F-8, plan only). **First run `git log --oneline -5` and `git
+`D:/ai-template-wt-wi1028` (F-8, slice 1 building). **First run `git log --oneline -5` and `git
 status --short` in each**, and treat uncommitted work as unreviewed. The
 sessions run from `C:\Projects`, not the repository root, at the operator's
 wish; end every command that `cd`s into the repository with `cd
@@ -96,10 +93,31 @@ Done in the thirteenth session (details in §10):
   plan's five row texts kept word for word); Sol and Neon low APPROVE in
   one round; **merged** `e125d366e` (regen `0a573bf9b`; smoke `4238
   passed, 3 skipped`). Its five rows wait for the next sitting.
-- **F-6 (WI-1026) planned** by agy Neon high (21 minutes, 75 KB; D1 to D8
+- **F-6 (WI-1026)** planned by agy Neon high (21 minutes, 75 KB; D1 to D8
   answered `86d9a072f`: IF-327 and IF-328 for two cross-component imports
   cover at the file exposes, the row's side derived and checked with no
-  writer, one branch and one sitting); building.
+  writer, one branch and one sitting); built by a Claude builder (about 3
+  hours 45 minutes: its importer set was 120 test modules; it followed the
+  code where the plan was wrong and said so; 68 files tagged, docstrings
+  only, confirmed by syntax-tree comparison). The coordinator accepted its
+  reading of Done-when 4 (a reader in a component the row does not name is
+  not tagged) with the list recorded: **67 readers over 38 interfaces sit
+  in components their rows do not name** (`docs/plans/WI-1026/readers-unnamed.md`),
+  for a later row. Review round 1: Sol code half a MAJOR (a git blob's
+  byte-order mark hid tags, and in WI-1025's contract reader bodies) and a
+  MINOR (a new fail-open component-registry read), Sol docs half a MAJOR
+  (the RESYNC entry silent on the kit scripts' tags in an adopter's tree:
+  inert off the scan surface, now said) and the same MINOR, Neon low a
+  MINOR and two NITs; all fixed `3ad3510cc`, `61b46aeaf`; round 2 both
+  APPROVE. **Merged** `1a7a763d4` (regen `2180575fc`; smoke `4257 passed,
+  3 skipped`).
+- **The twenty-second sitting, WI-1103** (filed `b06b5a22f`, 17 tokens,
+  244,443 characters, Neon high about 5 minutes): LLR-322 and LLR-069
+  CLARITY, LLR-067 and TC-067 MEANING+BLESS, re-accepted `5f493131b`; all
+  13 first acceptances (WI-1102's five, F-6's eight) accepted `8f1d29c85`.
+  Verdict `ab05cb165`, recorded `28a9c86a1`, closed `597e0dcaf`. No spine
+  row drifts or is `Drafted`.
+- **F-8 slice 1 launched** at `a54937c7f`.
 - **F-8 (WI-1028) planned** by agy Neon high (24 minutes, 90 KB; D1 to D12
   answered `af7fb5f76`: the `boundary` class, a fail-closed commit check on
   added tokens, 174 rows to rewrite in five slices).
@@ -2247,3 +2265,7 @@ Append one line per step taken: the item, what happened, the commit.
   closed `7c6c133a1`. The operator signed SN-026 (re-accepted `55fd66247`)
   and ruled F-6's roles (tags only). WI-1102 critiqued `55cdbde83`; its
   plan by agy Neon high (§6's new planner route).
+- 2026-12-02 (thirteenth session, later): F-6 (WI-1026) built, reviewed in
+  two rounds, merged `1a7a763d4` (regen `2180575fc`, smoke `4257 passed, 3
+  skipped`). The twenty-second sitting WI-1103: 4 re-accepted, 13
+  accepted; closed `597e0dcaf`. F-8 slice 1 building from `a54937c7f`.
