@@ -13836,6 +13836,26 @@ it points at the spine questions' section 0), `README.md`.
 **Project-owned files — edit:** your own `MAPPING` entries (step 2) and the
 rows the standing list names (step 3).
 
+### The retained-session store's contract names two record fields by what they hold [since f782326cf]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's eighth row, its second entry; apply it after the one above.)*
+
+**What changed.** No behaviour changed, only a docstring. The retained-session
+store's `Contract IF-247:` body in `scripts/session_keep.py` named two of a
+full record's fields by keys that are also names the kit's own code defines,
+which the no-code row-text check refuses in an interface row's text, and the
+interface row's data cell is generated from that body. The body now names
+them by what they hold: the runner's CLI version and the digest of its
+governing inputs. The record's keys, and what is written under them, are
+unchanged.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/session_keep.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

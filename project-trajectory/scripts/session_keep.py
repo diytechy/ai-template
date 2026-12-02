@@ -58,11 +58,12 @@ Contract IF-247: the retained-session store, one JSON object per record, a
     its lease, an object of holder and until, and nothing else; a
     first-call-retired record adds state (retired) and reset_reason; a full
     record adds session_id (the runner's own), generation, state (active,
-    draining or retired), reset_reason, judged (work-item ids), cli_version
-    (the runner's version), governing_hash and, optionally, the lease, started,
-    window, occupancy, pct, last_used and last_used_epoch, and, for a codex
-    session, rollout_requests, request_prompt (an integer or null),
-    input_total, compacted and compaction_source (reported, inferred or empty);
+    draining or retired), reset_reason, judged (work-item ids), the runner's
+    CLI version, the digest of its governing inputs and, optionally, the
+    lease, started, window, occupancy, pct, last_used and last_used_epoch,
+    and, for a codex session, rollout_requests, request_prompt (an integer or
+    null), input_total, compacted and compaction_source (reported, inferred or
+    empty);
     beside a record, its store markers, one JSON object each, named by the
     record's name and a hash of its publisher, holding family, route_id,
     account, scope, publisher, session_id, generation, published and kind:
