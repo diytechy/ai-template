@@ -508,6 +508,61 @@ def test_the_retired_enum_key_is_no_longer_shipped():
     assert 'operator_accepts_through = "DevStg-Release"' in text
 
 
+def test_the_preset_and_the_fold_write_the_one_tables_three_dials(tmp_path):
+    """The scaffolder's gate-policy preset and the fold of a legacy gate-policy
+    file holding the same word write that one table's three dials.
+
+    Implements: TC-152"""
+    import shutil
+
+    from conftest import process_toml
+
+    boot = load_script("bootstrap")
+    for word, dials in sorted(boot.GATE_POLICY_DIALS.items()):
+        if word == "attended":
+            continue  # the template's own posture: the preset writes nothing
+        preset = tmp_path / ("preset-" + word)
+        (preset / "docs").mkdir(parents=True)
+        shutil.copy(KIT / "process.toml.template", preset / "docs" / "process.toml")
+        boot.apply_gate_policy(preset, word, False)
+        folded = tmp_path / ("fold-" + word)
+        (folded / "docs").mkdir(parents=True)
+        shutil.copy(KIT / "process.toml.template", folded / "docs" / "process.toml")
+        (folded / "docs" / "gate-policy").write_text(word + "\n", encoding="utf-8")
+        moved, _notes = boot.migrate_legacy_config(folded)
+        assert moved == ["docs/gate-policy"], word
+        for root in (preset, folded):
+            authority = process_toml(root)["authority"]
+            assert {k: authority[k] for k in dials} == dials, (word, root.name)
+
+
+def _dict_keyed_by_all(path, words):
+    """Whether a module defines a literal mapping keyed by every one of
+    `words`."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    dicts = (n for n in ast.walk(tree) if isinstance(n, ast.Dict))
+    return any(
+        words <= {k.value for k in d.keys if isinstance(k, ast.Constant)} for d in dicts
+    )
+
+
+def test_no_other_script_holds_a_copy_of_the_gate_policy_dials():
+    """The dials table is the one statement of what each gate-policy word
+    means: no other kit script holds a mapping keyed by all three words.
+
+    Implements: TC-152"""
+    from conftest import SCRIPTS
+
+    words = set(load_script("bootstrap").GATE_POLICY_DIALS)
+    scripts = (p for p in sorted(SCRIPTS.rglob("*.py")) if "__pycache__" not in p.parts)
+    holders = [
+        p.relative_to(SCRIPTS).as_posix()
+        for p in scripts
+        if _dict_keyed_by_all(p, words)
+    ]
+    assert holders == ["bootstrap.py"], holders
+
+
 def test_sn_field_mapping_agrees_across_all_three_readers(tmp_path):
     # THE TWIN, NOW ONE HOME. `traj_parse._sn_rows`, `gen_okf.sn_rows` and
     # `trace._sn_prose` each parsed stakeholder-needs.md independently. They were
@@ -1336,6 +1391,13 @@ def test_the_carrier_value_cell_has_one_home_and_reads_none_as_empty():
         '[requirement.SR-001]\nsn_refs = ["SN-001", "SN-002"]\n', "SR-ID"
     )
     assert rows["SR-001"]["SN-Refs"] == "SN-001;SN-002"
+    # ...and the need reader writes its cells through the same home.
+    (need,) = SPINE.needs_from_text(
+        '[need.SN-001]\nneed = "n"\nstakeholders = ["STK-01", "STK-02"]\npriority = 3\n',
+        ".toml",
+    )
+    assert need["stakeholders"] == "STK-01;STK-02"
+    assert need["priority"] == "3"
 
 
 # --- is_example / the ref split / the module key: WERE COPIES, now ONE HOME ----
