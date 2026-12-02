@@ -77,6 +77,8 @@ toward the deleted dispatcher's shape, stop and escalate as a written case
 (process-options.md, the design-escalation clause).
 
 Component: CMP-008
+Consumes: IF-050
+Requests: IF-088
 """
 
 from __future__ import annotations

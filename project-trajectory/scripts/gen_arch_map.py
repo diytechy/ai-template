@@ -107,6 +107,7 @@ Marker pairs (the templates ship with them):
     <!-- BEGIN GENERATED INTERFACE REFERENCE --> ... <!-- END GENERATED INTERFACE REFERENCE --> (required per --contracts-doc)
 
 Component: CMP-006
+Consumes: IF-037, IF-072
 
 Contracts: IF-010, IF-028, IF-131, IF-132, IF-150, IF-199, IF-310 — the
 interface seams this module declares (process.md §8; rows of record in

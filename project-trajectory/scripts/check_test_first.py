@@ -102,6 +102,8 @@ commit: the order is evidence a reviewer weighs, and promoting it to a gate is a
 project's own ruling. `--strict` makes that ruling for one run.
 
 Component: CMP-007
+Consumes: IF-220
+Requests: IF-102, IF-199
 
 Contracts: IF-198 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).

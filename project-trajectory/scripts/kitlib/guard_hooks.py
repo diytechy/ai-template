@@ -15,6 +15,7 @@ settings and writes them, moved whole out of `coordinator_guard.py` at its
 1000-line ratchet.
 
 Component: CMP-009
+Requests: IF-315
 
 Contracts: IF-327 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

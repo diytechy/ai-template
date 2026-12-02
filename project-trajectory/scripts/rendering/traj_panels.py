@@ -20,6 +20,8 @@ to. The vocabulary moved DOWN to `kitlib/station.py`, below both. The rule is
 asserted, not merely written here: `tests/test_import_layers.py`.
 
 Component: CMP-009
+Consumes: IF-264
+Requests: IF-071, IF-093, IF-094
 """
 
 import html

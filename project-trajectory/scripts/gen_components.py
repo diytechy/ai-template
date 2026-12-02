@@ -68,6 +68,8 @@ Stdlib only, cross-platform, deterministic (sorted inputs, no clocks) so the
 `--check` byte-compare is stable in any clone.
 
 Component: CMP-009
+Consumes: IF-161
+Requests: IF-141, IF-142, IF-316
 
 Contracts: IF-139, IF-140 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

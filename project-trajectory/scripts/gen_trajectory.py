@@ -69,6 +69,8 @@ re-exported here, so
 byte-identical across the split.
 
 Component: CMP-009
+Consumes: IF-024, IF-050, IF-257
+Requests: IF-056
 
 Contracts: IF-011 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).

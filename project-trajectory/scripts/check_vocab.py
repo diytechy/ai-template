@@ -81,6 +81,8 @@ so an argument about whether a surface is live or historical is settled by runni
 the tool rather than by reading this docstring.
 
 Component: CMP-007
+Consumes: IF-050
+Requests: IF-312
 """
 
 import argparse

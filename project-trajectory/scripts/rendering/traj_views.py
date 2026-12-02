@@ -5,6 +5,7 @@ How-SW seam graph / containment drill, plus their tab panels. The facade
 re-exports, so consumers are unchanged.
 
 Component: CMP-009
+Requests: IF-083
 """
 
 import html

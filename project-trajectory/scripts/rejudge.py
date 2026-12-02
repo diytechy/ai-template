@@ -51,6 +51,8 @@ file the drafts through `intake._mint`, the one allocator of a work-item id,
 and the arrow between the two modules runs one way.
 
 Component: CMP-008
+Consumes: IF-161, IF-214
+Requests: IF-102, IF-200, IF-215
 
 Contracts: IF-228 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).

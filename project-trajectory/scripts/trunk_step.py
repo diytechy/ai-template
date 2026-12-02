@@ -55,6 +55,8 @@ Usage:  python scripts/trunk_step.py [--root .] [--compile-log] [--regen] [--dry
 Exit codes: 0 all clean, 1 any failure (the §5.5 loud-block contract).
 
 Component: CMP-008
+Consumes: IF-012, IF-050, IF-150, IF-164, IF-165
+Requests: IF-010, IF-120
 
 Contracts: IF-081, IF-155 — the interface seams this module declares (process.md
 §8; rows of record in docs/requirements/interfaces.toml).

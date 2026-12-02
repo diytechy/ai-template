@@ -165,6 +165,8 @@ Exit codes: 0 clean / vacuous / opted-out, 1 a hard error, 2 a command line the
 parser refuses.
 
 Component: CMP-006
+Consumes: IF-037, IF-047, IF-163
+Requests: IF-077, IF-194, IF-269
 
 Contracts: IF-009, IF-056, IF-082, IF-083, IF-084, IF-177 — the interface seams
 this module declares (process.md §8; rows of record in

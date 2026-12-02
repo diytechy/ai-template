@@ -15,6 +15,9 @@ the traceability/flows/doc-navigability/perf-budgets steps — they're
 stdlib-only and stack-agnostic.
 
 Component: CMP-007
+Consumes: IF-001, IF-009, IF-011, IF-012, IF-042, IF-050, IF-139, IF-145
+Consumes: IF-150, IF-165, IF-254, IF-295, IF-304
+Requests: IF-010, IF-101, IF-189, IF-194, IF-195, IF-196, IF-308
 
 Contracts: IF-267
 

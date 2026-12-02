@@ -6,6 +6,8 @@ WI-280 split of gen_trajectory.py; the facade re-exports, so consumers are
 unchanged.
 
 Component: CMP-009
+Consumes: IF-050, IF-161
+Requests: IF-082, IF-085, IF-111, IF-132, IF-190, IF-325
 
 Contracts: IF-227 — the seam this module declares (process.md §8; row of
 record in docs/requirements/interfaces.toml).

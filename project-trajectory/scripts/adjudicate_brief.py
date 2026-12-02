@@ -87,6 +87,7 @@ each says something about what "routed" costs:
     acceptance commit, and nothing but a copy can write it.
 
 Component: CMP-008
+Requests: IF-075, IF-114, IF-124
 
 Contracts: IF-115 — the interface seam this module declares (process.md §8; row
 of record in docs/requirements/interfaces.toml).
