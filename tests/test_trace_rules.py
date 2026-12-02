@@ -1346,6 +1346,43 @@ def test_the_ears_advisory_never_gates():
     assert trace.exit_code(loud, ns()) == 0
 
 
+def test_the_ears_advisory_reads_the_requirement_tier_alone(tmp_path):
+    """Implements: TC-174"""
+    import dataclasses
+
+    from conftest import load_script
+
+    trace = load_script("trace")
+    opening = "Before the run integrates, the system shall exit nonzero."
+    empty = trace.load_registries(tmp_path / "docs")
+    reg = dataclasses.replace(
+        empty,
+        srs=[{"SR-ID": "SR-101", "Requirement": opening, "Status": "Accepted"}],
+        llrs=[
+            {
+                "LLR-ID": "LLR-101",
+                "SR-Refs": "SR-101",
+                "Title": opening,
+                "Detail": opening,
+                "Status": "Accepted",
+            }
+        ],
+        tcs=[
+            {
+                "TC-ID": "TC-101",
+                "Verifies": "SR-101; LLR-101",
+                "Method": opening,
+                "Expected": opening,
+                "Status": "Accepted",
+            }
+        ],
+    )
+    ears = trace.analyze(reg, trace.AnalysisFlags()).ears
+    # The requirement's opening warns; the design row and the test case
+    # opening on the same keyword do not.
+    assert len(ears) == 1 and "SR-101" in ears[0], ears
+
+
 # --- OI-61 ruled (d): the named-symbol / named-path tripwire ------------------
 # The four form rules on the cell cannot see CONTENT, which is how a live row
 # named the deleted `SCHED_*` classification constants for weeks while the

@@ -237,10 +237,14 @@ _other trace cell — owes no act_
   - after: tests/test_trace_rules.py::test_a_requirement_states_one_testable_obligation; tests/test_trace_rules.py::test_a_form_finding_fails_strict_checking_alone
 
 ### TC TC-174
+_accepted — re-acceptance owed_
+- **Method**
+  - before: Run the EARS statement-pattern suite; each of the four condition keywords and each ubiquitous determiner passes, a condition opened on a keyword outside the four warns (Drafted rows included), an example row and an empty cell do not, and the exit code is unchanged either way.
+  - after: Run the EARS statement-pattern suite; each of the four condition keywords and each ubiquitous determiner passes, a condition opened on a keyword outside the four warns (Drafted rows included), an example row and an empty cell do not, a design row and a test case opening on such a keyword do not, and the exit code is unchanged either way.
 _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_trace_rules.py::test_a_condition_stated_outside_the_ears_patterns_warns_but_never_gates
-  - after: tests/test_trace_rules.py::test_a_condition_stated_outside_the_ears_patterns_warns_but_never_gates; tests/test_trace_rules.py::test_the_ears_advisory_never_gates
+  - after: tests/test_trace_rules.py::test_a_condition_stated_outside_the_ears_patterns_warns_but_never_gates; tests/test_trace_rules.py::test_the_ears_advisory_never_gates; tests/test_trace_rules.py::test_the_ears_advisory_reads_the_requirement_tier_alone
 
 ### TC TC-197
 _accepted — re-acceptance owed_
