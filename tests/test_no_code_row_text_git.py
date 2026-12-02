@@ -229,6 +229,39 @@ def test_the_trees_own_inventory_decides_the_boundary_class(tmp_path):
     assert "docs/stack.ini" in lines[0] and "file class 'Boundary'" in lines[0]
 
 
+def test_an_entry_the_inventory_refuses_is_refused_when_the_commit_changes_it(
+    tmp_path,
+):
+    """An inventory entry's refusal names the tree, the inventory, the entry
+    (its destination, or its position when the reader cannot read it) and
+    why; an entry a commit inherits unchanged is not refused.
+
+    Implements: TC-716
+    """
+    good = '    ("stack.ini.template", "docs/stack.ini", None, "boundary"),\n'
+    inventory = "scripts/kitlib/bootstrap_manifest.py"
+    root = _repo(tmp_path, extra={inventory: "MAPPING = [\n" + good + "]\n"})
+    bad = (
+        "MAPPING = [\n" + good + '    ("a.txt", "docs/a.txt", None, "boundary", 5),\n'
+        '    ("b.txt", "docs/b.txt", None, "code"),\n]\n'
+    )
+    _stage(root, {inventory: bad})
+    assert row_text_gate.staged_lines(root) == [
+        "the index: {} entry 2: has 5 elements; an entry is a source, a "
+        "destination, an optional requirement reference and an optional file "
+        "class".format(inventory),
+        "the index: {} docs/b.txt: carries the file class 'code'; the one class "
+        "is 'boundary'".format(inventory),
+    ]
+    fixture_commit(root, "the inventory refuses two entries")
+    # A commit that changes a registry and not the inventory inherits them.
+    _stage(root, {SR: '[requirement.SR-001]\nrationale = "the scan reads rows"\n'})
+    assert row_text_gate.staged_lines(root) == []
+    _stage(root, {SR: '[requirement.SR-001]\nrationale = "set in docs/stack.ini"\n'})
+    lines = row_text_gate.staged_lines(root)
+    assert len(lines) == 1 and "boundary file 'docs/stack.ini'" in lines[0], lines
+
+
 def test_the_checkouts_opt_outs_stand_down_their_tiers(tmp_path):
     """Implements: TC-716"""
     ifs = "docs/requirements/interfaces.toml"

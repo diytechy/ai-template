@@ -87,6 +87,7 @@ def test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape()
     """Implements: TC-716, TC-717"""
     cases = {
         "the `fetch` step": ("fetch", "backticked"),
+        "the ` fetch ` step": ("fetch", "backticked"),  # its end spaces set aside
         "the `pkg.engine` module": ("engine", "backticked"),
         "calls run_scan on it": ("run_scan", "containing an underscore"),
         "a RowLoader reads it": ("RowLoader", "with an internal capital"),
@@ -109,12 +110,31 @@ def test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape()
 
 
 def test_a_slash_joined_list_of_names_is_code_and_a_glued_name_in_a_phrase_is_not():
-    """Implements: TC-716, TC-717"""
+    """Outside backticks each name is judged on its own, whatever joins it to
+    its neighbours; inside a backticked phrase a name joined to a hyphen, a
+    slash or an angle bracket is not code.
+
+    Implements: TC-716, TC-717
+    """
+    # In prose: a list of names joined by slashes is code wherever one of its
+    # names is in a code shape, and a hyphen or an angle bracket changes nothing.
     assert _found("LLR", "reuses run_scan/RowLoader") == [
         ("name", "run_scan"),
         ("name", "RowLoader"),
     ]
+    assert _found("LLR", "reuses engine/run_scan") == [("name", "run_scan")]
+    assert _found("LLR", "a run_scan-based reader and <RowLoader>") == [
+        ("name", "run_scan"),
+        ("name", "RowLoader"),
+    ]
+    # Inside backticks: the same list is a phrase, each name joined to a slash.
+    assert _found("LLR", "reuses `run_scan/RowLoader`") == []
     assert _found("LLR", "run `scan --x <run_scan>` or `scan --run_scan`") == []
+    # A phrase's name with a space on each side is not joined to anything.
+    assert _found("LLR", "reuses `run_scan / RowLoader`") == [
+        ("name", "run_scan"),
+        ("name", "RowLoader"),
+    ]
 
 
 NAMES_TEXT = (
@@ -255,22 +275,64 @@ def test_the_standing_view_reports_each_distinct_token_once():
 
 
 def test_each_line_names_the_row_cell_token_and_what_it_is():
-    """Implements: TC-716, TC-717"""
-    finding = (
-        "SR",
-        "SR-001",
-        "Rationale",
-        "boundary",
-        "docs/stack.ini",
-        "docs/stack.ini",
+    """Each advisory and each refusal names the tier, the row, the cell and
+    the token with what it is: a code file and a boundary file each with the
+    path it resolves to where that differs from the token as written, a
+    defined name with how it is written as code.
+
+    Implements: TC-716, TC-717
+    """
+    cases = (
+        (
+            (
+                "SR",
+                "SR-001",
+                "Rationale",
+                "boundary",
+                "docs/stack.ini",
+                "docs/stack.ini",
+            ),
+            "the boundary file 'docs/stack.ini', which only a design row may name",
+        ),
+        (
+            ("IF", "IF-001", "Notes", "boundary", "stack.ini", "docs/stack.ini"),
+            "the boundary file 'stack.ini' (docs/stack.ini), which only a design row",
+        ),
+        (
+            ("SN", "SN-001", "Need", "source", "engine.py", "src/pkg/engine.py"),
+            "the code file 'engine.py' (src/pkg/engine.py), which is not a boundary file",
+        ),
+        (
+            (
+                "CMP",
+                "CMP-001",
+                "Notes",
+                "source",
+                "src/pkg/engine.py",
+                "src/pkg/engine.py",
+            ),
+            "the code file 'src/pkg/engine.py', which is not a boundary file",
+        ),
+        (
+            (
+                "LLR",
+                "LLR-001",
+                "Detail",
+                "name",
+                "run_scan",
+                "containing an underscore",
+            ),
+            "'run_scan', a name the scanned code defines, written as code (containing "
+            "an underscore)",
+        ),
     )
-    advisory = trace_text.no_code_advisory(finding)
-    refusal = trace_text.no_code_refusal(finding)
-    for line in (advisory, refusal):
-        assert line.startswith("SR SR-001 Rationale ")
-        assert "'docs/stack.ini'" in line and "boundary file" in line
-    assert "warn-only" in advisory
-    assert " adds " in refusal and "warn-only" not in refusal
+    for finding, what in cases:
+        advisory = trace_text.no_code_advisory(finding)
+        refusal = trace_text.no_code_refusal(finding)
+        where = " ".join(finding[:3]) + " "
+        assert advisory.startswith(where + "names " + what), advisory
+        assert refusal.startswith(where + "adds " + what), refusal
+        assert "warn-only" in advisory and "warn-only" not in refusal
 
 
 # --- the universe: the inventory's boundary class and the Trust ruling ----------

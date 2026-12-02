@@ -663,7 +663,7 @@ version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """Published contract, not a single consumer: 9 kit scripts read docs/stack.ini directly (check, agent_common, dispatch, check_doc_refs, check_trajectory, integrate, run_menu, trunk_step, plus this row), and every downstream adopter authors their own copy - naming one reader would misstate the file's role. Ties to B-05 as the template's own delivered declared-policy format."""
+notes = """Published contract, not a single consumer: 9 kit scripts read the stack profile directly (the gate harness, the coordinator's shared primitives, the dispatcher, the documentation-reference check, the trajectory check, the integrator, the actions menu, the trunk step, plus this row's own reader), and every downstream adopter authors their own copy - naming one reader would misstate the file's role. Ties to B-05 as the template's own delivered declared-policy format."""
 
 [interface.IF-023]
 owner = "CMP-006"
@@ -694,7 +694,7 @@ version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """sink - the assembled briefs feed the round's fresh sessions (agent_loop.run_dual_plan_round drives it in-process). Published contract, not a single consumer: reads both the SR registry (14+ readers, IF-021's population) and interfaces.toml (11 readers, IF-057's population); every downstream adopter fills in their own copies. Ties to B-05 as the template's own delivered spine-registry format."""
+notes = """sink - the assembled briefs feed the round's fresh sessions (the agent loop's dual-plan round drives it in-process). Published contract, not a single consumer: reads both the SR registry (14+ readers, IF-021's population) and the interface registry (11 readers, IF-057's population); every downstream adopter fills in their own copies. Ties to B-05 as the template's own delivered spine-registry format."""
 
 [interface.IF-060]
 owner = "CMP-006"
@@ -703,7 +703,7 @@ channel = "exit-code"
 data = "0 clean · 1 findings · 2 malformed input"
 version = "v1"
 status = "Drafted"
-notes = """sink - the typed result feeds the coordinator's record() call (agent_loop.run_dual_plan_round drives it in-process)."""
+notes = """sink - the typed result feeds the coordinator's recording call (the agent loop's dual-plan round drives it in-process)."""
 
 [interface.IF-152]
 owner = "CMP-006"
@@ -741,7 +741,7 @@ version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """sink - the coverage report feeds the dual-plan round's critique/arbiter sessions and the operator, not a kit module (the agent_loop consumer seam is IF-060's to declare). Published contract, not a single consumer: 11 kit scripts join interfaces.toml directly (baseline_snapshot, check_trajectory, gen_arch_map, gen_okf, gen_release_checklist, intake, migrate_carrier, plan_briefs, trace, traj_status, traj_views, plus this row), and every downstream adopter fills in their own IF registry. Ties to B-05 as the template's own delivered spine-registry format."""
+notes = """sink - the coverage report feeds the dual-plan round's critique and arbiter sessions and the operator, not a kit module (the agent loop's consumer seam is IF-060's to declare). Published contract, not a single consumer: 11 kit scripts join the interface registry directly (the acceptance-record snapshot, the trajectory check, the architecture-map generator, the knowledge-bundle exporter, the release-checklist generator, the intake, the carrier migration, the planning briefs, the traceability check, the dashboard's status and views modules, plus this row's own reader), and every downstream adopter fills in their own IF registry. Ties to B-05 as the template's own delivered spine-registry format."""
 
 [interface.IF-024]
 owner = "CMP-006"
@@ -751,7 +751,7 @@ version = "v3"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """Published contract, not a single consumer: same population as IF-023/054/079 - the WI registry is read directly by gen_trajectory's own facade main() (this read stays local, unlike the docs/stage read it delegates to traj_parse, IF-052) alongside 8+ other kit scripts, and every downstream adopter's own registry is content they author. Ties to B-05 as the template's own delivered work-item format."""
+notes = """Published contract, not a single consumer: same population as IF-023/054/079 - the WI registry is read directly by the trajectory dashboard's own facade entry point (this read stays local, unlike the derived stage read it delegates to the dashboard's parsing module, IF-052) alongside 8+ other kit scripts, and every downstream adopter's own registry is content they author. Ties to B-05 as the template's own delivered work-item format."""
 data = """
 the work-item registry read as the roadmap graph: each row's
 id, title and needs edges, its status the directory its spec file sits in"""
@@ -762,7 +762,7 @@ consumers = ["CMP-006"]
 channel = "file"
 version = "v1"
 status = "Drafted"
-notes = """gen_arch_map.scan_inventory is the sole direct AST walker of the tree; check_doc_refs/check_trajectory/traj_parse consume its computed OUTPUT (a separate script-to-script seam, IF-028 and its siblings), not the raw directory."""
+notes = """The architecture map's module-inventory scan is the sole direct syntax-tree walker of the tree; the documentation-reference check, the trajectory check and the dashboard's parsing module consume its computed OUTPUT (a separate script-to-script seam, IF-028 and its siblings), not the raw directory."""
 data = """
 the declared source root read as the syntax-tree inventory
 surface: each Python file beneath it offers, from its own syntax tree, a
@@ -845,7 +845,7 @@ range's patches and messages as one text, read with no context lines and no
 colour"""
 version = "v1"
 status = "Drafted"
-notes = """No tie-back, and the absence is the statement. `git` is not a party of its own in the boundary frame - the entity that holds the checkout absorbs it - so reading a staged range through git is this system reading the session's own working copy, not an exchange with a fourth party. What crosses at the hook floor is the admission verdict, and the hook-facing rows carry that tie-back; this row states the scanner's INPUT to that floor, which is machinery behind the crossing rather than the crossing."""
+notes = """No tie-back, and the absence is the statement. The git tool is not a party of its own in the boundary frame - the entity that holds the checkout absorbs it - so reading a staged range through git is this system reading the session's own working copy, not an exchange with a fourth party. What crosses at the hook floor is the admission verdict, and the hook-facing rows carry that tie-back; this row states the scanner's INPUT to that floor, which is machinery behind the crossing rather than the crossing."""
 
 [interface.IF-033]
 owner = "CMP-006"
@@ -883,7 +883,7 @@ domains, phases and tags, a list written [a, b, c] and a scalar bare; every
 other file in the directory belongs to the skill, at its relative path"""
 version = "v1"
 status = "Drafted"
-notes = """Low fan-out: two direct walkers of a skill directory - bootstrap (select_skills filtering on the SKILL.md frontmatter at scaffold time, then skill_copies materializing and inventorying the whole directory) and gen_skills_index (the INDEX.csv generator, and the fan-out drift check comparing the whole file set). A closed, nameable set."""
+notes = """Low fan-out: two direct walkers of a skill directory - the scaffolder (its skill selection filtering on the skill entry document's front matter at scaffold time, then its skill copy materializing and inventorying the whole directory) and the skills-index generator (writing the skills index, and the fan-out drift check comparing the whole file set). A closed, nameable set."""
 
 [interface.IF-036]
 owner = "external:upstream docs"
@@ -953,7 +953,7 @@ version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The declared subagent-gate value is what the gate enforces; the reading is the outcome."""
-notes = """Published contract, not a single consumer: 9 kit scripts read docs/process.toml directly (agent_common, agent_loop, bootstrap, check_privacy, check_trajectory, dispatch, gen_arch_map, gen_okf, plus this row), and every downstream adopter authors their own dials (gate_policy, push, review_rounds, subagent_gate). Ties to B-05 as the template's own delivered declared-policy format."""
+notes = """Published contract, not a single consumer: 9 kit scripts read the process settings directly (the coordinator's shared primitives, the agent loop, the scaffolder, the privacy floor, the trajectory check, the dispatcher, the architecture-map generator, the knowledge-bundle exporter, plus this row's own reader), and every downstream adopter authors their own dials (the gate policy, push, review-rounds and subagent-gate dials). Ties to B-05 as the template's own delivered declared-policy format."""
 
 [interface.IF-039]
 owner = "CMP-009"
@@ -1026,7 +1026,7 @@ each a string, the account named by an enable-list entry that qualifies a
 route with it after an at sign"""
 version = "v1"
 status = "Drafted"
-notes = """FAN-OUT IS NOT 1: agent_route is the sole reader of the pair-row MODEL registry, but dispatch reads docs/agents-enabled DIRECTLY - its own bytes-and-lines parse, deciding whether routing is wired at all, with no call into agent_route - and migrate_carrier names the registry in its carrier table. agent_loop and plan_runner do call agent_route's load_registry/load_enabled/load_tag_rank API (a script-to-script seam, IF-044 and plan_runner's analogue) rather than reading the files themselves."""
+notes = """FAN-OUT IS NOT 1: the agent router is the sole reader of the pair-row MODEL registry, but the dispatcher reads the enable list DIRECTLY - its own bytes-and-lines parse, deciding whether routing is wired at all, with no call into the router - and the carrier migration names the registry in its carrier table. The agent loop and the planning round's runner do call the router's registry, enable-list and tag-rank readers (a script-to-script seam, IF-044 and the planning runner's analogue) rather than reading the files themselves."""
 
 [interface.IF-162]
 owner = "CMP-008"
@@ -1078,7 +1078,7 @@ verdict line, VERDICT: then APPROVE or CHANGES-REQUESTED, then findings=
 and the declared count"""
 version = "v1"
 status = "Drafted"
-notes = """Low fan-out, and the set is still closed and nameable: check_trajectory (_latest_critique_verdict), score_reviews (this row, read_scoreboard/record_round), kitlib/verdict (the round-file NAME grammar and the git-shown blob, on behalf of the merge gate and the loop's review-owed derivation), gen_verdict_rollup (the same files, rendered for a human) and integrate (through kitlib/verdict, plus the legacy hand-authored rollup for the length of its migration window). agent_loop calls score_reviews.record_round rather than reading a review file itself. The directory's content grammar is the VERDICT: line; its NAME grammar - ordinal, phase and reviewed sha - is load-bearing too, and kitlib/verdict is its one home."""
+notes = """Low fan-out, and the set is still closed and nameable: the trajectory check (its latest-critique-verdict reader), the review scorer (this row, its scoreboard reader and its round recorder), the verdict record (the round-file NAME grammar and the git-shown blob, on behalf of the merge gate and the loop's review-owed derivation), the verdict rollup generator (the same files, rendered for a human) and the integrator (through the verdict record, plus the legacy hand-authored rollup for the length of its migration window). The agent loop calls the review scorer's round recorder rather than reading a review file itself. The directory's content grammar is the VERDICT: line; its NAME grammar - ordinal, phase and reviewed sha - is load-bearing too, and the verdict record is its one home."""
 
 [interface.IF-160]
 owner = "CMP-008"
@@ -1145,7 +1145,7 @@ version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """Published contract, not a single consumer: same population as IF-022/068 - 9 kit scripts read docs/stack.ini directly, and every downstream adopter authors their own [run] section. Ties to B-05 as the template's own delivered declared-policy format."""
+notes = """Published contract, not a single consumer: same population as IF-022/068 - 9 kit scripts read the stack profile directly, and every downstream adopter authors their own [run] section. Ties to B-05 as the template's own delivered declared-policy format."""
 
 [interface.IF-050]
 owner = "CMP-006"
@@ -1220,7 +1220,7 @@ coincident = """The format is what the adopter writes and every reader parses; a
 notes = """Published contract, not a single consumer: kit scripts walk the work registry and downstream adopters author it. An open row — draft, queued, active, deferred, or blocked — whose SpecRef names the open-items registry under either carrier errors when its #OI anchor is not one of its needs OI tokens, or when every cited item is non-pending; a missing item remains pending and the dangling-edge check reports it. A queued placeholder cites a pending OI through needs."""
 
 [interface.IF-056]
-rationale = """This is the DERIVATION seam (validate); the dashboard's ready-frontier DECISION is read SEPARATELY from schedule.py via IF-071 (decide), and the two are distinct concerns. The facade imports the validator; the split siblings that now carry their own imports declare the same seam as IF-082 (traj_parse) / IF-083 (traj_views) / IF-084 (traj_status) - one contract stated once here."""
+rationale = """This is the DERIVATION seam (validate); the dashboard's ready-frontier DECISION is read SEPARATELY from the scheduler via IF-071 (decide), and the two are distinct concerns. The facade imports the validator; the split siblings that now carry their own imports declare the same seam as IF-082 (the dashboard's parsing module) / IF-083 (its views module) / IF-084 (its status module) - one contract stated once here."""
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
@@ -1249,7 +1249,7 @@ version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = "built and consumed together; same population as IF-022/049 - this row's own read routes through agent_common.read_agent_loop_config rather than a bespoke parse, but docs/stack.ini remains the same 9-plus-reader published contract, and every downstream adopter authors their own copy. Ties to B-05 as the template's own delivered declared-policy format."
+notes = "built and consumed together; same population as IF-022/049 - this row's own read routes through the coordinator's shared agent-loop settings reader rather than a bespoke parse, but the stack profile remains the same 9-plus-reader published contract, and every downstream adopter authors their own copy. Ties to B-05 as the template's own delivered declared-policy format."
 
 [interface.IF-069]
 owner = "CMP-007"
@@ -1271,10 +1271,10 @@ repository-relative module path, whitespace and the minimum line-coverage
 percent; blank lines and # comments, whole-line or trailing, ignored"""
 version = "v1"
 status = "Drafted"
-notes = """The far side is the declared census file; the pytest-cov JSON is the run artifact the contract also names, and it is transient (check.py clears it before a covered run). check_coverage is the SOLE parser of the JSON content. check.py is deliberately NOT an endpoint here: it touches the report only as a constant and an unlink - lifecycle ownership, not content consumption - and a dependency analysis that sent a coverage-format change to check.py on the strength of this row would send it to a module that never parses the format."""
+notes = """The far side is the declared census file; the coverage plugin's JSON report is the run artifact the contract also names, and it is transient (the gate harness clears it before a covered run). The coverage check is the SOLE parser of the JSON content. The gate harness is deliberately NOT an endpoint here: it touches the report only as a constant and an unlink - lifecycle ownership, not content consumption - and a dependency analysis that sent a coverage-format change to the gate harness on the strength of this row would send it to a module that never parses the format."""
 
 [interface.IF-071]
-rationale = """The frontier DECISION seam, distinct from the derivation-loader seam to check_trajectory (IF-056). The guarded `import schedule` has its ONE home in traj_parse.py (IF-085 is that module-level row) and traj_status/traj_panels read it as traj_parse.schedule; this row remains the seam as the facade declares it. The ordering is derived once in schedule.py, which IF-053 already names as shared by the dashboard."""
+rationale = """The frontier DECISION seam, distinct from the derivation-loader seam to the trajectory check (IF-056). The guarded import of the scheduler has its ONE home in the dashboard's parsing module (IF-085 is that module-level row), and the dashboard's status and panels modules read the scheduler through it; this row remains the seam as the facade declares it. The ordering is derived once in the scheduler, which IF-053 already names as shared by the dashboard."""
 owner = "CMP-008"
 requestors = ["CMP-009"]
 channel = "call"
@@ -1288,7 +1288,7 @@ status = "Drafted"
 notes = """Completes the dashboard side IF-053 already names: the import was wired without this row."""
 
 [interface.IF-072]
-rationale = """The seam exists because a second reader needs the same facts: tests/test_dogfood_sync.py loads the file as its SCAFFOLD_OMISSIONS declaration, so the file - not an import - is the shared home, which keeps the stdlib-only kit script free of any dependency on a test module."""
+rationale = """The seam exists because a second reader needs the same facts: the self-application sync tests load the file as their declaration of scaffold omissions, so the file - not an import - is the shared home, which keeps the stdlib-only kit script free of any dependency on a test module."""
 owner = "CMP-007"
 consumers = ["CMP-007", "CMP-006"]
 channel = "file"
@@ -1297,7 +1297,7 @@ the declared absences: one <path> — <reason> entry per line,
 blank lines and # comments ignored"""
 version = "v1"
 status = "Drafted"
-notes = """Built and consumed together. Every reader parses the file through kitlib.config.declared_absences, its one reading: check_doc_refs (read_declared_absences, which gen_arch_map also calls), trace (_declared_absences) and tests/test_dogfood_sync.py, which loads the file as its SCAFFOLD_OMISSIONS declaration through check_doc_refs' loader. check_vocab is NOT one: it carries the filename in a byte-scan inclusion set (TEXT_NAMES) and never parses the `<path> — <reason>` grammar this contract defines. check_need_form.py compares prose only, not a read."""
+notes = """Built and consumed together. Every reader parses the file through the shared configuration readers' declared-absences reader, its one reading: the documentation-reference check (its own declared-absences loader, which the architecture-map generator also calls), the traceability check (its own declared-absences read) and the self-application sync tests, which load the file as their declaration of scaffold omissions through the documentation-reference check's loader. The vocabulary check is NOT one: it carries the filename in a byte-scan inclusion set and never parses the `<path> — <reason>` grammar this contract defines. The need-form check compares prose only, not a read."""
 
 [interface.IF-073]
 owner = "CMP-006"
@@ -1335,7 +1335,7 @@ interface_to_external = "B-05"
 coincident = """The page lists the pending decisions and the rows owing an acceptance or a re-accept for the operator to rule on; showing them is the page's whole promise, and the ruling is the authority crossing's own."""
 
 [interface.IF-075]
-rationale = """Split out of reaccept_lines rather than reimplemented, because a second copy of the baseline derivation in a second module is the paraphrase-not-decompose failure this kit exists to prevent. The cross-component import (Generators -> Traceability core) is declared here rather than retagged: the model belongs with the registries it reads, and the renderer belongs with the generators."""
+rationale = """Split out of the re-acceptance line formatter rather than reimplemented, because a second copy of the baseline derivation in a second module is the paraphrase-not-decompose failure this kit exists to prevent. The cross-component import (Generators -> Traceability core) is declared here rather than retagged: the model belongs with the registries it reads, and the renderer belongs with the generators."""
 owner = "CMP-006"
 requestors = ["CMP-009", "CMP-008"]
 channel = "call"
@@ -1392,7 +1392,7 @@ version = "v2"
 status = "Drafted"
 interface_to_external = "B-05"
 coincident = """The format is what the adopter writes and every reader parses; a copy that reads as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
-notes = """Published contract, not a single consumer: same population as IF-023/024/054 - this row's own read_specs/spec_paths IS the format's definition module, and 8+ other kit scripts walk the same WI registry; every downstream adopter's own registry is content they author. Ties to B-05 as the template's own delivered work-item format."""
+notes = """Published contract, not a single consumer: same population as IF-023/024/054 - this row's own spec-folder reader IS the format's definition module, and 8+ other kit scripts walk the same WI registry; every downstream adopter's own registry is content they author. Ties to B-05 as the template's own delivered work-item format."""
 
 [interface.IF-159]
 owner = "CMP-006"
@@ -1459,7 +1459,7 @@ close; and a verdict text's row rulings and the rows it blesses; none where
 git has nothing to say"""
 version = "v1"
 status = "Drafted"
-notes = """The seam exists because two callers ask ONE question from two sides - the merge slot's may-this-merge and the loop's does-this-lane-still-owe-a-round - and answering it twice is what let a lane draw two identical rounds over a verdict nothing had invalidated. So this row is not bookkeeping over an import: it is the declaration that there is exactly one definition, and a second reader of round evidence anywhere else is a finding against this row rather than a new one. That definition includes the REV the identity is measured at, which is why the refresh peel is owned here and not by the merge slot: while it lived there, one reader peeled and the other measured at HEAD, and the row's whole claim was false across exactly one commit class. The peel has TWO shapes on purpose and they must not be merged: work_tip peels only a refresh sitting on the tip because it feeds a reset --hard where one commit too far destroys work, while governing_rev walks through any commit whose non-record identity equals its first parent's, to reach a disposable commit it would otherwise hide - a read-only question can afford an answer a destructive one cannot. Those two SHAPES are what this row governs; WHICH machine-authored commits are disposable is a class list, it belongs to the owner's own row (LLR-207 names both the station refresh and the machinery's adjudication close), and it is deliberately not restated here, so a reader meeting one seam sentence and one design sentence is never choosing which is current. That step condition is the row's own sentence rather than a proxy for it, so no commit SHAPE gets a case here: a walk that classified the paths a commit touched stopped at the zero-path ones it could not read, and the empty commit a trailer rides when its bookkeeping is unchanged is that shape, so the commit recording an acceptance buried the refresh. The singularity binds the BINDINGS too, not only the two named readers: the identity a round file's reviewed sha names and the identity a trailer's carrier names are asked through governing_identity at that commit, because a raw fold is this composition with the peel dropped and it disagrees across exactly the commit class the peel exists for - which is how a round drawn after a refresh became invisible to both readers at once, with nothing on the branch able to reconcile them. The rollup generator is a requestor for the NAME grammar only, and score_reviews for the PHASE SPAN only - it holds a hard `from kitlib.verdict import declared_phases` so latest_phase_verdicts keys the merge boundary's map by exactly the phases the loop schedules, and it reads no round evidence at all, so naming it here adds a requestor and NOT a fourth reader of the verdict. It is named because an import no requestors entry carries is an undeclared seam, which is the completeness rule this cell answers to; the singularity sentence above is about round evidence and does not reach a span reader either way. The span crosses as the CONSTANT too, not only through declared_phases: agent_loop's non-build phase set and its dial ceiling ask it at module scope, and that module deliberately keeps no tuple of its own, so a phase added here reaches the scheduler, the routing set and the clamp together. Off git every function answers None and this module never says what that means; each requestor declares its own direction, and both declared directions are toward more review. The gate-bearing round contract crosses here too: format_scope records full, narrow or final review scope; gating_span admits a fresh full scope rooted at the claim base in either mode, admits final only with reviewer retention on and final_reviewer persisted, and admits neither narrow nor retained full scope; filing_refusal gives both filing and gate reading one invalid-evidence boundary. dispatch is also a requestor, so the requestor list names every current reader."""
+notes = """The seam exists because two callers ask ONE question from two sides - the merge slot's may-this-merge and the loop's does-this-lane-still-owe-a-round - and answering it twice is what let a lane draw two identical rounds over a verdict nothing had invalidated. So this row is not bookkeeping over an import: it is the declaration that there is exactly one definition, and a second reader of round evidence anywhere else is a finding against this row rather than a new one. That definition includes the REV the identity is measured at, which is why the refresh peel is owned here and not by the merge slot: while it lived there, one reader peeled and the other measured at HEAD, and the row's whole claim was false across exactly one commit class. The peel has TWO shapes on purpose and they must not be merged: the work-tip peel peels only a refresh sitting on the tip because it feeds a hard reset where one commit too far destroys work, while the governing-revision walk goes through any commit whose non-record identity equals its first parent's, to reach a disposable commit it would otherwise hide - a read-only question can afford an answer a destructive one cannot. Those two SHAPES are what this row governs; WHICH machine-authored commits are disposable is a class list, it belongs to the owner's own row (LLR-207 names both the station refresh and the machinery's adjudication close), and it is deliberately not restated here, so a reader meeting one seam sentence and one design sentence is never choosing which is current. That step condition is the row's own sentence rather than a proxy for it, so no commit SHAPE gets a case here: a walk that classified the paths a commit touched stopped at the zero-path ones it could not read, and the empty commit a trailer rides when its bookkeeping is unchanged is that shape, so the commit recording an acceptance buried the refresh. The singularity binds the BINDINGS too, not only the two named readers: the identity a round file's reviewed sha names and the identity a trailer's carrier names are asked through the governing identity at that commit, because a raw fold is this composition with the peel dropped and it disagrees across exactly the commit class the peel exists for - which is how a round drawn after a refresh became invisible to both readers at once, with nothing on the branch able to reconcile them. The rollup generator is a requestor for the NAME grammar only, and the review scorer for the PHASE SPAN only - it holds a hard import of the declared review phases so its latest-phase-verdicts reader keys the merge boundary's map by exactly the phases the loop schedules, and it reads no round evidence at all, so naming it here adds a requestor and NOT a fourth reader of the verdict. It is named because an import no requestors entry carries is an undeclared seam, which is the completeness rule this cell answers to; the singularity sentence above is about round evidence and does not reach a span reader either way. The span crosses as the CONSTANT too, not only through the declared-phases read: the agent loop's non-build phase set and its dial ceiling ask it at module scope, and that module deliberately keeps no tuple of its own, so a phase added here reaches the scheduler, the routing set and the clamp together. Off git every function answers none and this module never says what that means; each requestor declares its own direction, and both declared directions are toward more review. The gate-bearing round contract crosses here too: the scope formatter records full, narrow or final review scope; the gating-span rule admits a fresh full scope rooted at the claim base in either mode, admits final only with reviewer retention on and the final reviewer persisted, and admits neither narrow nor retained full scope; the filing refusal gives both filing and gate reading one invalid-evidence boundary. The dispatcher is also a requestor, so the requestor list names every current reader."""
 
 [interface.IF-081]
 owner = "CMP-008"
@@ -1524,7 +1524,7 @@ and scan mode, a reference cell's ids, and an interface row's owner and far
 side"""
 version = "v1"
 status = "Drafted"
-notes = """sink — gen_trajectory.py's decomposition moved the import, not the seam. Provides nothing across a component boundary: its only consumer is the gen_trajectory facade in the same CMP-009."""
+notes = """sink — the trajectory dashboard's decomposition moved the import, not the seam. Provides nothing across a component boundary: its only consumer is the dashboard's facade in the same CMP-009."""
 
 [interface.IF-083]
 rationale = """A seam is declared per importing module, and the import that holds IF-056's derivation-loader seam moved to this split sibling with the views it serves."""
@@ -1606,7 +1606,7 @@ and the tree they were loaded from, the orphans and the status findings
 among them"""
 version = "v1"
 status = "Drafted"
-notes = """sink — the census consumes the validator's one orphan/status engine; deferred import inside gap_census so the tick loop never pays it. The endpoint is the census module rather than the dispatcher because the derivation has three readers and two of them sit below the dispatcher; the crossing, the component pair and the contract are the same ones the seam always carried"""
+notes = """sink — the census consumes the validator's one orphan and status engine; the import is deferred inside the gap census so the tick loop never pays it. The endpoint is the census module rather than the dispatcher because the derivation has three readers and two of them sit below the dispatcher; the crossing, the component pair and the contract are the same ones the seam always carried"""
 
 [interface.IF-091]
 owner = "CMP-006"
@@ -1722,7 +1722,7 @@ its digest, refused with a prompt error naming a fragment that is absent,
 unreadable or empty"""
 version = "v1"
 status = "Drafted"
-notes = """sink: its output is a generated DOCUMENT, not an API any module calls. Freshness-gated and declared in docs/stack.ini [generated]."""
+notes = """sink: its output is a generated DOCUMENT, not an API any module calls. Freshness-gated and declared in the stack profile's [generated] section."""
 
 [interface.IF-101]
 rationale = """Shared rather than duplicated because the mint and the checker must agree on what an id is: a second copy of that rule is the defect the check exists to catch."""
@@ -1766,7 +1766,7 @@ under; the tier table an id column is read from and the column name a
 carrier key is presented under"""
 version = "v1"
 status = "Drafted"
-notes = """source - spine_carrier consumes nothing by design, the trace_text pattern: text in, rows out, with resolve()'s existence check the single deliberate exception because the dual-home refusal must have one home. ONE module rather than twelve copies, which is the one admitted exception to the rejection of a shared _kitcommon: F5 buys cross-script copy-ability and was written for small stable plumbing, but a duplicated VOCABULARY fails silently rather than visibly."""
+notes = """source - the spine carrier module consumes nothing by design, the pattern the traceability text rules follow: text in, rows out, with its carrier resolution's existence check the single deliberate exception because the dual-home refusal must have one home. ONE module rather than twelve copies, which is the one admitted exception to the rejection of a shared common-helper module: F5 buys cross-script copy-ability and was written for small stable plumbing, but a duplicated VOCABULARY fails silently rather than visibly."""
 
 [interface.IF-103]
 owner = "CMP-006"
@@ -1938,7 +1938,7 @@ carrier's rules"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
-notes = """cross-component crossing declared per the architecture rule. Existence checking is kitlib.spine.sn_all_ids, the one SN-id universe trace.py reads, with the carrier from the file's suffix; the Must/Should floor reads the carrier."""
+notes = """cross-component crossing declared per the architecture rule. Existence checking is the spine vocabulary's need-id universe, the one the traceability check reads, with the carrier from the file's suffix; the Must/Should floor reads the carrier."""
 
 [interface.IF-114]
 rationale = """Read through the carrier rather than a path with a suffix because the brief must assemble identically either side of the carrier cutover. Every listed cell is required rather than dash-filled, since a dash in an evidence listing reads as "checked, not applicable" when the truth is "the registry never said"."""
@@ -1975,7 +1975,7 @@ or recorded, or failed with the reason, the binding rewritten with that
 outcome and committed"""
 version = "v1"
 status = "Drafted"
-notes = "intra-component (both CMP-008), declared because the fail-closed obligation lives on the CALLER and would otherwise be recorded nowhere. `ROUTED` names all eight shipped briefs with an assembler; `conflict` is retired, with its missing derivation named in the module header. The judging composer derives no acceptance-registry token; the act brief joins the retained identity of actable classes."
+notes = "intra-component (both CMP-008), declared because the fail-closed obligation lives on the CALLER and would otherwise be recorded nowhere. The routed-brief table names all eight shipped briefs with an assembler; the conflict brief is retired, with its missing derivation named in the module header. The judging composer derives no acceptance-registry token; the act brief joins the retained identity of actable classes."
 
 [interface.IF-118]
 rationale = """The fail-closed half is what this seam is FOR: read directly, a registry that existed and would not parse came back as no rows, and this view then published "0 pending decisions" - which on a decision queue reads as "nothing is waiting on you"."""
@@ -2008,7 +2008,7 @@ parse"""
 carried_by = "IF-102"
 version = "v1"
 status = "Drafted"
-notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 and spine_carrier is CMP-006. Added by the batch-2 carrier sweep (repo-lock section 8.1). The `# tag-rank:` line load_tag_rank parses is a TOML comment now and survives byte-for-byte; only finding the file changed."""
+notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 and the spine carrier module is CMP-006. Added by the batch-2 carrier sweep (repo-lock section 8.1). The `# tag-rank:` line the router's tag-rank reader parses is a TOML comment now and survives byte-for-byte; only finding the file changed."""
 
 [interface.IF-120]
 rationale = """Naming a suffix inline instead would make the step SKIP silently on a migrated repo, and a skipped freshness step is the shape SN-008 forbids: the generated surface stops being regenerated and nothing says so."""
@@ -2083,7 +2083,7 @@ composed from registry-reference pairs"""
 carried_by = "IF-123"
 version = "v1"
 status = "Drafted"
-notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 (LLR-159) and baseline_snapshot is CMP-006 (LLR-173). The IF-104/IF-122 consumption shape. The anchor is PROVABLY not the text under judgement: the mirror invariant (check_trajectory.staged_snapshot_findings) proves the copy rode a reviewed acceptance commit, and nothing but a copy can write it. Covered by TC-161's amendment arm."""
+notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 (LLR-159) and the acceptance-record snapshot module is CMP-006 (LLR-173). The IF-104/IF-122 consumption shape. The anchor is PROVABLY not the text under judgement: the mirror invariant (the trajectory check's staged-snapshot rule) proves the copy rode a reviewed acceptance commit, and nothing but a copy can write it. Covered by TC-161's amendment arm."""
 
 [interface.IF-125]
 owner = "CMP-006"
@@ -2127,7 +2127,7 @@ and after, the id and the status never among them; or the row's judged-text
 identity, the sha256 prefix and sixteen lowercase hex characters"""
 version = "v1"
 status = "Drafted"
-notes = "The digest uses the cell classification split_changed_cells uses and adds the routed traced cells (record_rows.ROUTED_TRACED_CELLS), so a carrier representation, an absent versus empty cell and a silent traced cell do not change it, and a moved accepted cell or routed link does."
+notes = "The digest uses the cell classification the changed-cell split uses and adds the routed traced cells (the row-by-row record's routed traced-cell set), so a carrier representation, an absent versus empty cell and a silent traced cell do not change it, and a moved accepted cell or routed link does."
 
 [interface.IF-131]
 rationale = """The rules read the live source AST instead of parsing the retired docs/architecture.md MODULE MAP block back. One walk, one grammar: the module keys and import names are exactly what the map rendered, so every downstream join (import resolution, CMP membership) is unchanged."""
@@ -2150,7 +2150,7 @@ status = "Drafted"
 notes = """intra-CMP-006 import, declared anyway because gen_arch_map is multi-tagged (CMP-006/CMP-009 via LLR-080) and the multi-tag advisory names an undeclared edge into such a module; the seam of record is honest coverage, not silence. An import and not a copy: a second AST walk in the consumer is the silent-divergence hazard a duplicated parser always is."""
 
 [interface.IF-132]
-rationale = """The read replaces the retired parse of docs/architecture.md's committed MODULE MAP block - registries/source -> dashboard, no markdown way-station."""
+rationale = """The read replaces the retired parse of the architecture document's committed MODULE MAP block - registries/source -> dashboard, no markdown way-station."""
 owner = "CMP-006"
 requestors = ["CMP-009"]
 channel = "call"
@@ -2161,7 +2161,7 @@ declarations and public rows, each public function's row carrying its
 signature"""
 version = "v1"
 status = "Drafted"
-notes = """cross-component crossing declared per the architecture rule: this module is CMP-009 and gen_arch_map straddles CMP-006/CMP-009 (LLR-080). Same scan_inventory seam as IF-131; declared separately because the two consumers sit in different components and the rule covers PAIRS."""
+notes = """cross-component crossing declared per the architecture rule: this module is CMP-009 and the architecture-map generator straddles CMP-006/CMP-009 (LLR-080). Same module-inventory scan seam as IF-131; declared separately because the two consumers sit in different components and the rule covers PAIRS."""
 
 [interface.IF-133]
 owner = "CMP-006"
@@ -2622,7 +2622,7 @@ reading, covered, or unproven with its reasons, none when the assumption
 records no accepted risk"""
 version = "v1"
 status = "Drafted"
-notes = """The rules read no file, no clock and no git: the records and each accepted risk's act arrive already read. No evidence level is derived: an assumption carries none. The writer reads the one policy rule, record_policy_problem, so its refusal and the checker's finding are one statement."""
+notes = """The rules read no file, no clock and no git: the records and each accepted risk's act arrive already read. No evidence level is derived: an assumption carries none. The writer reads the one policy rule, the record-policy check, so its refusal and the checker's finding are one statement."""
 
 [interface.IF-217]
 rationale = """An accepted risk is bound to the acceptance act that accepted it, and only the history of the acceptance record says which act that was; the module that writes the record is the one that reads it back, so the reading follows the record's own format and the pure rule compares texts it never has to find."""
@@ -2655,7 +2655,7 @@ registry paths, absent on a legacy entry; and kept, a sorted list of row
 ids, absent on an entry written before acts wrote row by row"""
 version = """v3"""
 status = "Drafted"
-notes = """Appended by every snapshot act that copied a registry, the first signing included, and by none that copied nothing. A malformed ledger is refused whole, never read in part: the snapshot act refuses before it moves any byte of the record, trace.py reports it on the always-on integrity floor, and risk_acceptance_act returns no anchor with the reason. risk_acceptance_act reads the entries a commit added by comparing entry numbers with its parent's. The acceptance record's mirror rules skip the file by name in the copy comparison, as they skip the prose stamp, since it copies no live registry, and refuse its deletion while the record stands. No party outside the kit reads the format: the owner writes it and reads it back, and the file reaches history as one more governed write of the act, committed with its copies. The verdict path is recorded for audit and no held-rung rule requires the act ledger's verdict cell. Fields: seq (a positive integer, unique and increasing in file order), date (an ISO day), accepted = [row ids], reaccepted = [row ids], verdict (an optional non-empty in-tree verdict path), copied (a non-empty, sorted list of distinct repo-relative registry paths, the files the act wrote), kept (a list of row ids, the rows of those files the act left at their recorded text, empty when none; the first entry carrying it is where the record's mirror rules start judging every later write at the row). A legacy entry's copy set is unknown, never empty, never inferred or backfilled. An entry a commit adds, identified by seq against its parent and against MERGE_HEAD during a merge, must carry copied naming only the snapshot's registry files, and kept. In the whole file, no entry may omit copied, or kept, after one that carries it. A malformed parent and a hand-edited ledger are outside the coverage bound, since no supported route produces either. A copied file is no evidence that its rows were judged. The test-first check (CMP-007) dates each acceptance at the commit that added its act's entry, reading the record's copies there, from the record's first commit at its current path on; a change to the copies that added no entry, or a malformed ledger on the walk, leaves what it carried unread."""
+notes = """Appended by every snapshot act that copied a registry, the first signing included, and by none that copied nothing. A malformed ledger is refused whole, never read in part: the snapshot act refuses before it moves any byte of the record, the traceability check reports it on the always-on integrity floor, and the accepted-risk act reader returns no anchor with the reason. The accepted-risk act reader reads the entries a commit added by comparing entry numbers with its parent's. The acceptance record's mirror rules skip the file by name in the copy comparison, as they skip the prose stamp, since it copies no live registry, and refuse its deletion while the record stands. No party outside the kit reads the format: the owner writes it and reads it back, and the file reaches history as one more governed write of the act, committed with its copies. The verdict path is recorded for audit and no held-rung rule requires the act ledger's verdict cell. Fields: seq (a positive integer, unique and increasing in file order), date (an ISO day), accepted = [row ids], reaccepted = [row ids], verdict (an optional non-empty in-tree verdict path), copied (a non-empty, sorted list of distinct repo-relative registry paths, the files the act wrote), kept (a list of row ids, the rows of those files the act left at their recorded text, empty when none; the first entry carrying it is where the record's mirror rules start judging every later write at the row). A legacy entry's copy set is unknown, never empty, never inferred or backfilled. An entry a commit adds, identified by seq against its parent and, during a merge, against the commit being merged in, must carry copied naming only the snapshot's registry files, and kept. In the whole file, no entry may omit copied, or kept, after one that carries it. A malformed parent and a hand-edited ledger are outside the coverage bound, since no supported route produces either. A copied file is no evidence that its rows were judged. The test-first check (CMP-007) dates each acceptance at the commit that added its act's entry, reading the record's copies there, from the record's first commit at its current path on; a change to the copies that added no entry, or a malformed ledger on the walk, leaves what it carried unread."""
 
 [interface.IF-224]
 rationale = """The operator's acceptance brief sets apart the owing chains the operator-acceptance dial releases, and which rows the dial releases is a question the loop already answers for the rows it mints and the adjudication brief it composes. Reading that one predicate keeps the operator's surface, the mint and the adjudicator agreeing about who signs a row; a rung table in the brief would be a third answer to one question, free to disagree with the other two."""
@@ -2668,7 +2668,7 @@ or name; answer: whether the declared operator-acceptance level holds that
 registry's rows for the operator, held or released"""
 version = "v1"
 status = "Drafted"
-notes = """Cross-component crossing: trace is CMP-006 and agent_common is CMP-008. The imports are deferred: acceptance-brief rendering reads operator_accepts_spine, while a reservation reads trunk_name and parse_wi_id; trace paths outside those uses load nothing from the coordinator's primitives. The shipped dial holds every rung, so a repo that has released none sees the brief it saw before."""
+notes = """Cross-component crossing: the traceability check is CMP-006 and the coordinator's shared primitives are CMP-008. The imports are deferred: acceptance-brief rendering reads the spine operator-acceptance predicate, while a reservation reads the trunk-name and work-item-id readers; the traceability check's paths outside those uses load nothing from the coordinator's primitives. The shipped dial holds every rung, so a repo that has released none sees the brief it saw before."""
 
 [interface.IF-226]
 rationale = """An assumption is accepted for what it lets the requirements claim, so the brief an acceptor reads must show, for each one, the requirements citing it, the needs they reach, where its outcome lands, the test cases that can falsify it and its falsifier. Gathering that chain in the pure join layer that judges the tier keeps the acceptor reading the same rows, joined the same way, as the checker judges, and keeps the brief's module growing by rendering lines alone."""
@@ -2702,7 +2702,7 @@ their siblings, whether it is coincident and its unclassified requirements;
 none where the project holds no assumption"""
 version = "v1"
 status = "Drafted"
-notes = """The facade hands each need's entry to traj_views.need_assumption_block, which renders it into the need's detail panel. An empty map is the view's omit condition, so a project without the tier renders byte-identically. No evidence level is read or shown, so no clock moves the page."""
+notes = """The facade hands each need's entry to the dashboard views' need-assumption block, which renders it into the need's detail panel. An empty map is the view's omit condition, so a project without the tier renders byte-identically. No evidence level is read or shown, so no clock moves the page."""
 
 [interface.IF-233]
 rationale = "A builder changing a module needs the tests that pin it while iterating, and the spine already records that link: the design rows the module's back-link tags name, the test cases verifying them and those cases' evidence. Printing it from the tags and the registries, one file per line, gives the inner loop a list a test runner takes whole, with no second map to keep in step and no file-name guess that misses the suites named for the script they drive."
@@ -2837,7 +2837,7 @@ one quoted line per change; or the claim-time copy's text, none when it is
 absent or cannot be read"""
 version = "v1"
 status = "Drafted"
-notes = """source - consumes no declared seam: pure text functions plus one read of the claim-time copy through kitlib.git. The section itself comes from kitlib.registry.done_when_section, so the tolerant heading rule keeps one home. Ticks, strikethrough and appended evidence in the form closed specs use (an evidence separator and an evidence token) read as the item unchanged; any other appended text is a change, closing punctuation or not, because that is how an item gets narrowed."""
+notes = """source - consumes no declared seam: pure text functions plus one read of the claim-time copy through the shared git helpers. The section itself comes from the work-registry reader's Done-when section reader, so the tolerant heading rule keeps one home. Ticks, strikethrough and appended evidence in the form closed specs use (an evidence separator and an evidence token) read as the item unchanged; any other appended text is a change, closing punctuation or not, because that is how an item gets narrowed."""
 
 [interface.IF-243]
 rationale = """Running the consolidation census is a person's act whenever the loop is not the one running it, and a census that proposes nothing is the usual answer, so the command prints the census's own reason to keep that answer legible. Minting through the mint's one bookkeeping commit keeps the person's uncommitted work in the checkout out of the commit and in place."""
@@ -2956,7 +2956,7 @@ the dial's values, off, record and escalate-first, and the entry's required
 keys"""
 version = "v1"
 status = "Drafted"
-notes = 'source — the module imports nothing and reads no file, git or environment, so every answer is a function of its arguments; the git read of a record and the policy-file read of the dial stay with the merge slot and the dial reader. review_queue returns entry dictionaries with id, high_risk, fields, and raw operator value; it orders high-risk entries first then id, skips -000, reads an entry carrying reviewed as unseen whatever operator it carries, and returns empty unseen and overruled lists with zero confirmed for unparseable text. newly_overruled fails closed when its resulting side does not parse. migrate_text raises ValueError for unparseable text or when a rewrite re-parses differently from the expected verdict-only change. record_path maps / to - and rewrites no other character; a run name carrying # or a character git refuses has no record, and record_path raises ValueError naming the run and character rather than folding it into another name.'
+notes = "source — the module imports nothing and reads no file, git or environment, so every answer is a function of its arguments; the git read of a record and the policy-file read of the dial stay with the merge slot and the dial reader. The review queue returns each entry with its id, its high-risk mark, its fields and its raw operator value; it orders high-risk entries first then by id, skips -000 entries, reads an entry carrying a reviewed mark as unseen whatever operator it carries, and returns empty unseen and overruled lists with zero confirmed for unparseable text. The newly-overruled reader fails closed when its resulting side does not parse. The record migration raises a value error for unparseable text or when a rewrite re-parses differently from the expected verdict-only change. The record-path mapping maps / to - and rewrites no other character; a run name carrying # or a character git refuses has no record, and the mapping raises a value error naming the run and character rather than folding it into another name."
 
 [interface.IF-257]
 rationale = """A retired row's record is written by the retirement and read by three parties: the traceability check that reports a missing or moved record, the dashboard that lists the records with their deleting commits, and a session that meets a spent id and looks it up. Declaring the files' path and shape as one contract keeps the writer and every reader on one shape, and one file per id keeps the lookup a path rather than a search and the write conflict-free across parallel branches."""
@@ -3134,18 +3134,19 @@ not empty, scope, each verbatim; a lease-only record holds its identity and
 its lease, an object of holder and until, and nothing else; a
 first-call-retired record adds state (retired) and reset_reason; a full
 record adds session_id (the runner's own), generation, state (active,
-draining or retired), reset_reason, judged (work-item ids), cli_version
-(the runner's version), governing_hash and, optionally, the lease, started,
-window, occupancy, pct, last_used and last_used_epoch, and, for a codex
-session, rollout_requests, request_prompt (an integer or null),
-input_total, compacted and compaction_source (reported, inferred or empty);
+draining or retired), reset_reason, judged (work-item ids), the runner's
+CLI version, the digest of its governing inputs and, optionally, the
+lease, started, window, occupancy, pct, last_used and last_used_epoch,
+and, for a codex session, rollout_requests, request_prompt (an integer or
+null), input_total, compacted and compaction_source (reported, inferred or
+empty);
 beside a record, its store markers, one JSON object each, named by the
 record's name and a hash of its publisher, holding family, route_id,
 account, scope, publisher, session_id, generation, published and kind:
 bookkeep with the call's observation, release, or retire with its reason"""
 version = "v1"
 status = "Drafted"
-notes = """No tie-back: the record is per-clone runtime state under the ignored out/ directory, read and written by the one module that owns it; it crosses no boundary and publishes nothing. Every record write holds the store lock; markers are written whole without it and are applied and deleted only under it. One reader decides every load and scan: a record naming another family, route or scope, not one of the declared variants with every consumed field typed and each optional field of its writer's type, or filed under another record's name, reads as no session, so the next launch mints."""
+notes = """No tie-back: the record is per-clone runtime state under the ignored output directory, read and written by the one module that owns it; it crosses no boundary and publishes nothing. Every record write holds the store lock; markers are written whole without it and are applied and deleted only under it. One reader decides every load and scan: a record naming another family, route or scope, not one of the declared variants with every consumed field typed and each optional field of its writer's type, or filed under another record's name, reads as no session, so the next launch mints."""
 
 [interface.IF-248]
 rationale = """The retention rules and the store are read by the service before and after every retained call and by the keep-warm schedule, and a copy of any rule in the service would let the launch side and the bookkeeping side disagree about when a session resets; one module owns them and the service imports it."""
@@ -3828,7 +3829,7 @@ and the pattern the transcript redactor removes, either absent where that
 side leaves the class alone, and a lookup from each name to its entry"""
 version = "v1"
 status = "Drafted"
-notes = """source - pure data over re and typing with no sibling import, so the scaffolder may import it too. The requestors keep their public names (KEY_RE, TOKEN_RES, _SECRET_RES) as views built from the table."""
+notes = """source - pure data over the standard library's regular-expression and typing modules with no sibling import, so the scaffolder may import it too. The requestors keep their public pattern names as views built from the table."""
 
 [interface.IF-315]
 rationale = """A file another process may read at any moment needs a write that is all or nothing, with a bounded retry while Windows holds the target. The observation record already owns that write, so the coordinator's lease and request files and the guard's settings file take it rather than keeping a second copy that could lose the retry."""
@@ -3842,7 +3843,7 @@ stopped the write, a refused replace's permission error raised only after
 its bounded retries"""
 version = "v1"
 status = "Drafted"
-notes = """The record writer's own call to write_atomic is part of IF-214. These requestors write no observation record: the write lives in the record module because the record needed it first."""
+notes = """The record writer's own call to the atomic write is part of IF-214. These requestors write no observation record: the write lives in the record module because the record needed it first."""
 
 [interface.IF-316]
 rationale = """Every architecture rule reads the registry rows, the opt-out dials, the scan profile and the source inventory through one module, so no two rules read one input two ways and no rule keeps a loader of its own."""
