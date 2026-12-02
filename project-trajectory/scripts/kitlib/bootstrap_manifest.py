@@ -619,6 +619,10 @@ MAPPING = [
     # (WI-1026): `contract_home`, `arch_seams`, `trace` and `check_trajectory`
     # import it unguarded.
     ("scripts/role_home.py", "scripts/role_home.py"),
+    # The no-code row-text check's shell (WI-1028): the commit hook's
+    # `row-text-no-code` step runs it, the merge slot's rider and `trace.py`
+    # import it.
+    ("scripts/row_text_gate.py", "scripts/row_text_gate.py"),
     # The `last_accepted` snapshot reader/writer (operator directive 2026-08-15).
     # Shipped because it is a SIBLING IMPORT of `intake.py` — the adjudication
     # flip copies the registries in the same act — and because `trace.py` reads

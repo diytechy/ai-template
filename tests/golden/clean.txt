@@ -88,6 +88,10 @@ None. No requirement cell names a concrete artifact.
 
 None. No need's acceptance names a concrete artifact.
 
+## No-code row-text advisories (warn-only)
+
+- SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
+
 ## Provenance-citation advisories (warn-only)
 
 None. No living spine cell carries a citation frame.
@@ -129,6 +133,7 @@ None. Required fields present; VerificationMethod/Tier in vocabulary.
 None. Every in-scope accepted SR is Accepted (any method).
 
 ===STDOUT===
+WARNING (advisory): SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
 WARNING (advisory): id-watermark monotonicity NOT checked — no committed docs/id-watermark to compare against (first commit, shallow clone, or off a work tree); the live-id and complete-space rules still ran
 placement: 0 design row(s) placed, 1 unplaced (LLR-001); unplaced is counted, never refused
 Traceability: SN=1 SR=1 LLR=1 TC=1 orphans=0 integrity=0 verified-mechanized=1 verified-demonstrated=0 verified-vouched=0 status-findings=0 placeholders=0 schema-findings=0 watermark-advisories=1. Report -> docs/test/report.md

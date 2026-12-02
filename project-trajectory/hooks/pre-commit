@@ -215,6 +215,16 @@ kit_policy pre-commit commit || exit 1
 #                        as a FAIL and refuses the commit. The merge slot asks
 #                        the same of each lane commit. Neither judges under the
 #                        checkout's `[checks] interfaces_check = false`.
+#      - row-text-no-code  reads the index too (WI-1028): a token the commit
+#                        adds to a requirement or architecture row (SN, SR,
+#                        LLR, IF, CMP) that names a source file, a defined name
+#                        written as code, or, outside a design row, a boundary
+#                        file (a registry, template, configuration file or
+#                        launcher) is refused, against HEAD and MERGE_HEAD
+#                        during a merge; a token a parent carries is not. Every
+#                        read git cannot answer refuses, naming it. The merge
+#                        slot asks the same of each lane commit;
+#                        `trace.py` lists the standing ones, warn-only.
 #      - done-when-blessed  reads the index too (WI-841, WI-921, WI-925): it
 #                        refuses a staged close whose changed Done-when no
 #                        recorded verdict or operator ruling in the index binds,
@@ -303,7 +313,7 @@ kit_policy pre-commit commit || exit 1
 #    The two kit-only index/catalogue steps stand alone: each regenerates with
 #    its own single command and feeds nothing else.
 "$PY" "$SCRIPTS_DIR/check.py" --path-triggered
-"$PY" "$SCRIPTS_DIR/check.py" --run-steps okf,trajectory-map,status-map,open-items,component-view,cli-reference,interface-reference,trajectory,registry-integrity,derived-stage,skills-sync,skills-index,prompt-catalog,verdict-rollup,acceptance-fresh,acceptance-immutable,staged-divergence,held-status,reserved-ids,ruling-sync,text-then-act,parent-first,contract-handover,done-when-blessed,plan-gate,adoption-record
+"$PY" "$SCRIPTS_DIR/check.py" --run-steps okf,trajectory-map,status-map,open-items,component-view,cli-reference,interface-reference,trajectory,registry-integrity,derived-stage,skills-sync,skills-index,prompt-catalog,verdict-rollup,acceptance-fresh,acceptance-immutable,staged-divergence,held-status,reserved-ids,ruling-sync,text-then-act,parent-first,contract-handover,row-text-no-code,done-when-blessed,plan-gate,adoption-record
 
 # 2. No-validation-delta warn (warn-first, never blocks): when this commit
 #    closes a WI that is a follow-up on an SR a previously-done WI already

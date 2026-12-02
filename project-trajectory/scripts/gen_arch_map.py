@@ -2219,12 +2219,28 @@ def defined_names(src_roots):
 
     Implements: SR-157, LLR-584
     """
-    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-    names = set()
+    texts = []
     for _root, _base, path in _walk_roots(src_roots, "*.py"):
         try:
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, SyntaxError):
+            texts.append(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return defined_names_from_texts(texts)
+
+
+def defined_names_from_texts(texts):
+    """`defined_names` over module TEXTS rather than files, so a git tree's
+    blobs are read by the same walk: one home for what a defined name is. A
+    text that does not parse contributes nothing.
+
+    Implements: SR-157, LLR-584
+    """
+    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    names = set()
+    for text in texts:
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
             continue
         names.update(name for _line, name in _top_level_targets(tree))
         for node in tree.body:

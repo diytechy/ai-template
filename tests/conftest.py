@@ -97,6 +97,10 @@ SLOW_MODULES = frozenset(
         # building and committing one, and three running a script); its in-process
         # pin is tests/test_contract_home.py.
         "test_contract_handover_git",
+        # WI-1028: the no-code row-text check over real repositories (each case
+        # building and committing one, one running the hook's step); its
+        # in-process pin is tests/test_no_code_row_text.py.
+        "test_no_code_row_text_git",
         # WI-1026: the role hand-over over real repositories (four cases, each
         # building and committing one); its in-process pin is
         # tests/test_role_home.py.

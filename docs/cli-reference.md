@@ -691,6 +691,14 @@ Contracts (interfaces): IF-288, IF-289
 | `--phase` |  |
 | `--root` | the lane worktree (default: cwd) |
 
+### `scripts/row_text_gate`
+_THE NO-CODE ROW-TEXT CHECK'S SHELL (WI-1028): the commit hook's step, the_
+
+| Option | Help |
+|---|---|
+| `--staged` | judge the index against HEAD (and MERGE_HEAD during a merge) |
+| `--root` | repository root (default: .) |
+
 ### `scripts/run_menu`
 _The run capability menu — one launcher that presents every major capability._
 Contracts (interfaces): IF-048, IF-157, IF-158

@@ -407,6 +407,7 @@ except ImportError:  # pragma: no cover - in-process fallback
 import arch_interfaces  # noqa: E402
 import contract_home  # noqa: E402
 import role_home  # noqa: E402  (the role tags in code, WI-1026)
+import row_text_gate  # noqa: E402  (the no-code row-text rule's shell, WI-1028)
 
 
 # --- THE ROW VOCABULARY, RE-EXPORTED FROM ITS ONE HOME (WI-448 slice 3) --------
@@ -5346,6 +5347,7 @@ class Findings:
     ears: list = field(default_factory=list)
     sr_artifact_advis: list = field(default_factory=list)
     sn_artifact_advis: list = field(default_factory=list)
+    no_code_advis: list = field(default_factory=list)
     provenance_advis: list = field(default_factory=list)
     sr_fanout_advis: list = field(default_factory=list)
     verif_coherence_advis: list = field(default_factory=list)
@@ -5962,6 +5964,7 @@ def analyze(reg, args):
     # Its own pipe for the same reason — a tiering finding reported under a
     # wording heading is a mis-named finding — and warn-only on the same terms.
     sn_artifact_advis = sn_artifact_advisories(reg.sn_needs)
+    no_code_advis = row_text_gate.standing_lines(docs.parent)  # warn-only (WI-1028)
     # Warn-first, always on (operator ruling: no provenance citation in a living
     # registry cell). The same subject as the gating `provenance` pipe above and
     # deliberately NOT the same counter: that one names two token shapes in three
@@ -6009,6 +6012,7 @@ def analyze(reg, args):
         ears=ears,
         sr_artifact_advis=sr_artifact_advis,
         sn_artifact_advis=sn_artifact_advis,
+        no_code_advis=no_code_advis,
         provenance_advis=provenance_advis,
         sr_fanout_advis=sr_fanout_advis,
         verif_coherence_advis=verif_coherence_advis,
@@ -6260,6 +6264,7 @@ def render_report(reg, findings, args, forest):
         if not sn_artifact_advis
         else [f"- {f}" for f in sn_artifact_advis]
     )
+    lines += row_text_gate.report_lines(findings.no_code_advis)
     # Warn-first by ruling and never a gate: this is a prose-rewriting WORKLIST
     # over the live registries, and the rewrite it asks for is a judgement (drop
     # the frame, keep or restate the reason) that no checker can make.
@@ -6567,6 +6572,7 @@ def render_console(reg, findings, args, out, html_out):
         + ears
         + sr_artifact_advis
         + sn_artifact_advis
+        + row_text_gate.console_lines(findings.no_code_advis)
         + provenance_advis
         + sr_fanout_advis
         + verif_coherence_advis

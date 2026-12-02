@@ -465,9 +465,15 @@ def test_the_graph_sees_imports_inside_function_bodies():
     # so a check.py step and a lane-commit walk that never reach the hand-over
     # load none of the contract scan. contract_home imports none of the three,
     # so no cycle or layer edge grew. Reason in docs/plans/WI-1025/slice-1.md.
-    assert 14 <= deferred <= 47, (
+    # RE-STAMPED 47 -> 48 (2026-12-02, WI-1028 slice 1): text_then_act ->
+    # row_text_gate joins deferred, the merge slot's no-code rider imported
+    # where the walk reaches it, as the contract hand-over's rider is, so a
+    # lane-commit walk that never reaches it loads none of the row scan.
+    # row_text_gate imports no text_then_act, so no cycle or layer edge grew.
+    # Reason in docs/plans/WI-1028/slice-1.md.
+    assert 14 <= deferred <= 48, (
         "deferred function-body imports read {}, outside the stamped window "
-        "14..47 (measured 20 at 2026-08-21). A COLLAPSE means the walker "
+        "14..48 (measured 20 at 2026-08-21). A COLLAPSE means the walker "
         "stopped descending into function bodies and every cycle measured in "
         "this file is understated — fix the walker, do not re-stamp. A rise "
         "means the deferred-import population grew, which is the coupling "

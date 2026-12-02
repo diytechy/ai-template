@@ -145,6 +145,7 @@ def test_the_checker_gates_a_malformed_entry():
     assert findings == planted
     lines, ok = gen_arch_map.mapping_purpose_report(findings)
     assert not ok
+    assert "mapping purpose: malformed_entry — 1 finding(s) [GATE]" in lines
     assert "mapping purpose: GATE malformed_entry — entry 3 (is not a tuple)" in lines
 
 
