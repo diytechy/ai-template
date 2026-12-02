@@ -15,6 +15,22 @@ settings and writes them, moved whole out of `coordinator_guard.py` at its
 1000-line ratchet.
 
 Component: CMP-009
+
+Contracts: IF-327 — the interface seam this module declares (process.md §8;
+row of record in docs/requirements/interfaces.toml).
+
+Contract IF-327: request: a repository root and the path of the guard's inert
+    example settings, and for the consented install a way to ask the terminal,
+    or none; answer: the guard hooks' reading, its state none, absent, on or
+    occupied with what is in the way; the machine-local settings file's path;
+    the one complaint naming that file, each problem and the fix; or, from the
+    consented install, a refusal text or the reading after it
+
+IF-327 is `hooks_state(root, example)`, `consent_install(root, example, ask)`,
+`local_settings(root)`, `refusal_text(path, reading)` and the `Reading` they
+return, read by the coordinator guard's lease take and its hooks command
+(WI-1026: the cross-component import's own call row, once cover binds at the
+file).
 """
 
 import json

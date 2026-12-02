@@ -3909,3 +3909,35 @@ characters a text digest keeps after its sha256 prefix, sixteen"""
 version = "v1"
 status = "Drafted"
 notes = """source - a constant, read where a digest is cut; no call crosses at run time beyond the read."""
+
+[interface.IF-327]
+rationale = """The coordinator guard reads and installs its hooks through the hooks module beside the observation record, which another component owns. Declaring that call as its own row keeps the cross-component import covered at the importing file once the guard's requestor endpoint is generated from its tag, rather than borrowed from an unrelated row."""
+owner = "CMP-009"
+requestors = ["CMP-008"]
+channel = "call"
+data = """
+request: a repository root and the path of the guard's inert
+example settings, and for the consented install a way to ask the terminal,
+or none; answer: the guard hooks' reading, its state none, absent, on or
+occupied with what is in the way; the machine-local settings file's path;
+the one complaint naming that file, each problem and the fix; or, from the
+consented install, a refusal text or the reading after it"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-328]
+rationale = """The review brief reads a critique's findings and a dispute ruling through the coverage gate's own readers, so a finding is numbered and a ruling resolved one way. Declaring that call as its own row keeps the cross-component import covered at the importing file once the brief's requestor endpoint is generated from its tag, rather than borrowed from an unrelated row."""
+owner = "CMP-006"
+requestors = ["CMP-008"]
+channel = "call"
+data = """
+request: a findings file's text; or a text with the pattern
+its declared clauses are read by; or a cited dispute verdict with the
+finding's id and clause text, the repository root and a revision; answer:
+the findings as clauses in order by id, a text mixing a verdict's finding
+lines with declared clauses refused; the declared clauses in order by id,
+an id declared twice refused; or why the cited ruling does not resolve the
+finding, or nothing when it does; beside the patterns that match a dispute
+verdict citation and a declared finding"""
+version = "v1"
+status = "Drafted"

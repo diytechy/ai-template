@@ -578,7 +578,7 @@ _Redacted dual-plan brief assembler + the three hat prompt-map keys (DP-001_
 
 ### `scripts/plan_coverage`
 _The plan gate: make a plan's coverage of what it must deliver a checkable_
-Contracts (interfaces): IF-060, IF-152, IF-153
+Contracts (interfaces): IF-060, IF-152, IF-153, IF-328
 
 | Option | Help |
 |---|---|

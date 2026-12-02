@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 218, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 2 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
+- `docs/requirements/interfaces.toml` — 237 changed, 4 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
 - `docs/requirements/components.toml` — 1 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022.
 
 
@@ -30,7 +30,33 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-157</summary>
+<summary>Waiting for automated adjudication — 4 chain(s): SR-032, SR-155, SR-157, SR-236</summary>
+
+## SR-032 — Onboarding and dev-setup scaffold
+
+> **Requirement.** The onboarding and dev-setup templates shall scaffold and run to a passing developer setup.
+
+> **Rationale.** Realizes SN-001 — a new contributor who cannot reach a working setup from the repo alone is blocked on whoever set it up last, and onboarding prose that is never executed drifts from the commands that work. A README checklist was rejected: nothing fails when it goes stale.
+
+
+### LLR LLR-322
+_adjudicated link — goes to a sitting_
+- **Constrains**
+  - before: (empty)
+  - after: IF-327
+
+## SR-155 — Contested planning rounds for marked work
+
+> **Requirement.** Where work is declared as contested planning, the delivered loop content shall produce the selected decomposition through a bounded round of two independently authored rival plans — cross-critiqued, mechanically coverage-compared and arbitrated by fresh sessions — committing the selected outcome atomically as registry-valid queued rows and surfacing a non-converging round through the declared acceptance level, never falling back to a single uncontested plan silently.
+
+> **Rationale.** Realizes SN-024 (a decomposition judged by a competing plan and an independent arbiter rather than its author), with SN-026 (the planner pair prefers distinct families), SN-002 (the selected outcome lands as registry-valid rows, not prose) and SN-006. One row because the dual-plan round is one delivered capability with one observable outcome class (SELECT or PAGE); its state machine, briefs, adapters and isolation rules are the component tier's. Fan-out re-stamp: the round is one delivered capability with one observable outcome class, and its children are the successive phases of that single round — planner pair, briefs, coverage comparison, arbitration, isolation, disposition — none of which an adopter can obtain, refuse, or observe independently of the round, so the child count measures the round's step count rather than a merge of contracts.
+
+
+### LLR LLR-069
+_adjudicated link — goes to a sitting_
+- **Constrains**
+  - before: IF-060;IF-152;IF-153;IF-057
+  - after: IF-060;IF-152;IF-153;IF-057;IF-328
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 
@@ -84,5 +110,18 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Evidence**
   - before: tests/test_contract_home.py::test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code; tests/test_contract_home.py::test_the_name_reader_takes_module_and_class_definitions_and_bindings; tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line; tests/test_contract_home.py::test_the_traceability_check_lists_each_stale_cell_and_call_form; tests/test_trace_interfaces.py::test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all; tests/test_contract_home.py::test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes; tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_fails_the_strict_check; tests/test_contract_home.py::test_in_files_mode_only_the_call_grammar_is_judged
   - after: tests/test_contract_home.py::test_a_crossing_call_form_is_a_typed_request_and_answer_naming_no_code; tests/test_contract_home.py::test_the_name_reader_takes_module_and_class_definitions_and_bindings; tests/test_trace_interfaces.py::test_a_long_form_cell_draws_no_length_line; tests/test_contract_home.py::test_the_traceability_check_lists_each_stale_cell_and_call_form; tests/test_trace_interfaces.py::test_the_console_cuts_the_call_form_class_at_ten_and_the_report_lists_all; tests/test_contract_home.py::test_each_call_form_breach_fails_the_strict_check_and_a_typed_form_passes; tests/test_trace_interfaces.py::test_a_crossing_call_form_off_the_grammar_fails_the_strict_check; tests/test_contract_home.py::test_in_files_mode_only_the_call_grammar_is_judged; tests/test_contract_home.py::test_a_form_less_crossing_call_row_is_a_grammar_breach; tests/test_contract_home.py::test_the_interfaces_check_opt_out_silences_call_form_findings
+
+## SR-236 — Rework plans cover reviewed findings
+
+> **Requirement.** When a reviewed change requires rework, the delivered review workflow shall dispatch that rework only after its plan covers, or excludes with a reason, every finding of the review it answers as a clause in the order written; an exclusion based on a dispute ruling resolves a finding only when an accepted dismissal or successor ruling ruled that same finding.
+
+> **Rationale.** A DERIVED requirement, and labelled so. SN-024 requires an independent critical eye to drive rework, but does not say how a rework plan preserves every finding that eye raised. The unattended-operations lens listens for a pass because nothing looked: dispatching from a plan that omits, renumbers or substitutes a finding lets the change appear answered while the reviewer's concern received no response. Treating every reasoned exclusion as a resolution was rejected because a disputed finding remains open unless its accepted dismissal or successor ruling decided that very finding; keeping each finding as an ordered clause makes the plan and review commensurable. Fed back to the need: SN-024's acceptance could state that rework answers every review finding.
+
+
+### LLR LLR-069
+_adjudicated link — goes to a sitting_
+- **Constrains**
+  - before: IF-060;IF-152;IF-153;IF-057
+  - after: IF-060;IF-152;IF-153;IF-057;IF-328
 
 </details>

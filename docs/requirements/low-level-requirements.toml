@@ -515,7 +515,7 @@ detail = "Uses one plan-table grammar for dual goal and single item runs. Resolv
 test_refs = "(see TC-069)"
 status = "Accepted"
 phase = 1
-constrains = ["IF-060", "IF-152", "IF-153", "IF-057"]
+constrains = ["IF-060", "IF-152", "IF-153", "IF-057", "IF-328"]
 
 [design.LLR-070]
 sr_refs = ["SR-155"]
@@ -2690,6 +2690,7 @@ rationale = "Coordinator hooks change a contributor's interactive environment, s
 test_refs = "TC-345"
 status = "Accepted"
 phase = 6
+constrains = ["IF-327"]
 
 [design.LLR-326]
 sr_refs = ["SR-032"]

@@ -22,9 +22,9 @@
 
 [derived]
 components = 4
-design_rows = 210
-design_rows_unplaced = 203
-seam_rows = 239
+design_rows = 211
+design_rows_unplaced = 202
+seam_rows = 241
 requirements_placed = 95
 requirements_unplaced = 46
 seams_unplaced = 0
@@ -373,6 +373,7 @@ seam_boundary_refs = [
   "IF-316",
   "IF-325",
   "IF-326",
+  "IF-328",
 ]
 
 [component_view.CMP-007]
@@ -926,6 +927,8 @@ seam_boundary_refs = [
   "IF-321",
   "IF-322",
   "IF-326",
+  "IF-327",
+  "IF-328",
 ]
 
 [component_view.CMP-009]
@@ -979,6 +982,7 @@ llr_refs = [
   "LLR-288",
   "LLR-296",
   "LLR-320",
+  "LLR-322",
 ]
 hat_refs = [
   "ACCESSIBILITY",
@@ -1107,6 +1111,7 @@ seam_boundary_refs = [
   "IF-315",
   "IF-316",
   "IF-325",
+  "IF-327",
 ]
 
 [unplaced]
@@ -1321,7 +1326,6 @@ llr_refs = [
   "LLR-318",
   "LLR-319",
   "LLR-321",
-  "LLR-322",
   "LLR-326",
   "LLR-336",
   "LLR-343",
