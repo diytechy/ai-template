@@ -880,3 +880,7 @@ unchanged at 464 in all); `check_trajectory: clean (1103 work item(s), 979
 done (89%), 37 cancelled, graph acyclic).`; the modules holding TC-716's
 tests, `41 passed in 26.83s`.
 <!-- fig: cmd="check_docs.py --root .; trace.py --root . --strict; check_trajectory.py --root . --strict; python -m pytest -q -n 6 tests/test_no_code_row_text.py tests/test_no_code_row_text_git.py" rev="834bf70d8 with the rulings applied" -->
+
+## 11. Review
+
+One round over `f782326cf..82f1042bd`: OpenAI Sol (low) in two halves (the code; the registries, documents and this record) and Gemini Neon (low) on the prose and requirement text with SR-157, SR-163 and the twenty-third sitting's verdict appended. All three `APPROVE findings=0`. The plan was written by the Antigravity CLI planner (Gemini Neon at high effort) and answered by the coordinator; the build was a Claude builder's.
