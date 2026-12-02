@@ -4,7 +4,7 @@ title = "Re-cut the three design rows the no-code rewrite cannot keep: LLR-050, 
 workstream = "requirements"
 specref = "docs/plans/WI-1028/plan.md"
 sr_refs = ["SR-049", "SR-139", "SR-148"]
-needs = []
+needs = ["WI-1028"]
 buildtier = "medium"
 safety_class = "spine"
 priority = 3
@@ -33,8 +33,11 @@ and mint, `retire.py`). F-8's plan (the specref, section 5) found three:
 
 ## Scope answers
 
-- **S1.** One deliverable: three design rows re-cut by PROCESS.md §5, each
-  with its case.
+- **S1.** Three re-cuts, each able to land on its own (LLR-050 with TC-050
+  under SR-049; LLR-157 with TC-151 under SR-139; LLR-159 with TC-154 under
+  SR-148), kept in one row on purpose: one plan reads the retired stage
+  and gate machinery once, and one sitting judges the three together. On
+  the branch they land in that order, each in its own commit.
 - **S2.** No new authority.
 - **S3.** The plan settles, per row: retire LLR-050 and re-point or retire
   TC-050; retire LLR-157, folding any surviving obligation (rung ordering)
@@ -47,8 +50,12 @@ and mint, `retire.py`). F-8's plan (the specref, section 5) found three:
 - **S5.** No new state or boundary. New design or case ids only if a split
   needs one (the build's range is set at its launch); retirements through
   `retire.py`. Every retired, minted or amended row goes to a sitting.
-- **S6.** No `needs`: F-8 leaves these rows as they are, so this row runs
-  beside its slices; it touches no row F-8 rewrites.
+- **S6.** `needs` WI-1028: folding LLR-157's surviving obligation reaches
+  LLR-184 or LLR-186, which F-8's later slices rewrite (their code names),
+  so this row builds after F-8 closes, on the rewritten text.
+
+Critiqued 2026-12-02 (Sol one MINOR, S1; Neon low a MAJOR, S6, and the same
+MINOR; all adopted above; `docs/reviews/2026-12-02-scope-critiques/WI-1104.md`).
 
 ## Done-when
 
