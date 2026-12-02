@@ -162,7 +162,7 @@ map:
 | `traj_parse.py` | CMP-009 | IF-050, IF-161 | IF-082, IF-085, IF-111, IF-132, IF-190, IF-325 |
 | `traj_status.py` | CMP-009 | IF-073, IF-163 | IF-071, IF-084, IF-102 |
 
-**Readers in components the row does not name.** A file is tagged only when its component is one the row's side names; a reader in a component the row does not name is an under-declared side and is not tagged here (a tag the row does not name is a strict finding, so the row must name the component first). The coordinator accepted this reading (2026-12-01); the list is for a later row, noted in the queue-drill hand-off. The same tests the migration used for the tagged readers, run over the tree at `bce6607f6`, find 67 candidates over 38 interfaces: 30 by the `call` test (an importer using a name the home's binding paragraph gives the row, or any importer of a home stating one `call` row), 7 by the file-row test (code naming the artifact's path: all seven read the open-items registry, IF-073, in CMP-007 and CMP-008) and 30 by the script test (code naming a script's file). By interface: IF-001 (1), IF-005 (1), IF-009 (1), IF-011 (2), IF-013 (2), IF-028 (1), IF-040 (2), IF-042 (1), IF-043 (1), IF-073 (7), IF-075 (1), IF-080 (1), IF-089 (1), IF-123 (3), IF-124 (3), IF-125 (5), IF-126 (5), IF-131 (3), IF-132 (1), IF-139 (1), IF-144 (2), IF-145 (1), IF-148 (1), IF-154 (1), IF-176 (1), IF-190 (1), IF-197 (2), IF-216 (1), IF-233 (2), IF-267 (2), IF-274 (1), IF-275 (1), IF-279 (1), IF-280 (1), IF-281 (1), IF-298 (1), IF-315 (1), IF-316 (3). The first: IF-316 (the architecture inputs' call row, naming CMP-006 and CMP-009) is read by `check_assumption_gate.py` (CMP-007), `intake.py` and `observation_cadence.py` (CMP-008); IF-073 by `check_docs.py`, `check_vocab.py` (CMP-007), `intake.py`, `integrate.py`, `landing_rules.py` and `schedule.py` (CMP-008). Where a home's binding paragraphs share a name (the baseline snapshot's IF-123 to IF-126), the candidates are not settled by hand as the tagged readers were. The full table, with each test stated: [readers-unnamed.md](../../../plans/WI-1026/readers-unnamed.md).
+**Readers in components the row does not name.** A file is tagged only when its component is one the row's side names; a reader in a component the row does not name is an under-declared side and is not tagged here (a tag the row does not name is a strict finding, so the row must name the component first). The coordinator accepted this reading (2026-12-01); the list is for a later row, noted in the queue-drill hand-off. The same tests the migration used for the tagged readers, run over the tree at `bce6607f6`, find 67 candidates over 38 interfaces: 30 by the `call` test (an importer using a name the home's binding paragraph gives the row, or any importer of a home stating one `call` row), 7 by the file-row test (code naming the artifact's path: all seven read the open-items registry, IF-073, in CMP-007 and CMP-008) and 30 by the script test (code naming a script's file). By interface: IF-001 (1), IF-005 (1), IF-009 (1), IF-011 (2), IF-013 (2), IF-028 (1), IF-040 (2), IF-042 (1), IF-043 (1), IF-073 (7), IF-075 (1), IF-080 (1), IF-089 (1), IF-123 (3), IF-124 (3), IF-125 (5), IF-126 (5), IF-131 (3), IF-132 (1), IF-139 (1), IF-144 (2), IF-145 (1), IF-148 (1), IF-154 (1), IF-176 (1), IF-190 (1), IF-197 (2), IF-216 (1), IF-233 (2), IF-267 (2), IF-274 (1), IF-275 (1), IF-279 (1), IF-280 (1), IF-281 (1), IF-298 (1), IF-315 (1), IF-316 (3). The first: IF-316 (the architecture inputs' call row, naming CMP-006 and CMP-009) is read by `check_assumption_gate.py` (CMP-007), `intake.py` and `observation_cadence.py` (CMP-008); IF-073 by `check_docs.py`, `check_vocab.py` (CMP-007), `intake.py`, `integrate.py`, `landing_rules.py`, `schedule.py` and `trunk_step.py` (CMP-008). Where a home's binding paragraphs share a name (the baseline snapshot's IF-123 to IF-126), the candidates are not settled by hand as the tagged readers were. The full table, with each test stated: [readers-unnamed.md](../../../plans/WI-1026/readers-unnamed.md).
 
 **Done-when 5: cover at the file.** `arch_seams._cover` splits the call
 rows' requestor endpoints into authored pairs (no file has taken the
@@ -351,6 +351,64 @@ rows: LLR-067 (`detail`), TC-067 (`method`, `expected`), LLR-322
 LLR-583, LLR-584, TC-692, TC-693 and TC-694 are owed their first acceptance
 at the same sitting, untouched here. Per D7 one sitting; dry-compose it
 after the merge.
+
+**Review round 1.** Sol (`gpt-6.1-sol`, low) in two halves on the code and
+Neon (low, via agy) on the prose, over `0a573bf9b..191a4ca37`; the
+coordinator adopted all six findings, fixed in `3ad3510cc` (code, red first)
+and the commit recording this round (documents).
+
+1. [MAJOR] A git blob keeps a module's byte-order mark, which the disk read
+   strips: the role reader got no component and no tags from a marked
+   module's blob, so its transitions were skipped and adding a mark falsely
+   lost its citations. `gen_arch_map._docstring_text_lines` now drops a
+   leading mark. WI-1025's contract-body blob path had the same fault
+   (`ast.parse` refused the marked module, so its bodies vanished on that
+   side): `text_contracts`, the one place both paths share, drops it too,
+   pinned by an untagged regression test in `test_contract_handover_git.py`
+   (TC-693 is WI-1102's row and was not edited). LLR-585 states the mark;
+   TC-695 and TC-697 drive it (a marked text's tags, a tag deleted under the
+   mark refused, the mark added or removed alone passing).
+2. [MINOR] A failed read of the component registry read as an absent one.
+   With `unreadable=True` (the component registry's read alone) it is now
+   `<path> cannot be read`: on the commit's side a refusal line, as an
+   unparseable one already was; on the parent's side, unreadable or
+   unparseable, every exact `Component:` declaration there counts as valid.
+   That is safe because it only over-counts the parent's citations: a
+   counted citation turns a pass into a lost-citation refusal, or an
+   unnamed refusal into a stale one, and never a refusal into a pass, while
+   a commit repairing a broken parent registry is not blocked. WI-1025's
+   recorded fail-open reads (the interface registry's, the bodies', the
+   surface listing, the profile) are untouched. LLR-587 and TC-697 state and
+   drive it.
+3. [MAJOR] The RESYNC entry promised passing strict checks without saying
+   where the kit's tags are read. Established from the code: the scaffolder
+   maps the kit's scripts to `scripts/`, the shipped profile sets
+   `[paths] src = src` and lists no `[arch-map] headers`, and the role reader,
+   the cover and the hand-over read only that scan surface; F-1's entry
+   handles the kit's `Component:` lines on a surface that covers them (the
+   scaffolded launchers' line changed), and F-5's say nothing of it. The
+   entry now says the kit scripts' tags are inert off the surface, and its
+   step 1 has an adopter whose `[paths] src` or headers reach a kit script
+   delete that file's tag lines. No registry migration is needed.
+4. [MINOR] The machinery reference's sentence on what counts as cover is
+   qualified for cover at the importing file.
+5. [NIT] IF-073's inline reader list above gains `trunk_step.py`.
+6. [NIT] The RESYNC entry's carrier list gains command files.
+
+Red first: `5 failed, 4 passed in 12.97s` against `191a4ca37`'s code, e.g.
+`AssertionError: assert 'the index: I...le of CMP-001' == 'the index:
+d...as not judged'` (an unreadable commit-side registry read as empty
+membership: `... scripts/a.py (component changed)`), `assert
+['the index: ...tire the row'] == []` (a mark added to a body's module
+refused as `removed-unmoved`), and `ValueError: not enough values to
+unpack` (a lost citation passing under an unreadable parent registry).
+<!-- fig: cmd="python -m pytest -q -n 6 -p no:cacheprovider tests/test_role_handover_git.py tests/test_role_home.py::test_a_byte_order_mark_opening_a_text_is_not_part_of_its_carrier tests/test_contract_handover_git.py::test_a_byte_order_mark_neither_hides_nor_removes_a_body" rev="191a4ca37 with the round's tests, 2026-12-01" -->
+
+The round's tests: every module importing `gen_arch_map`, `contract_home`
+or `role_home`, the modules `trace.py --tests-for` lists for each, the
+RESYNC, rule-sync, doc-reference and ratchet modules, 23 modules:
+`667 passed, 1 skipped in 196.74s (0:03:16)`. Over the round's final tree: `trace.py --root . --strict` exits 0, `interfaces=241 interface-findings=0`; `check_trajectory.py --root . --strict` exits 0, `clean (1099 work item(s), 977 done (89%), 37 cancelled, graph acyclic).`; `check_resync` `OK, 76 shipped path(s) changed`; `check_docs.py --root .` `OK - 3833 doc(s), 3896 intra-repo link(s), 0 broken.`; `run_menu.py smoke` once, exit 0, the tier `4257 passed, 3 skipped, 15 warnings in 107.06s (0:01:47)` (its CPU line `732.0 s vs 540 s ... -> OVER`, warn-only; 4260 tests under `max-tests = 4405`).
+<!-- fig: cmd="python -m pytest -q -n 6 -p no:cacheprovider <the 23 modules>; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; check_docs.py --root .; run_menu.py smoke" rev="3ad3510cc with the round's documents, 2026-12-01" -->
 
 **Found, not fixed.** The hook step's passing line still reads `no interface's contract changes home unlike its transition rule` while it now judges the role tags too; it stays as is (D5, the coordinator's ruling of 2026-12-01). A commit deleting every file under the source root passes the role hand-over unjudged, as the no-surface stand-down states, and the working-tree checks then read every endpoint as authored; the coordinator accepted this (2026-12-01). Nothing checks that a tag's file really consumes or calls what it cites beyond its row (the operator's ruling of 2026-12-01).
 

@@ -13643,8 +13643,8 @@ a header line, and each local endpoint of a row is generated from those
 citations once a file takes it.
 
 - **The tag.** In the header that carries a file's `Component:` line (a
-  module's docstring; the top `#` lines of a shell, PowerShell, TOML, INI, CSV
-  or extensionless file; the top `REM` lines of a batch file; a Markdown
+  module's docstring; the top `#` lines of a shell, command, PowerShell,
+  TOML, INI, CSV or extensionless file; the top `REM` lines of a batch file; a Markdown
   file's opening `<!-- -->` comment), a line reading exactly
   `Consumes: IF-###[, IF-### ...]` or `Requests: IF-###[, IF-### ...]` cites
   those interfaces; repeat the line to wrap a long list. Only those two
@@ -13690,12 +13690,28 @@ citations once a file takes it.
   legacy `docs/interfaces-check` reading `off`), in `[arch-map] mode = files`,
   with the `[paths] src` root absent, and, for the findings and warnings, with
   no interface registry; the cover then stays at the row.
+- **The kit's own scripts carry tags too.** The overwritten `scripts/`
+  files cite the kit's own interface ids (IF-327 and IF-328 among them), as
+  they already carry the kit's own `Component:` lines and contract bodies.
+  Tags are read only on your scan surface, the files under `[paths] src` and
+  those `[arch-map] headers` lists. The kit's scripts sit in `scripts/`, which
+  the shipped profile (`src = src`, no headers) leaves off it, so there the
+  tags are inert: nothing reads them, and no finding, warning or hand-over
+  judgement names them.
 
 **What to do.**
 
-1. Overwrite the kit-owned files below, then run `python scripts/trace.py
-   --strict` and `python scripts/check_trajectory.py --strict`: they pass as
-   before, with one warning per local endpoint no file has taken yet.
+1. Overwrite the kit-owned files below. If your `[paths] src` covers the
+   kit's `scripts/` (for example `src = .`), or your `[arch-map] headers`
+   lists a kit script, delete the `Consumes:` and `Requests:` lines from
+   each kit file it reaches: they cite the kit's interface ids, which your
+   registry does not hold, and would be dead-id findings. (Those files'
+   `Component:` lines and contract bodies name the kit's components and
+   interfaces too; the component-header entry above has you change a
+   scaffolded launcher's `Component:` line in the same case.)
+   Then run `python scripts/trace.py --strict` and `python
+   scripts/check_trajectory.py --strict`: they pass as before, with one
+   warning per local endpoint no file of yours has taken yet.
 2. Component by component, add a `Consumes:` or `Requests:` line below the
    `Component:` line of each file that reads or calls an interface another
    component owns, naming the interfaces its row's matching side names for

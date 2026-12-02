@@ -40,5 +40,15 @@ breakages, D4's three rows and the acts owed.
   byte-budget skill, whose own capped size went 4,642 -> 4,623.
 - **Tests:** `4011 passed` of 4012 over the 120-module close-out set (`1 failed, 4011 passed, 2 skipped, 15 warnings in 4372.65s (1:12:52)`; the one a pinned line the migration moved, re-pinned: `10 passed`); smoke `4256 passed, 3 skipped, 15 warnings in 130.66s (0:02:10)`, its CPU over `cpu-seconds` (warn-only).
   <!-- fig: cmd="python -m pytest -q -n 6 -p no:cacheprovider <the 120 modules listed in the Deliverable>; python project-trajectory/scripts/run_menu.py smoke" rev="the close-out tree over 4e4c04bf4, 2026-12-01" -->
+- **Review round 1** (Sol on the code in two halves, Neon low on the prose,
+  over `0a573bf9b..191a4ca37`; six findings, all adopted): a git blob's
+  byte-order mark hid a module's tags and, in WI-1025's contract reader, its
+  bodies (both readers now drop it); a component registry the hand-over
+  cannot read is refused on the commit's side and over-counted on the
+  parent's; the RESYNC entry says where the kit scripts' tags are read and
+  gives the adopter's step when they are; the machinery reference's cover
+  sentence is qualified; two list fixes. Red first `5 failed, 4 passed`;
+  the round's 23 modules `667 passed, 1 skipped`. Smoke once after it: `4257 passed, 3 skipped, 15
+  warnings in 107.06s (0:01:47)`, its CPU over `cpu-seconds` (warn-only).
 - Deferred open items: none — every choice is ruled in the spec or answered
   in the plan; the acts owed are listed in the Deliverable for the sitting.
