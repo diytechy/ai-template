@@ -357,6 +357,15 @@ def test_the_regeneration_command_and_the_trajectory_checks_stale_finding(tmp_pa
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "ERROR - " + line in proc.stderr
     assert "IF IF-001's data cell" not in proc.stderr
+    # Under the process settings' interfaces-check opt-out the same stale
+    # cell gives neither run a stale-count line, and both pass.
+    checks = "[checks]\ncomponents_check = false\n"
+    _write(root, {"docs/process.toml": checks + "interfaces_check = false\n"})
+    for args in ([], ["--strict"]):
+        proc = run_py(trajectory + args, root)
+        assert proc.returncode == 0, (args, proc.stdout + proc.stderr)
+        assert "data cell(s) are not the form" not in proc.stdout + proc.stderr, args
+    _write(root, {"docs/process.toml": checks})
     proc = run_py([SCRIPTS / "trace.py", "--root", str(root), "--regen-forms"], root)
     assert (
         proc.returncode == 0 and "trace: forms regenerated for IF-001" in proc.stdout

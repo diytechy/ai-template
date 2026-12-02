@@ -271,6 +271,12 @@ def test_the_trajectory_check_counts_the_stale_cells_and_names_the_report(tmp_pa
     (line,) = contract_home.stale_summary(tmp_path)
     assert line.startswith("1 interface data cell(s) are not the form")
     assert "docs/test/report.md" in line and "regen-forms" in line
+    # Under the process settings' interfaces-check opt-out the same stale
+    # project gives the trajectory check no line.
+    _write(tmp_path, "docs/process.toml", OPTED_OUT)
+    assert contract_home.stale_summary(tmp_path) == []
+    (tmp_path / "docs" / "process.toml").unlink()
+    assert contract_home.stale_summary(tmp_path) == [line]
     contract_home.write_forms(tmp_path)
     assert contract_home.stale_summary(tmp_path) == []
 
