@@ -29,33 +29,39 @@ it accepted" comes from elsewhere.
 **Authority, not restated here:** `docs/process.md` §3 (one fact one home;
 decompose don't paraphrase; one decision per row, one home per method; one
 `shall`; the eight quality characteristics and the EARS statement pattern; a
-need or requirement cell names a concrete artifact only where its reason cell
-records why that artifact must be constrained; a rationale carries its own
-reason and no citation frame) and §4
+rationale carries its own reason and no citation frame) and §4
 (gates, verification methods, and the requirement tree a design row
 decomposes into). Read the rule there; use this file to decide
 whether your row obeys it.
 
-## The frame: solution-freedom is tier-relative
+## The frame: contract voice at every requirement tier
 
-The rule that stops most arguments: **keep the SR independent of filenames.**
-Record where a capability currently lives in the trace fields that already
-exist for it — the TC `Evidence` cell, the `Implements:` back-links in code
-(a design row names no file), or a registry id (an interface row, a component row) — not
-in requirement text and not in acceptance criteria. A registry **id** is a safe
-anchor where a filename is not: the id is stable while its contents are
-rewritable.
+The rule that stops most arguments: **every requirement tier states its
+obligation in contract voice.** A need, a requirement and a design row each
+say what arrives, what holds and where it refuses, in words a refactor that
+keeps the behaviour leaves true. Record where a capability currently lives in
+the trace fields that already exist for it — the TC `Evidence` cell, the
+`Implements:` back-links in code, or a registry id (an interface row, a
+component row) — not in requirement text and not in acceptance criteria. A
+registry **id** is a safe anchor where a filename is not: the id is stable
+while its contents are rewritable.
 
-And no published body *bans* concrete names — every one gates them on **recorded
-justification** (INCOSE R31 "unless there is rationale for constraining the
-design"; ISO 29148's "*unnecessary* constraints"; NASA's "if the requirement
-states a method of implementation, the rationale should state why"). DO-178C puts
-low-level requirements in the Design Description beside the architecture and
-defines them as directly implementable — **naming design elements at LLR tier is
-the expected shape, not an exception**. So: SR = delivered-capability voice,
-LLR = solution-specific by design, and the artifact's identity belongs in the
-trace fields listed above. Route and justify leakage; a rule that forbids it
-just gets bent silently.
+No row names an implementation carrier (a code file, function or symbol); a
+shipped boundary file (a registry, template, configuration file or launcher)
+is named at the design and test tiers only. The commit check refuses such a
+name when a commit adds it, and the traceability check lists the ones rows
+still carry; a sentence that narrates mechanism in plain words is the
+adjudicator's to return. The questions that judge it, for every tier, live
+once in the spine questions' §0 (`prompts/spine-questions.md`), which the
+sitting brief composes.
+
+The published bodies point the same way: none bans a concrete name outright,
+and every one gates it on **recorded justification** (INCOSE R31 "unless there
+is rationale for constraining the design"; ISO 29148's "*unnecessary*
+constraints"; NASA's "if the requirement states a method of implementation,
+the rationale should state why"). In this kit the justification is
+structural: a name in row text goes stale the first time the code moves, so
+the name lives in the trace fields and the row keeps the obligation.
 
 An interface row states the form; the design row (at the system boundary, the
 SR) whose text states the behaviour across it names it in its `constrains`

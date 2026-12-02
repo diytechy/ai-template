@@ -24,7 +24,10 @@
      item 5 schema lane removed them. §0's naming rule (WI-911) is ruling 5's
      file-naming clause, held once where tier_questions composes it into every
      tier's brief, so an SN or SR sitting reads the same rule as an LLR or TC
-     one; §1(e), §2(b), §2(d) and §3 point at it.
+     one; §1(e), §2(b), §2(d) and §3 point at it. §0's contract-voice
+     bullet (WI-1028) is the same item's layer 3: the judgement the commit
+     check cannot make, held once for every requirement tier, which §1(e),
+     §2(b) and §3 point at.
 
      §4 serves the LLR tier because DevStg-Arch has no acceptance act of its
      own: the first LLR sitting at a component scope, or one that re-cuts
@@ -66,6 +69,13 @@
   rationale included. An accepted cell keeps its accepted text verbatim, names
   included, until it is amended through its authority, and an amendment adds no
   name the rule forbids.
+- **Contract voice, at every requirement tier.** A need, a requirement and
+  a design row each state the observable obligation: what arrives, what holds
+  and where it refuses, in words that stay true through a refactor that keeps
+  the behaviour, never the mechanism that carries it out, in plain words or
+  any other. The commit check refuses an added token naming code, or a file
+  the row's tier may not name; a sentence that narrates mechanism without
+  naming code passes it, and is yours to return.
 - **Keep or mint:** a row whose meaning changed keeps its id only as
   `docs/process.md` §4 "Keep or mint" allows.
 
@@ -103,7 +113,8 @@ Questions:
   claim about a file they have never opened. Write the observable **condition**
   ("the strict traceability check reports zero orphans") and let the carrier be
   named where carriers belong: no SN cell names a file, `why` included (§0's
-  naming rule), so a carrier the need seems to require is named at the LLR or
+  naming rule, and its contract-voice rule for how the condition reads), so a
+  carrier the need seems to require is named at the LLR or
   TC tier, or cited by a registry **id**. A **declared vocabulary** token (a dial
   name, a status word, a flag) is NOT waivable naming and needs no token, because
   it is not a carrier. A **provenance** citation is not a carrier either — and it
@@ -116,7 +127,8 @@ Questions:
   that decides both *which artifact* carries a capability and *what it does* is a
   tiering defect, not a style choice. Two rows sharing one interface identity is
   the same defect seen from the other side.
-- **(b) Voice.** SN and SR alike state the delivered capability or the artifact
+- **(b) Voice** (§0's contract-voice rule, at this tier). SN and SR alike
+  state the delivered capability or the artifact
   **class** ("the delivered harness", "the launchers at the repository root") —
   one rule, two tiers, since the 2026-08-18 directive. The concrete
   name belongs in the code's `Implements:` tag or a TC `Evidence` cell — never in an SR
@@ -215,8 +227,11 @@ Questions:
   `.md` is deliberately excluded, since a document named in a cell is usually a
   citation), (iv) a direct-LLR fan-out over the declared bound (`SR_FANOUT_MAX`,
   default 7), (v) an opening that states a condition outside the four EARS
-  keywords, and (vi) an absolute in a need, requirement or design cell whose
-  domain names nothing from a closed list (below). There is no shared-artifact
+  keywords, (vi) an absolute in a need, requirement or design cell whose
+  domain names nothing from a closed list (below), and (vii) a need,
+  requirement, design, interface or component row whose text names code, or a
+  file its tier may not name: a standing list, while the commit check refuses
+  the same token outright when a commit adds it. There is no shared-artifact
   census at SN: two needs may honestly
   describe outcomes one file happens to serve without either deciding anything
   about it. A bound is deliberately
@@ -257,7 +272,8 @@ Questions:
   placement is derived from the interfaces its `constrains` cell names and
   those its verifying TCs name, so never
   ask a row to name where it lives. No `shall` in an LLR — the SR states the obligation, the child
-  decomposes it.
+  decomposes it. §0's contract-voice rule asks the same of every requirement
+  tier.
 - **A child adds detail.** If the LLR would merely re-word its parent, link
   instead. `trace.py`'s paraphrase advisory is lexical and warns forever; the
   judgement stays yours.

@@ -1135,9 +1135,11 @@ lane commit being replayed.
   commit, since the checks run `check_trajectory.py --strict`; an intent row's
   cell follows `spine-authoring`, `references/in-lane.md`, "Author it before
   the build". A renamed test moves both.
-- When a move makes an accepted cell's module-qualified name false, drop
-  the qualifier and keep the accepted symbol: a swapped qualifier adds a
-  name to row text, which a sitting returns (wi-976 sitting 015).
+- When a move makes an accepted cell's module-qualified name false,
+  rewrite the cell to contract voice (the bullet on amending an accepted row,
+  below), never swapping in the new qualifier: a swapped qualifier adds a
+  name to row text, which a sitting returns (wi-976 sitting 015) and the
+  commit check refuses.
 - The author has dropped an existing trace entry as "nonexistent"
   (observed with Terra). Grep every name it removes before committing.
 - On a large change set (WI-834: about 30 cells) one author turn (observed
@@ -1160,11 +1162,17 @@ lane commit being replayed.
   defines is defined again, or cited by name, in a sibling row that uses
   it: the sitting returned LLR-309 for an "elsewhere" only LLR-307 defines.
 - Brief the author to amend an accepted row by addition: keep the accepted
-  cell verbatim, function names included (item 5's schema lane migrates
-  them), and append the new text in contract voice. Told only to restate the
-  builder's function names, it (observed with Terra) rewrote LLR-313's
-  whole Detail and TC-333's Expected and dropped accepted obligations
-  (WI-913, 2026-10-14).
+  cell verbatim and append the new text in contract voice. Removing a code
+  name, or a file name the row's tier may not name, from an accepted cell is
+  the one in-place rewrite: the cell is rewritten to contract voice keeping
+  every obligation it states, checked sentence by sentence against the
+  accepted text, each clause restated or its removal recorded with the reason
+  the code no longer enforces it. A row that no longer fits the design is not
+  rewritten in an unrelated lane: `docs/process.md` §5's design replacement
+  takes it, filed as its own row on trunk. Told only to restate the
+  builder's function names, the author (observed with Terra) rewrote
+  LLR-313's whole Detail and TC-333's Expected and dropped accepted
+  obligations (WI-913, 2026-10-14).
 - Check that every spine item the Done-when names moved its cell at
   intent, by diffing the cell against the lane's trunk base: an intent
   turn reported SR-019's acceptance amended and never applied it, which
@@ -1172,7 +1180,9 @@ lane commit being replayed.
 - Check an intent or reconcile set mechanically before committing it: in
   each changed cell of an accepted row the accepted text must occur
   verbatim (old within new, read with `tomllib`; judge a tier or list
-  cell by hand). Compare with the row at the lane's trunk base,
+  cell by hand), except a cell rewritten to remove code names, which is
+  checked sentence by sentence for each obligation (the amendment bullet
+  above). Compare with the row at the lane's trunk base,
   sentence by sentence, not with HEAD: a lane-added sentence may be
   rewritten, an accepted one may not (wi-925 D-009). The author follows a
   plan's literal text (observed with Terra): it dropped from an IF data

@@ -1614,3 +1614,68 @@ def test_cli_list_and_check(capsys):
 # --- the downstream path the declared-absence line promises --------------------
 # It bootstraps a real scaffold, so it lives in test_prompts_driven.py, outside
 # the per-commit smoke tier.
+
+
+CONTRACT_VOICE = "**Contract voice, at every requirement tier.**"
+
+
+def test_the_sitting_brief_and_the_skill_state_contract_voice_for_every_tier():
+    # WI-1028 (review-churn item 5, layer 3): §0 of the tier-questions home
+    # states contract voice once for every requirement tier, so every tier's
+    # sitting brief carries it; §1(e), §2(b) and §3 point at it; the
+    # spine-authoring skill states the frame and points at the home rather
+    # than calling a design row solution-specific by design.
+    home = (KIT / "prompts" / "spine-questions.md").read_text(encoding="utf-8")
+    flat_home = " ".join(home.split())
+    assert flat_home.count(CONTRACT_VOICE) == 1
+    every_row = flat_home[flat_home.index("## 0. Every row") : flat_home.index("## 1.")]
+    assert CONTRACT_VOICE in every_row
+    assert "never the mechanism that carries it out" in every_row
+    for tier in ("SN", "SR", "LLR", "TC"):
+        text, why = amendment_brief.tier_questions({tier})
+        assert why is None, why
+        assert " ".join(text.split()).count(CONTRACT_VOICE) == 1, tier
+    for start, end in (
+        ("**(e)", "## 2."),
+        ("**(b) Voice", "**(b2)"),
+        ("## 3.", "**A child"),
+    ):
+        section = flat_home[flat_home.index(start) : flat_home.index(end)]
+        assert "contract-voice rule" in section, start
+    skill = " ".join(
+        (KIT / "skills" / "spine-authoring" / "SKILL.md")
+        .read_text(encoding="utf-8")
+        .split()
+    )
+    assert "## The frame: contract voice at every requirement tier" in skill
+    assert "solution-specific by design" not in skill
+    assert "naming design elements at LLR tier is the expected shape" not in skill
+    assert "`prompts/spine-questions.md`" in skill
+    assert CONTRACT_VOICE not in skill
+
+
+def test_the_recipe_rewrites_a_code_name_in_place_and_cites_the_design_replacement():
+    # WI-1028 (Done-when 5): an accepted row is amended by addition, except
+    # that removing a code name is an in-place rewrite keeping every
+    # obligation, checked sentence by sentence; a row that no longer fits goes
+    # to PROCESS.md §5's design replacement, cited and not restated.
+    recipes = KIT / "skills" / "coordinator-cycle" / "references" / "recipes.md"
+    text = recipes.read_text(encoding="utf-8")
+    start = text.index("- Brief the author to amend an accepted row by addition")
+    bullet = " ".join(text[start : text.index("\n- ", start + 1)].split())
+    for clause in (
+        "keep the accepted cell verbatim and append the new text in contract voice",
+        "is the one in-place rewrite",
+        "keeping every obligation it states, checked sentence by sentence",
+        "`docs/process.md` §5's design replacement",
+    ):
+        assert clause in bullet, clause
+    assert "function names included" not in bullet
+    assert "keep the accepted symbol" not in text
+    process = (KIT / "PROCESS.md").read_text(encoding="utf-8")
+    intake = process[process.index("### Change intake") : process.index("## 6.")]
+    statement = intake[
+        intake.index("- **Design replacement**") : intake.index("- **Requirement gap**")
+    ]
+    assert sorted(_runs(statement) & _runs(bullet)) == []
+    assert BENT_DESIGN.findall(bullet) + RECUT_VERBS.findall(bullet) == []
