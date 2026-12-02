@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-01 (a4aa0bb82)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-02 (8f1d29c85)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-02 (a0efa7016)._
 _Baseline: `docs/test/test-cases.toml` copied 2026-12-02 (8f1d29c85)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 221, dated 2026-12-02; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 222, dated 2026-12-02; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-157, SR-163</summary>
+<summary>Waiting for automated adjudication — 1 chain(s): SR-157</summary>
 
 ## SR-157 — Spine and work-registry rules fail the harness verdict
 
@@ -61,7 +61,8 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 
-### TC TC-716 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-716 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-716
 - **Verifies**: SR-157;LLR-601
 - **Level**: Integration
@@ -73,7 +74,8 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Phase**: 6
 - **Evidence**: tests/test_no_code_row_text.py::test_a_boundary_file_is_refused_except_in_a_design_row; tests/test_no_code_row_text.py::test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape; tests/test_no_code_row_text.py::test_a_slash_joined_list_of_names_is_code_and_a_glued_name_in_a_phrase_is_not; tests/test_no_code_row_text.py::test_a_source_file_that_is_not_a_boundary_file_is_refused_in_every_tier; tests/test_no_code_row_text.py::test_an_entry_with_no_class_or_an_invalid_one_is_not_a_boundary_file; tests/test_no_code_row_text.py::test_each_line_names_the_row_cell_token_and_what_it_is; tests/test_no_code_row_text.py::test_no_names_and_no_sources_judge_only_the_boundary_class; tests/test_no_code_row_text.py::test_only_a_token_the_commit_adds_is_refused; tests/test_no_code_row_text.py::test_pointer_cells_and_example_rows_are_not_judged; tests/test_no_code_row_text.py::test_text_outside_the_three_classes_is_admitted; tests/test_no_code_row_text.py::test_the_name_reader_reads_a_trees_texts_as_it_reads_files; tests/test_no_code_row_text.py::test_the_rule_judges_the_five_tiers_text_cells; tests/test_no_code_row_text.py::test_the_step_rides_the_commit_hooks_floor_and_the_rider_the_merge_slot; tests/test_no_code_row_text.py::test_the_universe_takes_the_boundary_class_from_the_inventory; tests/test_no_code_row_text_git.py::test_a_blob_or_a_commit_git_cannot_read_is_a_refusal_naming_it; tests/test_no_code_row_text_git.py::test_a_change_list_git_cannot_produce_is_a_refusal_nami… [1506 more chars — read the registry row]
 
-### TC TC-717 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-717 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-717
 - **Verifies**: SR-157;LLR-602
 - **Level**: Unit
@@ -84,36 +86,5 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_no_code_row_text.py::test_a_boundary_file_is_refused_except_in_a_design_row; tests/test_no_code_row_text.py::test_a_defined_name_written_as_code_is_refused_in_every_tier_by_each_shape; tests/test_no_code_row_text.py::test_a_slash_joined_list_of_names_is_code_and_a_glued_name_in_a_phrase_is_not; tests/test_no_code_row_text.py::test_a_source_file_that_is_not_a_boundary_file_is_refused_in_every_tier; tests/test_no_code_row_text.py::test_each_line_names_the_row_cell_token_and_what_it_is; tests/test_no_code_row_text.py::test_each_opt_out_stands_down_only_what_it_names; tests/test_no_code_row_text.py::test_no_names_and_no_sources_judge_only_the_boundary_class; tests/test_no_code_row_text.py::test_pointer_cells_and_example_rows_are_not_judged; tests/test_no_code_row_text.py::test_text_outside_the_three_classes_is_admitted; tests/test_no_code_row_text.py::test_the_console_prints_ten_lines_and_counts_the_rest; tests/test_no_code_row_text.py::test_the_rule_judges_the_five_tiers_text_cells; tests/test_no_code_row_text.py::test_the_standing_view_reads_the_working_tree; tests/test_no_code_row_text.py::test_the_standing_view_reports_each_distinct_token_once; tests/test_no_code_row_text.py::test_the_traceability_check_warns_and_never_changes_its_exit; tests/test_no_code_row_text.py::test_the_declared_source_root_reads_as_a_repository_relative_path
-
-### TC TC-718 — ADDED since the snapshot, Drafted — never accepted
-- **TC-ID**: TC-718
-- **Verifies**: SR-157;SR-163;LLR-203;LLR-276
-- **Level**: Unit
-- **Method**: Read the live inventory and planted inventories: pairs, triples and entries carrying the boundary class; entries carrying unknown classes; malformed entries, one whose reference is not an id among them, beside an entry whose id resolves to nothing. Run the mapping-purpose checker over an inventory with a refused entry and print its report. Run the scaffolder's copy pass, dry, over a planted inventory holding a malformed entry and an unknown class.
-- **Tier**: Smoke
-- **Expected**: Every entry reads as its source, destination, reference and class, a bare pair with no reference; the boundary set is the boundary entries' destinations; an unknown class is a finding with its entry kept and not a boundary file; a malformed entry, a reference that is not an id included, is a finding and left out, while an id resolving to nothing is kept; the checker reports each as a gating malformed entry, its report counting it and failing; the live inventory has no finding, every registry, template, configuration file and launcher entry carries the boundary class, and every script, shell implementation script and commit hook none; the copy pass copies the planted entries, the unknown-class one included, and not the malformed one.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_mapping_purpose.py::test_a_malformed_entry_is_a_finding_and_is_left_out; tests/test_mapping_purpose.py::test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations; tests/test_mapping_purpose.py::test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file; tests/test_mapping_purpose.py::test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_file; tests/test_mapping_purpose.py::test_mapping_entries_matches_the_raw_mapping_rows; tests/test_mapping_purpose.py::test_mapping_entries_reads_pairs_and_triples_tolerantly; tests/test_mapping_purpose.py::test_the_checker_gates_a_malformed_entry; tests/test_mapping_purpose.py::test_the_copy_pass_reads_the_inventory_through_its_reader
-
-## SR-163 — Every shipped file maps to a stakeholder outcome
-
-> **Requirement.** Every file the delivered package ships shall map, through the declared shipped-file inventory and its recorded exclusions, to at least one system requirement whose references resolve to a stakeholder need — generated outputs mapping through their generator — with missing files, stale inventory entries, unresolved references and unmapped files reported under the declared warning-to-gating policy.
-
-> **Rationale.** Realizes SN-038 — a supplied file with no recorded purpose is inherited scope creep, and its absence of purpose must be a named coverage finding rather than hidden in the tree. SN-038 had no citing SR. The scaffold MAPPING is the natural declared inventory: it already enumerates what ships, so the coverage universe is a declaration that exists rather than a second list that drifts.
-
-
-### TC TC-718 — ADDED since the snapshot, Drafted — never accepted
-- **TC-ID**: TC-718
-- **Verifies**: SR-157;SR-163;LLR-203;LLR-276
-- **Level**: Unit
-- **Method**: Read the live inventory and planted inventories: pairs, triples and entries carrying the boundary class; entries carrying unknown classes; malformed entries, one whose reference is not an id among them, beside an entry whose id resolves to nothing. Run the mapping-purpose checker over an inventory with a refused entry and print its report. Run the scaffolder's copy pass, dry, over a planted inventory holding a malformed entry and an unknown class.
-- **Tier**: Smoke
-- **Expected**: Every entry reads as its source, destination, reference and class, a bare pair with no reference; the boundary set is the boundary entries' destinations; an unknown class is a finding with its entry kept and not a boundary file; a malformed entry, a reference that is not an id included, is a finding and left out, while an id resolving to nothing is kept; the checker reports each as a gating malformed entry, its report counting it and failing; the live inventory has no finding, every registry, template, configuration file and launcher entry carries the boundary class, and every script, shell implementation script and commit hook none; the copy pass copies the planted entries, the unknown-class one included, and not the malformed one.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_mapping_purpose.py::test_a_malformed_entry_is_a_finding_and_is_left_out; tests/test_mapping_purpose.py::test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations; tests/test_mapping_purpose.py::test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file; tests/test_mapping_purpose.py::test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_file; tests/test_mapping_purpose.py::test_mapping_entries_matches_the_raw_mapping_rows; tests/test_mapping_purpose.py::test_mapping_entries_reads_pairs_and_triples_tolerantly; tests/test_mapping_purpose.py::test_the_checker_gates_a_malformed_entry; tests/test_mapping_purpose.py::test_the_copy_pass_reads_the_inventory_through_its_reader
 
 </details>
