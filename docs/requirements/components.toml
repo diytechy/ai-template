@@ -9,14 +9,14 @@ constraints = ["one-home-per-behaviour: P3 P4 P5"]
 scores = ["P5=140", "P3=152", "P4=235"]
 selected = "P5"
 ruling = "The operator, 2026-11-16: OI-130 ruled, accepting P5 as the depth-0 partition on the re-score of 2026-11-11 (docs/plans/2026-11-11-oi130-rescore/README.md); recorded in docs/log.d/2026-11-16-operator-rules-oi130.md"
-notes ="""The spine and everything that decides whether it holds: spine_carrier, trace, trace_text, spine_rules, check_trajectory, plan_coverage, migrate_carrier, wi_convert, gen_arch_map. Ten modules of the shared helper package kitlib declare this component in their headers: config.py, git.py, registry.py, __init__.py, ladder.py, stage.py, evidence.py, spine.py, secret_classes.py and observation.py. Eight of the ten are consumed across components by design and are declared on the shared-kernel surface (docs/kernel-modules-allow): the package root, config, git, registry, ladder, stage, evidence and spine. A reused file keeps one owner, this component, and an import into it is not a seam. The other two have consumers a row can name, and their cross-component edges are covered by call rows this component owns naming the importing component: IF-314 for secret_classes.py (check_privacy, agent_common) and IF-315 for observation.py's atomic write (coordinator_guard, kitlib/guard_hooks), whose CMP-008 requestor also covers rejudge's import of its records; IF-214 states those records' file medium, which covers no import. kitlib/station.py and kitlib/verdict.py declare CMP-008 and stay off the kernel surface, so every edge into them is checked. Their cross-component edges are covered by call rows CMP-008 owns naming CMP-009: IF-093 for the dashboard's edge into the station, IF-175 for the rollup generator's edge into the verdict record. Their other edges come from files declaring CMP-008 and are internal. Each file declares one component, so no edge is silenced by a file belonging to two."""
+notes ="""The spine and everything that decides whether it holds: the registry carriers, the traceability check and its text rules, the spine rules, the trajectory check, the plan-coverage check, the carrier migration, the work-item conversion and the architecture-map generator. Its members are the files whose component headers name it; this cell lists none. Ten modules of the shared helper package declare this component in their headers. Eight of them are consumed across components by design and are declared on the shared-kernel list: the package root, the configuration readers, the git helpers, the work-registry reader, the stage ladder, the stage carrier, the test-evidence record and the spine vocabulary. A reused file keeps one owner, this component, and an import into it is not a seam. The other two have consumers a row can name, and their cross-component edges are covered by call rows this component owns naming the importing component: IF-314 for the credential-class table (imported by the privacy floor and the coordinator's shared primitives) and IF-315 for the observation record's atomic write (imported by the coordinator guard and the guard's hook settings writer), whose CMP-008 requestor also covers the re-judging tool's import of the observation records; IF-214 states those records' file medium, which covers no import. The lane station and the verdict record, two helper modules that declare CMP-008, stay off the shared-kernel list, so every edge into them is checked. Their cross-component edges are covered by call rows CMP-008 owns naming CMP-009: IF-093 for the dashboard's edge into the station, IF-175 for the rollup generator's edge into the verdict record. Their other edges come from files declaring CMP-008 and are internal. Each file declares one component, so no edge is silenced by a file belonging to two."""
 
 [component.CMP-007]
 name = "W2 Gatekeeper"
 category = "software"
 status = "Accepted"
 derivation = "CMP-006"
-notes ="""Every verdict a hook, CI job or gate run consumes: check, check_privacy, subagent_gate, the 8 check_* lints, and the shipped pre-commit/pre-push hooks."""
+notes ="""Every verdict a hook, CI job or gate run consumes: the gate harness, the privacy floor, the subagent gate, the standing lint checks, and the shipped commit and push hooks. Its members are the files whose component headers name it; this cell lists none."""
 
 [component.CMP-008]
 name = "W3 Autonomy"
@@ -24,7 +24,7 @@ category = "software"
 knowledge = """docs/knowledge/agent-routing;docs/knowledge/effort-tiering;docs/knowledge/prompt-image-token-efficiency"""
 status = "Accepted"
 derivation = "CMP-006"
-notes ="""The unattended coordinator end to end: the agent_* family plus adjudicate_brief, the 5 plan_* round modules, dispatch, handback, intake, integrate, lane, prompts, schedule, score_reviews, spec_move, trunk_step."""
+notes ="""The unattended coordinator end to end: the agent loop and its routing, session and brief modules, the adjudication brief's composer, the planning round's modules, the dispatcher, the hand-back, the intake, the integrator, the lane tool, the prompt renderer, the scheduler, the review scorer, the spec mover and the trunk step. Its members are the files whose component headers name it; this cell lists none."""
 
 [component.CMP-009]
 name = "W4 Human & adopter surfaces"
@@ -32,5 +32,5 @@ category = "software"
 knowledge = "downstream-resync"
 status = "Accepted"
 derivation = "CMP-006"
-notes ="""Everything a person or an adopting repo reads or runs: bootstrap, run_menu, the 7 remaining gen_*, the 6 traj_* dashboard modules, and the onboard/dev-setup templates."""
+notes ="""Everything a person or an adopting repo reads or runs: the scaffolder, the actions menu, the remaining view generators, the trajectory dashboard's modules, and the onboarding and developer-setup launcher templates. Its members are the files whose component headers name it; this cell lists none."""
 
