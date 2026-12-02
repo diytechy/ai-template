@@ -13737,6 +13737,104 @@ comment), `PROCESS.md` (section 8), `INTERFACES.template.md`,
 your interface registry where a design must name an endpoint, or a `call`
 row, before a file takes it.
 
+### Requirement and architecture rows name no code: the inventory's `boundary` class, a commit check refusing an added code name, and a warn-only standing list [since 597e0dcaf]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.
+Variant F's eighth row, its first entry; apply it after WI-1026's above.)*
+
+**What changed.** A requirement or architecture row's text could name a code
+file, a function or a shipped file at any tier. Now no row names code, a
+shipped boundary file (a registry, template, configuration file or launcher)
+is named only by a design row (LLR) or a test case, and a commit that adds
+such a name is refused.
+
+- **The inventory's file class.** Each `MAPPING` entry in
+  `scripts/kitlib/bootstrap_manifest.py` may carry a fourth element, its file
+  class. The one class is `"boundary"`, and every registry, template,
+  configuration file and launcher the kit ships carries it; the scripts, the
+  `kitlib` package, `scripts/setup.*`, `scripts/check.*` and the commit hooks
+  are code. The inventory's reader, `mapping_entries()`, now yields
+  four-element entries (source, destination, reference, class), a bare pair
+  still reading with no reference. An entry with no class or an unknown one
+  is not a boundary file; an unknown class is a finding with its entry kept,
+  and a malformed entry (one that is not a tuple of two to four elements, or
+  has an empty source or destination, or a reference that is not an id) a
+  finding left out, both listed by `manifest_findings()`. `gen_arch_map.py --mapping-purpose` reports each
+  as a fifth class, `malformed_entry`, which gates (exit 1), and
+  `bootstrap.py`'s copy pass reads through the same reader.
+- **The commit check.** A new step in the pre-commit floor,
+  `row-text-no-code` (`scripts/row_text_gate.py --staged`, new), and a new
+  rider on the merge slot's lane-commit walk refuse a token a commit ADDS to a
+  text cell of a live row: an SN's need, why and acceptance; an SR's title,
+  requirement, rationale, acceptance criteria and coincident; an LLR's title,
+  detail and rationale; an IF row's data, notes, rationale and coincident; a
+  CMP row's name and notes. Refused: (a) a file under `[paths] src` that is
+  not a boundary file, by its repository path, a trailing part of that path
+  or its basename with a suffix; (b) a name a `.py` module under `[paths] src`
+  defines (a module- or class-level `def`, `async def` or `class`, or a
+  module-level assignment) written as code: a backticked identifier or dotted
+  identifier, or a name with an underscore, an internal capital (a lowercase
+  letter and a capital after the first) or a following `(` (inside a longer
+  backticked phrase, a command line or a grammar, only a name in one of those
+  three shapes, and not one joined to a hyphen, a slash or an angle bracket);
+  (c) outside an LLR row, a boundary
+  file's destination path, a trailing part of it, or its basename where that
+  holds a dot or a hyphen (so the bare word `stage` never matches
+  `docs/stage`). A token a parent carries in that cell as often is inherited
+  and never judged; a commit that touches a row for another reason owes no
+  rewrite. Each refusal names the tree, row, cell and token, prints as a
+  `FAIL` line and fails the commit; at the merge slot it refuses the lane. A
+  change list, a blob, a commit or a commit-side registry git cannot read, or
+  a commit-side registry that does not parse, refuses naming it. The universe
+  is the judged tree's own: its files under `[paths] src`, the names they
+  define, and the boundary class from its own `kitlib/bootstrap_manifest.py`
+  where `[paths] src` holds one, else the running kit's.
+- **Its opt-outs**, read from the checkout's `docs/process.toml`: `[checks]
+  interfaces_check = false` stands down the IF tier and `components_check =
+  false` the CMP tier; `[arch-map] mode = files` reads no defined name, and an
+  absent `[paths] src` reads no source file and no name. The boundary class is
+  judged under every setting. With the shipped profile (`src = src`) classes
+  (a) and (b) read your product's sources, not the kit's `scripts/`.
+- **The standing list.** `trace.py` lists, warn-only, every such token your
+  rows carry today: ten lines and a count on the console, every one in the
+  report's "No-code row-text advisories" section. It never changes the exit
+  code, under `--strict` either.
+- **The artifact-naming advisories' remedy.** `trace.py`'s SR and SN
+  artifact-naming advisories now send a concrete name to an `Implements:` tag
+  or a test case's `Evidence` cell, no longer to acceptance criteria, which
+  the commit check reads like every other SR cell.
+- **The judgement layer.** `prompts/spine-questions.md` §0 states contract
+  voice for every requirement tier (every sitting brief composes it), and
+  `skills/spine-authoring/SKILL.md`'s frame now says the same in place of
+  "LLR = solution-specific by design".
+
+**What to do.**
+
+1. Overwrite the kit-owned files below; if you keep per-agent skill copies,
+   run `python scripts/bootstrap.py --dest . --sync`.
+2. If you added entries of your own to `MAPPING`, give each registry,
+   template, configuration file or launcher among them a fourth element
+   `"boundary"` (with `None` as the third where it names no requirement).
+   Run `python scripts/gen_arch_map.py --mapping-purpose`: it reports no
+   `malformed_entry` finding.
+3. Run `python scripts/trace.py`: the "No-code row-text advisories" section
+   of its report is your rewrite worklist. Rewrite each row to contract voice
+   on your own schedule; until then it only warns.
+4. A lane in flight is judged commit by commit at the merge slot, so a lane
+   commit that added such a token refuses the lane even when a later commit
+   removed it: rewrite the row, then fold the commits before it lands.
+
+**Kit-owned files — overwrite:** `scripts/row_text_gate.py` (new; the
+scaffold's manifest ships it), `scripts/kitlib/bootstrap_manifest.py`,
+`scripts/bootstrap.py`, `scripts/gen_arch_map.py`, `scripts/trace_text.py`,
+`scripts/trace.py`, `scripts/check.py`, `scripts/text_then_act.py`,
+`hooks/pre-commit` (the step in its floor and its comment),
+`prompts/spine-questions.md`, `skills/spine-authoring/SKILL.md`,
+`README.md`.
+
+**Project-owned files — edit:** your own `MAPPING` entries (step 2) and the
+rows the standing list names (step 3).
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
