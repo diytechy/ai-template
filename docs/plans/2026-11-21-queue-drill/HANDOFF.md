@@ -38,9 +38,16 @@ critiqued; plans now come from the Antigravity CLI (§6). **Start at §0.**
    SRs). Slices 3 to 5 rewrite the LLRs (36, 37, 47), each merged and
    adjudicated before the next.
 2. **WI-1104** (re-cut LLR-050, LLR-157 and LLR-159 with their cases) and
-   **WI-1105** (SR-162's retired `signal` clause; build after slice 2
-   merges, since slice 2 edits SR-162's rationale): filed `8fbd5bc7a` at
-   slice 1's merge (F-8's D6), not critiqued; each `single`, planned by agy.
+   **WI-1105** (SR-162's retired `signal` clause): filed `8fbd5bc7a` at
+   slice 1's merge (F-8's D6), critiqued `8fb05a4cf` (both now need
+   WI-1028: WI-1104's folds reach rows F-8's later slices rewrite; F-8's
+   slice 2 edits SR-162). Each `single`, planned by agy when F-8 closes.
+   **For the operator, before WI-1105 is claimed:** SN-037's acceptance
+   still requires each interface to say whether its signal is discrete or
+   variable, which variant F's registry no longer carries. (a) Retire that
+   clause from SN-037 too (the sitting judges it with SR-162, then you
+   sign, as for SN-026), or (b) keep signal typing as a need and have
+   WI-1105 restore a carrier for it. Recorded in WI-1105's Context.
 3. Then F-10 (WI-1030) and F-9 (WI-1029), each `single`, planned by agy
    when their turn comes; the unfiltered suite when F closes. **WI-1039**
    (the smoke tier's CPU budget, `single`) on a quiet box: it measures
