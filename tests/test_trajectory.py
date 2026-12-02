@@ -954,6 +954,22 @@ def test_rf_shared_doc_lives_while_any_open_citer_remains(tmp_path):
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
+def test_rf_a_deferred_or_blocked_citer_keeps_a_shared_doc_live(tmp_path):
+    """Implements: TC-100"""
+    traj = load_script("check_trajectory")
+    write_spec(tmp_path, "docs/specs/effort.md", "s2")
+    for status in ("deferred", "blocked"):
+        wis = [{"id": "WI-002", "status": status, "specref": "docs/specs/effort.md#s2"}]
+        assert traj.spec_lifecycle_findings(tmp_path, wis) == [], status
+    # The same spec with no open citer is the uncited-spec finding.
+    wis = [{"id": "WI-001", "status": "done", "specref": ""}]
+    assert traj.spec_lifecycle_findings(tmp_path, wis) == [
+        "docs/specs/effort.md: live spec cited by no open WI (archive it to "
+        "docs/archive/specs/ with the close date appended and the WI ids noted, "
+        "or point an open WI's SpecRef at it)"
+    ]
+
+
 def test_rf_scaffold_boilerplate_excluded(tmp_path):
     """Implements: TC-100"""
     # R-F negative: the scaffolded README + -000 exemplar are permanent (the

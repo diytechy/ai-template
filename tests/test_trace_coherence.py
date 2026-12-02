@@ -108,6 +108,49 @@ def test_off_spine_backlinks_resolve_against_ids_only(coherence):
     )
 
 
+def test_each_join_reports_its_own_finding(coherence):
+    """Implements: TC-197"""
+    srs = [_sr("SR-001", **{"SN-Refs": "SN-001"})]
+    llrs = [{"LLR-ID": "LLR-001", "SR-Refs": "", "Status": "Accepted"}]
+    tcs = [
+        {"TC-ID": "TC-001", "Verifies": "IF-001", "Status": "Accepted"},
+        {"TC-ID": "TC-002", "Verifies": "SR-001; SR-404", "Status": "Accepted"},
+    ]
+    orphans, _ids = coherence.spine_orphan_findings(
+        srs,
+        llrs,
+        tcs,
+        [{"IF-ID": "IF-001"}],
+        {"SR-001"},
+        {"LLR-001"},
+        {"SN-001", "SN-002"},
+        set(),
+    )
+    for line in (
+        "SR SR-001 has no LLR",
+        "LLR LLR-001 has no SR parent",
+        "LLR LLR-001 has no test (TC)",
+        "TC TC-001 cites only seam id(s)",
+        "TC TC-002 references unknown SR-404",
+        "SN SN-002 has no SR",
+    ):
+        assert any(o.startswith(line) for o in orphans), (line, orphans)
+    # A seam id beside a spine id supplements it: no seam-only finding.
+    assert not [o for o in orphans if o.startswith("TC TC-002 cites only")]
+    cmps = [{"CMP-ID": "CMP-001", "PartOf": "CMP-404", "SupersededBy": "CMP-405"}]
+    assert coherence.component_membership_findings(
+        cmps,
+        [{"IF-ID": "IF-001", "Component": "CMP-406"}],
+        [],
+        [{"ASSET-ID": "ASSET-001", "Component": "CMP-407"}],
+    ) == [
+        "CMP CMP-001 PartOf references unknown CMP-404",
+        "CMP CMP-001 SupersededBy references unknown CMP-405",
+        "IF IF-001 Component tag references unknown CMP-406",
+        "ASSET ASSET-001 Component tag references unknown CMP-407",
+    ]
+
+
 def test_component_membership_is_checked_from_the_primitive_side(coherence):
     """Implements: TC-197"""
     cmps = [{"CMP-ID": "CMP-001", "PartOf": "", "SupersededBy": ""}]
@@ -275,6 +318,50 @@ def test_the_coherence_rules_import_no_sibling_of_scripts():
     assert not (imported & siblings), "coherence.py reached for " + str(
         imported & siblings
     )
+
+
+# The calls that read the filesystem, by the name called.
+_FS_READS = frozenset(
+    {
+        "open",
+        "is_file",
+        "is_dir",
+        "exists",
+        "read_text",
+        "read_bytes",
+        "glob",
+        "rglob",
+        "iterdir",
+        "stat",
+        "walk",
+        "listdir",
+        "scandir",
+    }
+)
+
+
+def _module_functions(tree):
+    """The module's functions and its classes' methods."""
+    defs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    classes = [c for c in tree.body if isinstance(c, ast.ClassDef)]
+    return defs + [m for c in classes for m in c.body if isinstance(m, ast.FunctionDef)]
+
+
+def _called_name(call):
+    func = call.func
+    return func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+
+
+def _reads_the_filesystem(fn):
+    calls = (n for n in ast.walk(fn) if isinstance(n, ast.Call))
+    return any(_called_name(c) in _FS_READS for c in calls)
+
+
+def test_the_knowledge_ref_is_the_rules_one_filesystem_read():
+    """Implements: TC-197"""
+    tree = ast.parse((SCRIPTS / "coherence.py").read_text(encoding="utf-8"))
+    where = {fn.name for fn in _module_functions(tree) if _reads_the_filesystem(fn)}
+    assert where == {"knowledge_pack_advisories"}, where
 
 
 def test_trace_re_exports_every_moved_name(trace, coherence):

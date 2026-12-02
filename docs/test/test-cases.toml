@@ -25,11 +25,11 @@ phase = 1
 [test.TC-003]
 verifies = ["SR-157", "LLR-003"]
 level = "Integration"
-method = """Run the registry-checks suite; leftover -000 rows, empty/out-of-vocab fields, and (once the spine is phased) an accepted row whose Phase is not a full-cell bare integer (blank, prefixed like P1/v2, or unparseable) are flagged."""
+method = """Run the registry-checks suite; leftover -000 rows, empty/out-of-vocab fields, and (once the spine is phased) an accepted row whose Phase is not a full-cell bare integer (blank, prefixed like P1/v2, or unparseable) are flagged. The -000 rows are flagged in each of the requirement, design and test-case registries and in the need tables; an out-of-vocabulary Tier is flagged like an out-of-vocabulary verification method; an example row's own empty or out-of-vocabulary cells are not."""
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-003 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_registry_checks.py"
+evidence = "tests/test_registry_checks.py; tests/test_trace.py::test_accepted_blank_phase_fails_strict_schema; tests/test_trace.py::test_accepted_prefixed_phase_fails_strict_schema; tests/test_trace.py::test_phase_accepted_rule_arms_and_fires; tests/test_trace.py::test_phase_accepted_rule_is_numeric_only; tests/test_trace.py::test_phased_scaffold_passes_strict_schema"
 status = "Accepted"
 phase = 1
 
@@ -941,11 +941,11 @@ phase = 4
 [test.TC-100]
 verifies = ["SR-157", "LLR-097"]
 level = "Unit"
-method = """Run check_trajectory over registries with a done+SpecRef row, an uncited live spec, a deferred-cited shared doc, and scaffold boilerplate."""
+method = """Run the trajectory check over registries with a done+SpecRef row, an uncited live spec, a deferred-cited shared doc, and scaffold boilerplate; then judge, in process, the same shared doc cited by a deferred row, by a blocked row, and by no open row."""
 tier = "Full"
-expected = """Done-with-SpecRef and orphan-spec cases WARN plain (exit 0) and fail --strict (exit 1); the deferred-cited doc and README/-000 files stay clean under --strict."""
+expected = """Done-with-SpecRef and orphan-spec cases WARN plain (exit 0) and fail strict checking (exit 1); the deferred-cited doc and README/-000 files stay clean under strict checking; the doc a deferred or a blocked row cites is no finding, and the same doc with no open citer is the uncited-spec finding."""
 automated = "Yes"
-evidence = """tests/test_trajectory.py::test_rf_done_wi_with_specref_warns_plain_fails_strict; tests/test_trajectory.py::test_rf_orphan_live_spec_warns_plain_fails_strict; tests/test_trajectory.py::test_rf_shared_doc_lives_while_any_open_citer_remains; tests/test_trajectory.py::test_rf_scaffold_boilerplate_excluded"""
+evidence = "tests/test_trajectory.py::test_rf_done_wi_with_specref_warns_plain_fails_strict; tests/test_trajectory.py::test_rf_orphan_live_spec_warns_plain_fails_strict; tests/test_trajectory.py::test_rf_shared_doc_lives_while_any_open_citer_remains; tests/test_trajectory.py::test_rf_scaffold_boilerplate_excluded; tests/test_trajectory.py::test_rf_a_deferred_or_blocked_citer_keeps_a_shared_doc_live"
 status = "Accepted"
 phase = 4
 
@@ -1238,11 +1238,11 @@ phase = 1
 [test.TC-127]
 verifies = ["SR-157", "LLR-134"]
 level = "Unit"
-method = """Run the requirement-form suite; each of the six rules fires on its own defect shape, and the negative half (Draft, zero-`shall`, `must`, a multi-clause AcceptanceCriteria, a passive with a named actor) does not."""
+method = """Run the requirement-form suite; each of the six rules fires on its own defect shape, and the negative half (Draft, zero-`shall`, `must`, a multi-clause AcceptanceCriteria, a passive with a named actor) does not; a form finding fails strict checking, and neither the integrity floor nor a plain run fails on it."""
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-134 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_trace_rules.py::test_a_requirement_states_one_testable_obligation"
+evidence = "tests/test_trace_rules.py::test_a_requirement_states_one_testable_obligation; tests/test_trace_rules.py::test_a_form_finding_fails_strict_checking_alone"
 status = "Accepted"
 phase = 1
 
@@ -1880,7 +1880,7 @@ method = """Run the EARS statement-pattern suite; each of the four condition key
 tier = "Full"
 expected = "Satisfies the acceptance folded into LLR-179 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_trace_rules.py::test_a_condition_stated_outside_the_ears_patterns_warns_but_never_gates"
+evidence = "tests/test_trace_rules.py::test_a_condition_stated_outside_the_ears_patterns_warns_but_never_gates; tests/test_trace_rules.py::test_the_ears_advisory_never_gates"
 status = "Accepted"
 phase = 1
 
@@ -2118,11 +2118,11 @@ phase = 5
 [test.TC-197]
 verifies = ["SR-157", "LLR-201"]
 level = "Unit"
-method = "Two claims, because the row makes two. THE RULES, each driven directly rather than through the engine: the orphan pass emits SR then LLR then TC then SN and returns exactly the at-fault ids of the findings it emitted; a Drafted SR stands the child-completeness rules down while its SN linkage still applies; a PB Refs cell resolves against ids only, a file path being unknown, and an empty one is a finding; a Component tag naming no CMP row is a finding while an empty component registry disarms the membership half entirely; a knowledge ref resolves only under the docs/knowledge prefix and a traversal ref never escapes the pack root; the phase scope covers the foundation phase under every filter and a blank Phase always; and the status criterion defers an out-of-phase row rather than failing it. THE BOUNDARY AND THE BAGS: assert that this module imports no sibling of the scripts directory, that the engine still answers to every moved name and that each definition lives here; that the loaded registry record is frozen, total, and constructed at exactly one site; that the findings record's list defaults are per instance and that the two fields filled after the pure pass returns are DECLARED rather than conjured at a call site; that the flags record accepts either itself or a CLI namespace; that no caller imports argparse to forge the engine's config; and that the composer stays a composer - measured line span, and no nested def, which is how the number this split removed got to fifty."
+method = "Two claims, because the row makes two. THE RULES, each driven directly rather than through the engine: the orphan pass emits SR then LLR then TC then SN and returns exactly the at-fault ids of the findings it emitted; each join reports its own finding, an SR with no design row, a design row with no SR parent or no test case, a test case naming only seam ids or an unknown id while a seam id beside a spine id supplements it, and a need no SR cites; a Drafted SR stands the child-completeness rules down while its SN linkage still applies; a PB Refs cell resolves against ids only, a file path being unknown, and an empty one is a finding, and a REPO row's DelegatedSRs naming no SR is a finding; a CMP row's PartOf or SupersededBy naming no CMP row is a finding; a Component tag on an IF, PART or ASSET row naming no CMP row is a finding while an empty component registry disarms the membership half entirely; a knowledge ref resolves only under the docs/knowledge prefix and a traversal ref never escapes the pack root, and that resolution is the rules' one read of the filesystem; the phase scope covers the foundation phase under every filter and a blank Phase always; and the status criterion defers an out-of-phase row rather than failing it. THE BOUNDARY AND THE BAGS: assert that this module imports no sibling of the scripts directory, that the engine still answers to every moved name and that each definition lives here; that the loaded registry record is frozen, total, and constructed at exactly one site; that the findings record's list defaults are per instance and that the two fields filled after the pure pass returns are DECLARED rather than conjured at a call site; that the flags record accepts either itself or a command-line namespace; that no caller imports the argument parser to forge the engine's configuration; and that the composer stays a composer - measured line span, and no nested function definition, which is how the number this split removed got to fifty."
 tier = "Smoke"
 expected = "Satisfies the acceptance folded into LLR-201 (parent SR-157)"
 automated = "Yes"
-evidence = "tests/test_trace_coherence.py::test_the_orphan_rules_emit_sr_then_llr_then_tc_then_sn; tests/test_trace_coherence.py::test_a_drafted_row_stands_the_child_rules_down_but_not_its_sn_link; tests/test_trace_coherence.py::test_component_membership_is_checked_from_the_primitive_side; tests/test_trace_coherence.py::test_the_knowledge_ref_resolves_only_the_pack_prefix; tests/test_trace_coherence.py::test_the_phase_scope_always_covers_the_foundation_phase; tests/test_trace_coherence.py::test_the_status_criterion_defers_out_of_phase_and_stands_down_for_drafted; tests/test_trace_coherence.py::test_registries_is_frozen_and_total; tests/test_trace_coherence.py::test_the_loader_is_the_only_construction_site_of_registries; tests/test_trace_coherence.py::test_findings_list_defaults_are_per_instance; tests/test_trace_coherence.py::test_the_two_post_analyze_fields_are_declared_not_conjured; tests/test_trace_coherence.py::test_analysis_flags_takes_a_record_or_a_namespace; tests/test_trace_coherence.py::test_no_caller_forges_an_argparse_namespace_for_the_engine; tests/test_trace_coherence.py::test_the_coherence_rules_import_no_sibling_of_scripts; tests/test_trace_coherence.py::test_trace_re_exports_every_moved_name; tests/test_trace_coherence.py::test_analyze_is_a_composer_and_stays_one; tests/test_trace_coherence.py::test_off_spine_backlinks_resolve_against_ids_only"
+evidence = "tests/test_trace_coherence.py::test_the_orphan_rules_emit_sr_then_llr_then_tc_then_sn; tests/test_trace_coherence.py::test_a_drafted_row_stands_the_child_rules_down_but_not_its_sn_link; tests/test_trace_coherence.py::test_component_membership_is_checked_from_the_primitive_side; tests/test_trace_coherence.py::test_the_knowledge_ref_resolves_only_the_pack_prefix; tests/test_trace_coherence.py::test_the_phase_scope_always_covers_the_foundation_phase; tests/test_trace_coherence.py::test_the_status_criterion_defers_out_of_phase_and_stands_down_for_drafted; tests/test_trace_coherence.py::test_registries_is_frozen_and_total; tests/test_trace_coherence.py::test_the_loader_is_the_only_construction_site_of_registries; tests/test_trace_coherence.py::test_findings_list_defaults_are_per_instance; tests/test_trace_coherence.py::test_the_two_post_analyze_fields_are_declared_not_conjured; tests/test_trace_coherence.py::test_analysis_flags_takes_a_record_or_a_namespace; tests/test_trace_coherence.py::test_no_caller_forges_an_argparse_namespace_for_the_engine; tests/test_trace_coherence.py::test_the_coherence_rules_import_no_sibling_of_scripts; tests/test_trace_coherence.py::test_trace_re_exports_every_moved_name; tests/test_trace_coherence.py::test_analyze_is_a_composer_and_stays_one; tests/test_trace_coherence.py::test_off_spine_backlinks_resolve_against_ids_only; tests/test_trace_coherence.py::test_each_join_reports_its_own_finding; tests/test_trace_coherence.py::test_the_knowledge_ref_is_the_rules_one_filesystem_read"
 status = "Accepted"
 phase = 5
 
@@ -2906,11 +2906,11 @@ phase = 6
 [test.TC-270]
 verifies = ["SR-157", "LLR-272"]
 level = "Integration"
-method = "Driven through the command line on a scaffold made by the kit's bootstrap. With one requirement phased, a test case written with neither status nor phase and a need written with no status, and the ids recorded: the strict integrity run fails with exactly three integrity findings, naming the test case's Status and Phase cells and the need's Status cell, and none for the requirement carrying both. The re-acceptance brief renders the requirement's chain with the test case in it, and the need's block labelled as having no Status cell. With the cells written, the strict integrity run passes. In memory, for each of the need, requirement, design and test-case tiers a row missing Status, and for each of the requirement, design and test-case tiers a row missing Phase in a phased spine, is exactly one finding naming that row and cell, and the missing Phase is none once no row is phased."
+method = "Driven through the command line on a scaffold made by the kit's scaffolder. With one requirement phased, a test case written with neither status nor phase and a need written with no status, and the ids recorded: the strict integrity run fails with exactly three integrity findings, naming the test case's Status and Phase cells and the need's Status cell, and none for the requirement carrying both. The re-acceptance brief renders the requirement's chain with the test case in it, and the need's block labelled as having no Status cell. With the cells written, the strict integrity run passes. With an acceptance record seeded before a test case with no status is written, the re-acceptance brief shows that case in its requirement's chain, labelled as having no Status cell. In memory, for each of the need, requirement, design and test-case tiers a row missing Status, and for each of the requirement, design and test-case tiers a row missing Phase in a phased spine, is exactly one finding naming that row and cell, and the missing Phase is none once no row is phased; an example row and a row with no id are no finding; and an assumption with no status owes an act as having no Status cell."
 tier = "Full"
-expected = "Satisfies LLR-272 (parent SR-157): a spine row missing its Status cell, or its Phase cell once the spine is phased, is an integrity finding naming the row and the cell, and the brief does not omit it."
+expected = "Satisfies LLR-272 (parent SR-157): a spine row missing its Status cell, or its Phase cell once the spine is phased, is an integrity finding naming the row and the cell, and the brief does not omit it, labelling it as having no Status cell; an example row and a row with no id are skipped, and an assumption with no status owes its act too."
 automated = "Yes"
-evidence = "tests/test_snapshot_readers.py::test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding; tests/test_snapshot_readers.py::test_each_tiers_missing_cell_is_named"
+evidence = "tests/test_snapshot_readers.py::test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding; tests/test_snapshot_readers.py::test_each_tiers_missing_cell_is_named; tests/test_snapshot_readers.py::test_a_chained_row_with_no_status_is_labelled_in_the_brief; tests/test_snapshot_readers.py::test_an_example_or_unnamed_row_is_skipped_and_an_assumption_with_no_status_owes"
 status = "Accepted"
 phase = 6
 
@@ -4354,9 +4354,9 @@ phase = 6
 [test.TC-440]
 verifies = ["SR-157", "LLR-383"]
 level = "Unit"
-method = "Read kitlib.spine.id_number over X2-5, an id whose number carries a letter, OI-35abc, an id whose number has leading zeros, OI-98, D-001, an id ending in its dash, and the empty string. Look for an id-number reader on kitlib.registry, kitlib.decisions and wi_convert, and for the old private name on kitlib.spine. Then write three queued specs carrying no order key, numbered 3, 12 with a letter after it, and 20, and read the folder through kitlib.registry.read_spec_rows and through wi_convert.read_specs."
+method = "Read the shared id-number reader over X2-5, an id whose number carries a letter, OI-35abc, an id whose number has leading zeros, OI-98, D-001, an id ending in its dash, and the empty string. Look for an id-number reader of its own on the work-registry reader, the decisions record and the work-item converter, and for the old private name beside the shared reader; and check that the decisions record binds the shared reader itself. Then write three queued specs carrying no order key, numbered 3, 12 with a letter after it, and 20, and read the folder through the work-registry reader and through the work-item converter."
 tier = "Smoke"
-expected = "X2-5 reads 5, the lettered id 0, OI-35abc 0, the zero-padded id its number, OI-98 98, D-001 1, and the dash-ended id and the empty string 0. None of the three modules defines its own reader, and kitlib.spine has no private copy. Both readers order the folder with the lettered spec first, then 3, then 20."
+expected = "X2-5 reads 5, the lettered id 0, OI-35abc 0, the zero-padded id its number, OI-98 98, D-001 1, and the dash-ended id and the empty string 0. None of the three modules defines its own reader, the shared vocabulary has no private copy, and the decisions record's reader is the shared one. Both readers order the folder with the lettered spec first, then 3, then 20."
 automated = "Yes"
 evidence = "tests/test_policy_one_home.py; tests/test_policy_one_home.py::test_an_id_number_is_the_digits_after_the_last_dash; tests/test_policy_one_home.py::test_both_spec_folder_orderings_read_the_one_id_number"
 status = "Accepted"

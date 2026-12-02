@@ -269,6 +269,27 @@ def test_a_row_missing_its_status_or_phase_cell_is_an_integrity_finding(scaffold
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
+def test_a_chained_row_with_no_status_is_labelled_in_the_brief(scaffold):
+    """Implements: TC-270"""
+    root = scaffold
+    _append(root, SR_REL, _SR.format(rid="SR-001", title="the phased row"))
+    SNAP.copy_live(root, seed=True)
+    _append(
+        root,
+        TC_REL,
+        '\n[test.TC-001]\nverifies = ["SR-001"]\nlevel = "Unit"\n'
+        'method = "Run the check."\ntier = "Smoke"\n'
+        'expected = "It passes."\nautomated = "No"\n'
+        'evidence = "docs/test/check-one.md"\n',
+    )
+    assert _script(root, "trace.py", "--bump-ids").returncode == 0
+    proc = _script(root, "trace.py", "--accept", "modified")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert re.search(
+        r"^### TC TC-001 .*no Status cell — never accepted$", proc.stdout, re.M
+    ), proc.stdout
+
+
 # --- each registry's own copy on the operator's surfaces (TC-271) ---------------
 
 
@@ -909,6 +930,17 @@ def test_each_tiers_missing_cell_is_named(label, cell):
             for row in rows:
                 row.pop("Phase", None)
         assert spine.missing_cell_findings(tiers) == []
+
+
+def test_an_example_or_unnamed_row_is_skipped_and_an_assumption_with_no_status_owes():
+    """Implements: TC-270"""
+    trace = load_script("trace")
+    tiers = {t: [_complete(t, t + "-001")] for t in ("SN", "SR", "LLR", "TC")}
+    tiers["SR"].append({"SR-ID": "SR-000"})
+    tiers["TC"].append({"Status": "", "Phase": ""})
+    assert trace._spine.missing_cell_findings(tiers) == []
+    owing = trace.assumptions_owing(None, [{"DA-ID": "DA-001"}], [], snapshot={})
+    assert owing == [("DA-001", "no Status cell, never accepted", [])]
 
 
 def _mixed_act(root, accept_scope, amend_scope, metas=None, amend_tag="CLARITY"):

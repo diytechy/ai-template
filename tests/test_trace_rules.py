@@ -927,6 +927,24 @@ def test_exit_code_gate_policy():
     assert trace.exit_code(loud, ns()) == 0
 
 
+def test_a_form_finding_fails_strict_checking_alone():
+    """Implements: TC-127"""
+    import argparse
+
+    from conftest import load_script
+
+    trace = load_script("trace")
+
+    def ns(strict=False, strict_integrity=False):
+        return argparse.Namespace(strict=strict, strict_integrity=strict_integrity)
+
+    found = _findings_stub(trace, form=["SR SR-101 Requirement carries 2 'shall'"])
+    assert trace.exit_code(found, ns(strict=True)) == 1
+    # The integrity floor and a plain run do not fail on it.
+    assert trace.exit_code(found, ns(strict_integrity=True)) == 0
+    assert trace.exit_code(found, ns()) == 0
+
+
 # --- Re-tier v2 R2/R3: the two warn-first tiering detectors -------------------
 # Operator ruling 2026-08-15 (log `2026-08-15p`). Both report a TIERING smell — a
 # requirement that decided which artifact carries a capability, and a row whose
@@ -1309,6 +1327,23 @@ def test_the_two_tiering_detectors_warn_but_never_gate():
         assert trace.exit_code(loud, ns(strict=True)) == 0
         assert trace.exit_code(loud, ns(strict_integrity=True)) == 0
         assert trace.exit_code(loud, ns()) == 0
+
+
+def test_the_ears_advisory_never_gates():
+    """Implements: TC-174"""
+    import argparse
+
+    from conftest import load_script
+
+    trace = load_script("trace")
+
+    def ns(strict=False, strict_integrity=False):
+        return argparse.Namespace(strict=strict, strict_integrity=strict_integrity)
+
+    loud = _findings_stub(trace, ears=["SR-101 opens with a condition outside EARS"])
+    assert trace.exit_code(loud, ns(strict=True)) == 0
+    assert trace.exit_code(loud, ns(strict_integrity=True)) == 0
+    assert trace.exit_code(loud, ns()) == 0
 
 
 # --- OI-61 ruled (d): the named-symbol / named-path tripwire ------------------

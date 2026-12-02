@@ -1193,6 +1193,7 @@ def _real(sr=(), llr=(), tc=()):
 
 
 def test_phase_accepted_rule_arms_and_fires():
+    """Implements: TC-003"""
     f = TRACE.phase_accepted_findings
     # Unarmed: nothing phased -> vacuous (a fully-blank downstream registry).
     assert f(_real(["SR-001,Accepted,", "SR-002,Accepted,"])) == []
@@ -1212,6 +1213,7 @@ def test_phase_accepted_rule_arms_and_fires():
 
 
 def test_phase_accepted_rule_is_numeric_only():
+    """Implements: TC-003"""
     # Operator ruling 2026-08-01 (WI-402): once armed, an accepted Phase cell is a
     # BARE INTEGER — digits only, full cell. A prefixed label still digit-parses
     # (phase_num is untouched, so legacy labels keep arming/filtering/deriving —
@@ -1251,6 +1253,7 @@ def _phase_scaffold(scaffold, sr="1", llr="1", tc="1"):
 
 
 def test_phased_scaffold_passes_strict_schema(scaffold):
+    """Implements: TC-003"""
     # A fully phased spine (arming the rule) with every accepted row numeric passes.
     make_minimal_project(scaffold)
     _phase_scaffold(scaffold, sr="1", llr="1", tc="1")
@@ -1259,6 +1262,7 @@ def test_phased_scaffold_passes_strict_schema(scaffold):
 
 
 def test_accepted_blank_phase_fails_strict_schema(scaffold):
+    """Implements: TC-003"""
     # Armed by the SR/LLR phases; the accepted TC left blank is a schema finding
     # that gates under --strict (the schema tier's standing exit convention).
     make_minimal_project(scaffold)
@@ -1270,6 +1274,7 @@ def test_accepted_blank_phase_fails_strict_schema(scaffold):
 
 
 def test_accepted_prefixed_phase_fails_strict_schema(scaffold):
+    """Implements: TC-003"""
     # WI-402: a prefixed-but-parseable cell (P1) arms the rule (digit-extract
     # arming) and fails it — the silently-vacuous literal-join shape, now a
     # schema finding rather than a quiet disarm.
