@@ -209,7 +209,7 @@ def test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases(scaffold):
     derivation over one phase's rows reads every OTHER phase's needs as uncovered
     and reports DevStg-Needs for every phase but the first.
 
-    Implements: TC-181
+    Implements: TC-181, TC-141
     """
     make_minimal_project(scaffold)
     _no_frame(scaffold)
@@ -224,6 +224,33 @@ def test_the_need_coverage_rung_stays_REPO_GLOBAL_across_phases(scaffold):
     got = DS.derive(scaffold)
     assert ladder.STAGE_NEEDS not in got["per-phase"].values(), got["per-phase"]
     assert got["per-phase"]["1"] == got["per-phase"]["2"]
+
+
+def test_phases_answering_their_own_needs_read_no_need_uncovered(scaffold):
+    """Each phase answers its own need: the per-phase reading takes the whole
+    requirement set as the coverage scope, so no phase reads the other's need
+    as uncovered.
+
+    Implements: TC-141
+    """
+    make_minimal_project(scaffold)
+    _no_frame(scaffold)
+    needs = scaffold / "docs" / "requirements" / "stakeholder-needs.md"
+    needs.write_text(
+        needs.read_text(encoding="utf-8")
+        + "| SN-002 | Subtract two numbers. | Demo. | M | sub(3,2) is 1. |\n",
+        encoding="utf-8",
+    )
+    srs1, llrs1, tcs1 = _settled_phase("001", "SR-001", "1")
+    _write(
+        scaffold,
+        srs=srs1 + _sr("SR-002", sn="SN-002", phase="2"),
+        llrs=llrs1 + _llr("LLR-002", "SR-002", phase="2"),
+        tcs=tcs1 + _tc("TC-002", "SR-002", phase="2"),
+    )
+    got = DS.derive(scaffold)
+    assert set(got["per-phase"]) == {"1", "2"}, got["per-phase"]
+    assert ladder.STAGE_NEEDS not in got["per-phase"].values(), got["per-phase"]
 
 
 def test_the_FRAME_rungs_are_repo_global_and_cap_every_phase(scaffold):

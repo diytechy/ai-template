@@ -137,6 +137,7 @@ def test_a_token_that_is_not_a_rung_is_refused_by_the_stage_reader(token):
 
 
 def test_the_sentinel_is_refused_as_a_HEADLINE_but_legal_per_phase():
+    """Implements: TC-180"""
     with pytest.raises(ValueError, match="sentinel"):
         stage.require_rung(stage.BELOW)
     record = stage.parse(stage.field_block(_record()))
@@ -157,7 +158,10 @@ def test_a_phase_with_nothing_settled_does_not_lower_the_fold():
 
 def test_the_fold_is_a_MIN_over_the_phases_that_earned_something():
     """Min, not max. A max would be a high-water reading, and process.md §4 rules
-    that one may only be shown BESIDE the honest value, never as it."""
+    that one may only be shown BESIDE the honest value, never as it.
+
+    Implements: TC-180
+    """
     got, _ = stage.effective_stage(
         {"1": ladder.STAGE_TESTS, "2": ladder.STAGE_LLREQS, "3": ladder.STAGE_IMPL}
     )
@@ -177,6 +181,7 @@ def test_an_empty_fold_is_the_FLOOR_and_never_raises():
 
 
 def test_a_reading_below_the_floor_is_floored_and_SAYS_SO():
+    """Implements: TC-180"""
     got, floored = stage.effective_stage({"1": ladder.STAGE_NEEDS})
     assert (got, floored) == (stage.FLOOR, True)
     assert stage.order(got) > stage.order(ladder.STAGE_NEEDS)
@@ -184,6 +189,7 @@ def test_a_reading_below_the_floor_is_floored_and_SAYS_SO():
 
 # --- the file format ----------------------------------------------------------
 def test_render_parse_round_trips_every_compared_field():
+    """Implements: TC-180"""
     record = _record()
     text = stage.render(record, as_of="abc1234", date="2026-08-21")
     back = stage.parse(text)
@@ -246,6 +252,7 @@ def test_a_file_with_no_stage_field_parses_as_None_rather_than_raising():
 
 # --- the fingerprint ----------------------------------------------------------
 def test_the_declared_input_set_is_stated_once_and_resolves_by_carrier(tmp_path):
+    """Implements: TC-180"""
     root = _tree(tmp_path)
     resolved = stage.input_paths(root)
     assert len(resolved) == len(stage.DECLARED_INPUTS)
@@ -265,7 +272,10 @@ def test_the_declared_input_set_is_stated_once_and_resolves_by_carrier(tmp_path)
 def test_an_ABSENT_input_is_a_fingerprint_VALUE_not_a_gap(tmp_path):
     """A registry appearing or disappearing changes the derivation — a repo that
     adopts no components registry simply never sits at the Arch rung — so absence
-    has to move the fingerprint exactly as an edit does."""
+    has to move the fingerprint exactly as an edit does.
+
+    Implements: TC-180
+    """
     root = _tree(tmp_path)
     before = stage.fingerprint(root, memo=None)
     (root / "docs/requirements/components.toml").unlink()
@@ -296,7 +306,10 @@ def test_the_fingerprint_is_INVARIANT_under_CRLF_working_tree_churn(tmp_path):
 
 def test_content_still_moves_the_fingerprint(tmp_path):
     """The companion conviction test — LF-normalizing must not have made the
-    fingerprint blind to a real edit."""
+    fingerprint blind to a real edit.
+
+    Implements: TC-180
+    """
     root = _tree(tmp_path)
     before = stage.fingerprint(root, memo=None)
     (root / "docs/requirements/stakeholder-needs.toml").write_text(
@@ -309,7 +322,10 @@ def test_process_toml_is_NOT_an_input(tmp_path):
     """Operator ruling 2026-08-21 (amending plan §2): dials govern who may accept,
     not what stage is derived — and an over-inclusive fingerprint costs failing
     commit checks after every policy-dial edit, not "milliseconds". A process.toml
-    edit must not move the fingerprint."""
+    edit must not move the fingerprint.
+
+    Implements: TC-180
+    """
     root = _tree(tmp_path)
     before = stage.fingerprint(root, memo=None)
     (root / "docs" / "process.toml").write_text("dial = 1\n", encoding="utf-8")
@@ -510,7 +526,10 @@ def test_a_hand_edited_record_RAISES_rather_than_healing_silently(tmp_path):
     field is a file this kit did not write and re-derives; a file that carries a
     stage which is not a rung is a hand edit or a ladder that moved under a cached
     value, and both are the loud case (`ladder.stage_ord`'s ruled direction: the
-    wrong-answer direction of a silent default is LESS operator involvement)."""
+    wrong-answer direction of a silent default is LESS operator involvement).
+
+    Implements: TC-180
+    """
     root = _tree(tmp_path)
     path = root / stage.STAGE_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -527,7 +546,10 @@ def test_a_hand_edited_record_RAISES_rather_than_healing_silently(tmp_path):
 def test_the_module_imports_no_sibling(tmp_path):
     """The one asserted rule of the package. Restated here at the module's own
     site because `test_bootstrap.py`'s AST sweep is glob-driven and silent about
-    which module it covered."""
+    which module it covered.
+
+    Implements: TC-180
+    """
     import ast
 
     tree = ast.parse((SCRIPTS / "kitlib" / "stage.py").read_text(encoding="utf-8"))
@@ -539,3 +561,30 @@ def test_the_module_imports_no_sibling(tmp_path):
             tops.add(node.module.split(".")[0])
     siblings = {p.stem for p in SCRIPTS.glob("*.py")}
     assert not (tops & siblings), sorted(tops & siblings)
+
+
+# The scripts that read the stage record other than through the one reader,
+# each by design: the producer writes it and its freshness check compares it;
+# the dashboard renders the committed record beside the file it cites; and the
+# acceptance act reads it at a past revision.
+_RECORDED_READERS = {
+    "derive_stage.py",
+    "traj_parse.py",
+    "traj_display.py",
+    "gen_trajectory.py",
+    "intake.py",
+}
+
+
+def test_every_reader_of_the_current_stage_calls_the_one_reader():
+    """Every kit script that names the stage record reads the current stage
+    through the one reader, the recorded-record readers above aside.
+
+    Implements: TC-180
+    """
+    for path in sorted(SCRIPTS.glob("*.py")):
+        if path.name in _RECORDED_READERS:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "STAGE_FILE" in text:
+            assert ".read_stage(" in text, path.name

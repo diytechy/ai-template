@@ -1698,7 +1698,7 @@ def test_bootstrap_imports_only_the_common_package():
     because it ships and is import-clean of the rest of `scripts/`; a second
     sibling would not be.
 
-    Implements: TC-176, TC-242
+    Implements: TC-176, TC-242, TC-193
     """
     kit_modules = {p.stem for p in SCRIPTS.glob("*.py")} - {"bootstrap"}
     kit_modules |= {p.parent.name for p in SCRIPTS.glob("*/__init__.py")}

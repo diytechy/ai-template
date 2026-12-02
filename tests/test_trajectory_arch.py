@@ -3129,3 +3129,24 @@ def test_this_repository_holds_its_record_on_one_row_and_the_others_cite_it():
     cites = {rid: r["Derivation"] for rid, r in by_id.items() if r.get("Derivation")}
     assert cites == {"CMP-007": "CMP-006", "CMP-008": "CMP-006", "CMP-009": "CMP-006"}
     assert trajectory_arch.derivation_record_findings(rows) == []
+
+
+def test_the_derivation_record_rules_have_one_home():
+    """The derivation-record rules are defined once, in the component
+    conformance pass, which the trajectory check's architecture pass binds
+    rather than restating.
+
+    Implements: TC-166"""
+    import re
+
+    for name in ("derivation_record_findings", "component_findings"):
+        assert getattr(trajectory_arch, name).__module__ == "arch_components", name
+    homes = [
+        p.name
+        for p in sorted(SCRIPTS.rglob("*.py"))
+        if "__pycache__" not in p.parts
+        and re.search(
+            r"^def derivation_record_findings\(", p.read_text(encoding="utf-8"), re.M
+        )
+    ]
+    assert homes == ["arch_components.py"], homes

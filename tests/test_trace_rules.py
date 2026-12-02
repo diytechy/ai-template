@@ -1383,6 +1383,107 @@ def test_the_ears_advisory_reads_the_requirement_tier_alone(tmp_path):
     assert len(ears) == 1 and "SR-101" in ears[0], ears
 
 
+def test_the_paraphrase_advisory_never_gates():
+    """Implements: TC-128"""
+    import argparse
+
+    from conftest import load_script
+
+    trace = load_script("trace")
+
+    def ns(strict=False, strict_integrity=False):
+        return argparse.Namespace(strict=strict, strict_integrity=strict_integrity)
+
+    loud = _findings_stub(trace, paraphrase=["LLR-101 Detail mostly re-words SR-101"])
+    assert trace.exit_code(loud, ns(strict=True)) == 0
+    assert trace.exit_code(loud, ns(strict_integrity=True)) == 0
+    assert trace.exit_code(loud, ns()) == 0
+
+
+def test_the_overlap_is_the_childs_share_of_its_long_words():
+    """Implements: TC-128"""
+    from conftest import load_script
+
+    trace = load_script("trace")
+    long_parent = {
+        "SR-ID": "SR-101",
+        "Requirement": "The exporter shall write records to a comma separated "
+        "values file using an atomic rename, buffering every batch through a "
+        "temporary sibling before it replaces the target in one step.",
+    }
+    short_echo = {
+        "LLR-ID": "LLR-101",
+        "SR-Refs": "SR-101",
+        "Detail": "The exporter writes records to a values file.",
+    }
+    # The child is the denominator: a long parent cannot dilute a short echo...
+    assert trace.paraphrase_advisories([long_parent], [short_echo])
+    # ...and a long child holding every word of a short parent is no echo.
+    short_parent = {"SR-ID": "SR-102", "Requirement": "The exporter writes records."}
+    long_child = {
+        "LLR-ID": "LLR-102",
+        "SR-Refs": "SR-102",
+        "Detail": "The exporter writes records through a buffered temporary "
+        "sibling, flushes it, then renames it over the target within one volume.",
+    }
+    assert not trace.paraphrase_advisories([short_parent], [long_child])
+    # Words are compared lowercased...
+    shouted = dict(short_echo, Detail="THE EXPORTER WRITES RECORDS TO A VALUES FILE.")
+    assert trace.paraphrase_advisories([long_parent], [shouted])
+    # ...a word under four characters is not a significant word...
+    short_words = {
+        "SR-ID": "SR-103",
+        "Requirement": "The tool can add the two of us via one map and the set.",
+    }
+    small = {
+        "LLR-ID": "LLR-103",
+        "SR-Refs": "SR-103",
+        "Detail": "Add the two via one map and the set, then emit.",
+    }
+    assert not trace.paraphrase_advisories([short_words], [small])
+    # ...and letters joined by an underscore are one word, not two: split, the
+    # child below would share three of its four words with the parent.
+    split_parent = {
+        "SR-ID": "SR-104",
+        "Requirement": "The exporter shall write records atomic.",
+    }
+    joined = {
+        "LLR-ID": "LLR-104",
+        "SR-Refs": "SR-104",
+        "Detail": "write_atomic records totals",
+    }
+    assert not trace.paraphrase_advisories([split_parent], [joined])
+
+
+def test_the_needs_tier_has_only_its_status_vocabulary(tmp_path):
+    """The needs tier's one entry in the required-field and closed-vocabulary
+    tables is its closed Status vocabulary, which the always-on integrity check
+    reads; no tier's tables name a scope column; and the strict schema run does
+    not read the needs registry.
+
+    Implements: TC-189"""
+    import dataclasses
+
+    from conftest import load_script
+
+    trace = load_script("trace")
+    assert "SN" not in trace.REQUIRED_FIELDS
+    assert set(trace.ENUM_FIELDS["SN"]) == {"Status"}
+    tables = (trace.REQUIRED_FIELDS, trace.ENUM_FIELDS)
+    columns = [c for t in tables for cols in t.values() for c in cols]
+    assert not [c for c in columns if "scope" in c.lower()], columns
+    empty = trace.load_registries(tmp_path / "docs")
+    need = {"SN-ID": "SN-001", "Need": "n", "Status": "Pending"}
+    found = trace.analyze(
+        dataclasses.replace(empty, raw_sns=[need]),
+        trace.AnalysisFlags(strict_schema=True),
+    )
+    assert [f for f in found.integrity if f.startswith("SN SN-001 has Status=")], (
+        found.integrity
+    )
+    assert not [f for f in found.schema if "SN-001" in f], found.schema
+
+
 # --- OI-61 ruled (d): the named-symbol / named-path tripwire ------------------
 # The four form rules on the cell cannot see CONTENT, which is how a live row
 # named the deleted `SCHED_*` classification constants for weeks while the

@@ -734,6 +734,7 @@ def test_the_schema_of_record_covers_every_registry_the_carrier_names():
 
 
 def test_the_toml_emitter_is_one_home():
+    """Implements: TC-193"""
     # IDENTITY, which is the warrant for deleting the pin above: the two modules
     # that write TOML the same way bind ONE object. `bootstrap`'s former copy
     # escaped the backslash and the quote only, so a control character in a cell
@@ -1431,6 +1432,7 @@ def test_the_carrier_value_cell_has_one_home_and_reads_none_as_empty():
 # The identity assertions below are the deletions' warrant; the value batteries
 # are the half of the retired tests that was never about sameness.
 def test_the_cell_shape_rules_are_one_home():
+    """Implements: TC-193"""
     RELEASE = load_script("gen_release_checklist")
     TEXT = load_script("trace_text")
     PC = load_script("plan_coverage")
@@ -1462,6 +1464,34 @@ def test_the_cell_shape_rules_are_one_home():
     # trace.py takes the normalizer BACK from trace_text (WI-464's direction),
     # so the chain is asserted end to end rather than at its first link.
     assert TRACE._norm_module is KITSPINE.norm_module
+
+
+def test_the_row_vocabulary_is_a_declared_shared_kernel_module():
+    """The row vocabulary's component header names CMP-006, and the module is
+    declared on the shared-kernel list, its readers spanning every component.
+
+    Implements: TC-193
+    """
+    import re
+
+    arch_inputs = load_script("arch_inputs")
+    arch_seams = load_script("arch_seams")
+    rel = "project-trajectory/scripts/kitlib/spine.py"
+    assert "scripts/kitlib/spine" in arch_seams.read_kernel_modules(ROOT)
+    declared, _findings = arch_inputs.component_headers(ROOT)
+    assert declared[rel] == "CMP-006"
+    reads = re.compile(
+        r"kitlib\.spine\b|from kitlib import spine\b|from \.spine import"
+        r"|from \. import spine\b"
+    )
+    readers = {
+        cid
+        for path, cid in declared.items()
+        if path.endswith(".py")
+        and path != rel
+        and reads.search((ROOT / path).read_text(encoding="utf-8"))
+    }
+    assert readers == {"CMP-006", "CMP-007", "CMP-008", "CMP-009"}, readers
 
 
 def test_the_placeholder_test_and_the_ref_split_answer_by_value():

@@ -452,6 +452,46 @@ def test_example_rows_are_ignored_by_the_coverage_rung(scaffold):
     assert _stage(scaffold) == RULES.STAGE_NEEDS
 
 
+def test_the_coverage_rung_and_the_orphan_listing_read_one_cited_set(scaffold):
+    """The need-coverage rung and the traceability check's per-need orphan
+    listing read the cited set through the one shared reader, so on one
+    registry state they cannot disagree: an accepted need no requirement cites
+    holds the needs rung and is listed, and citing it clears both.
+
+    Implements: TC-141
+    """
+    import kitlib.spine as kitspine
+
+    coherence = load_script("coherence")
+    assert RULES.sn_cited_ids is kitspine.sn_cited_ids
+    assert coherence.sn_cited_ids is kitspine.sn_cited_ids
+    make_minimal_project(scaffold)
+    _append_accepted_sn(
+        scaffold, "| SN-002 | Subtract two numbers. | Demo. | M | sub(3,2) is 1. |\n"
+    )
+    report = scaffold / "docs" / "test" / "report.md"
+    for cites, listed, rung in (
+        ("SN-001", True, RULES.STAGE_NEEDS),
+        ("SN-001;SN-002", False, RULES.STAGE_IMPL),
+    ):
+        _write(scaffold, srs=_sr("SR-001", sn=cites))
+        run_py(["scripts/trace.py"], cwd=scaffold)
+        text = report.read_text(encoding="utf-8")
+        assert ("SN SN-002 has no SR" in text) is listed, cites
+        # The frame registries are dropped only for the stage reading (their
+        # inserted rungs would mask the spine rung) and put back for the next
+        # traceability run.
+        kept = {
+            p: p.read_bytes()
+            for p in (scaffold / "docs" / "requirements").glob("*")
+            if p.stem in ("external", "components")
+        }
+        _no_frame(scaffold)
+        assert _stage(scaffold) == rung, cites
+        for p, b in kept.items():
+            p.write_bytes(b)
+
+
 def test_per_phase_resolves_tc_citing_only_its_llr(scaffold):
     # Repo-review 2026-07-21 M-6: a Drafted TC citing only its LLR (a legal shape
     # the orphan rules accept) dropped the repo's global reading while the

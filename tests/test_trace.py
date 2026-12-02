@@ -1287,6 +1287,30 @@ def test_accepted_prefixed_phase_fails_strict_schema(scaffold):
     assert "bare integer" in report
 
 
+def test_a_paraphrase_prints_a_warning_and_a_report_line_and_keeps_the_exit(
+    scaffold,
+):
+    """Implements: TC-128"""
+    make_minimal_project(scaffold)
+    llrs = scaffold / "docs" / "requirements" / "low-level-requirements.csv"
+    llrs.write_text(
+        llrs.read_text(encoding="utf-8").replace(
+            '"Pure function: two numbers -> sum."', '"The system adds two numbers."'
+        ),
+        encoding="utf-8",
+    )
+    proc = run_py(["scripts/trace.py", "--strict"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    line = "LLR LLR-001 Detail mostly re-words SR-001"
+    assert any(
+        out.startswith("WARNING (advisory): " + line)
+        for out in proc.stdout.splitlines()
+    ), proc.stdout
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "- " + line in report
+    assert "paraphrase-advisories=1" in proc.stdout
+
+
 # --- repo-review 2026-07-21 regressions ---------------------------------------
 
 
