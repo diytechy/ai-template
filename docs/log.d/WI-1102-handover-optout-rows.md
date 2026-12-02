@@ -29,6 +29,10 @@ owed.
   trajectory check's silence).
 - **RESYNC.** One entry anchored at `55cdbde83`: what an adopter with the
   opt-out sees change, and the name rule's new wording.
+- **Plan and review:** the plan by the Antigravity CLI planner (Gemini Neon
+  high), answered by the coordinator; built by a Claude builder; reviewed by
+  Sol (low, the whole diff) and Neon low (the prose), both APPROVE in one
+  round.
 - **Deviations from the plan:** the in-process opt-out test stubs git and
   pins both seams in the smoke tier; a narrower breakage for the missing-cell
   arm; the RESYNC entry lists only the three shipped paths. From the spec:

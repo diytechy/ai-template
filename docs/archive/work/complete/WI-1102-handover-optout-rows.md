@@ -231,6 +231,13 @@ broken.`
 3. The byte-budget skill's prose still says it has "about 10%" free; it now
    has about 7% (F-5 found the same).
 
+**Review.** By the coordinator's reviewers on the branch at `3e78339e2`:
+OpenAI Sol at low effort over the whole diff (the plan withheld), and Gemini
+Neon at low effort over the prose and requirement text with SR-157, the
+accepted siblings and the twenty-first sitting's verdict. Both `APPROVE
+findings=0` in one round. The plan was written by the Antigravity CLI
+planner (Gemini Neon at high effort) and answered by the coordinator.
+
 **Acts owed to automated adjudication.** No `Accepted` row was amended, so
 no re-acceptance is owed. All five rows are `Drafted` and go to the next
 sitting together for a first acceptance:
