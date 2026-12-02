@@ -293,7 +293,9 @@ def test_the_one_non_literal_site_in_the_kit_is_lf():
     # subtraction above the site. 1656 -> 1638 when WI-1025's second slice
     # shrank the module docstring's contract body to its form (2026-11-29,
     # maintenance branch), a docstring-only subtraction above the site.
-    assert sites == [("gen_open_items.py", 1638)], sites
+    # 1638 -> 1640 when WI-1026 gave the module docstring its two role-tag
+    # lines below `Component:` (2026-12-01, maintenance branch).
+    assert sites == [("gen_open_items.py", 1640)], sites
     source = (SCRIPTS / "gen_open_items.py").read_text(encoding="utf-8").splitlines()
     # Derived from the pinned site above rather than hand-carried: two numbers
     # for one fact drifted apart the moment the line moved (the second still

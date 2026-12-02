@@ -32,6 +32,7 @@ held-claim exception call.
 Stdlib only.
 
 Component: CMP-008
+Requests: IF-091, IF-129
 
 Contracts: IF-308 — the interface seam this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

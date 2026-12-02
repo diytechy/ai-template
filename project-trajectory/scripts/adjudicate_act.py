@@ -92,6 +92,7 @@ ALL OR NOTHING, as `adjudicate_brief`'s rule 2 states: every call returns
 with a hole in it.
 
 Component: CMP-008
+Requests: IF-124, IF-129, IF-195
 
 Contracts: IF-296 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).

@@ -374,3 +374,15 @@ def test_the_regeneration_command_and_the_trajectory_checks_stale_finding(tmp_pa
     proc = run_py(trajectory + ["--strict"], root)
     assert "data cell(s) are not the form" not in proc.stderr
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_byte_order_mark_neither_hides_nor_removes_a_body(tmp_path):
+    """A regression pin from WI-1026's review: a module whose blob opens with a
+    byte-order mark states its body as the disk read does, so adding the mark
+    alone is no transition and a body edit under it is still judged. Untagged:
+    the hand-over's case, TC-693, is WI-1102's row and is not edited here."""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    _stage(root, {"scripts/a.py": "\ufeff" + _mod({"IF-001": "x y"})})
+    assert contract_home.staged_handover_lines(root) == []
+    _stage(root, {"scripts/a.py": "\ufeff" + _mod({"IF-001": "x z"})})
+    assert _states(contract_home.staged_handover_lines(root)) == ["IF-001 (stale)"]

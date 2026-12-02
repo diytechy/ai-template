@@ -89,6 +89,8 @@ a link is describing one, not making one). Anchors are only validated against
 Markdown targets the script can parse.
 
 Component: CMP-007
+Consumes: IF-030, IF-163
+Requests: IF-112
 
 Contracts: IF-002, IF-077 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

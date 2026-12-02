@@ -31,6 +31,8 @@ Placeholder ids ending in "-000" (the templates' examples) satisfy the
 id, so a real authored flow can't keep citing the template's example ids.
 
 Component: CMP-007
+Consumes: IF-029, IF-161
+Requests: IF-105
 
 Contracts: IF-003 — the interface seam this module declares (process.md §8; row of record in docs/requirements/interfaces.toml).
 

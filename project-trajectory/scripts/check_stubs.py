@@ -44,6 +44,7 @@ Usage:
                                   [--exclude GLOB ...] [--strict]
 
 Component: CMP-007
+Consumes: IF-026
 
 Contracts: IF-006 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

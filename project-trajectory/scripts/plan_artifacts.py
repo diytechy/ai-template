@@ -32,6 +32,7 @@ under the retired F5 convention), and this module picks only id, title and
 predecessors from its rows.
 
 Component: CMP-008
+Requests: IF-078, IF-101
 
 The planning round's artifact WRITE side.
 `allocate_round_dir(root, slug)` creates and returns the next round

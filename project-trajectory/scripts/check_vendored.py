@@ -26,6 +26,7 @@ Usage:
                                      [--strict] [--timeout 10]
 
 Component: CMP-007
+Consumes: IF-036
 
 Contracts: IF-016, IF-036 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 

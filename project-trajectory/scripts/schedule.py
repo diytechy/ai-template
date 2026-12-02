@@ -57,6 +57,8 @@ independently-copyable-script convention (the F5 rule). Operator gates are read
 through the shared `spine_carrier` loader.
 
 Component: CMP-008
+Consumes: IF-054, IF-265
+Requests: IF-176
 
 Contracts: IF-071, IF-085, IF-094, IF-171, IF-172, IF-264 — the interface
 seams this module declares (process.md §8; rows of record in

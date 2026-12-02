@@ -39,6 +39,8 @@ Usage (the CLI is a documentation aid; plans map to A/B in argument order):
         [--root .] [--out coverage.md]
 
 Component: CMP-008
+Consumes: IF-060, IF-153
+Requests: IF-152
 """
 
 import argparse

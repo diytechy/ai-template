@@ -1409,7 +1409,15 @@ writes the cell from it, line breaks kept. The commit hook's
 introduced unlike the cell or beside a cell change, and a body removed with no
 move or retirement; a crossing `call` row's form reads `request: ...; answer:
 ...` and names no symbol; a stale cell and a breach of that form fail
-`--strict`; none is judged under `interfaces_check = false`. The row
+`--strict`; none is judged under `interfaces_check = false`. A file
+consuming or requesting another component's interface cites it on a
+header line `Consumes: IF-###, ...` or `Requests: IF-###, ...`; from then
+that row's endpoint for the file's component is generated from the tags
+(an `external:` one, the owner's own and the owner stay authored). A
+malformed, unplaced, dead, self-citing or unnamed tag fails `--strict`; the
+same step and the merge slot refuse dropping a taken endpoint's last tag
+while the row keeps it; an untaken one warns; a taken `call` requestor
+covers an import only from a file carrying its tag. The row
 is the cross-validated link: it declares the seam and stops. **Mint
 header-first.** A work item that creates a module mints its seam rows and the
 module's stub header — marker and bodies — BEFORE any code, so a worker

@@ -97,6 +97,10 @@ SLOW_MODULES = frozenset(
         # building and committing one, and three running a script); its in-process
         # pin is tests/test_contract_home.py.
         "test_contract_handover_git",
+        # WI-1026: the role hand-over over real repositories (four cases, each
+        # building and committing one); its in-process pin is
+        # tests/test_role_home.py.
+        "test_role_handover_git",
         # WI-996: the expected-failure marker's record-checks and refresh arms on real
         # lanes; its in-process pin is tests/test_expected_failure.py.
         "test_expected_failure_lane",

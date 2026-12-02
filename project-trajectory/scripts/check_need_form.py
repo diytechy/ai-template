@@ -76,6 +76,7 @@ stakeholder prose must not block work on the strength of a regex. `--strict`
 exists for a repo that makes that ruling for itself.
 
 Component: CMP-007
+Requests: IF-122
 
 Contracts: IF-121 — the seam this module declares (process.md §8; row of record
 in docs/requirements/interfaces.toml).

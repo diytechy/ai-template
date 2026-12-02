@@ -36,6 +36,7 @@ judgement reads are `retire.py`'s, handed in by `trace.py` as a reader. The
 plumbing writes no worktree and no checkout, and its lock is git's own ref lock.
 
 Component: CMP-006
+Requests: IF-194
 """
 
 import re

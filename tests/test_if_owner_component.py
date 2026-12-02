@@ -302,6 +302,88 @@ def test_only_a_call_row_owned_by_the_imported_component_naming_the_importer_cov
         assert len(out) == 1 and "has no declared IF-### seam" in out[0], (case, out)
 
 
+def _importers(root, a_tags=(), c_tags=(), extra=""):
+    """`scripts/a.py` and `scripts/c.py` (CMP-001) each import `b` (CMP-002),
+    carrying the docstring lines `a_tags` and `c_tags`; IF-001 is a call row
+    CMP-002 owns naming CMP-001 a requestor."""
+    arch_seams._SCAN_CACHE.clear()
+    a = '"""A module.\n\nComponent: CMP-001\n{}"""\n' + IMPORTER
+    _repo(
+        root,
+        {
+            "scripts/a.py": a.format("".join(t + "\n" for t in a_tags)),
+            "scripts/c.py": a.format("".join(t + "\n" for t in c_tags)),
+            "scripts/b.py": _mod("CMP-002", body="def g():\n    pass\n"),
+        },
+        ifs=_row("IF-001", "CMP-002", ["CMP-001"]),
+    )
+    if extra:
+        _write(root, "docs/process.toml", extra)
+    return arch_seams.cross_component_findings(root)
+
+
+def test_a_taken_requestor_endpoint_covers_only_the_importing_files_carrying_its_tag(
+    tmp_path,
+):
+    """Implements: TC-067"""
+    # Untaken, the row covers every importing file of CMP-001.
+    assert _importers(tmp_path) == []
+    # Once a.py takes it, c.py's import is bare at the importing file.
+    out = _importers(tmp_path, a_tags=["Requests: IF-001"])
+    assert len(out) == 1, out
+    assert out[0].startswith(
+        "cross-component import scripts/c (CMP-001) -> scripts/b (CMP-002) has no "
+        "declared IF-### seam at the importing file"
+    ), out
+    assert "Requests:" in out[0], out
+    # c.py taking the tag too covers it.
+    both = ["Requests: IF-001"]
+    assert _importers(tmp_path, a_tags=both, c_tags=both) == []
+    # Under the interfaces-check opt-out no endpoint is read as taken, so the
+    # authored cover holds for c.py again.
+    off = "[checks]\ninterfaces_check = false\n"
+    assert _importers(tmp_path, a_tags=both, extra=off) == []
+    (tmp_path / "docs" / "process.toml").unlink()
+    # In files mode, or with the source root absent, there is no import to
+    # judge.
+    for stack in (
+        "[paths]\nsrc = scripts\n[arch-map]\nmode = files\n",
+        "[paths]\nsrc = lib\n",
+    ):
+        assert len(_importers(tmp_path, a_tags=both)) == 1
+        _write(tmp_path, "docs/stack.ini", stack)
+        arch_seams._SCAN_CACHE.clear()
+        assert arch_seams.cross_component_findings(tmp_path) == [], stack
+
+
+def test_a_project_with_no_live_component_row_draws_no_import_finding(tmp_path):
+    """Implements: TC-067"""
+    _repo(
+        tmp_path,
+        {
+            "scripts/a.py": _mod("CMP-001", body=IMPORTER),
+            "scripts/b.py": _mod("CMP-002", body="def g():\n    pass\n"),
+        },
+        cmps=(),
+    )
+    assert arch_seams.cross_component_findings(tmp_path) == []
+
+
+def test_a_requestor_tag_without_an_import_draws_no_finding(tmp_path):
+    """Implements: TC-067"""
+    _repo(
+        tmp_path,
+        {
+            "scripts/d.py": _mod("CMP-001", "Requests: IF-001\n"),
+            "scripts/b.py": _mod("CMP-002", body="def g():\n    pass\n"),
+        },
+        ifs=_row("IF-001", "CMP-002", ["CMP-001"]),
+    )
+    assert arch_seams.cross_component_findings(tmp_path) == []
+    role_home = load_script("role_home")
+    assert role_home.role_findings(tmp_path) == ([], [])
+
+
 # --- placement in the views (LLR-199) --------------------------------------------
 
 

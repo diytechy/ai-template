@@ -82,6 +82,8 @@ vouched-vs-mechanized acceptance split (process.md §4 "Vouch") and, when the SR
 registry tags Aspect, a per-aspect count.
 
 Component: CMP-006
+Consumes: IF-072
+Requests: IF-224
 
 Contracts: IF-001, IF-042, IF-075, IF-089, IF-101, IF-141, IF-145, IF-146, IF-166, IF-176, IF-233
 — the interface seams this module declares (process.md §8; rows of record in
@@ -404,6 +406,7 @@ except ImportError:  # pragma: no cover - in-process fallback
 # ships it beside this script.
 import arch_interfaces  # noqa: E402
 import contract_home  # noqa: E402
+import role_home  # noqa: E402  (the role tags in code, WI-1026)
 
 
 # --- THE ROW VOCABULARY, RE-EXPORTED FROM ITS ONE HOME (WI-448 slice 3) --------
@@ -1874,13 +1877,18 @@ def interface_findings(ifs, cmp_ids, parties, root=None):
     So is each FORM finding over a tree (`contract_home.interface_form_findings`,
     WI-1025): a data cell that is not the form its one body states, and a
     crossing `call` row whose form is not a typed request and answer or writes
-    a defined name as code.
+    a defined name as code. And each ROLE-TAG fault over a tree, with one
+    advisory per local endpoint no file has taken yet
+    (`role_home.role_findings`, WI-1026).
 
     Implements: SR-159, LLR-041
     """
     findings, advisories = [], []
     findings.extend(_retired_cell_findings(ifs, root))
     findings.extend(contract_home.interface_form_findings(ifs, root))
+    role_faults, untaken = role_home.role_findings(root, ifs)
+    findings.extend(role_faults)
+    advisories.extend(untaken)
     for r in ifs:
         iid = r["IF-ID"]
         has_req = bool((r.get("Requestors") or "").strip())

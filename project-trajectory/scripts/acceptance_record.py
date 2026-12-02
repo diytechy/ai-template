@@ -61,6 +61,7 @@ travel with the code they annotate.
 Stdlib only.
 
 Component: CMP-006
+Requests: IF-175, IF-287, IF-326
 
 Contracts: IF-091, IF-129 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

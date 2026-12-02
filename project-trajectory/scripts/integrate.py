@@ -124,6 +124,8 @@ branch whose own checks passed on this exact tree, then by the intake mint
 that follows it.
 
 Component: CMP-008
+Consumes: IF-161
+Requests: IF-091, IF-101
 
 Contracts: IF-080, IF-154 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).

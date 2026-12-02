@@ -89,6 +89,8 @@ case. Every input is a typed registry cell — `Status`, `Brief`, `Digests`,
 verdict, so the census is reproducible from the tree alone.
 
 Component: CMP-008
+Consumes: IF-161
+Requests: IF-177, IF-178
 """
 
 from __future__ import annotations

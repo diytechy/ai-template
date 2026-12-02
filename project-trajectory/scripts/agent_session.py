@@ -28,6 +28,7 @@ agent_loop re-exports the argv and rendering names so its public surface is
 unchanged.
 
 Component: CMP-008
+Requests: IF-041
 
 Contracts: IF-041 — the interface seam this module declares (process.md §8;
 row of record in docs/requirements/interfaces.toml).

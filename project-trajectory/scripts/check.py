@@ -15,6 +15,9 @@ the traceability/flows/doc-navigability/perf-budgets steps — they're
 stdlib-only and stack-agnostic.
 
 Component: CMP-007
+Consumes: IF-001, IF-009, IF-011, IF-012, IF-042, IF-050, IF-139, IF-145
+Consumes: IF-150, IF-165, IF-254, IF-295, IF-304
+Requests: IF-010, IF-101, IF-189, IF-194, IF-195, IF-196, IF-308
 
 Contracts: IF-267
 
@@ -1256,7 +1259,9 @@ def steps(coverage, tier, stage, phase=None, profile=None):
         ),
         # The contract hand-over (WI-1025): a commit moves an interface's
         # contract between its row and its body only as the transition states
-        # allow; the slot asks it of each lane commit. Each line fails the step.
+        # allow, and each local endpoint a file has taken with a role tag
+        # (WI-1026) likewise; the slot asks it of each lane commit. Each line
+        # fails the step.
         (
             "contract-handover",
             (),
@@ -2643,9 +2648,9 @@ def main():
     ap.add_argument(
         "--contract-handover",
         action="store_true",
-        help="run ONLY the 'contract-handover' step's body and exit (WI-1025): "
-        "judge each interface whose contract the staged tree moves between its "
-        "row and its body against the transition rules, exit 1 on a refusal",
+        help="run ONLY the 'contract-handover' step's body and exit (WI-1025, "
+        "WI-1026): judge each interface whose contract or role-tagged endpoint "
+        "the staged tree moves against the transition rules, exit 1 on a refusal",
     )
     ap.add_argument(
         "--loop-trailer",

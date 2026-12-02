@@ -35,6 +35,8 @@ Usage:  python scripts/gen_okf.py [--root .] [--check]
 Exit codes: 0 clean / vacuous / opted-out, 1 stale bundle under --check.
 
 Component: CMP-009
+Consumes: IF-033, IF-037, IF-161, IF-163
+Requests: IF-106
 
 Contracts: IF-012, IF-149 — the interface seams this module declares (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
