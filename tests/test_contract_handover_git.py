@@ -117,6 +117,23 @@ def test_each_state_is_judged_over_the_index(tmp_path):
     _stage(root, {REG: _row("IF-001", "x y") + _row("IF-002", "the form")})
     assert contract_home.staged_handover_lines(root) == []
     fixture_git(root, "reset", "-q", "--hard")
+    # A row added with its body: unlike its new cell, with no data cell, then
+    # as its new cell states it.
+    for cell, body, states in (
+        ("new", "newer", ["IF-003 (introduced-unlike-cell)"]),
+        (None, "new", ["IF-003 (introduced-unlike-cell)"]),
+        ("new", "new", []),
+    ):
+        _stage(
+            root,
+            {
+                "scripts/a.py": _mod({"IF-001": "x y", "IF-003": body}),
+                REG: _BASE_ROWS + _row("IF-003", cell),
+            },
+        )
+        lines = contract_home.staged_handover_lines(root)
+        assert _states(lines) == states, (cell, body, lines)
+        fixture_git(root, "reset", "-q", "--hard")
     # A body removed while its row stays, then with the row retired; a move.
     _stage(root, {"scripts/a.py": _mod({})})
     assert _states(contract_home.staged_handover_lines(root)) == [
@@ -277,6 +294,49 @@ def test_each_state_fails_the_commit_step_and_its_passing_twin_passes(
         fixture_git(root, "reset", "-q", "--hard")
 
 
+OPTED_OUT = "[checks]\ninterfaces_check = false\n"
+
+
+def test_the_hand_over_stands_down_at_both_seams_under_the_opt_out(tmp_path):
+    """Implements: TC-693"""
+    root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x y"})
+    step = [SCRIPTS / "check.py", "--contract-handover"]
+    riders = (text_then_act.commit_handover_lines,)
+    _stage(root, {"scripts/a.py": _mod({"IF-001": "x z"})})
+    proc = run_py(step, root)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "FAIL  contract-handover  the index: IF-001 (stale)" in proc.stdout
+    # The checkout's process settings turn interface checks off: the commit
+    # hook's step passes the same staged change with no failure line.
+    _write(root, {"docs/process.toml": OPTED_OUT})
+    assert contract_home.staged_handover_lines(root) == []
+    proc = run_py(step, root)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "FAIL" not in proc.stdout, proc.stdout
+    assert "ok    contract-handover" in proc.stdout, proc.stdout
+    # The merge slot's rider admits a lane commit making that change, its own
+    # tree leaving the checks on, while the checkout turns them off ...
+    fixture_commit(root, "a stale cell", "scripts/a.py")
+    stale = fixture_git(root, "rev-parse", "HEAD")
+    assert text_then_act.commit_handover_lines(root, stale) == []
+    assert list(lane_commit_walk(root, [stale], riders)) == []
+    # ... and refuses it once the checkout leaves them on.
+    (root / "docs" / "process.toml").unlink()
+    (line,) = text_then_act.commit_handover_lines(root, stale)
+    assert line.startswith("commit {}: IF-001 (stale)".format(stale[:10])), line
+    # A lane commit turning the checks off inside itself, beside a refused
+    # change, is still refused from a checkout that leaves them on.
+    _write(
+        root, {"scripts/a.py": _mod({"IF-001": "x w"}), "docs/process.toml": OPTED_OUT}
+    )
+    fixture_commit(root, "the checks off", "scripts/a.py", "docs/process.toml")
+    off = fixture_git(root, "rev-parse", "HEAD")
+    _write(root, {"docs/process.toml": "[checks]\ninterfaces_check = true\n"})
+    (line,) = text_then_act.commit_handover_lines(root, off)
+    assert line.startswith("commit {}: IF-001 (stale)".format(off[:10])), line
+    assert list(lane_commit_walk(root, [off], riders)) == [(off, [line])]
+
+
 def test_the_regeneration_command_and_the_trajectory_checks_stale_finding(tmp_path):
     """Implements: TC-692"""
     root = _repo(tmp_path, _row("IF-001", "x y"), {"IF-001": "x\n    z"})
@@ -297,6 +357,15 @@ def test_the_regeneration_command_and_the_trajectory_checks_stale_finding(tmp_pa
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "ERROR - " + line in proc.stderr
     assert "IF IF-001's data cell" not in proc.stderr
+    # Under the process settings' interfaces-check opt-out the same stale
+    # cell gives neither run a stale-count line, and both pass.
+    checks = "[checks]\ncomponents_check = false\n"
+    _write(root, {"docs/process.toml": checks + "interfaces_check = false\n"})
+    for args in ([], ["--strict"]):
+        proc = run_py(trajectory + args, root)
+        assert proc.returncode == 0, (args, proc.stdout + proc.stderr)
+        assert "data cell(s) are not the form" not in proc.stdout + proc.stderr, args
+    _write(root, {"docs/process.toml": checks})
     proc = run_py([SCRIPTS / "trace.py", "--root", str(root), "--regen-forms"], root)
     assert (
         proc.returncode == 0 and "trace: forms regenerated for IF-001" in proc.stdout
