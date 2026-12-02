@@ -13820,9 +13820,9 @@ such a name is refused.
 3. Run `python scripts/trace.py`: the "No-code row-text advisories" section
    of its report is your rewrite worklist. Rewrite each row to contract voice
    on your own schedule; until then it only warns.
-4. A lane in flight is judged commit by commit at the merge slot, so a lane
-   commit that added such a token refuses the lane even when a later commit
-   removed it: rewrite the row, then fold the commits before it lands.
+4. A lane cut before the upgrade is judged commit by commit at the merge
+   slot, so a commit that added a code token is refused even if a later
+   commit removed it: squash or rewrite such a lane before landing it.
 
 **Kit-owned files — overwrite:** `scripts/row_text_gate.py` (new; the
 scaffold's manifest ships it), `scripts/kitlib/bootstrap_manifest.py`,
@@ -13830,7 +13830,8 @@ scaffold's manifest ships it), `scripts/kitlib/bootstrap_manifest.py`,
 `scripts/trace.py`, `scripts/check.py`, `scripts/text_then_act.py`,
 `hooks/pre-commit` (the step in its floor and its comment),
 `prompts/spine-questions.md`, `skills/spine-authoring/SKILL.md`,
-`README.md`.
+`PROCESS.md` (section 3 no longer sends a file name to acceptance criteria;
+it points at the spine questions' section 0), `README.md`.
 
 **Project-owned files — edit:** your own `MAPPING` entries (step 2) and the
 rows the standing list names (step 3).

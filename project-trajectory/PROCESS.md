@@ -152,9 +152,8 @@ Stable, zero-padded, never reused.
   the SN and SR tiers speak in delivered-capability or artifact-class voice
   ("the delivered harness", "the launchers at the repository root") — an SN
   `acceptance` states the observable *condition*, never the instrument that
-  observes it — and a concrete filename lives in `AcceptanceCriteria` as
-  rewritable current-carrier evidence ("read off the current carrier, as the
-  current set: …") or at the LLR tier. Why a file exists is answered at its
+  observes it — and which tier may name a file at all is
+  `prompts/spine-questions.md` §0's. Why a file exists is answered at its
   binding homes — the shipped-file inventory, an `Implements:` tag in the
   file, the interface registry — never by minting artifact-establishing
   requirements. An
