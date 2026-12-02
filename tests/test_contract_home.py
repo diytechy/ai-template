@@ -14,6 +14,7 @@ pin.
 import argparse
 import importlib
 import sys
+import types
 
 import pytest
 from conftest import KIT, load_script
@@ -436,6 +437,70 @@ def test_the_commit_step_and_the_lane_rider_refuse_on_each_hand_over_line(
         assert text_then_act.commit_handover_lines(".", "0123456789") == lines
 
 
+OPTED_OUT = "[checks]\ninterfaces_check = false\n"
+
+
+def test_the_hand_over_stands_down_under_the_interfaces_check_opt_out(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-693"""
+    live = importlib.import_module("contract_home")
+    calls = []
+
+    def git_out(_root, args, **_kw):
+        # HEAD resolves; a lane commit's parents cannot be read.
+        calls.append(args)
+        head = args[0] == "rev-parse" and args[-1].startswith("HEAD")
+        return "a" * 40 + "\n" if head else None
+
+    def git_paths(_root, args, **_kw):
+        # No change list can be produced.
+        calls.append(args)
+        return None
+
+    monkeypatch.setattr(
+        live, "_kitgit", types.SimpleNamespace(git_out=git_out, git_paths=git_paths)
+    )
+    monkeypatch.setattr(check, "_git_out", lambda *a, **k: "true")
+    monkeypatch.chdir(tmp_path)
+
+    def judged():
+        """Each hand-over entry, the commit hook's step and the merge slot's
+        rider over the checkout: (lines, the step's exit and output, the
+        rider's lines)."""
+        lines = [
+            live.handover_lines(tmp_path, ["b" * 40]),
+            live.staged_handover_lines(tmp_path),
+            live.commit_lines(tmp_path, "0123456789"),
+        ]
+        with pytest.raises(SystemExit) as exc:
+            check._contract_handover_mode(argparse.Namespace(contract_handover=True))
+        step = (exc.value.code, capsys.readouterr().out)
+        return lines, step, text_then_act.commit_handover_lines(tmp_path, "0123456789")
+
+    # With interface checks on, each entry refuses: a list git cannot produce,
+    # the parents git cannot read.
+    lines, (code, out), rider = judged()
+    assert all(len(found) == 1 for found in lines), lines
+    assert code == 1 and "  FAIL  contract-handover  the index: " in out, out
+    assert len(rider) == 1 and "parents cannot be read" in rider[0], rider
+    # Under the process settings' opt-out, or the legacy one-word file, the
+    # hand-over judges nothing: no line, no git asked, the step passes and
+    # the rider admits the lane commit.
+    for rel, text in (
+        ("docs/process.toml", OPTED_OUT),
+        ("docs/interfaces-check", "off\n"),
+    ):
+        (tmp_path / "docs" / "process.toml").unlink(missing_ok=True)
+        _write(tmp_path, rel, text)
+        calls.clear()
+        lines, (code, out), rider = judged()
+        assert lines == [[], [], []] and rider == [], (rel, lines, rider)
+        assert code == 0 and "FAIL" not in out, (rel, out)
+        assert "  ok    contract-handover  " in out, (rel, out)
+        assert calls == [], (rel, calls)
+
+
 # --- the hand-over over two trees (LLR-583) -------------------------------------
 
 
@@ -483,6 +548,11 @@ def test_each_transition_state_is_judged_over_two_trees():
     assert _judge(_tree({}, {}), added, {"s/a.py", reg}) == []
     added_unlike = _tree({"IF-2": "new"}, {"IF-2": [("s/a.py", "newer")]})
     assert _judge(_tree({}, {}), added_unlike, {"s/a.py", reg}) == [
+        ("IF-2", "introduced-unlike-cell")
+    ]
+    # An added row with no data cell has no form its body could match.
+    added_no_cell = _tree({"IF-2": None}, {"IF-2": [("s/a.py", "new")]})
+    assert _judge(_tree({}, {}), added_no_cell, {"s/a.py", reg}) == [
         ("IF-2", "introduced-unlike-cell")
     ]
     # A body removed: refused unless the row is retired.

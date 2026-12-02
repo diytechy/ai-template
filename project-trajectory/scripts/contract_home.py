@@ -35,7 +35,9 @@ STRICT. Every finding here fails its check: a hand-over line fails the commit
 step and refuses the lane at the merge slot, and a stale or call-form line is
 an interface finding of the traceability check's strict run; the trajectory
 check's line counting the stale cells warns on a plain run and fails a strict
-one, beside the definition gate's findings.
+one, beside the definition gate's findings. Under the interfaces-check opt-out
+of the checkout a check runs in, the stale report and the hand-over report
+nothing.
 
 Component: CMP-006
 
@@ -444,10 +446,14 @@ def handover_lines(root, bases, head=None):
     against each of `bases`, `[]` when it passes. A change list git cannot
     produce, or a commit-side registry that will not parse, is a line naming
     it; a parent-side registry that will not parse reads as holding no row.
+    Under the interfaces-check opt-out of the checkout at `root` it judges
+    nothing.
 
     Implements: SR-157, LLR-583
     """
     root = Path(root)
+    if not read_interfaces_check_enabled(root):
+        return []
     label = "the index" if head is None else "commit {}".format(head[:10])
     out = []
     for base in bases:
@@ -490,10 +496,13 @@ def _judged(root, base, head, label, changed):
 
 def staged_handover_lines(root):
     """`handover_lines` for the commit being made: the index against HEAD, and
-    against MERGE_HEAD during a merge. No HEAD yet judges nothing.
+    against MERGE_HEAD during a merge. No HEAD yet, or the checkout's
+    interfaces-check opt-out, judges nothing.
 
     Implements: SR-157, LLR-583
     """
+    if not read_interfaces_check_enabled(Path(root)):
+        return []
     shas = [
         _kitgit.git_out(root, ["rev-parse", "--verify", "--quiet", ref + "^{commit}"])
         for ref in ("HEAD", "MERGE_HEAD")
@@ -506,10 +515,14 @@ def staged_handover_lines(root):
 
 def commit_lines(root, rev):
     """`handover_lines` for one commit against every parent of its commit
-    object; a root commit is not judged.
+    object; a root commit is not judged, and nothing is under the
+    interfaces-check opt-out of the checkout at `root` (the merge slot's,
+    not the lane commit's own).
 
     Implements: SR-157, LLR-583
     """
+    if not read_interfaces_check_enabled(Path(root)):
+        return []
     parents = _kitgit.git_out(root, ["rev-list", "--parents", "-n", "1", rev])
     if parents is None:
         return [
