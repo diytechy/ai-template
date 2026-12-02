@@ -26,35 +26,34 @@ come from the Antigravity CLI (§6). **Start at §0.**
 
 **Next, in order** (the thirteenth session closed out here at the
 operator's word, with context full):
-1. **F-8 (WI-1028) slice 3: built, rulings being applied.** Seven commits
-   on `maint/wi-1028` in `D:/ai-template-wt-wi1028` (base `76037cb76`, tip
-   `8e5b74904` at close-out, record `docs/plans/WI-1028/slice-3.md`): 27
-   design rows rewritten to name no code, 24 cases amended, 50 tests added
-   for undriven clauses (each proved by a one-line breakage), no kit
-   source changed; smoke `4311 passed, 3 skipped`; standing no-code list
-   464 to 361 tokens. Eight rows were held because a clause says what the
-   code does not do. **The coordinator's rulings were sent to the builder
-   at close-out and it was applying them (uncommitted edits in the
-   worktree):** the rung corrected to DevStg-Impl in LLR-169, LLR-204 (its
-   five finding classes) and LLR-147, with TC-141's stale pin; LLR-197's
-   stale structural clauses corrected or cut; LLR-135 to letters and
-   underscores; LLR-185's "plus the declared dials" removed (the
-   operator's 2026-08-21 ruling); LLR-194's vocabulary entry; LLR-172's and
-   LLR-206's narrower wording and LLR-201's title; LLR-187 left as accepted
-   and moved to WI-1105 (`4c74b161a`); TC-166 closing WI-1018 B9's case
-   half accepted. Each corrected row is a MEANING change for the sitting.
-   **First check whether that builder is still running** (`ListAgents`; the
-   worktree's `git log`, `git status` and file times). If it finished,
-   read its new section in `slice-3.md`; if it died mid-way, treat the
-   uncommitted edits as unreviewed and either finish the rulings from this
-   list or discard them (`git checkout -- .` in the worktree) and re-send
-   the rulings to a fresh builder with `brief-1028-s3.md`. Then review
-   (Sol in two halves, Neon low; the checks are `checks-1028s3.md` in the
-   thirteenth session's scratchpad), merge, smoke, its sitting (the
-   builder estimated about 158K characters before the rulings). Slices 4
-   (37 LLRs) and 5 (47 LLRs and the close: the Deliverable, WI-1018's
-   narrowing, the Done-when 4 list) follow, each merged and adjudicated
-   before the next; their briefs follow `brief-1028-s3.md`.
+1. **F-8 (WI-1028) slice 3: built and ruled, ready for review.** Nine
+   commits on `maint/wi-1028` in `D:/ai-template-wt-wi1028` (base
+   `76037cb76`, tip `3b889b793`, tree clean; record
+   `docs/plans/WI-1028/slice-3.md`, the rulings in its section 12): 34
+   design rows rewritten to name no code (LLR-187 left as accepted and
+   moved to WI-1105, `4c74b161a`), 31 cases amended, 64 tests added and 26
+   existing ones tagged, each proved by a one-line breakage; no kit source
+   changed; smoke `4316 passed, 3 skipped`; standing no-code list 464 to
+   326 tokens. The coordinator's rulings, applied in `679c25078`: the rung
+   corrected to DevStg-Impl in LLR-169, LLR-204 (five finding classes) and
+   LLR-147, with TC-141; LLR-197's false "imports only csv and re" cut and
+   its stale clauses corrected (TC-193 rewritten); LLR-135 to letters and
+   underscores; LLR-185's dials removed (the operator's 2026-08-21
+   ruling); LLR-194's vocabulary entry; LLR-172's and LLR-206's narrower
+   wording; LLR-201's title. Each corrected row is a MEANING change for the
+   sitting. The builder's one departure, accepted by the coordinator:
+   TC-189 also had two sentences its own tests contradict corrected, since
+   it goes to the sitting whole. Noted, not fixed (section 12.9): LLR-194's
+   "no checker names scope" bounded only for the schema; LLR-204's five
+   classes argued in the row, driven under LLR-276; the shipped
+   process-settings template's comment and one test docstring still say
+   "from DevStg-Tests on". **Next:** review (Sol in two halves, Neon low;
+   the checks are `checks-1028s3.md` in the thirteenth session's
+   scratchpad), merge, smoke, its sitting (65 rows, the builder measured
+   about 203K characters). Slices 4 (37 LLRs) and 5 (47 LLRs and the
+   close: the Deliverable, WI-1018's narrowing, the Done-when 4 list)
+   follow, each merged and adjudicated before the next; their briefs
+   follow `brief-1028-s3.md`.
 2. **WI-1104** (re-cut LLR-050, LLR-157 and LLR-159 with their cases) and
    **WI-1105** (SR-162's retired `signal` clause): filed `8fbd5bc7a` at
    slice 1's merge (F-8's D6), critiqued `8fb05a4cf` (both now need
@@ -185,8 +184,9 @@ Done in the thirteenth session (details in §10):
   off-spine row, so nothing in the drill can accept them. §3.8's R2 group
   is the place for a route (a sitting brief that shows off-spine rows, or
   an operator act).
-- **F-8 slice 3** built from `76037cb76` (about 2 hours 30 minutes); the
-  rulings on its eight held rows sent at close-out (§0 step 1).
+- **F-8 slice 3** built from `76037cb76` (about 2 hours 30 minutes) and
+  its eight held rows ruled and applied (`679c25078`, after the close-out
+  commit; §0 step 1).
 - **Close-out (2026-12-02):** trunk `refactor_again` clean at this
   hand-off's commit, 0 spine rows drifting or `Drafted`, off-spine drift
   owed (IF-312, CMP-006 to CMP-009). Not pushed: the remote is still at
