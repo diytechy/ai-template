@@ -541,3 +541,94 @@ three byte-budget nodes (`test_agents_template_stays_within_size_budget`,
 `test_capped_doc_baselines_match_the_real_sizes`): `3 passed, 72
 deselected in 0.13s`.
 <!-- fig: cmd="check_docs.py --root .; trace.py --root . --strict; check_trajectory.py --root . --strict; scripts/check_resync.py --root .; python -m pytest -q -n 6 <the modules named>" rev="03a8fed81" -->
+
+## 10. Review round 1
+
+Over `a54937c7f..aff44c8ba`: OpenAI Sol in two halves (code, documents) and
+Gemini Neon (low), `VERDICT: APPROVE`. The coordinator adopted all five of
+Sol's findings; the fixes are `bd64d153a` (code) and `61dd001ce`
+(documents).
+
+1. **[MAJOR] A source root spelled `.` or `./scripts` matched no path.**
+   The shell compared git's and the disk's repository paths with the raw
+   `[paths] src`, so under either spelling no file was under the root and an
+   added source-file or defined-name token passed. The root is now read in one
+   place (`row_text_gate.source_root`: a backslash read as a slash, a leading
+   `./` and a trailing slash dropped, the repository root the empty path), and
+   the file filter shares the name reader's hidden-path rule
+   (`kitlib.spine.hidden_rel`). The standing view had the same fault: it now
+   walks the disk with hidden and cache directories pruned, and reads the
+   names from those files through the one name reader (`gen_arch_map`'s
+   reader over texts), so both views take one file list and the repository
+   root never makes it walk an environment directory. The name reader itself
+   was sound (it takes a path, which `Path` normalizes). Not in this slice:
+   the contract hand-over's own surface filter (`contract_home._on_surface`)
+   compares the raw root the same way; it is WI-1025's, noted here for the
+   coordinator.
+2. **An unreadable source blob was refused without naming it.** The batch
+   reader now returns the first path git could not read (the first of all
+   when the batch itself fails), and the refusal reads `<tree>: <path>
+   cannot be read; its row text was not judged`.
+3. **A reference that is not an id passed the reader.** LLR-203 says the
+   reader refuses "a reference that is not an id", so the reader now checks
+   the shape (an id such as `SR-163`); such an entry is a malformed entry,
+   left out and no boundary file. A well-formed id that resolves to nothing
+   stays the checker's warn-class unresolved reference. LLR-203's text was
+   already right and is unchanged; TC-718's method and expected name the
+   case. The live inventory's 41 references are all well-formed (its reader reports
+   no finding).
+4. **The recipe let a clause go because code no longer enforces it.** The
+   in-place rewrite now keeps every obligation, each accepted clause
+   restated; removing an obligation, like a row that no longer fits, goes to
+   `docs/process.md` §5's design replacement, cited. LLR-133's dropped clause
+   stays as ruled (section 9, item 2); the recipe does not generalize it.
+5. **The skill restated §0.** The spine-authoring skill's frame now points
+   at the spine questions' §0 in one sentence of orientation, its heading
+   retitled ("The frame: one voice rule, held in the spine questions"; the
+   old heading shared a five-word run with §0's bullet), keeping the
+   trace-fields guidance and the published-bodies note. No byte budget
+   moved (the skill is not budgeted). The RESYNC entry now says the skill
+   points at §0.
+
+**Red first.** The source-root and blob tests, against `aff44c8ba`'s shell:
+
+    4 failed, 2 passed in 5.40s
+
+(the trailing-slash spelling was already read; `./scripts`, `.`, the
+`source_root` reading and the named blob failed). The reference case:
+`AssertionError: assert ['docs/w', 'docs/z', 'docs/v'] == ['docs/z',
+'docs/v']` (the bad entry kept). The two prompt pins: the skill sharing 16
+five-word runs with §0's contract-voice bullet, and the recipe bullet
+holding "no longer enforces".
+<!-- fig: cmd="python -m pytest -q <the new and changed tests named>" rev="aff44c8ba with the tests added" -->
+
+**The tests added or changed.** In process:
+`test_the_declared_source_root_reads_as_a_repository_relative_path`
+(TC-716, TC-717). Git: `test_a_source_root_spelled_with_a_dot_or_a_slash_is_judged`
+(three spellings) and `test_a_blob_or_a_commit_git_cannot_read_is_a_refusal_naming_it`
+(the batch failing whole and one blob among several) (TC-716). Mapping:
+`test_a_malformed_entry_is_a_finding_and_is_left_out` (a reference that is
+not an id, and an id that resolves to nothing, kept) (TC-718). Prompts: the
+two pins above. TC-716's and TC-717's method and expected name the root's
+spellings and the named blob; TC-718's the malformed reference; the
+evidence cells regenerated from the tags.
+
+**The runs.** The modules holding TC-716 to TC-718, every test module naming
+the shell or the inventory module, and the modules reaching them (bootstrap,
+the mapping command, the rubric and guardrails consumers, profile, dogfood
+sync, text then act, the contract home, the trace goldens and rules, the
+hook, the floor census, skills-sync and skills-index, prompts, rule-sync,
+the RESYNC and check-resync modules, trace cells, the three ratchets), 27
+modules, `-n 6`: `809 passed, 1 skipped in 393.59s (0:06:33)`; the three
+byte-budget nodes, `3 passed, 72 deselected in 0.12s`; the complexity gate
+`check_complexity: OK - 165 row(s) over 15, unchanged from baseline.`
+`run_menu.py smoke`, once, at `61dd001ce`: exit 0; `Traceability: SN=31
+SR=141 LLR=388 TC=466 orphans=0 integrity=0 ... interfaces=241
+interface-findings=0`, the standing list unchanged at 558;
+`check_trajectory: clean (1100 work item(s), 978 done (89%), 37 cancelled,
+graph acyclic).`; `check_docs: OK - 3838 doc(s), 3897 intra-repo link(s), 0
+broken.`; `check_resync: OK, 12 shipped path(s) changed; entry anchored at
+597e0dcaf3f18c93fcf6615b04513a294cd15996`; the tier `4285 passed, 3
+skipped, 15 warnings in 96.62s (0:01:36)` (membership 4288, under
+`max-tests = 4405`) and the report-only CPU line (`CPU 688.0 s vs 540 s`).
+<!-- fig: cmd="python -m pytest -q -n 6 <the 27 modules>; run_menu.py smoke" rev="61dd001ce" -->
