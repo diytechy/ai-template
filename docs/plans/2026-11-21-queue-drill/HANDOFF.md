@@ -23,31 +23,33 @@ critiqued; plans now come from the Antigravity CLI (§6). **Start at §0.**
 ## 0. Resume here (2026-12-01, thirteenth session)
 
 **Next, in order:**
-1. **F-8 (WI-1028) slice 1 building** (Claude builder, brief
-   `brief-1028-s1.md` in the thirteenth session's scratchpad) in
-   `D:/ai-template-wt-wi1028` (`maint/wi-1028`: the plan by agy Neon high,
-   answered D1 to D12 `af7fb5f76`; trunk merged in at `a54937c7f`). Slice 1:
-   the `boundary` class, the commit check on added tokens (hook step and
-   merge-slot rider, fail-closed git reads), the standing warn-only
-   advisory, layer 3 and the recipe, the S5 rows (LLR-133, LLR-203,
-   LLR-276 amended; LLR-601, LLR-602, TC-716 to TC-718 new), the first
-   RESYNC entry; record `docs/plans/WI-1028/slice-1.md`, no close-out
-   (D8). **First check whether its builder is still running**
-   (`ListAgents`, the worktree's `git log` and file times). Then review
-   (Sol in two halves, Neon low), merge, smoke, its sitting; at its merge
-   the coordinator files on trunk the re-cut rows LLR-050, LLR-157 and
-   LLR-159 and SR-162's retired `signal` clause (D6). Slices 2 to 5 then
-   rewrite the existing rows (8 SRs, 4 CMPs, 39 IFs; then 36, 37 and 47
-   LLRs), each merged and adjudicated before the next.
-2. Then F-10 (WI-1030) and F-9 (WI-1029), each `single`, planned by agy
+1. **F-8 (WI-1028) slice 2 building** (Claude builder, brief
+   `brief-1028-s2.md` in the thirteenth session's scratchpad) in
+   `D:/ai-template-wt-wi1028` (`maint/wi-1028` at trunk `f782326cf`).
+   First it rewords the four rows the twenty-third sitting returned
+   (LLR-601, LLR-602, TC-716, TC-717: the defined-name rule's slash-joined
+   lists and backticked phrases; an inventory refusal's wording); then it
+   rewrites every SR, CMP and IF row the standing no-code list names (8
+   SRs, 4 CMPs, 39 IFs; IF-247's body and cell), keeping every obligation;
+   record `slice-2.md`, no close-out (D8). **First check whether its
+   builder is still running** (`ListAgents`, the worktree's `git log` and
+   file times). Then review (Sol in two halves, Neon low), merge, smoke,
+   its sitting (the four returned rows' first acceptance with the amended
+   SRs). Slices 3 to 5 rewrite the LLRs (36, 37, 47), each merged and
+   adjudicated before the next.
+2. **WI-1104** (re-cut LLR-050, LLR-157 and LLR-159 with their cases) and
+   **WI-1105** (SR-162's retired `signal` clause; build after slice 2
+   merges, since slice 2 edits SR-162's rationale): filed `8fbd5bc7a` at
+   slice 1's merge (F-8's D6), not critiqued; each `single`, planned by agy.
+3. Then F-10 (WI-1030) and F-9 (WI-1029), each `single`, planned by agy
    when their turn comes; the unfiltered suite when F closes. **WI-1039**
    (the smoke tier's CPU budget, `single`) on a quiet box: it measures
-   CPU, so not beside a build or a planner (the tier read 730 to 895 CPU s
+   CPU, so not beside a build or a planner (the tier read 690 to 895 CPU s
    against 540 this session). Then the queue per §2 and §3.8.
 
 Trunk `refactor_again` is clean at this hand-off's commit; the remote is
 still at `4c8de47d2` (§0's "For the operator"). Drill worktrees open on D::
-`D:/ai-template-wt-wi1028` (F-8, slice 1 building). **First run `git log --oneline -5` and `git
+`D:/ai-template-wt-wi1028` (F-8, slice 2 building). **First run `git log --oneline -5` and `git
 status --short` in each**, and treat uncommitted work as unreviewed. The
 sessions run from `C:\Projects`, not the repository root, at the operator's
 wish; end every command that `cd`s into the repository with `cd
@@ -117,7 +119,31 @@ Done in the thirteenth session (details in §10):
   13 first acceptances (WI-1102's five, F-6's eight) accepted `8f1d29c85`.
   Verdict `ab05cb165`, recorded `28a9c86a1`, closed `597e0dcaf`. No spine
   row drifts or is `Drafted`.
-- **F-8 slice 1 launched** at `a54937c7f`.
+- **F-8 (WI-1028) slice 1** built (Claude builder, about 2 hours 30
+  minutes; the coordinator's rulings `03a8fed81`: the inventory module on
+  the shared-kernel allow list by the kitlib precedent, LLR-203 citing
+  SR-157 for its boundary class, PROCESS.md section 3's filename sentence
+  pointed at the layer-3 home, a RESYNC sentence for lanes cut before the
+  upgrade). Review round 1: Sol code half a MAJOR (source roots `.` and
+  `./scripts` matched no path, so the check admitted tokens there) and a
+  MINOR (an unreadable blob not named), Sol docs half three MINORs (a
+  non-id reference passing, the recipe's exception allowing a removal, the
+  skill restating section 0); Neon low APPROVE; all fixed `bd64d153a`,
+  `61dd001ce`; round 2 both APPROVE. **Merged** `4ca90aadb` (regen
+  `2a68fc71b`; smoke `4285 passed, 3 skipped`). The no-code check now
+  refuses added tokens; the standing list holds 558 tokens over 169 rows
+  for slices 2 to 5. Found by its builder: WI-1025's contract scan
+  (`contract_home._on_surface`) compares a raw `./`-spelled source root the
+  same faulty way (not fixed; for a later row).
+- **The twenty-third sitting, WI-1106** (filed `8fbd5bc7a` with WI-1104 and
+  WI-1105, 8 tokens, 243,577 characters, Neon high 9 minutes): LLR-133,
+  LLR-203, LLR-276 MEANING+BLESS, re-accepted `a0efa7016`; TC-718
+  accepted `658a8842b`; LLR-601, LLR-602, TC-716, TC-717 returned to slice
+  2 (the coordinator's ruling: the row's own `Drafted` rows, no new row).
+  Closed `f782326cf`.
+- **F-8 slice 2 launched** at `f782326cf`. TC-204's method is partly stale
+  (it reads inventory entries as three elements; slice 1 added a fourth),
+  left by F-8's D7: with section 3.8's R6 group.
 - **F-8 (WI-1028) planned** by agy Neon high (24 minutes, 90 KB; D1 to D12
   answered `af7fb5f76`: the `boundary` class, a fail-closed commit check on
   added tokens, 174 rows to rewrite in five slices).
@@ -2269,3 +2295,7 @@ Append one line per step taken: the item, what happened, the commit.
   two rounds, merged `1a7a763d4` (regen `2180575fc`, smoke `4257 passed, 3
   skipped`). The twenty-second sitting WI-1103: 4 re-accepted, 13
   accepted; closed `597e0dcaf`. F-8 slice 1 building from `a54937c7f`.
+- 2026-12-02 (thirteenth session, later): F-8 slice 1 merged `4ca90aadb`
+  (smoke `4285 passed`); WI-1104 and WI-1105 filed; the twenty-third
+  sitting WI-1106 (3 re-accepted, 1 accepted, 4 returned to slice 2),
+  closed `f782326cf`; slice 2 building.
