@@ -13805,7 +13805,7 @@ such a name is refused.
   the commit check reads like every other SR cell.
 - **The judgement layer.** `prompts/spine-questions.md` §0 states contract
   voice for every requirement tier (every sitting brief composes it), and
-  `skills/spine-authoring/SKILL.md`'s frame now says the same in place of
+  `skills/spine-authoring/SKILL.md`'s frame now points at it in place of
   "LLR = solution-specific by design".
 
 **What to do.**

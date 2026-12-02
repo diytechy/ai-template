@@ -1166,10 +1166,10 @@ lane commit being replayed.
   name, or a file name the row's tier may not name, from an accepted cell is
   the one in-place rewrite: the cell is rewritten to contract voice keeping
   every obligation it states, checked sentence by sentence against the
-  accepted text, each clause restated or its removal recorded with the reason
-  the code no longer enforces it. A row that no longer fits the design is not
-  rewritten in an unrelated lane: `docs/process.md` §5's design replacement
-  takes it, filed as its own row on trunk. Told only to restate the
+  accepted text, each accepted clause restated. Removing an obligation is no
+  part of it, and a row that no longer fits the design is not rewritten in an
+  unrelated lane: `docs/process.md` §5's design replacement takes either,
+  filed as its own row on trunk. Told only to restate the
   builder's function names, the author (observed with Terra) rewrote
   LLR-313's whole Detail and TC-333's Expected and dropped accepted
   obligations (WI-913, 2026-10-14).

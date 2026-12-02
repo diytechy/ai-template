@@ -34,26 +34,17 @@ rationale carries its own reason and no citation frame) and §4
 decomposes into). Read the rule there; use this file to decide
 whether your row obeys it.
 
-## The frame: contract voice at every requirement tier
+## The frame: one voice rule, held in the spine questions
 
-The rule that stops most arguments: **every requirement tier states its
-obligation in contract voice.** A need, a requirement and a design row each
-say what arrives, what holds and where it refuses, in words a refactor that
-keeps the behaviour leaves true. Record where a capability currently lives in
-the trace fields that already exist for it — the TC `Evidence` cell, the
-`Implements:` back-links in code, or a registry id (an interface row, a
-component row) — not in requirement text and not in acceptance criteria. A
-registry **id** is a safe anchor where a filename is not: the id is stable
-while its contents are rewritable.
-
-No row names an implementation carrier (a code file, function or symbol); a
-shipped boundary file (a registry, template, configuration file or launcher)
-is named at the design and test tiers only. The commit check refuses such a
-name when a commit adds it, and the traceability check lists the ones rows
-still carry; a sentence that narrates mechanism in plain words is the
-adjudicator's to return. The questions that judge it, for every tier, live
-once in the spine questions' §0 (`prompts/spine-questions.md`), which the
-sitting brief composes.
+The rule that stops most arguments is held once, in the spine questions' §0
+(`prompts/spine-questions.md`), which every sitting brief composes: what
+voice each requirement tier speaks in, and which tier may name a file. Read
+it there. Record where a capability currently lives in the trace fields that
+already exist for it — the TC `Evidence` cell, the `Implements:` back-links
+in code, or a registry id (an interface row, a component row) — not in
+requirement text and not in acceptance criteria. A registry **id** is a safe
+anchor where a filename is not: the id is stable while its contents are
+rewritable.
 
 The published bodies point the same way: none bans a concrete name outright,
 and every one gates it on **recorded justification** (INCOSE R31 "unless there

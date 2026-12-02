@@ -1647,11 +1647,17 @@ def test_the_sitting_brief_and_the_skill_state_contract_voice_for_every_tier():
         .read_text(encoding="utf-8")
         .split()
     )
-    assert "## The frame: contract voice at every requirement tier" in skill
+    assert "## The frame: one voice rule, held in the spine questions" in skill
     assert "solution-specific by design" not in skill
     assert "naming design elements at LLR tier is the expected shape" not in skill
     assert "`prompts/spine-questions.md`" in skill
     assert CONTRACT_VOICE not in skill
+    # The skill points at §0 and restates neither of its two rules: no
+    # five-word run of the contract-voice bullet or the naming rule's bullet.
+    for lead in (CONTRACT_VOICE, "**Name only what the row's tier may name.**"):
+        start = flat_home.index(lead)
+        bullet = flat_home[start : flat_home.index(" - **", start + 1)]
+        assert sorted(_runs(bullet) & _runs(skill)) == [], lead
 
 
 def test_the_recipe_rewrites_a_code_name_in_place_and_cites_the_design_replacement():
@@ -1671,6 +1677,9 @@ def test_the_recipe_rewrites_a_code_name_in_place_and_cites_the_design_replaceme
     ):
         assert clause in bullet, clause
     assert "function names included" not in bullet
+    # The exception keeps every obligation: it never removes one on the
+    # grounds that code no longer enforces it (a removal is §5's).
+    assert "no longer enforces" not in bullet
     assert "keep the accepted symbol" not in text
     process = (KIT / "PROCESS.md").read_text(encoding="utf-8")
     intake = process[process.index("### Change intake") : process.index("## 6.")]
