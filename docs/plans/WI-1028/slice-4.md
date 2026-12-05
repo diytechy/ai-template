@@ -2283,3 +2283,9 @@ report-only CPU line (`smoke budget: CPU 804.9 s vs 540 s cpu-seconds; wall
 123.0 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER`).
 The record's commit adds only this file.
 <!-- fig: cmd="python -m pytest -q -n 6 <the modules named>; python project-trajectory/scripts/run_menu.py smoke" rev="6a72bd1f4" -->
+
+Round 2, narrow, over `60d38bba6..5eed90b49` (the fix range, with the touched
+cases and the design rows they verify appended): OpenAI Sol (low) and Gemini
+Neon (low) each `APPROVE findings=0`. The plan was written by the Antigravity
+CLI planner (Gemini Neon at high effort) and answered by the coordinator; the
+build was a Claude builder's.
