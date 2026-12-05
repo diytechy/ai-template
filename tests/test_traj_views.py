@@ -709,7 +709,7 @@ def _sw_layer_with(sw, marker):
 
 
 def test_how_sw_containerizes_when_components_contain_modules(tmp_path):
-    """Implements: TC-087"""
+    """Implements: TC-087, TC-102"""
     # With a CMP layer that contains modules, the How-SW panel becomes the
     # containerized Simulink-style drill top view (≤10 items), not the flat table.
     containerize(tmp_path)
@@ -740,7 +740,7 @@ def test_boundary_aggregation_dedupes_cross_component_edges(tmp_path):
 
 
 def test_no_cmp_renders_flat_view_byte_identical(tmp_path):
-    """Implements: TC-078, TC-087, TC-088"""
+    """Implements: TC-078, TC-087, TC-088, TC-102"""
     # The vacuity guarantee: render flat (no CMP layer), add the containment
     # (panel changes), remove it, re-render == the original flat bytes exactly.
     make_repo(tmp_path)
@@ -1376,6 +1376,46 @@ FOUR_CMPS = (
 )
 
 
+def test_each_component_block_descends_to_the_modules_it_contains(tmp_path):
+    """Implements: TC-088"""
+    # The tiering runs component -> module: descending a component's block
+    # opens a layer holding exactly the modules that component contains.
+    containerize(tmp_path)
+    req = tmp_path / "docs" / "requirements"
+    (req / "low-level-requirements.csv").write_text(FOUR_CMP_LLRS, encoding="utf-8")
+    (req / "components.toml").write_text(FOUR_CMPS, encoding="utf-8")
+    members = {
+        "mod_a": "CMP-001",
+        "mod_b": "CMP-002",
+        "mod_c": "CMP-003",
+        "mod_d": "CMP-004",
+    }
+    declare_cont(tmp_path, members)
+    assert gen(tmp_path).returncode == 0
+    sw = sw_section(tmp_path)
+    layers = dict(
+        re.findall(
+            r'<div class="layer" data-layer="(sw-\d+)"[^>]*>(.*?)</div>', sw, re.S
+        )
+    )
+    for module, component in members.items():
+        target = re.search(
+            r'data-descend="(sw-\d+)" data-crumb="{}"'.format(component), sw
+        ).group(1)
+        held = set(re.findall(r'data-node="mod:scripts/(\w+)"', layers[target]))
+        assert held == {module}, (component, held)
+
+
+def test_the_how_sw_top_view_states_the_declared_bound(tmp_path):
+    """Implements: TC-088"""
+    # The caption of the visible top level states the declared top-view bound;
+    # the right-sizing rule is what holds a view within it.
+    containerize(tmp_path)
+    assert gen(tmp_path).returncode == 0
+    ct = load_script("check_trajectory")
+    assert "bounded at {} ".format(ct.TOP_VIEW_MAX) in sw_section(tmp_path)
+
+
 def test_how_sw_collapses_above_component_threshold(tmp_path):
     """Implements: TC-088, TC-102, TC-038"""
     # > 3 top-level components -> the root layer holds four component blocks, each a
@@ -1857,8 +1897,8 @@ def test_t4_no_block_label_renders_outside_its_own_box(tmp_path):
 def test_t4_a_sentence_length_sub_label_wraps_and_ellipsizes(tmp_path):
     """Implements: TC-124"""
     # The fix path itself: too long for one line -> a second line, then an
-    # ellipsis. (The full string keeps its homes on the block: <title>,
-    # aria-label, data-summary.)
+    # ellipsis. (The full string keeps its home in the block's data-summary and
+    # in the page's detail data.)
     make_repo(tmp_path)
     _spine_with_a_long_need(tmp_path)
     assert gen(tmp_path).returncode == 0
@@ -1871,7 +1911,30 @@ def test_t4_a_sentence_length_sub_label_wraps_and_ellipsizes(tmp_path):
     assert subs[0] and not subs[0].endswith("…")  # broke on a word, not mid-word
     assert subs[1].endswith("…")
     assert _LONG_NEED.startswith(html.unescape(subs[0]))
-    assert _LONG_NEED in text  # the whole need still reads, via <title>/summary
+    assert _LONG_NEED in text  # the whole need still reads, via its summary
+
+
+def test_t4_a_truncated_block_keeps_the_whole_need_in_its_summary(tmp_path):
+    """T4's reveal for a truncated drill sub-label: the block whose sub-label
+    ends in an ellipsis carries the whole need, unescaped, in its summary
+    attribute (the detail panel's source), and the page's detail data carries
+    it too.
+
+    Implements: TC-124
+    """
+    make_repo(tmp_path)
+    _spine_with_a_long_need(tmp_path)
+    assert gen(tmp_path).returncode == 0
+    page = html_of(tmp_path)
+    block = next(
+        b for b in _BLOCK_RE.findall(page) if 'data-node="SN-001"' in b and "…" in b
+    )
+    summary = re.search(r'data-summary="([^"]*)"', block)
+    assert summary and html.unescape(summary.group(1)) == _LONG_NEED, block[:300]
+    detail = _need_details(page)["SN-001"]
+    assert _LONG_NEED in {html.unescape(detail[k] or "") for k in ("title", "body")}, (
+        detail
+    )
 
 
 def test_t4_a_short_sub_label_keeps_the_two_line_grid(tmp_path):

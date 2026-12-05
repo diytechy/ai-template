@@ -211,6 +211,7 @@ def test_knowledge_graph_collapses_above_type_threshold(tmp_path):
 
 
 def test_knowledge_graph_stays_flat_at_or_below_type_threshold(tmp_path):
+    """Implements: TC-102"""
     # <= 3 OKF types -> know_view returns None and the flat concept graph renders
     # (byte-identical path), exactly as when_view keeps the flat DAG below its
     # thresholds. The tiering is earned by scale, so a small bundle stays legible flat.
@@ -271,6 +272,21 @@ def test_process_tab_renders_three_panels_from_live_data(tmp_path):
     # still fully offline with the new tab present
     low = text.lower()
     assert "http://" not in low and "https://" not in low
+
+
+def test_the_process_tab_is_self_contained_with_relative_link_outs(tmp_path):
+    """Implements: TC-051"""
+    # The tab fetches nothing: no remote resource, no external script or
+    # stylesheet; its link-outs to the process masters are relative paths.
+    with_stage(tmp_path, "DevStg-Tests")
+    assert gen(tmp_path).returncode == 0
+    section = html_of(tmp_path).split('id="process"', 1)[1].split("</section>", 1)[0]
+    low = section.lower()
+    assert "http://" not in low and "https://" not in low
+    assert not re.search(r"<script[^>]*\ssrc=", low)
+    assert not re.search(r"<link[^>]*stylesheet", low)
+    hrefs = re.findall(r'href="([^"#]+)"', section)
+    assert hrefs and all(not h.startswith(("/", "//")) for h in hrefs), hrefs
 
 
 def test_process_current_stage_highlight_follows_docs_stage(tmp_path):

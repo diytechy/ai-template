@@ -25,6 +25,7 @@ from conftest import KIT, ROOT, load_script, make_minimal_project, record_ids, r
 from test_dogfood_sync import TOML_REGISTRIES, _toml_keys, registry_key_drift
 
 CARRIER = load_script("spine_carrier")
+RULES = load_script("frame_rules")
 MIGRATE = load_script("migrate_carrier")
 TRACE = load_script("trace")
 import kitlib.spine as SPINE  # noqa: E402  (after the load above puts scripts/ on the path)
@@ -283,6 +284,39 @@ def test_a_needs_file_with_no_stakeholder_table_produces_none_of_these(scaffold)
     proc = _run(scaffold, "--strict-integrity", bump=False)
     assert _stakeholder_lines(proc.stdout) == [], proc.stdout
     assert proc.returncode == 0, proc.stdout
+
+
+_STK = {
+    "STK-ID": "STK-01",
+    "Name": "Operator",
+    "Description": "Holds acceptance authority.",
+    "Status": "Accepted",
+}
+
+
+def test_a_stakeholder_reference_cell_splits_on_semicolons_only():
+    """`;` is the one separator: `STK-01;STK-09` is two entries and fails on
+    the undeclared one alone, while a comma joins nothing, so `STK-01,STK-01`
+    is one entry naming no declared stakeholder."""
+    needs = [{"id": "SN-001", "stakeholder_refs": "STK-01;STK-09"}]
+    failures, _advisories = RULES.stakeholder_findings(needs, [_STK], [])
+    assert len(failures) == 1 and "STK-09" in failures[0], failures
+    comma = [{"id": "SN-001", "stakeholder_refs": "STK-01,STK-01"}]
+    failures, _advisories = RULES.stakeholder_findings(comma, [_STK], [])
+    assert len(failures) == 1 and "STK-01,STK-01" in failures[0], failures
+
+
+def test_stakeholder_rows_load_by_their_own_id_column_apart_from_the_needs():
+    """The live needs file holds both tiers: its stakeholder rows read as
+    stakeholders alone, and none of them is read as a need."""
+    path = ROOT / NEEDS_REL
+    stks = CARRIER.load(path, "STK-ID", keep_examples=False)
+    needs = CARRIER.load_needs(path)
+    assert stks and all(r["STK-ID"].startswith("STK-") for r in stks), stks
+    assert all(
+        set(r) <= {"STK-ID", "Name", "Description", "Party", "Status"} for r in stks
+    )
+    assert not [n for n in needs if str(n.get("id", "")).startswith("STK-")]
 
 
 def test_the_stakeholder_tier_rides_its_own_table_and_columns():

@@ -492,6 +492,19 @@ def test_u3_every_weight_value_resolves_to_a_declared_token(tmp_path):
             assert not unknown, (label, prop, unknown)
 
 
+def test_u3_the_declared_weight_tokens_are_exactly_the_role_scales():
+    """U3: the stylesheet declares exactly the stroke-width, opacity and
+    corner-radius tokens the role scales name, thirteen in all, so a token added
+    or retired without its role changes this count.
+
+    Implements: TC-115
+    """
+    gt = load_script("gen_trajectory")
+    declared = set(re.findall(r"(--[wor]-[a-z]+)\s*:", gt.HTML_TEMPLATE.template))
+    assert declared == {t for tokens in WEIGHT_TOKENS.values() for t in tokens}
+    assert len(declared) == 13, sorted(declared)
+
+
 def test_u3_svg_corner_radii_match_the_declared_scale(tmp_path):
     """U3 core, the SVG half (WI-310): `rx` is a presentation attribute and
     cannot read a CSS custom property portably, so `SVG_RX` is its declaration

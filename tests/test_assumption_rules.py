@@ -1014,6 +1014,14 @@ def test_a_drafted_stakeholder_is_not_read(rules):
     assert _gap(rules, GAP_SRS, GAP_DAS, stks) == []
 
 
+def test_a_founded_stakeholder_is_read_as_an_accepted_one(rules):
+    """`Founded` reads above `Accepted` on the one ladder: an agreed
+    stakeholder at that rung brings its need into scope too."""
+    stks = [_stk("STK-01", "EXT-001", "Founded")] + REACH_STKS[1:]
+    advisories = _gap(rules, GAP_SRS, GAP_DAS, stks)
+    assert len(advisories) == 1 and _named(advisories, "SN-001", "STK-01"), advisories
+
+
 def test_a_stakeholder_with_no_party_produces_nothing(rules):
     srs = [_citing("SR-001", "SN-003", **{"Boundary-Refs": "B-05"})]
     assert _gap(rules, srs, GAP_DAS, needs=[REACH_NEEDS[2]]) == []
