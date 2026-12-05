@@ -8,35 +8,53 @@ reading before starting.
 **Where the drill stands.** Waves A and B are merged, and WI-1036 and
 WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 to F-7 (WI-1021 to WI-1027) are merged and
-closed, with the rows beside them (through WI-1108); F-8 (WI-1028) is three
-slices merged of five, slice 4 building. The interface checks (coverage, repeat, the
+closed, with the rows beside them (through WI-1109); F-8 (WI-1028) is four
+slices merged of five, slice 5 building. The interface checks (coverage, repeat, the
 hand-over, the stale cell, the crossing `call` form, the role tags, the
 discharge rule) fail `--strict` on trunk, and the no-code check refuses a
-code token a commit adds to requirement or architecture text. Twenty-five
-adjudication sittings have run (the twenty-fifth, WI-1108, fourteenth
-session). Five spine rows drift, owed to F-8's slice 4 (LLR-185, LLR-197,
-LLR-206, TC-180, TC-193); none is `Drafted`; IF-312 and CMP-006 to
+code token a commit adds to requirement or architecture text. Twenty-six
+adjudication sittings have run (the twenty-sixth, WI-1109, fourteenth
+session). No spine row drifts or is `Drafted`; IF-312 and CMP-006 to
 CMP-009 drift off-spine, which no sitting is shown.
 Thirteenth session: F-5 closed (slice 5), WI-1100, WI-1102 and F-6
 (WI-1026) built and merged, F-8 (WI-1028) slices 1 and 2 merged and slice 3
 built; the twenty-first to twenty-fourth sittings run and closed; the
 operator signed SN-026 and ruled F-6's roles (§3.6, tags only); plans now
 come from the Antigravity CLI (§6). Fourteenth session: F-8 slice 3
-reviewed, merged and sat (WI-1108); slice 4 building. **Start at §0.**
+and slice 4 reviewed, merged and sat (WI-1108, WI-1109); slice 5
+building. **Start at §0.**
 
 ## 0. Resume here (2026-12-05, fourteenth session)
 
-**Fourteenth session (2026-12-05), where it stands.** F-8 slice 3
-reviewed, merged and sat; **slice 4 building** (a Claude builder launched
-at `494d57a95`, brief `D:/rt1028/s4/brief.md`, record to be
-`docs/plans/WI-1028/slice-4.md`; check `git log` in the worktree and
-`ListAgents` before relaunching). Its scope: the plan's 37 slice-4 LLRs
-plus the twenty-fifth sitting's five returns (LLR-185, LLR-197, LLR-206,
-TC-180, TC-193; the coordinator's ruling: F-8's own rows, as slice 2 took
-the twenty-third sitting's). **Next:** its held rows ruled, review (Sol in
-two halves, Neon low), merge, smoke, its sitting; then slice 5 (its brief
-follows `brief-1028-s4.md` in the fourteenth session's scratchpad), then
-step 2 below.
+**Fourteenth session (2026-12-05), where it stands.** F-8 slices 3 and 4
+reviewed, merged and sat; **slice 5 building, phase A** (a Claude builder
+launched at `ba9257961`, brief `D:/rt1028/s5/brief.md`, record to be
+`docs/plans/WI-1028/slice-5.md`; check `git log` in the worktree and
+`ListAgents` before relaunching). Phase A is the last 46 design rows and
+the record, then a stop for the coordinator to rule its held rows; phase B
+is the close of WI-1028 (Deliverable across all five slices, the spec's
+move, the log fragment), launched by a message to the same builder or, if
+it is gone, by a fresh one from the brief's "Phase B". **Next:** rule the
+held rows, phase B, review (Sol in two halves, Neon low; the checks follow
+`checks-1028s4.md` in the fourteenth session's scratchpad), merge, smoke,
+its sitting, then narrow WI-1018 on trunk to what the Deliverable leaves
+(Done-when 6), and step 2 below.
+- **Slice 4** (37 design rows and the twenty-fifth sitting's five
+  returns): the builder held seven rows whose clauses the code does not
+  do; the coordinator ruled each to the code (record section 13: LLR-051,
+  LLR-086, LLR-099, LLR-110, LLR-119, LLR-216 with SR-189's acceptance
+  narrowed, LLR-220; and LLR-214 and LLR-227's agreed stakeholders).
+  Review round 1: five MINORs (four cases' `parameters` still naming code,
+  TC-088's stray width test, TC-102's three-type boundary, TC-104's role
+  test, TC-218's scope), fixed `6a72bd1f4`; round 2 both APPROVE.
+  **Merged** `4e8b703ff` (regen `52f973a06`; smoke `4335 passed, 3
+  skipped`). Found, not fixed (slice-4.md section 11): a How-SW module set
+  of 4 to 10 that no component contains stays flat, which SR-054 does not
+  excuse (a later code row).
+- **The twenty-sixth sitting, WI-1109** (filed `a8a6e0a2e`, 73 tokens,
+  178,887 characters, Neon high 6 minutes): all 73 blessed (23 CLARITY, 50
+  MEANING+BLESS), re-accepted `586dd6039` (seq 226). Closed `ba9257961`.
+  No spine row drifts or is `Drafted`.
 - **Slice 3 reviewed:** round 1 over `76037cb76..3b889b793`, Sol (code
   half with the record appended; registries half with the 22 cited SRs)
   and Neon low (516K bundle, 1200 s timeout; it answered): one finding
@@ -2397,3 +2415,9 @@ Append one line per step taken: the item, what happened, the commit.
   (regen `7c4dc8a14`, smoke `4317 passed, 3 skipped`); the twenty-fifth
   sitting WI-1108: 60 re-accepted `f9aed7f12`, 5 MEANING owed to slice 4,
   closed `494d57a95`; slice 4 building from `494d57a95`.
+- 2026-12-05 (fourteenth session, later): F-8 slice 4 ruled (seven held
+  rows to the code), reviewed (round 1 five MINORs fixed `6a72bd1f4`,
+  round 2 both APPROVE), merged `4e8b703ff` (regen `52f973a06`, smoke
+  `4335 passed, 3 skipped`); the twenty-sixth sitting WI-1109 all 73
+  blessed `586dd6039`, closed `ba9257961`; slice 5 building from
+  `ba9257961`.
