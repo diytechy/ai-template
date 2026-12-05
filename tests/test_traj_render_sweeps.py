@@ -13,7 +13,9 @@ by construction cannot do.
 """
 
 import collections
+import importlib
 import re
+from pathlib import Path
 
 from conftest import load_script
 from traj_fixtures import (
@@ -430,6 +432,49 @@ def test_a3_every_painted_vocabulary_member_is_explained_in_words(tmp_path):
     )
 
 
+def _hex_members(value):
+    """Every hex string reachable inside a constant, nested collections included."""
+    if isinstance(value, str):
+        return {value.lower()} if re.fullmatch(r"#[0-9a-fA-F]{3,8}", value) else set()
+    if isinstance(value, dict):
+        return _hex_members(list(value.values()))
+    if isinstance(value, (tuple, list, set, frozenset)):
+        return set().union(*map(_hex_members, value))
+    return set()
+
+
+def _declared_fill_vocabularies(gt):
+    """The member sets of every UPPERCASE module-level hex collection any module
+    of the rendering package declares, less the classified control inks."""
+    found = set()
+    for path in sorted((Path(gt.__file__).parent / "rendering").glob("traj_*.py")):
+        module = importlib.import_module("rendering." + path.stem)
+        for name in [n for n in dir(module) if n.isupper()]:
+            if A4_HEX_CONSTANT_ROLES.get(name) == "control-ink":
+                continue
+            members = _hex_members(getattr(module, name))
+            if members:
+                found.add(frozenset(members))
+    return found
+
+
+def test_a3_the_painted_vocabulary_sweep_covers_every_declared_fill_vocabulary():
+    """A3's enumeration is closed: the vocabularies the painted-member sweep
+    walks are exactly the colour vocabularies the rendering package declares,
+    reflected from every one of its modules (not only the names the generator
+    re-exports), so a new vocabulary enters the sweep by existing rather than by
+    being remembered in a hand list.
+
+    Implements: TC-118
+    """
+    gt = load_script("gen_trajectory")
+    swept = {
+        frozenset(h.lower() for h in members.values())
+        for members in _palette_vocabularies(gt).values()
+    }
+    assert _declared_fill_vocabularies(gt) == swept
+
+
 def test_a3_icicle_tier_legend_swatches_are_the_painted_tier_palette(tmp_path):
     """The defect this WI found on first measurement (the method's rule 1,
     again): the What-tab tier legend HARDCODED its four swatches, and its TC
@@ -501,6 +546,21 @@ def test_a3_js_detail_maps_mirror_the_declared_palettes(tmp_path):
                     )
                 )
         assert seen >= 2, "vacuous — {} emitted no detail colour maps".format(label)
+
+
+def test_a3_the_page_template_holds_no_copy_of_the_detail_badge_maps():
+    """A3, the JS half's source: the detail-badge colour maps are substituted
+    from the declared palettes when the page is written, so the page template
+    declares each map with no colour of its own. A hand copy that happens to
+    equal the palettes today passes every rendered check; this is what refuses it.
+
+    Implements: TC-118
+    """
+    template = load_script("gen_trajectory").HTML_TEMPLATE.template
+    maps = re.findall(r"const (tierColor|statusColor) = ([^;]*);", template)
+    assert sorted(name for name, _ in maps) == ["statusColor", "tierColor"], maps
+    for name, body in maps:
+        assert not re.search(r"#[0-9a-fA-F]{3,8}", body), (name, body)
 
 
 def test_a3_css_status_tokens_mirror_status_fill(tmp_path):

@@ -41,6 +41,7 @@ from traj_fixtures import (
     make_repo,
     tiered_repo,
     write_frame,
+    FRAME,
 )
 
 
@@ -543,6 +544,75 @@ def test_context_view_renders_the_declared_frame(tmp_path):
     assert html_of(tmp_path) == first  # deterministic -> --check stays stable
 
 
+_CTX_LONG_NAME = "Downstream adopter of the delivered package, at scale"
+
+
+def _ctx_rect(svg, cls, node):
+    """`(x, y, width, height)` of the card `<g class=cls data-node=node>`."""
+    found = re.search(
+        r'<g class="{}" data-node="{}">.*?<rect x="([\d.]+)" y="([\d.]+)" '
+        r'width="([\d.]+)" height="([\d.]+)"'.format(cls, node),
+        svg,
+    )
+    return tuple(float(v) for v in found.groups())
+
+
+def _ctx_wire_y(svg, edge):
+    found = re.search(
+        r'data-edge="{}">.*?<path class="ctxwire" d="M[\d.]+,([\d.]+) L'.format(edge),
+        svg,
+    )
+    return float(found.group(1))
+
+
+def _ctx_parts(root):
+    """The context diagram's SVG and the markup after it (its tables)."""
+    sw = sw_section(root)
+    start = sw.index('<svg class="ctxsvg"')
+    end = sw.index("</svg>", start)
+    return sw[start:end], sw[end:]
+
+
+def test_the_context_view_spans_a_partys_card_over_its_lanes_and_tables_every_cell(
+    tmp_path,
+):
+    """Implements: TC-196"""
+    make_repo(tmp_path)
+    write_arch_src(tmp_path)
+    write_frame(
+        tmp_path, FRAME.replace('"Downstream adopter"', '"%s"' % _CTX_LONG_NAME)
+    )
+    assert gen(tmp_path).returncode == 0
+    svg, tables = _ctx_parts(tmp_path)
+    # Self-contained: every marker the diagram references is defined inside it.
+    for ref in set(re.findall(r"url\(#([\w-]+)\)", svg)):
+        assert 'id="{}"'.format(ref) in svg, ref
+    # One lane per crossing; the party holding both keeps ONE card spanning them.
+    y1, y2 = _ctx_wire_y(svg, "B-01"), _ctx_wire_y(svg, "B-02")
+    assert y1 != y2
+    x, y, w, h = _ctx_rect(svg, "ctxent", "EXT-001")
+    assert svg.count('data-node="EXT-001"') == 1
+    assert y < min(y1, y2) and y + h > max(y1, y2)
+    # The system opposite the parties; the relationship bowed clear of it, to
+    # the parties' far side, carrying no interface vocabulary.
+    assert _ctx_rect(svg, "ctxsys", "system")[0] > x + w
+    rel = re.search(r'<g class="ctxrel" data-edge="REL-001">.*?</g>', svg).group(0)
+    assert float(re.search(r" Q([\d.]+),", rel).group(1)) < x
+    assert "IF-" not in rel
+    # The card truncates the long name; the three tables carry every cell whole.
+    assert re.search(r'class="ctxname"[^>]*>([^<]*)<', svg).group(1) != _CTX_LONG_NAME
+    for cell in (
+        _CTX_LONG_NAME,
+        "The team that adopts the package.",
+        "A source this project vendors from.",
+        "the delivered package",
+        "adopter feedback",
+        "hands-off",
+        "a flow this system is not a party to",
+    ):
+        assert cell in tables, cell
+
+
 def test_context_view_states_an_untied_external_endpoint_with_its_reason(tmp_path):
     """Implements: TC-196"""
     # The adjudicated absences (WI-455 slice 2) are part of the boundary record:
@@ -860,7 +930,7 @@ def test_wi272_status_is_carried_through_the_tiered_drill_too(tmp_path):
 
 
 def test_when_view_tiers_by_phase_above_threshold(tmp_path):
-    """Implements: TC-052"""
+    """Implements: TC-052, TC-057"""
     # > 3 phases -> the When view starts at a layer of 4 phase blocks, each a
     # descend container carrying the per-phase color accent; the count is surfaced.
     tiered_repo(tmp_path, TIER_UNION_WIS)
@@ -931,6 +1001,7 @@ def test_when_view_workstream_tier_when_phases_flat(tmp_path):
 
 
 def test_when_view_below_thresholds_returns_none_flat_dag(tmp_path):
+    """Implements: TC-057"""
     # <= 3 phases and <= 3 workstreams -> when_view returns None, so the caller keeps
     # the flat SVG DAG (the tiering is earned by scale). The rendered dashboard shows
     # the flat DAG with no drill layers.
@@ -980,6 +1051,7 @@ def test_wi296_interaction_copy_matches_the_emitter_that_actually_ran(tmp_path):
 
 
 def test_when_view_is_deterministic_and_check_stable(tmp_path):
+    """Implements: TC-057"""
     # Sorted inputs, no clocks -> a re-render is byte-identical and --check passes.
     tiered_repo(tmp_path, TIER_UNION_WIS)
     assert gen(tmp_path).returncode == 0
@@ -1108,6 +1180,52 @@ def test_persistent_hover_highlight_keyed_to_last_node(tmp_path):
     assert gen(tmp_path).returncode == 0
     view = html_of(tmp_path)
     assert re.search(r'class="block[^"]*"[^>]*data-node="', view)  # blocks are keyed
+
+
+def test_the_polished_decomposition_page_is_self_contained(tmp_path):
+    """Implements: TC-057"""
+    # The polish adds no fetch: the tiered page references no remote resource
+    # and loads no script or stylesheet from outside the file.
+    tiered_repo(tmp_path, TIER_UNION_WIS)
+    assert gen(tmp_path).returncode == 0
+    view = html_of(tmp_path)
+    assert 'class="cedge"' in view and "data-hl" in view  # the polish rendered
+    low = view.lower()
+    assert "http://" not in low and "https://" not in low
+    assert not re.search(r"<script[^>]*\ssrc=", low)
+    assert not re.search(r"<link[^>]*stylesheet", low)
+
+
+def test_the_freshness_check_trips_on_a_stale_polished_page(tmp_path):
+    """Implements: TC-057"""
+    # The polish leaves the freshness check as it was: a hand-edited arrow in
+    # the committed page reads as stale output, and the check fails on it.
+    tiered_repo(tmp_path, TIER_UNION_WIS)
+    assert gen(tmp_path).returncode == 0
+    out = tmp_path / "PROJECT_STATE.html"
+    out.write_text(
+        out.read_text(encoding="utf-8").replace('class="cedge"', 'class="cedge x"', 1),
+        encoding="utf-8",
+        newline="",
+    )
+    stale = gen(tmp_path, "--check")
+    assert stale.returncode == 1, stale.stdout + stale.stderr
+    assert "STALE" in stale.stderr
+
+
+def test_a_repo_below_the_tiering_thresholds_renders_byte_identically_without_polish(
+    tmp_path,
+):
+    """Implements: TC-057"""
+    # A repository with no tiered decomposition to draw gets none of the polish:
+    # its page is byte for byte the stored golden, and carries no containment
+    # arrow, no persistent-highlight style and no descend container.
+    make_repo(tmp_path)
+    assert gen(tmp_path).returncode == 0
+    page = (tmp_path / "PROJECT_STATE.html").read_bytes()
+    for mark in (b'class="cedge"', b".block.hl", b"data-descend="):
+        assert mark not in page, mark
+    assert page == _GOLDEN_PAGE.read_bytes()
 
 
 def test_drill_overviews_trace_one_nodes_incoming_and_outgoing_edges(tmp_path):
@@ -1568,6 +1686,65 @@ def test_t7_shrink_floor_keeps_labels_legible(tmp_path):
         # Whole-pixel rounding may add less than one pixel of width. Removing
         # that pixel must cross the floor, so fixed natural widths cannot pass.
         assert min(float(size) * (floor - 1) / natural for size in tokens.values()) < 9
+
+
+def test_t7_node_type_tokens_are_the_one_declared_type_table(tmp_path):
+    """The node type tokens the page emits are the one declared type table,
+    headlines included: 12 px labels, 10.5 px sub-labels and 13 px headlines.
+
+    Implements: TC-121
+    """
+    gt = load_script("gen_trajectory")
+    make_repo(tmp_path)
+    _spine_with_sns(tmp_path, 8)
+    assert gen(tmp_path).returncode == 0
+    emitted = {
+        k: float(v) for k, v in re.findall(r"--(n\w+):([\d.]+)px", html_of(tmp_path))
+    }
+    assert emitted == {k: float(v) for k, v in gt.NODE_TYPE_PX.items()}
+    assert emitted == {"nlabel": 12, "nsub": 10.5, "nhead": 13}
+
+
+_HSCROLL_REGION = re.compile(r'class="(?:view|tablescroll)"')
+_CUE_LEAD = re.compile(r'<p class="scrollcue"[^>]*>[^<]+</p>\s*\Z')
+
+
+def _enclosing_scroll_region(markup, at):
+    """The offset of the innermost horizontal-scroll region `<div>` still open
+    at `at`, or None when no such region encloses it."""
+    stack = []
+    for tag in re.finditer(r"<div\b([^>]*)>|</div>", markup[:at]):
+        if tag.group(1) is None:
+            stack = stack[:-1]
+        else:
+            stack.append((tag.start(), tag.group(1)))
+    regions = [start for start, attrs in stack if _HSCROLL_REGION.search(attrs)]
+    return regions[-1] if regions else None
+
+
+def test_t7_every_svg_scrolls_in_a_region_led_by_the_scroll_cue(tmp_path):
+    """T7's remainder: a view wider than its container at its minimum width
+    scrolls horizontally with its cue. Across every emitter document, each
+    emitted svg sits inside a region the stylesheet lets scroll, that region is
+    led directly by the scroll cue, and the page reveals the cue when the region
+    actually overflows.
+
+    Implements: TC-121
+    """
+    swept = 0
+    for label, page in _every_emitter_document(tmp_path):
+        assert ".view { overflow:auto;" in page, label
+        assert ".tablescroll { overflow:auto; }" in page, label
+        assert ".scrollcue.cued { display:block; }" in page, label
+        assert "cue.classList.toggle('cued', over)" in page, label
+        markup = re.sub(r"<script\b.*?</script>", "", page, flags=re.S)
+        for svg in re.finditer(r"<svg\s", markup):
+            region = _enclosing_scroll_region(markup, svg.start())
+            assert region is not None, (label, markup[svg.start() : svg.start() + 120])
+            lead = markup[max(0, region - 300) : region]
+            assert _CUE_LEAD.search(lead), (label, lead[-160:])
+            swept += 1
+    assert swept, "vacuous - no svg emitted anywhere in the sweep"
 
 
 # --- WI-318 / SR-054 T4: no label ink outside the block it belongs to ---------
