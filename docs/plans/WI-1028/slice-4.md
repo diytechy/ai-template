@@ -43,6 +43,7 @@ coordinator's rulings were followed:
    whose text must state it is amended (section 12).
 2. **Seven rows hold a clause the code does not do** (section 8): LLR-051,
    LLR-086, LLR-099, LLR-110, LLR-119, LLR-216 and LLR-220. The plan named none.
+   The coordinator ruled on all seven on 2026-12-05 (section 13).
 3. **The plan's samples for LLR-043, LLR-102 and LLR-224** (section 3.3)
    are close to what landed, but each landed text was written from its
    accepted text and the code, keeping the accepted wording wherever the
@@ -1346,6 +1347,10 @@ repository: `D:/rt1028/s4/audit/LLR-NNN.draft.json`, `.test.py`,
 3's did. Each proposal below is a meaning change the sitting would judge, or a
 code change; the call is the coordinator's or the operator's.
 
+*Ruled 2026-12-05: each row is now corrected to the code (LLR-086 to option
+(a), LLR-110 to "Thirteen"), its drafted tests landed; section 13. The
+entries below are the evidence as it stood when the rows were held.*
+
 In brief:
 
 | Row | The clause | What the code does | Proposed |
@@ -1750,7 +1755,8 @@ over the last tree.
    applying one is a text edit, the tests already drafted, and the cases that
    follow (TC-051, TC-088, TC-102, TC-115, TC-124, TC-215 and TC-218 as each
    ruling reaches them). LLR-216's stale vacuity is SR-189's acceptance
-   wording too, so its ruling may reach the parent.
+   wording too, so its ruling may reach the parent. *Ruled 2026-12-05 and
+   applied (section 13).*
 2. **"Accepted" read as the acceptance family, kept verbatim, not held.**
    LLR-214 ("reads only Accepted stakeholder rows") and LLR-227 ("the parties
    of its Accepted stakeholders"): the code reads a stakeholder that is
@@ -1758,7 +1764,8 @@ over the last tree.
    says so, and SR-195 defines an agreed stakeholder as either). The clause's
    point, that a Drafted stakeholder is not read, holds. If the sitting reads
    "Accepted" as that one status, both rows return; the new LLR-227 test
-   already drives the Founded case.
+   already drives the Founded case. *Ruled 2026-12-05: both corrected to
+   "agreed" (Accepted or Founded), section 13.8.*
 3. **Readings kept, a sitting may raise:**
    - LLR-226's "its one reader is the reach check": besides its declaration
      and the carrier's maps, the mediation rule reads the cell to validate it;
@@ -1788,6 +1795,8 @@ over the last tree.
    clip, each one home in the same module) that neither the row nor the case
    states, the row's NOT CLAIMED leaving room for them. Reported, not deleted
    or untagged: stating them in TC-193 would make the case exceed its row.
+   *Ruled 2026-12-05: untagged and split out of TC-193's evidence, section
+   13.9.*
 5. **Cases that state more than their rows, before this slice:** TC-045's
    "selecting the codex agent populates its skills directory" (SR-112's, not
    LLR-043's; kept, its test tagged); TC-057's expected "the widest member
@@ -1812,8 +1821,22 @@ over the last tree.
     design row moved an accepted cell while its Hat-Refs stayed put; this
     slice's rewrites keep each row's substance, so its perspective record
     stands.
+11. **How-SW below the right-sizing bound, with no component (ruling 3).** A
+    How-SW module set of 4 to 10 modules that no component contains stays
+    flat: the How-SW view start-collapses only on containment (LLR-099 now
+    says so), and the right-sizing rule asks for components only above ten
+    (LLR-049). SR-054's "every view whose element count exceeds the declared
+    threshold starts collapsed" does not excuse that band. Found, not fixed:
+    for a later code row.
+12. **TC-088's evidence names a test of another row's clause.**
+    `test_tier_column_honors_declared_width_bound` drives the tier column's
+    width bound (LLR-057's, under TC-057), no clause of LLR-086; TC-088's old
+    method named it as "top-width-bound cases". Left tagged: not ruled here.
 
 ## 12. Rows amended, acts owed, and the sitting's size
+
+*As at `b86ccce0a`, before the coordinator's rulings; section 13.11 gives
+the list and the size now.*
 
 - **Amended, `Accepted`, now drifting** (text only; the evidence cells the tags
   regenerate are traced and owe nothing):
@@ -1853,3 +1876,301 @@ and amended with the cases their rulings reach (TC-051, TC-088, TC-102,
 TC-115, TC-124, TC-215 and TC-218, TC-215 already in this sitting), would add
 about 27K at this sitting's 2.1K an entry.
 <!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 33 design rows and 26 cases>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="b86ccce0a" -->
+
+## 13. The coordinator's rulings (2026-12-05)
+
+Given on sections 8 and 11 over `b805b6051`; applied in `905f1359a`. **Each
+corrected row below is a MEANING change the sitting judges**, said per row, and
+so is SR-189's acceptance. Each amended row went before its audit whole again:
+every clause of title, detail and rationale is tied to a test its verifying
+case names; every new or newly tagged test is red by a one-line breakage
+(section 13.10); every case whose text must state a clause is amended, its code
+names scrubbed. No kit source changed. SN-044's acceptance ("A need naming no
+stakeholder, or one that is not declared, is reported") already agrees with
+ruling 6, so no need is touched.
+
+In each table the left column quotes the accepted clause; "kept verbatim" and
+"kept, X now Y" read as in sections 2 to 6; **bold** marks the ruled change.
+Every new cell was scanned by the no-code rule as its tier (no token) and by
+the hand scan of section 1.
+
+### 13.1 LLR-051: to the code (ruling 1)
+
+**LLR-051** (SR-168; TC-051) — amended: detail, rationale (new); TC-051
+amended: method, expected. **MEANING: panel 2 is the station-cycle panel and
+panel 3 slices -> phase -> the checks, as they ship; the restatement bound
+moves to the rationale as design intent.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Process reference tab" | unchanged | — |
+| "Renders the Process tab as a fully self-contained conditional panel" | kept verbatim | **new** `tests/test_traj_panels.py::test_the_process_tab_is_self_contained_with_relative_link_outs` (no remote resource, script or stylesheet; relative link-outs); `::test_process_tab_omitted_and_byte_identical_without_stage` (conditional) |
+| "registered in build_html (the Knowledge-tab pattern: nav button + section id=process)" | kept, "the state view's page assembly" | `::test_process_tab_renders_three_panels_from_live_data` |
+| "(1) the artifact-lifecycle x stage panel derived from the live registries + docs/stage (current-stage highlight; per-tier counts from the spine)" | kept verbatim | `::test_process_tab_renders_three_panels_from_live_data`, `::test_process_current_stage_highlight_follows_docs_stage` |
+| "(2) the resume-loop panel (the managed agent_loop flow with its escalation edges)" | **"(2) the station-cycle panel"** | `::test_process_tab_renders_three_panels_from_live_data` (the station cycle present; the resume loop and its paging edge absent) |
+| "(3) the slices -> phase -> stage panel derived from the WI registry (docs/work/)" | **"(3) the slices -> phase -> the checks panel derived from the WI registry (docs/work/)"** | the same test (the panel's title), `::test_process_wi_counts_join_work_items` |
+| "links out to the process masters wherever a canonical home exists" | kept verbatim | `::test_process_link_outs_prefer_the_scaffolded_docs`, `::test_meta_process_tab_smoke` |
+| "(bounded in-view restatement only where no single doc states the relationship)" | **moved, not cut, to the new rationale**: "Design intent for the tab's prose: bounded in-view restatement only where no single doc states the relationship; wherever one does, the tab links out to it instead." | (design intent: an authoring rule for the panel's prose, which no test reads) |
+| "sorted inputs, no clocks" | kept verbatim | `::test_process_tab_is_byte_deterministic_and_check_stable` |
+| "a data-less repo renders byte-identically" | kept verbatim | `::test_process_tab_omitted_and_byte_identical_without_stage` |
+| "--check unchanged (the trajectory-map step)" | kept, "the freshness check unchanged" | `::test_process_tab_is_byte_deterministic_and_check_stable` (passes fresh, trips stale) |
+| "Process-doc link-outs resolve" | kept verbatim | `::test_process_link_outs_prefer_the_scaffolded_docs` |
+| "the tab is part of the generated project-state view, an output of the kit in operation read by the person (EXT-006) across B-09" | kept verbatim | (the row's place in the frame, the crossing it rides) |
+
+*Row rule 3:* SR-168 asks the state view to show progress and next work; the
+panels the tab carries are the design's, and the row now names the ones that
+ship. *TC-051 within LLR-051:* its method now states the two panels, the
+self-contained check and the freshness check (its `--check` scrubbed); its
+expected adds "self-contained".
+
+### 13.2 LLR-086: option (a) (ruling 2)
+
+**LLR-086** (SR-169; TC-088) — amended: detail; TC-088 amended: method,
+expected. **MEANING: the render states the declared top-view bound; the
+right-sizing rule (LLR-049's) enforces it.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Tiered How-SW hierarchy" | unchanged | — |
+| "Tiers component containment to modules" | kept verbatim | **landed** `tests/test_traj_views.py::test_each_component_block_descends_to_the_modules_it_contains` (each component's layer holds exactly its modules); `::test_how_sw_collapses_above_component_threshold` |
+| "and bounds the visible top level by TOP_VIEW_MAX" | **"and states the declared top-view bound on the visible top level; the right-sizing rule (LLR-049's) enforces that bound"** | **new** `::test_the_how_sw_top_view_states_the_declared_bound` (the caption carries the declared bound's value); the enforcing half is LLR-049's, driven under TC-049 (`tests/test_trajectory_arch.py::test_top_view_over_bound_warns_plain_fails_strict`), which a case of this row's does not claim |
+| "Uncontained inventories retain the flat view." | kept verbatim | `::test_no_cmp_renders_flat_view_byte_identical` |
+
+*Row rule 3:* within SR-169 the top view's bound is the seam graph's legibility
+floor; stating it on the view and enforcing it in the sibling rule asks nothing
+more of SR-169. *TC-088 within LLR-086:* its method ("Run component-to-module
+How-SW tier and top-width-bound cases") now states the descent, the caption
+and the flat view; its expected drops "bounded component tiers" for "the top
+view stating the declared bound". TC-088's evidence still names
+`test_tier_column_honors_declared_width_bound`, a test of the tier column's
+width bound (LLR-057's); it drives no clause of this row and is left tagged
+(not ruled here; section 11, item 12).
+
+### 13.3 LLR-099: to the code (ruling 3)
+
+**LLR-099** (SR-054; TC-102) — amended: detail; TC-102 amended: method,
+expected. **MEANING: How-SW start-collapses when a component layer contains
+modules, not above a count; a module set no component contains stays flat.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title | unchanged | — |
+| "a view whose scale EARNS tiering — a bundle spanning more than 3 OKF types" ... "(the LLR-052 '>3' rule)" ... "renders START-COLLAPSED as the shared type-tiered drill, one block per type or container, rather than a flat wall of nodes" | kept verbatim | `tests/test_traj_panels.py::test_knowledge_graph_collapses_above_type_threshold` |
+| "a module set above the component threshold" | **"or a How-SW module set a component layer contains"** | **newly tagged** `tests/test_traj_views.py::test_how_sw_containerizes_when_components_contain_modules` (two top-level components collapse); `::test_how_sw_collapses_above_component_threshold` (four) |
+| "at or below the threshold it stays flat" | **"a bundle of at most 3 types, a spine of at most 3 SNs, or a module set no component contains stays flat"** | **newly tagged** `tests/test_traj_panels.py::test_knowledge_graph_stays_flat_at_or_below_type_threshold`; `tests/test_traj_views.py::test_t2_small_spine_keeps_the_flat_icicle`; **newly tagged** `::test_no_cmp_renders_flat_view_byte_identical` |
+| (the What icicle's threshold, implicit in "the threshold") | made explicit: "or a spine of more than 3 SNs" in the '>3' clause | `::test_t2_what_icicle_starts_collapsed_above_the_sn_threshold` |
+| "Covers the Knowledge, How-SW and landing What views; the What icicle start-collapses to one block per SN with descend-on-click" | kept verbatim | the What test above |
+| "reusing _drill_layer_svg/_render_drill so the interaction idiom is single-sourced" | kept, "the shared drill's layer emitter and renderer" | the What test's drill and descend attributes; the Knowledge test's drill class |
+| SCOPE; rationale | unchanged | (perceptual residue; history of the depth-cap rejection) |
+
+The Knowledge flat test's fixture spans two types, so it drives "stays flat
+below", not the boundary at three (section 8's note). *Row rule 3:* SR-054
+asks start-collapse "per the greater-than-3 rule"; for How-SW the row now
+states containment, and the gap that leaves is recorded as found, not fixed
+(section 11, item 11). *TC-102 within LLR-099:* its How-SW sentence now
+follows the row (containment, two components as well as four, and the flat
+view without it), its code names scrubbed ("the Knowledge view's tiering").
+
+### 13.4 LLR-110: "Thirteen" (ruling 4)
+
+**LLR-110** (SR-053; TC-115) — amended: detail; TC-115 amended: method.
+**MEANING: the declared count, fourteen to thirteen (WI-701 retired one).**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| "Fourteen CSS tokens plus SVG_RX name one step per role for stroke-width, opacity and corner radius" | **"Thirteen CSS tokens plus the declared SVG corner-radius scale ..."** | **landed** `tests/test_traj_render.py::test_u3_the_declared_weight_tokens_are_exactly_the_role_scales` (the declared set is exactly the role scales, thirteen) |
+| "near-duplicates merged into the role's step, and every emitted value must resolve to a declared token" | kept verbatim | `::test_u3_every_weight_value_resolves_to_a_declared_token` |
+| "stroke-opacity is checked under the opacity scale deliberately" | kept verbatim | the same test |
+| "SVG_RX is enforced against both the source literals and every render" | kept, "That scale" | `::test_u3_svg_corner_radii_match_the_declared_scale` |
+| SCOPE (paint surfaces only); rationale | unchanged | the resolve test's surfaces; (history) |
+
+*TC-115 within LLR-110:* its method states the exact declared set, thirteen,
+and its token globs and the scale's constant name are scrubbed.
+
+### 13.5 LLR-119: to the code (ruling 5)
+
+**LLR-119** (SR-054; TC-124) — amended: detail, rationale; TC-124 amended:
+method. **MEANING: the full string's homes are the block's data-summary and
+the page's detail data, not the block's title and aria-label.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| "the full string keeps its homes in the block's title, aria-label and data-summary" | **"the full string keeps its home in the block's data-summary (the detail panel's source) and in the page's detail data"** | **landed** `tests/test_traj_views.py::test_t4_a_truncated_block_keeps_the_whole_need_in_its_summary` (the truncated block's summary is the whole need, and so is the need's detail record) |
+| "reusing the grid the id/name wrap idiom already proved fits row_h" | kept, "the block's row height" | `::test_t4_a_short_sub_label_keeps_the_two_line_grid` |
+| "the declared bound _NEXT_WORK_TITLE caps ONE item's HEIGHT" | kept, "the declared bound" | `tests/test_traj_panels.py::test_t4_an_over_bound_next_work_title_discloses_operably` |
+| rationale "right-sizing clamps at MAX_TIER_COL" | kept, "the declared column bound" | (reason) |
+| every other clause | kept verbatim | as section 8 lists (all in TC-124's evidence) |
+
+No code change: T4's perceptual residue stays LLR-055's. The sentence-length
+test's comment, which repeated the three homes, now names the two.
+*TC-124 within LLR-119:* "with the full string still reachable" now names the
+two homes; "_NW_LONG" scrubbed.
+
+### 13.6 LLR-216 and SR-189: to the code (ruling 6)
+
+**LLR-216** (SR-189; TC-215) — amended: detail; TC-215 amended: method,
+expected. **SR-189** — amended: acceptance_criteria (its requirement
+untouched). **MEANING, both: the vacuity narrows to no stakeholder table and
+no need citing one.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| "stakeholder_findings(sn_needs, stks, exts) returns (failures, advisories)" | kept, "The stakeholder rule, over the needs, the stakeholders and the entities, returns failures and advisories" | `tests/test_stakeholders.py` (TC-215 whole) |
+| "A stakeholder missing any STK_REQUIRED cell (name, description, status)" | kept, "any of its required cells" | `::test_a_stakeholder_missing_a_required_cell_fails_naming_it` |
+| "a need's stakeholder_refs entry, split on ';', naming an undeclared STK id" | kept verbatim | `::test_a_need_citing_an_undeclared_stakeholder_fails_naming_the_need`; **landed** `::test_a_stakeholder_reference_cell_splits_on_semicolons_only` |
+| "a stakeholder party naming an undeclared EXT id" | kept verbatim | `::test_a_party_naming_an_undeclared_entity_fails_naming_the_stakeholder` |
+| "composed into the frame class ... not only under --strict-schema" | kept, "the strict schema run" | the failing scaffold tests (the strict run, not the schema run) |
+| "A stakeholder status outside the spine's closed vocabulary is not among them ..." | kept verbatim | `::test_a_status_outside_the_vocabulary_is_one_integrity_finding` |
+| "A need naming no stakeholder is an advisory." | kept verbatim | `::test_a_need_citing_no_stakeholder_is_one_advisory_and_never_fails` |
+| "Stakeholder rows are loaded by their own id column, so their status never mixes with the needs' draft state." | kept verbatim | **landed** `::test_stakeholder_rows_load_by_their_own_id_column_apart_from_the_needs` |
+| "Vacuous when the needs file declares no stakeholder table." | **"Vacuous when the needs file declares no stakeholder table and no need cites one: with no table, a need naming no stakeholder raises no advisory, while a need citing a stakeholder still fails naming it."** | `::test_a_needs_file_with_no_stakeholder_table_produces_none_of_these`; `::test_a_need_citing_a_stakeholder_with_no_list_at_all_fails_naming_it` (each newly stated, each proved by breakage) |
+
+SR-189's acceptance, its last clause: "a project declaring no stakeholder list
+is vacuous" becomes **"a project declaring no stakeholder list, whose needs
+cite none, is vacuous"**; every other word unchanged. *Row rule 3:* LLR-216's
+vacuity is now exactly its parent's. *TC-215 within LLR-216 and SR-189:* its
+method adds the ';' split, the live file's stakeholder rows read apart from the
+needs, and the citing need failing with no table; its expected's last clause
+follows SR-189.
+
+### 13.7 LLR-220: to the code (ruling 7)
+
+**LLR-220** (SR-191, SR-192; TC-218) — amended: detail; TC-218 amended:
+method. **MEANING: "never seeded earlier" scoped to a record signed before the
+registry existed; the absence excuse stated.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| "baseline_snapshot.SNAPSHOTTED gains the assumptions registry and SNAPSHOT_TIERS its two (path, id column) pairs" | kept, "The acceptance record's snapshotted registries gain ..., and its compared tiers the registry's two ..." | `tests/test_baseline_snapshot.py::test_an_assumption_tier_row_is_accepted_only_inside_the_acceptance_act` (both tiers) |
+| "so an accepted assumption or surrogate is compared with its recorded copy like every other recorded row" | kept verbatim | the same test (the amended row is drift from its copy) |
+| "acceptance_record.ACCEPTANCE_ACT_CSVS gains the same pairs: ... a lane's merge is refused ... the act that does accept one rides its own reviewed commit" | kept, "The acceptance act's registry pairs gain the same pairs" | the same test (the lane refused at the merge slot; the act in its own commit passes the mirror) |
+| "The first copy is written only in that acceptance commit, never seeded earlier" | **"The first copy is written by the act that first records the registry: on a record signed before the registry existed, only the acceptance commit that accepts its first row, never an earlier refresh"** | the same test, **extended**: before the acceptance a refresh writes nothing and leaves the registry with no copy; the acceptance commit writes the first one |
+| "so the unanchored-record rule never reads the registry as missing from its record" | **"and while no live row claims acceptance, the unanchored-record rule does not read the registry's absence from such a record as a hole"** | the same test (nothing reported before the acceptance; the hole reported once a row claims acceptance with no copy) |
+
+A seed after scaffolding copies the live registry (section 8); the row now
+claims nothing of a seed. *TC-218 within LLR-220:* one clause it states moved
+("never an earlier refresh" is new), so its method adds "a refresh then writes
+none"; nothing else.
+
+### 13.8 LLR-214 and LLR-227: what the code reads (ruling 8)
+
+**LLR-214** (SR-188; TC-214) and **LLR-227** (SR-195; TC-223) — amended:
+detail; TC-214 amended: method, expected; TC-223 amended: method. **MEANING,
+both: an agreed stakeholder is Accepted or Founded.**
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| LLR-214 "reads only Accepted stakeholder rows" | **"reads only agreed stakeholder rows: Accepted, or Founded, which reads above it"** | **new** `tests/test_assumption_rules.py::test_a_founded_stakeholder_is_read_as_an_accepted_one`; `::test_a_drafted_stakeholder_is_not_read` |
+| LLR-214 "the party of one of its accepted stakeholders" | **"agreed"** | `::test_a_need_met_in_operation_with_no_operation_crossing_is_reported` |
+| LLR-227 "the parties of its Accepted stakeholders" | **"the parties of its agreed stakeholders (Accepted, or Founded, which reads above it)"** | `::test_landing_on_the_served_needs_stakeholders_party_passes[Accepted]` and `[Founded]` (the Founded half proved by breakage) |
+| LLR-227 "A served need with no party-bearing accepted stakeholder" | **"agreed"** | the module's unreachable test, as in section 3 |
+
+Every other clause of both rows stands as sections 2 and 3 account for it.
+*TC-214:* "A Drafted stakeholder is not read; a Founded one is read as an
+Accepted one is", its expected "only agreed stakeholders (Accepted or
+Founded) read". *TC-223:* the direct landing passes "the stakeholder Accepted
+or Founded"; "agreed" in the unreachable sentence.
+
+### 13.9 TC-193's evidence (ruling 9)
+
+- `tests/test_rule_sync.py::test_the_list_cell_split_is_one_home` and
+  `::test_the_one_line_clip_is_one_home`: the TC-193 tag removed; neither
+  carried another, so both are **now untagged** tests, unchanged otherwise.
+- `::test_the_sn_scrapes_answer_by_value` keeps its tag: TC-193 states the SN
+  scrapes' values. Its closing battery (the spine carrier's section-as-state
+  draft scrape) is **split out** whole into
+  `::test_the_carrier_draft_scrape_reads_sections_as_state`, **untagged**.
+- Evidence regenerated: TC-193 now names ten tests. No clause of LLR-197 or
+  TC-193 changed.
+
+### 13.10 Red first: the rulings' breakage runs
+
+As section 7: one byte-exact replace in a kit file, one node, restored and its
+digest checked (`git status` of the broken files clean after); run over the
+committed tests, sixteen lines, each `1 failed`.
+
+| Row | Breakage (one replace in the kit, restored) | Test | First failing line | Result |
+|---|---|---|---|---|
+| LLR-051 | the Process tab pulls a remote stylesheet | `test_the_process_tab_is_self_contained_with_relative_link_outs` | `assert ('http://' not in ' class="pan...</li></ol>\n'` | 1 failed in 0.79s |
+| LLR-086 | a component's layer drops the modules it contains | `test_each_component_block_descends_to_the_modules_it_contains` | `assert set() == {'mod_a'}` | 1 failed in 0.90s |
+| LLR-086 | the caption states a bound one above the declared one | `test_the_how_sw_top_view_states_the_declared_bound` | `assert 'bounded at 10 ' in ' class="panel" role="tabpanel" aria-labelledby="tab-sw" hidden>\n<h2>Software a...` | 1 failed in 0.90s |
+| LLR-099 | any bundle with a type tiers (Knowledge) | `test_knowledge_graph_stays_flat_at_or_below_type_threshold` | `assert ('<div class="drill" data-drill="know" data-root="know-2" data-root-crumb="Concepts"><nav class="cru...` | 1 failed in 0.38s |
+| LLR-099 | How-SW gains the '>3' floor (two components stay flat) | `test_how_sw_containerizes_when_components_contain_modules` | `assert ('class="cmptree"' in ' class="panel" role="tabpanel" aria-labelledby="tab-sw" hidden>\n<h2>Software...` | 1 failed in 0.86s |
+| LLR-099 | How-SW containerizes with no component | `test_no_cmp_renders_flat_view_byte_identical` | `assert b'class="cmptree"' not in b'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<meta nam...` | 1 failed in 0.85s |
+| LLR-110 | a fourteenth weight token declared outside the role scales | `test_u3_the_declared_weight_tokens_are_exactly_the_role_scales` | `AssertionError: assert {'--o-dim', '...-o-wash', ...} == {'--o-dim', '...-r-card', ...}` | 1 failed in 0.32s |
+| LLR-119 | the block summary carries a cut need | `test_t4_a_truncated_block_keeps_the_whole_need_in_its_summary` | `assert (<re.Match object; span=(182, 237), match='data-summary="A team can drop the kit into a new > and 'A...` | 1 failed in 0.86s |
+| LLR-119 | the page's detail data carries a cut need | `test_t4_a_truncated_block_keeps_the_whole_need_in_its_summary` | `assert 'A team can drop the kit into a new or existing repo and get a working gated, requirement-traced pro...` | 1 failed in 0.84s |
+| LLR-216 | the reference cell split on every separator | `test_a_stakeholder_reference_cell_splits_on_semicolons_only` | `assert (0 == 1)` | 1 failed in 0.34s |
+| LLR-216 | stakeholders read from the need table | `test_stakeholder_rows_load_by_their_own_id_column_apart_from_the_needs` | `assert ([{'STK-ID': 'SN-001', 'Status': 'Accepted', 'Stakeholder-Refs': 'STK-02', 'Tags': 'templates;script...` | 1 failed in 0.34s |
+| LLR-216 | with no table a need naming nobody is advised | `test_a_needs_file_with_no_stakeholder_table_produces_none_of_these` | `assert ['WARNING (ad...still wanted'] == []` | 1 failed in 7.81s |
+| LLR-216 | with no table a citing need passes | `test_a_need_citing_a_stakeholder_with_no_list_at_all_fails_naming_it` | `assert []` | 1 failed in 7.86s |
+| LLR-220 | a refresh copies every registry | `test_an_assumption_tier_row_is_accepted_only_inside_the_acceptance_act[DA-ID]` | `AssertionError: assert ['docs/archiv...ds.toml', ...] == []` | 1 failed in 12.42s |
+| LLR-214 | a Founded stakeholder is not read | `test_a_founded_stakeholder_is_read_as_an_accepted_one` | `assert (0 == 1)` | 1 failed in 0.40s |
+| LLR-227 | a Founded stakeholder's party is not read | `test_landing_on_the_served_needs_stakeholders_party_passes[Founded]` | `AssertionError: assert ['assumption ...ves (SN-001)'] == []` | 1 failed in 0.36s |
+<!-- fig: cmd="python D:/rt1028/s4/breakage.py D:/rt1028/s4/r13/break_R.json" rev="905f1359a's tree" -->
+
+### 13.11 The standing list, the tests run, and the acts owed now
+
+**Standing list.** 238 tokens over 57 rows before the rulings, **227 over 50**
+after (name 206, source 21; detail 221, rationale 5, title 1): the seven held
+rows' 11 tokens are gone, and no row of this slice's list stands on it.
+<!-- fig: cmd="python D:/rt1028/s1/standing.py project-trajectory/scripts ." rev="905f1359a" -->
+
+**Tests.** `-n 6`, `--basetemp` under `D:/rt1028/s4/`.
+- `905f1359a`, before its commit: the three state-view modules and the
+  render sweeps, stakeholders, dogfood sync, baseline snapshot, assumption
+  rules, rule sync, bootstrap, the work-item converter, the trajectory
+  architecture and evidence-join modules, with import layers and the two
+  ratchets: `971 passed, 1 skipped, 15 warnings in 448.42s (0:07:28)`. The
+  hook passed (`row-text-no-code` ok); its non-gating warnings were the base's
+  duplicate census (3/3/37 against 2/2/32) and a readability note on the
+  rule-sync module (boolean-literal call sites 2 to 3, from the split).
+- `trace.py --root . --strict`: exit 0, `... +217 more no-code advisory(ies)
+  in the report (227 in all)`, `Traceability: SN=31 SR=141 LLR=388 TC=466
+  orphans=0 integrity=0 ...`; `check_trajectory.py --root . --strict`:
+  `check_trajectory: clean (1105 work item(s), 981 done (89%), 37 cancelled,
+  graph acyclic).`
+- The final union at `905f1359a`, fifty-three modules (section 10's
+  forty-nine plus baseline snapshot, stakeholders, the trajectory
+  architecture and evidence-join modules): `2047 passed, 3 skipped, 15
+  warnings in 1105.62s (0:18:25)`.
+- `check_docs.py --root .`: `check_docs: OK - 3854 doc(s), 3905 intra-repo
+  link(s), 0 broken.` (with this record in the tree).
+- `run_menu.py smoke`, once, with this record in the tree over `905f1359a`:
+  exit 0; `... +217 more no-code advisory(ies) in the report (227 in all)`;
+  the `Traceability:` line as above; `check_trajectory: clean (1105 work
+  item(s), 981 done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK -
+  3854 doc(s), 3905 intra-repo link(s), 0 broken.`; `check_resync: OK, no
+  shipped path changed (base 494d57a95d862b1915030eba0b957d61e7c99369)`; the
+  tier `4335 passed, 3 skipped, 15 warnings in 106.42s (0:01:46)` (membership
+  4338, from section 10's 4336, under `max-tests = 4405`: no re-stamp) and the
+  report-only CPU line (`smoke budget: CPU 777.0 s vs 540 s cpu-seconds; wall
+  107.4 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER`).
+  The record's commit adds only this file.
+<!-- fig: cmd="python project-trajectory/scripts/run_menu.py smoke" rev="905f1359a" -->
+<!-- fig: cmd="python -m pytest -q -n 6 <the modules named>" rev="905f1359a" -->
+
+**Acts owed, replacing section 12's list** (each to automated adjudication;
+text only):
+- design rows (40): section 12's thirty-three, plus LLR-051 (`detail`,
+  `rationale`), LLR-086, LLR-099, LLR-110, LLR-216 and LLR-220 (`detail`),
+  LLR-119 (`detail`, `rationale`); LLR-214 and LLR-227 were already among
+  them.
+- system requirement (1): **SR-189** (`acceptance_criteria`).
+- test cases (32): section 12's twenty-six, plus TC-051 (`method`,
+  `expected`), TC-088 (`method`, `expected`), TC-102 (`method`, `expected`),
+  TC-115, TC-124 and TC-218 (`method`); TC-214 (`method`, `expected`, was
+  `method`), TC-215 (`method`, `expected`, was `method`) and TC-223 (`method`)
+  were already among them.
+
+`docs/ratify/CURRENT.md` now lists twenty-seven chains, all "waiting for
+automated adjudication": section 12's twenty-six and SR-169 (LLR-086's
+parent); SR-189's own amendment rides its chain. No status moved, no id
+minted, no snapshot taken.
+
+**The sitting's size.** The amendment brief's evidence for these seventy-three rows
+(40 design rows, 1 requirement, 32 cases), by its own assembler over this
+tree, is 169,699 characters (the rows' before and after 147,474, the tier
+questions 18,128, the identity lines 3,251, the rest 846), and the template
+14,667: about 184K, under the 400K ceiling.
+<!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 40 design rows, SR-189 and the 32 cases>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="905f1359a" -->
