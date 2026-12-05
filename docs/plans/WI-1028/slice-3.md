@@ -1092,8 +1092,9 @@ design row. "dupes-census": the step's declared name in that profile, as
 vocabulary. "AST": the general term. "DevStg": ladder labels. "census",
 "config" (module stems): English words.
 
-**Tests added** (tests/test_check_dupes_census.py, tagged TC-190 whole, so no
-evidence cell changes; the conftest import line gains `ROOT` and
+**Tests added** (tests/test_check_dupes_census.py, tagged TC-190 whole; each
+new test also carries its own tag, so TC-190's evidence cell gains its three
+nodes; the conftest import line gains `ROOT` and
 `load_script`, and a `SHORT_FN` fixture constant joins the module's):
 - `test_a_body_under_four_lines_is_not_counted`. Breakage: the census's
   `MIN_BODY_LINES = 4` set to 1.
@@ -2119,3 +2120,33 @@ re-acceptance owed to automated adjudication; evidence cells are traced):
   `expected`); TC-300 (`method`, `expected`, `parameters`).
 
 No SR, no id, no status moved; no snapshot taken.
+
+## 13. Review
+
+Round 1 over `76037cb76..3b889b793`: OpenAI Sol (low) in two halves (the
+code with this record appended; the registries and this record with the 22
+SRs the rewritten rows cite) and Gemini Neon (low) on the prose and
+requirement text with the same SRs. Each returned one finding; the
+coordinator confirmed all three by reading and fixed them on the branch:
+
+- Sol, registries half, MINOR: TC-166 did not state two clauses its named
+  tests assert (an override where the selection already ranks first is a
+  finding; the process settings' components-check opt-out turns the pass
+  off). TC-166's (f) and (h) now state them, with (f) also stating the
+  override naming another choice, which the same test drives.
+- Sol, code half, MINOR: the census's cache exclusion was not driven
+  deterministically (no cache file was planted, and the `.pyc` suffix guard
+  alone hid the directory guard's removal). The cache assertion moved out
+  of `test_the_delivery_census_walks_the_package_tree_and_not_the_inventory`
+  into a new `test_the_delivery_census_excludes_bytecode_caches` (TC-204),
+  over a planted kit tree holding a file in a cache directory and a loose
+  compiled file. Breakages: the census's walk without the cache-directory
+  guard (`AssertionError: assert {'scripts/__p...ipts/tool.py'} ==
+  {'scripts/tool.py'}`, 1 failed) and without the suffix guard (`assert
+  {'scripts/loo...ipts/tool.py'} == {'scripts/tool.py'}`, 1 failed).
+  TC-204's evidence cell gains the node; its text is unchanged.
+- Neon low, NIT: section 5's LLR-195 entry said TC-190's evidence cell does
+  not change; it gains the three new nodes. Corrected.
+
+The plan was written by the Antigravity CLI planner (Gemini Neon at high
+effort) and answered by the coordinator; the build was a Claude builder's.

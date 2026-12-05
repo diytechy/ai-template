@@ -433,8 +433,7 @@ def test_the_delivery_census_walks_the_package_tree_and_not_the_inventory(
     monkeypatch,
 ):
     """The independent universe is the package tree itself: emptying the
-    inventory leaves the census's sources unchanged, and no bytecode cache
-    file is among them.
+    inventory leaves the census's sources unchanged.
 
     Implements: TC-204
     """
@@ -442,12 +441,29 @@ def test_the_delivery_census_walks_the_package_tree_and_not_the_inventory(
 
     sources = bootstrap.delivery_inventory()[0]
     assert "scripts/trace.py" in sources
-    assert not [
-        s for s in sources if "__pycache__" in s.split("/") or s.endswith(".pyc")
-    ]
     monkeypatch.setattr(bootstrap_manifest, "MAPPING", [])
     assert bootstrap.mapping_entries() == []
     assert bootstrap.delivery_inventory()[0] == sources
+
+
+def test_the_delivery_census_excludes_bytecode_caches(tmp_path, monkeypatch):
+    """Over a planted kit tree, the census's sources are its physical files
+    without the bytecode caches: a file of any suffix inside a cache
+    directory, and a compiled file outside one, are both left out.
+
+    Implements: TC-204
+    """
+    for rel in (
+        "scripts/tool.py",
+        "scripts/__pycache__/sentinel.py",
+        "__pycache__/tool.cpython-311.pyc",
+        "scripts/loose.pyc",
+    ):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    monkeypatch.setattr(bootstrap, "KIT", tmp_path)
+    assert bootstrap.delivery_inventory()[0] == {"scripts/tool.py"}
 
 
 def test_the_census_reasons_each_exclusion_and_names_each_outputs_generator():
