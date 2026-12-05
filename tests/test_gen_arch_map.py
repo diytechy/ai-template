@@ -763,7 +763,10 @@ def test_the_report_is_vacuous_without_llr_rows_and_gates_only_above_the_dial(
 ):
     """Three postures in one place, because they are one decision: no rows =
     vacuous (a fresh scaffold pays nothing), dial 0 = report the number and gate
-    nothing (what the kit ships), dial above the measurement = the warning."""
+    nothing (what the kit ships), dial above the measurement = the warning.
+
+    Implements: TC-200
+    """
     root, src = _backlink_repo(tmp_path, [])
     lines, ok = gen_arch_map.backlink_report([src], root)
     assert ok and "vacuous" in lines[0]
@@ -780,6 +783,21 @@ def test_the_report_is_vacuous_without_llr_rows_and_gates_only_above_the_dial(
     lines, ok = gen_arch_map.backlink_report([src], root)
     assert not ok
     assert "WARNING" in lines[1] and "LLR-001" in lines[1]
+
+
+def test_the_kit_ships_the_dial_at_zero():
+    """The shipped process settings declare the back-link minimum at zero, so a
+    repository declaring nothing gates nothing: the report reads the number and
+    passes.
+
+    Implements: TC-200
+    """
+    import tomllib
+
+    from conftest import KIT
+
+    shipped = tomllib.loads((KIT / "process.toml.template").read_text(encoding="utf-8"))
+    assert shipped["checks"]["backlink_coverage_min"] == 0
 
 
 def test_backlink_cli_is_warn_first_and_strict_only_on_demand(scaffold):

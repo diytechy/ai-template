@@ -321,6 +321,25 @@ def test_no_placeholders_reads_need_rows_never_a_comment_quoting_one(scaffold):
     assert "SN placeholder SN-000 still present" in report_of(scaffold)
 
 
+def test_the_placeholder_sweep_reads_every_spine_tier_and_the_needs():
+    # The -000 scan spans the requirement, design and test-case registries
+    # and the need tables: one line per leftover example row, in that order.
+    trace = load_script("trace")
+    raw = {
+        "SR": [{"SR-ID": "SR-000"}, {"SR-ID": "SR-001"}],
+        "LLR": [{"LLR-ID": "LLR-000"}, {"LLR-ID": "LLR-001"}],
+        "TC": [{"TC-ID": "TC-000"}, {"TC-ID": "TC-001"}],
+    }
+    needs = [{"SN-ID": "SN-000"}, {"SN-ID": "SN-001"}]
+    found = trace.placeholder_sweep(raw, needs)
+    assert [f.split(" still present")[0] for f in found] == [
+        "SR placeholder row SR-000",
+        "LLR placeholder row LLR-000",
+        "TC placeholder row TC-000",
+        "SN placeholder SN-000",
+    ]
+
+
 def test_harness_g2_fails_on_unfilled_scaffold(scaffold):
     # The key F3 behavior: you cannot claim DevStg-Tests with placeholder-only registries.
     proc = run_py(["scripts/check.py", "--gate", "DevStg-Tests"], cwd=scaffold)
@@ -436,6 +455,34 @@ def test_strict_schema_flags_legacy_tc_header_without_evidence(scaffold):
     proc = run_py(["scripts/trace.py", "--strict", "--strict-schema"], cwd=scaffold)
     assert proc.returncode == 1
     assert "Automated=Yes but cites no Evidence" in report_of(scaffold)
+
+
+def test_strict_schema_judges_the_real_rows_and_the_tier_vocabulary(scaffold):
+    # An example row's own cells are not validated: an empty required field
+    # and an unknown verification method on SR-000 leave the run passing.
+    make_minimal_project(scaffold)
+    sr = sr_path(scaffold)
+    sr.write_text(
+        sr.read_text(encoding="utf-8")
+        + 'SR-000,Example,SN-001,"The system shall x.","r.","",,M,Testing,Accepted\n',
+        encoding="utf-8",
+    )
+    proc = run_py(["scripts/trace.py", "--strict", "--strict-schema"], cwd=scaffold)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    # The Tier cell is a closed vocabulary, judged like the verification method.
+    tc = tc_path(scaffold)
+    tc.write_text(
+        tc.read_text(encoding="utf-8").replace(
+            ",call add and assert the sum,Smoke,",
+            ",call add and assert the sum,Nightly,",
+        ),
+        encoding="utf-8",
+    )
+    proc = run_py(["scripts/trace.py", "--strict", "--strict-schema"], cwd=scaffold)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    report = report_of(scaffold)
+    assert "TC TC-001 has Tier='Nightly'" in report
+    assert "SR SR-000 has" not in report
 
 
 # --- Harness wiring -----------------------------------------------------------

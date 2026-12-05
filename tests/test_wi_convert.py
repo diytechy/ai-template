@@ -901,7 +901,10 @@ def test_the_authoring_tags_cell_round_trips_through_the_spec_form(tmp_path):
 def test_the_toml_emitter_escapes_what_tomllib_must_read_back():
     """Direct unit cover for the hand-rolled serializer, including a control
     character no registry cell contains today — the escaper must be correct for
-    the input it MIGHT get, not only for the input it has."""
+    the input it MIGHT get, not only for the input it has.
+
+    Implements: TC-193
+    """
     import tomllib
 
     for value in (

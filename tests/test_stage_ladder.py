@@ -332,6 +332,41 @@ def test_the_allow_markers_exempt_a_declaration_site(planted):
     assert _run_vocab(planted, "--strict").returncode == 0
 
 
+# A retired tag, spelled by parts so this file states none of its own.
+_RETIRED = ["G" + n for n in "123"]
+
+
+def test_a_file_off_the_text_suffixes_is_not_read(tmp_path):
+    (tmp_path / "docs").mkdir()
+    line = "at {}\n".format(_RETIRED[1])
+    (tmp_path / "docs" / "live.md").write_text(line, encoding="utf-8")
+    (tmp_path / "docs" / "blob.bin").write_text(line, encoding="utf-8")
+    findings, scanned = vocab.scan(tmp_path)
+    assert [f.split(":")[0] for f in findings] == ["docs/live.md"], findings
+    assert scanned == 1
+
+
+def test_a_line_naming_several_tags_is_one_finding():
+    text = "the repo passed {}, {} and {}\n".format(*_RETIRED)
+    (line,) = vocab.findings_for(text, "docs/s.md")
+    assert line.startswith("docs/s.md:1: retired vocabulary "), line
+
+
+def test_the_harness_runs_the_step_at_every_rung_strict_from_impl():
+    """The gate harness selects the retired-vocabulary step at every rung and
+    adds the strict flag from DevStg-Impl on, at the rung the trajectory
+    check's step is promoted at."""
+    check = load_script("check")
+    ladder = check._kitladder
+    for rung in ladder.STAGE_ORDER + [check.ALL]:
+        steps = {s[0]: s for s in check.steps(80, "full", rung)}
+        _name, _requires, cmd, threshold, _layer = steps["vocabulary"]
+        assert threshold == ladder.STAGE_NEEDS, rung
+        strict = rung != check.ALL and check.at_or_above(rung, ladder.STAGE_IMPL)
+        assert ("--strict" in cmd) is strict, rung
+        assert ("--strict" in steps["trajectory"][2]) is strict, rung
+
+
 def test_every_token_the_regex_MATCHES_has_a_translation_to_offer():
     """`findings_for` indexes `SUGGEST` by the first matched token, so a token the
     regex can match but the table cannot translate is a KeyError — the enforcer

@@ -494,6 +494,63 @@ def test_every_needs_text_caller_takes_the_carrier_from_the_file(tmp_path):
         check_docs._registry_needs(reg)
 
 
+_MD_NEEDS = (
+    "## Core needs\n\n| SN-ID | Need | Why | Priority | Acceptance |\n"
+    "|---|---|---|---|---|\n| SN-001 | a need | matters | M | works |\n\n"
+    "## Drafted\n\n| SN-ID | Need | Why | Priority | Acceptance |\n"
+    "|---|---|---|---|---|\n| SN-002 | b need | m | S | w |\n"
+)
+
+
+def test_the_one_need_tier_loader_reads_each_tier_under_its_own_carriers(tmp_path):
+    """The one need-tier loader reads the needs file under either need carrier
+    (markdown: today's columns, status off the section, no stakeholder tier);
+    the tier text reader reads each carrier's text; and the needs file's tiers
+    take the need carriers while every other tier takes the row carriers.
+
+    Implements: TC-272"""
+    toml = tmp_path / "stakeholder-needs.toml"
+    markdown = tmp_path / "stakeholder-needs.md"
+    assert sc.load_need_tier(toml, "SN-ID") == []
+    markdown.write_text(_MD_NEEDS, encoding="utf-8")
+    needs = sc.load_need_tier(toml, "SN-ID")
+    assert [(r["SN-ID"], r["Status"], r["Need"]) for r in needs] == [
+        ("SN-001", "Accepted", "a need"),
+        ("SN-002", "Drafted", "b need"),
+    ]
+    assert sc.load_need_tier(toml, "STK-ID") == []
+    assert sc.tier_rows_from_text(_MD_NEEDS, "SN-ID", ".md")["SN-002"] == needs[1]
+    assert sc.tier_rows_from_text(_MD_NEEDS, "STK-ID", ".md") == {}
+    markdown.unlink()
+    toml.write_text(
+        '[stakeholder.STK-01]\nname = "Op"\nstatus = "Accepted"\n\n'
+        '[need.SN-003]\nneed = "n"\nstatus = "Accepted"\n',
+        encoding="utf-8",
+    )
+    assert [r["SN-ID"] for r in sc.load_need_tier(toml, "SN-ID")] == ["SN-003"]
+    assert [r["STK-ID"] for r in sc.load_need_tier(toml, "STK-ID")] == ["STK-01"]
+    assert list(sc.tier_rows_from_text(toml.read_text(), "STK-ID", ".toml")) == [
+        "STK-01"
+    ]
+    assert (
+        sc.tier_rows_from_text("SR-ID,Title\nSR-001,t\n", "SR-ID", ".csv")["SR-001"][
+            "Title"
+        ]
+        == "t"
+    )
+    needs_file = "docs/requirements/stakeholder-needs.toml"
+    for col in ("SN-ID", "STK-ID"):
+        assert sc.tier_carriers(needs_file, col) == [
+            needs_file,
+            "docs/requirements/stakeholder-needs.md",
+        ]
+    rows_file = "docs/requirements/system-requirements.toml"
+    assert sc.tier_carriers(rows_file, "SR-ID") == [
+        rows_file,
+        "docs/requirements/system-requirements.csv",
+    ]
+
+
 # --- the read surface each requestor crosses (TC-160) --------------------------
 # Every spine reader joins the carrier through these few answers, so each is
 # pinned here against text and a temporary directory rather than through the

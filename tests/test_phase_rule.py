@@ -356,6 +356,66 @@ def test_a_REDRAFTED_child_in_the_standing_phase_FIRES(repo):
     assert "Accepted -> Drafted" in findings[0]
 
 
+def test_a_cell_moved_only_in_case_or_spacing_is_not_attributed(repo):
+    """A stage-affecting cell is compared case-insensitively on its stripped
+    value: re-casing and re-spacing one is no movement, so its row is not
+    attributed even inside a decrease another row causes.
+
+    Implements: TC-207
+    """
+    srs, llrs, tcs = _settled("SR-001", "1")
+    _write(repo, srs, llrs, tcs)
+    _commit(repo)
+
+    respelled = srs.replace(",Test,", ", TEST ,")
+    assert respelled != srs
+    _write(repo, respelled + _sr("SR-002", "1"), llrs, tcs)
+    assert _stage(repo) == ladder.STAGE_LLREQS
+
+    findings = DS.phase_rule_findings(repo)
+    assert len(findings) == 1, findings
+    assert findings[0].startswith("SR-002 ")
+
+
+def test_the_standing_phase_is_the_recorded_phase_of_the_settled_rows(repo):
+    """The phase a new tag must differ from is the largest phase among the
+    before side's rows that are not Drafted, the same basis the recorded phase
+    field is derived from: a Drafted row in a later phase moves neither.
+
+    Implements: TC-207
+    """
+    srs, llrs, tcs = _settled("SR-001", "1")
+    drafted = _sr("SR-009", "5", status="Drafted")
+    _write(repo, srs + drafted, llrs, tcs)
+    _commit(repo)
+    assert DS.derive(repo)["phase"] == 1
+
+    _write(repo, srs + drafted + _sr("SR-002", "1"), llrs, tcs)
+    assert _stage(repo) == ladder.STAGE_LLREQS
+    findings = DS.phase_rule_findings(repo)
+    assert len(findings) == 1, findings
+    assert findings[0].startswith("SR-002 ")
+    assert "new phase (2)" in findings[0]
+
+
+def test_no_gate_runs_the_phase_rule():
+    """The rule is warn-tier and wired into no gate: the gate harness runs the
+    stage derivation only in its freshness mode, and no declared step of this
+    repository's stack profile, the shipped one or the shipped CI workflow runs
+    the phase-rule mode.
+
+    Implements: TC-207
+    """
+    assert "--phase-rule" not in (SCRIPTS / "check.py").read_text(encoding="utf-8")
+    for declared in (
+        ROOT / "docs" / "stack.ini",
+        ROOT / "project-trajectory" / "stack.ini.template",
+        ROOT / "project-trajectory" / "ci" / "check.yml",
+        ROOT / ".githooks" / "pre-commit",
+    ):
+        assert "--phase-rule" not in declared.read_text(encoding="utf-8"), declared
+
+
 # --- the measurement that shaped the trigger set ------------------------------
 def test_a_NEW_DRAFT_cannot_lower_the_effective_stage_AT_ALL(repo):
     """MEASURED, and it is why the rule does not key on the plan's literal words.

@@ -322,3 +322,51 @@ def test_an_absent_needs_registry_is_a_clean_skip(tmp_path):
     proc = form(tmp_path)
     assert proc.returncode == 0
     assert "clean (0 need cell(s)" in proc.stdout, proc.stdout
+
+
+def test_each_finding_names_its_class_in_sn033s_words(tmp_path):
+    make_repo(tmp_path, DIRTY_NEED)
+    out = form(tmp_path).stdout
+    for cls, phrase in (
+        ("an internal path", "docs/status.md"),
+        ("an implementation identifier", "operator_accepts_through"),
+        ("a process citation", "SR-137"),
+    ):
+        assert "SN-050 need cell carries {}: '{}'".format(cls, phrase) in out, out
+
+
+def test_an_unreadable_needs_registry_refuses_and_either_carrier_is_read(tmp_path):
+    reg = tmp_path / "docs" / "requirements"
+    reg.mkdir(parents=True)
+    toml = reg / "stakeholder-needs.toml"
+    toml.write_text('[need.SN-050]\nneed = "unterminated\n', encoding="utf-8")
+    proc = form(tmp_path)
+    assert proc.returncode != 0, proc.stdout + proc.stderr
+    assert "stakeholder-needs.toml" in proc.stderr and "does not parse" in proc.stderr
+    toml.unlink()
+    (reg / "stakeholder-needs.md").write_text(
+        "## Core needs\n\n| SN-ID | Need | Why | Priority | Acceptance |\n"
+        "|---|---|---|---|---|\n| SN-050 | Resume from docs/status.md. | w | M | a |\n",
+        encoding="utf-8",
+    )
+    proc = form(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "SN-050 need cell carries an internal path: 'docs/status.md'" in proc.stdout
+
+
+def test_an_allow_line_with_a_plain_hyphen_declares_nothing(tmp_path):
+    need = "A stakeholder opens PROJECT_STATE.html and sees the plan's state."
+    make_repo(tmp_path, need, allow="PROJECT_STATE.html - the dashboard\n")
+    assert "carries an implementation identifier: 'PROJECT_STATE.html'" in (
+        form(tmp_path).stdout
+    )
+
+
+def test_the_harness_runs_the_need_form_step_at_every_stage_and_never_strict():
+    from conftest import load_script
+
+    check = load_script("check")
+    for rung in check._kitladder.STAGE_ORDER + [check.ALL]:
+        (step,) = [s for s in check.steps(80, "full", rung) if s[0] == "need-form"]
+        assert step[3] == check._kitladder.STAGE_NEEDS, rung  # selected at every rung
+        assert "--strict" not in step[2], rung

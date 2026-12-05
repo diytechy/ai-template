@@ -138,7 +138,10 @@ def test_backlink_coverage_step_is_wired_at_the_right_stages(tmp_path):
     below the rung where source exists it would grade an artifact that does not.
     The retired `{DevStg-Tests, DevStg-Impl}` tag named BARS, and the DevStg-Tests
     bar was itself only reached by a fully decomposed spine — the Impl rung — so
-    this is where the step effectively always ran."""
+    this is where the step effectively always ran.
+
+    Implements: TC-200
+    """
     check = load_script("check")
     ladder = check._kitladder
 
@@ -170,6 +173,21 @@ def test_backlink_coverage_step_is_wired_at_the_right_stages(tmp_path):
             "at {} the step must promote a below-minimum reading to a failure; "
             "without the flag the dial can never gate at any rung".format(stage)
         )
+
+
+def test_the_orphan_listing_gates_from_the_implementation_rung():
+    """The traceability step, whose strict run fails on the per-need orphan
+    listing, is selected from DevStg-Impl and not below.
+
+    Implements: TC-141
+    """
+    check = load_script("check")
+    ladder = check._kitladder
+    steps = {s[0]: s for s in check.steps(80, "full", ladder.STAGE_IMPL)}
+    _name, _requires, cmd, threshold, _layer = steps["traceability"]
+    assert threshold == ladder.STAGE_IMPL
+    assert "--strict" in cmd
+    assert not check.at_or_above(ladder.STAGE_TESTS, threshold)
 
 
 def test_step_plan_wiring():

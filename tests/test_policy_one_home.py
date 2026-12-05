@@ -145,6 +145,12 @@ def test_both_spec_folder_orderings_read_the_one_id_number(tmp_path):
     assert [row["WI-ID"] for row, _o, _r in wi_convert.read_specs(work)] == expected
 
 
+def test_the_decisions_record_reads_the_one_id_number():
+    # The review queue and the overrule listing sort by the module's own
+    # binding, so that binding is the shared reader itself.
+    assert kitlib_decisions.id_number is kitlib_spine.id_number
+
+
 # --- 4. B5 the SN-id universe ------------------------------------------------------
 # `check_docs._registry_needs` (the README inventory's existence set) and
 # `check_flows.load_ids` (the ids a runtime flow may cite) each scraped every
@@ -627,3 +633,15 @@ def test_every_declared_file_reader_strips_the_mark_and_refuses_a_hyphen(tmp_pat
     assert [n for n, _line in unparsed] == [3, 4]
 
     assert kitlib_config.declared_entries(tmp_path / "absent") == ([], [])
+
+
+def test_the_one_walk_returns_each_entry_whole_and_each_other_line_by_number(tmp_path):
+    """Implements: TC-447"""
+    path = tmp_path / "declared"
+    _declared_file(path, "first", "second", "third")
+    entries, unparsed = kitlib_config.declared_entries(path)
+    assert entries == [(1, "first", "the first entry", "first — the first entry")]
+    assert unparsed == [
+        (3, "second - a hyphen separator"),
+        (4, "third—an em dash with no spaces"),
+    ]

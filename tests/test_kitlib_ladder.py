@@ -60,7 +60,10 @@ def test_every_rung_has_a_description_and_nothing_else_does():
     """A renderer degrades to bar-only wording for a rung it cannot describe, so
     a missing entry does not crash — it silently DROPS the stage from the
     dashboard. Both directions are pinned: no rung without a sentence, no
-    sentence without a rung."""
+    sentence without a rung.
+
+    Implements: TC-179
+    """
     assert set(ladder.STAGE_DESC) == set(ladder.STAGE_ORDER)
     assert all(ladder.STAGE_DESC[rung].strip() for rung in ladder.STAGE_ORDER)
 
@@ -88,7 +91,10 @@ def test_the_labels_do_NOT_alphabetize_which_is_why_the_lookup_exists():
     invert rungs 1 and 3 under the same comparison, so the accident is gone and
     the ban has teeth. If this assertion ever fails, the ordering operators are
     no longer wrong-by-construction and `tests/test_stage_ladder.py`'s grep is
-    the only thing left holding the rule."""
+    the only thing left holding the rule.
+
+    Implements: TC-179
+    """
     assert sorted(ladder.STAGE_ORDER) != ladder.STAGE_ORDER
     assert sorted(["DevStg-Boundary", "DevStg-Arch"]) == [
         "DevStg-Arch",
@@ -140,3 +146,27 @@ def test_every_reader_resolves_to_this_one_object():
     assert dg.stage_ord is ladder.stage_ord
     assert ac.LADDER_RUNGS is ladder.LADDER_RUNGS
     assert ts._STAGE_LABELS is ladder.STAGE_DESC
+
+
+def test_the_stage_rule_library_re_exports_every_ladder_name_it_held():
+    """The stage-rule library re-exports every ladder name under its former
+    spelling as the same object, beside the same derived size.
+
+    Implements: TC-179
+    """
+    dg = load_script("spine_rules")
+    for name in (
+        "STAGE_NEEDS",
+        "STAGE_BOUNDARY",
+        "STAGE_REQS",
+        "STAGE_ARCH",
+        "STAGE_LLREQS",
+        "STAGE_TESTS",
+        "STAGE_IMPL",
+        "STAGE_RELEASE",
+        "STAGE_ORDER",
+        "STAGE_DESC",
+        "stage_ord",
+    ):
+        assert getattr(dg, name) is getattr(ladder, name), name
+    assert dg.STAGE_OF == ladder.STAGE_OF == len(ladder.STAGE_ORDER)

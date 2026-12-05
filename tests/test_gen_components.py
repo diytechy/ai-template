@@ -273,6 +273,19 @@ def test_seam_placement_reads_the_endpoint_cells_and_no_join(repo, monkeypatch):
     assert view["CMP-001"]["seam_internal_refs"] == {"IF-002"}
 
 
+def test_the_modules_are_listed_from_the_declarations_and_no_join(repo, monkeypatch):
+    """With the join answering nothing, each component still lists the files
+    whose headers name it.
+
+    Implements: TC-435"""
+    gen = load_script(GEN)
+    monkeypatch.setattr(gen._kitspine, "module_components", lambda declared: {})
+    declared = gen.arch_inputs.component_headers(repo)[0]
+    view, _unplaced = gen.build(*gen._load(repo), declared)
+    assert sorted(view["CMP-001"]["modules"]) == ["project-trajectory/scripts/alpha.py"]
+    assert sorted(view["CMP-002"]["modules"]) == ["project-trajectory/scripts/beta.py"]
+
+
 def test_the_modules_and_the_seams_follow_the_headers(repo):
     """A file's component is its header: moving alpha's header to CMP-002 moves
     alpha into CMP-002's modules, while the case verifying LLR-001 at an

@@ -508,6 +508,61 @@ def test_the_retired_enum_key_is_no_longer_shipped():
     assert 'operator_accepts_through = "DevStg-Release"' in text
 
 
+def test_the_preset_and_the_fold_write_the_one_tables_three_dials(tmp_path):
+    """The scaffolder's gate-policy preset and the fold of a legacy gate-policy
+    file holding the same word write that one table's three dials.
+
+    Implements: TC-152"""
+    import shutil
+
+    from conftest import process_toml
+
+    boot = load_script("bootstrap")
+    for word, dials in sorted(boot.GATE_POLICY_DIALS.items()):
+        if word == "attended":
+            continue  # the template's own posture: the preset writes nothing
+        preset = tmp_path / ("preset-" + word)
+        (preset / "docs").mkdir(parents=True)
+        shutil.copy(KIT / "process.toml.template", preset / "docs" / "process.toml")
+        boot.apply_gate_policy(preset, word, False)
+        folded = tmp_path / ("fold-" + word)
+        (folded / "docs").mkdir(parents=True)
+        shutil.copy(KIT / "process.toml.template", folded / "docs" / "process.toml")
+        (folded / "docs" / "gate-policy").write_text(word + "\n", encoding="utf-8")
+        moved, _notes = boot.migrate_legacy_config(folded)
+        assert moved == ["docs/gate-policy"], word
+        for root in (preset, folded):
+            authority = process_toml(root)["authority"]
+            assert {k: authority[k] for k in dials} == dials, (word, root.name)
+
+
+def _dict_keyed_by_all(path, words):
+    """Whether a module defines a literal mapping keyed by every one of
+    `words`."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    dicts = (n for n in ast.walk(tree) if isinstance(n, ast.Dict))
+    return any(
+        words <= {k.value for k in d.keys if isinstance(k, ast.Constant)} for d in dicts
+    )
+
+
+def test_no_other_script_holds_a_copy_of_the_gate_policy_dials():
+    """The dials table is the one statement of what each gate-policy word
+    means: no other kit script holds a mapping keyed by all three words.
+
+    Implements: TC-152"""
+    from conftest import SCRIPTS
+
+    words = set(load_script("bootstrap").GATE_POLICY_DIALS)
+    scripts = (p for p in sorted(SCRIPTS.rglob("*.py")) if "__pycache__" not in p.parts)
+    holders = [
+        p.relative_to(SCRIPTS).as_posix()
+        for p in scripts
+        if _dict_keyed_by_all(p, words)
+    ]
+    assert holders == ["bootstrap.py"], holders
+
+
 def test_sn_field_mapping_agrees_across_all_three_readers(tmp_path):
     # THE TWIN, NOW ONE HOME. `traj_parse._sn_rows`, `gen_okf.sn_rows` and
     # `trace._sn_prose` each parsed stakeholder-needs.md independently. They were
@@ -679,6 +734,7 @@ def test_the_schema_of_record_covers_every_registry_the_carrier_names():
 
 
 def test_the_toml_emitter_is_one_home():
+    """Implements: TC-193"""
     # IDENTITY, which is the warrant for deleting the pin above: the two modules
     # that write TOML the same way bind ONE object. `bootstrap`'s former copy
     # escaped the backslash and the quote only, so a control character in a cell
@@ -1245,6 +1301,7 @@ _DECLARED_LINE_CASES = [
 
 
 def test_the_five_declared_line_names_are_one_function(tmp_path):
+    """Implements: TC-176"""
     # The deletion's warrant: the three `_first_declared_line` copies and
     # agent_common.read_declared are no longer copies at all, so nothing can
     # drift between them. Asserted by IDENTITY, not by value — a value battery
@@ -1264,6 +1321,7 @@ def test_the_five_declared_line_names_are_one_function(tmp_path):
 
 
 def test_the_subagent_copy_diverges_only_where_its_docstring_now_says(tmp_path):
+    """Implements: TC-176"""
     # subagent_gate.read_declared's docstring used to call itself "the same
     # declared-policy parse the hooks and agent_loop use" with no further
     # qualification. Measured here: the LINE-SELECTION rule is the same —
@@ -1336,6 +1394,13 @@ def test_the_carrier_value_cell_has_one_home_and_reads_none_as_empty():
         '[requirement.SR-001]\nsn_refs = ["SN-001", "SN-002"]\n', "SR-ID"
     )
     assert rows["SR-001"]["SN-Refs"] == "SN-001;SN-002"
+    # ...and the need reader writes its cells through the same home.
+    (need,) = SPINE.needs_from_text(
+        '[need.SN-001]\nneed = "n"\nstakeholders = ["STK-01", "STK-02"]\npriority = 3\n',
+        ".toml",
+    )
+    assert need["stakeholders"] == "STK-01;STK-02"
+    assert need["priority"] == "3"
 
 
 # --- is_example / the ref split / the module key: WERE COPIES, now ONE HOME ----
@@ -1367,6 +1432,7 @@ def test_the_carrier_value_cell_has_one_home_and_reads_none_as_empty():
 # The identity assertions below are the deletions' warrant; the value batteries
 # are the half of the retired tests that was never about sameness.
 def test_the_cell_shape_rules_are_one_home():
+    """Implements: TC-193"""
     RELEASE = load_script("gen_release_checklist")
     TEXT = load_script("trace_text")
     PC = load_script("plan_coverage")
@@ -1398,6 +1464,34 @@ def test_the_cell_shape_rules_are_one_home():
     # trace.py takes the normalizer BACK from trace_text (WI-464's direction),
     # so the chain is asserted end to end rather than at its first link.
     assert TRACE._norm_module is KITSPINE.norm_module
+
+
+def test_the_row_vocabulary_is_a_declared_shared_kernel_module():
+    """The row vocabulary's component header names CMP-006, and the module is
+    declared on the shared-kernel list, its readers spanning every component.
+
+    Implements: TC-193
+    """
+    import re
+
+    arch_inputs = load_script("arch_inputs")
+    arch_seams = load_script("arch_seams")
+    rel = "project-trajectory/scripts/kitlib/spine.py"
+    assert "scripts/kitlib/spine" in arch_seams.read_kernel_modules(ROOT)
+    declared, _findings = arch_inputs.component_headers(ROOT)
+    assert declared[rel] == "CMP-006"
+    reads = re.compile(
+        r"kitlib\.spine\b|from kitlib import spine\b|from \.spine import"
+        r"|from \. import spine\b"
+    )
+    readers = {
+        cid
+        for path, cid in declared.items()
+        if path.endswith(".py")
+        and path != rel
+        and reads.search((ROOT / path).read_text(encoding="utf-8"))
+    }
+    assert readers == {"CMP-006", "CMP-007", "CMP-008", "CMP-009"}, readers
 
 
 def test_the_placeholder_test_and_the_ref_split_answer_by_value():
@@ -1724,6 +1818,82 @@ def test_the_plan_table_walk_is_one_home():
     for mod, fn in ((pc, "parse_plan"), (pa, "parse_plan_wis")):
         assert "plan_table_rows" in inspect.getsource(getattr(mod, fn)), fn
     assert not hasattr(pc, "_cells") and not hasattr(pc, "_plan_header")
+
+
+def test_the_git_read_answers_no_value_on_any_failure(tmp_path, monkeypatch):
+    """The shared package's best-effort git read answers no value, never an
+    exception, on any failure: a command git refuses, a directory that does not
+    exist, and git itself missing; the caller decides what that means.
+
+    Implements: TC-176
+    """
+    import kitlib.git as KITGIT
+
+    assert KITGIT.git_out(ROOT, ["rev-parse", "--verify", "HEAD"])
+    assert (
+        KITGIT.git_out(ROOT, ["rev-parse", "--verify", "refs/heads/no/such/ref"])
+        is None
+    )
+    assert KITGIT.git_out(tmp_path / "absent", ["rev-parse", "HEAD"]) is None
+
+    def no_git(*_args, **_kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(KITGIT.subprocess, "run", no_git)
+    assert KITGIT.git_out(ROOT, ["rev-parse", "HEAD"]) is None
+
+
+def test_the_scope_cell_reader_admits_a_list_of_plain_tokens_alone():
+    """The one raw scope-cell reader: an absent cell reads empty, a TOML list of
+    non-empty, semicolon-free strings reads trimmed, and every other shape is
+    refused, never coerced.
+
+    Implements: TC-176
+    """
+    read = KITREGISTRY.adjudicates_tokens
+    assert read({}, "w") == []
+    assert read({"adjudicates": [" SR-001 ", "first-acceptance:SR-002"]}, "w") == [
+        "SR-001",
+        "first-acceptance:SR-002",
+    ]
+    for bad in (["SR-001", " "], ["SR-001; SR-002"], "SR-001", {"SR-001": "x"}, [1]):
+        with pytest.raises(ValueError, match="adjudicates"):
+            read({"adjudicates": bad}, "w")
+
+
+def test_the_shared_package_is_themed_and_holds_its_readers_alone():
+    """The package is themed modules, no generic common file, and is the one
+    home of the readers it took over: no script outside it defines the
+    declared-line reader or its adapters, the spec-folder reader, the git read
+    or the scope-cell reader.
+
+    Implements: TC-176
+    """
+    package = KIT / "scripts" / "kitlib"
+    stems = {p.stem for p in package.glob("*.py")}
+    assert not stems & {"common", "util", "utils", "helpers", "misc", "shared"}, stems
+    homed = {
+        "first_declared_line",
+        "read_declared",
+        "read_declared_lower",
+        "read_spec_rows",
+        "parse_spec_row",
+        "parse_spec_frontmatter",
+        "git_out",
+        "adjudicates_tokens",
+    }
+    copies = []
+    for path in sorted((KIT / "scripts").rglob("*.py")):
+        if package in path.parents or "__pycache__" in path.parts:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        copies += [
+            (path.name, node.name)
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name in homed
+        ]
+    assert copies == [], copies
 
 
 def test_the_if_citation_sweep_is_the_shared_engine():

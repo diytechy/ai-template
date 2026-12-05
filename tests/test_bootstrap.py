@@ -1375,6 +1375,24 @@ def test_an_ordinary_policy_file_still_migrates_and_sets_in_place(tmp_path):
     )
 
 
+def test_the_migration_is_the_scaffolders_own_mode_and_its_scaffold_pass_runs_it(
+    tmp_path,
+):
+    """The legacy-file migration runs as the scaffolder's own mode and inside
+    its scaffold pass, each folding a legacy file in and deleting it.
+
+    Implements: TC-152"""
+    for argv in (["--migrate-config"], []):
+        dest = tmp_path / ("repo" + "".join(argv))
+        (dest / "docs").mkdir(parents=True)
+        shutil.copy(KIT / "process.toml.template", dest / "docs" / "process.toml")
+        (dest / "docs" / "privacy-check").write_text("true\n", encoding="utf-8")
+        proc = run_py([SCRIPTS / "bootstrap.py", "--dest", dest, *argv], cwd=tmp_path)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert not (dest / "docs" / "privacy-check").exists(), argv
+        assert process_toml(dest)["policies"]["privacy_check"] is True, argv
+
+
 def test_setup_scripts_advise_on_privacy_not_pin_identity():
     # Identity is user-owned: the setup launchers no longer set an author
     # identity. They read docs/privacy-check and advise (via check_privacy
@@ -1680,7 +1698,7 @@ def test_bootstrap_imports_only_the_common_package():
     because it ships and is import-clean of the rest of `scripts/`; a second
     sibling would not be.
 
-    Implements: TC-176, TC-242
+    Implements: TC-176, TC-242, TC-193
     """
     kit_modules = {p.stem for p in SCRIPTS.glob("*.py")} - {"bootstrap"}
     kit_modules |= {p.parent.name for p in SCRIPTS.glob("*/__init__.py")}
