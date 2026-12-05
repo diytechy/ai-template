@@ -157,3 +157,57 @@ def test_off_spine_registries_have_a_traced_half_now():
         for column in cells:
             assert acceptance_record.spine_cell_class(rel, column) == "traced"
         assert acceptance_record.spine_cell_class(rel, "Notes") == "accepted"
+
+
+def test_every_other_assumption_and_surrogate_cell_is_accepted_content():
+    """Off the two pointers, every cell of the assumptions registry's two tiers
+    is a statement the row makes, and moving it re-opens the row's acceptance."""
+    from kitlib import spine
+
+    carrier = load_script("spine_carrier")
+    rel = "docs/requirements/assumptions.toml"
+    for id_col in ("DA-ID", "SUR-ID"):
+        for key in spine.OFFSPINE_KEYS[id_col]:
+            column = carrier.REGISTRY_COLUMN[key]
+            want = "traced" if column == "ObstacleHats" else "accepted"
+            assert acceptance_record.spine_cell_class(rel, column) == want, column
+
+
+def _split_row(text, tier):
+    """`(traced names, accepted names)` of the reference's split-table row for
+    `tier`, each the set of back-quoted names in its cell."""
+    import re
+
+    row = next(line for line in text.splitlines() if line.startswith("| " + tier))
+    cells = row.split("|")
+    return tuple(set(re.findall(r"`([^`]+)`", cells[i])) for i in (2, 3))
+
+
+def test_the_reference_split_table_lists_each_new_cell_in_its_class():
+    """The registry machinery reference's traced-versus-accepted table mirrors
+    the classes: each new cell sits in its column, and the residual paragraph
+    under it names the off-spine statements read as accepted."""
+    from conftest import ROOT
+
+    text = (ROOT / "docs" / "registry-machinery-reference.md").read_text(
+        encoding="utf-8"
+    )
+    section = text.split("## 10. The traced-vs-accepted cell split", 1)[1]
+    section = section.split("\n## ", 1)[0]
+    want = {
+        "SR |": ({"DA-Refs"}, {"Coincident", "Form"}),
+        "TC |": (
+            {"Assumption-Refs"},
+            {"Inputs", "MaxAge", "Sampling", "SampleSize", "AcceptanceRule"},
+        ),
+        "SN |": ({"Stakeholder-Refs", "Source"}, set()),
+        "IF (off-spine)": ({"BridgedBy"}, set()),
+        "DA (off-spine)": ({"ObstacleHats"}, set()),
+    }
+    for tier, (traced, accepted) in want.items():
+        got_traced, got_accepted = _split_row(section, tier)
+        assert traced <= got_traced and accepted <= got_accepted, tier
+        assert not (traced | accepted) & (got_traced & got_accepted), tier
+    residual = section.split("Every\ncell neither table names", 1)[1].split("\n\n")[0]
+    for name in ("`Name`", "`Description`", "`Party`", "`System`", "`Mediates`"):
+        assert name in residual, name

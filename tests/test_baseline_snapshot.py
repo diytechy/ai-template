@@ -2172,8 +2172,10 @@ def test_an_assumption_tier_row_is_accepted_only_inside_the_acceptance_act(
     run_git("commit", "-m", "draft the row")
     drafted = _head(run_git)
 
-    # Before the first acceptance the registry has no copy, and the
-    # unanchored-record rule reports nothing for it.
+    # Before the first acceptance the registry has no copy, a refresh then
+    # writes none, and the unanchored-record rule reports nothing for it.
+    assert SNAP.copy_live(root) == []
+    assert not (SNAP.snapshot_root(root) / rel).exists()
     assert [f for f in SNAP.unanchored_findings(root) if rel in f or rid in f] == []
 
     # A LANE whose delta accepts the row is refused at the merge slot, by name.

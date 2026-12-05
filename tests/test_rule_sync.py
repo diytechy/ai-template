@@ -437,6 +437,13 @@ def test_the_sn_scrapes_answer_by_value():
     assert KITSPINE.sn_cited_ids([{"SN-Refs": "SN-006", "Status": "Drafted"}]) == {
         "SN-006"
     }
+
+
+def test_the_carrier_draft_scrape_reads_sections_as_state():
+    # Split out of the SN-scrape test above: TC-193 states where the need
+    # tier's draft-id reader lives, not what it reads, so this battery is
+    # not that case's evidence.
+    #
     # The draft scrape's section-as-state battery, kept on the CARRIER that owns
     # it now that both wrappers bind straight to it. The heading match is
     # case-insensitive and substring ("## DRAFT (in review)" counts), it resets
@@ -1608,7 +1615,6 @@ def test_the_toml_text_read_is_one_home():
 
 
 def test_the_list_cell_split_is_one_home():
-    """Implements: TC-193"""
     frame = load_script("frame_rules")
     assert frame._entries is KITSPINE.seam_endpoints
     split = KITSPINE.seam_endpoints
@@ -1773,7 +1779,6 @@ def test_the_brief_lint_reports_a_duplicate_row_in_either_position(tmp_path):
 
 
 def test_the_one_line_clip_is_one_home():
-    """Implements: TC-193"""
     clip = KITSPINE.clip_line
     assert clip("  a \n b  ", 10) == "a b"
     assert clip("abcdef", 6) == "abcdef"

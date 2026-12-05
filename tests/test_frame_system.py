@@ -14,12 +14,26 @@ scaffold and runs the checker as a subprocess. The pure rules are in
 Implements: TC-212
 """
 
+import ast
 import tomllib
 
-from conftest import KIT, ROOT, load_script, make_minimal_project, record_ids, run_py
+from conftest import (
+    KIT,
+    ROOT,
+    SCRIPTS,
+    load_script,
+    make_minimal_project,
+    record_ids,
+    run_py,
+)
 from test_dogfood_sync import _toml_keys, registry_key_drift
+from test_trace_coherence import _FS_READS, _called_name
 
 CARRIER = load_script("spine_carrier")
+FRAME_RULES = load_script("frame_rules")
+MIGRATE = load_script("migrate_carrier")
+TRACE = load_script("trace")
+import kitlib.spine as SPINE  # noqa: E402  (after the loads above put scripts/ on the path)
 
 FRAME = """
 [entity.EXT-001]
@@ -136,3 +150,65 @@ def test_the_three_leg_key_comparison_passes_with_the_key_on_every_leg(scaffold)
     own = _toml_keys(ROOT / "docs" / "requirements" / "external.toml", "boundary")
     assert "system" in own
     assert registry_key_drift(tmpl, own, schema, CARRIER.REGISTRY_COLUMN) is None
+
+
+# --- the declarations behind the cell (LLR-211, LLR-212) -----------------------
+
+
+def test_the_system_pair_is_declared_once_and_the_frame_rules_read_that_one():
+    """The closed pair lives in the spine vocabulary alone: the frame rules hold
+    the very declaration, not a copy of it, and the crossing tier's schema
+    carries the key."""
+    assert SPINE.SYSTEM_VALUES == ("operation", "delivery")
+    assert FRAME_RULES.SYSTEM_VALUES is SPINE.SYSTEM_VALUES
+    assert "system" in SPINE.OFFSPINE_KEYS["B-ID"]
+
+
+def test_the_system_key_and_its_column_map_both_ways():
+    """The carrier's reader map and its migration's writer map are exact
+    inverses on this cell, so a crossing round-trips through either carrier."""
+    assert CARRIER.REGISTRY_COLUMN["system"] == "System"
+    assert MIGRATE.KEY["System"] == "system"
+
+
+# The live frame's system of interest on each crossing. The frame changes by
+# ruling: a commit giving a crossing another system, or a new crossing its
+# first, updates this pin in the same reviewed commit.
+LIVE_SYSTEMS = {
+    "B-01": "operation",
+    "B-02": "operation",
+    "B-04": "operation",
+    "B-05": "delivery",
+    "B-09": "operation",
+    "B-10": "operation",
+    "B-11": "operation",
+}
+
+
+def test_the_live_frames_system_cells_move_only_with_this_pin():
+    frame = tomllib.loads(
+        (ROOT / "docs" / "requirements" / "external.toml").read_text(encoding="utf-8")
+    )
+    systems = {bid: row.get("system") for bid, row in frame["boundary"].items()}
+    assert systems == LIVE_SYSTEMS
+
+
+def _file_reads(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    calls = (n for n in ast.walk(tree) if isinstance(n, ast.Call))
+    return sorted(
+        {(c.lineno, _called_name(c)) for c in calls if _called_name(c) in _FS_READS}
+    )
+
+
+def test_the_frame_rules_module_reads_no_file():
+    """A pure join module: the traceability check reads the registries and
+    hands it rows, so every frame and need-tier rule is a function of rows."""
+    assert _file_reads(SCRIPTS / "frame_rules.py") == []
+
+
+def test_the_crossing_tiers_schema_judges_no_system_value():
+    """The schema tier stays warn-only and holds no table for the cell, so the
+    frame rule is the one place the pair is enforced."""
+    assert "System" not in TRACE.ENUM_FIELDS["B"]
+    assert "System" not in TRACE.REQUIRED_FIELDS["B"]

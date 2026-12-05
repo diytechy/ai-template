@@ -335,6 +335,60 @@ def test_sh_falls_back_when_the_venv_itself_is_below_the_floor(which, tmp_path):
     assert "FAKE-STALE" not in done.stdout
 
 
+# A PATH `python3` shaped like the Windows Store alias: it exists and executes
+# nothing, so it must be rejected as unrunnable rather than as too old.
+_STORE_STUB_SH = "#!/bin/sh\nexit 9009\n"
+
+
+def _sh_rejects_every_candidate(root, tmp_path):
+    """Both venv layouts below the floor, a Store-alias `python3` and a
+    below-floor `python` on PATH: run the sh launcher and return its output."""
+    venv = root.parent / ".venv"
+    _write_fake_bin(venv / "bin", OLD, "VENV-BIN")
+    scripts = venv / "Scripts"
+    scripts.mkdir(parents=True)
+    _write_shell_file(
+        scripts / "python.exe",
+        _FAKE_SH.format(
+            real=sys.executable.replace("\\", "/"), spoof=OLD, label="VENV-SCRIPTS"
+        ),
+    )
+    path_bin = tmp_path / "bin"
+    path_bin.mkdir()
+    _write_shell_file(
+        path_bin / "python",
+        _FAKE_SH.format(real=sys.executable.replace("\\", "/"), spoof=OLD, label="OLD"),
+    )
+    _write_shell_file(path_bin / "python3", _STORE_STUB_SH)
+    return _run_sh(root, path_bin)
+
+
+@pytest.mark.parametrize("which", sorted(POSIX_LAUNCHERS))
+def test_sh_tries_both_venv_layouts_then_path_and_rejects_a_store_alias_stub(
+    which, tmp_path
+):
+    """The candidate ORDER and the two-stage probe, read from the refusal: the
+    POSIX venv layout, then the Windows-created one, then `python3`, then
+    `python`; a stub that executes nothing is rejected as not runnable, and a
+    below-floor interpreter as older than the floor.
+
+    Implements: TC-188
+    """
+    skip_without_env_gates("posix-shell")
+    launcher, engine = POSIX_LAUNCHERS[which]
+    path = _repo(tmp_path / "repo", launcher, engine)
+    done = _sh_rejects_every_candidate(path, tmp_path)
+    assert done.returncode != 0, done.stdout + done.stderr
+    rejected = re.search(r"Rejected:(.*)", done.stderr)
+    assert rejected, done.stdout + done.stderr
+    assert re.findall(r"\[([^\]]+)\]", rejected.group(1)) == [
+        ".venv/bin/python: older than Python 3.11",
+        ".venv/Scripts/python.exe: older than Python 3.11",
+        "python3: not runnable here",
+        "python: older than Python 3.11",
+    ], rejected.group(1)
+
+
 # --- macOS: the .command wrapper inherits the policy --------------------------
 
 
@@ -414,6 +468,34 @@ def test_cmd_refuses_a_below_floor_interpreter_and_names_what_it_rejected(
         "the refusal must LIST the rejected candidates and why: " + message
     )
     assert "py -3" in message, "the `py -3` candidate must be reported too: " + message
+
+
+@WINDOWS_ONLY
+@pytest.mark.parametrize("which", sorted(CMD_LAUNCHERS))
+def test_cmd_tries_both_venv_layouts_then_python_then_the_py_launcher(which, tmp_path):
+    """The cmd launcher's candidate ORDER, read from its refusal: the
+    Windows-created venv layout, then the POSIX one, then `python`, then the
+    `py` launcher. Neither venv file here runs, so each is rejected as not
+    runnable before the below-floor PATH interpreters are judged.
+
+    Implements: TC-188
+    """
+    launcher, engine = CMD_LAUNCHERS[which]
+    path = _repo(tmp_path / "repo", launcher, engine)
+    for rel in (".venv/Scripts/python.exe", ".venv/bin/python"):
+        target = path.parent / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"not an interpreter\n")
+    done = _run_cmd(path, _write_fake_bin(tmp_path / "bin", OLD, "OLD"))
+    assert done.returncode != 0, done.stdout + done.stderr
+    rejected = re.search(r"Rejected:(.*)", done.stdout)
+    assert rejected, done.stdout + done.stderr
+    assert re.findall(r"\[([^\]]+)\]", rejected.group(1)) == [
+        r".venv\Scripts\python.exe: not runnable here",
+        r".venv\bin\python: not runnable here",
+        "python: older than Python 3.11",
+        "py -3: older than Python 3.11",
+    ], rejected.group(1)
 
 
 @WINDOWS_ONLY

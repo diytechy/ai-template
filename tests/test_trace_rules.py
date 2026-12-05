@@ -11,7 +11,9 @@ retired the WI-129 LLR/TC status-coherence lint), the WI-146(a)
 Implements: TC-216
 """
 
-from conftest import load_script, make_minimal_project, record_ids, run_py
+from pathlib import Path
+
+from conftest import KIT, SCRIPTS, load_script, make_minimal_project, record_ids, run_py
 
 
 def test_a_spine_row_states_the_system_not_its_own_history():
@@ -1860,3 +1862,70 @@ def test_a_path_in_the_need_cell_is_still_reported_by_the_need_form_check(scaffo
     ]
     assert reported, proc.stdout
     assert _ORIGIN_REL not in proc.stdout, proc.stdout
+
+
+def test_the_source_cell_is_the_need_tiers_source_column():
+    carrier = load_script("spine_carrier")
+    assert "source" in carrier.SPINE_TIER_KEYS["SN-ID"]
+    assert carrier.SPINE_COLUMN["source"] == "Source"
+
+
+def test_each_source_document_is_read_once_through_the_one_anchor_reader(
+    tmp_path, monkeypatch
+):
+    """Two needs pointing into one document, at two anchors, cost one read of
+    it: the checker asks the kit's markdown anchor reader once per document."""
+    trace = load_script("trace")
+    for name in ("a.md", "b.md"):
+        (tmp_path / name).write_text("# Top\n\n## Scope\n", encoding="utf-8")
+    reads = []
+    real = trace.check_trajectory.doc_anchors
+
+    def counting(path):
+        reads.append(Path(path).name)
+        return real(path)
+
+    monkeypatch.setattr(trace.check_trajectory, "doc_anchors", counting)
+    needs = [
+        {"id": "SN-001", "source": "a.md#top;b.md#scope"},
+        {"id": "SN-002", "source": "a.md#scope"},
+    ]
+    anchors = trace.need_source_anchors(tmp_path, needs)
+    assert sorted(reads) == ["a.md", "b.md"], reads
+    assert anchors["a.md"] >= {"top", "scope"}, anchors
+
+
+def test_a_source_cell_splits_on_semicolons_only():
+    """A target may hold a space or a comma, never a `;`: the entry is the
+    whole text between semicolons."""
+    rules = load_script("frame_rules")
+    doc = "docs/origin/design notes, v2.md"
+    needs = [{"id": "SN-001", "source": doc + "#scope;" + _ORIGIN_REL + "#notes"}]
+    anchors = {doc: frozenset({"scope"}), _ORIGIN_REL: frozenset({"notes"})}
+    assert rules.source_documents(needs) == sorted([doc, _ORIGIN_REL])
+    assert rules.need_source_findings(needs, anchors) == []
+
+
+def test_the_written_provenance_rule_lists_the_source_cell_as_a_pointer():
+    """The process doc's provenance rule and the checker's own pointer-column
+    note both name the cell beside the other two pointer columns."""
+    process = (KIT / "PROCESS.md").read_text(encoding="utf-8")
+    assert "pointer columns (`TestRefs`, `Evidence`, a need's `source`)" in process
+    note = (SCRIPTS / "trace_text.py").read_text(encoding="utf-8")
+    assert "`TestRefs`,\n# `Evidence`, a need's `source`" in note
+
+
+def test_the_need_form_check_reads_the_need_cell_alone():
+    """A path in the need's other cells, its source among them, is not the
+    need-form check's to report."""
+    form = load_script("check_need_form")
+    row = {
+        "id": "SN-001",
+        "need": "Add two numbers.",
+        "why": "As docs/status.md says.",
+        "acceptance": "The sum in src/demo.py is right.",
+        "source": _ORIGIN_REL + "#design-constraints",
+    }
+    assert form.need_findings([row], set()) == []
+    planted = dict(row, need="Add two numbers, as docs/status.md says.")
+    assert form.need_findings([planted], set()), "the need cell is not scanned"

@@ -40,6 +40,7 @@ def _copy_tree(src_skill, dst_skill):
 
 
 def test_check_agents_vacuous_without_per_agent_dirs(tmp_path):
+    """Implements: TC-045"""
     # No .claude/.gemini/.agents under root -> nothing to check -> pass.
     src = _mk_source(tmp_path)
     proc = run_py(
@@ -49,6 +50,7 @@ def test_check_agents_vacuous_without_per_agent_dirs(tmp_path):
 
 
 def test_check_agents_vacuous_without_source(tmp_path):
+    """Implements: TC-045"""
     # A per-agent dir exists but there's no neutral source (a scaffold's case) ->
     # vacuous: there is nothing in-repo to be identical to.
     d = tmp_path / ".claude" / "skills" / "alpha"
@@ -62,6 +64,7 @@ def test_check_agents_vacuous_without_source(tmp_path):
 
 
 def test_check_agents_passes_on_identical_copies(tmp_path):
+    """Implements: TC-045"""
     src = _mk_source(tmp_path)
     for agentdir in (".claude/skills", ".agents/skills"):
         for n in ("alpha", "beta"):
@@ -73,6 +76,7 @@ def test_check_agents_passes_on_identical_copies(tmp_path):
 
 
 def test_check_agents_fails_on_drift(tmp_path):
+    """Implements: TC-045"""
     src = _mk_source(tmp_path)
     _copy_tree(src / "alpha", tmp_path / ".claude/skills/alpha")
     (tmp_path / ".claude/skills/alpha/SKILL.md").write_text(
@@ -86,6 +90,7 @@ def test_check_agents_fails_on_drift(tmp_path):
 
 
 def test_check_agents_subset_is_fine(tmp_path):
+    """Implements: TC-045"""
     # A per-agent dir carrying only a SUBSET of source skills passes — a source
     # skill missing from the copy is legitimate scope-matched materialization,
     # NOT drift (the documented missing-skill decision).
@@ -98,6 +103,7 @@ def test_check_agents_subset_is_fine(tmp_path):
 
 
 def test_check_agents_is_byte_exact_crlf_is_drift(tmp_path):
+    """Implements: TC-045"""
     # Binary-safe: a CRLF-vs-LF-only difference is real drift (not silently equal),
     # and byte-identical copies pass. In-process for a precise byte assertion.
     gen = load_script("gen_skills_index")
@@ -115,6 +121,7 @@ def test_check_agents_is_byte_exact_crlf_is_drift(tmp_path):
 
 
 def test_check_agents_orphan_warns_not_fails(tmp_path):
+    """Implements: TC-045"""
     # A copy whose skill no longer exists in source is surfaced as a WARN, never a
     # hard fail (it can't be fixed by --sync — the fix is a manual removal).
     src = _mk_source(tmp_path, names=("alpha",))
@@ -129,10 +136,38 @@ def test_check_agents_orphan_warns_not_fails(tmp_path):
     assert "orphan" in (proc.stdout + proc.stderr).lower()
 
 
+def test_check_agents_compares_each_of_the_three_agent_dirs(tmp_path):
+    """Implements: TC-045"""
+    # Drift planted in ONE agent dir at a time: each of .claude, .gemini and
+    # .agents is compared to source on its own, so no dir's drift hides.
+    gen = load_script("gen_skills_index")
+    src = _mk_source(tmp_path, names=("alpha",))
+    for agentdir in (".claude/skills", ".gemini/skills", ".agents/skills"):
+        root = tmp_path / agentdir.split("/")[0].lstrip(".")
+        _copy_tree(src / "alpha", root / agentdir / "alpha")
+        (root / agentdir / "alpha" / "SKILL.md").write_text("drift\n", encoding="utf-8")
+        drifts, _orphans, checked = gen.check_agent_sync(src, root)
+        assert checked == 1 and len(drifts) == 1, (agentdir, drifts)
+
+
+def test_check_agents_drift_names_the_one_command_fix(tmp_path):
+    """Implements: TC-045"""
+    # The finding carries its fix: the scaffolder's sync refresh, as one command.
+    src = _mk_source(tmp_path, names=("alpha",))
+    _copy_tree(src / "alpha", tmp_path / ".claude/skills/alpha")
+    (tmp_path / ".claude/skills/alpha/SKILL.md").write_text("x\n", encoding="utf-8")
+    proc = run_py(
+        [GEN, "--check-agents", "--source", src, "--root", tmp_path], cwd=tmp_path
+    )
+    assert proc.returncode != 0
+    assert "bootstrap.py --dest . --sync" in proc.stderr, proc.stderr
+
+
 # --- the one-command refresh: bootstrap --sync -------------------------------
 
 
 def test_sync_refreshes_only_skills_subtree(tmp_path):
+    """Implements: TC-045"""
     # --sync refreshes a drifted per-agent copy to byte-identity with the KIT
     # source, and NEVER touches a file outside <agent>/skills/<name>/.
     name = "registry-hygiene"  # a real kit-scope skill
@@ -180,6 +215,7 @@ def test_drifted_copy_fails_and_sync_restores(tmp_path):
 
 
 def test_sync_deletes_dest_files_absent_from_source(tmp_path):
+    """Implements: TC-045"""
     # M-14: within the kit-owned <agent>/skills/<name>/ subtree, --sync must
     # also DELETE a copy file with no source counterpart — --check-agents
     # fails on the stray ("file set differs") and prescribes --sync, so --sync
@@ -247,6 +283,7 @@ def test_sync_deletes_after_source_file_removed(tmp_path, monkeypatch):
 
 
 def test_bootstrap_agents_codex_populates_dot_agents(tmp_path):
+    """Implements: TC-045"""
     dest = tmp_path / "repo"
     proc = run_py([BOOT, "--dest", dest, "--agents", "codex"], cwd=tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -273,3 +310,35 @@ def test_codex_is_a_first_class_agent_target():
     assert boot.selected_agents("codex") == ["codex"]
     # 'both' keeps its historical meaning (claude + gemini).
     assert boot.selected_agents("both") == ["claude", "gemini"]
+
+
+# --- the wiring: the gate harness's step and the pre-commit floor --------------
+
+
+def _skills_sync_step(check):
+    (step,) = [s for s in check.steps(80, "full", "all") if s[0] == "skills-sync"]
+    return step
+
+
+def test_skills_sync_is_a_harness_step_and_a_no_op_without_the_generator(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-045"""
+    # Where the kit-only generator sits beside the harness, the step runs its
+    # drift check; in a scaffold (no generator) the same step resolves to a
+    # command that does nothing, so it still passes.
+    check = load_script("check")
+    cmd = _skills_sync_step(check)[2]
+    assert cmd[1:] == [str(GEN.resolve()), "--check-agents"], cmd
+    monkeypatch.setattr(check, "_SCRIPTS", tmp_path)
+    assert _skills_sync_step(check)[2][1:] == ["-c", "pass"]
+
+
+def test_the_pre_commit_floor_runs_the_skills_sync_step():
+    """Implements: TC-045"""
+    # Read from the hook's own step list, not its comments (which also name it).
+    hook = (KIT / "hooks" / "pre-commit").read_text(encoding="utf-8")
+    run_steps = [ln for ln in hook.splitlines() if 'check.py" --run-steps ' in ln]
+    assert len(run_steps) == 1, run_steps
+    listed = run_steps[0].split("--run-steps ", 1)[1].split()[0].split(",")
+    assert "skills-sync" in listed, listed

@@ -374,6 +374,25 @@ def test_the_roster_read_returns_each_speaks_for_beside_the_names(tmp_path):
     assert speaks_for == {"FIRST-RUN-ADOPTER": "STK-01"}
 
 
+def test_the_checker_reads_the_roster_itself_and_imports_no_roster_loader():
+    # The second reader exists because the checker may not import the roster's
+    # loader: no import statement anywhere in the checker names it.
+    import ast
+
+    tree = ast.parse(
+        (ROOT / "project-trajectory" / "scripts" / "trace.py").read_text(
+            encoding="utf-8"
+        )
+    )
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert "hats" not in imported, sorted(imported)
+
+
 def test_a_declared_stakeholder_passes():
     findings, _ = trace.hat_findings(
         [],

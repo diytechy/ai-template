@@ -483,6 +483,19 @@ def test_the_schema_rule_requires_verifies_only_without_assumption_refs(trace):
     assert trace.schema_findings("TC", [_tc("TC-007", "SR-001", "DA-001")]) == []
 
 
+def test_the_verifies_rule_is_a_conditional_rule_beside_the_evidence_rule(trace):
+    """Both conditional rules of the schema check judge one case: naming no
+    assumption, an automated case citing no evidence and naming nothing owes
+    both cells; naming an assumption, it owes its evidence alone."""
+    bare = _tc("TC-008", "", Evidence="")
+    findings = trace.schema_findings("TC", [bare])
+    assert findings[0] == "TC TC-008 has empty required field Verifies", findings
+    assert len(findings) == 2 and "cites no Evidence" in findings[1], findings
+    evidencing = _tc("TC-009", "", "DA-001", Evidence="")
+    findings = trace.schema_findings("TC", [evidencing])
+    assert len(findings) == 1 and "cites no Evidence" in findings[0], findings
+
+
 def test_the_template_example_case_carries_the_assumption_reference():
     import tomllib
 

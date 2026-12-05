@@ -707,6 +707,13 @@ def test_an_assumption_only_case_joins_each_phase_citing_its_assumption():
     assert _placed(DS._phase_groups(PHASED, [], tcs), "TC-001") == []
 
 
+def test_a_case_citing_requirements_of_two_phases_sits_in_both():
+    """What an assumption-only case's placement mirrors: a case whose Verifies
+    names a requirement of each phase is in both phase groups."""
+    tcs = [_row("TC-ID", "TC-001", Verifies="SR-001;SR-002")]
+    assert _placed(DS._phase_groups(PHASED, [], tcs), "TC-001") == ["5", "6"]
+
+
 def test_the_stage_map_places_the_case_itself():
     """`_stage_map` derives the map from the requirements it is handed, so a
     Drafted assumption-only case holds BOTH phases' live reading at Tests."""
@@ -928,6 +935,18 @@ def test_no_setting_turns_a_tier_on():
     # "Reads Accepted" is the switch (LLR-241): a tier whose only non-draft row
     # reads Founded holds no Accepted row, so it is not read.
     assert not rules.tier_active([_sur("SUR-001", "Founded")])
+
+
+def test_a_stage_caller_passing_none_of_the_three_tiers_reads_them_as_empty():
+    """The three tiers are keyword inputs that default to empty: a caller that
+    passes none of them reads the stage it read before the tiers existed, and
+    the same tiers passed by keyword move it."""
+    spine = _settled_spine()
+    rules = DS.spine_rules
+    args = (spine["srs"], spine["llrs"], spine["tcs"], spine["sn_ids"], set())
+    assert rules.spine_stage(*args) == ladder.STAGE_IMPL
+    drafted = [_stk("STK-01", "Accepted"), _stk("STK-02", "Drafted")]
+    assert rules.spine_stage(*args, stks=drafted) == ladder.STAGE_NEEDS
 
 
 def _needs_file(root, need_status, stakeholder_status):

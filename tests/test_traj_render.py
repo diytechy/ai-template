@@ -305,6 +305,7 @@ def test_every_multifill_panel_emits_a_palette_bijection_legend(tmp_path):
 
 
 def test_a3_status_glyph_pairs_every_status_fill(tmp_path):
+    """Implements: TC-118"""
     # dashboard-accessibility.md A3 (no info by colour alone): a drill work-item
     # block pairs its status fill with a shape-distinct glyph in the visible label.
     gt = load_script("gen_trajectory")
@@ -489,6 +490,19 @@ def test_u3_every_weight_value_resolves_to_a_declared_token(tmp_path):
                 }
             )
             assert not unknown, (label, prop, unknown)
+
+
+def test_u3_the_declared_weight_tokens_are_exactly_the_role_scales():
+    """U3: the stylesheet declares exactly the stroke-width, opacity and
+    corner-radius tokens the role scales name, thirteen in all, so a token added
+    or retired without its role changes this count.
+
+    Implements: TC-115
+    """
+    gt = load_script("gen_trajectory")
+    declared = set(re.findall(r"(--[wor]-[a-z]+)\s*:", gt.HTML_TEMPLATE.template))
+    assert declared == {t for tokens in WEIGHT_TOKENS.values() for t in tokens}
+    assert len(declared) == 13, sorted(declared)
 
 
 def test_u3_svg_corner_radii_match_the_declared_scale(tmp_path):
@@ -812,6 +826,21 @@ def test_u5_phase_accents_clear_a_pairwise_deltae_floor():
         for j in range(i + 1, len(accents))
     )
     assert worst >= 15, worst
+
+
+def test_u5_no_phase_accent_equals_the_emitted_accent_token_in_either_theme():
+    """The focus and hover ring falls back to the stylesheet's accent token, so a
+    phase accent equal to that token in either theme makes the phase's ring
+    invisible. Read from the stylesheet the page emits, light and dark, rather
+    than from a copy of its values.
+
+    Implements: TC-105
+    """
+    gt = load_script("gen_trajectory")
+    tokens = re.findall(r"--accent:(#[0-9a-fA-F]{3,8})", gt.HTML_TEMPLATE.template)
+    assert len(tokens) == 2, tokens  # the light :root and the dark override
+    phases = {p.lower() for p in gt.PHASE_ACCENTS}
+    assert not phases & {t.lower() for t in tokens}, (tokens, sorted(phases))
 
 
 def test_a4_ring_ink_clears_the_3to1_floor_against_every_node_fill():
@@ -1196,6 +1225,7 @@ def test_u3_ring_token_is_the_one_highlight_idiom_across_every_emitter(tmp_path)
 
 
 def test_a3_flat_dag_fallback_also_prefixes_the_status_glyph(tmp_path):
+    """Implements: TC-118"""
     # dashboard-accessibility A3 (046-REVIEW-A): the <=3-tier flat `dag_svg`
     # fallback (a small registry that never tiers) must encode status by the same
     # visible glyph the drill uses, not by fill hue alone. GOOD_WIS renders flat.
@@ -1335,3 +1365,51 @@ def test_a2_the_repos_own_shipped_dashboard_holds_the_invariant():
         offenders
     )
     assert sum(_focusable_count(b) for _, b in subtrees), "vacuous — no focusables"
+
+
+def _svg_emission_sites():
+    """`[(path name, window)]`: each place the dashboard emitters write an
+    `<svg ` tag, with the source that follows it through the tag's format arguments."""
+    sources = (
+        sorted(SCRIPTS.glob("traj_*.py"))
+        + sorted((SCRIPTS / "rendering").glob("*.py"))
+        + [SCRIPTS / "gen_trajectory.py"]
+    )
+    sites = []
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        for m in re.finditer(r"""['"]<svg\s""", text):
+            args = text.find(".format(", text.find("</svg>", m.start()))
+            sites.append((path.name, text[m.start() : _close_paren(text, args + 7)]))
+    return sites
+
+
+def _close_paren(text, start):
+    """The index just past the parenthesis matching the one at `start`."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        if not depth:
+            return i + 1
+    return len(text)
+
+
+def test_a2_every_emitted_svg_takes_its_role_from_its_own_body():
+    """A2: no emitter writes an svg role by hand. Every `<svg ` tag the
+    dashboard emitters write takes its role from the body predicate over the
+    markup it wraps, so a new or edited emitter cannot declare a
+    children-presentational role over focusable content, nor a fixed role a
+    static graphic would need to differ from.
+
+    Implements: TC-104
+    """
+    sites = _svg_emission_sites()
+    assert len(sites) >= 4, sites  # the graph wrapper, the drill, the icicle, ...
+    for name, window in sites:
+        assert 'role="{' in window and "_svg_role(" in window, (name, window[:160])
+        # The predicate reads the very markup the tag wraps: its argument is
+        # the body passed to the format call right after it, never an empty or
+        # unrelated value.
+        call = re.search(r"_svg_role\((\w+)\),\s*(?:\w+=)?(\w+)\s*[,)]", window)
+        assert call and call.group(1) == call.group(2), (name, window[-200:])
+        assert 'role="img"' not in window and 'role="group"' not in window, name
