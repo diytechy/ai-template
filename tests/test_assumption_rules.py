@@ -499,6 +499,45 @@ def test_with_no_assumptions_registry_no_form_is_asked_for(rules):
     assert _named(advisories, "SR-001", "Form"), advisories
 
 
+def test_the_form_key_is_the_form_column_and_ships_on_the_example_requirement():
+    """The carrier reads `form` as `Form` and the converter writes it back, and
+    the template's example requirement carries it so the blank form shows it."""
+    assert CARRIER.SPINE_COLUMN["form"] == "Form"
+    assert MIGRATE.KEY["Form"] == "form"
+    template = tomllib.loads(
+        (KIT / "registries" / "system-requirements.template.toml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert template["requirement"]["SR-000"].get("form") in SPINE.FORM_VALUES
+
+
+def test_the_checker_routes_a_bad_form_to_the_floor_and_the_rest_to_the_warn_pipe(
+    trace, tmp_path
+):
+    """Composed by the traceability check: a form outside the three is a
+    failure in the always-on integrity class and in no other list; a missing
+    form, an uncited assumption and one with no falsifier each ride the warn
+    pipe alone."""
+    blank = _da("DA-002")
+    del blank["Falsifier"]
+    srs = [
+        _sr("SR-001", Form="behavioural", **{"DA-Refs": "DA-001"}),
+        _sr("SR-002", **{"DA-Refs": "DA-001"}),
+    ]
+    findings = _analyzed(
+        trace, tmp_path, srs=srs, das=[_da("DA-001"), blank], exts=EXTS, bifs=BIFS
+    )
+    bad = _named(findings.integrity, "SR-001", "behavioural")
+    assert len(bad) == 1, findings.integrity
+    assert _pipes_holding(findings, bad[0]) == ["integrity"]
+    warn = findings.interface_advisories
+    for needles in (("SR-002", "Form"), ("DA-002", "cite"), ("DA-002", "falsif")):
+        lines = _named(warn, *needles)
+        assert len(lines) == 1, (needles, warn)
+        assert _pipes_holding(findings, lines[0]) == ["interface_advisories"]
+
+
 # --- TC-224: uncited and falsifier-less assumptions (SR-196, LLR-228) ----------
 
 
@@ -716,6 +755,53 @@ def test_the_entity_tier_ships_its_mediates_cell():
     )
 
 
+def test_a_mediation_holds_one_entity_id(frame_rules):
+    """The cell is one id, carried as text rather than as a list: two ids in it
+    name no entity, and the mediation fails naming the row."""
+    assert "Mediates" not in MIGRATE.REF_COLS
+    exts = REACH_EXTS[:3] + [{"EXT-ID": "EXT-004", "Mediates": "EXT-001;EXT-002"}]
+    failures = frame_rules.mediation_findings(exts)
+    assert len(failures) == 1 and _named(failures, "EXT-004"), failures
+
+
+def test_a_mediation_is_accepted_content_of_the_entity_row():
+    """Like the frame's other cells, moving it re-opens the entity's acceptance:
+    the frame registry declares no traced cell."""
+    rel = "docs/requirements/external.toml"
+    assert ACCEPTANCE.traced_cells(rel) == frozenset()
+    assert ACCEPTANCE.spine_cell_class(rel, "Mediates") == "accepted"
+
+
+def _column_reads(path, columns):
+    """`{(module, top-level function or None)}` for each string constant in
+    `path` that is one of `columns`."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    rel = path.relative_to(SCRIPTS).as_posix()
+    out = set()
+    for owner in tree.body:
+        name = getattr(owner, "name", None)
+        for node in ast.walk(owner):
+            if isinstance(node, ast.Constant) and node.value in columns:
+                out.add((rel, name))
+    return out
+
+
+def test_a_mediation_is_read_by_its_own_rule_and_the_reach_check_alone():
+    """It grants no authority and moves no sign-off: outside the schema's key
+    declaration and the carrier's two name maps, the cell is named by the rule
+    judging it and by the reach check's party map, and by nothing else."""
+    reads = set()
+    for path in sorted(SCRIPTS.rglob("*.py")):
+        reads |= _column_reads(path, {"Mediates", "mediates"})
+    assert reads == {
+        ("kitlib/spine.py", None),
+        ("spine_carrier.py", None),
+        ("migrate_carrier.py", None),
+        ("frame_rules.py", "mediation_findings"),
+        ("assumption_rules.py", "reaching_parties"),
+    }, sorted(reads, key=str)
+
+
 # --- TC-223: reaching_parties and the reach check (SR-195, LLR-227) ------------
 
 
@@ -846,6 +932,18 @@ def test_with_no_agreed_stakeholder_the_reach_lines_fold_into_one_count(rules):
     assert folded[0].startswith("{} stakeholder-reach".format(count)), folded
     assert "accept the stakeholders" in folded[0], folded
     assert len(_reach(rules, das, srs)) > 1
+
+
+def test_the_reach_lines_wait_for_a_stakeholder_agreed_with_a_party(rules):
+    """Agreed is Accepted or Founded, WITH a party: a Founded stakeholder with a
+    party lets the lines through unchanged, while an Accepted one with none
+    leaves them folded into the one counted line."""
+    lines = ["assumption DA-001 serves need SN-001, which is unreachable"]
+    founded = [_stk("STK-01", "EXT-001", "Founded")]
+    assert rules.held_until_agreed(lines, founded, "reach line(s)") == lines
+    partyless = [_stk("STK-01", None, "Accepted")]
+    folded = rules.held_until_agreed(lines, partyless, "reach line(s)")
+    assert len(folded) == 1 and folded[0].startswith("1 reach line(s)"), folded
 
 
 def test_an_uncited_assumption_is_not_judged(rules):
@@ -1283,6 +1381,36 @@ def test_the_template_example_case_ships_every_declaration_key():
         assert key in SPINE.SPINE_TIER_KEYS["TC-ID"], key
     columns = {CARRIER.SPINE_COLUMN[k] for k in keys}
     assert columns == set(DECLARATION_CELLS)
+
+
+def test_the_declaration_cells_are_a_list_and_two_whole_numbers():
+    """Inputs reads as a list of references, the lifetime and the sample size
+    as whole numbers, and the sampling policy and the acceptance rule as text:
+    the carrier's conversion types each cell by its column."""
+    assert MIGRATE.cell_to_value("Inputs", "docs/a.md;SR-001") == [
+        "docs/a.md",
+        "SR-001",
+    ]
+    assert MIGRATE.cell_to_value("MaxAge", "30") == 30
+    assert MIGRATE.cell_to_value("SampleSize", "5") == 5
+    assert MIGRATE.cell_to_value("Sampling", "sampled") == "sampled"
+    rule = "at most one of 5 fails"
+    assert MIGRATE.cell_to_value("AcceptanceRule", rule) == rule
+
+
+def test_the_carrier_refuses_a_sampling_model_written_as_a_nested_table(tmp_path):
+    """Why the sampling model is two flat cells: a row cell written as a table
+    is refused when the registry is read, so a nested model could not load.
+    The cell is a declared one, so the nested-table rule alone refuses it."""
+    path = tmp_path / "test-cases.toml"
+    path.write_text(
+        '[test.TC-001]\nverifies = ["SR-001"]\nstatus = "Drafted"\n\n'
+        "[test.TC-001.sample_size]\ncount = 5\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as refused:
+        CARRIER.load(path, "TC-ID")
+    assert "TC-001.sample_size is a TABLE" in str(refused.value)
 
 
 def test_only_the_automated_cell_marks_an_observation_case(rules):

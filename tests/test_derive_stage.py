@@ -707,6 +707,13 @@ def test_an_assumption_only_case_joins_each_phase_citing_its_assumption():
     assert _placed(DS._phase_groups(PHASED, [], tcs), "TC-001") == []
 
 
+def test_a_case_citing_requirements_of_two_phases_sits_in_both():
+    """What an assumption-only case's placement mirrors: a case whose Verifies
+    names a requirement of each phase is in both phase groups."""
+    tcs = [_row("TC-ID", "TC-001", Verifies="SR-001;SR-002")]
+    assert _placed(DS._phase_groups(PHASED, [], tcs), "TC-001") == ["5", "6"]
+
+
 def test_the_stage_map_places_the_case_itself():
     """`_stage_map` derives the map from the requirements it is handed, so a
     Drafted assumption-only case holds BOTH phases' live reading at Tests."""

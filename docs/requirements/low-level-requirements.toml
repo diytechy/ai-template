@@ -1846,63 +1846,63 @@ constrains = ["IF-190", "IF-201"]
 [design.LLR-224]
 sr_refs = ["SR-194"]
 title = "The requirement's form cell and its findings"
-detail = "kitlib/spine.py declares FORM_VALUES = (\"interface\", \"assumption\", \"cross-cutting\") and the requirement tier gains `form`, mapped to Form and shipped on SR-000. assumption_rules.sr_form_findings(srs) makes a value outside FORM_VALUES a failure composed into the always-on integrity class, naming the row, and a requirement with no form an advisory naming it. Vacuous when the assumptions registry holds no real assumption row, so a repo that never adopts the tier is never asked for a form."
+detail = "The shared spine vocabulary declares the closed form set (interface, assumption, cross-cutting) and the requirement tier gains a form key, read as the Form column and shipped on SR-000. The form rule makes a value outside that set a failure composed into the always-on integrity class, naming the row, and a requirement with no form an advisory naming it. Vacuous when the assumptions registry holds no real assumption row, so a repo that never adopts the tier is never asked for a form."
 status = "Accepted"
 phase = 6
 
 [design.LLR-225]
 sr_refs = ["SR-189", "SR-190", "SR-193", "SR-194", "SR-197", "SR-198", "SR-211", "SR-214"]
 title = "Each new cell's class: traced or accepted content"
-detail = "SPINE_TRACED_CELLS gains the pointers: DA-Refs on requirements, Assumption-Refs on test cases, and Stakeholder-Refs and Source on needs. SPINE_ACCEPTED_CELLS gains the statements: Coincident and Form on requirements, and Inputs, MaxAge, Sampling, SampleSize and AcceptanceRule on test cases. A new OFFSPINE_TRACED_CELLS gives off-spine registries the split they lack today, where every cell counts as accepted: BridgedBy on interfaces and ObstacleHats on assumptions are traced. Every other new off-spine cell stays accepted content — an interface's Coincident, a stakeholder's name, description and party, a crossing's System, an entity's Mediates, and every other assumption and surrogate cell — because each states something the row asserts rather than pointing at another row. The registry machinery reference's traced-versus-accepted table mirrors these classes, and the staged-trajectory test that requires every live and template column to be classified covers them."
+detail = "The spine's declared traced cells gain the pointers: DA-Refs on requirements, Assumption-Refs on test cases, and Stakeholder-Refs and Source on needs. The spine's declared accepted cells gain the statements: Coincident and Form on requirements, and Inputs, MaxAge, Sampling, SampleSize and AcceptanceRule on test cases. A new declared traced half for off-spine registries gives them the split they lack today, where every cell counts as accepted: BridgedBy on interfaces and ObstacleHats on assumptions are traced. Every other new off-spine cell stays accepted content — an interface's Coincident, a stakeholder's name, description and party, a crossing's System, an entity's Mediates, and every other assumption and surrogate cell — because each states something the row asserts rather than pointing at another row. The registry machinery reference's traced-versus-accepted table mirrors these classes, and every column of the live and template spine registries, other than the id and Status, is classified in one half or the other."
 status = "Accepted"
 phase = 6
 
 [design.LLR-226]
 sr_refs = ["SR-195"]
 title = "The mediates cell on frame entities"
-detail = "The entity tier gains an optional `mediates`, one entity id, mapped to Mediates and shipped on EXT-000. frame_rules.mediation_findings(exts) fails, in the frame class, when it names an undeclared entity or the entity itself. The cell grants no authority and moves no sign-off: its one reader is the reach check. It is accepted content of the entity row, like the frame's other cells."
+detail = "The entity tier gains an optional mediates key, one entity id, read as the Mediates column and shipped on EXT-000. The mediation rule fails, in the frame class, when it names an undeclared entity or the entity itself. The cell grants no authority and moves no sign-off: its one reader is the reach check. It is accepted content of the entity row, like the frame's other cells."
 status = "Accepted"
 phase = 6
 
 [design.LLR-227]
 sr_refs = ["SR-195"]
 title = "The reach check, need by need"
-detail = "reaching_parties(needs, stks, exts) returns, per need, the parties of its Accepted stakeholders plus every entity whose `mediates` names one of them. For each assumption cited by at least one requirement, assumption_reach_advisories derives its served needs through da_citing_srs and SN-Refs and evaluates every (served need, landing crossing) pair: a served need that no landing crossing reaches is reported naming the assumption and the need, and a landing crossing that reaches none of the served needs is reported naming the assumption and the crossing. A fidelity assumption, one with realized_by, is judged against its surrogate's emulates list instead of the needs' parties. A served need with no party-bearing accepted stakeholder is reported as unreachable. Uncited assumptions are skipped. held_until_agreed(lines, stks, what) passes the reach-caused lines through unchanged once a stakeholder is agreed (Accepted or Founded, with a Party); while none is, it returns one line in their place giving the count and asking for the stakeholders to be accepted. assumption_reach_advisories returns its lines through it."
+detail = "The reach check's party map returns, per need, the parties of its Accepted stakeholders plus every entity whose Mediates names one of them. For each assumption cited by at least one requirement, the reach advisories derive its served needs through the requirements citing it and their SN-Refs and evaluate every (served need, landing crossing) pair: a served need that no landing crossing reaches is reported naming the assumption and the need, and a landing crossing that reaches none of the served needs is reported naming the assumption and the crossing. A fidelity assumption, one with a RealizedBy surrogate, is judged against its surrogate's Emulates list instead of the needs' parties. A served need with no party-bearing accepted stakeholder is reported as unreachable. Uncited assumptions are skipped. The held-lines rule passes the reach-caused lines through unchanged once a stakeholder is agreed (Accepted or Founded, with a Party); while none is, it returns one line in their place giving the count and asking for the stakeholders to be accepted. The reach advisories return their lines through it."
 status = "Accepted"
 phase = 6
 
 [design.LLR-228]
 sr_refs = ["SR-196"]
 title = "Uncited-assumption and missing-falsifier advisories"
-detail = "uncited_assumption_advisories(das, srs) names each assumption absent from da_citing_srs; no_falsifier_advisories(das) names each assumption whose falsifier is empty. Both read Drafted and Accepted rows alike and return advisories only, composed into the warn pipe."
+detail = "The uncited-assumption advisory names each assumption that no requirement cites; the missing-falsifier advisory names each assumption whose falsifier is empty. Both read Drafted and Accepted rows alike and return advisories only, composed into the warn pipe."
 status = "Accepted"
 phase = 6
 
 [design.LLR-229]
 sr_refs = ["SR-197"]
 title = "The test case's assumption references and the conditional Verifies"
-detail = "The test-case tier gains assumption_refs, a list mapped to Assumption-Refs, listed in REF_COLS and shipped on TC-000. Verifies leaves REQUIRED_FIELDS and becomes conditionally required through _tc_verifies_required, beside the existing rule that an automated case names its evidence: it is required unless Assumption-Refs is non-empty. coherence.tc_citation_findings takes the declared assumption ids and reports a case as verifying nothing only when both cells are empty; an Assumption-Refs entry naming an undeclared assumption is a failure there."
+detail = "The test-case tier gains an assumption-references key, a list read as the Assumption-Refs column, carried as a list of references and shipped on TC-000. Verifies is no longer unconditionally required and becomes conditionally required, beside the existing rule that an automated case names its evidence: it is required unless Assumption-Refs is non-empty. The citation rule takes the declared assumption ids and reports a case as verifying nothing only when both cells are empty; an Assumption-Refs entry naming an undeclared assumption is a failure there."
 status = "Accepted"
 phase = 6
 
 [design.LLR-230]
 sr_refs = ["SR-197"]
 title = "Assumption-only test cases join the phases of the requirements citing their assumptions"
-detail = "_phase_groups(srs, llrs, tcs, da_srs=None) takes the da_citing_srs map; a test case with Assumption-Refs joins each phase label of every requirement citing any assumption it names, so one case can sit in several phases, as a case citing several requirements already can. _ATTRIBUTED_ROWS adds Assumption-Refs to the test case's attributed cells, so a change to it is attributed to a phase like a change to Verifies."
+detail = "The stage derivation's per-phase grouping takes the map from each assumption to the requirements citing it; a test case with Assumption-Refs joins each phase label of every requirement citing any assumption it names, so one case can sit in several phases, as a case citing several requirements already can. Assumption-Refs joins the test case's phase-attributed cells, so a change to it is attributed to a phase like a change to Verifies."
 status = "Accepted"
 phase = 6
 
 [design.LLR-231]
 sr_refs = ["SR-197"]
 title = "Assumption evidence counted apart in the forest, the census and the report"
-detail = "assumption_evidence_rows(tcs) partitions test cases into requirement evidence and assumption evidence; a case citing both is counted once in each. build_forest renders assumption-only cases under an 'assumption evidence' group instead of the verifying-nothing bucket; census.evidence_gap_census counts them apart; the report's metric block gains an assumption-evidence count beside the requirement-evidence count. The verified-requirement join, the matrix and the triangle rule keep reading Verifies alone."
+detail = "The evidence partition splits test cases into requirement evidence and assumption evidence; a case citing both is counted once in each. The traceability outline renders assumption-only cases under an 'assumption evidence' group instead of the verifying-nothing bucket; the evidence-gap census counts them apart; the report's metric block gains an assumption-evidence count beside the requirement-evidence count. The verified-requirement join, the matrix and the triangle rule keep reading Verifies alone."
 status = "Accepted"
 phase = 6
 
 [design.LLR-232]
 sr_refs = ["SR-198"]
 title = "The observation test case's declaration cells"
-detail = "kitlib/spine.py declares SAMPLING_VALUES = (\"sampled\", \"monitored\") and MAX_AGE_FLOOR_DAYS = 7. The test-case tier gains inputs (a list of repository paths or registry row ids the judgment reads, mapped to Inputs and listed in REF_COLS), max_age (whole days, mapped to MaxAge and listed in INT_COLS), sampling (mapped to Sampling), and the sampling model as two flat cells, since the carrier refuses nested tables: sample_size (a whole number, mapped to SampleSize and listed in INT_COLS) and acceptance_rule (text, mapped to AcceptanceRule). TC-000 ships every key."
+detail = "The shared spine vocabulary declares the closed sampling pair (sampled, monitored) and the seven-day lifetime floor. The test-case tier gains Inputs (a list of repository paths or registry row ids the judgment reads, carried as a list of references), MaxAge (whole days, carried as a whole number), Sampling, and the sampling model as two flat cells, since the carrier refuses nested tables: SampleSize (a whole number, carried as one) and AcceptanceRule (text). TC-000 ships every key."
 status = "Accepted"
 phase = 6
 

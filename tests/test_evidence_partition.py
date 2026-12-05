@@ -15,6 +15,7 @@ Implements: TC-227
 """
 
 import copy
+import dataclasses
 from types import SimpleNamespace
 
 import pytest
@@ -143,6 +144,27 @@ def test_the_report_counts_assumption_evidence_beside_requirement_evidence():
     ]
     # A project that never cites an assumption renders the report it always did.
     assert TRACE.evidence_metric_rows(_stripped(_spine())) == []
+
+
+def test_the_report_metric_table_carries_both_evidence_counts(tmp_path):
+    """The written report, not only its row helper: the two counts sit in the
+    metric table, after the test-case count and before the orphans."""
+    empty = TRACE.load_registries(tmp_path / "docs")
+    reg = dataclasses.replace(
+        empty, sn_ids={"SN-001"}, srs=SRS, llrs=LLRS, tcs=_spine()
+    )
+    flags = TRACE.AnalysisFlags()
+    findings = TRACE.analyze(reg, flags)
+    forest = TRACE.build_forest(
+        reg.sn_ids, reg.srs, reg.llrs, reg.tcs, findings.orphan_ids, reg.sn_draft
+    )
+    lines = TRACE.render_report(reg, findings, flags, forest).splitlines()
+    at = lines.index("| Test cases (TC) | 4 |")
+    assert lines[at + 1 : at + 3] == [
+        "| Test cases — requirement evidence | 2 |",
+        "| Test cases — assumption evidence | 2 |",
+    ]
+    assert lines[at + 3].startswith("| Orphans |"), lines[at + 3]
 
 
 def test_the_requirement_readers_ignore_assumption_references():

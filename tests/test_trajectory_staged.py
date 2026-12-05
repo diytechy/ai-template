@@ -735,6 +735,7 @@ def test_staged_spine_unknown_column_falls_to_accepted(tmp_path):
 
 
 def test_spine_cell_split_classifies_every_shipped_column():
+    """Implements: TC-222"""
     # The other half of the fail-safe, and the one that keeps it HONEST: the
     # residual is silent by construction, so a new column could ride in on it
     # unnoticed forever. This pins that it cannot — every column of this repo's

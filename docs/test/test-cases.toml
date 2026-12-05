@@ -2411,7 +2411,7 @@ phase = 6
 [test.TC-221]
 verifies = ["SR-194", "LLR-224"]
 level = "Unit"
-method = "sr_form_findings called on in-memory requirements. Each of the three forms passes; no form is one advisory naming the requirement; a value outside the three fails the always-on integrity class naming the row. With no assumptions registry no form is asked for."
+method = "The form rule called on in-memory requirements. Each of the three forms passes; no form is one advisory naming the requirement; a value outside the three fails the always-on integrity class naming the row. With no assumptions registry no form is asked for. The carrier reads the form key as the Form column and writes it back, and the template's example requirement carries one of the three forms. Composed by the traceability check, an out-of-set form is one failure in the always-on integrity class alone and a missing form one warn-only advisory line."
 tier = "Smoke"
 expected = "Satisfies SR-194's acceptance: three forms pass, none is reported without failing, an out-of-set value fails naming the row, no registry is vacuous."
 automated = "Yes"
@@ -2422,18 +2422,18 @@ phase = 6
 [test.TC-222]
 verifies = ["SR-189", "SR-190", "SR-193", "SR-194", "SR-197", "SR-198", "SR-211", "SR-214", "LLR-225"]
 level = "Integration"
-method = "Driven on git repositories through the amendment classifier. Changing an accepted row's traced cell — a requirement's DA-Refs, a test case's Assumption-Refs, a need's Stakeholder-Refs or Source, an interface's BridgedBy, an assumption's ObstacleHats — reports no drift from the recorded copy. Changing an accepted cell — a requirement's Delivered-With, Coincident or Form, a test case's Inputs, MaxAge, Sampling, SampleSize or AcceptanceRule, an interface's Coincident, a stakeholder's name, description or party, a crossing's System, an entity's Mediates — is reported as drift owed a re-acceptance."
+method = "Driven on git repositories through the amendment classifier. Changing an accepted row's traced cell — a requirement's DA-Refs, a test case's Assumption-Refs, a need's Stakeholder-Refs or Source, an interface's BridgedBy, an assumption's ObstacleHats — reports no drift from the recorded copy. Changing an accepted cell — a requirement's Delivered-With, Coincident or Form, a test case's Inputs, MaxAge, Sampling, SampleSize or AcceptanceRule, an interface's Coincident, a stakeholder's name, description or party, a crossing's System, an entity's Mediates — is reported as drift owed a re-acceptance. Read from the declared classes, every assumption and surrogate cell other than ObstacleHats is accepted content, and every column of the live and template spine registries, other than the id and Status, is classified in one half or the other. The registry machinery reference's traced-versus-accepted table lists each of these cells in its class, and the paragraph under it names a stakeholder's name, description and party, a crossing's System and an entity's Mediates as accepted."
 tier = "Full"
 expected = "Satisfies the cell-class clauses of SR-189, SR-190, SR-193, SR-194, SR-197, SR-198, SR-211 and SR-214: each traced cell re-opens no acceptance and each accepted cell, including Delivered-With, re-opens its row's."
 automated = "Yes"
-evidence = "tests/test_cell_classes.py"
+evidence = "tests/test_cell_classes.py; tests/test_trajectory_staged.py::test_spine_cell_split_classifies_every_shipped_column"
 status = "Accepted"
 phase = 6
 
 [test.TC-223]
 verifies = ["SR-195", "LLR-226", "LLR-227"]
 level = "Unit"
-method = "mediation_findings, reaching_parties and assumption_reach_advisories called on in-memory rows. A mediates naming an undeclared entity, or the entity itself, fails. An assumption landing on its served need's accepted stakeholder's party passes; landing on a party that mediates for it passes. An assumption serving two needs whose one landing crossing reaches only the first is reported naming the assumption and the second need; a landing crossing reaching neither need is reported naming the assumption and the crossing. A fidelity assumption landing on its surrogate's emulated party passes and elsewhere is reported. A served need with no party-bearing accepted stakeholder is reported unreachable. A Drafted stakeholder's party is not read. An uncited assumption produces nothing. With every stakeholder Drafted, the reach advisories are one line giving their count, and the per-row lines return once one stakeholder is accepted with a party."
+method = "The mediation rule, the reach check's party map and the reach advisories called on in-memory rows. A Mediates naming an undeclared entity, or the entity itself, fails. The cell holds one entity id, carried as text rather than as a list, so two ids in it name no entity and fail naming the entity; it is accepted content of the entity row; and, beyond the rule judging it and the spine vocabulary and carrier that declare it, its one reader is the reach check's party map. An assumption landing on its served need's accepted stakeholder's party passes; landing on a party that mediates for it passes. An assumption serving two needs whose one landing crossing reaches only the first is reported naming the assumption and the second need; a landing crossing reaching neither need is reported naming the assumption and the crossing. A fidelity assumption landing on its surrogate's emulated party passes and elsewhere is reported. A served need with no party-bearing accepted stakeholder is reported unreachable. A Drafted stakeholder's party is not read. An uncited assumption produces nothing. With every stakeholder Drafted, the reach advisories are one line giving their count, and the per-row lines return once one stakeholder is accepted with a party; a Founded stakeholder with a party releases them too, while an Accepted stakeholder with no party leaves them folded into the one line."
 tier = "Smoke"
 expected = "Satisfies SR-195's acceptance: served needs derived, never recorded; direct and mediated landings pass; a served need no crossing reaches, and a crossing reaching no served need, are each reported; fidelity judged against emulated parties; unreachable reported; bad mediation fails; uncited not judged."
 automated = "Yes"
@@ -2444,7 +2444,7 @@ phase = 6
 [test.TC-224]
 verifies = ["SR-196", "LLR-228"]
 level = "Unit"
-method = "uncited_assumption_advisories and no_falsifier_advisories called on in-memory rows, each assumption both Drafted and Accepted. An assumption no requirement cites is reported once; one with an empty falsifier is reported once; a cited assumption with a falsifier produces nothing. The strict exit is unchanged by either report."
+method = "The uncited-assumption and missing-falsifier advisories called on in-memory rows, each assumption both Drafted and Accepted. An assumption no requirement cites is reported once; one with an empty falsifier is reported once; a cited assumption with a falsifier produces nothing. The strict exit is unchanged by either report. Composed by the traceability check, each report is one warn-only advisory line and sits in no failure list."
 tier = "Smoke"
 expected = "Satisfies SR-196's acceptance: uncited and falsifier-less assumptions each reported, Drafted as Accepted, without failing the check."
 automated = "Yes"
@@ -2455,7 +2455,7 @@ phase = 6
 [test.TC-225]
 verifies = ["SR-197", "LLR-229"]
 level = "Unit"
-method = "The schema and citation rules called on in-memory test cases. A case naming only assumptions is valid and not an orphan; a case naming neither requirements, design rows nor assumptions is reported verifying nothing; a case naming an undeclared assumption fails naming the case; a case with neither Verifies nor Assumption-Refs is refused by the schema rule, while one with Assumption-Refs alone is not. The template's example case carries the key."
+method = "The schema and citation rules called on in-memory test cases. A case naming only assumptions is valid and not an orphan; a case naming neither requirements, design rows nor assumptions is reported verifying nothing; a case naming an undeclared assumption fails naming the case; a case with neither Verifies nor Assumption-Refs is refused by the schema rule, while one with Assumption-Refs alone is not. Beside that refusal, an automated case citing no evidence is refused by the evidence rule whether or not it names an assumption. The template's example case carries the key."
 tier = "Smoke"
 expected = "Satisfies SR-197's acceptance: an assumption-only case is valid; an empty case is an orphan; an undeclared assumption fails naming the case."
 automated = "Yes"
@@ -2466,7 +2466,7 @@ phase = 6
 [test.TC-226]
 verifies = ["SR-197", "LLR-230", "IF-201"]
 level = "Integration"
-method = "_phase_groups called with a requirement in phase 5 and one in phase 6, both citing one assumption, and a test case naming only that assumption: the case appears in both phase groups. A case whose assumption no requirement cites appears in none. Driven on a git repository, a change to a case's Assumption-Refs between HEAD and the working tree is attributed to the case's phases by the stage-change attribution."
+method = "The stage derivation's per-phase grouping called with a requirement in phase 5 and one in phase 6, both citing one assumption, and a test case naming only that assumption: the case appears in both phase groups, as a case whose Verifies names one requirement of each phase does. A case whose assumption no requirement cites appears in none. Driven on a git repository, a change to a case's Assumption-Refs between HEAD and the working tree is attributed to the case's phases by the stage-change attribution."
 tier = "Full"
 expected = "Satisfies SR-197's acceptance clause placing an assumption-only case in each phase of the requirements citing its assumptions."
 automated = "Yes"
@@ -2488,7 +2488,7 @@ phase = 6
 [test.TC-228]
 verifies = ["SR-198", "LLR-232", "LLR-233", "IF-200"]
 level = "Unit"
-method = "The observation-case rules called on in-memory test cases. A case whose Automated cell reads No is an observation case and one reading Yes is not, whatever its level and verification method. An observation case missing inputs, missing a lifetime, or, when it cites assumptions, missing a sampling policy is one advisory per omission naming it. A lifetime of 6 days fails and 7 passes; one of 7.5 or a word fails; an input naming an absolute or drive-qualified path, or one still climbing out of the repository with a parent-directory step once normalized, in either separator style, fails naming the row and the input, and one that climbs out and back inside passes; a sampling value outside sampled and monitored fails. For the sampling model: a sample size of 0, of 2.5 or a word fails; an empty or whitespace acceptance rule fails; a size without a rule, and a rule without a size, fail; a sampled case with neither is valid but not model-declared; a sampled case with a size of 5 and a non-empty rule is model-declared. An automated case carrying any of the declaration cells is an advisory. The template's example case is never judged, and it ships every key. Composed by the traceability check with no crossing declared and again beside one, a lifetime under the floor joins the always-on integrity class each time."
+method = "The observation-case rules called on in-memory test cases. A case whose Automated cell reads No is an observation case and one reading Yes is not, whatever its level and verification method. An observation case missing inputs, missing a lifetime, or, when it cites assumptions, missing a sampling policy is one advisory per omission naming it. A lifetime of 6 days fails and 7 passes; one of 7.5 or a word fails; an input naming an absolute or drive-qualified path, or one still climbing out of the repository with a parent-directory step once normalized, in either separator style, fails naming the row and the input, and one that climbs out and back inside passes; a sampling value outside sampled and monitored fails. For the sampling model: a sample size of 0, of 2.5 or a word fails; an empty or whitespace acceptance rule fails; a size without a rule, and a rule without a size, fail; a sampled case with neither is valid but not model-declared; a sampled case with a size of 5 and a non-empty rule is model-declared. An automated case carrying any of the declaration cells is an advisory. The template's example case is never judged, and it ships every key. The carrier reads Inputs as a list, MaxAge and SampleSize as whole numbers and Sampling and AcceptanceRule as text, and refuses a sampling model written as a nested table. Composed by the traceability check with no crossing declared and again beside one, a lifetime under the floor joins the always-on integrity class each time."
 tier = "Smoke"
 expected = "Satisfies SR-198's acceptance: observation cases defined by the one marker; omissions reported without failing; a lifetime under seven days, an input path outside the repository, an out-of-pair policy or a malformed sampling model fails naming the row; automated cases declare none; the rule applies whether or not a frame is declared and never judges the template's example case."
 automated = "Yes"
