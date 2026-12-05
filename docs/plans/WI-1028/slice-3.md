@@ -2148,5 +2148,9 @@ coordinator confirmed all three by reading and fixed them on the branch:
 - Neon low, NIT: section 5's LLR-195 entry said TC-190's evidence cell does
   not change; it gains the three new nodes. Corrected.
 
+Round 2, narrow, over `3b889b793..8de7ef942` (the fix range, with LLR-172,
+TC-166, LLR-275 and TC-204 appended): Sol and Neon low each `APPROVE
+findings=0`.
+
 The plan was written by the Antigravity CLI planner (Gemini Neon at high
 effort) and answered by the coordinator; the build was a Claude builder's.
