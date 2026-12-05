@@ -1407,4 +1407,9 @@ def test_a2_every_emitted_svg_takes_its_role_from_its_own_body():
     assert len(sites) >= 4, sites  # the graph wrapper, the drill, the icicle, ...
     for name, window in sites:
         assert 'role="{' in window and "_svg_role(" in window, (name, window[:160])
+        # The predicate reads the very markup the tag wraps: its argument is
+        # the body passed to the format call right after it, never an empty or
+        # unrelated value.
+        call = re.search(r"_svg_role\((\w+)\),\s*(?:\w+=)?(\w+)\s*[,)]", window)
+        assert call and call.group(1) == call.group(2), (name, window[-200:])
         assert 'role="img"' not in window and 'role="group"' not in window, name

@@ -1146,7 +1146,7 @@ def test_decomposition_one_arrow_per_containment_edge(tmp_path):
 
 
 def test_tier_column_honors_declared_width_bound(tmp_path):
-    """Implements: TC-057, TC-088"""
+    """Implements: TC-057"""
     # The tier column is a declared value (MAX_TIER_COL), not an adjective: every
     # block honours it, and a content-light layer renders NARROWER than the bound
     # (right-sized, not the former uniform column).

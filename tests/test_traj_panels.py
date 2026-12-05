@@ -225,6 +225,26 @@ def test_knowledge_graph_stays_flat_at_or_below_type_threshold(tmp_path):
     assert 'data-tier="okf-type"' not in know  # no type-tiered collapse
 
 
+def test_knowledge_graph_stays_flat_at_exactly_three_types(tmp_path):
+    """Implements: TC-102"""
+    # The boundary itself: a bundle of exactly three OKF types is not above the
+    # `>3` threshold, so it stays the flat concept graph.
+    gt = load_script("gen_trajectory")
+    _flat_bundle(tmp_path)
+    d = tmp_path / "docs" / "okf" / "low-level-requirements"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "LLR-001.md").write_text(
+        '---\ntype: "Low-Level Requirement"\ntitle: "LLR-001 title"\n'
+        'description: "desc LLR-001"\n---\n# LLR-001\n',
+        encoding="utf-8",
+    )
+    assert gt.know_view(tmp_path) is None  # exactly 3 types -> no collapse
+    assert gen(tmp_path).returncode == 0
+    know = _know_section(html_of(tmp_path))
+    assert 'class="knode"' in know and 'data-id="LLR-001"' in know
+    assert 'data-tier="okf-type"' not in know
+
+
 # --- WI-085 / SR-050: the Process reference tab ---------------------------------
 
 
