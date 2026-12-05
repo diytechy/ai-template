@@ -16,9 +16,16 @@ scaffold and runs the checker as a subprocess.
 Implements: TC-217
 """
 
+import re
+import tomllib
+
 import pytest
 
-from conftest import KIT, make_minimal_project, record_ids, run_py
+from conftest import KIT, SCRIPTS, load_script, make_minimal_project, record_ids, run_py
+
+CARRIER = load_script("spine_carrier")
+MIGRATE = load_script("migrate_carrier")
+import kitlib.bootstrap_manifest as MANIFEST  # noqa: E402  (after the loads above put scripts/ on the path)
 
 REGISTRY_REL = "docs/requirements/assumptions.toml"
 
@@ -213,3 +220,54 @@ def test_a_project_with_no_frame_file_hears_nothing_from_the_registry(scaffold, 
     proc = _run(scaffold, flag, bump=False)
     assert _tier_lines(proc.stdout) == [], proc.stdout
     assert proc.returncode == 0, proc.stdout
+
+
+# --- the registry's declarations (LLR-218) -------------------------------------
+
+TEMPLATE_REL = "registries/assumptions.template.toml"
+DA_KEYS = {
+    "effect_at",
+    "assumption",
+    "holds_when",
+    "obstacle",
+    "falsifier",
+    "accepted_risk",
+    "realized_by",
+    "obstacle_hats",
+    "status",
+    "standing",
+}
+SUR_KEYS = {"name", "emulates", "description", "status"}
+
+
+def test_the_two_tiers_ride_their_own_tables_keys_and_list_columns():
+    assert CARRIER.REGISTRY_TABLE["DA-ID"] == "assumption"
+    assert CARRIER.REGISTRY_TABLE["SUR-ID"] == "surrogate"
+    assert set(CARRIER.REGISTRY_KEYS["DA-ID"]) == DA_KEYS
+    assert set(CARRIER.REGISTRY_KEYS["SUR-ID"]) == SUR_KEYS
+    for key in ("effect_at", "obstacle_hats", "emulates"):
+        assert CARRIER.REGISTRY_COLUMN[key] in MIGRATE.REF_COLS, key
+
+
+def test_the_template_ships_every_key_on_its_example_rows():
+    """The example assumption lands on the example crossing and the example
+    surrogate emulates the example entity, each row carrying every key."""
+    template = tomllib.loads((KIT / TEMPLATE_REL).read_text(encoding="utf-8"))
+    (da,) = template["assumption"].values()
+    (sur,) = template["surrogate"].values()
+    assert set(template["assumption"]) == {"DA-000"}
+    assert set(template["surrogate"]) == {"SUR-000"}
+    assert set(da) == DA_KEYS and da["effect_at"] == ["B-000"]
+    assert set(sur) == SUR_KEYS and sur["emulates"] == ["EXT-000"]
+
+
+def test_every_scaffold_receives_the_registry_and_its_layout_names_it(tmp_path):
+    """The inventory holds it unconditionally, as it holds the frame, and the
+    scaffold layout the scaffolder's help prints names it."""
+    shipped = {e.dst: e.src for e in MANIFEST.mapping_entries()}
+    assert shipped.get(REGISTRY_REL) == TEMPLATE_REL
+    assert "docs/requirements/external.toml" in shipped
+    proc = run_py([SCRIPTS / "bootstrap.py", "--help"], cwd=tmp_path)
+    assert re.search(
+        r"^\s*{}\s+<- {}$".format(REGISTRY_REL, TEMPLATE_REL), proc.stdout, re.M
+    ), proc.stdout

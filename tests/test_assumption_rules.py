@@ -27,6 +27,7 @@ empty registry: no scaffold, no subprocess.
 Implements: TC-214, TC-219, TC-220, TC-221, TC-223, TC-224, TC-228, TC-233, TC-238, TC-246
 """
 
+import ast
 import copy
 import dataclasses
 import datetime
@@ -35,9 +36,11 @@ import tomllib
 
 import pytest
 
-from conftest import KIT, load_script
+from conftest import KIT, SCRIPTS, load_script
 
 CARRIER = load_script("spine_carrier")
+MIGRATE = load_script("migrate_carrier")
+ACCEPTANCE = load_script("acceptance_record")
 import kitlib.spine as SPINE  # noqa: E402  (after the load above puts scripts/ on the path)
 
 
@@ -158,6 +161,14 @@ def test_a_fidelity_assumption_landing_on_an_emulated_partys_crossing_passes(rul
     both = _sur(Emulates="EXT-001;EXT-002")
     das = [_da(EffectAt="B-02", RealizedBy="SUR-001")]
     assert rules.surrogate_findings([both], das, EXTS, BIFS) == ([], [])
+
+
+def test_a_fidelity_assumption_with_one_emulated_landing_among_several_passes(rules):
+    """It fails only when NONE of its landing crossings belongs to an emulated
+    party: B-01 is EXT-001's, which SUR-001 emulates, so landing on B-02 as
+    well does not make it fail."""
+    das = [_da(EffectAt="B-01;B-02", RealizedBy="SUR-001")]
+    assert rules.surrogate_findings([_sur()], das, EXTS, BIFS) == ([], [])
 
 
 def test_a_fidelity_assumption_names_exactly_one_surrogate(rules):
@@ -413,6 +424,29 @@ def test_the_template_example_requirement_carries_both_new_keys():
     assert {"da_refs", "coincident", "delivered_with"} <= set(example), sorted(example)
     for key in ("da_refs", "coincident", "delivered_with", "form"):
         assert key in SPINE.SPINE_TIER_KEYS["SR-ID"], key
+
+
+def test_the_requirements_citation_keys_map_to_their_columns_and_list_cells():
+    """Citations and siblings are id lists, the waiver free text; the waiver's
+    one key is the interface tier's too, read through the same column."""
+    assert CARRIER.SPINE_COLUMN["da_refs"] == "DA-Refs"
+    assert CARRIER.SPINE_COLUMN["delivered_with"] == "Delivered-With"
+    assert CARRIER.SPINE_COLUMN["coincident"] == "Coincident"
+    assert {"DA-Refs", "Delivered-With"} <= MIGRATE.REF_COLS
+    assert "Coincident" not in MIGRATE.REF_COLS
+    assert "coincident" in SPINE.OFFSPINE_KEYS["IF-ID"]
+    columns = [k for k, v in CARRIER.REGISTRY_COLUMN.items() if v == "Coincident"]
+    assert columns == ["coincident"], columns
+
+
+def test_the_joint_delivery_argument_is_accepted_content_and_citations_traced():
+    """Changing Delivered-With or the waiver re-opens the requirement's
+    acceptance; changing its assumption citations does not."""
+    rel = "docs/requirements/system-requirements.toml"
+    assert {"Delivered-With", "Coincident"} <= ACCEPTANCE.SPINE_ACCEPTED_CELLS[rel]
+    assert "DA-Refs" in ACCEPTANCE.SPINE_TRACED_CELLS[rel]
+    assert ACCEPTANCE.spine_cell_class(rel, "Delivered-With") == "accepted"
+    assert ACCEPTANCE.spine_cell_class(rel, "DA-Refs") == "traced"
 
 
 # --- TC-221: the form cell (SR-194, LLR-224) -----------------------------------
@@ -894,6 +928,16 @@ def test_each_vacuous_input_produces_nothing(rules):
     assert _gap(rules, GAP_SRS, GAP_DAS, bifs=[]) == []
     assert _gap(rules, GAP_SRS, GAP_DAS, stks=[]) == []
     assert _gap(rules, GAP_SRS, GAP_DAS, bifs=unplaced) == []
+
+
+def test_the_need_frame_gap_rules_module_reads_no_file():
+    """The gap advisory's module joins the rows it is handed: no call in it
+    opens, stats or lists a file, so the checker's reads are its only input."""
+    from test_trace_coherence import _FS_READS, _called_name
+
+    tree = ast.parse((SCRIPTS / "assumption_rules.py").read_text(encoding="utf-8"))
+    calls = (n for n in ast.walk(tree) if isinstance(n, ast.Call))
+    assert sorted({_called_name(c) for c in calls} & _FS_READS) == []
 
 
 # --- the composition: which pipe each report rides -----------------------------

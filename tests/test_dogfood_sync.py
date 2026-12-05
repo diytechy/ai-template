@@ -490,7 +490,10 @@ def test_the_live_registries_carry_more_than_the_template_example(tmp_path):
     registries are honestly different sizes: the spine tiers carry >10 rows, and
     the decision queue and the model registry are small by nature — but "more
     than the example row" is the property that matters, and a registry that
-    shrank to its example would still fail here."""
+    shrank to its example would still fail here.
+
+    Implements: TC-215, TC-217
+    """
     floors = {
         "SN-ID": 10,
         "SR-ID": 10,

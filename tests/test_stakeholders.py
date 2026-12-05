@@ -15,14 +15,18 @@ scaffold and runs the checker as a subprocess.
 Implements: TC-215
 """
 
+import re
 import tomllib
 
 import pytest
 
-from conftest import KIT, load_script, make_minimal_project, record_ids, run_py
+
+from conftest import KIT, ROOT, load_script, make_minimal_project, record_ids, run_py
 from test_dogfood_sync import TOML_REGISTRIES, _toml_keys, registry_key_drift
 
 CARRIER = load_script("spine_carrier")
+MIGRATE = load_script("migrate_carrier")
+TRACE = load_script("trace")
 import kitlib.spine as SPINE  # noqa: E402  (after the load above puts scripts/ on the path)
 
 NEEDS_REL = "docs/requirements/stakeholder-needs.toml"
@@ -279,3 +283,24 @@ def test_a_needs_file_with_no_stakeholder_table_produces_none_of_these(scaffold)
     proc = _run(scaffold, "--strict-integrity", bump=False)
     assert _stakeholder_lines(proc.stdout) == [], proc.stdout
     assert proc.returncode == 0, proc.stdout
+
+
+def test_the_stakeholder_tier_rides_its_own_table_and_columns():
+    """The carrier reads stakeholders from their own table under their own id
+    column; a need's references are an id list in the reference-list columns,
+    and a stakeholder's party maps to its column both ways."""
+    assert CARRIER.REGISTRY_TABLE["STK-ID"] == "stakeholder"
+    assert CARRIER.REGISTRY_COLUMN["stakeholder_refs"] == "Stakeholder-Refs"
+    assert "Stakeholder-Refs" in MIGRATE.REF_COLS
+    assert CARRIER.REGISTRY_COLUMN["party"] == "Party"
+    assert MIGRATE.KEY["Party"] == "party"
+
+
+def test_the_stakeholder_space_is_watermarked_live_and_in_the_template():
+    """The space is one the watermark rules read, and both the live watermark
+    and the one a scaffold receives hold its line."""
+    assert "STK" in TRACE.WATERMARK_SPACES
+    live = (ROOT / "docs" / "id-watermark").read_text(encoding="utf-8")
+    shipped = (KIT / "id-watermark.template").read_text(encoding="utf-8")
+    assert re.search(r"^STK = \d+$", live, re.M), live
+    assert re.search(r"^STK = 0$", shipped, re.M), shipped

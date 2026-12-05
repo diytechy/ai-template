@@ -1732,7 +1732,7 @@ phase = 5
 [design.LLR-211]
 sr_refs = ["SR-187"]
 title = "The crossing's system cell: schema, carrier and template"
-detail = "kitlib/spine.py declares SYSTEM_VALUES = (\"operation\", \"delivery\") once and adds `system` to OFFSPINE_KEYS[\"B-ID\"]; spine_carrier.OFFSPINE_COLUMN maps system -> System and migrate_carrier.KEY carries the exact inverse, so the carrier's reader and writer maps stay a bijection. The template's B-000 example row carries `system = \"operation\"`, so the dogfood key rule sees the key shipped on every leg. A live frame carries the cell on its crossings only in the reviewed commit that also updates the frame's pinning test, because the frame changes by ruling."
+detail = "The spine vocabulary declares the closed pair of systems of interest, operation and delivery, once, and the crossing tier's schema carries a system key; the carrier maps the system key to the System column and the carrier migration's column-to-key map carries the exact inverse, so the carrier's reader and writer maps stay a bijection. The template's B-000 example row carries system = \"operation\", so the dogfood key rule sees the key shipped on every leg. A live frame carries the cell on its crossings only in the reviewed commit that also updates the frame's pinning test, because the frame changes by ruling."
 status = "Accepted"
 phase = 6
 
@@ -1758,7 +1758,7 @@ phase = 6
 [design.LLR-212]
 sr_refs = ["SR-187"]
 title = "Crossing system findings: an unknown value fails the frame check, a missing one is advisory"
-detail = "frame_rules.py is a pure join module beside coherence.py for the frame and need-tier rules: it reads no file, and trace.analyze composes its producers, so trace.py grows only by the composition lines. frame_system_findings(bifs) returns (failures, advisories): a `system` value outside SYSTEM_VALUES is a failure naming the crossing and joins the frame class that fails --strict; a crossing carrying no value is an advisory naming it and joins the warn pipe. The frame schema tier stays warn-only, so the vocabulary is judged here and nowhere else. Vacuous when the frame declares no crossing."
+detail = "The frame and need-tier rules live in a pure join module beside the checker's cross-row rules: it reads no file, and the traceability check's analysis composes its producers, so the check grows only by the composition lines. The crossing-system rule returns failures and advisories: a system value outside the closed pair is a failure naming the crossing and joins the frame class that fails the strict run; a crossing carrying no value is an advisory naming it and joins the warn pipe. The frame schema tier stays warn-only, so the vocabulary is judged here and nowhere else. Vacuous when the frame declares no crossing."
 status = "Accepted"
 phase = 6
 
@@ -1773,14 +1773,14 @@ constrains = ["IF-180"]
 [design.LLR-214]
 sr_refs = ["SR-188"]
 title = "The need-frame gap advisory"
-detail = "need_frame_gap_advisories(needs, stks, srs, bifs, das) reads only Accepted stakeholder rows. A need is in scope when the party of one of its accepted stakeholders is itself the entity of an operation crossing; a party that only mediates for such an entity does not bring the need into scope. It is reported when none of the requirements naming it in SN-Refs references an operation crossing and none of the assumptions those requirements cite in DA-Refs lands on one. The module is a pure sibling of coherence.py: it joins rows, reads no file and is composed by trace.analyze into the warn pipe. Vacuous when the frame, the stakeholder list or every system value is absent."
+detail = "The need-frame gap advisory, over the needs, the stakeholders, the requirements, the crossings and the assumptions, reads only Accepted stakeholder rows. A need is in scope when the party of one of its accepted stakeholders is itself the entity of an operation crossing; a party that only mediates for such an entity does not bring the need into scope. It is reported when none of the requirements naming it in SN-Refs references an operation crossing and none of the assumptions those requirements cite in DA-Refs lands on one. Its module is a pure sibling of the checker's cross-row rules: it joins rows, reads no file and is composed by the traceability check's analysis into the warn pipe. Vacuous when the frame, the stakeholder list or every system value is absent."
 status = "Accepted"
 phase = 6
 
 [design.LLR-215]
 sr_refs = ["SR-189"]
 title = "The stakeholder tier and the need's stakeholder references: schema, carrier, template and id space"
-detail = "spine_carrier.OFFSPINE_TABLE gains \"STK-ID\": \"stakeholder\" and kitlib/spine.OFFSPINE_KEYS[\"STK-ID\"] = (name, description, party, status); the need tier's SPINE_TIER_KEYS[\"SN-ID\"] gains stakeholder_refs, mapped to Stakeholder-Refs and listed in migrate_carrier.REF_COLS, with party mapped to Party. The template ships an STK-000 row and an SN-000 row citing it. The STK space joins trace.WATERMARK_SPACES and _offspine_ids, with lines in the live watermark and its template, and the dogfood registry list gains the stakeholder table on the needs path with its floor. sn_all_ids scrapes need ids from the need tables only, so a need id quoted in a stakeholder's prose never joins the need universe."
+detail = "The carrier reads the stakeholder tier from the needs file's stakeholder table under its own STK-ID column, with the schema keys name, description, party and status; the need tier gains stakeholder_refs, mapped to Stakeholder-Refs and listed among the carrier migration's reference-list columns, with party mapped to Party. The template ships an STK-000 row and an SN-000 row citing it. The STK space joins the id spaces the watermark rules read and the off-spine rows whose ids they count, with lines in the live watermark and its template, and the dogfood registry list gains the stakeholder table on the needs path with its floor. The one need-universe reader takes need ids from the need tables only, so a need id quoted in a stakeholder's prose never joins the need universe."
 test_refs = "TC-441"
 status = "Accepted"
 phase = 6
@@ -1795,14 +1795,14 @@ phase = 6
 [design.LLR-217]
 sr_refs = ["SR-190"]
 title = "The need's source pointer: cell, resolution and its place outside the provenance rule"
-detail = "The need tier gains `source`, a list of repository-relative targets written path#anchor and mapped to Source. trace.main reads each named document's anchors once, through the kit's one markdown anchor reader, and passes them to frame_rules.need_source_findings, which fails --strict naming the need and the entry when the file does not exist or the anchor is not among its anchors; entries split on ';' only, because a target never holds one. The cell is left out of trace_text's scanned need cells (PROVENANCE_ADVISORY_COLS keeps need, why and acceptance only) and named in the pointer-column comment beside TestRefs and Evidence; the kit's written provenance rule lists it among the pointer columns too. The need-form check keeps scanning the need cell alone."
+detail = "The need tier gains source, a list of repository-relative targets written path#anchor and mapped to Source. The traceability check reads each named document's anchors once, through the kit's one markdown anchor reader, and passes them to the need-source rule, which fails the strict run naming the need and the entry when the file does not exist or the anchor is not among its anchors; entries split on ';' only, because a target never holds one. The cell is left out of the provenance advisory's scanned need cells, which keep need, why and acceptance only, and is named in the checker's own pointer-column note beside TestRefs and Evidence; the kit's written provenance rule lists it among the pointer columns too. The need-form check keeps scanning the need cell alone."
 status = "Accepted"
 phase = 6
 
 [design.LLR-218]
 sr_refs = ["SR-191", "SR-192"]
 title = "The assumptions registry: tiers, schema, carrier, template and scaffold"
-detail = "A new registry at docs/requirements/assumptions.toml with two tiers keyed by their own id columns: OFFSPINE_TABLE[\"DA-ID\"] = \"assumption\" with keys effect_at (a list of crossing ids), assumption, holds_when, obstacle, falsifier, accepted_risk, realized_by, obstacle_hats, status and standing; OFFSPINE_TABLE[\"SUR-ID\"] = \"surrogate\" with name, emulates (a list of entity ids), description and status. List keys join migrate_carrier.REF_COLS. The template carries a DA-000 row landing on B-000 and a SUR-000 row emulating EXT-000, every key present so the dogfood rule sees each one shipped; bootstrap.MAPPING scaffolds it for every profile that scaffolds the frame, and its docstring list names it. The dogfood registry list gains both tiers on the one path with their floors."
+detail = "A new registry at docs/requirements/assumptions.toml with two tiers keyed by their own id columns: the assumption table, for DA ids, with keys effect_at (a list of crossing ids), assumption, holds_when, obstacle, falsifier, accepted_risk, realized_by, obstacle_hats, status and standing; the surrogate table, for SUR ids, with name, emulates (a list of entity ids), description and status. List keys join the carrier migration's reference-list columns. The template carries a DA-000 row landing on B-000 and a SUR-000 row emulating EXT-000, every key present so the dogfood rule sees each one shipped; the scaffolder's shipped-file inventory scaffolds it for every profile that scaffolds the frame, and the scaffold layout its help prints names it. The dogfood registry list gains both tiers on the one path with their floors."
 status = "Accepted"
 phase = 6
 
@@ -1824,14 +1824,14 @@ phase = 6
 [design.LLR-221]
 sr_refs = ["SR-192"]
 title = "Surrogate findings: required cells, emulated parties, fidelity naming, an unnamed surrogate"
-detail = "surrogate_findings(surs, das, exts, bifs) returns (failures, advisories). A surrogate missing any SUR_REQUIRED cell (name, emulates, description, status), with an empty emulates list, with a status outside the closed vocabulary, or with an emulates entry naming an undeclared entity is a failure; so is an assumption whose realized_by names an undeclared surrogate, and a fidelity assumption none of whose effect_at crossings belongs to an entity its surrogate emulates. A surrogate no assumption names in realized_by is an advisory. Component and interface ids are not accepted in emulates, because only entity ids resolve there."
+detail = "The surrogate rule, over the surrogates, the assumptions, the entities and the crossings, returns failures and advisories. A surrogate missing any of its required cells (name, emulates, description, status), with an empty emulates list, with a status outside the closed vocabulary, or with an emulates entry naming an undeclared entity is a failure; so is an assumption whose realized_by names an undeclared surrogate, and a fidelity assumption none of whose effect_at crossings belongs to an entity its surrogate emulates. A surrogate no assumption names in realized_by is an advisory. Component and interface ids are not accepted in emulates, because only entity ids resolve there."
 status = "Accepted"
 phase = 6
 
 [design.LLR-222]
 sr_refs = ["SR-193"]
 title = "The requirement's assumption citations, joint-delivery siblings and coincident waiver: schema, carrier and template"
-detail = "The requirement tier carries da_refs (a list, mapped to DA-Refs and listed in migrate_carrier.REF_COLS), delivered_with (a list, mapped to Delivered-With and listed in REF_COLS) and coincident (free text, mapped to Coincident). Delivered-With is accepted content in acceptance_record.SPINE_ACCEPTED_CELLS, so changing the joint-delivery argument re-opens acceptance; DA-Refs remains traced. coincident is declared once in the column map and shared with the interface tier, as the one-key-one-column rule requires. The template's SR-000 row carries all three keys so the dogfood rule sees them shipped."
+detail = "The requirement tier carries da_refs (a list, mapped to DA-Refs and listed among the carrier migration's reference-list columns), delivered_with (a list, mapped to Delivered-With and listed there too) and coincident (free text, mapped to Coincident). Delivered-With is accepted content, listed among the requirement tier's accepted cells, so changing the joint-delivery argument re-opens acceptance; DA-Refs remains traced. coincident is declared once in the column map and shared with the interface tier, as the one-key-one-column rule requires. The template's SR-000 row carries all three keys so the dogfood rule sees them shipped."
 status = "Accepted"
 phase = 6
 
