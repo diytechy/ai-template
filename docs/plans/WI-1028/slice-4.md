@@ -77,8 +77,10 @@ in a verifying case's evidence, by node or by its module). Every new cell was
 scanned by the no-code rule as a design row (no token) and by a hand scan for
 backticks, underscores, suffixes, flags, inner capitals, call parentheses,
 test paths, line references, constants, dotted names and module stems; each
-hit kept is under "Considered and kept". Amended case text was scanned the
-same way and passes the requirement-form rules.
+hit kept is under "Considered and kept". The case cells this slice edited
+were scanned the same way and pass the requirement-form rules; the other
+cells of an amended case were not scanned until review round 1, which found
+four `parameters` cells naming test files and fixtures (section 14).
 
 ## 2. The frame rows under SR-187 to SR-193 (`beca368d8`)
 
@@ -1804,8 +1806,9 @@ over the last tree.
    column; kept as accepted).
 6. **Cases still naming code, not amended** (no clause of a touched row needed
    them, and the standing list does not judge cases): TC-105, TC-114, TC-125,
-   TC-227 and TC-441, and the held rows' TC-115 and TC-124. Each moves only
-   with its row.
+   TC-227 and TC-441. Each moves only with its row. (The held rows' TC-115
+   and TC-124 were listed here; section 13 amended both, and review round 1
+   put their `parameters` into contract terms, section 14.)
 7. **Breakages that are blocks, not lines:** the dogfood floor test's (a count
    floor has no one-line breakage): the live stakeholder, surrogate and
    assumption rows each cut to one.
@@ -1831,7 +1834,8 @@ over the last tree.
 12. **TC-088's evidence names a test of another row's clause.**
     `test_tier_column_honors_declared_width_bound` drives the tier column's
     width bound (LLR-057's, under TC-057), no clause of LLR-086; TC-088's old
-    method named it as "top-width-bound cases". Left tagged: not ruled here.
+    method named it as "top-width-bound cases". *Closed in review round 1:
+    the TC-088 tag removed, its TC-057 tag kept (section 14, finding 2).*
 
 ## 12. Rows amended, acts owed, and the sitting's size
 
@@ -1884,8 +1888,9 @@ corrected row below is a MEANING change the sitting judges**, said per row, and
 so is SR-189's acceptance. Each amended row went before its audit whole again:
 every clause of title, detail and rationale is tied to a test its verifying
 case names; every new or newly tagged test is red by a one-line breakage
-(section 13.10); every case whose text must state a clause is amended, its code
-names scrubbed. No kit source changed. SN-044's acceptance ("A need naming no
+(section 13.10); every case whose text must state a clause is amended, and the
+code names in the cells it edits are scrubbed (the cells it left alone were not
+scanned here: section 14, finding 1). No kit source changed. SN-044's acceptance ("A need naming no
 stakeholder, or one that is not declared, is reported") already agrees with
 ruling 6, so no need is touched.
 
@@ -1943,8 +1948,9 @@ How-SW tier and top-width-bound cases") now states the descent, the caption
 and the flat view; its expected drops "bounded component tiers" for "the top
 view stating the declared bound". TC-088's evidence still names
 `test_tier_column_honors_declared_width_bound`, a test of the tier column's
-width bound (LLR-057's); it drives no clause of this row and is left tagged
-(not ruled here; section 11, item 12).
+width bound (LLR-057's); it drives no clause of this row and was left tagged
+(not ruled here; section 11, item 12) until review round 1 untagged it
+(section 14).
 
 ### 13.3 LLR-099: to the code (ruling 3)
 
@@ -2174,3 +2180,106 @@ tree, is 169,699 characters (the rows' before and after 147,474, the tier
 questions 18,128, the identity lines 3,251, the rest 846), and the template
 14,667: about 184K, under the 400K ceiling.
 <!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 40 design rows, SR-189 and the 32 cases>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="905f1359a" -->
+
+## 14. Review
+
+Round 1 over `494d57a95..60d38bba6`: OpenAI Sol in two halves (the code, and
+the registries and documents with this record) and Gemini Neon (low) on the
+prose. Every finding was MINOR. The coordinator adopted all five, and they
+were fixed on the branch in `6a72bd1f4`:
+
+1. **The `parameters` of four amended cases still named code** (Sol, both
+   halves, and Neon). TC-051, TC-102, TC-115 and TC-124 were amended in
+   section 13, so each goes to the sitting whole, but their `parameters`
+   still named a test file (`tests/test_gen_trajectory.py`, which no longer
+   holds these tests) and test fixtures (`tiered_repo`, `_flat_bundle`,
+   `_spine_with_a_long_need`, `NW_HEADER`, `_NW_LONG`). Each is now in
+   contract terms, as TC-104, TC-108, TC-118 and TC-121 were; the locations
+   stay in the evidence:
+   - TC-051: "a scaffolded repository at a declared stage with a work-item
+     registry, and the same repository with no stage declared".
+   - TC-102: "knowledge bundles spanning four, three and two concept types;
+     component fixtures with two and with four top-level components, and an
+     inventory no component contains; spines above and at or below 3 SNs".
+   - TC-115: "the shipped dashboard and the seven-fixture emitter sweep".
+   - TC-124: "an 8-SN spine whose SN-001 carries the real 138-character
+     need; next-work registries whose leading clause is the 109-character
+     title clause, and one past the declared bound".
+
+   Every cell of every row and case this slice amended (40 design rows,
+   SR-189 and 32 cases, every cell, not only the cells amended) was then
+   scanned again as in section 1. No other code name stands: what remains
+   are hits already kept as vocabulary (registry cell and key names such as
+   `stakeholder_refs`, `speaks_for`, `MaxAge` and TC-045's
+   "AcceptanceCriteria", the launcher and rubric file names, the stage
+   labels, contrast ratios read as line references). The record's claim was
+   too broad: sections 1 and 13 said the amended case text was scanned and
+   its code names scrubbed, but only the cells being edited had been. Both
+   now say so, and section 11's item 6 no longer lists TC-115 and TC-124 as
+   unamended.
+2. **TC-088's evidence named another row's test** (all three reviewers).
+   `test_tier_column_honors_declared_width_bound` drives LLR-057's width
+   bound, not a clause of LLR-086. Its TC-088 tag is removed and its TC-057
+   tag kept; the evidence is regenerated. Section 11's item 12 is closed.
+3. **TC-102's three-type boundary was not driven** (Sol, both halves). The
+   Knowledge tests ran two types flat and four collapsed, so moving the cutoff
+   from three to two stayed green. The new
+   `tests/test_traj_panels.py::test_knowledge_graph_stays_flat_at_exactly_three_types`
+   (TC-102) renders a three-type bundle flat. It is red on that mutation (the
+   breakage below). TC-102's parameters name the three-type bundle; its
+   method's "a <= 3-type bundle" already states it.
+4. **The svg-role source check did not drive "the markup it wraps"** (Sol,
+   code half). `test_a2_every_emitted_svg_takes_its_role_from_its_own_body`
+   (TC-104) checked only that the predicate call appears in each emission
+   site, so an empty or unrelated argument still passed. It now also requires
+   that each site's role predicate receives the same value the format call
+   passes, right after it, as the markup the tag wraps. Two breakages prove
+   it: the drill's predicate passed an empty body, and the icicle's passed
+   the width instead of the body. Each is red, and the second would have
+   passed the old check. No code change was needed. TC-104's text ("takes
+   its role from the role predicate over the body that tag wraps") is
+   unchanged; the test now drives it.
+5. **TC-218's method omitted ruling 7's scope** (Sol, documents half). "Before
+   the first acceptance the registry has no copy" now reads "On a record
+   signed before the registry existed, before the first acceptance the
+   registry has no copy, a refresh then writes none, ...", as LLR-220 states
+   and as the test's record is signed.
+
+**Breakage runs**, as in section 7 (one replace in a kit file, one node,
+restored; `git status` of the broken files clean after):
+
+| Case | Breakage (one replace in the kit, restored) | Test | First failing line | Result |
+|---|---|---|---|---|
+| TC-102 | the Knowledge cutoff moved from three to two types | `test_knowledge_graph_stays_flat_at_exactly_three_types` | `assert ('<div class="drill" data-drill="know" data-root="know-3" data-root-crumb="Concepts"><nav class="cru...` | 1 failed in 0.36s |
+| TC-104 | the drill's role predicate is passed an empty body | `test_a2_every_emitted_svg_takes_its_role_from_its_own_body` | `assert (None)` | 1 failed in 0.30s |
+| TC-104 | the icicle's role predicate is passed an unrelated value | `test_a2_every_emitted_svg_takes_its_role_from_its_own_body` | `assert (<re.Match object; span=(194, 230), match='_svg_role(width), body\n            )'> and 'width' == 'b...` | 1 failed in 0.28s |
+<!-- fig: cmd="python D:/rt1028/s4/breakage.py D:/rt1028/s4/r14/break_V.json" rev="6a72bd1f4's tree" -->
+
+**Acts owed and the sitting's size.** No row and no case joins or leaves the
+list in section 13.11. TC-051, TC-102, TC-115 and TC-124 now also owe their
+`parameters`, and TC-218 its `method`, which it already owed. The sitting's
+evidence is 170,865 characters (from 169,699: the four parameters
+cells and TC-218's scope), and with the 14,667-character template about
+186K, under the 400K ceiling.
+
+**Tests.** `-n 6`, `--basetemp` under `D:/rt1028/s4/`, before `6a72bd1f4`:
+the three state-view modules and the render sweeps, baseline snapshot,
+evidence join, with dogfood sync, import layers and the two ratchets:
+`427 passed, 1 skipped, 15 warnings in 254.00s (0:04:14)`. The hook passed
+(`row-text-no-code` ok; the duplicate census's base reading again).
+`trace.py --root . --strict`: exit 0, `... (227 in all)`, `Traceability:
+SN=31 SR=141 LLR=388 TC=466 orphans=0 integrity=0 ...`;
+`check_trajectory.py --root . --strict`: `check_trajectory: clean (1105 work
+item(s), 981 done (89%), 37 cancelled, graph acyclic).` `check_docs.py --root .`: `check_docs: OK - 3854
+doc(s), 3905 intra-repo link(s), 0 broken.` (this record in the tree).
+`run_menu.py smoke`, once, with this record in the tree over `6a72bd1f4`:
+exit 0; `... (227 in all)`; `check_trajectory: clean (1105 work item(s), 981
+done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3854 doc(s),
+3905 intra-repo link(s), 0 broken.`; `check_resync: OK, no shipped path
+changed (base 494d57a95d862b1915030eba0b957d61e7c99369)`; the tier `4335
+passed, 3 skipped, 15 warnings in 122.01s (0:02:02)` (membership 4338, the
+new test in a slow module; under `max-tests = 4405`, no re-stamp) and the
+report-only CPU line (`smoke budget: CPU 804.9 s vs 540 s cpu-seconds; wall
+123.0 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER`).
+The record's commit adds only this file.
+<!-- fig: cmd="python -m pytest -q -n 6 <the modules named>; python project-trajectory/scripts/run_menu.py smoke" rev="6a72bd1f4" -->
