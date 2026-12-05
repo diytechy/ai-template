@@ -937,6 +937,18 @@ def test_no_setting_turns_a_tier_on():
     assert not rules.tier_active([_sur("SUR-001", "Founded")])
 
 
+def test_a_stage_caller_passing_none_of_the_three_tiers_reads_them_as_empty():
+    """The three tiers are keyword inputs that default to empty: a caller that
+    passes none of them reads the stage it read before the tiers existed, and
+    the same tiers passed by keyword move it."""
+    spine = _settled_spine()
+    rules = DS.spine_rules
+    args = (spine["srs"], spine["llrs"], spine["tcs"], spine["sn_ids"], set())
+    assert rules.spine_stage(*args) == ladder.STAGE_IMPL
+    drafted = [_stk("STK-01", "Accepted"), _stk("STK-02", "Drafted")]
+    assert rules.spine_stage(*args, stks=drafted) == ladder.STAGE_NEEDS
+
+
 def _needs_file(root, need_status, stakeholder_status):
     req = root / "docs" / "requirements"
     req.mkdir(parents=True, exist_ok=True)

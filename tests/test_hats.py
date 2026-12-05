@@ -1452,3 +1452,21 @@ def test_the_file_loader_reads_speaks_for_through_the_same_validator(tmp_path):
     assert hat["speaks_for"] == "STK-02"
     with pytest.raises(hats.HatsError, match="`speaks_for`"):
         hats.load(_write(tmp_path, text.replace('"STK-02"', '"the adopting team"')))
+
+
+def test_the_shipped_template_shows_speaks_for_on_one_commented_example_only():
+    # The key is optional and most perspectives voice no one, so the template
+    # teaches it by ONE commented example and declares it on no live hat.
+    import re
+
+    lines = KIT_ROSTER.read_text(encoding="utf-8").splitlines()
+    commented = [
+        ln for ln in lines if re.match(r'\s*#\s*speaks_for\s*=\s*"STK-\d+"', ln)
+    ]
+    active = [ln for ln in lines if re.match(r"\s*speaks_for\s*=", ln)]
+    assert len(commented) == 1, commented
+    assert active == [], active
+    assert all(
+        "speaks_for" not in hat
+        for hat in hats.load(ROOT, rel=str(KIT_ROSTER.relative_to(ROOT)))
+    )
