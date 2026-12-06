@@ -29,9 +29,12 @@ operator-held, the most conservative setting). The test that pins it
 `test_the_top_two_rungs_are_held_by_the_TOP_OF_THE_RETIRED_DIAL_ALONE`)
 records why: "the hole the strictly-less-than fix opened ... With the top
 rung reading as not-held, the SHIPPED DEFAULT ... let the loop dispatch and
-self-accept the final stage." Two further tests assert the same
+self-accept the final stage." Four further tests assert the same
 (`test_every_legal_dial_reads_back_as_ITSELF`,
-`test_each_dial_rung_holds_exactly_the_rungs_AT_OR_BELOW_it`).
+`test_each_dial_rung_holds_exactly_the_rungs_AT_OR_BELOW_it`,
+`test_each_RETIRED_level_holds_exactly_what_DIAL_HOLDS_held` (its level 4 is
+the top dial) and `test_the_shipped_default_holds_a_stage_advance`), five in
+all, found by WI-1104's builder.
 
 So SR-139's two clauses describe the comparison before that fix; the code
 is the later, safer behaviour, and SR-139's own rule ("every unreadable or
@@ -44,7 +47,7 @@ either side (its record, section 10.5).
 - **S1.** One deliverable: SR-139's acceptance criteria amended to the
   code's comparison (each dial holds the rungs at or below it, the top dial
   holding the terminal rung), and TC-151 then states the top dial's clause,
-  driven by the three tests above.
+  driven by the five tests above.
 - **S2.** No authority moves: the code does not change. The amendment makes
   the requirement say what the shipped default already enforces.
 - **S3.** SR-139's text and TC-151's text only; if the "end-of-run hold
@@ -62,7 +65,7 @@ either side (its record, section 10.5).
 - [ ] SR-139's acceptance criteria state the comparison the code makes, the
       top dial holding the terminal rung, with no code names; SN-029 read
       and quoted as not requiring otherwise.
-- [ ] TC-151 states the top dial's clause, the three tests named in its
+- [ ] TC-151 states the top dial's clause, the five tests named in its
       evidence driving it; `trace.py --strict` and `check_trajectory.py
       --strict` pass.
 - [ ] Both rows listed as owed to a sitting (amendments).
