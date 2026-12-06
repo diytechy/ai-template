@@ -62,10 +62,12 @@ re-stamp `max-tests` (the coordinator recipes, CLAUDE.md).
   and applies it (for example: the in-process tests of each script family's
   named pin, and every test an accepted `Smoke`-tier test case cites as
   evidence), not a hand pick. **Accepted `Smoke`-tier test cases**
-  (LLR-260; the evidence-join guard, TC-255): each keeps smoke-tier
-  evidence under the rule, or its `tier` cell is amended to `Full` and owed
-  to a sitting; the plan lists which. **Every test still runs:** the
-  unfiltered suite collects the same tests before and after. **The shipped
+  (LLR-260; the evidence-join guard, TC-255): every one keeps smoke-tier
+  evidence under the rule; this row changes no test case's `tier` cell (a
+  `Smoke` to `Full` move, if one is ever wanted, is its own row). **Every
+  test still runs:** the unfiltered suite collects the same test
+  identities before and after, except the retired budget tests named in
+  the Done-when, and nothing else is lost. **The shipped
   template** changes only where it describes this repository (its
   `pytest.ini` comment on the inverse pairing), with a comment-only RESYNC
   entry if that file is shipped text.
@@ -75,9 +77,14 @@ re-stamp `max-tests` (the coordinator recipes, CLAUDE.md).
   `scripts/check_smoke_budget.py`, its tests, `[smoke-budget]`, the budget
   step, the CI job, `SLOW_MODULES`; changed: the root `pytest.ini`, the
   tier function in `tests/conftest.py`, the `smoke` marks on the chosen
-  tests. No kit script, component, interface or design row changes, unless
-  the plan finds a design row or test case that states the opt-out tier or
-  the budget, in which case it names each as a decision.
+  tests. No kit script, component or interface changes. **Rows amended:**
+  LLR-260 (under SR-157) says "this repository binds the tier function to
+  its test-module tiering" and names the tiers "smoke" and "slow"; TC-255's
+  live check is "bound to this repository's module tiering". Both are
+  amended (text only) to the new binding and tier names, owed to a sitting
+  after the merge. Any other design row or case the plan finds stating the
+  opt-out tier or the budget is named as a decision; a new row, if one is
+  needed, from LLR 621 to 623 and TC 741 to 743.
 - **S6.** Needs WI-1111 (the iterate checks must be what a commit passes
   before the tier is opt-in). Supersedes the re-tier rows WI-281's line
   started; WI-1032 (which moves `[smoke-budget]`) is re-read against it.
@@ -89,13 +96,19 @@ re-stamp `max-tests` (the coordinator recipes, CLAUDE.md).
       test runs in the full tier. `SLOW_MODULES` is gone.
 - [ ] The plan's marking rule is applied and stated in `tests/conftest.py`
       or `pytest.ini` beside the marker; every accepted `Smoke`-tier test
-      case keeps smoke-tier evidence or has its `tier` cell amended (listed
-      for a sitting), and the evidence-join guard passes.
+      case keeps smoke-tier evidence, no `tier` cell changes, and the
+      evidence-join guard passes.
+- [ ] LLR-260 and TC-255 are amended to the new binding (text only, no
+      code names) and listed in the Deliverable as owed to a sitting.
 - [ ] `[smoke-budget]`, `scripts/check_smoke_budget.py` and its tests, the
       budget step in `[run] smoke`, and the CI smoke-budget job are removed;
       no reader of them remains (`git grep`, quoted).
-- [ ] The unfiltered suite's collection is the same set of tests before and
-      after; the smoke tier's new count is quoted.
+- [ ] The unfiltered suite collects the same test identities before and
+      after, except the tests of the three retired budget modules
+      (`test_smoke_budget.py`, `test_check_smoke_budget.py`,
+      `test_smoke_budget_meter.py`) and any test the partition guard's
+      successor replaces, each listed; nothing else is lost. The smoke
+      tier's new count is quoted.
 - [ ] The instructions that re-stamp `max-tests` or name `SLOW_MODULES`
       (CLAUDE.md, the coordinator recipes, the queue-drill hand-off's §9)
       say what the tiers now are; the template's `pytest.ini` comment no
