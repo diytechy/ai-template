@@ -22,23 +22,62 @@ built; the twenty-first to twenty-fourth sittings run and closed; the
 operator signed SN-026 and ruled F-6's roles (§3.6, tags only); plans now
 come from the Antigravity CLI (§6). Fourteenth session: F-8 slices 3
 to 5 reviewed, merged and sat (WI-1108 to WI-1110), F-8 closed;
-WI-1104 planning. **Start at §0.**
+WI-1104 planned; WI-1039 next. **Start at §0.**
 
 ## 0. Resume here (2026-12-05, fourteenth session)
 
-**Fourteenth session (2026-12-05), where it stands.** **F-8 (WI-1028)
-is closed**: slices 3 to 5 reviewed, merged and sat; every row it amended
-is accepted (the twenty-fifth to twenty-seventh sittings, WI-1108 to
-WI-1110); the standing no-code list holds only the four re-cut rows
-(LLR-050, LLR-157, LLR-159 for WI-1104; LLR-187 for WI-1105). WI-1018 is
-narrowed on trunk (`14f6d4b48`) to B2's stale meaning, B3, B4 and B6's
-label. The F-8 worktree is removed. **WI-1104 planning** by agy Neon high
-in `D:/ai-template-wt-wi1104` (`maint/wi-1104` at `21be081b9`, brief
-`D:/rt1104/plan-brief.md`, output `D:/rt1104/planner-out.md`; build ids, if
-a split needs them, LLR 603 to 607 and TC 719 to 723). **Next:** check
-the planner's git footprint, commit the plan, answer its decisions, a
-Claude builder; WI-1105 waits for the operator's SN-037 choice (step 2
-below); then F-10, F-9, and the unfiltered suite when F closes.
+**Next, in order** (the fourteenth session closed out here at the
+operator's word, 2026-12-05; the operator's ruling: WI-1039 next, on a
+quiet box, before WI-1104's build):
+
+1. **WI-1039, the smoke tier back under its CPU budget** (`single`;
+   critiqued in the second session, Sol alone, its two findings applied,
+   `docs/reviews/2026-11-21-scope-critiques/WI-1039.md`). It MEASURES CPU,
+   so it runs alone: no builder, planner, reviewer or test run beside its
+   planner or its build (the operator's reason for running it now: the
+   tier read 650 to 830 CPU s against 540 all session, and membership
+   stands at 4401 of `max-tests = 4405`, so the next lane adding smoke
+   tests re-stamps). Its Done-when re-stamps `max-tests` from the new
+   collection and never raises `cpu-seconds`. Route: open
+   `D:/ai-template-wt-wi1039` from trunk (§4 step 2, the venv junction),
+   an agy Neon high planner (§6's recipe; a brief like
+   `D:/rt1104/plan-brief.md`, scratch under `D:/rt1039/`, and the quiet-box
+   rule stated as a hard limit: its three budget readings and per-module
+   runs need the box to itself), check its git footprint, commit the plan,
+   answer its decisions, then a Claude builder (§5's rules; it moves
+   modules to `SLOW_MODULES` only with a named in-process pin per family).
+   Review (Sol for the code; Neon low if prose changes), merge, smoke.
+2. **WI-1104 build** (planned and answered, not built). Worktree
+   `D:/ai-template-wt-wi1104`, `maint/wi-1104` at `0dc6bd032` (the plan
+   `docs/plans/WI-1104/plan.md` by agy Neon high, 17 minutes; the
+   coordinator's answers at its end: D1 TC-050 re-pointed to LLR-186; D2
+   LLR-157 retires into LLR-186; D3 Option 1A, LLR-603 and TC-719 minted
+   `Drafted` for the admission partition, LLR-159 and TC-154 retiring into
+   them; D4 the three `Implements:` lines moved off LLR-159 with a
+   comment-only RESYNC entry, IF-124's notes typo fixed; D5 LLR-188 out).
+   Ids: LLR-603 and TC-719 only. Merge trunk in first if WI-1039 lands
+   before it (its smoke membership will have moved). Then review, merge,
+   one combined sitting (4 retirements, 3 amendments, 2 first acceptances,
+   about 173K). The builder brief follows the fourteenth session's
+   `brief-1028-s5.md` (row rules, builder rules, the five review lessons).
+3. **WI-1105** waits for the operator's SN-037 choice (the thirteenth
+   session's step 2 below: (a) retire the signal-typing clause from SN-037
+   too, the sitting judging it with SR-162 and the operator signing, or (b)
+   keep it and have WI-1105 restore a carrier). Then F-10 (WI-1030) and F-9
+   (WI-1029), each `single`, planned by agy; the unfiltered suite when F
+   closes.
+
+**Where it stands at the close.** **F-8 (WI-1028) is closed**: slices 3
+to 5 reviewed, merged and sat; every row it amended is accepted (the
+twenty-fifth to twenty-seventh sittings, WI-1108 to WI-1110); the standing
+no-code list holds only the four re-cut rows (LLR-050, LLR-157, LLR-159 for
+WI-1104; LLR-187 for WI-1105). WI-1018 is narrowed on trunk (`14f6d4b48`)
+to B2's stale meaning, B3, B4 and B6's label. The F-8 worktree is removed;
+`D:/ai-template-wt-wi1104` is the one drill worktree open. Trunk is clean;
+the remote is still at `4c8de47d2` (not pushed). Noted for a later row
+(WI-1104's D5): the evidence-gap rung's fate, LLR-188's census finding
+nothing in a conformant repository (`docs/plans/WI-1028/slice-5.md`
+section 11).
 - **Smoke membership is at 4401 of `max-tests = 4405`** (slice 5's
   tests): the next lane that adds smoke tests crosses it and re-stamps
   (§9's rule: about 4% headroom, with the reason). The CPU line reads 650
@@ -2443,4 +2482,6 @@ Append one line per step taken: the item, what happened, the commit.
   `50b0bc2eb`, one dismissed; round 2 both APPROVE), merged `7f8c97065`
   (regen `de486f7ea`, smoke `4398 passed, 3 skipped`); WI-1110 filed with
   WI-1018 narrowed (`14f6d4b48`), all 92 blessed `dad58cb8a`, closed
-  `21be081b9`. **F-8 closed.** Worktree removed; WI-1104 planning by agy.
+  `21be081b9`. **F-8 closed.** Worktree removed; WI-1104 planned by agy
+  (`0dc6bd032`, D1 to D5 answered). Closed out at the operator's word:
+  WI-1039 next, on a quiet box.
