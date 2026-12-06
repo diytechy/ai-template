@@ -450,6 +450,19 @@ def test_regen_really_writes_the_verdict_rollup(tmp_path, capsys):
     assert "001-REVIEW-A-abc1234.md" in rollup.read_text(encoding="utf-8")
 
 
+def test_regen_skips_the_verdict_rollup_naming_why_where_no_review_exists(
+    tmp_path, capsys
+):
+    """Implements: TC-206"""
+    # The rollup's regen row is armed by docs/reviews/ alone: where that
+    # directory is absent the trunk step skips it with a printed notice saying
+    # so, and writes nothing.
+    assert ts.regen(tmp_path) == 0, capsys.readouterr().err
+    out = capsys.readouterr().out
+    assert "skipping verdict-rollup (docs/reviews/ absent)." in out, out
+    assert not (tmp_path / "docs" / "reviews").exists()
+
+
 def test_regen_really_writes_the_acceptance_brief(tmp_path, capsys):
     # The live acceptance brief is a generated artifact (`docs/ratify/ = accept`
     # in [generated]) whose freshness `check.py`'s `acceptance-fresh` step gates
