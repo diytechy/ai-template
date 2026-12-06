@@ -641,6 +641,10 @@ def test_a_draft_need_or_an_empty_spine_is_the_NEEDS_rung():
     assert _stage(sn_draft=("SN-001",)) == dg.STAGE_NEEDS
     assert _stage(sn_ids=()) == dg.STAGE_NEEDS
     assert _stage(srs=()) == dg.STAGE_NEEDS
+    # No requirement at all is a NEEDS hold in its own right, not only through
+    # the need-coverage arm (which is read after the Boundary arm): beside an
+    # empty boundary frame, which would otherwise read Boundary, it reads Needs.
+    assert _stage(srs=(), bifs=[], have_bifs=True) == dg.STAGE_NEEDS
 
 
 def test_a_accepted_but_UNCITED_need_is_the_NEEDS_rung():
@@ -1020,6 +1024,9 @@ def test_a_PLANNED_component_holds_the_ARCH_rung_open():
     deciding to. No ladder machinery, no depth in the identifier."""
     planned = dict(CMP_BUILT, Status="Drafted")
     assert _stage(cmps=[planned], have_cmps=True) == dg.STAGE_ARCH
+    # A declared partition of NOTHING is incomplete too, on its own (the only
+    # other fixture with it sits beside an empty boundary frame, which wins).
+    assert _stage(cmps=[], have_cmps=True) == dg.STAGE_ARCH
     assert _stage(cmps=[CMP_BUILT], have_cmps=True) == SETTLED
     # A DEMONSTRATED partition is the one CMP value that reaches FOUNDED, and it
     # must not hold the rung open either.
