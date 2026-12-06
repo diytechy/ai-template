@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 3 chain(s): SR-049, SR-137, SR-139</summary>
+<summary>Waiting for automated adjudication — 4 chain(s): SR-049, SR-137, SR-139, SR-148</summary>
 
 ## SR-049 — Derived stage from artifact states
 
@@ -150,6 +150,41 @@ _adjudicated link — goes to a sitting_
   - after: SR-139;LLR-155;LLR-186
 
 ### LLR LLR-157 — REMOVED since the snapshot
+_In this SR's chain in the snapshot, out of it in the working tree — the row was deleted, re-parented, or superseded (a superseded row keeps existing; it leaves the chain)._
+
+## SR-148 — Autonomous loop work selection: what it derives from, and in what order
+
+> **Requirement.** The delivered loop content shall select exactly one work item for each assignment an unattended run admits from the repository's tracked registries and git history alone, in this order: ready adjudication rows first, as a stable partition applied at admission rather than by renumbering the ruled rank table; then unresolved handback records; then the earliest incomplete spine tier in SN-to-SR-to-LLR-to-TC order; then implementation work after test-case layout is complete — with the eligible set and its order deterministic, an item whose declared safety, policy or plan-mode inputs are missing, undeclared or contradictory failing closed for that item alone, operator holds applied only from the declared acceptance level, nothing admitted past an operator-held stop, no prose surface and no predefined track in the derivation, no hand-curated next-work or run-phase pointer surface shipped for any live instruction or executable surface to read, write, validate, generate or link, and the status surface a session reads generated and freshness-gated rather than hand-copied.
+
+> **Rationale.** Without one precedence rule, the same repository can resume into implementation while returned obligations or prerequisite requirement tiers remain unresolved. That produces work against stale intent and makes repeated resumes select different next actions. A recorded selection class, source record and hold decision provide replayable evidence of the choice. ONE SR PER (need, property): the loop's work-selection invariant — what the next work derives from, in what order, and that no hand-curated pointer surface participates in it — is stated here and nowhere else, so no second row can drift from it. An explicit three-way partition was rejected: the partition already existed textually and still produced duplicated acceptance. The no-pointer obligation is stated for a migrated repository as well as a fresh scaffold, and the migrated half is the one that matters most: a fresh scaffold never had the files to keep, while an upgraded repository can retain the retired authority files and still pass. Fan-out re-stamp: this row states one decision — what an unattended run's next work derives from and in what order — and its children are the successive stages of that one selection, not separable contracts; the width is the deliberate consolidation of three rows that stated the same invariant into one, so re-splitting to satisfy the bound would restore the duplication the consolidation removed.
+
+
+### LLR LLR-603 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-603
+- **SR-Refs**: SR-148
+- **Title**: Judgement first: ready adjudication rows admit ahead of other ready work, as a stable partition
+- **Detail**: At admission, the ready frontier is reordered by a stable partition that moves every ready adjudication row ahead of all other ready rows, keeping the adjudication rows in their frontier order and every other row in its frontier order. With no operator hold, a ready adjudication row therefore admits ahead of a ready spine work item, which the scheduler's ruled rank table orders first. The partition reorders and never changes what may run: under an operator hold, an operator-held acceptance row still surfaces and the adjudication row waits behind the stop. The ruled rank table is not renumbered to achieve it: spine stays at rank 0 and adjudication at rank 1.
+- **Rationale**: An adjudication row exists because a lane claimed an outcome nothing has judged, while a spine work item accepts requirements; running the spine work first would accept a spine on a premise the pending judgement may overturn, and an acceptance is not cheaply taken back. Renumbering the ruled rank table instead would change the ordering of every downstream repository for a preference that belongs to admission alone, and the unchanged table keeps giving the explained total order.
+- **TestRefs**: TC-719
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-719 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-719
+- **Verifies**: SR-148;LLR-603
+- **Level**: Unit
+- **Method**: Call the admission decision and its partition on in-memory frontiers: a ready spine row ahead of a ready adjudication row with no operator hold; a frontier of a spine row, an acceptance row, two adjudication rows and two ordinary rows, interleaved; and an acceptance row ahead of an adjudication row under an operator hold. Read the scheduler's ruled rank table.
+- **Tier**: Smoke
+- **Expected**: Satisfies SR-148 through LLR-603: the adjudication row admits alone, ahead of the spine row; the partition returns both adjudication rows first, in their frontier order, then the spine, acceptance and ordinary rows in theirs; under the hold the acceptance row surfaces alone and the adjudication row is not admitted; and the rank table still reads spine at rank 0 and adjudication at rank 1.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_loop_order.py::test_an_adjudication_row_outranks_a_spine_work_item; tests/test_loop_order.py::test_judgement_first_does_not_smuggle_work_past_an_operator_held_stop; tests/test_loop_order.py::test_judgement_first_is_a_STABLE_partition_not_a_sort; tests/test_loop_order.py::test_the_ruled_rank_table_is_NOT_renumbered_to_achieve_it
+
+### LLR LLR-159 — REMOVED since the snapshot
+_In this SR's chain in the snapshot, out of it in the working tree — the row was deleted, re-parented, or superseded (a superseded row keeps existing; it leaves the chain)._
+
+### TC TC-154 — REMOVED since the snapshot
 _In this SR's chain in the snapshot, out of it in the working tree — the row was deleted, re-parented, or superseded (a superseded row keeps existing; it leaves the chain)._
 
 </details>

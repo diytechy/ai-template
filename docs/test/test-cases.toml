@@ -1631,17 +1631,6 @@ evidence = "tests/test_trajectory_arch.py::test_a_part_outside_the_tests_root_is
 status = "Accepted"
 phase = 6
 
-[test.TC-154]
-verifies = ["SR-148", "LLR-159"]
-level = "Integration"
-method = """Run the loop-order suite: an adjudication row admits ahead of a ready spine work item while the ruled rank table is unchanged; the partition is stable and cannot move work past an operator-held stop; an evidence gap is named only under a `done` citer, with the three exempt statuses and the mixed-target case driven; the census grammar round-trips and matches nothing else."""
-tier = "Smoke"
-expected = "Satisfies SR-148 AcceptanceCriteria via the LLR-159 detail contract"
-automated = "Yes"
-evidence = "tests/test_loop_order.py; tests/test_loop_order.py::test_an_adjudication_row_outranks_a_spine_work_item"
-status = "Accepted"
-phase = 5
-
 [test.TC-155]
 verifies = ["SR-157", "LLR-160"]
 level = "Unit"
@@ -5197,3 +5186,14 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_mapping_purpose.py::test_a_malformed_entry_is_a_finding_and_is_left_out; tests/test_mapping_purpose.py::test_an_entry_reads_with_its_boundary_class_and_the_set_is_its_destinations; tests/test_mapping_purpose.py::test_an_unknown_class_is_a_finding_and_the_entry_is_not_a_boundary_file; tests/test_mapping_purpose.py::test_every_registry_template_configuration_and_launcher_entry_is_a_boundary_file; tests/test_mapping_purpose.py::test_mapping_entries_matches_the_raw_mapping_rows; tests/test_mapping_purpose.py::test_mapping_entries_reads_pairs_and_triples_tolerantly; tests/test_mapping_purpose.py::test_the_checker_gates_a_malformed_entry; tests/test_mapping_purpose.py::test_the_copy_pass_reads_the_inventory_through_its_reader"
+
+[test.TC-719]
+verifies = ["SR-148", "LLR-603"]
+level = "Unit"
+method = "Call the admission decision and its partition on in-memory frontiers: a ready spine row ahead of a ready adjudication row with no operator hold; a frontier of a spine row, an acceptance row, two adjudication rows and two ordinary rows, interleaved; and an acceptance row ahead of an adjudication row under an operator hold. Read the scheduler's ruled rank table."
+tier = "Smoke"
+expected = "Satisfies SR-148 through LLR-603: the adjudication row admits alone, ahead of the spine row; the partition returns both adjudication rows first, in their frontier order, then the spine, acceptance and ordinary rows in theirs; under the hold the acceptance row surfaces alone and the adjudication row is not admitted; and the rank table still reads spine at rank 0 and adjudication at rank 1."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_loop_order.py::test_an_adjudication_row_outranks_a_spine_work_item; tests/test_loop_order.py::test_judgement_first_does_not_smuggle_work_past_an_operator_held_stop; tests/test_loop_order.py::test_judgement_first_is_a_STABLE_partition_not_a_sort; tests/test_loop_order.py::test_the_ruled_rank_table_is_NOT_renumbered_to_achieve_it"

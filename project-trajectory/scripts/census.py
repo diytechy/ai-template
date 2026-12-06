@@ -40,7 +40,7 @@ parser in separate modules is a contract nothing checks. Everything else on the
 seam is free prose a human reads, and the mint keys off it only through
 `parse_evidence_gap`.
 
-Implements: SR-148, LLR-159, LLR-188
+Implements: SR-148, LLR-188
 
 Component: CMP-008
 Requests: IF-089, IF-201
@@ -174,7 +174,7 @@ def evidence_gap_census(root, reg=None, *, assumptions=False):
     assumption half is not on the dispatch seam (`gap_census`) until its
     routing is decided, so today it mints nothing.
 
-    Implements: SR-148, SR-197, LLR-159, LLR-231
+    Implements: SR-148, SR-197, LLR-188, LLR-231
     """
 
     import trace as tr

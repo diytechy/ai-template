@@ -2083,7 +2083,7 @@ composed from registry-reference pairs"""
 carried_by = "IF-123"
 version = "v1"
 status = "Drafted"
-notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 (LLR-159) and the acceptance-record snapshot module is CMP-006 (LLR-173). The IF-104/IF-122 consumption shape. The anchor is PROVABLY not the text under judgement: the mirror invariant (the trajectory check's staged-snapshot rule) proves the copy rode a reviewed acceptance commit, and nothing but a copy can write it. Covered by TC-161's amendment arm."""
+notes = """cross-component crossing declared per the architecture rule: this module is CMP-008 (LLR-167) and the acceptance-record snapshot module is CMP-006 (LLR-173). The IF-104/IF-122 consumption shape. The anchor is PROVABLY not the text under judgement: the mirror invariant (the trajectory check's staged-snapshot rule) proves the copy rode a reviewed acceptance commit, and nothing but a copy can write it. Covered by TC-161's amendment arm."""
 
 [interface.IF-125]
 owner = "CMP-006"

@@ -1231,15 +1231,6 @@ status = "Accepted"
 phase = 5
 constrains = ["IF-091", "IF-129"]
 
-[design.LLR-159]
-sr_refs = ["SR-148"]
-title = "Admission order and the evidence-gap census"
-detail = "`_judgement_first` is a STABLE PARTITION over the frontier, applied inside `_admission` before the surface/dispatch split so it can never move work past an operator-held stop. `evidence_gap_census` rides the existing finding-string seam with a distinct prefix; `_evidence_gap_line` and `parse_evidence_gap` sit adjacent because the grammar is a contract between two modules, and `intake` routes on the parser rather than re-splitting prose. evidence_gap_census names, as its own class, a test case that is not accepted while every requirement it verifies is cited by a work item recorded done — Accepted, Drafted and Modified test cases are exempt, which under the narrowed enum is the whole closed vocabulary, so the census is structurally dead in a conformant repo; an open, partial or cancelled citer makes no evidence gap, and a test case verifying a mix of claimed and unclaimed targets is not one; each named line routes to an adjudication row whose suggested tier is estimated from measured breadth, never defaulted; the census line's grammar has exactly one reader (parse_evidence_gap)."
-rationale = """The alternative to the partition — renumbering `schedule._KIND_RANK` — would change ordering for every downstream repo for a rung that belongs to admission. The alternative to the parser is prose carrying control flow, which is the exact defect the typed `suggested_tier` field replaced."""
-test_refs = "TC-154"
-status = "Accepted"
-phase = 5
-
 [design.LLR-160]
 sr_refs = ["SR-157"]
 title = "The mechanical queue-overlap pre-filter"
@@ -3434,4 +3425,13 @@ detail = "The traceability check applies LLR-601's token classes, text cells and
 rationale = "Rows written before the rule carry code names that a check judging only added tokens never reaches; a standing warn-only list makes them the visible rewrite worklist, for this repository and for an adopter re-syncing, without failing a strict check over text nobody has yet had the chance to rewrite."
 test_refs = "TC-717"
 status = "Accepted"
+phase = 6
+
+[design.LLR-603]
+sr_refs = ["SR-148"]
+title = "Judgement first: ready adjudication rows admit ahead of other ready work, as a stable partition"
+detail = "At admission, the ready frontier is reordered by a stable partition that moves every ready adjudication row ahead of all other ready rows, keeping the adjudication rows in their frontier order and every other row in its frontier order. With no operator hold, a ready adjudication row therefore admits ahead of a ready spine work item, which the scheduler's ruled rank table orders first. The partition reorders and never changes what may run: under an operator hold, an operator-held acceptance row still surfaces and the adjudication row waits behind the stop. The ruled rank table is not renumbered to achieve it: spine stays at rank 0 and adjudication at rank 1."
+rationale = "An adjudication row exists because a lane claimed an outcome nothing has judged, while a spine work item accepts requirements; running the spine work first would accept a spine on a premise the pending judgement may overturn, and an acceptance is not cheaply taken back. Renumbering the ruled rank table instead would change the ordering of every downstream repository for a preference that belongs to admission alone, and the unchanged table keeps giving the explained total order."
+test_refs = "TC-719"
+status = "Drafted"
 phase = 6
