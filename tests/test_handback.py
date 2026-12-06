@@ -217,7 +217,8 @@ def test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branc
 
 def test_the_report_names_the_commit_range_of_the_work_so_far(tmp_path):
     """The per-close report names the commit range the work so far lives in:
-    the branch's merge base with trunk, to the lane tip it closed.
+    the branch's merge base with trunk, to the lane tip it closed - the as-is
+    work commit, which carries the lane's work, before the close commit.
 
     Implements: TC-138
     """
@@ -229,10 +230,14 @@ def test_the_report_names_the_commit_range_of_the_work_so_far(tmp_path):
     span = hb.read_report(report_path(wt))["commit_range"]
     start, _sep, end = span.partition("..")
     assert start == base[:10], span
-    assert (
-        len(end) == 10
-        and _git(root, "merge-base", "--is-ancestor", end, "wi-401") == ""
-    )
+    # The endpoint is the as-is work commit: the close commit's parent, whose
+    # own change is the lane's work, and neither the merge base nor the close.
+    as_is = _git(root, "rev-parse", "wi-401^").strip()
+    assert end == as_is[:10], span
+    tip = _git(root, "rev-parse", "wi-401").strip()
+    assert end not in (base[:10], tip[:10]), span
+    work = _git(root, "show", "--name-only", "--format=%s", as_is)
+    assert "committed as-is" in work and "half-done.py" in work, work
 
 
 def test_a_partial_report_silent_about_the_keep_discard_split_refuses(tmp_path):

@@ -260,18 +260,36 @@ def test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gap
     tmp_path, monkeypatch
 ):
     """The finding classes come in their declared order: orphan rows, status
-    findings, draft needs, then the evidence-gap lines.
+    findings, draft needs, then the evidence-gap lines. Each class is fed a
+    distinct, nonempty finding (two orphans, so the order inside a class is
+    kept too), and the whole census is compared, so no two classes can trade
+    places unseen.
 
     Implements: TC-183
     """
+    import sys
+    from types import SimpleNamespace
+
     _census_spine(tmp_path)
+    cns.gap_census(tmp_path)  # the traceability check the census imports
+    tr = sys.modules["trace"]
+    monkeypatch.setattr(
+        tr, "load_registries", lambda docs: SimpleNamespace(sn_draft={"SN-009"})
+    )
+    found = SimpleNamespace(
+        orphans=["orphan row A", "orphan row B"], status_findings=["status finding C"]
+    )
+    monkeypatch.setattr(tr, "analyze", lambda reg, flags: found)
     monkeypatch.setattr(
         cns, "evidence_gap_census", lambda root, reg: ["evidence gap X"]
     )
-    lines = cns.gap_census(tmp_path)
-    draft = [i for i, ln in enumerate(lines) if "draft need" in ln]
-    assert draft and lines[-1] == "evidence gap X", lines
-    assert all(i < draft[0] for i, ln in enumerate(lines) if "SR-001" in ln), lines
+    assert cns.gap_census(tmp_path) == [
+        "orphan row A",
+        "orphan row B",
+        "status finding C",
+        "SN SN-009 is a draft need (unaccepted)",
+        "evidence gap X",
+    ]
 
 
 def test_the_dispatcher_answers_to_the_census_names_as_the_census_own():

@@ -89,9 +89,10 @@ def test_the_merge_coordinator_still_exports_the_former_names():
     assert integrate.CHECKS_PASSED == station.CHECKS_PASSED
 
 
-def test_the_station_render_draws_the_passed_checks_label(tmp_path):
+def test_the_station_render_draws_the_passed_checks_label(tmp_path, monkeypatch):
     """The passed-checks label is the vocabulary's, and the station render
-    draws that very label.
+    draws that very label: with the vocabulary's label changed, the render
+    follows it, so a literal copy in the render cannot pass.
 
     Implements: TC-177
     """
@@ -99,8 +100,11 @@ def test_the_station_render_draws_the_passed_checks_label(tmp_path):
 
     gt = load_script("gen_trajectory")
     assert station.CHECKS_PASSED == "Checks-Passed:"
+    assert "pass ⇒ Checks-Passed @ branch tip" in gt.traj_panels._station_svg(tmp_path)
+    monkeypatch.setattr(gt.traj_panels.station, "CHECKS_PASSED", "Probe-Label:")
     svg = gt.traj_panels._station_svg(tmp_path)
-    assert "pass ⇒ Checks-Passed @ branch tip" in svg
+    assert "pass ⇒ Probe-Label @ branch tip" in svg
+    assert "Checks-Passed" not in svg
 
 
 def test_the_module_imports_nothing_outside_the_standard_library_and_its_package():
