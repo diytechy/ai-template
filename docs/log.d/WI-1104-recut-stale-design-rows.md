@@ -7,9 +7,8 @@ Deliverable (`../archive/work/complete/WI-1104-recut-stale-design-rows.md`)
 and the build record (`../plans/WI-1104/record.md`) hold every row's text,
 the clause accounting, the breakage runs and every test line.
 
-Deferred open items: none — the one call left open (LLR-157's "lowest
-unfinished rung", record §10.1) is the coordinator's ruling on this row's
-text, not an operator decision.
+Deferred open items: none — the one call the build held (LLR-157's "lowest
+unfinished rung", record §10.1) was the coordinator's, and is ruled.
 
 - **LLR-050** retired into LLR-186 (it asserted nothing live). **TC-050**
   re-pointed to SR-049 and LLR-186 and restated over its six tests, now
@@ -18,8 +17,10 @@ text, not an operator decision.
   clause by clause; **TC-151** re-pointed to SR-139, LLR-155 and LLR-186 and
   restated to every clause its module asserts. Two assertions joined
   `tests/test_acceptance_level.py` so two fall-through clauses are each
-  driven. LLR-157's "returns the lowest unfinished tier" is not carried: the
-  code reads the need-coverage hold after the drafted-requirement hold.
+  driven. LLR-157's "returns the lowest unfinished tier" is ruled to the code by
+  the coordinator: LLR-186 states it with its one exception (the
+  need-coverage hold is read after the drafted-requirement hold), driven
+  by a new test in TC-151's module.
 - **LLR-159** and **TC-154** retired into **LLR-603** and **TC-719** (minted
   `Drafted`, the admission partition alone); the census half stays
   LLR-188's. The `Implements:` lines in `dispatch.py` and `census.py` moved
@@ -27,7 +28,7 @@ text, not an operator decision.
   fixed.
 - **The standing no-code list** went from 15 tokens over 4 rows to 3 over
   LLR-187 alone.
-- **Red first.** 71 one-line breakage runs (68 red; three single-guard runs
+- **Red first.** 73 one-line breakage runs (70 red; three single-guard runs
   green and recorded, each with its two-guard or other-test counterpart
   red), every file restored byte for byte.
 - **Tests.** Commit 3's reach: `1718 passed, 2 skipped in 1253.34s`; commit
@@ -35,9 +36,9 @@ text, not an operator decision.
   `check_trajectory.py --strict` clean. Smoke: exit 0; `4145 passed, 3 skipped, 14 warnings in 62.60s (0:01:02)`, `smoke budget: CPU 490.2 s vs 540 s cpu-seconds; wall 63.5 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> within` (membership 4148 of `max-tests = 4315`, unchanged: no test function added).
 - **Owed:** one automated sitting after the merge: 4 retirements (LLR-050,
   LLR-157, LLR-159, TC-154), 3 amendments (LLR-186, TC-050, TC-151) and 2
-  first acceptances (LLR-603, TC-719); a dry composition measures 146,918
+  first acceptances (LLR-603, TC-719); a dry composition measures 147,378
   characters.
-  <!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined)" rev="4a3756a68" -->
+  <!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined)" rev="the ruling commit's tree" -->
 - **Deviations from the plan:** LLR-186's, TC-050's, TC-151's, LLR-603's and
   TC-719's texts are this build's (record §9); LLR-186 also changed in
   commit 1; the RESYNC entry is anchored at `eb5560a34`. Findings left for

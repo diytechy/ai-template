@@ -19,7 +19,8 @@ Antigravity CLI planner) and the coordinator's answers D1 to D5 at its end.
 The build record, [docs/plans/WI-1104/record.md](../../../plans/WI-1104/record.md),
 holds every row's accepted and new text, the clause-by-clause accounting
 with each clause's driving test and breakage, the runs themselves, the
-departures from the plan and what is held for the coordinator.
+departures from the plan and the coordinator's ruling on the one clause
+the build held.
 
 Commits: `620836999` (LLR-050 and TC-050), `f91a1adc6` (LLR-157, TC-151 and
 LLR-186), `4a3756a68` (LLR-159 and TC-154 split into LLR-603 and TC-719),
@@ -42,11 +43,15 @@ unrecognized maturity read as drafted, a settled spine at DevStg-Impl
 whatever its non-drafted statuses, and DevStg-Release only through the
 harness's test-evidence verdict; LLR-157's reason for the missing-child rule
 is in LLR-186's rationale. TC-151 verifies SR-139, LLR-155 and LLR-186 only,
-its text restated to every clause its module's tests assert. Not carried:
-LLR-157's "returns the LOWEST unfinished tier", which the code does not do
-in one corner (a drafted requirement beside an unanswered need reads
-DevStg-Reqs); it is held for the coordinator with a drafted text and test
-(record §10.1). Two assertions were added to `tests/test_acceptance_level.py`
+its text restated to every clause its module's tests assert. LLR-157's
+"returns the LOWEST unfinished tier", which the code does not do in one
+corner, was held and then ruled to the code by the coordinator (record
+§10.1): LLR-186 states the lowest-rung rule with its exception (the
+need-coverage hold is read only after the drafted-requirement hold, so a
+drafted requirement beside an accepted need no requirement cites reads
+DevStg-Reqs), TC-151 states the corner, and a test drives it
+(`test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold`, red
+under its breakage). Two assertions were added to `tests/test_acceptance_level.py`
 so LLR-186's empty-partition and no-requirement clauses are each driven.
 
 **Done-when 3.** LLR-159's live admission partition is stated alone in
@@ -68,8 +73,9 @@ are clean (below).
 
 **Red first.** Every clause of LLR-186, LLR-603, TC-050 and TC-719, and
 each of TC-151's clause groups, was shown red by a one-line breakage of the
-code its test drives, the file restored byte for byte after each run (71
-runs, 68 red and the three below green, record §8). For example:
+code its test drives, the file restored byte for byte after each run (73
+runs, 70 red and the three below green, record §8; two of them for the
+ruling). For example:
 
 ```
 J-admits-ahead-of-spine [project-trajectory/scripts/dispatch.py] RED
@@ -138,7 +144,8 @@ row sits on a rung `operator_accepts_through` releases):
   TC-719.
 
 A dry composition of that combined brief on this branch's tree measures
-146,918 characters (record §12; the plan estimated about 173K).
+147,378 characters after the ruling, 146,918 before it (record §12; the
+plan estimated about 173K).
 
 ## Context
 

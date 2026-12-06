@@ -656,6 +656,18 @@ def test_a_accepted_but_UNCITED_need_is_the_NEEDS_rung():
     assert _stage(sn_ids=("SN-001", "SN-002")) == dg.STAGE_NEEDS
 
 
+def test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold():
+    """The one place the fall-through does not return the lowest rung held:
+    the need-coverage hold (an accepted need no requirement cites) is read
+    only after the drafted-requirement hold, so a drafted requirement beside
+    an uncited need reads DevStg-Reqs, not DevStg-Needs. Ruled to the code
+    by the coordinator at WI-1104's build (its record, section 10.1). Tagged
+    to TC-151 by this module's tag."""
+    drafted = dict(SR, Status="Drafted")
+    assert _stage(srs=(drafted,), sn_ids=("SN-001", "SN-002")) == dg.STAGE_REQS
+    assert _stage(sn_ids=("SN-001", "SN-002")) == dg.STAGE_NEEDS
+
+
 def test_the_MODIFIED_rung_RETIRED_and_took_no_successor():
     # D-9 STEP 7, and the deletion is what this pins. The rung read the
     # post-acceptance amendment state — the text moved after it was accepted,
