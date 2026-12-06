@@ -515,6 +515,7 @@ def test_reviewer_prompt_asks_the_test_adequacy_and_duplication_questions(
 
 
 def test_prompt_map_slots_a_custom_reviewer_template(managed_repo):
+    """Implements: TC-082"""
     repo, ctl, cmd = managed_repo
     (repo / "docs" / "review-policy").write_text("1\n", encoding="utf-8")
     (ctl / "done_after").write_text("2", encoding="utf-8")

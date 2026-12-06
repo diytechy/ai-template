@@ -53,6 +53,7 @@ def _tracked_pause(docs, body):
 
 
 def test_tracked_pause_reads_reason_and_since(tmp_path):
+    """Implements: TC-131"""
     ac = load_script("agent_common")
     assert ac.tracked_pause(tmp_path) is None  # absent -> not paused
     _tracked_pause(
@@ -68,6 +69,7 @@ def test_tracked_pause_reads_reason_and_since(tmp_path):
 
 
 def test_tracked_pause_fails_closed_on_malformation(tmp_path):
+    """Implements: TC-131"""
     # A pause file we cannot read is STILL a pause: unparseable TOML and a
     # missing `reason` both return a paused dict carrying the loud message that
     # routes the operator to the fix — never None, which would resume the loop.

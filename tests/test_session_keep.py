@@ -2927,7 +2927,7 @@ def _add_rule(template, rule):
 def test_an_edited_shipped_reviewer_template_reaches_the_next_rounds_brief(
     tmp_path, monkeypatch
 ):
-    """Implements: TC-351"""
+    """Implements: TC-351, TC-082"""
     # F2 (review 002): an ordinary edit of the shipped reviewer template
     # between two rounds changes the next round's governing identity AND its
     # brief: the reviewer is never drained onto a template it is not sent.
@@ -2960,7 +2960,7 @@ def test_an_edited_shipped_reviewer_template_reaches_the_next_rounds_brief(
 def test_a_review_rounds_brief_and_identity_share_one_template_read(
     tmp_path, monkeypatch
 ):
-    """Implements: TC-351, TC-322"""
+    """Implements: TC-351, TC-322, TC-082"""
     # F2 (review 002): the loop resolves the reviewer template once per round,
     # at its draw; the launch's governing identity is that same content, so a
     # file edit after the brief rendered is neither half-seen nor hashed new.

@@ -53,6 +53,68 @@ def test_first_acceptance_shows_assumption_only_case(tmp_path):
     assert "=WI-001" not in text
 
 
+def _second_case(root):
+    """A second Drafted assumption-only case beside TC-279, so a scope naming
+    only it leaves TC-279 outside the act."""
+    cases = root / "docs/test/test-cases.toml"
+    cases.write_text(
+        cases.read_text(encoding="utf-8")
+        + '\n[test.TC-280]\nassumption_refs = ["DA-011"]\n'
+        'method = "Ask a second reader."\nexpected = "They explain it."\n'
+        'max_age = 90\nautomated = "No"\nstatus = "Drafted"\n'
+        'evidence = "docs/test/inspection.md"\ntier = "Release"\n',
+        encoding="utf-8",
+    )
+
+
+def _first(root, scope):
+    return ab.compose(
+        root,
+        {"WI-ID": "WI-001", "Brief": "first-acceptance", "Adjudicates": scope},
+        "verdict.md",
+    )
+
+
+def test_first_acceptance_takes_the_sr_chains_intersection_for_a_case(tmp_path):
+    """Implements: TC-308"""
+    root = assumption_repo(tmp_path)
+    _second_case(root)
+    # Outside the act's scope: TC-279 is not shown beside the in-scope case.
+    text, reason = _first(root, "TC-280")
+    assert reason is None, reason
+    assert "TC TC-280 [AWAITING FIRST ACCEPTANCE]" in text
+    assert "TC TC-279 [" not in text
+    # The rung held for the operator: nothing is this session's to accept.
+    set_process_key(root, "authority", "operator_accepts_through", "DevStg-Release")
+    text, reason = _first(root, "TC-279")
+    assert text is None and "operator_accepts_through" in reason, reason
+    # Not Drafted: an accepted case awaits no first acceptance.
+    set_process_key(root, "authority", "operator_accepts_through", "DevStg-Needs")
+    cases = root / "docs/test/test-cases.toml"
+    cases.write_text(
+        cases.read_text(encoding="utf-8").replace(
+            'status = "Drafted"', 'status = "Accepted"', 1
+        ),
+        encoding="utf-8",
+    )
+    text, reason = _first(root, "TC-279")
+    assert text is None and "still awaiting a first acceptance" in reason, reason
+
+
+def test_first_acceptance_derives_the_test_token_and_never_the_assumption(
+    tmp_path,
+):
+    """Implements: TC-308"""
+    import trace as tr
+
+    root = assumption_repo(tmp_path)
+    reg = tr.load_registries(root / "docs")
+    registries = {}
+    chain, _awaiting = ab._render_assumption_cases(root, reg, {"TC-279"}, registries)
+    assert any("DA-011" in line for line in chain)
+    assert registries == {"docs/test/test-cases.toml": {"TC-279": True}}
+
+
 def test_rejudge_shows_assumption_only_case(tmp_path, monkeypatch):
     """Implements: TC-309"""
     root = assumption_repo(tmp_path)

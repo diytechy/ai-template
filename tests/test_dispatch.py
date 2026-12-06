@@ -360,6 +360,7 @@ def write_pause(root, reason="owner says stop", since="2026-07-31"):
 
 
 def test_drive_pause_appearing_mid_run_stops_the_next_claim(tmp_path, capfd):
+    """Implements: TC-131"""
     # §5.6: pause = stop CLAIMING, and ONLY that. The file is re-read at the
     # top of every tick, so one dropped while a worker ran stops the next
     # CLAIM — while the lane in flight finishes, refreshes and MERGES, which is
@@ -388,6 +389,7 @@ def test_drive_pause_appearing_mid_run_stops_the_next_claim(tmp_path, capfd):
 
 
 def test_a_fresh_launch_under_a_pause_resumes_the_lane_in_flight(tmp_path, capfd):
+    """Implements: TC-131"""
     # MEASURED 2026-09-04: a fresh `agent_loop.py --root .` under a tracked
     # pause exited 8 AT ONCE, with an active claim whose lane was parked
     # mid-work — the pause stranding the very in-flight lane its own contract
@@ -520,6 +522,162 @@ def test_a_parked_lane_claimed_with_two_specs_stops_the_run(tmp_path, capfd):
     active = root / "docs" / "work" / "active" / "wi-401"
     assert (active / "WI-401-alpha.md").is_file()
     assert (active / "WI-402-beta.md").is_file()
+
+
+# --- one lane's mechanics (LLR-150): worktree, worker, refresh ------------------
+
+
+def test_a_lane_finds_its_worktree_through_the_integrators_one_home(
+    tmp_path, monkeypatch
+):
+    asked = []
+
+    def home(root, branch):
+        asked.append((root, branch))
+        return tmp_path / "the-one-home", None
+
+    monkeypatch.setattr(drv.lane.integrate, "lane_worktree", home)
+    assert drv.lane.ensure_worktree(tmp_path, "wi-401") == (
+        tmp_path / "the-one-home",
+        None,
+    )
+    assert asked == [(tmp_path, "wi-401")]
+
+
+def test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials(tmp_path):
+    args = drive_args(
+        session_timeout=60,
+        session_idle_timeout=30,
+        no_session_echo=True,
+        live_status=True,
+        model="m",
+        model_map="BUILD=m",
+        cmd_map="c",
+        prompt_map="REVIEW-A=r.md",
+        tier_map="BUILD=strong",
+        prefer_map="BUILD=x",
+        wait_on_limit=5,
+    )
+    argv = drv.lane.worker_argv(tmp_path, tmp_path / "wt", "wi-401", "WI-401", args)
+    assert argv[0] == str(drv.ac.harness_python(tmp_path))
+    pairs = dict(zip(argv, argv[1:]))
+    assert pairs["--worktree"] == str(tmp_path / "wt")
+    assert pairs["--wi"] == "WI-401" and pairs["--train"] == "wi-401"
+    assert argv.count("--wi") == 1
+    for flag, value in (
+        ("--agent-cmd", "stub-agent"),
+        ("--session-timeout", "60"),
+        ("--session-idle-timeout", "30"),
+        ("--model", "m"),
+        ("--model-map", "BUILD=m"),
+        ("--cmd-map", "c"),
+        ("--prompt-map", "REVIEW-A=r.md"),
+        ("--tier-map", "BUILD=strong"),
+        ("--prefer-map", "BUILD=x"),
+        ("--stall-limit", "3"),
+        ("--wait-on-limit", "5"),
+        ("--limit-retry-fallback", "3600"),
+    ):
+        assert pairs.get(flag) == value, flag
+    assert "--no-session-echo" in argv and "--live-status" in argv
+
+
+class _Proc:
+    def __init__(self, code=0):
+        self.code = code
+
+    def poll(self):
+        return None
+
+    def wait(self):
+        return self.code
+
+
+def test_the_dispatchers_launch_spawns_and_the_blocking_form_is_a_declared_seam(
+    tmp_path, monkeypatch, capsys
+):
+    spawned = []
+
+    def spawn(root, branch, wi_id, args):
+        spawned.append((root, branch, wi_id, args))
+        return _Proc(5), None
+
+    monkeypatch.setattr(drv.ac, "git", lambda root, *args: (0, "HEAD-SHA"))
+    monkeypatch.setattr(drv.lane, "spawn_worker", spawn)
+    table = []
+    drv._launch(tmp_path, table, "wi-1", "WI-1", False, "ARGS", None)
+    assert spawned == [(tmp_path, "wi-1", "WI-1", "ARGS")]
+    assert isinstance(table[0].proc, _Proc), "the default launch does not wait"
+    # The blocking form waits on the same spawn and returns its exit code.
+    assert drv.lane.run_worker(tmp_path, "wi-1", "WI-1", "ARGS") == 5
+    monkeypatch.setattr(drv.lane, "spawn_worker", lambda *a: (None, "no worktree"))
+    assert drv.lane.run_worker(tmp_path, "wi-1", "WI-1", "ARGS") == (
+        drv.ac.EXIT_PREFLIGHT
+    )
+    assert "no worktree" in capsys.readouterr().err
+    # A declared seam: nothing in the kit calls it, and the injected worker the
+    # launch substitutes takes its shape.
+    import inspect
+
+    callers = [
+        path.name
+        for path in SCRIPTS.rglob("*.py")
+        if "run_worker(" in path.read_text(encoding="utf-8") and path.name != "lane.py"
+    ]
+    assert callers == []
+    shape = list(inspect.signature(drv.lane.run_worker).parameters)
+    assert shape == list(inspect.signature(spawn).parameters)
+
+
+def test_the_station_refresh_is_the_lanes_own_subprocess(tmp_path, monkeypatch):
+    import types
+
+    popened = []
+    monkeypatch.setattr(
+        drv.lane,
+        "subprocess",
+        types.SimpleNamespace(
+            DEVNULL=subprocess.DEVNULL,
+            Popen=lambda argv, **kwargs: popened.append((argv, kwargs)) or "PROC",
+        ),
+    )
+    monkeypatch.setattr(drv.lane.ac, "harness_python", lambda root: "HARNESS-PY")
+    assert drv.lane.spawn_refresh(tmp_path, "wi-401", "smoke") == "PROC"
+    ((argv, kwargs),) = popened
+    assert argv[0] == "HARNESS-PY"
+    assert argv[1] == str(SCRIPTS / "integrate.py")
+    assert argv[2:] == [
+        "--root",
+        str(tmp_path),
+        "refresh",
+        "--branch",
+        "wi-401",
+        "--tier",
+        "smoke",
+    ]
+    assert kwargs == {"cwd": str(tmp_path), "stdin": subprocess.DEVNULL}
+
+
+def test_the_lane_mechanics_write_no_state_file_and_open_no_back_channel():
+    import ast
+
+    tree = ast.parse((SCRIPTS / "lane.py").read_text(encoding="utf-8"))
+    called = {
+        node.func.attr if isinstance(node.func, ast.Attribute) else node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, (ast.Attribute, ast.Name))
+    }
+    assert not called & {
+        "open",
+        "write_text",
+        "write_bytes",
+        "read_text",
+        "mkdir",
+        "socket",
+        "Pipe",
+        "Queue",
+    }
 
 
 # --- a parked lane at a filed operator-held step (LLR-143) -----------------------
