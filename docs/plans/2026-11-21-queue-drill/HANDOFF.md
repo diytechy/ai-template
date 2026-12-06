@@ -60,7 +60,8 @@ merged (the smoke tier back under its CPU budget); WI-1104's build next.
    answer its decisions, then a Claude builder (§5's rules; it moves
    modules to `SLOW_MODULES` only with a named in-process pin per family).
    Review (Sol for the code; Neon low if prose changes), merge, smoke.
-2. **WI-1104 build** (planned and answered, not built). Worktree
+2. **WI-1104 build** (building since 2026-12-06: a Claude builder from
+   `D:/rt1104/brief-1104.md`, trunk merged in at `34d85dcd7`). Worktree
    `D:/ai-template-wt-wi1104`, `maint/wi-1104` at `0dc6bd032` (the plan
    `docs/plans/WI-1104/plan.md` by agy Neon high, 17 minutes; the
    coordinator's answers at its end: D1 TC-050 re-pointed to LLR-186; D2
@@ -73,7 +74,22 @@ merged (the smoke tier back under its CPU budget); WI-1104's build next.
    one combined sitting (4 retirements, 3 amendments, 2 first acceptances,
    about 173K). The builder brief follows the fourteenth session's
    `brief-1028-s5.md` (row rules, builder rules, the five review lessons).
-3. **WI-1105** waits for the operator's SN-037 choice (the thirteenth
+3. **WI-1111, next after WI-1104 (the operator, 2026-12-06: "put it on
+   priority so it's the next work item so that future development /
+   iteration is more fluid"; `priority = 9`).** The test-tiers review's B1,
+   ruled 2026-11-11 (D6, D7) and never filed until now: a commit passes the
+   iterate checks (`scripts/check_iterate.py`: the lints, the tests the
+   change names, the 16-node canary set), and a landing runs the unfiltered
+   suite once, fail closed, with a landing record and an escape record.
+   Filed `7889d5d6d`; critiqued (Sol two findings, Neon low three: a
+   `## Trust` section, the input space closed, the architectural delta
+   stated; all adopted, `docs/reviews/2026-12-06-scope-critiques/WI-1111.md`).
+   `planmode = "single"`: open `D:/ai-template-wt-wi1111`, an agy Neon high
+   planner (§6), then a Claude builder. Its landing run (26 to 35 minutes)
+   applies to every landing after it, the drill's merges included; B2 (the
+   trajectory check's history walk, two to five minutes per commit) and B3
+   (retire the smoke tier's bookkeeping) are not yet rows.
+4. **WI-1105** waits for the operator's SN-037 choice (the thirteenth
    session's step 2 below: (a) retire the signal-typing clause from SN-037
    too, the sitting judging it with SR-162 and the operator signing, or (b)
    keep it and have WI-1105 restore a carrier). Then F-10 (WI-1030) and F-9
@@ -734,7 +750,8 @@ deprecated; the notes say what is stale in each spec.
 | Item | What | State | Notes (2026-11-29) |
 |---|---|---|---|
 | WI-1025 (F-5) | One home per contract: slices 3 to 5 | Closed 2026-12-01 (thirteenth session); its five returned rows are WI-1102's | Slice 4 takes §3.8's findings 2, 10(a) and 15; slice 3's ruling refuses IF-089's "does no I/O" (finding 32: false, `analyze` reads retired cells from the root) |
-| WI-1039 | The smoke tier back under its CPU budget | Critiqued (Sol alone), not built; next, on a quiet box | Its figures are stale (the tier now reads 840 to 895 CPU s against 540, 4,179 tests); it measures before it moves, so it stands. Lands before WI-1032, which moves `[smoke-budget]` |
+| WI-1111 | A commit passes the iterate checks; a landing runs the unfiltered suite once (test-tiers B1) | Filed and critiqued 2026-12-06; next after WI-1104 (`priority = 9`) | The operator's D6 and D7 of 2026-11-11; the prototype is on trunk (`b5ea4d29c`) |
+| WI-1039 | The smoke tier back under its CPU budget | Merged 2026-12-06 (`5d7a48dfb`) | Its figures are stale (the tier now reads 840 to 895 CPU s against 540, 4,179 tests); it measures before it moves, so it stands. Lands before WI-1032, which moves `[smoke-budget]` |
 | WI-1026 (F-6) | `Consumes:` and `Requests:` tags; side-by-side hand-over | Critiqued 2026-11-21; F-5 closed; next F row | §3.6's third question ruled 2026-12-01: tags only, as filed. Its data: 103 `call` rows today (F-2 kept 79 crossing rows and 25 internal ones), against 136 rows on other channels |
 | WI-1028 (F-8) | No code in requirement text; rows rewritten in place | Critiqued; needs F-3, F-5 | Its measure is stale: a rough pattern now finds code-like tokens in 130 of 382 LLRs (222 of 347 at filing). It excludes test cases, so drifted case text has no home (§3.8, R6) |
 | WI-1029 (F-9) | The briefs' derived component context | Critiqued; needs F-4, F-5, F-7 | Consistent: every template, reader and walk it names exists |

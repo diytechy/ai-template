@@ -86,16 +86,78 @@ unchanged.
   `kit-builder.md`) tells this repository's builders to run the smoke tier,
   the plan says whether the repo-local rule governs or the shipped text
   changes with a RESYNC entry, as a decision. README §8's proposed passages
-  are the input either way.
+  are the input either way. The input space is closed in `## Trust`: every
+  state of the two keys and of the landing record has its ruling there, and
+  the promise is bounded to this repository's supported routes (PROCESS.md
+  §6).
 - **S4.** `planmode = "single"`: the landing reader is new behaviour (where
   it runs, how it is recorded, how an escape is counted), and the readers of
   the commit key must each be shown to run the iterate suite.
 - **S5.** The selection's rules, the canary set's membership and
   `check_iterate.py`'s behaviour are taken as they stand on trunk; a defect
   found in them is fixed only if the switch cannot land without it, and
-  named otherwise.
+  named otherwise. **The architectural delta:** one new configuration input
+  (`[required-checks] landing` in `docs/process.toml`, naming a suite
+  declared in `docs/stack.ini` `[check-suites]`); two new records (the
+  landing record and the escape record, `## Trust`); one new reader, the
+  landing step. The landing step and its records are repo-local tooling
+  under `scripts/`, beside `check_iterate.py` and `check_smoke_budget.py`,
+  which sit outside every component of `docs/requirements/components.toml`
+  and outside the spine: no component boundary, interface or design row
+  changes, and no LLR is re-cut. The kit's existing readers of
+  `[required-checks] commit` (in CMP-007's and CMP-008's scripts) read the
+  new value through their existing code; if the plan finds one must change
+  to run the iterate suite, it names that script's component, its
+  interfaces and the design rows it amends, as a decision before the
+  build.
 - **S6.** Nothing waits on it; WI-1032 (which moves `[smoke-budget]`) and
   B2/B3 come after.
+
+## Trust
+
+PROCESS.md §3, "When a guard is owed". The two keys and the landing record
+decide what a commit and a landing must pass, so what enters them is
+authority.
+
+- **Producers.** `docs/process.toml` `[required-checks]` and
+  `docs/stack.ini` `[check-suites]` are person-edited configuration, changed
+  only by a reviewed commit. The landing record is written only by the
+  landing step, after the landing suite's run ends, naming the work item,
+  the tree it ran on (the staged landing tree's object id), the suite, and
+  the run's summary line and exit status. The escape record is written only
+  by the landing step, from a red landing run (below).
+- **A failed or missing write, and every input state (fail closed).**
+  - `commit` absent, empty, or naming a suite `[check-suites]` does not
+    declare: refused by the existing reader, naming the file and the key, as
+    today (this row changes the value, not the reader's rules).
+  - `landing` absent, empty, or naming an undeclared suite: the landing
+    step refuses before running anything, naming the file and the key. This
+    repository declares it, so an absent key is a misconfiguration, never
+    "no landing check".
+  - The landing suite's run red, interrupted, or not finished: no landing
+    record is written as green, and the landing is refused: no landing
+    commit is made from that tree.
+  - A landing record naming another tree than the one being landed (the
+    tree moved after the run), unreadable, or absent: the landing is
+    refused, naming the cause. A green run is evidence only for the exact
+    tree it ran on.
+  - A red landing run on a test that the iterate checks of the work's own
+    commits did not run: recorded as an escape (the test, the changed paths,
+    the work item) before the refusal is reported. An escape is a fact for
+    the selector's tuning, never a reason to widen the commit default
+    (README §4).
+- **Consumers.** The commit key: the lane attestation's commit-check
+  declaration (`project-trajectory/scripts/integrate.py`) and the
+  expected-failure marker (`project-trajectory/scripts/kitlib/expected_failure.py`).
+  The landing key and record: the landing step, and the landing routes this
+  repository uses, which the plan names by path (the queue drill's hand
+  merge, `docs/plans/2026-11-21-queue-drill/HANDOFF.md` §7, and the
+  coordinator recipe's landing line).
+- **Bound (PROCESS.md §6).** The promise covers commits and landings made
+  through this repository's routes. A merge made by hand outside the landing
+  step, a hook bypass, or a hand-edited landing record is outside it; the
+  plan says whether the commit hook can see a landing commit that lacks its
+  record and, if it can, reports it.
 
 ## Done-when
 
@@ -108,10 +170,11 @@ unchanged.
 - [ ] `[required-checks] landing` is declared, naming the unfiltered suite
       as a check suite in `docs/stack.ini` `[check-suites]`, and it has a
       reader: the landing route this repository uses runs it once, on the
-      tree that lands, and records the result (the commit it ran on and its
-      summary line) where the landing's record lives. A test run, a red or
-      a missing record refuses or is reported by that route; the plan
-      settles which, with its reason.
+      tree that lands, and writes the landing record. Every input state of
+      `## Trust` is driven by a test that fails on the code before it: an
+      absent or undeclared key, a red or unfinished run, a record for
+      another tree, an absent record, each refusing the landing and naming
+      the cause.
 - [ ] An escape is counted: a landing red on a test that the iterate checks
       of that work's commits did not run is recorded as an escape, with the
       test and the changed path that should have selected it, in one named
