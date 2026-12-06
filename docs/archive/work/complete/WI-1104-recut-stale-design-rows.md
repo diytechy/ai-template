@@ -164,6 +164,16 @@ prose is corrected (4150 of 4315 on the final tree). After the fix:
 `check_trajectory.py --root . --strict`: `check_trajectory: clean (1107 work
 item(s), 986 done (89%), 37 cancelled, graph acyclic).`
 
+**Noted by the coordinator for later rows, not this row's** (record §10.2 to
+§10.5): SR-049's pending-amendment count has no carrier on the stage record;
+the evidence-gap routing has no live row and its six tests sit under TC-155's
+module tag; module-wide tags claim other cases' tests, and one test in
+TC-151's module asserts nothing; and a dial naming DevStg-Release holds that
+rung against SR-139's terminal-rung clause, a separate row filed on trunk:
+TC-151 states no clause on the top dial, and the five tests asserting the top
+dial's holding stay under its module tag, a known lesson-5 exception until
+that row rules.
+
 ## Context
 
 Filed on trunk on 2026-12-02 by the queue drill's coordinator at the merge
