@@ -156,13 +156,20 @@ second exception (an empty boundary frame beside an uncited accepted need
 reads DevStg-Boundary): LLR-186 and TC-151 now state the order the
 fall-through reads its holds in, with one fixture per adjacent pair, each red
 under its breakage. (2) TC-151's dial clause against SR-139: a dial naming
-DevStg-Release is legal and holds that rung, so the text is unchanged and the
-conflict is held for the coordinator (record §10.5). (3) The smoke-membership
+DevStg-Release is legal and holds that rung, against SR-139's criteria; ruled
+by the coordinator: TC-151's dial clauses narrowed to the dials below the top
+one, no claim on the top dial (`057e4f945`), the code and its five tests
+unchanged as a known lesson-5 exception, and SR-139's amendment to the code
+filed on trunk as WI-1114 (record §10.5). (3) The smoke-membership
 prose is corrected (4150 of 4315 on the final tree). After the fix:
 `tests/test_acceptance_level.py` with `tests/test_rule_sync.py`:
 `162 passed in 4.48s`; `trace.py --root . --strict` exit 0;
 `check_trajectory.py --root . --strict`: `check_trajectory: clean (1107 work
 item(s), 986 done (89%), 37 cancelled, graph acyclic).`
+
+**Review round 2** (narrow, over `dc67ccb76..057e4f945`): Sol one MINOR,
+Neon low two, all the same stale account of the ruling above in this
+Deliverable and the log fragment; fixed in the commit after `057e4f945`.
 
 **Noted by the coordinator for later rows, not this row's** (record §10.2 to
 §10.5): SR-049's pending-amendment count has no carrier on the stage record;

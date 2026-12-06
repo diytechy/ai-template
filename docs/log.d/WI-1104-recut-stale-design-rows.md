@@ -48,6 +48,11 @@ unfinished rung", record §10.1) was the coordinator's, and is ruled.
 - **Review round 1:** Sol three MINORs, Neon low three MINORs (the same as
   Sol's third); fixed in `744b8aad4`: LLR-186 and TC-151 state the order the
   fall-through reads its holds in (one test fixture per adjacent pair); the
-  smoke-membership prose corrected (4150 of 4315); TC-151's dial clause left
-  as is, a dial naming DevStg-Release holding that rung against SR-139's
-  criteria, held for the coordinator (record §10.5).
+  smoke-membership prose corrected (4150 of 4315); TC-151's dial clauses
+  narrowed by the coordinator's ruling to the dials below the top one
+  (`057e4f945`), a dial naming DevStg-Release holding that rung against
+  SR-139's criteria, SR-139's amendment filed on trunk as WI-1114 (record
+  §10.5).
+- **Review round 2** (narrow, over `dc67ccb76..057e4f945`): Sol one MINOR,
+  Neon low two (the same stale line in this entry and the Deliverable),
+  fixed in the commit after `057e4f945`.
