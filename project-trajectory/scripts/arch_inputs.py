@@ -31,6 +31,8 @@ repository-relative registry path constants. The inventory is empty where
 `gen_arch_map` is not beside this script, and no reader writes.
 """
 
+import contextlib
+import contextvars
 import re
 import sys
 from pathlib import Path
@@ -162,6 +164,30 @@ def load_seams(root):
     return load_ifs(spine_carrier.load(root / IF_CSV, "IF-ID"))
 
 
+# ONE RUN, ONE SCAN (WI-1112). The inventory is a pure reading of the source
+# tree within one run, so the trajectory check's consumers of it (the
+# interface, top-view and seam rules) share one scan through the scope its
+# `main` enters. Outside a scope every call scans afresh, as it always did, so
+# a caller that edits the tree between two calls sees the edit; inside one,
+# each reader gets its own copy of the sets, so no reader can change another's.
+_INVENTORY_SCOPE = contextvars.ContextVar("arch_inventory_scope", default=None)
+
+
+@contextlib.contextmanager
+def inventory_scope():
+    """Share `arch_inventory` within the block, one scan per root, cleared
+    when the block ends however it ends. Also a decorator: each call of the
+    decorated function is one block.
+
+    Implements: SR-159, LLR-067
+    """
+    token = _INVENTORY_SCOPE.set({})
+    try:
+        yield
+    finally:
+        _INVENTORY_SCOPE.reset(token)
+
+
 def arch_inventory(root):
     """`(module_names, {module: {IF ids}}, {module: {imported stems}})` derived
     STRAIGHT from the source tree under the declared arch-map scan root
@@ -182,6 +208,22 @@ def arch_inventory(root):
 
     Implements: SR-159, LLR-067
     """
+    scope = _INVENTORY_SCOPE.get()
+    if scope is None:
+        return _scanned_inventory(root)
+    key = str(Path(root).resolve())
+    if key not in scope:
+        scope[key] = _scanned_inventory(root)
+    names, contracts, imports = scope[key]
+    return (
+        set(names),
+        {rel: set(ids) for rel, ids in contracts.items()},
+        {rel: set(stems) for rel, stems in imports.items()},
+    )
+
+
+def _scanned_inventory(root):
+    """`arch_inventory`'s answer, scanned afresh."""
     if gen_arch_map is None:
         return set(), {}, {}
     src, mode = _arch_scan_profile(root)

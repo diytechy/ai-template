@@ -37,6 +37,8 @@ refresh commits, not the checks it ran.
 Implements: TC-242, TC-243
 """
 
+import ast
+import json
 import os
 import stat
 import subprocess
@@ -1343,3 +1345,453 @@ def test_the_live_dial_reads_the_current_spelling_silently_from_a_chosen_tree(
     assert ac.acceptance_through(root / "docs") == "DevStg-Boundary"
     out = capsys.readouterr()
     assert out.out == "" and out.err == "", out  # silent, every time
+
+
+# --- TC-243: the kept judgements (WI-1112) ---------------------------------------
+# Each loop commit's judgement, its dial and its held lines, is kept in one
+# untracked file under the repository's common git directory, keyed by the
+# commit, its first parent and the digest of the judging code. Every state the
+# file can be in reads as a fresh judgement would: the advisories and the exit
+# code never move. "Fresh" below is the check with no file at all to read or
+# write (`history_cache_path` answering None, as off git).
+
+hs = ctraj.held_status
+
+
+def _fresh(root, monkeypatch):
+    with monkeypatch.context() as m:
+        m.setattr(hs, "history_cache_path", lambda _root: None)
+        return ctraj.loop_held_status_findings(root)
+
+
+def _cache(root):
+    return hs.history_cache_path(root)
+
+
+def _counted(monkeypatch):
+    """Count the commits judged afresh, judging them for real."""
+    judged = []
+    real = hs.loop_commit_judgement
+
+    def judge(root, rev):
+        judged.append(rev)
+        return real(root, rev)
+
+    monkeypatch.setattr(hs, "loop_commit_judgement", judge)
+    return judged
+
+
+def _key(shas, name, parent):
+    return "{}:{}".format(shas[name], shas[parent] if parent else "")
+
+
+def _plant(root, digests):
+    path = _cache(root)
+    path.write_text(
+        json.dumps({"version": hs.HISTORY_CACHE_VERSION, "digests": digests}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _strays(root):
+    return [p.name for p in _cache(root).parent.glob("*.tmp")]
+
+
+def test_the_judgements_are_kept_reused_and_a_new_loop_commit_is_judged_once(
+    tmp_path, monkeypatch
+):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    judged = _counted(monkeypatch)
+    assert not _cache(root).exists()
+    # The file lives in the common git directory, untracked.
+    common = _git(root, "rev-parse", "--git-common-dir").strip()
+    assert _cache(root) == (root / common).resolve() / hs.HISTORY_CACHE_NAME
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert sorted(judged) == sorted(shas[n] for n in ("c1", "c2", "l1"))
+    assert _cache(root).is_file()
+    assert _git(root, "status", "--porcelain") == ""
+    # Warm: every kept answer is read, no commit is judged afresh.
+    judged.clear()
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert judged == []
+    # A new loop commit is judged once, and kept.
+    _write(root, FRAME, _rows("boundary", B_01="Accepted", B_02="Accepted"))
+    new = _commit_all(root, _trailered("loop: accept B-02"), T_LATER)
+    after = ctraj.loop_held_status_findings(root)
+    assert judged == [new]
+    assert after == _fresh(root, monkeypatch)
+    assert any(new[:10] in f and "B-02" in f for f in after), after
+    judged.clear()
+    assert ctraj.loop_held_status_findings(root) == after and judged == []
+
+
+@pytest.mark.parametrize("state", ["directory", "permission"])
+def test_an_unreadable_file_reads_as_a_fresh_judgement(tmp_path, monkeypatch, state):
+    root, _shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    if state == "directory":
+        (_cache(root) / "inside").mkdir(parents=True)
+    else:
+        ctraj.loop_held_status_findings(root)  # a readable, kept file
+        real = hs.Path.read_text
+
+        def refuse(self, *a, **kw):
+            if self.name == hs.HISTORY_CACHE_NAME:
+                raise PermissionError(str(self))
+            return real(self, *a, **kw)
+
+        monkeypatch.setattr(hs.Path, "read_text", refuse)
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert len(judged) == 3, judged
+
+
+CORRUPT = {
+    "cut short": '{"version": 1, "digests": {"sha256:x": {"abc": {"dial": "Dev',
+    "not json": "\x00\x01 not json",
+    "a list": "[]",
+    "another version": '{"version": 99, "digests": {}}',
+    "digests not a table": '{"version": 1, "digests": []}',
+}
+
+
+@pytest.mark.parametrize("case", sorted(CORRUPT))
+def test_a_corrupt_or_partly_written_file_reads_as_fresh_and_is_rewritten(
+    tmp_path, monkeypatch, case
+):
+    root, _shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    _cache(root).write_text(CORRUPT[case], encoding="utf-8")
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert len(judged) == 3, judged
+    data = json.loads(_cache(root).read_text(encoding="utf-8"))
+    assert list(data["digests"]) == [hs.judging_digest(root)]
+    judged.clear()
+    assert ctraj.loop_held_status_findings(root) == fresh and judged == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [123, None, [], {"dial": 7, "held": []}, {"dial": "DevStg-Arch", "held": ["x", 4]}],
+)
+def test_a_malformed_entry_is_judged_afresh(tmp_path, monkeypatch, value):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    ctraj.loop_held_status_findings(root)
+    data = json.loads(_cache(root).read_text(encoding="utf-8"))
+    bucket = data["digests"][hs.judging_digest(root)]
+    bucket[_key(shas, "c1", "seed")] = value
+    _cache(root).write_text(json.dumps(data), encoding="utf-8")
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert judged == [shas["c1"]]
+
+
+def test_an_entry_under_another_digest_or_first_parent_is_never_read(
+    tmp_path, monkeypatch
+):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    wrong = {"dial": "DevStg-Boundary", "held": ["external B-09 a -> b (rung x)"]}
+    clean = {"dial": "DevStg-Boundary", "held": []}
+    digest = hs.judging_digest(root)
+    other = {
+        _key(shas, n, p): (clean if n in ("c1", "l1") else wrong)
+        for n, p in (("c1", "seed"), ("c2", "c1"), ("l1", "c3"))
+    }
+    _plant(
+        root,
+        {
+            "sha256:" + "0" * 64: other,
+            # the right digest, but each commit under a first parent it lacks
+            digest: {
+                "{}:{}".format(shas[n], "0" * 40): wrong for n in ("c1", "c2", "l1")
+            },
+        },
+    )
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert len(judged) == 3, judged
+    # The other digest's bucket is kept beside the new one, never read.
+    data = json.loads(_cache(root).read_text(encoding="utf-8"))
+    assert "sha256:" + "0" * 64 in data["digests"]
+    assert list(data["digests"])[-1] == digest
+
+
+def test_the_digest_moves_with_every_judging_source_and_the_kit_version(tmp_path):
+    here = tmp_path / "scripts"
+    for rel in hs.JUDGING_SOURCES:
+        dest = here / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((SCRIPTS / rel).read_bytes())
+    root = tmp_path / "repo"
+    root.mkdir()
+    base = hs.judging_digest(root, here)
+    assert base and base == hs.judging_digest(root, SCRIPTS)
+    seen = {base}
+    for rel in hs.JUDGING_SOURCES:
+        path = here / rel
+        text = path.read_bytes()
+        path.write_bytes(text + b"#")
+        seen.add(hs.judging_digest(root, here))
+        path.write_bytes(text)
+    assert len(seen) == len(hs.JUDGING_SOURCES) + 1
+    # A line-ending difference alone does not move it.
+    first = here / hs.JUDGING_SOURCES[0]
+    text = first.read_bytes()
+    first.write_bytes(text.replace(b"\n", b"\r\n"))
+    assert hs.judging_digest(root, here) == base
+    first.write_bytes(text)
+    # The kit version stamp, absent here, moves it when written and changed.
+    _write(root, hs.KIT_VERSION_REL, "abc\n")
+    stamped = hs.judging_digest(root, here)
+    _write(root, hs.KIT_VERSION_REL, "abd\n")
+    assert len({base, stamped, hs.judging_digest(root, here)}) == 3
+    # A source that cannot be read keeps nothing: no digest.
+    first.unlink()
+    assert hs.judging_digest(root, here) is None
+
+
+def _script(name):
+    """The kit script a dotted module name names, or None outside the kit."""
+    path = SCRIPTS.joinpath(*name.split("."))
+    if (path / "__init__.py").is_file():
+        return path / "__init__.py"
+    path = path.with_suffix(".py")
+    return path if path.is_file() else None
+
+
+def _from_names(node, package):
+    """The dotted names one `from ... import ...` statement can load."""
+    base = package[: len(package) - node.level + 1] if node.level else []
+    module = ".".join(base + ([node.module] if node.module else []))
+    prefix = module + "." if module else ""
+    return {module} | {prefix + alias.name for alias in node.names}
+
+
+def _imported(path):
+    """Every kit script the module at `path` imports, at any depth of it."""
+    package = list(path.relative_to(SCRIPTS).with_suffix("").parts[:-1])
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            names |= _from_names(node, package)
+    prefixes = {
+        ".".join(n.split(".")[:i]) for n in names for i in range(1, n.count(".") + 2)
+    }
+    return {found for found in map(_script, prefixes) if found is not None}
+
+
+def _closure(start):
+    """The kit scripts `start` imports, transitively, as paths relative to
+    the scripts directory: every module a judgement can run."""
+    seen, todo = set(), {_script(start)}
+    while todo:
+        path = todo.pop()
+        seen.add(path)
+        todo |= _imported(path) - seen
+    return {p.relative_to(SCRIPTS).as_posix() for p in seen}
+
+
+def test_the_digest_list_holds_the_judgements_whole_import_closure():
+    """The hand list of the digest's sources cannot rot silently: a kit
+    module the per-commit judgement can run, entering its import closure
+    without entering the list, is named here."""
+    assert hs.loop_commit_judgement.__module__ == hs.__name__
+    closure = _closure("held_status")
+    missing = sorted(closure - set(hs.JUDGING_SOURCES))
+    assert not missing, "judging modules not in the digest list: {}".format(missing)
+    assert all((SCRIPTS / rel).is_file() for rel in hs.JUDGING_SOURCES)
+
+
+@pytest.mark.parametrize("state", ["directory", "replace refused"])
+def test_a_failed_write_never_fails_the_check_or_moves_its_output(
+    tmp_path, monkeypatch, state
+):
+    root, _shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    if state == "directory":
+        (_cache(root) / "inside").mkdir(parents=True)
+    else:
+
+        def refuse(_src, _dst):
+            raise PermissionError("read-only")
+
+        monkeypatch.setattr(hs.os, "replace", refuse)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert _strays(root) == []
+    assert not _cache(root).is_file()
+    if state == "directory":
+        proc = run_py([SCRIPTS / "check_trajectory.py", "--root", root], cwd=root)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert all(line in proc.stderr for line in fresh), proc.stderr
+        assert _strays(root) == []
+
+
+def test_a_kept_judgement_of_a_commit_history_no_longer_reaches_is_never_reported(
+    tmp_path, monkeypatch
+):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    _write(root, FRAME, _rows("boundary", B_01="Accepted", B_03="Accepted"))
+    gone = _commit_all(root, _trailered("loop: accept B-03"), T_LATER)
+    kept = ctraj.loop_held_status_findings(root)
+    assert any(gone[:10] in f for f in kept), kept
+    _git(root, "reset", "-q", "--hard", "HEAD~1")
+    assert (
+        hs.judging_digest(root)
+        in json.loads(_cache(root).read_text(encoding="utf-8"))["digests"]
+    )
+    assert ctraj.loop_held_status_findings(root) == fresh
+
+
+def _blob_object(root, rev, rel):
+    oid = _git(root, "rev-parse", "{}:{}".format(rev, rel)).strip()
+    return root / ".git" / "objects" / oid[:2] / oid[2:]
+
+
+def test_a_judgement_that_met_a_failed_read_is_reported_and_never_kept(
+    tmp_path, monkeypatch
+):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    # c1's frame (shared by the lane commit, which writes the same bytes)
+    # becomes unreadable: its tree lists it, its blob is gone.
+    blob = _blob_object(root, shas["c1"], FRAME)
+    os.chmod(blob, stat.S_IWRITE | stat.S_IREAD)
+    hidden = blob.with_name(blob.name + ".hidden")
+    blob.rename(hidden)
+    broken = _fresh(root, monkeypatch)
+    assert broken != fresh  # the read failed, as today
+    assert ctraj.loop_held_status_findings(root) == broken
+    data = json.loads(_cache(root).read_text(encoding="utf-8"))
+    bucket = data["digests"][hs.judging_digest(root)]
+    assert _key(shas, "c1", "seed") not in bucket
+    assert _key(shas, "l1", "c3") not in bucket
+    assert _key(shas, "c2", "c1") in bucket  # a clean judgement is kept
+    # The object store repaired, the next run judges those two afresh.
+    hidden.rename(blob)
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert sorted(judged) == sorted([shas["c1"], shas["l1"]])
+
+
+def test_a_root_commit_and_an_absent_registry_side_are_no_failed_read(
+    tmp_path, monkeypatch
+):
+    # A root commit has no parent to read, and a commit that adds a registry
+    # has no before side: both are answers, so the judgement is kept.
+    root = _bare(tmp_path / "rooted")
+    _write(root, FRAME, _rows("boundary", B_01="Accepted"))
+    first = _commit_all(root, _trailered("loop: the first frame"), T_BASE)
+    _write(root, POLICY, _dial("DevStg-Boundary"))
+    _write(root, INTERFACES, _rows("interface", IF_001="Accepted"))
+    second = _commit_all(root, _trailered("loop: the interfaces"), T_BASE + 1)
+    findings = ctraj.loop_held_status_findings(root)
+    assert findings == _fresh(root, monkeypatch) and len(findings) == 1, findings
+    bucket = json.loads(_cache(root).read_text(encoding="utf-8"))["digests"]
+    assert set(bucket[hs.judging_digest(root)]) == {
+        first + ":",
+        "{}:{}".format(second, first),
+    }
+
+
+def test_linked_worktrees_share_one_file(tmp_path, monkeypatch):
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    ctraj.loop_held_status_findings(root)
+    linked = tmp_path / "linked"
+    _git(root, "worktree", "add", "-q", "-b", "side", str(linked))
+    pin_autocrlf(linked)
+    assert _cache(linked) == _cache(root)
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(linked) == fresh
+    assert judged == []
+    _write(linked, FRAME, _rows("boundary", B_01="Accepted", B_04="Accepted"))
+    own = _commit_all(linked, _trailered("loop: accept B-04"), T_LATER)
+    found = ctraj.loop_held_status_findings(linked)
+    assert judged == [own] and any(own[:10] in f for f in found), found
+    judged.clear()
+    assert ctraj.loop_held_status_findings(linked) == found and judged == []
+
+
+def test_a_write_landing_between_another_writers_read_and_replace_loses_nothing_true(
+    tmp_path, monkeypatch
+):
+    """Two writers, interleaved deterministically: writer B's whole write lands
+    between writer A's read of the file and A's replace. A's replace wins,
+    the file parses, no temporary file is left, and B's commit, its answer
+    lost, is judged afresh on its next run: a lost race costs a judgement,
+    never a wrong answer."""
+    root, shas = _history(tmp_path)
+    fresh = _fresh(root, monkeypatch)
+    linked = tmp_path / "linked"
+    _git(root, "worktree", "add", "-q", "-b", "side", str(linked))
+    pin_autocrlf(linked)
+    _write(linked, FRAME, _rows("boundary", B_01="Accepted", B_04="Accepted"))
+    own = _commit_all(linked, _trailered("loop: accept B-04"), T_LATER)
+    side_fresh = _fresh(linked, monkeypatch)
+    real = os.replace
+    order = []
+
+    def interleaved(src, dst):
+        if not order:
+            order.append("B writes")
+            assert ctraj.loop_held_status_findings(linked) == side_fresh
+        order.append("replace")
+        return real(src, dst)
+
+    monkeypatch.setattr(hs.os, "replace", interleaved)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    monkeypatch.setattr(hs.os, "replace", real)
+    assert order == ["B writes", "replace", "replace"]
+    data = json.loads(_cache(root).read_text(encoding="utf-8"))
+    assert _strays(root) == []
+    bucket = data["digests"][hs.judging_digest(root)]
+    assert _key(shas, "c1", "seed") in bucket
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(linked) == side_fresh
+    assert not [k for k in bucket if k.startswith(own)] and judged == [own]
+    # A replace the platform refuses once (a reader holding the file) is retried.
+    attempts = []
+
+    def busy_once(src, dst):
+        attempts.append(dst)
+        if len(attempts) == 1:
+            raise PermissionError("in use")
+        return real(src, dst)
+
+    _cache(root).unlink()
+    monkeypatch.setattr(hs.os, "replace", busy_once)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert len(attempts) == 2 and _cache(root).is_file() and _strays(root) == []
+
+
+def test_cold_and_warm_runs_print_byte_identical_output(tmp_path):
+    root, _shas = _history(tmp_path)
+    runs = []
+    for extra in ([], ["--strict"]):
+        for _temperature in ("cold", "warm"):
+            if _temperature == "cold" and _cache(root).exists():
+                _cache(root).unlink()
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS / "check_trajectory.py"),
+                    "--root",
+                    str(root),
+                    *extra,
+                ],
+                cwd=root,
+                capture_output=True,
+            )
+            runs.append((tuple(extra), proc.returncode, proc.stdout, proc.stderr))
+        assert _cache(root).is_file()
+    for i in (0, 2):
+        assert runs[i][1:] == runs[i + 1][1:], (runs[i], runs[i + 1])
+    assert b"loop commit" in runs[0][3]

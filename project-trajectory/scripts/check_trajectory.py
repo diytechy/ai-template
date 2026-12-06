@@ -238,7 +238,6 @@ import argparse
 import difflib
 import re
 import sys
-import tomllib
 from pathlib import Path
 
 # The console guard's one home is the shipped package (WI-448 / D-8);
@@ -255,7 +254,6 @@ from observation_cadence import observation_rubric_findings
 # covers an in-process import (a test) whose sys.path does not yet carry
 # scripts/ — the same sanctioned-sibling idiom the engines use for each other.
 try:
-    from kitlib import authority as _kitauthority
     from kitlib import config as _kitconfig
     from kitlib import git as _kitgit
     from kitlib import ladder as _kitladder
@@ -265,7 +263,6 @@ try:
     from kitlib import stage as _kitstage
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from kitlib import authority as _kitauthority
     from kitlib import config as _kitconfig
     from kitlib import git as _kitgit
     from kitlib import ladder as _kitladder
@@ -3245,21 +3242,6 @@ def critique_staleness_findings(root):
 # rather than the harness trusting it: each loop commit that moved a status
 # its own tree's dial held is one advisory line. Advisory, never the exit code:
 # the change has already landed, and what it asks for is an operator's look.
-POLICY_REL = "docs/process.toml"
-
-
-def _commit_dial(root, rev):
-    """The dial `rev`'s OWN policy file declares, read pure: a missing file, a
-    missing dial or a legacy value is the most-held rung, and nothing prints -
-    one line per visited commit would bury the report it rides."""
-    text = _git(root, ["show", "{}:{}".format(rev, POLICY_REL)])
-    try:
-        policy = tomllib.loads(text) if text else {}
-    except tomllib.TOMLDecodeError:
-        policy = {}
-    return _kitauthority.dial_from_config(policy)
-
-
 def loop_held_status_findings(root):
     """One advisory per status move a loop commit made on a rung its own dial
     holds, naming the commit, the row and the rung.
@@ -3270,25 +3252,35 @@ def loop_held_status_findings(root):
     visited on its own; a root commit is compared with the empty tree
     (`held_status.committed_status_moves`). Only a commit carrying a
     well-formed `Loop-Session` trailer is judged, and it is judged against the
-    dial in ITS OWN tree, so raising the dial later re-judges nothing. `[]`
-    off git.
+    dial in ITS OWN tree, so raising the dial later re-judges nothing. Each
+    commit's judgement is kept and read back by its commit, first parent and
+    judging digest (`held_status.kept_loop_judgements`, WI-1112); the listing
+    and the advisory's own words are this run's. `[]` off git.
 
     Implements: SR-210, LLR-249
     """
     log = _git(
         root,
-        ["log", "--no-merges", "-i", "--grep=Loop-Session:", "--format=%H%x00%B%x1e"],
+        [
+            "log",
+            "--no-merges",
+            "-i",
+            "--grep=Loop-Session:",
+            "--format=%H%x00%P%x00%B%x1e",
+        ],
     )
-    out = []
+    loops = []
     for record in (log or "").split("\x1e"):
-        sha, _nul, message = record.strip().partition("\x00")
+        sha, _nul, rest = record.strip().partition("\x00")
+        parents, _nul, message = rest.partition("\x00")
         session = sha and _kitprovenance.parse_loop_trailer(message)
-        if not session:
-            continue
-        dial = _commit_dial(root, sha)
+        if session:
+            loops.append((sha, (parents.split() or [""])[0], message, session))
+    judged = held_status.kept_loop_judgements(root, [loop[:2] for loop in loops])
+    out = []
+    for (sha, _parent, message, session), (dial, held) in zip(loops, judged):
         subject = message.strip().splitlines()[0] if message.strip() else ""
-        moves = held_status.committed_status_moves(root, sha)
-        for line in held_status.held_status_lines(dial, moves):
+        for line in held:
             out.append(
                 "loop commit {} ({!r}, Loop-Session {}) moved {}, a rung its own "
                 "acceptance level ({}) holds for an operator".format(
@@ -3298,6 +3290,10 @@ def loop_held_status_findings(root):
     return out
 
 
+# The architecture inventory is read once per run (WI-1112): every consumer
+# in the run shares one scan through the run's scope, entered around each
+# call of `main`, and nothing outlives the call.
+@_trajectory_arch.inventory_scope()
 def main():
     _utf8_console()
     ap = argparse.ArgumentParser(

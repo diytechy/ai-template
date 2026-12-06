@@ -61,9 +61,19 @@ and registers its rider where it is read (`text_then_act.LANE_COMMIT_RIDERS`).
 As with `git_out`, the owner never decides what an unlistable range means:
 `squash_lines` hands back the caller's own lines for it, or None.
 
+THE FAILED-READ LOG. `failed_reads` collects, inside its block, the argument
+vector of every read through `git_out`, `git_bytes`, `git_paths` and
+`git_show` that git could not answer. It changes no answer: a judgement that
+keeps its result for later (the history check's kept judgements, WI-1112)
+reads it to tell a result every read of which was answered from one that met
+a failure, and keeps only the first. What a failed read MEANS stays the
+caller's, as with `git_out`.
+
 Component: CMP-006
 """
 
+import contextlib
+import contextvars
 import re
 import subprocess
 from pathlib import Path
@@ -75,6 +85,7 @@ __all__ = [
     "UnreadableBlob",
     "claimed_specs",
     "claimed_work_branch",
+    "failed_reads",
     "git_bytes",
     "git_out",
     "git_paths",
@@ -90,6 +101,32 @@ __all__ = [
 ]
 
 
+_FAILED_READS = contextvars.ContextVar("kitlib_git_failed_reads", default=None)
+
+
+@contextlib.contextmanager
+def failed_reads():
+    """A list that collects, while the block runs, the argument vector of each
+    read through this module's `git, or None` pattern that git could not
+    answer (no git, a bad argument vector, any non-zero exit), in order.
+    Nothing outside a block is collected, and no answer changes.
+
+    Implements: SR-210, LLR-249
+    """
+    log = []
+    token = _FAILED_READS.set(log)
+    try:
+        yield log
+    finally:
+        _FAILED_READS.reset(token)
+
+
+def _failed(args):
+    log = _FAILED_READS.get()
+    if log is not None:
+        log.append(list(args))
+
+
 def _git_stdout(root, args, **kwargs):
     """Run one read-only git command and preserve its requested stdout type."""
     try:
@@ -97,8 +134,12 @@ def _git_stdout(root, args, **kwargs):
             ["git", "-C", str(root), *args], capture_output=True, **kwargs
         )
     except (OSError, ValueError):
+        _failed(args)
         return None
-    return proc.stdout if proc.returncode == 0 else None
+    if proc.returncode != 0:
+        _failed(args)
+        return None
+    return proc.stdout
 
 
 def git_out(root, args, stdin=None):

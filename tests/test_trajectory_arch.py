@@ -3150,3 +3150,83 @@ def test_the_derivation_record_rules_have_one_home():
         )
     ]
     assert homes == ["arch_components.py"], homes
+
+
+# --- one inventory per trajectory-check run (WI-1112) ------------------------
+# The architecture inventory is a pure reading of the source tree within one
+# run, so the run's consumers share one scan. Shared only inside a scope the
+# check's `main` enters: a call outside it scans afresh, as it always did, so
+# a caller that edits the tree between two calls sees the edit.
+
+
+def _inventory_repo(root):
+    write_arch(root, _arch_n(3))
+    write_cmps(root, TWO_CMPS)
+    declare_components(
+        root, [("scripts/mod_0", "CMP-001"), ("scripts/mod_1", "CMP-002")]
+    )
+    return root
+
+
+def _scans(monkeypatch):
+    inputs = sys.modules["arch_inputs"]
+    scans = []
+    real = inputs.gen_arch_map.scan_inventory
+
+    def scan(dirs, **kw):
+        scans.append([str(d) for d in dirs])
+        return real(dirs, **kw)
+
+    monkeypatch.setattr(inputs.gen_arch_map, "scan_inventory", scan)
+    return scans
+
+
+def _main(monkeypatch, root, *extra):
+    monkeypatch.setattr(
+        sys, "argv", ["check_trajectory.py", "--root", str(root), *extra]
+    )
+    return check_trajectory.main()
+
+
+def test_the_inventory_is_scanned_once_per_run_and_never_kept_after_it(
+    tmp_path, monkeypatch, capsys
+):
+    root = _inventory_repo(tmp_path)
+    scans = _scans(monkeypatch)
+    # One run: one scan, every consumer reading it.
+    _main(monkeypatch, root, "--strict")
+    first = capsys.readouterr().err
+    assert "connectivity undeclared: the 3-module architecture" in first, first
+    assert len(scans) == 1, scans
+    # Outside a run, each consumer scans for itself: the interface rule and
+    # the top view here (the seam rule keeps its own per-root answer).
+    scans.clear()
+    check_trajectory.interface_findings(root)
+    check_trajectory.component_findings(root)
+    assert len(scans) == 2, scans
+    # The next run scans afresh and sees a module added between the two.
+    (root / "scripts" / "mod_new.py").write_text('"""New."""\n', encoding="utf-8")
+    scans.clear()
+    _main(monkeypatch, root, "--strict")
+    assert len(scans) == 1, scans
+    assert "the 4-module architecture" in capsys.readouterr().err
+    # A call after the run is a fresh scan again: nothing outlives the run.
+    scans.clear()
+    names = check_trajectory.arch_inventory(root)[0]
+    assert len(scans) == 1 and "scripts/mod_new" in names, (scans, names)
+
+
+def test_inside_one_scope_each_reader_gets_its_own_copy(tmp_path, monkeypatch):
+    root = _inventory_repo(tmp_path)
+    scans = _scans(monkeypatch)
+    with trajectory_arch.inventory_scope():
+        names, contracts, imports = check_trajectory.arch_inventory(root)
+        names.add("scripts/poison")
+        contracts.setdefault("scripts/poison", set()).add("IF-999")
+        for found in imports.values():
+            found.add("poison")
+        again = check_trajectory.arch_inventory(tmp_path / "." / "")
+    assert len(scans) == 1, scans
+    assert "scripts/poison" not in again[0]
+    assert "scripts/poison" not in again[1]
+    assert all("poison" not in found for found in again[2].values())
