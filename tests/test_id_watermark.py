@@ -7,14 +7,15 @@ again, silently re-pointing every commit message and archived document that
 cites it. These tests pin the guard AND its fail-open edges, because a mark that
 degrades to "no constraint" is worse than no mark at all: it looks like cover.
 
-The one case that bootstraps a real repository (`bootstrap --force` keeps the
-marks) lives in test_id_watermark_driven.py, outside the per-commit smoke tier.
+The cases that need a real repository live in test_id_watermark_driven.py,
+outside the per-commit smoke tier: the one that bootstraps one (`bootstrap
+--force` keeps the marks) and, since WI-1039, the reservation-record history
+cases that commit a git baseline (they import `_committed` and
+`_strict_integrity` from here). This module is the family's in-process pin.
 """
 
-import subprocess
 import sys
 
-import pytest
 from conftest import (
     fixture_commit,
     fixture_git,
@@ -896,19 +897,6 @@ def _strict_integrity(monkeypatch, capsys, root):
     return code, out + err
 
 
-def test_an_unchanged_committed_baseline_passes_the_floor(
-    tmp_path, monkeypatch, capsys
-):
-    """Implements: TC-158"""
-    # The control for the cases below: the fixture tree is clean on the floor,
-    # so each case's exit code is its own rule's, not the tree's. Adequacy
-    # witness: a fixture missing a file the floor requires would fail here
-    # first, instead of passing or failing every case below for that reason.
-    root = _committed(tmp_path, {"SR": 1})
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 0, out
-
-
 def test_bump_ids_keeps_every_reservation_record(tmp_path):
     """Implements: TC-158, TC-624, TC-401"""
     root = _repo(tmp_path, srs=("SR-001", "SR-004"))
@@ -929,71 +917,6 @@ def test_correct_mark_keeps_every_reservation_record(tmp_path):
     assert TRACE.read_corrections(root)["B"] == [(7, 8, "OI-47")]
 
 
-def test_a_rise_covered_by_a_reservation_record_passes(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158, TC-401"""
-    root = _committed(tmp_path, {"SR": 1})
-    _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS))
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 0, out
-
-
-def test_a_rise_above_every_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158, TC-002, TC-401"""
-    # Adequacy witness: an implementation that lets any well-formed record
-    # excuse any rise in its space (rather than only up to the record's high
-    # end) would pass this mark of 9 on a record ending at 3.
-    root = _committed(tmp_path, {"SR": 1})
-    _write_wm(root, reserved_watermark({"SR": 9, "TC": 1}, RECORDS))
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 1, out
-    assert "id watermark for SR stands at 9" in out, out
-
-
-def test_an_altered_committed_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158, TC-401"""
-    root = _committed(tmp_path, {"SR": 3, "TC": 1}, RECORDS)
-    altered = [("SR", 2, 4, "WI-001"), RECORDS[1]]
-    _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, altered))
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 1, out
-    assert "SR 2-3 (WI-001)" in out, out
-
-
-def test_a_deleted_committed_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158, TC-401"""
-    root = _committed(tmp_path, {"SR": 3, "TC": 1}, RECORDS)
-    _write_wm(root, reserved_watermark({"SR": 3, "TC": 1}, RECORDS[1:]))
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 1, out
-    assert "SR 2-3 (WI-001)" in out, out
-
-
-def test_a_merge_dropping_one_parents_record_is_refused(tmp_path, monkeypatch, capsys):
-    """Implements: TC-158, TC-401"""
-    # Two branches each take their own record; the merge's resolution keeps
-    # only one side's. A longest-wins read across parents would miss it: the
-    # committed records are a UNION over every parent.
-    root = _committed(tmp_path, {"SR": 1})
-    ours, theirs = ("SR", 2, 3, "WI-001"), ("SR", 4, 5, "WI-002")
-    fixture_git(root, "checkout", "-q", "-b", "other")
-    _write_wm(root, reserved_watermark({"SR": 5}, [theirs]))
-    fixture_commit(root, "other: its own reservation")
-    fixture_git(root, "checkout", "-q", "main")
-    _write_wm(root, reserved_watermark({"SR": 3}, [ours]))
-    fixture_commit(root, "main: its own reservation")
-    merge = subprocess.run(
-        ["git", "-C", str(root), "merge", "-q", "--no-commit", "other"],
-        capture_output=True,
-        text=True,
-    )
-    assert merge.returncode != 0, "the fixture's merge was meant to conflict"
-    _write_wm(root, reserved_watermark({"SR": 5}, [theirs]))
-    fixture_git(root, "add", TRACE.WATERMARK)
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 1, out
-    assert "SR 2-3 (WI-001)" in out, out
-
-
 def test_a_reservation_line_never_reads_as_a_correction():
     """Implements: TC-158"""
     # Adequacy witness: a correction grammar loosened to any `# <word>:` line
@@ -1001,30 +924,6 @@ def test_a_reservation_line_never_reads_as_a_correction():
     # and authority arms would then judge a reservation as a ruling.
     text = reserved_watermark({"SR": 3, "TC": 1}, RECORDS)
     assert TRACE.parse_corrections(text) == {}
-
-
-@pytest.mark.parametrize(
-    "line",
-    [
-        "# reservation: SR 3-2 (WI-001)",
-        "# reservation: SR 2-3 WI-001",
-        "# reservation: SR 2-3 (WI-001) extra",
-    ],
-    ids=["reversed", "no-parens", "trailing"],
-)
-def test_a_malformed_reservation_line_justifies_nothing(
-    tmp_path, monkeypatch, capsys, line
-):
-    """Implements: TC-158"""
-    # Adequacy witness: a record reader that searched rather than matched the
-    # whole stripped line, or that did not hold low <= high, would read this
-    # line as a record and let it justify the rise to 3.
-    root = _committed(tmp_path, {"SR": 1})
-    text = reserved_watermark({"SR": 3}).replace("SR = 3", line + "\nSR = 3")
-    _write_wm(root, text)
-    code, out = _strict_integrity(monkeypatch, capsys, root)
-    assert code == 1, out
-    assert "id watermark for SR stands at 3" in out, out
 
 
 def test_the_live_id_finding_points_a_lane_at_the_reserve_verb(tmp_path):
