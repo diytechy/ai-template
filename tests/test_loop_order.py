@@ -23,7 +23,7 @@ round-trip pin stays because the SEAM is still a seam (the mint reads lines the
 census wrote), and it now also asserts the dispatcher's re-export, which is what
 keeps every existing caller of `dispatch.parse_evidence_gap` honest.
 
-Implements: TC-154, TC-155
+Implements: TC-155
 """
 
 import pytest
@@ -40,7 +40,7 @@ ct = load_script("check_trajectory")
 
 
 def test_an_adjudication_row_outranks_a_spine_work_item():
-    """Implements: TC-154"""
+    """Implements: TC-719"""
     # The one place the loop-order contract and §A1's rank table disagree.
     # Spine is rank 0 and adjudication rank 1, so the FRONTIER hands them over
     # spine-first; admission re-orders. Why: an adjudication row exists because
@@ -57,6 +57,7 @@ def test_an_adjudication_row_outranks_a_spine_work_item():
 
 
 def test_the_ruled_rank_table_is_NOT_renumbered_to_achieve_it():
+    """Implements: TC-719"""
     # The rung is an ADMISSION preference, not a re-ruling. Renumbering §A1's
     # table would change ordering for every downstream repo — and `--explain`
     # still reports the ruled total order, which is what makes the two
@@ -66,6 +67,7 @@ def test_the_ruled_rank_table_is_NOT_renumbered_to_achieve_it():
 
 
 def test_judgement_first_is_a_STABLE_partition_not_a_sort():
+    """Implements: TC-719"""
     # Everything that is not an adjudication keeps its relative order exactly
     # — the frontier arrives rank-sorted and this rung must not reshuffle it.
     frontier = [
@@ -87,6 +89,7 @@ def test_judgement_first_is_a_STABLE_partition_not_a_sort():
 
 
 def test_judgement_first_does_not_smuggle_work_past_an_operator_held_stop():
+    """Implements: TC-719"""
     # The preference reorders; it never CHANGES what may run. An operator-held
     # acceptance row still drains and surfaces, with the adjudication row waiting
     # behind the stop rather than being admitted ahead of it.

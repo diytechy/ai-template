@@ -448,7 +448,7 @@ def _admission(ready_kinds, operator_held, busy, free, keep_nondependent=False):
     exclusive row admits only into an idle station, as the sole toucher of
     trunk. Every admitted assignment carries exactly one id.
 
-    Implements: SR-148, LLR-149, LLR-159
+    Implements: SR-148, LLR-149, LLR-603
     """
     if not ready_kinds:
         return "empty", []

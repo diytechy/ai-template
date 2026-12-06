@@ -13856,6 +13856,25 @@ unchanged.
 
 **Project-owned files — edit:** none.
 
+### The admission and census modules cite the design rows that replaced a retired one [since eb5560a34]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed, only `Implements:` comments. The
+design row the judgement-first admission partition and the evidence-gap
+census shared was retired and re-cut: the partition is now stated by its own
+row and the census by the row that already carried it. The admission
+decision's docstring in `scripts/dispatch.py` cites the partition's new row,
+and the census module's docstring and the evidence-gap census's docstring in
+`scripts/census.py` cite the census's row in place of the retired one. No
+command's output, help text or exit code changed.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/dispatch.py`, `scripts/census.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

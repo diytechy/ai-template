@@ -641,6 +641,10 @@ def test_a_draft_need_or_an_empty_spine_is_the_NEEDS_rung():
     assert _stage(sn_draft=("SN-001",)) == dg.STAGE_NEEDS
     assert _stage(sn_ids=()) == dg.STAGE_NEEDS
     assert _stage(srs=()) == dg.STAGE_NEEDS
+    # No requirement at all is a NEEDS hold in its own right, not only through
+    # the need-coverage arm (which is read after the Boundary arm): beside an
+    # empty boundary frame, which would otherwise read Boundary, it reads Needs.
+    assert _stage(srs=(), bifs=[], have_bifs=True) == dg.STAGE_NEEDS
 
 
 def test_a_accepted_but_UNCITED_need_is_the_NEEDS_rung():
@@ -650,6 +654,46 @@ def test_a_accepted_but_UNCITED_need_is_the_NEEDS_rung():
     # arithmetic put the same repo at DevStg-Below — the two axes contradicting
     # each other, in the one function whose job is to reconcile them.
     assert _stage(sn_ids=("SN-001", "SN-002")) == dg.STAGE_NEEDS
+
+
+def test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold():
+    """The one place the fall-through does not return the lowest rung held:
+    the need-coverage hold (an accepted need no requirement cites) is read
+    only after the drafted-requirement hold, so a drafted requirement beside
+    an uncited need reads DevStg-Reqs, not DevStg-Needs. Ruled to the code
+    by the coordinator at WI-1104's build (its record, section 10.1). Tagged
+    to TC-151 by this module's tag."""
+    drafted = dict(SR, Status="Drafted")
+    assert _stage(srs=(drafted,), sn_ids=("SN-001", "SN-002")) == dg.STAGE_REQS
+    assert _stage(sn_ids=("SN-001", "SN-002")) == dg.STAGE_NEEDS
+
+
+def test_the_fall_through_reads_its_holds_in_ORDER():
+    """Every adjacent pair of holds, applied together, reads the EARLIER hold's
+    rung: the fall-through's order, first that applies winning, and not the
+    lowest rung held (the need-coverage hold sits after the drafted-requirement
+    hold, and after the boundary hold). One fixture per adjacent pair, so a
+    reordering of any two arms fails here (WI-1104's review round 1)."""
+    drafted = dict(SR, Status="Drafted")
+    uncited = ("SN-001", "SN-002")
+    no_frame = dict(bifs=[], have_bifs=True)
+    no_partition = dict(cmps=[], have_cmps=True)
+    # needs before boundary
+    assert _stage(sn_draft=("SN-001",), **no_frame) == dg.STAGE_NEEDS
+    # boundary before a drafted requirement
+    assert _stage(srs=(drafted,), **no_frame) == dg.STAGE_BOUNDARY
+    # boundary before the need-coverage hold, with no drafted requirement
+    assert _stage(sn_ids=uncited, **no_frame) == dg.STAGE_BOUNDARY
+    # the need-coverage hold before the component partition
+    assert _stage(sn_ids=uncited, **no_partition) == dg.STAGE_NEEDS
+    # the component partition before the design rows
+    assert _stage(llrs=(), **no_partition) == dg.STAGE_ARCH
+    # design rows before test cases, missing and drafted
+    assert _stage(llrs=(), tcs=()) == dg.STAGE_LLREQS
+    assert (
+        _stage(llrs=(dict(LLR, Status="Drafted"),), tcs=(dict(TC, Status="Drafted"),))
+        == dg.STAGE_LLREQS
+    )
 
 
 def test_the_MODIFIED_rung_RETIRED_and_took_no_successor():
@@ -1020,6 +1064,9 @@ def test_a_PLANNED_component_holds_the_ARCH_rung_open():
     deciding to. No ladder machinery, no depth in the identifier."""
     planned = dict(CMP_BUILT, Status="Drafted")
     assert _stage(cmps=[planned], have_cmps=True) == dg.STAGE_ARCH
+    # A declared partition of NOTHING is incomplete too, on its own (the only
+    # other fixture with it sits beside an empty boundary frame, which wins).
+    assert _stage(cmps=[], have_cmps=True) == dg.STAGE_ARCH
     assert _stage(cmps=[CMP_BUILT], have_cmps=True) == SETTLED
     # A DEMONSTRATED partition is the one CMP value that reaches FOUNDED, and it
     # must not hold the rung open either.

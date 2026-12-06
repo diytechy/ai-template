@@ -27,7 +27,7 @@ the exhaustive rung sweep over the closed Status enum is
 `tests/test_kitlib_stage.py`; the equal-predicate pins against `trace.py` are
 `tests/test_rule_sync.py`.
 
-Implements: TC-050, TC-141
+Implements: TC-141
 """
 
 # --- TOMBSTONE: what WI-498 slice 5 deleted from this file, and where it went --
@@ -364,6 +364,7 @@ def _independent_meta_expectations():
 
 
 def test_meta_repo_phases_match_an_independent_derivation():
+    """Implements: TC-050"""
     # The kit's north star, phase-aware since phase 2 opened (WI-116), re-scoped
     # by WI-316, re-anchored by the adversarial review's F3 and RE-KEYED FROM THE
     # BAR AXIS TO THE STAGE LADDER at WI-498 slice 5. The per-phase values are
@@ -493,6 +494,7 @@ def test_the_coverage_rung_and_the_orphan_listing_read_one_cited_set(scaffold):
 
 
 def test_per_phase_resolves_tc_citing_only_its_llr(scaffold):
+    """Implements: TC-050"""
     # Repo-review 2026-07-21 M-6: a Drafted TC citing only its LLR (a legal shape
     # the orphan rules accept) dropped the repo's global reading while the
     # per-phase view kept passing — the phase-drop detector then pointed at
@@ -545,6 +547,8 @@ def test_a_needs_file_that_does_not_parse_refuses_rather_than_derives(tmp_path):
     `load_spine` is the stage derivation's only read of the needs file, so the
     refusal reaches the user from here, as a SystemExit naming the file; the
     trace loader refuses the same file the same way.
+
+    Implements: TC-050
     """
     needs = tmp_path / "docs" / "requirements" / "stakeholder-needs.toml"
     needs.parent.mkdir(parents=True)
@@ -582,6 +586,7 @@ def _phased_srs(scaffold):
 
 
 def test_derived_current_phase(scaffold):
+    """Implements: TC-050"""
     # The derived current phase = the highest phase over ACCEPTED rows; a Drafted
     # in a not-yet-accepted higher phase does not bump it. RE-KEYED onto the
     # `phase` field of the stage record, which `derive_stage` computes with
@@ -592,6 +597,7 @@ def test_derived_current_phase(scaffold):
 
 
 def test_derived_phase_none_when_unphased(scaffold):
+    """Implements: TC-050"""
     # An unphased spine (no Phase column) reads phase=None — a non-adopter is
     # unaffected, exactly like the all-blank --strict-schema case.
     make_minimal_project(scaffold)
@@ -612,6 +618,8 @@ def test_requirement_first_lifecycle_end_to_end(scaffold):
     gone with the word; the claim it made (an accepted-but-unblessed row reads at
     the decomposed rung) is pinned exhaustively, `Modified` included, by
     tests/test_acceptance_level.py::test_NO_status_combination_reaches_the_RELEASE_rung.
+
+    Implements: TC-050
     """
     make_minimal_project(scaffold)
     req = scaffold / "docs" / "requirements"

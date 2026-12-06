@@ -408,15 +408,6 @@ test_refs = "(see TC-049)"
 status = "Accepted"
 phase = 1
 
-[design.LLR-050]
-sr_refs = ["SR-049"]
-title = "The gate-axis computation this row named is retired; its SSOT principle survives in LLR-185/LLR-186"
-detail = """Retired content, recorded rather than deleted. This row originally named `compute` — the per-artifact gate rules (sr_gate/maturity_gate/sn_gate), the min-aggregation over in-scope artifacts, and the cached `docs/gate` (basis line + --check rot guard). The ruled stage unification deleted all of it: `compute`, `_raw_level`, `sr_bar`/`maturity_bar`/`sn_bar`, the BAR ordinals and `docs/gate` itself are gone (1,523 to 807 lines; `spine_rules.py:755-768` records the two-act deletion). No successor function occupies this row's identity — the module comment is the only trace of what stood here. The obligation this row actually served (SR-049: derive the per-phase readiness value from artifact states alone, never hand-set, cached for readability) is fully carried forward by its successors: LLR-185 (`kitlib/stage.py` — the declared-input carrier + fingerprint) and LLR-186 (`derive_stage.py` — the per-phase, draft-excluded, floored derivation that writes `docs/stage`). This row is kept rather than deleted so the retirement stays legible on the id that originally carried the claim; it asserts nothing live."""
-rationale = """Original rationale, kept for the record: SSOT applied to the gate itself — a hand-set marker can be bumped without the work; deriving it makes gate advancement mechanical (SN-004) and un-gameable (SN-008). The hybrid cache keeps the value readable on checkout; --check guards rot. That principle is exactly what LLR-185/LLR-186 now discharge for the stage axis; nothing about the SSOT argument was wrong, only the mechanism (the BAR/gate axis) it was pinned to, which the ruled stage unification deleted wholesale."""
-test_refs = "(see TC-050)"
-status = "Accepted"
-phase = 1
-
 [design.LLR-051]
 sr_refs = ["SR-168"]
 title = "Process reference tab"
@@ -1230,15 +1221,6 @@ test_refs = "TC-152"
 status = "Accepted"
 phase = 5
 
-[design.LLR-157]
-sr_refs = ["SR-139"]
-title = "The second axis: which tier is in process"
-detail = """`spine_stage` returns the LOWEST unfinished tier, where a MISSING artifact belongs to its own tier rather than to its parent (an SR with no LLR yet is stage 2, because what is being written is an LLR), `Modified` is the SR's own tier and is checked FIRST, and any other not-yet-Accepted SR is checked LAST because a child in flight is the honest answer while it is in flight. The stage-to-bar crossing this row once named (`stage_to_gate`) was deleted with the bar axis itself; the value now rides `docs/stage` directly through `derive_stage.py` (LLR-186), with no crossing table to a second axis."""
-rationale = """Reading a missing child as the parent's tier made stages 2 and 3 unreachable during exactly the period they describe, leaving the axis unable to express the distinction it exists for. Appending rather than inserting the basis field is required: `check.py`'s basis regex depends on the existing field order."""
-test_refs = "TC-151"
-status = "Accepted"
-phase = 5
-
 [design.LLR-158]
 sr_refs = ["SR-178"]
 title = "The one comparison basis an amendment is measured by"
@@ -1248,15 +1230,6 @@ test_refs = "TC-153; TC-331"
 status = "Accepted"
 phase = 5
 constrains = ["IF-091", "IF-129"]
-
-[design.LLR-159]
-sr_refs = ["SR-148"]
-title = "Admission order and the evidence-gap census"
-detail = "`_judgement_first` is a STABLE PARTITION over the frontier, applied inside `_admission` before the surface/dispatch split so it can never move work past an operator-held stop. `evidence_gap_census` rides the existing finding-string seam with a distinct prefix; `_evidence_gap_line` and `parse_evidence_gap` sit adjacent because the grammar is a contract between two modules, and `intake` routes on the parser rather than re-splitting prose. evidence_gap_census names, as its own class, a test case that is not accepted while every requirement it verifies is cited by a work item recorded done — Accepted, Drafted and Modified test cases are exempt, which under the narrowed enum is the whole closed vocabulary, so the census is structurally dead in a conformant repo; an open, partial or cancelled citer makes no evidence gap, and a test case verifying a mix of claimed and unclaimed targets is not one; each named line routes to an adjudication row whose suggested tier is estimated from measured breadth, never defaulted; the census line's grammar has exactly one reader (parse_evidence_gap)."
-rationale = """The alternative to the partition — renumbering `schedule._KIND_RANK` — would change ordering for every downstream repo for a rung that belongs to admission. The alternative to the parser is prose carrying control flow, which is the exact defect the typed `suggested_tier` field replaced."""
-test_refs = "TC-154"
-status = "Accepted"
-phase = 5
 
 [design.LLR-160]
 sr_refs = ["SR-157"]
@@ -1493,9 +1466,9 @@ phase = 5
 [design.LLR-186]
 sr_refs = ["SR-139", "SR-049"]
 title = "The effective stage: per-phase, draft-excluded, floored"
-detail = "The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader and re-uses their rung predicates and fall-through rather than restating them, groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase, both per-phase breakdowns, the draft count and the input fingerprint; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0."
-rationale = "Three defects were driven against the previous single stage field and all three are answered here. It had no draft counterfactual, so ONE ordinary Drafted row dropped a mature repo to exactly what a fresh scaffold reads, and the depth of the drop was set by which tier the draft happened to land in; the existing ex-draft field could not be reused because it carries a BAR, which would type-check against the stage ladder and return a wrong ordinal. It had no floor, so ord 0 was reachable - below every runnable rung, where an at-or-above selector runs nothing and the run passes because of it. And it had no per-phase reading at all, so the single global value was already a min over phases and no consumer could ask what the current phase had earned. The draft-excluded reading is shown BESIDE the honest live one rather than instead of it, which is the standing rule for any derived reading of a deliberately non-monotonic ladder. The derivation stays OUT of the shared helper package because it needs the registry carrier, and out of the spine rules module because that module is being emptied rather than grown; keeping the rung fall-through in one place is what lets the ladder be re-discriminated later by editing one function."
-test_refs = "(see TC-181)"
+detail = "The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader, which refuses, naming the file, a stakeholder-needs registry that does not parse rather than deriving from it, and reads every stage through the spine rules' one rung fall-through. That fall-through reads its holds in this order, the first that applies naming the rung: DevStg-Needs while a need is drafted, or there is no need or no real requirement; then DevStg-Boundary while an adopted boundary frame is empty or holds a drafted crossing, gating on the crossings' acceptance and not on whether anything realizes them; then DevStg-Reqs while a requirement is drafted; then DevStg-Needs while an accepted need is cited by no requirement; then DevStg-Arch while an adopted component partition is empty or holds a component that is not settled or whose standing records a gap or a value it does not recognize; then DevStg-LLReqs while a requirement not exempt from design rows has none, or a design row is drafted; and then DevStg-Tests while a requirement has no test case, or a test case is drafted. So a missing or drafted child holds its own rung rather than its requirement's. A frame registry the repository does not carry skips its rung, and a frame row's maturity value the ladder does not recognize reads as drafted. A spine no rung holds lands on DevStg-Impl whatever non-drafted status its requirements carry, an out-of-vocabulary spelling included, and DevStg-Release is reached only when a passing test-evidence verdict from the harness is supplied, never from status cells. The producer groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase (the highest phase over rows that are not drafted, or none when no row carries a phase), both per-phase breakdowns, the draft count and the input fingerprint, and no modified counter; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0."
+rationale = "Three defects were driven against the previous single stage field and all three are answered here. It had no draft counterfactual, so ONE ordinary Drafted row dropped a mature repo to exactly what a fresh scaffold reads, and the depth of the drop was set by which tier the draft happened to land in; the existing ex-draft field could not be reused because it carries a BAR, which would type-check against the stage ladder and return a wrong ordinal. It had no floor, so ord 0 was reachable - below every runnable rung, where an at-or-above selector runs nothing and the run passes because of it. And it had no per-phase reading at all, so the single global value was already a min over phases and no consumer could ask what the current phase had earned. Holding a missing or drafted child at its own rung rather than its parent's keeps DevStg-LLReqs and DevStg-Tests reachable during exactly the periods they describe, so the acceptance dial can tell held design rows from held test cases; read as the parent's rung, both were unreachable while design rows and test cases were being written. The draft-excluded reading is shown BESIDE the honest live one rather than instead of it, which is the standing rule for any derived reading of a deliberately non-monotonic ladder. The derivation stays OUT of the shared helper package because it needs the registry carrier, and out of the spine rules module because that module is being emptied rather than grown; keeping the rung fall-through in one place is what lets the ladder be re-discriminated later by editing one function."
+test_refs = "TC-050; TC-151; TC-181"
 status = "Accepted"
 phase = 5
 constrains = ["IF-050", "IF-165"]
@@ -3452,4 +3425,13 @@ detail = "The traceability check applies LLR-601's token classes, text cells and
 rationale = "Rows written before the rule carry code names that a check judging only added tokens never reaches; a standing warn-only list makes them the visible rewrite worklist, for this repository and for an adopter re-syncing, without failing a strict check over text nobody has yet had the chance to rewrite."
 test_refs = "TC-717"
 status = "Accepted"
+phase = 6
+
+[design.LLR-603]
+sr_refs = ["SR-148"]
+title = "Judgement first: ready adjudication rows admit ahead of other ready work, as a stable partition"
+detail = "At admission, the ready frontier is reordered by a stable partition that moves every ready adjudication row ahead of all other ready rows, keeping the adjudication rows in their frontier order and every other row in its frontier order. With no operator hold, a ready adjudication row therefore admits ahead of a ready spine work item, which the scheduler's ruled rank table orders first. The partition reorders and never changes what may run: under an operator hold, an operator-held acceptance row still surfaces and the adjudication row waits behind the stop. The ruled rank table is not renumbered to achieve it: spine stays at rank 0 and adjudication at rank 1."
+rationale = "An adjudication row exists because a lane claimed an outcome nothing has judged, while a spine work item accepts requirements; running the spine work first would accept a spine on a premise the pending judgement may overturn, and an acceptance is not cheaply taken back. Renumbering the ruled rank table instead would change the ordering of every downstream repository for a preference that belongs to admission alone, and the unchanged table keeps giving the explained total order."
+test_refs = "TC-719"
+status = "Drafted"
 phase = 6
