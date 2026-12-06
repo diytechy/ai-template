@@ -150,6 +150,20 @@ A dry composition of that combined brief on this branch's tree measures
 146,918 before it; record §12; the
 plan estimated about 173K).
 
+**Review round 1:** Sol three MINORs, Neon low three MINORs (the same as
+Sol's third); fixed in `744b8aad4`. (1) LLR-186's lowest-rung claim had a
+second exception (an empty boundary frame beside an uncited accepted need
+reads DevStg-Boundary): LLR-186 and TC-151 now state the order the
+fall-through reads its holds in, with one fixture per adjacent pair, each red
+under its breakage. (2) TC-151's dial clause against SR-139: a dial naming
+DevStg-Release is legal and holds that rung, so the text is unchanged and the
+conflict is held for the coordinator (record §10.5). (3) The smoke-membership
+prose is corrected (4150 of 4315 on the final tree). After the fix:
+`tests/test_acceptance_level.py` with `tests/test_rule_sync.py`:
+`162 passed in 4.48s`; `trace.py --root . --strict` exit 0;
+`check_trajectory.py --root . --strict`: `check_trajectory: clean (1107 work
+item(s), 986 done (89%), 37 cancelled, graph acyclic).`
+
 ## Context
 
 Filed on trunk on 2026-12-02 by the queue drill's coordinator at the merge

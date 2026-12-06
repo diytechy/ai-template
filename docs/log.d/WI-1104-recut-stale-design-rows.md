@@ -45,3 +45,9 @@ unfinished rung", record §10.1) was the coordinator's, and is ruled.
   later rows: SR-049's pending-amendment count has no carrier on the stage
   record; the evidence-gap mint's six tests are tagged only by TC-155's
   module tag; one test in TC-151's module asserts nothing (record §10).
+- **Review round 1:** Sol three MINORs, Neon low three MINORs (the same as
+  Sol's third); fixed in `744b8aad4`: LLR-186 and TC-151 state the order the
+  fall-through reads its holds in (one test fixture per adjacent pair); the
+  smoke-membership prose corrected (4150 of 4315); TC-151's dial clause left
+  as is, a dial naming DevStg-Release holding that rung against SR-139's
+  criteria, held for the coordinator (record §10.5).
