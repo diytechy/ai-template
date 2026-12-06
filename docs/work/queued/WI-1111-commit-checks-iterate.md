@@ -3,7 +3,7 @@ id = "WI-1111"
 title = "The kit ships the iterate commit checks and a landing that runs the full suite once; this repo runs on them (B1)"
 workstream = "process"
 sr_refs = ["SR-006"]
-needs = []
+needs = ["WI-1112"]
 specref = "docs/plans/2026-11-11-test-tiers/README.md"
 buildtier = "medium"
 safety_class = "gate"
@@ -122,8 +122,9 @@ the widening fallback, unchanged, in both.
   rows are minted `Drafted` under SR-006 from the ranges below, with their
   test cases, and go to a sitting. If the behaviour needs a new SR, the plan
   argues it as a decision.
-- **S6.** Needs nothing to start; WI-1112 lands first by the operator's
-  order, and makes the iterate checks' lints cheaper.
+- **S6.** Needs WI-1112, which lands first by the operator's order
+  (2026-12-06) and makes the iterate checks' lints cheaper; no other
+  prerequisite.
 
 ## Trust
 
@@ -154,18 +155,37 @@ authority.
     tree moved after the run), unreadable, or absent: the landing is
     refused, naming the cause. A green run is evidence only for the exact
     tree it ran on.
-  - A red landing run on a test that the iterate checks of the work's own
-    commits did not run: recorded as an escape (the test, the changed paths,
-    the work item) before the refusal is reported. An escape is a fact for
-    the selector's tuning, never a reason to widen the commit default
-    (README §4).
+  - A red landing run on a test outside the iterate selection: recorded as
+    an escape (the test, the changed paths, the work item) before the
+    refusal is reported. **The source of truth** is one selection the
+    landing step computes itself, at landing, with the selector of the tree
+    being landed, over the work's whole change (its merge base with the
+    trunk to its tip), plus the canary set: a red test outside it is an
+    escape. The step records that selection beside the escape. It does not
+    re-derive what each earlier commit ran (no per-commit record is kept),
+    so a test an earlier commit's narrower selection skipped but the whole
+    change selects is not an escape; the Deliverable says so. An escape is a
+    fact for the selector's tuning, never a reason to widen the commit
+    default (README §4).
   - A canary list over its cap, or naming a test that does not exist:
-    refused by the check that reads it, naming the list.
+    refused by the check that reads it, naming the list. A canary list
+    absent or empty while the suite in use is `iterate`: refused, naming the
+    file (never an iterate run without its canary set). A new scaffold ships
+    a starter list; an adopter keeping `commit = "smoke"` is unaffected, and
+    the RESYNC entry says to write the list before switching.
 - **Consumers.** The commit key: `project-trajectory/scripts/integrate.py`
   (`record-checks`) and `project-trajectory/scripts/kitlib/expected_failure.py`.
-  The landing key and record: the landing step, the merge slot's landing in
-  `integrate.py`, and the hand landing the coordinator recipe describes; the
-  plan names each by path.
+  The landing key and record: the landing step, a new shipped script
+  `project-trajectory/scripts/check_landing.py` (the plan may rename it,
+  with its reason); the merge slot's landing in
+  `project-trajectory/scripts/integrate.py` (`integrate` and its landing
+  checks); and the hand landing of
+  `project-trajectory/skills/coordinator-cycle/references/recipes.md`
+  section 3, "Landing" (with its byte-equal copies under `.claude/skills/`
+  and `.agents/skills/`). **One rule for all of them:** each consumer
+  reads and verifies the landing record through one shared reader (one
+  home): green, for the exact tree being landed, or the landing is
+  refused naming the cause.
 - **Bound (PROCESS.md §6).** The promise covers commits and landings made
   through the kit's routes. A merge made by hand outside the landing step,
   a hook bypass, or a hand-edited landing record is outside it; the plan
