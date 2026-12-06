@@ -328,6 +328,12 @@ def test_drive_empty_frontier_drains_and_exits_zero(tmp_path, capfd):
     assert worker.calls == []
 
 
+def test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more(tmp_path):
+    root = git_repo(tmp_path)
+    assert drv._lane_count(drive_args(), root) == 1  # no dial declared: serial
+    assert drv._lane_count(drive_args(lanes=2), root) == 2
+
+
 # --- the composed refusals stop the run ---------------------------------------
 
 
@@ -344,6 +350,20 @@ def test_drive_claim_refusal_stops_the_run(tmp_path, capfd):
     assert "carries no SpecRef" in capfd.readouterr().err
     assert worker.calls == []
     assert (root / "docs" / "work" / "queued" / "WI-401-widget.md").is_file()
+
+
+def test_a_spec_name_that_is_no_valid_branch_stops_the_run_before_a_claim(
+    tmp_path, capfd
+):
+    root = git_repo(tmp_path)
+    write_spec(root, "queued", "WI-401", slug="bad..name", specref="seed.txt")
+    _commit(root, "file WI-401", when=T_CODE)
+    worker = Recorder()
+
+    rc = drv.run(root, drive_args(), worker=worker)
+    assert rc == drv.ac.EXIT_PREFLIGHT
+    assert "does not map to a valid git branch name" in capfd.readouterr().err
+    assert worker.calls == []
 
 
 def write_pause(root, reason="owner says stop", since="2026-07-31"):
@@ -966,6 +986,38 @@ def test_a_decided_exit_after_the_lane_closed_merges_on_its_declared_outcome(
     assert (root / "shipped.py").is_file()
 
 
+def _build_and_close_in_the_lane(root, branch):
+    wt, err = drv.integrate.lane_worktree(root, branch)
+    assert err is None, err
+    (wt / "shipped.py").write_text("VALUE = 1\n", encoding="utf-8", newline="\n")
+    src = wt / "docs" / "work" / "active" / branch / "WI-401-widget.md"
+    dst = wt / "docs" / "work" / "complete" / "WI-401-widget.md"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(
+        src.read_text(encoding="utf-8").replace('specref = "seed.txt"\n', ""),
+        encoding="utf-8",
+        newline="\n",
+    )
+    _git(wt, "rm", "-q", "docs/work/active/{}/WI-401-widget.md".format(branch))
+    _commit(wt, "WI-401: build + close", when=T_LATER)
+
+
+def test_a_run_that_claims_builds_and_merges_never_pushes(tmp_path, capfd):
+    root = stub_harness_repo(tmp_path)
+    remote = tmp_path.parent / (tmp_path.name + "-remote.git")  # off the trunk
+    _git(tmp_path.parent, "init", "-q", "--bare", str(remote))
+    _git(root, "remote", "add", "origin", str(remote))
+
+    def worker(root_, branch, wi_id, args):
+        _build_and_close_in_the_lane(root_, branch)
+        return 0
+
+    rc = drv.run(root, drive_args(), worker=worker, tier="smoke")
+    assert rc == 0
+    assert "merged (WI-401=merged)" in capfd.readouterr().out
+    assert _git(remote, "for-each-ref") == ""  # nothing reached the remote
+
+
 def test_a_failing_handback_is_reverted_to_a_checks_inert_artefact_and_merges(
     tmp_path, capfd
 ):
@@ -1463,6 +1515,7 @@ def test_the_worker_preflight_passes_the_resumed_finished_lane(tmp_path):
 
 
 def test_attended_acceptance_row_drains_and_exits_zero_with_the_banner(tmp_path, capfd):
+    """Implements: TC-143"""
     # THE HONEST CORRECTION (§A8): before WI-381 a queued gate row sorted
     # first, the driver claimed ready[0], `_claim_refusal` rejected it and the
     # run stopped NONZERO — a failure banner over a machine that had finished
@@ -1493,6 +1546,7 @@ def test_attended_acceptance_row_drains_and_exits_zero_with_the_banner(tmp_path,
 
 
 def test_surface_banner_names_both_sources_and_never_sums_them(tmp_path, monkeypatch):
+    """Implements: TC-143"""
     # The mixed arm. `_pending_cards` and `surfaced` OVERLAP — one waiting row
     # can be both a projected card and a queued gate row — so they must never
     # be SUMMED. Review drove the cost of the first fix, which suppressed the
@@ -1559,6 +1613,7 @@ def census_repo(tmp_path):
 
 
 def test_empty_frontier_rung_one_mints_gap_rows_then_drives_them(tmp_path, capfd):
+    """Implements: TC-143"""
     # Rung 1, LIVE (WI-388): the census is handed to the intake mint, each gap
     # becomes a concrete gap-closure row in ONE bookkeeping commit, and the
     # run KEEPS DRIVING — the same walk-away loop claims, builds and merges
@@ -1584,6 +1639,7 @@ def test_empty_frontier_rung_one_mints_gap_rows_then_drives_them(tmp_path, capfd
 
 
 def test_the_census_mint_refusal_stops_the_run_loudly(tmp_path, capfd, monkeypatch):
+    """Implements: TC-143"""
     # A mint that cannot complete must never be driven past: the run stops
     # with the refusal named (the merge-slot arm has the same contract).
     root = census_repo(tmp_path)

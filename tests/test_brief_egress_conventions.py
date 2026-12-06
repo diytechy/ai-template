@@ -83,13 +83,57 @@ def _code_strings(path):
 
 def test_the_activity_log_is_named_by_no_composer_of_a_judged_brief():
     """Implements: TC-171"""
-    # The adjudication evidence, the planning surface and the worker's context
-    # block exclude the activity log by name: no string their code reads or
-    # formats names docs/log.md (their docstrings say why), so the log - a
-    # lane's narrative - cannot reach a brief through them.
-    for name in ("adjudicate_brief.py", "plan_briefs.py", "intake.py"):
+    # No brief composer's code reads or names the activity log: no string any
+    # prompt-composing module reads or formats names docs/log.md (their
+    # docstrings may say why), so the log - a lane's narrative - cannot reach a
+    # brief through a composer.
+    for name in COMPOSING_MODULES:
         hits = [s for s in _code_strings(SCRIPTS / name) if "log.md" in s]
         assert not hits, (name, hits)
+
+
+# The shipped templates whose notes name the activity log among what the brief
+# leaves out, and the prompts that tell the session itself not to read it.
+LEFT_OUT_IN_NOTES = (
+    "adjudicate-amendment",
+    "adjudicate-first-acceptance",
+    "adjudicate-disposition",
+    "adjudicate-done-when",
+    "dual-plan-planner",
+    "critique",
+    "plan-single",
+)
+NOT_TO_BE_READ = ("critique", "plan-single", "reviewer")
+
+
+def _sentences(text):
+    """The text's sentences, whitespace folded."""
+    return re.split(r"(?<=[.;])\s+", " ".join(text.split()))
+
+
+def test_the_shipped_templates_name_the_activity_log_as_left_out():
+    """Implements: TC-171"""
+    # Where the activity log is excluded by name, it is in the shipped
+    # templates: each judged brief's template names docs/log.md among what the
+    # brief leaves out, the critique, single-plan and reviewer prompts as sent
+    # tell the session not to read it, and the reviewer's diff scope excludes
+    # it by path.
+    from conftest import load_script
+
+    prompts = load_script("prompts")
+    left_out = re.compile(r"ABSENT|never|[Nn][Oo][Tt] read")
+    for name in LEFT_OUT_IN_NOTES:
+        text = (PROMPTS / (name + ".template.md")).read_text(encoding="utf-8")
+        assert any("log.md" in s and left_out.search(s) for s in _sentences(text)), name
+    for name in NOT_TO_BE_READ:
+        text = (PROMPTS / (name + ".template.md")).read_text(encoding="utf-8")
+        sent = prompts.strip_dispatcher_block(text)
+        assert any(
+            "docs/log.md" in s and re.search(r"[Nn][Oo][Tt] read|never read", s)
+            for s in _sentences(sent)
+        ), name
+    reviewer = (PROMPTS / "reviewer.template.md").read_text(encoding="utf-8")
+    assert "':(exclude)docs/log.md'" in prompts.strip_dispatcher_block(reviewer)
 
 
 def test_the_adjudication_evidence_is_one_line_logs_and_name_status_only(monkeypatch):

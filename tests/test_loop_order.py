@@ -237,6 +237,83 @@ def test_the_evidence_gap_census_rides_the_gap_census_seam(tmp_path):
     assert any(dsp.parse_evidence_gap(line) for line in dsp.gap_census(tmp_path))
 
 
+def _census_spine(tmp_path):
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "stakeholder-needs.md").write_text(
+        "# Needs\n\nSN-001: The product does a thing.\n\n"
+        "## Draft needs (unaccepted)\n\nSN-002: A thought still forming.\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (req / "system-requirements.csv").write_text(
+        "SR-ID,Title,SN-Refs,Requirement,Rationale,AcceptanceCriteria,"
+        "Permutations,Priority,VerificationMethod,Status,Phase,Area,SupersededBy\n"
+        "SR-001,Widget,SN-001,Shall widget.,Because.,Widgets.,,1,Test,"
+        "Accepted,,,\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps(
+    tmp_path, monkeypatch
+):
+    """The finding classes come in their declared order: orphan rows, status
+    findings, draft needs, then the evidence-gap lines.
+
+    Implements: TC-183
+    """
+    _census_spine(tmp_path)
+    monkeypatch.setattr(
+        cns, "evidence_gap_census", lambda root, reg: ["evidence gap X"]
+    )
+    lines = cns.gap_census(tmp_path)
+    draft = [i for i, ln in enumerate(lines) if "draft need" in ln]
+    assert draft and lines[-1] == "evidence gap X", lines
+    assert all(i < draft[0] for i, ln in enumerate(lines) if "SR-001" in ln), lines
+
+
+def test_the_dispatcher_answers_to_the_census_names_as_the_census_own():
+    """Implements: TC-183"""
+    own = dsp.census
+    for name in ("gap_census", "evidence_gap_census", "parse_evidence_gap"):
+        assert getattr(dsp, name) is getattr(own, name), name
+    assert dsp.EVIDENCE_GAP_PREFIX == own.EVIDENCE_GAP_PREFIX
+
+
+def test_the_census_imports_no_minting_module_and_names_no_work_layout():
+    """Implements: TC-183"""
+    from conftest import SCRIPTS
+    from test_import_layers import import_graph
+
+    assert "intake" not in import_graph()["census"]
+    text = (SCRIPTS / "census.py").read_text(encoding="utf-8")
+    assert '"docs/work' not in text and "'docs/work" not in text
+
+
+def test_no_other_module_writes_a_census_line_prefix():
+    """Nothing else parses a census line: no other script spells the
+    evidence-gap prefixes, so every reader goes through the census's parser.
+
+    Implements: TC-183
+    """
+    import ast
+
+    from conftest import SCRIPTS
+
+    prefixes = (cns.EVIDENCE_GAP_PREFIX.strip(), cns.ASSUMPTION_GAP_PREFIX.strip())
+    spelled = []
+    for path in sorted(SCRIPTS.rglob("*.py")):
+        if path.name == "census.py" or "__pycache__" in path.parts:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if node.value.strip() in prefixes:
+                    spelled.append(path.name)
+    assert spelled == [], spelled
+
+
 # --- rung 6, intake side: the estimator ---------------------------------------
 
 

@@ -215,6 +215,26 @@ def test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branc
     assert hb.report_refusal(meta) is None
 
 
+def test_the_report_names_the_commit_range_of_the_work_so_far(tmp_path):
+    """The per-close report names the commit range the work so far lives in:
+    the branch's merge base with trunk, to the lane tip it closed.
+
+    Implements: TC-138
+    """
+    root = claimed_repo(tmp_path)
+    wt = lane(root)
+    (wt / "half-done.py").write_text("VALUE = 1\n", encoding="utf-8", newline="\n")
+    base = _git(root, "merge-base", "wi-401", "HEAD").strip()
+    assert hb.close_partial(root, "wi-401", "worker exit 7")[1] is None
+    span = hb.read_report(report_path(wt))["commit_range"]
+    start, _sep, end = span.partition("..")
+    assert start == base[:10], span
+    assert (
+        len(end) == 10
+        and _git(root, "merge-base", "--is-ancestor", end, "wi-401") == ""
+    )
+
+
 def test_a_partial_report_silent_about_the_keep_discard_split_refuses(tmp_path):
     """The rung a LIVE incident bought (2026-08-03): a close passed and merged, and
     the code the lane had REJECTED landed on trunk as-is, because nothing had
@@ -300,6 +320,53 @@ def test_a_terminal_spec_with_no_close_report_is_LOUD(tmp_path):
 
     drafts = intake._close_drafts(root, {"WI-401": "partial"})
     assert drafts == []
+
+
+def test_a_partial_spec_with_no_report_says_so_on_the_error_stream(tmp_path, capsys):
+    """LOUD, not only empty: the sweep names the closed row and the missing
+    report on the error stream when a partial close's report is gone.
+
+    Implements: TC-156
+    """
+    root = claimed_repo(tmp_path)
+    lane(root)
+    assert hb.close_partial(root, "wi-401", "worker exit 7")[1] is None
+    merge_branch(root)
+    report_path(root).unlink()
+    capsys.readouterr()
+    assert intake._close_drafts(root, {"WI-401": "partial"}) == []
+    err = capsys.readouterr().err
+    assert "WI-401" in err and "NO per-close report exists" in err, err
+
+
+def test_a_cancelled_close_with_no_report_mints_one_disposition_on_its_spec_path(
+    tmp_path, capsys
+):
+    """A cancelled close writes no report, and still is not left undisposed:
+    the sweep mints its one disposition, titled on the terminal spec path,
+    and says nothing is missing.
+
+    Implements: TC-156
+    """
+    root = claimed_repo(tmp_path)
+    wt = lane(root)
+    (wt / "docs" / "work" / "cancelled").mkdir(parents=True, exist_ok=True)
+    _git(
+        wt,
+        "mv",
+        "docs/work/active/wi-401/WI-401-widget.md",
+        "docs/work/cancelled/WI-401-widget.md",
+    )
+    _git(wt, "commit", "--no-verify", "-q", "-m", "cancel: WI-401\n\nWI: WI-401")
+    merge_branch(root)
+    capsys.readouterr()
+    drafts = intake._close_drafts(root, {"WI-401": "cancelled"})
+    titles = [d["title"] for d in drafts]
+    assert len(titles) == 1, titles
+    assert titles[0].startswith(
+        "dispose: the cancellation recorded at docs/work/cancelled/WI-401-widget.md"
+    ), titles
+    assert "NO per-close report" not in capsys.readouterr().err
 
 
 def test_the_report_is_immutable_and_a_refused_close_leaves_no_residue(tmp_path):
