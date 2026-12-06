@@ -20,6 +20,14 @@ at its end (D1 verbatim only, D2 traced cells only, D3 the whole move of
 breach was growth, not load: the tier moved. No act is owed: the spine
 edits are traced cells only (below).
 
+**Review** (round 1, over `a62918651..c20613a9d`): OpenAI Sol (low effort)
+read the whole diff, ran the verbatim proof (`moved test defs: 92; kept
+test defs: 276`, every syntax tree identical) and the collection comparison
+(9464 node ids before and after), and collected the full suite itself
+(`9464 tests collected`): APPROVE, no findings. Gemini Neon (low effort,
+through the Antigravity CLI) read the prose and registry diff: APPROVE, no
+findings. Nothing was fixed after the review.
+
 **The readings before the move** (the planner's, plan section 1.1,
 `scripts/check_smoke_budget.py --mode warn` on this 24-logical-CPU box,
 `-n auto` = 12 workers, 4401 collected), each verdict line whole, the

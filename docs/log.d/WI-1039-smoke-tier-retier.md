@@ -52,4 +52,7 @@ the narrower per-commit cover and every test line.
   `tests/test_migrate_vocabulary_record.py`, `check_doc_refs.py --strict`'s
   260 dangling references, `check_figures.py --strict`'s 38 figures in other
   files.
+- **Review.** Round 1 over `a62918651..c20613a9d`: OpenAI Sol (the whole
+  diff, the verbatim and collection proofs re-run) and Gemini Neon low (the
+  prose) both APPROVE, no findings.
 - Deferred open items: none. The row owes the operator no decision.
