@@ -467,6 +467,21 @@ def test_rank_1_is_the_adjudication_kind():
     assert sorted(sched._KIND_RANK.values()) == [0, 1, 2, 2, 3, 4, 5, 6]
 
 
+def test_a_checks_stage_key_never_reaches_the_scheduler(tmp_path):
+    # The key pins the landing checks' stage only: a row declaring it loads
+    # into the scheduler exactly as the same row without it.
+    queued = tmp_path / "docs" / "work" / "queued"
+    queued.mkdir(parents=True)
+    for wid, extra in (("WI-001", ""), ("WI-002", 'checks_stage = "DevStg-Tests"\n')):
+        (queued / (wid + "-x.md")).write_text(
+            '+++\nid = "{}"\ntitle = "x"\nworkstream = "ws"\nsr_refs = ["SR-001"]\n'
+            'safety_class = "ordinary"\n{}+++\n'.format(wid, extra),
+            encoding="utf-8",
+        )
+    loaded = {w.pop("id"): w for w in sched._load(tmp_path)}
+    assert loaded["WI-002"] == loaded["WI-001"]
+
+
 def test_the_two_axes_are_declared_separately_over_the_same_kinds():
     # Two tables, one key set: neither axis is derivable from the other's table,
     # and a kind cannot be given a rank while silently losing its concurrency.

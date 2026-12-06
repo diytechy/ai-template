@@ -613,6 +613,17 @@ def test_a_lane_whose_one_row_is_ordinary_runs_the_checks(tmp_path):
     assert "check" in _order(wt)
 
 
+def test_an_unreadable_claimed_frontmatter_runs_the_checks(tmp_path):
+    # Fail toward the checks: the no-checks arm needs the claimed spec READ as
+    # the adjudication kind; a frontmatter that cannot be read runs them.
+    root = station_repo(tmp_path, safety="adjudication", product=False)
+    assert integ._lane_checks_directives(root, "wi-401") == (True, None, None)
+    (spec,) = (root / "docs" / "work" / "active" / "wi-401").glob("WI-401-*.md")
+    spec.write_text("+++\nnot = [toml\n+++\n", encoding="utf-8", newline="\n")
+    _commit(root, "the claimed spec's frontmatter breaks", when=T_LATER)
+    assert integ._lane_checks_directives(root, "wi-401") == (False, None, None)
+
+
 # 5b.3 — the disposable-commit rule (§A2.1)
 
 

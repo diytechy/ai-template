@@ -370,6 +370,34 @@ def test_cmd_map_broken_entry_fails_preflight(loop_repo):
     assert _invocations(ctl) == 0
 
 
+def test_a_mapped_phase_runs_its_own_template_and_not_the_default(loop_repo, tmp_path):
+    """Implements: TC-040"""
+    # The worker route's in-process phase is the ''-keyed one: its command-map
+    # entry is the template the session runs, and the default never fires.
+    repo, ctl, template = loop_repo
+    (ctl / "actions.txt").write_text("done", encoding="utf-8")
+    ctl2 = tmp_path / "control2"
+    ctl2.mkdir()
+    (ctl2 / "actions.txt").write_text("done", encoding="utf-8")
+    mapped = template.replace(str(ctl), str(ctl2))
+    proc = _loop(repo, template, "--cmd-map", "=" + mapped)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (_invocations(ctl2), _invocations(ctl)) == (1, 0)
+
+
+def test_cmd_map_entry_that_does_not_parse_fails_preflight(loop_repo):
+    """Implements: TC-040"""
+    # The command map shares the phase maps' KEY=value parser: a template
+    # carrying ';' splits into an entry with no '=', which exits preflight
+    # before any session starts.
+    repo, ctl, template = loop_repo
+    (ctl / "actions.txt").write_text("done", encoding="utf-8")
+    proc = _loop(repo, template, "--cmd-map", "REVIEW-B=" + template + ";x")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "without '='" in proc.stderr
+    assert _invocations(ctl) == 0
+
+
 def test_review_policy_surfaced_in_banner(loop_repo):
     """Implements: TC-040"""
     # WI-042: docs/review-policy (the reviewer dial) is surfaced at run start —

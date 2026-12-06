@@ -208,7 +208,9 @@ def test_the_dispatchers_claim_is_refused_inside_the_window(root, monkeypatch, c
     monkeypatch.setattr(integ.coordinator_guard, "claim_refusal", boom)
     code = integ.claim(root, "WI-001", "wi-001", dispatch_lock_held=True)
     assert code != 0
-    assert "no work item is claimed inside it" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "no work item is claimed inside it" in err
+    assert "open until 2026-07-13 19:00 UTC" in err  # the window's end, named
 
 
 def test_the_dispatchers_context_guard_exemption_is_unchanged(tmp_path, clock):
@@ -232,6 +234,18 @@ def test_the_dispatcher_holds_its_claim_and_waits_out_an_idle_window(root, monke
     assert len(said) == 1 and waits == []  # said once, nothing waited
     assert dispatch._blackout_hold(root, False, state) is True  # idle station
     assert waits == [(5 * 3600, WINDOW, END)]
+
+
+def test_the_dispatcher_polls_normally_again_after_the_window(root, clock, monkeypatch):
+    """Implements: TC-338"""
+    dispatch = load_script("dispatch")
+    waits = []
+    monkeypatch.setattr(dispatch.ac, "blackout_wait", lambda *a: waits.append(a[:3]))
+    monkeypatch.setattr(dispatch, "_say", lambda msg, err=False: None)
+    state = {"blackout_said": END}
+    clock(AFTER)
+    assert dispatch._blackout_hold(root, False, state) is False  # the tick claims
+    assert (waits, state) == ([], {})
 
 
 # --- the session service's launch boundary ------------------------------------------
@@ -293,6 +307,25 @@ def test_a_wrap_up_adjudication_of_an_active_claim_launches(root):
     assert len(calls) == 1
 
 
+def test_the_wrap_up_exception_reads_the_primary_checkouts_claim(
+    root, tmp_path, monkeypatch
+):
+    """A lane's own checkout is not enough: the wrap-up exception reads the
+    claim in the primary checkout's registry.
+
+    Implements: TC-336
+    """
+    primary = tmp_path / "primary"
+    monkeypatch.setattr(svc.session_keep, "primary_out_dir", lambda r: primary / "out")
+    calls, run = _ran()
+    active_claim(root)  # only the lane's own checkout shows the claim
+    with pytest.raises(svc.BlackoutRefused):
+        svc.act(call(root, "ADJUDICATE", run, wi="WI-7"))
+    active_claim(primary)
+    svc.act(call(root, "ADJUDICATE", run, wi="WI-7"))
+    assert len(calls) == 1
+
+
 def test_a_refused_call_records_nothing(root, monkeypatch):
     """Implements: TC-336"""
     written = []
@@ -301,6 +334,20 @@ def test_a_refused_call_records_nothing(root, monkeypatch):
     with pytest.raises(svc.BlackoutRefused):
         svc.call(call(root, "BUILD", run))
     assert calls == [] and written == []
+
+
+def test_a_refused_call_builds_and_accounts_nothing(root, monkeypatch):
+    """The window is read before the command is built or the call accounted.
+
+    Implements: TC-336
+    """
+    built = []
+    monkeypatch.setattr(svc.agent_session, "build_argv", lambda *a: built.append(a))
+    metrics = {}
+    calls, run = _ran()
+    with pytest.raises(svc.BlackoutRefused):
+        svc.act(call(root, "BUILD", run), metrics)
+    assert (built, metrics, calls) == ([], {}, [])
 
 
 def test_the_loop_waits_out_a_refused_launch_and_resumes_after_it(root, clock):
@@ -329,6 +376,19 @@ def test_the_loops_pre_session_wait_asks_the_window_function(root, monkeypatch):
     monkeypatch.setattr(loop, "blackout_wait", lambda *a: waits.append(a[:3]))
     loop.wait_out_blackout(root / "docs")
     assert waits == [(5 * 3600, WINDOW, END)]
+
+
+def test_the_loops_pre_session_wait_returns_at_once_outside_the_window(
+    root, clock, monkeypatch
+):
+    """Implements: TC-337"""
+    waits = []
+    monkeypatch.setattr(loop, "blackout_wait", lambda *a: waits.append(a[:3]))
+    clock(AFTER)
+    loop.wait_out_blackout(root / "docs")
+    clock(END)  # the end is exclusive: at it the window is over
+    loop.wait_out_blackout(root / "docs")
+    assert waits == []
 
 
 def test_the_coordinators_adjudication_reports_a_refusal(root, monkeypatch, capsys):

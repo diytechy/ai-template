@@ -326,6 +326,7 @@ def test_session_model_seam():
 
 
 def test_session_template_seam():
+    """Implements: TC-040"""
     # A phase-keyed template wins; an unknown phase falls back to the default.
     al = load_script("agent_loop")
     cmd_map = {"REVIEW-A": "agent --review", "BUILD": "agent --build"}
@@ -333,6 +334,16 @@ def test_session_template_seam():
         "agent --review"
     )
     assert al.session_template(cmd_map, "agent --default", "PLAN") == "agent --default"
+
+
+def test_a_template_carrying_a_comma_or_semicolon_does_not_parse():
+    """Implements: TC-040"""
+    al = load_script("agent_loop")
+    one = "REVIEW-B=agent -p {prompt}"
+    assert al.parse_map(one) == {"REVIEW-B": "agent -p {prompt}"}
+    for sep in (",", ";"):
+        with pytest.raises(ValueError, match="without '='"):
+            al.parse_map(one + sep + "--flag")
 
 
 def test_compose_session_prompt_plain(tmp_path):

@@ -101,6 +101,23 @@ def test_no_fragments_is_a_clean_idempotent_noop(tmp_path, capsys):
     assert log_text(root) == SEED_LOG
 
 
+def test_no_retired_pointer_ships_and_the_upgrade_recipe_deletes_both():
+    # Both directions of the deletion: the shipped-file inventory carries
+    # neither retired pointer, so a fresh scaffold never writes one; the
+    # upgrade recipe's "delete local reliance on the retired surfaces" step
+    # names both, so a migrated repository deletes them.
+    from conftest import KIT
+    from kitlib import bootstrap_manifest
+
+    shipped = {entry.dst for entry in bootstrap_manifest.mapping_entries()}
+    recipe = (KIT / "RESYNC_PACK.md").read_text(encoding="utf-8")
+    start = recipe.index("delete local reliance on the retired surfaces")
+    step = recipe[start : recipe.index("\n\n", start)]
+    for pointer in ("docs/next-wi", "docs/run-phase"):
+        assert pointer not in shipped
+        assert pointer in step
+
+
 def test_fragments_compile_in_git_order_and_are_deleted(tmp_path):
     """Implements: TC-130"""
     # The heart of §5.1: merge order is DERIVED from history, not asserted. The
