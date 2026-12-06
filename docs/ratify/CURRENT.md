@@ -22,4 +22,80 @@ _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies
 - `docs/requirements/interfaces.toml` — 237 changed, 4 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
-_No spine row differs from its `docs/archive/last_accepted` copy, and no row awaits a first acceptance._
+
+_No chain on a rung the operator-acceptance dial holds owes an act; every chain in this brief waits for automated adjudication._
+
+## Waiting for automated adjudication
+
+_Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
+
+<details>
+<summary>Waiting for automated adjudication — 2 chain(s): SR-049, SR-139</summary>
+
+## SR-049 — Derived stage from artifact states
+
+> **Requirement.** The delivered harness shall derive the stage the project is currently at from the spine artifact states alone, caching it as a derived value — never accepting a hand-set one — with a post-acceptance amendment dropping the derived stage exactly as a newly introduced draft does, and the pending-amendment count carried beside the draft count so the pending state never hides.
+
+> **Rationale.** SSOT applied to the gate itself: a hand-set marker can be bumped without the work; deriving it makes gate advancement mechanical (SN-004) and un-gameable (SN-008). The hybrid cache keeps the value readable on checkout; --check guards rot. SN-029 is a parent because this row's shall is the only place in the SR layer stating that an amended requirement drops the derived stage exactly as a newly introduced one does — SR-139 states which tiers are held, SR-140 what an acceptance record contains, and SR-148 loop selection, none of them the drop clause.
+
+
+### LLR LLR-186
+_accepted — re-acceptance owed_
+- **Detail**
+  - before: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader and re-uses their rung predicates and fall-through rather than restating them, groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase, both per-phase breakdowns, the draft count and the input fingerprint; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
+  - after: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader, which refuses, naming the file, a stakeholder-needs registry that does not parse rather than deriving from it, and re-uses their rung predicates and fall-through rather than restating them, groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase (the highest phase over rows that are not drafted, or none when no row carries a phase), both per-phase breakdowns, the draft count and the input fingerprint, and no modified counter; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
+_other trace cell — owes no act_
+- **TestRefs**
+  - before: (see TC-181)
+  - after: TC-050; TC-181
+
+### TC TC-050
+_accepted — re-acceptance owed_
+- **Expected**
+  - before: spine_stage derives the correct RUNG per artifact state, walked end to end on the fixture: a Drafted SR reads DevStg-Reqs, an accepted-but-undecomposed SR DevStg-LLReqs, a decomposed SR with no test case DevStg-Tests, and a spine whose test cases are all authored and non-Drafted DevStg-Impl - never DevStg-Release, which is evidence-gated and has no producer. The derived current phase on the stage record is the highest phase over ACCEPTED rows (a Drafted row in a higher phase does not bump it; an unphased spine reads None), the meta-repo's own per-phase-live reading matches an INDEPENDENT re-derivation from the raw registry TOML, and the record carries no retired modified= counter.
+  - after: Satisfies SR-049 through LLR-186: the climb reads DevStg-Reqs, DevStg-LLReqs, DevStg-Tests and DevStg-Impl in turn, and never DevStg-Release, which no registry state reaches without a passing test-evidence verdict; the drafted test case citing only its design row drops its requirement's phase live reading from DevStg-Impl to DevStg-Tests, as it drops the repository-wide reading; the derived phase is 3, the drafted phase 4 excluded, and none when no row carries a phase; both loaders refuse the unparseable needs registry, naming the file, rather than deriving from it; and this repository's per-phase live readings equal the independent re-derivation, its derived phase is 6 and its record carries no modified counter.
+- **Method**
+  - before: derive the stage from fixture states across every rung predicate and guard the cache; --print reports the derived current phase
+  - after: Walk a fixture project up the ladder through the stage derivation: a drafted requirement with no children, which the strict traceability check accepts; that requirement accepted with no design row; then decomposed with no test case; then with every test case authored and not drafted. Beside a settled test case, add a drafted test case citing only its design row and read the requirement's phase. Derive the current phase on a fixture whose requirements sit at phases 1, 3 and a drafted 4, and on one with no phase column. Load a stakeholder-needs registry that does not parse through the stage loader and through the traceability check's loader. Re-derive this repository's per-phase live readings independently from its raw registry files and compare them with its stage record, then read the record's derived phase and its fields.
+_adjudicated link — goes to a sitting_
+- **Verifies**
+  - before: SR-049;LLR-050
+  - after: SR-049;LLR-186
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_spine_rules.py
+  - after: tests/test_spine_rules.py::test_a_needs_file_that_does_not_parse_refuses_rather_than_derives; tests/test_spine_rules.py::test_derived_current_phase; tests/test_spine_rules.py::test_derived_phase_none_when_unphased; tests/test_spine_rules.py::test_meta_repo_phases_match_an_independent_derivation; tests/test_spine_rules.py::test_per_phase_resolves_tc_citing_only_its_llr; tests/test_spine_rules.py::test_requirement_first_lifecycle_end_to_end
+
+### LLR LLR-050 — REMOVED since the snapshot
+_In this SR's chain in the snapshot, out of it in the working tree — the row was deleted, re-parented, or superseded (a superseded row keeps existing; it leaves the chain)._
+
+## SR-139 — Acceptance as an ordinal over a derived spine stage
+
+> **Requirement.** The kit shall express operator acceptance authority as a cumulative level naming the highest spine tier an operator still accepts, compared against a separately derived SPINE STAGE via a declared, auditable rung ordering — every unreadable or out-of-range input resolving toward MORE operator involvement.
+
+> **Rationale.** The retired three-value enum could not express "TCs are operator-held but LLRs are not", and four tables each re-interpreted the same word with its own fail-safe direction. The failure that matters is a machine accepting something an operator meant to hold, so every degrade has to point the same way — including the ones that look like kindness: clamping an out-of-range level toward 0 reads as "nothing is operator-held" and disarms every hold in the repo. The crossing attribution: B-02 is unarguable - the acceptance level IS the authority input, and every fail-safe clause here describes how that input is read when it is broken. B-05 earns its place on a test, not on the fact that everything here is delivered content: the acceptance clause "Level N holds exactly the tiers the SHIPPED TEMPLATE documents" is a claim about the package's own contents agreeing with its behaviour, which is falsifiable against the package alone with no authority act performed - the same package-wide property class SR-031 occupies. The objection this had to survive is the measured one: B-05 already carries about four fifths of the layer's references, so adding a row to it needs an observable that is genuinely AT the package, not a default. This row has one. That the imbalance itself may be wrong is a separate question about the frame rather than about this row, and it is recorded where such questions belong.
+
+
+### LLR LLR-186
+_accepted — re-acceptance owed_
+- **Detail**
+  - before: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader and re-uses their rung predicates and fall-through rather than restating them, groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase, both per-phase breakdowns, the draft count and the input fingerprint; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
+  - after: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader, which refuses, naming the file, a stakeholder-needs registry that does not parse rather than deriving from it, and re-uses their rung predicates and fall-through rather than restating them, groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase (the highest phase over rows that are not drafted, or none when no row carries a phase), both per-phase breakdowns, the draft count and the input fingerprint, and no modified counter; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
+_other trace cell — owes no act_
+- **TestRefs**
+  - before: (see TC-181)
+  - after: TC-050; TC-181
+
+### TC TC-050 — ADDED since the snapshot
+- **TC-ID**: TC-050
+- **Verifies**: SR-049;LLR-186
+- **Level**: Unit
+- **Method**: Walk a fixture project up the ladder through the stage derivation: a drafted requirement with no children, which the strict traceability check accepts; that requirement accepted with no design row; then decomposed with no test case; then with every test case authored and not drafted. Beside a settled test case, add a drafted test case citing only its design row and read the requirement's phase. Derive the current phase on a fixture whose requirements sit at phases 1, 3 and a drafted 4, and on one with no phase column. Load a stakeholder-needs registry that does not parse through the stage loader and through the traceability check's loader. Re-derive this repository's per-phase live readings independently from its raw registry files and compare them with its stage record, then read the record's derived phase and its fields.
+- **Tier**: Full
+- **Expected**: Satisfies SR-049 through LLR-186: the climb reads DevStg-Reqs, DevStg-LLReqs, DevStg-Tests and DevStg-Impl in turn, and never DevStg-Release, which no registry state reaches without a passing test-evidence verdict; the drafted test case citing only its design row drops its requirement's phase live reading from DevStg-Impl to DevStg-Tests, as it drops the repository-wide reading; the derived phase is 3, the drafted phase 4 excluded, and none when no row carries a phase; both loaders refuse the unparseable needs registry, naming the file, rather than deriving from it; and this repository's per-phase live readings equal the independent re-derivation, its derived phase is 6 and its record carries no modified counter.
+- **Automated**: Yes
+- **Evidence**: tests/test_spine_rules.py::test_a_needs_file_that_does_not_parse_refuses_rather_than_derives; tests/test_spine_rules.py::test_derived_current_phase; tests/test_spine_rules.py::test_derived_phase_none_when_unphased; tests/test_spine_rules.py::test_meta_repo_phases_match_an_independent_derivation; tests/test_spine_rules.py::test_per_phase_resolves_tc_citing_only_its_llr; tests/test_spine_rules.py::test_requirement_first_lifecycle_end_to_end
+- **Status**: Accepted
+- **Phase**: 1
+
+</details>

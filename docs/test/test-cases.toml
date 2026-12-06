@@ -524,13 +524,13 @@ status = "Accepted"
 phase = 1
 
 [test.TC-050]
-verifies = ["SR-049", "LLR-050"]
+verifies = ["SR-049", "LLR-186"]
 level = "Unit"
-method = """derive the stage from fixture states across every rung predicate and guard the cache; --print reports the derived current phase"""
+method = "Walk a fixture project up the ladder through the stage derivation: a drafted requirement with no children, which the strict traceability check accepts; that requirement accepted with no design row; then decomposed with no test case; then with every test case authored and not drafted. Beside a settled test case, add a drafted test case citing only its design row and read the requirement's phase. Derive the current phase on a fixture whose requirements sit at phases 1, 3 and a drafted 4, and on one with no phase column. Load a stakeholder-needs registry that does not parse through the stage loader and through the traceability check's loader. Re-derive this repository's per-phase live readings independently from its raw registry files and compare them with its stage record, then read the record's derived phase and its fields."
 tier = "Full"
-expected = """spine_stage derives the correct RUNG per artifact state, walked end to end on the fixture: a Drafted SR reads DevStg-Reqs, an accepted-but-undecomposed SR DevStg-LLReqs, a decomposed SR with no test case DevStg-Tests, and a spine whose test cases are all authored and non-Drafted DevStg-Impl - never DevStg-Release, which is evidence-gated and has no producer. The derived current phase on the stage record is the highest phase over ACCEPTED rows (a Drafted row in a higher phase does not bump it; an unphased spine reads None), the meta-repo's own per-phase-live reading matches an INDEPENDENT re-derivation from the raw registry TOML, and the record carries no retired modified= counter."""
+expected = "Satisfies SR-049 through LLR-186: the climb reads DevStg-Reqs, DevStg-LLReqs, DevStg-Tests and DevStg-Impl in turn, and never DevStg-Release, which no registry state reaches without a passing test-evidence verdict; the drafted test case citing only its design row drops its requirement's phase live reading from DevStg-Impl to DevStg-Tests, as it drops the repository-wide reading; the derived phase is 3, the drafted phase 4 excluded, and none when no row carries a phase; both loaders refuse the unparseable needs registry, naming the file, rather than deriving from it; and this repository's per-phase live readings equal the independent re-derivation, its derived phase is 6 and its record carries no modified counter."
 automated = "Yes"
-evidence = "tests/test_spine_rules.py"
+evidence = "tests/test_spine_rules.py::test_a_needs_file_that_does_not_parse_refuses_rather_than_derives; tests/test_spine_rules.py::test_derived_current_phase; tests/test_spine_rules.py::test_derived_phase_none_when_unphased; tests/test_spine_rules.py::test_meta_repo_phases_match_an_independent_derivation; tests/test_spine_rules.py::test_per_phase_resolves_tc_citing_only_its_llr; tests/test_spine_rules.py::test_requirement_first_lifecycle_end_to_end"
 status = "Accepted"
 phase = 1
 
