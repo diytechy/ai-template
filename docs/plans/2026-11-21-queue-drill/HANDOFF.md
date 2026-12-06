@@ -22,15 +22,28 @@ built; the twenty-first to twenty-fourth sittings run and closed; the
 operator signed SN-026 and ruled F-6's roles (§3.6, tags only); plans now
 come from the Antigravity CLI (§6). Fourteenth session: F-8 slices 3
 to 5 reviewed, merged and sat (WI-1108 to WI-1110), F-8 closed;
-WI-1104 planned; WI-1039 next. **Start at §0.**
+WI-1104 planned. Fifteenth session: WI-1039 built, reviewed and
+merged (the smoke tier back under its CPU budget); WI-1104's build next.
+**Start at §0.**
 
-## 0. Resume here (2026-12-05, fourteenth session)
+## 0. Resume here (2026-12-06, fifteenth session)
 
-**Next, in order** (the fourteenth session closed out here at the
-operator's word, 2026-12-05; the operator's ruling: WI-1039 next, on a
-quiet box, before WI-1104's build):
+**Next, in order** (the fifteenth session; step 1 is done, below):
 
-1. **WI-1039, the smoke tier back under its CPU budget** (`single`;
+0. **WI-1039 done (2026-12-06).** Planned by agy Neon high (38 minutes,
+   its own measurements: quiet readings 986.0 cold / 667.7 / 653.8 CPU s,
+   growth not load; whole-module moves alone could not reach 432 s, since
+   the heaviest modules hold their family's only in-process pin beside
+   their git cases); the coordinator's answers D1 to D6 at the plan's end
+   (D1: verbatim splits into `*_git`/`*_driven` siblings; D4: reserve shelf
+   only at or over 432 s). Built by a Claude builder (about 40 minutes):
+   four modules whole and seven verbatim splits, 253 cases out of the
+   tier, each family's pin named in `SLOW_MODULES`; post-move quiet
+   readings 393.7 / 412.7 / 400.5 s; `max-tests` 4405 -> 4315 over 4148.
+   Sol (re-ran the verbatim and collection proofs) and Neon low APPROVE in
+   one round. **Merged** `5d7a48dfb` (regen `6baa0230c`; smoke `4145
+   passed, 3 skipped`, CPU 428.8 s). Worktree removed.
+1. *(done, kept for the record)* **WI-1039, the smoke tier back under its CPU budget** (`single`;
    critiqued in the second session, Sol alone, its two findings applied,
    `docs/reviews/2026-11-21-scope-critiques/WI-1039.md`). It MEASURES CPU,
    so it runs alone: no builder, planner, reviewer or test run beside its
@@ -78,10 +91,8 @@ the remote is still at `4c8de47d2` (not pushed). Noted for a later row
 (WI-1104's D5): the evidence-gap rung's fate, LLR-188's census finding
 nothing in a conformant repository (`docs/plans/WI-1028/slice-5.md`
 section 11).
-- **Smoke membership is at 4401 of `max-tests = 4405`** (slice 5's
-  tests): the next lane that adds smoke tests crosses it and re-stamps
-  (§9's rule: about 4% headroom, with the reason). The CPU line reads 650
-  to 830 s against 540 (WI-1039).
+- **Smoke membership is at 4148 of `max-tests = 4315`** after WI-1039
+  (2026-12-06); the tier reads about 394 to 429 CPU s against 540.
 - **Slice 5** (46 design rows and the close): ten held rows ruled to the
   code (slice-5.md section 13; SR-144's acceptance narrowed with LLR-161;
   LLR-164's unbuilt trunk-only catalogue rule cut by ruling and named, the
@@ -2485,3 +2496,10 @@ Append one line per step taken: the item, what happened, the commit.
   `21be081b9`. **F-8 closed.** Worktree removed; WI-1104 planned by agy
   (`0dc6bd032`, D1 to D5 answered). Closed out at the operator's word:
   WI-1039 next, on a quiet box.
+- 2026-12-06 (fifteenth session): WI-1039 planned by agy Neon high with
+  its own quiet measurements (`b4bd7f3ac`, D1 to D6 answered), built
+  (`4c34ad969`, `c20613a9d`: four whole moves, seven verbatim splits, 253
+  cases to the full tier, `max-tests` 4315), Sol and Neon low APPROVE in
+  one round (`f06744e69`), merged `5d7a48dfb` (regen `6baa0230c`, smoke
+  `4145 passed, 3 skipped`, CPU 428.8 s within 540). Worktree removed.
+  Next: WI-1104's build (merge trunk into its branch first).
