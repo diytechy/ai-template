@@ -79,7 +79,7 @@ cited LLR-157.
 
 | Accepted clause | Live in the code? | Fate |
 |---|---|---|
-| the stage function returns the LOWEST unfinished tier | **Not as stated.** The arms are not a flat ladder: the need-coverage hold (an accepted need no requirement cites) is read after the drafted-requirement hold, so a drafted requirement beside an unanswered need reads DevStg-Reqs, not DevStg-Needs (driven in memory at the base: `spine_stage([drafted SR], [LLR], [TC], {SN-001, SN-002}, set())` returns `DevStg-Reqs`). The rung-table comment in the spine rules says so ("the coverage arm sits after the Reqs arm"). | **Ruled to the code by the coordinator** (section 10.1): LLR-186 states the lowest-rung rule with its one exception, the need-coverage hold read after the drafted-requirement hold (R-coverage-after-drafted-requirement, F-boundary-outranks-arch). |
+| the stage function returns the LOWEST unfinished tier | **Not as stated.** The arms are not a flat ladder: the need-coverage hold (an accepted need no requirement cites) is read after the drafted-requirement hold, so a drafted requirement beside an unanswered need reads DevStg-Reqs, not DevStg-Needs (driven in memory at the base: `spine_stage([drafted SR], [LLR], [TC], {SN-001, SN-002}, set())` returns `DevStg-Reqs`). The rung-table comment in the spine rules says so ("the coverage arm sits after the Reqs arm"). | **Ruled to the code by the coordinator** (section 10.1), then restated at review round 1: LLR-186 states the order in which the fall-through reads its holds, the first that applies winning (the need-coverage hold sits after both the boundary and the drafted-requirement holds), rather than the lowest rung with exceptions (R-coverage-after-drafted-requirement, the O- runs, F-boundary-outranks-arch). |
 | a MISSING artifact belongs to its own tier, not its parent's ("an SR with no LLR yet is stage 2") | Live, in rungs: a missing or drafted design row holds DevStg-LLReqs, a missing or drafted test case DevStg-Tests | Carried into LLR-186 in rung vocabulary (F-child-own-rung, F-llreqs-missing, F-tests-missing, C1-llreqs-own-rung) |
 | `Modified` is the SR's own tier and is checked FIRST | Dead: the status and its arm retired | Retired. The live remainder, an out-of-vocabulary status (Modified included) falling through to DevStg-Impl, is in LLR-186 (F-nondrafted-falls-to-impl) |
 | any other not-yet-Accepted SR is checked LAST | Dead as stated: a drafted requirement holds DevStg-Reqs before any child is read; the old "not yet blessed" arm was deleted | Retired. The live remainder, that a non-drafted requirement status holds no rung of its own, is LLR-186's "lands on DevStg-Impl whatever non-drafted status" (F-nondrafted-falls-to-impl, F-settled-is-impl) |
@@ -96,7 +96,7 @@ cited LLR-157.
 
 **New text** (title, sr_refs, status, phase and constrains unchanged; test_refs `TC-050; TC-151; TC-181`).
 
-- detail: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader, which refuses, naming the file, a stakeholder-needs registry that does not parse rather than deriving from it, and reads every stage through the spine rules' one rung fall-through. That fall-through holds DevStg-Needs while a need is drafted, while there is no need or no real requirement, and while an accepted need is cited by no requirement; DevStg-Boundary while an adopted boundary frame is empty or holds a drafted crossing, gating on the crossings' acceptance and not on whether anything realizes them; DevStg-Reqs while a requirement is drafted; DevStg-Arch while an adopted component partition is empty or holds a component that is not settled or whose standing records a gap or a value it does not recognize; DevStg-LLReqs while a requirement not exempt from design rows has none, or a design row is drafted; and DevStg-Tests while a requirement has no test case, or a test case is drafted. Where several holds apply, the fall-through returns the lowest rung any of them names, so a boundary hold outranks an architecture hold, except that the need-coverage hold is read only after the drafted-requirement hold: a drafted requirement beside an accepted need that no requirement cites reads DevStg-Reqs. A missing or drafted child holds its own rung rather than its requirement's. A frame registry the repository does not carry skips its rung, and a frame row's maturity value the ladder does not recognize reads as drafted. A spine no rung holds lands on DevStg-Impl whatever non-drafted status its requirements carry, an out-of-vocabulary spelling included, and DevStg-Release is reached only when a passing test-evidence verdict from the harness is supplied, never from status cells. The producer groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase (the highest phase over rows that are not drafted, or none when no row carries a phase), both per-phase breakdowns, the draft count and the input fingerprint, and no modified counter; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
+- detail: The producer that turns registry rows into the stage record. It loads the spine through the spine rules' own loader, which refuses, naming the file, a stakeholder-needs registry that does not parse rather than deriving from it, and reads every stage through the spine rules' one rung fall-through. That fall-through reads its holds in this order, the first that applies naming the rung: DevStg-Needs while a need is drafted, or there is no need or no real requirement; then DevStg-Boundary while an adopted boundary frame is empty or holds a drafted crossing, gating on the crossings' acceptance and not on whether anything realizes them; then DevStg-Reqs while a requirement is drafted; then DevStg-Needs while an accepted need is cited by no requirement; then DevStg-Arch while an adopted component partition is empty or holds a component that is not settled or whose standing records a gap or a value it does not recognize; then DevStg-LLReqs while a requirement not exempt from design rows has none, or a design row is drafted; and then DevStg-Tests while a requirement has no test case, or a test case is drafted. So a missing or drafted child holds its own rung rather than its requirement's. A frame registry the repository does not carry skips its rung, and a frame row's maturity value the ladder does not recognize reads as drafted. A spine no rung holds lands on DevStg-Impl whatever non-drafted status its requirements carry, an out-of-vocabulary spelling included, and DevStg-Release is reached only when a passing test-evidence verdict from the harness is supplied, never from status cells. The producer groups the rows into phases by REFERENCE (a design row belongs to the phase of the system requirement it decomposes, and a test case citing only its design row resolves back through it), and derives each phase's stage twice: once over all rows (the honest live reading) and once over the settled subset with every Drafted row removed, off-spine rows included. The headline effective stage is the min over the phases that have EARNED a rung - a phase with nothing settled carries the sentinel and contributes no opinion - then floored. The file records the effective value, its derived position, the floored flag, the settled and live readings, the derived phase (the highest phase over rows that are not drafted, or none when no row carries a phase), both per-phase breakdowns, the draft count and the input fingerprint, and no modified counter; the freshness check recomputes and compares the whole field block, and treats the comment-only scaffold placeholder as not-yet-derived rather than stale. The freshness check exits 1, saying why on standard error, when the record is absent or the recompute no longer reproduces its field block, and 0 when it does or the file is that placeholder; the write run, the run printing the record without writing it and the run printing the next phase each exit 0.
 - rationale: Three defects were driven against the previous single stage field and all three are answered here. It had no draft counterfactual, so ONE ordinary Drafted row dropped a mature repo to exactly what a fresh scaffold reads, and the depth of the drop was set by which tier the draft happened to land in; the existing ex-draft field could not be reused because it carries a BAR, which would type-check against the stage ladder and return a wrong ordinal. It had no floor, so ord 0 was reachable - below every runnable rung, where an at-or-above selector runs nothing and the run passes because of it. And it had no per-phase reading at all, so the single global value was already a min over phases and no consumer could ask what the current phase had earned. Holding a missing or drafted child at its own rung rather than its parent's keeps DevStg-LLReqs and DevStg-Tests reachable during exactly the periods they describe, so the acceptance dial can tell held design rows from held test cases; read as the parent's rung, both were unreachable while design rows and test cases were being written. The draft-excluded reading is shown BESIDE the honest live one rather than instead of it, which is the standing rule for any derived reading of a deliberately non-monotonic ladder. The derivation stays OUT of the shared helper package because it needs the registry carrier, and out of the spine rules module because that module is being emptied rather than grown; keeping the rung fall-through in one place is what lets the ladder be re-discriminated later by editing one function.
 
 | Clause | Origin | Driving test (case) | Breakage |
@@ -121,8 +121,7 @@ cited LLR-157.
 | DevStg-Tests while a requirement has no test case | LLR-157 | `::test_a_MISSING_child_puts_the_spine_at_the_CHILD_S_rung` (TC-151); lifecycle (TC-050) | F-tests-missing, C1-tests |
 | ... or a test case is drafted | LLR-157 | same | F-tests-drafted |
 | a missing or drafted child holds its own rung, not its requirement's | LLR-157 | same; lifecycle (TC-050) | F-child-own-rung, C1-llreqs-own-rung |
-| where several holds apply, the lowest rung any names; the need-coverage hold read only after the drafted-requirement hold, so a drafted requirement beside an uncited accepted need reads DevStg-Reqs | LLR-157, ruled to the code (10.1) | `::test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold` (TC-151, added by the ruling) | R-coverage-after-drafted-requirement |
-| a boundary hold outranks an architecture hold | LLR-157 ("lowest") | `::test_BOUNDARY_outranks_ARCH_because_the_fold_takes_the_LOWEST_rung` (TC-151) | F-boundary-outranks-arch |
+| the holds are read in this order, the first that applies naming the rung: drafted or absent needs and no requirement; the boundary frame; a drafted requirement; an uncited accepted need; the component partition; design rows; test cases | LLR-157's "lowest", ruled to the code (10.1) and restated at review round 1 | `::test_the_fall_through_reads_its_holds_in_ORDER` (one fixture per adjacent pair, added at review round 1), `::test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold` (added by the ruling), `::test_BOUNDARY_outranks_ARCH_because_the_fold_takes_the_LOWEST_rung`, and the no-requirement-beside-an-empty-frame assertion (TC-151) | O-needs-before-boundary, O-boundary-before-drafted-requirement, O-boundary-before-need-coverage, R-coverage-after-drafted-requirement, O-need-coverage-before-partition, F-boundary-outranks-arch, O-partition-before-design-rows, O-design-rows-before-test-cases-missing, O-design-rows-before-test-cases-drafted, F-no-requirement |
 | an unadopted frame registry skips its rung | LLR-157 | `::test_the_two_INSERTED_rungs_are_FREE_for_a_repo_that_adopts_neither_registry` (TC-151) | F-unadopted-skips |
 | an unrecognized maturity value reads as drafted | LLR-157 | `::test_an_UNRECOGNIZED_maturity_value_reads_DRAFTED`, `::test_every_declared_registry_enum_value_has_a_maturity_mapping` (TC-151) | F-maturity-unrecognized, F-maturity-every-enum |
 | a spine no rung holds lands on DevStg-Impl whatever non-drafted status, out-of-vocabulary included | LLR-157 | `::test_the_MODIFIED_rung_RETIRED_and_took_no_successor`, `::test_NO_status_combination_reaches_the_RELEASE_rung`, `::test_a_settled_spine_is_the_IMPL_rung_and_the_top_rung_is_NOT_DERIVED` (TC-151) | F-nondrafted-falls-to-impl, F-settled-is-impl |
@@ -159,8 +158,8 @@ one at a time above.
 and phase unchanged (the module tag covers every test in
 `tests/test_acceptance_level.py`, plus the rule-sync agreement test).
 
-- method: Drive the acceptance dial over the eight-rung ladder and its below sentinel: each legal dial holds exactly the rungs at or below it and reads back as itself with no refusal, and the below dial holds none, even against an unreadable stage; each retired level holds what it held before the ladder, its four acceptance rungs answering as they did, and the top two rungs are held by the top of the retired dial alone; an unreadable stage (absent, numeric, unknown or empty) is held; and at the shipped default a stage advance is held, so a gate row surfaces at admission. Drive every malformed dial (negative, out of range, a bare integer, which is refused naming the vocabulary migrator and never translated, a numeric string, an unknown rung, refused naming the vocabulary, a rung spelled in another case, a float, a boolean, a list, an inline table, empty) and an absent one, and a retired policy word in its file or its key with no dial declared. Check that both shipped policy homes declare the dial once as a rung string, the template at DevStg-Release; that the dial's vocabulary is exactly the ladder plus the sentinel, taken from the ladder's one home, and the retired level table is gone; and that the ladder's position lookup answers each rung's position and refuses an unknown label, its labels carrying their ruled spellings, no position digit, and an alphabetical order that is not the ladder's. Check the final-review and complete-review dials, their defaults and the sampling denominator, independent of the acceptance dial; that the off-spine acceptance-rung map holds the boundary frame and the assumptions at DevStg-Boundary and the interfaces and components at DevStg-Arch, and the spine map holds requirements, design rows and test cases at their own rungs, keyed by registry stem with no second copy and the retired registry list declared in neither policy home; that both maps resolve through the one dial, the off-spine map matching a name across case and spacing and the spine map across carrier suffix, map the needs registry in any spelling to DevStg-Needs, and hold an unmapped registry; that the writer-side and reader-side held-status predicates agree by value over every registry spelling at every dial; that the dispatcher surfaces an acceptance or gate row on either hold and leaves every other kind's action unchanged; and that no shipped loop script writes an acceptance cell, the one exemption bound to its file and line. Drive the stage rung fall-through: a drafted need, no need, no requirement (also beside an empty boundary frame), an uncited accepted need; an unadopted, empty or drafted boundary frame and an accepted crossing nothing realizes; a drafted requirement; an unadopted, empty, drafted or unsettled component partition, one recording a gap or an unrecognized standing, an unrecognized maturity value, and every maturity value the schema admits; a boundary hold beside an architecture hold; a drafted requirement beside an uncited accepted need; a missing or drafted design row, a requirement exempt from design rows, and a missing or drafted test case; non-drafted requirement statuses including an out-of-vocabulary one; every status combination of the three spine tiers under both verification shapes; and the returns of the fall-through itself.
-- expected: Satisfies SR-139 through LLR-155 and LLR-186: every dial holds exactly the rungs at or below it and DevStg-Below none; every malformed, wrong-typed or absent dial reads as DevStg-Release and an unreadable stage is held, the most operator involvement either way, a malformed declaration refused exactly once and an absent one silently, and a retired policy word is never read as a dial; the review dials and the acceptance-rung maps answer as declared and hold what they do not recognize; and the fall-through holds each corner at the rung LLR-186 names, a missing or drafted child at its own rung, a boundary hold over an architecture hold, a drafted requirement beside an uncited accepted need at DevStg-Reqs because the need-coverage hold is read after the drafted-requirement hold, a spine with no requirement at DevStg-Needs even beside an empty boundary frame, an unrecognized frame value as drafted, and a settled spine at DevStg-Impl whatever its non-drafted statuses, while no status combination reaches DevStg-Release, which only the one return guarded by the harness's test-evidence verdict yields.
+- method: Drive the acceptance dial over the eight-rung ladder and its below sentinel: each legal dial holds exactly the rungs at or below it and reads back as itself with no refusal, and the below dial holds none, even against an unreadable stage; each retired level holds what it held before the ladder, its four acceptance rungs answering as they did, and the top two rungs are held by the top of the retired dial alone; an unreadable stage (absent, numeric, unknown or empty) is held; and at the shipped default a stage advance is held, so a gate row surfaces at admission. Drive every malformed dial (negative, out of range, a bare integer, which is refused naming the vocabulary migrator and never translated, a numeric string, an unknown rung, refused naming the vocabulary, a rung spelled in another case, a float, a boolean, a list, an inline table, empty) and an absent one, and a retired policy word in its file or its key with no dial declared. Check that both shipped policy homes declare the dial once as a rung string, the template at DevStg-Release; that the dial's vocabulary is exactly the ladder plus the sentinel, taken from the ladder's one home, and the retired level table is gone; and that the ladder's position lookup answers each rung's position and refuses an unknown label, its labels carrying their ruled spellings, no position digit, and an alphabetical order that is not the ladder's. Check the final-review and complete-review dials, their defaults and the sampling denominator, independent of the acceptance dial; that the off-spine acceptance-rung map holds the boundary frame and the assumptions at DevStg-Boundary and the interfaces and components at DevStg-Arch, and the spine map holds requirements, design rows and test cases at their own rungs, keyed by registry stem with no second copy and the retired registry list declared in neither policy home; that both maps resolve through the one dial, the off-spine map matching a name across case and spacing and the spine map across carrier suffix, map the needs registry in any spelling to DevStg-Needs, and hold an unmapped registry; that the writer-side and reader-side held-status predicates agree by value over every registry spelling at every dial; that the dispatcher surfaces an acceptance or gate row on either hold and leaves every other kind's action unchanged; and that no shipped loop script writes an acceptance cell, the one exemption bound to its file and line. Drive the stage rung fall-through: a drafted need, no need, no requirement (also beside an empty boundary frame), an uncited accepted need; an unadopted, empty or drafted boundary frame and an accepted crossing nothing realizes; a drafted requirement; an unadopted, empty, drafted or unsettled component partition, one recording a gap or an unrecognized standing, an unrecognized maturity value, and every maturity value the schema admits; every adjacent pair of holds applying together, in the fall-through's order (a drafted need with an empty boundary frame, an empty boundary frame with a drafted requirement and with an uncited accepted need, a drafted requirement with an uncited accepted need, an uncited accepted need with an empty component partition, an empty boundary frame with an empty partition, an empty partition with a missing design row, a missing design row with a missing test case, and a drafted design row with a drafted test case); a missing or drafted design row, a requirement exempt from design rows, and a missing or drafted test case; non-drafted requirement statuses including an out-of-vocabulary one; every status combination of the three spine tiers under both verification shapes; and the returns of the fall-through itself.
+- expected: Satisfies SR-139 through LLR-155 and LLR-186: every dial holds exactly the rungs at or below it and DevStg-Below none; every malformed, wrong-typed or absent dial reads as DevStg-Release and an unreadable stage is held, the most operator involvement either way, a malformed declaration refused exactly once and an absent one silently, and a retired policy word is never read as a dial; the review dials and the acceptance-rung maps answer as declared and hold what they do not recognize; and the fall-through holds each corner at the rung LLR-186 names and reads its holds in LLR-186's order, the first that applies winning: drafted or absent needs and no requirement, then the boundary frame, then a drafted requirement, then an uncited accepted need, then the component partition, then design rows, then test cases, so each adjacent pair applying together reads the earlier hold's rung, a spine with no requirement reads DevStg-Needs even beside an empty boundary frame, and a missing or drafted child holds its own rung; an unrecognized frame value reads as drafted, and a settled spine reads DevStg-Impl whatever its non-drafted statuses, while no status combination reaches DevStg-Release, which only the one return guarded by the harness's test-evidence verdict yields.
 
 **Why.** It verified LLR-157, now retired; it named the retired `Modified`
 corner; and its expected cell ("Satisfies SR-139 AcceptanceCriteria") stated
@@ -284,7 +283,10 @@ resolves through the retirement record, and D4 scoped the three tag lines.
 
 Tests changed: `tests/test_spine_rules.py` (tags only),
 `tests/test_loop_order.py` (tags only), `tests/test_acceptance_level.py`
-(two assertions, section 9).
+(two assertions inside existing tests, section 9, and two new test
+functions: `test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold`
+for the coordinator's ruling and `test_the_fall_through_reads_its_holds_in_ORDER`
+for review round 1).
 
 ## 8. The breakage runs
 
@@ -734,6 +736,49 @@ R-coverage-after-drafted-requirement [project-trajectory/scripts/spine_rules.py]
     summary: 1 failed in 0.37s  (restored: True)
 ```
 
+### 8.5 Review round 1: the fall-through's order
+
+One breakage per adjacent pair of holds, each letting the later hold win
+where both apply.
+
+```
+O-needs-before-boundary [project-trajectory/scripts/spine_rules.py] RED
+    - if any(u in sn_draft for u in sn_ids) or not sn_ids:
+    + if (any(u in sn_draft for u in sn_ids) or not sn_ids) and not boundary_incomplete(bifs, have_bifs):
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.33s  (restored: True)
+O-boundary-before-drafted-requirement [project-trajectory/scripts/spine_rules.py] RED
+    - if boundary_incomplete(bifs, have_bifs) or assumption_incomplete(das, surs):
+    + if (boundary_incomplete(bifs, have_bifs) and not any(is_drafted(r) for r in srs)) or assumption_incomplete(das, surs):
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.33s  (restored: True)
+O-boundary-before-need-coverage [project-trajectory/scripts/spine_rules.py] RED
+    - if boundary_incomplete(bifs, have_bifs) or assumption_incomplete(das, surs):
+    + if (boundary_incomplete(bifs, have_bifs) and all(u in sn_cited_ids(srs) for u in sn_ids)) or assumption_incomplete(das, surs):
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.32s  (restored: True)
+O-need-coverage-before-partition [project-trajectory/scripts/spine_rules.py] RED
+    - u not in sn_cited_ids(cited_srs if cited_srs is not None else srs)
+    + u not in sn_cited_ids(cited_srs if cited_srs is not None else srs) and not arch_incomplete(cmps, have_cmps)
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.34s  (restored: True)
+O-partition-before-design-rows [project-trajectory/scripts/spine_rules.py] RED
+    - if arch_incomplete(cmps, have_cmps):
+    + if arch_incomplete(cmps, have_cmps) and llrs:
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.36s  (restored: True)
+O-design-rows-before-test-cases-missing [project-trajectory/scripts/spine_rules.py] RED
+    - not llr_exempt(sr) and sr.get("SR-ID") not in llr_sr_refs for sr in srs
+    + not llr_exempt(sr) and sr.get("SR-ID") not in llr_sr_refs and tcs for sr in srs
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.36s  (restored: True)
+O-design-rows-before-test-cases-drafted [project-trajectory/scripts/spine_rules.py] RED
+    - ) or any(is_drafted(r) for r in llrs):
+    + ) or (any(is_drafted(r) for r in llrs) and not any(is_drafted(r) for r in tcs)):
+    FAILED tests/test_acceptance_level.py::test_the_fall_through_reads_its_holds_in_ORDER
+    summary: 1 failed in 0.36s  (restored: True)
+```
+
 ## 9. Where this build departs from the plan
 
 1. **LLR-186's texts are this build's, not the plan's §4.3.** The plan's
@@ -764,14 +809,19 @@ R-coverage-after-drafted-requirement [project-trajectory/scripts/spine_rules.py]
 5. **The RESYNC entry is in §3/§4's run, anchored at `eb5560a34`** (the
    branch's base after the WI-1039 merge), not at the plan's `21be081b9`;
    the check requires the change's base.
-6. **The smoke tier** is 4148 at the base (WI-1039), not the plan's 4401;
-   this branch adds no test function (two assertions inside existing tests).
+6. **The smoke tier** is 4148 at the base (WI-1039), not the plan's 4401.
+   The build's three commits added no test function (two assertions inside
+   existing tests); the coordinator's ruling and review round 1 each added
+   one, so the final tree's tier is 4150 of `max-tests = 4315`, no re-stamp
+   owed. Collect-only on the final tree:
+   `4150/9466 tests collected (5316 deselected) in 6.86s`.
+   <!-- fig: cmd="python -m pytest -q -m smoke --collect-only -p no:cacheprovider" rev="the review-round-1 fix commit's tree" -->
 
 ## 10. The coordinator's rulings, and findings outside this row
 
 ### 10.1 LLR-157's "lowest unfinished rung": ruled to the code
 
-**Ruled to the code by the coordinator, applied in the commit after `33000a3a8` (subject "WI-1104: LLR-157's lowest-rung clause ruled to the code ...").** LLR-186 now
+**Ruled to the code by the coordinator, applied in `dc67ccb76`.** LLR-186 now
 states the rule with its exception ("Where several holds apply, the
 fall-through returns the lowest rung any of them names, so a boundary hold
 outranks an architecture hold, except that the need-coverage hold is read
@@ -801,6 +851,18 @@ def test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold():
 
 The other way was to move the coverage arm in the code, a behaviour change
 outside this row; the coordinator ruled the text to the code instead.
+
+**Review round 1 (Sol) found a second exception**: the boundary hold is also
+read before the need-coverage hold, so an adopted, empty boundary frame
+beside an uncited accepted need reads DevStg-Boundary with no drafted
+requirement. The coordinator ruled that LLR-186 state the order in which the
+fall-through reads its holds, the first that applies winning, as the code
+does, instead of "the lowest rung, except ...". LLR-186 and TC-151 now state
+that order; `test_the_fall_through_reads_its_holds_in_ORDER` holds one
+fixture per adjacent pair (Sol's corner among them), each red under its
+breakage (section 8.5). The order covers the holds LLR-186 states; the
+first-acceptance tiers' holds (stakeholders with the needs, assumptions and
+surrogates with the boundary) are LLR-241's and read at those two steps.
 
 Sections 10.2 to 10.4 are noted by the coordinator for later rows, not this
 row's.
@@ -835,6 +897,24 @@ untouched so they do not churn, as the plan chose. In TC-151's module,
 code (its call ends `== [] or True` and its set is computed in the test), so
 TC-151 states no clause for it (review lesson 2).
 
+### 10.5 A dial naming the terminal rung holds it, against SR-139 (held, reported to the coordinator)
+
+Review round 1 (Sol) set TC-151's "every dial holds exactly the rungs at or
+below it" against SR-139's acceptance criteria ("cumulative, strictly-less-than
+the stage"; "the terminal stage rung is held by no level, the end-of-run hold
+being its own dial"). The code: a dial naming DevStg-Release is legal (no
+refusal), reads back as itself, and holds DevStg-Release and every rung
+below; the shipped template declares exactly that dial. Driven in memory on
+this branch: with `operator_accepts_through = "DevStg-Release"`, the dial
+reads `DevStg-Release`, the configuration refusals are `[]`, and the held
+answer is `True` for DevStg-Release and for DevStg-Impl. The tests asserting
+it are `test_every_legal_dial_reads_back_as_ITSELF` (every ladder rung,
+DevStg-Release included), `test_each_dial_rung_holds_exactly_the_rungs_AT_OR_BELOW_it`
+and `test_the_top_two_rungs_are_held_by_the_TOP_OF_THE_RETIRED_DIAL_ALONE`.
+So the code holds the terminal rung at the top dial, which SR-139's criteria
+say no level does. Per the ruling, TC-151's text is unchanged; the conflict is
+the coordinator's.
+
 ## 11. The standing no-code list
 
 Before (at `eb5560a34`): 15 tokens over 4 rows. LLR-050 (3), LLR-157 (3),
@@ -859,10 +939,11 @@ rung (`operator_accepts_through` holds DevStg-Boundary and below):
 this branch's final tree (`adjudicate_brief.compose` over a stand-in row
 whose `Adjudicates` names the nine rows above as `amendment:` and
 `first-acceptance:` scopes; nothing written to the repository) is
-147,378 characters after the coordinator's ruling (146,918 before it), one
+147,752 characters after review round 1 (147,378 after the coordinator's
+ruling, 146,918 before it), one
 sitting well under the plan's estimate of about
 173K; the amendment section lists LLR-050, LLR-157, LLR-159 and TC-154 as
 removed from the live registry. The sitting itself composes
 on trunk after the merge, so its count may differ by what trunk carries
 then.
-<!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined, the nine scopes)" rev="the ruling commit's tree" -->
+<!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined, the nine scopes)" rev="the review-round-1 fix commit's tree" -->

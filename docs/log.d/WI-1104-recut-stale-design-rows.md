@@ -18,9 +18,9 @@ unfinished rung", record §10.1) was the coordinator's, and is ruled.
   restated to every clause its module asserts. Two assertions joined
   `tests/test_acceptance_level.py` so two fall-through clauses are each
   driven. LLR-157's "returns the lowest unfinished tier" is ruled to the code by
-  the coordinator: LLR-186 states it with its one exception (the
-  need-coverage hold is read after the drafted-requirement hold), driven
-  by a new test in TC-151's module.
+  the coordinator and, at review round 1, restated as the order the
+  fall-through reads its holds in (the first that applies wins), in LLR-186
+  and TC-151, driven by two new tests in TC-151's module.
 - **LLR-159** and **TC-154** retired into **LLR-603** and **TC-719** (minted
   `Drafted`, the admission partition alone); the census half stays
   LLR-188's. The `Implements:` lines in `dispatch.py` and `census.py` moved
@@ -28,17 +28,17 @@ unfinished rung", record §10.1) was the coordinator's, and is ruled.
   fixed.
 - **The standing no-code list** went from 15 tokens over 4 rows to 3 over
   LLR-187 alone.
-- **Red first.** 73 one-line breakage runs (70 red; three single-guard runs
+- **Red first.** 80 one-line breakage runs (77 red; three single-guard runs
   green and recorded, each with its two-guard or other-test counterpart
   red), every file restored byte for byte.
 - **Tests.** Commit 3's reach: `1718 passed, 2 skipped in 1253.34s`; commit
   2's: `471 passed, 1 skipped in 261.78s`. `trace.py --strict` and
-  `check_trajectory.py --strict` clean. Smoke: exit 0; `4145 passed, 3 skipped, 14 warnings in 62.60s (0:01:02)`, `smoke budget: CPU 490.2 s vs 540 s cpu-seconds; wall 63.5 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> within` (membership 4148 of `max-tests = 4315`, unchanged: no test function added).
+  `check_trajectory.py --strict` clean. Smoke: exit 0; `4145 passed, 3 skipped, 14 warnings in 62.60s (0:01:02)`, `smoke budget: CPU 490.2 s vs 540 s cpu-seconds; wall 63.5 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> within` (that run's membership was 4148). The coordinator's ruling and review round 1 then added one test function each to `tests/test_acceptance_level.py`; collect-only on the final tree: `4150/9466 tests collected (5316 deselected) in 6.86s`, 4150 of `max-tests = 4315`, no re-stamp owed.
 - **Owed:** one automated sitting after the merge: 4 retirements (LLR-050,
   LLR-157, LLR-159, TC-154), 3 amendments (LLR-186, TC-050, TC-151) and 2
-  first acceptances (LLR-603, TC-719); a dry composition measures 147,378
+  first acceptances (LLR-603, TC-719); a dry composition measures 147,752
   characters.
-  <!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined)" rev="the ruling commit's tree" -->
+  <!-- fig: cmd="python D:/rt1104/dry_brief.py (adjudicate_brief.compose, brief=combined)" rev="the review-round-1 fix commit's tree" -->
 - **Deviations from the plan:** LLR-186's, TC-050's, TC-151's, LLR-603's and
   TC-719's texts are this build's (record §9); LLR-186 also changed in
   commit 1; the RESYNC entry is anchored at `eb5560a34`. Findings left for

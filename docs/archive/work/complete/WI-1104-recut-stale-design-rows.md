@@ -46,12 +46,14 @@ is in LLR-186's rationale. TC-151 verifies SR-139, LLR-155 and LLR-186 only,
 its text restated to every clause its module's tests assert. LLR-157's
 "returns the LOWEST unfinished tier", which the code does not do in one
 corner, was held and then ruled to the code by the coordinator (record
-§10.1): LLR-186 states the lowest-rung rule with its exception (the
-need-coverage hold is read only after the drafted-requirement hold, so a
-drafted requirement beside an accepted need no requirement cites reads
-DevStg-Reqs), TC-151 states the corner, and a test drives it
-(`test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold`, red
-under its breakage). Two assertions were added to `tests/test_acceptance_level.py`
+§10.1); at review round 1 the rule became the order the code reads its holds
+in: LLR-186 and TC-151 state that order (drafted or absent needs and no
+requirement, then the boundary frame, a drafted requirement, an uncited
+accepted need, the component partition, design rows, test cases; the first
+that applies wins), driven by
+`test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold` and
+`test_the_fall_through_reads_its_holds_in_ORDER` (one fixture per adjacent
+pair), each red under its breakage. Two assertions were added to `tests/test_acceptance_level.py`
 so LLR-186's empty-partition and no-requirement clauses are each driven.
 
 **Done-when 3.** LLR-159's live admission partition is stated alone in
@@ -73,9 +75,9 @@ are clean (below).
 
 **Red first.** Every clause of LLR-186, LLR-603, TC-050 and TC-719, and
 each of TC-151's clause groups, was shown red by a one-line breakage of the
-code its test drives, the file restored byte for byte after each run (73
-runs, 70 red and the three below green, record §8; two of them for the
-ruling). For example:
+code its test drives, the file restored byte for byte after each run (80
+runs, 77 red and the three below green, record §8; two of them for the
+ruling and seven for review round 1). For example:
 
 ```
 J-admits-ahead-of-spine [project-trajectory/scripts/dispatch.py] RED
@@ -130,7 +132,7 @@ requirement's phase, which TC-050's meta-repository test does.
 - `scripts/check_resync.py`: `check_resync: OK, 2 shipped path(s) changed;
   entry anchored at eb5560a34a1552d20647db193862076925544560`.
 - `check_docs.py --root .`: `check_docs: OK - ... 0 broken.`
-- `run_menu.py smoke`, once, on the close-out tree: exit 0; `4145 passed, 3 skipped, 14 warnings in 62.60s (0:01:02)`, `smoke budget: CPU 490.2 s vs 540 s cpu-seconds; wall 63.5 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> within` (membership 4148 of `max-tests = 4315`, unchanged: no test function added).
+- `run_menu.py smoke`, once, on the close-out tree: exit 0; `4145 passed, 3 skipped, 14 warnings in 62.60s (0:01:02)`, `smoke budget: CPU 490.2 s vs 540 s cpu-seconds; wall 63.5 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> within` (that run's membership was 4148). The coordinator's ruling and review round 1 then added one test function each to `tests/test_acceptance_level.py`; collect-only on the final tree: `4150/9466 tests collected (5316 deselected) in 6.86s`, 4150 of `max-tests = 4315`, no re-stamp owed.
 
 **Acts owed for automated adjudication** (one sitting after the merge; every
 row sits on a rung `operator_accepts_through` releases):
@@ -144,7 +146,8 @@ row sits on a rung `operator_accepts_through` releases):
   TC-719.
 
 A dry composition of that combined brief on this branch's tree measures
-147,378 characters after the ruling, 146,918 before it (record §12; the
+147,752 characters after review round 1 (147,378 after the ruling,
+146,918 before it; record §12; the
 plan estimated about 173K).
 
 ## Context

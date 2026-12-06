@@ -668,6 +668,34 @@ def test_the_COVERAGE_hold_is_read_after_the_DRAFTED_REQUIREMENT_hold():
     assert _stage(sn_ids=("SN-001", "SN-002")) == dg.STAGE_NEEDS
 
 
+def test_the_fall_through_reads_its_holds_in_ORDER():
+    """Every adjacent pair of holds, applied together, reads the EARLIER hold's
+    rung: the fall-through's order, first that applies winning, and not the
+    lowest rung held (the need-coverage hold sits after the drafted-requirement
+    hold, and after the boundary hold). One fixture per adjacent pair, so a
+    reordering of any two arms fails here (WI-1104's review round 1)."""
+    drafted = dict(SR, Status="Drafted")
+    uncited = ("SN-001", "SN-002")
+    no_frame = dict(bifs=[], have_bifs=True)
+    no_partition = dict(cmps=[], have_cmps=True)
+    # needs before boundary
+    assert _stage(sn_draft=("SN-001",), **no_frame) == dg.STAGE_NEEDS
+    # boundary before a drafted requirement
+    assert _stage(srs=(drafted,), **no_frame) == dg.STAGE_BOUNDARY
+    # boundary before the need-coverage hold, with no drafted requirement
+    assert _stage(sn_ids=uncited, **no_frame) == dg.STAGE_BOUNDARY
+    # the need-coverage hold before the component partition
+    assert _stage(sn_ids=uncited, **no_partition) == dg.STAGE_NEEDS
+    # the component partition before the design rows
+    assert _stage(llrs=(), **no_partition) == dg.STAGE_ARCH
+    # design rows before test cases, missing and drafted
+    assert _stage(llrs=(), tcs=()) == dg.STAGE_LLREQS
+    assert (
+        _stage(llrs=(dict(LLR, Status="Drafted"),), tcs=(dict(TC, Status="Drafted"),))
+        == dg.STAGE_LLREQS
+    )
+
+
 def test_the_MODIFIED_rung_RETIRED_and_took_no_successor():
     # D-9 STEP 7, and the deletion is what this pins. The rung read the
     # post-acceptance amendment state — the text moved after it was accepted,
