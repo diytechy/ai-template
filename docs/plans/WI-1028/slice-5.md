@@ -48,7 +48,8 @@ coordinator's rulings were followed:
    12).
 2. **Ten rows hold a clause the code does not do** (section 8): LLR-132,
    LLR-143, LLR-144, LLR-149, LLR-153, LLR-161, LLR-164, LLR-182, LLR-188 and
-   LLR-189. The plan named none of them.
+   LLR-189. The plan named none of them. The coordinator ruled on all ten
+   on 2026-12-05, and on LLR-176's reading (section 13).
 3. **WI-1018's cases** (plan section 7): LLR-150 (B2) and LLR-208 (B8) are
    rewritten with their code names scrubbed and their meaning kept, as the
    plan says. LLR-153 (B6) is held: beside B6's label, its trigger (b) clause
@@ -1556,6 +1557,10 @@ slices 3 and 4's did. Each proposal below is a meaning change the sitting
 would judge, or a code change; the call is the coordinator's or the
 operator's.
 
+*Ruled 2026-12-05: each row is now corrected to the code (LLR-143's size
+comparison dropped, LLR-164 to option (a)), its drafted tests landed; section
+13. The entries below are the evidence as it stood when the rows were held.*
+
 In brief:
 
 | Row | The clause | What the code does | Proposed |
@@ -1862,8 +1867,9 @@ What stays is the ten held rows (38 tokens: LLR-132 2, LLR-143 2, LLR-144 2,
 LLR-149 7, LLR-153 8, LLR-161 2, LLR-164 2, LLR-182 3, LLR-188 6, LLR-189 4)
 and the four Done-when 4 rows (15 tokens: LLR-050 3, LLR-157 3, LLR-159 6,
 LLR-187 3). **The brief's target (only LLR-050, LLR-157, LLR-159 and LLR-187
-left) is met once the ten held rows are ruled and rewritten**; until then the
-final count is 53 over 14 rows. The count fell at each commit: 227 at the
+left) is met once the ten held rows are ruled and rewritten**; at phase A's
+record the count was 53 over 14 rows (after the rulings, 15 over 4: section
+13.12). The count fell at each commit: 227 at the
 base, 157 after the consolidation, session-runner and decision-record rows,
 140 after the ruled-cover and held-status rows, 119 after the loop, dispute,
 blackout and bookkeeping rows, 92 after the session-throttle, brief-egress,
@@ -1953,6 +1959,10 @@ the rulings they would bring the tier near its stamp (section 11, item 13).
 
 ## 11. Found, not fixed, and for the coordinator
 
+*As at `571d33e20`. The coordinator's rulings settle item 6 (section 13.10)
+and item 12's rows (section 13); the readings in items 1 to 5 and 7 to 10
+stand as noted, and so do the unamended cases of item 11.*
+
 Readings the audit made and kept, each a clause left as written that the
 coordinator may read otherwise; and the cases not amended that still name
 code (not before the sitting, since an unamended case owes nothing).
@@ -2015,6 +2025,9 @@ code (not before the sitting, since an unamended case owes nothing).
 
 ## 12. Rows amended, acts owed, and the sitting's size
 
+*As at `571d33e20`, before the coordinator's rulings; section 13.12 gives
+the list and the size now.*
+
 - **Amended, `Accepted`, now drifting** (text only; the evidence cells the tags
   regenerate are traced and owe nothing):
   - design rows (36): LLR-037, LLR-045, LLR-060, LLR-061, LLR-138, LLR-152,
@@ -2052,3 +2065,635 @@ TC-137, TC-138, TC-143, TC-147, TC-177, TC-183, TC-184 and TC-192; TC-156 and
 TC-331 if their wording must follow LLR-161's), would add about 60K at this
 sitting's 2.9K an entry: about 280K, still under the ceiling.
 <!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 36 design rows and 35 cases>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="56149fda8" -->
+
+## 13. The coordinator's rulings (2026-12-05)
+
+Given on sections 8 and 11 over `571d33e20`; applied in `680577df9`. The
+principle, as in slices 3 and 4: a clause that states what the code does not
+do, and that no need or operator ruling requires, is corrected to what the
+code does. **Each corrected row below is a MEANING change the sitting
+judges**, said per row, and so is SR-144's acceptance. Each amended row went
+before its audit whole again: every clause of title, detail and rationale is
+tied to a test its verifying case names; every new or newly tagged test is red
+by a one-line breakage (section 13.11); every case whose text must state a
+clause is amended, and every cell of every amended row and case (not only the
+cells edited, `parameters` included) was scanned by the no-code rule and the
+hand scan of section 1. No kit source changed. SN-027, SR-144's one need, says
+nothing on which closes carry a report, so no need is touched (ruling 6's
+condition); LLR-096, which TC-098 also verifies, names no entry and states no
+dispatcher arm, so it is left alone (ruling 1's condition).
+
+The rulings in brief:
+
+| Ruling | Row | Now |
+|---|---|---|
+| 1 | LLR-132 (TC-098) | one entry handles a PAGE, the dual-plan single-shot round |
+| 2 | LLR-143 (TC-137) | the rationale's size comparison dropped; the detail's code names scrubbed |
+| 3 | LLR-144 (TC-138) | the three outcome folders; a close into an open folder names no outcome and the merge refuses it |
+| 4 | LLR-149 (TC-143) | acceptance and gate rows surface on an operator-held tier |
+| 5 | LLR-153 (TC-147) | trigger (b) keyed on an early close's immutable report; re-queue retired; a complete close spot-checked; B6's label untouched |
+| 6 | LLR-161 (TC-156) and SR-144's acceptance | a partial close with no report is loud; a cancelled close with no report mints its one disposition on its spec path; no terminal spec silently undisposed |
+| 7 | LLR-164 (TC-192) | option (a): the catalogue's freshness step holds it on every branch, and a branch that edits a template commits the regenerated catalogue; the trunk-only enforcement is not built (section 13.12) |
+| 8 | LLR-182 (TC-177), LLR-189 (TC-184) | nothing outside the standard library and its own package; the package's own TOML reader |
+| 9 | LLR-188 (TC-183) | the exempt set stated: not accepted, drafted or founded |
+| 10 | LLR-176 (TC-171) | the log's exclusion by name lives in the shipped templates; no brief composer's code reads or names it |
+
+In each table the left column quotes the accepted clause; "kept verbatim" and
+"kept, X now Y" read as in sections 2 to 6; **bold** marks the ruled change.
+
+### 13.1 LLR-132: to the code, one entry handles a PAGE (ruling 1)
+
+**LLR-132** (SR-155; TC-098) — amended: detail, rationale; TC-098 amended: method. **MEANING: one entry, the dual-plan single-shot round, handles a PAGE (the dispatcher's disposition arm is gone); the rationale's "second entry point that would otherwise drift" goes with it.** LLR-096, which TC-098 also verifies, is read whole and left alone: it states no entry ("Commits SELECT or PAGE as one docs-only disposition and regenerates validation. ... a PAGE preserves the round's evidence on disk and never surfaces silently"), so it states no retired arm and owes nothing.
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "PAGE acceptance-level mapping" | kept verbatim | — |
+| Applies the declared level's continuation semantics to a PAGE **at both the dispatcher disposition and the --dual-plan single-shot round** | **"at the dual-plan single-shot round, the one entry that runs a round and handles its PAGE"** | **new** `tests/test_plan_round.py::test_the_dual_plan_entry_is_the_one_caller_of_the_page_action_map` (the only kit caller of the map is the worker loop's dual-plan entry); the three PAGE runs below go through that entry |
+| `page_action(operator_held, keep_nondependent)` over the four cells the retired enum's three words could not span | kept, now "the page-action map, keyed on the operator-held and keep-non-dependent bits, over the four cells ..." | **newly tagged** `tests/test_plan_round.py::test_page_action_maps_the_acceptance_level_and_fails_safe` (all four cells; it keeps TC-070) |
+| an operator-held tier pages | kept verbatim | `tests/test_dual_plan_round.py::test_arbiter_disagreement_pages` |
+| a loop-held one STALLs | kept verbatim | `::test_arbiter_disagreement_on_a_loop_held_tier_stalls_not_pages` |
+| and `None` normalizes to the strictest cell rather than to `bool(None)`'s most permissive one | kept, now "an unset operator-held bit normalizes to the strictest cell rather than to the most permissive one its bare truth value gives" | **new** `tests/test_plan_round.py::test_an_unresolved_operator_held_bit_takes_the_strictest_cell` |
+| A PAGE preserves the round's evidence | kept verbatim | **new** `tests/test_dual_plan_round.py::test_a_paged_round_keeps_its_evidence` (both plans, both critiques, both arbiter runs and the PAGE verdict record) |
+| the operator-held cell exits NEEDS-OPERATOR | kept verbatim | `::test_arbiter_disagreement_pages` (exit 7) |
+| and a loop-held one exits STALL with no human gate | kept verbatim | `::test_arbiter_disagreement_on_a_loop_held_tier_stalls_not_pages`, `::test_arbiter_disagreement_with_keep_nondependent_stalls_not_pages` (exit 4, the keep-going cell of an operator-held tier too) |
+| rationale "Split from the disposition row: committing the outcome and deciding whether it stops an operator are independent" | kept verbatim | (reason) |
+| rationale "**and the second is shared with a second entry point that would otherwise drift**" | **"and the second lives in one map the entry reads rather than restates, so no entry can drift from it"** | (reason; the one-caller test above) |
+
+**Row rule 3.** Within SR-155 ("PAGE preserves the round's evidence and maps through the declared acceptance level"): the parent names no entry, so one entry neither exceeds nor contradicts it; every other clause is unchanged. TC-098 against LLR-132: its method states the one entry, the four cells, the unset bit, the paged evidence and the three exits, each a clause. TC-098 against LLR-096: the SELECT round filing children that pass the registry validator and the PAGE keeping its evidence are LLR-096's own clauses; nothing in TC-098 contradicts it. TC-098 against SR-155: within its acceptance.
+
+**Tests landed.**
+- `test_an_unresolved_operator_held_bit_takes_the_strictest_cell` (test_plan_round, smoke; TC-098, the module tagged TC-070 whole). Breakage: the two normalizing lines removed — red (`'design-check-session' == 'stop-needs-operator'`).
+- `test_the_dual_plan_entry_is_the_one_caller_of_the_page_action_map` (test_plan_round, smoke; TC-098). Breakage: a second entry (the dispatcher) asks the map — red (`['agent_loop.py', 'dispatch.py'] == ['agent_loop.py']`).
+- `test_a_paged_round_keeps_its_evidence` (test_dual_plan_round, slow; TC-098). Breakage: the PAGE verdict record not written — red.
+- Newly tagged TC-098: `test_page_action_maps_the_acceptance_level_and_fails_safe` (test_plan_round, smoke; was TC-070 by its module). Breakage: the loop-held keep-going cell moved — red.
+
+**Case amended.** TC-098 `method`, rewritten whole to the tests its evidence names: the one entry (it said "at both the dispatcher and the --dual-plan single-shot entry"), the SELECT round, the paged evidence, the three exits, the four cells, the unset bit and the one-caller census. Scrubbed: the flag, the keep-going key `keep_nondependent`, the dispatcher's arm. **Also dropped, for the coordinator:** the old method named "regeneration failure, and salvage cases" (LLR-096's), and no test runs either: TC-098's evidence and the dual-plan module hold none. The case no longer states cases it does not run; LLR-096's "validated atomically with their generated views" rests on the SELECT round's validator run only, with no failure-path test. That is a gap in LLR-096's coverage (LLR-096 is outside the slice and not amended), for found-not-fixed. `expected` ("Satisfies SR-155 AcceptanceCriteria via the LLR-096 and LLR-132 detail contracts") unchanged; the registry cell's name kept. TC-098 has no `parameters` cell.
+
+**Considered and kept.** PAGE, SELECT, STALL, NEEDS-OPERATOR (the round's outcomes and the loop's exit labels); "keep-non-dependent" (the authority setting, in words); "registry".
+
+### 13.2 LLR-143: the rationale's size comparison dropped (ruling 2)
+
+**LLR-143** (SR-026; TC-137) — amended: detail, rationale; TC-137 amended:
+method. **MEANING: the rationale no longer compares the driver's size with the
+dispatcher it replaced (about 400 lines against 4,042); the dispatcher module is
+1,605 lines at the base, so the comparison was history, not an obligation. The
+detail's clauses are unchanged in meaning (rule 1 only).**
+
+Tests: `test_dispatch` (slow; the module is tagged TC-137 whole).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Plain-launch drive loop (claim->build->integrate)" | kept verbatim | — |
+| The scheduling front end a plain agent_loop.py launch runs | kept, now "a plain launch of the loop" | `test_plain_agent_loop_launch_enters_the_drive_mode` |
+| serial at lanes=1 (the lanes dial admits more lanes at once | kept verbatim | **landed** `test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more` |
+| each lane's mechanics are LLR-150's) | kept verbatim | (pointer to the sibling row) |
+| each cycle re-derives the ready frontier (schedule.frontier) | kept, now "(the shared schedule's frontier)" | `test_drive_pause_appearing_mid_run_stops_the_next_claim` (the next cycle sees the new state); `test_a_parked_blocked_lane_draws_no_worker_and_the_ready_row_is_claimed` |
+| stops claiming under the tracked pause (a parked or finished lane still resumes and merges, and the run exits 8 once nothing is in flight) | kept verbatim | `test_drive_pause_appearing_mid_run_stops_the_next_claim`, `test_a_fresh_launch_under_a_pause_resumes_the_lane_in_flight`, `test_a_pause_with_nothing_in_flight_exits_paused_at_once` |
+| refuses on a dirty trunk at the cycle top while no lane is live | kept verbatim | `test_drive_refuses_a_dirty_trunk_before_resuming` |
+| (a change confined to agent_common.OPERATOR_ONLY_PATHS, the operator's scratchpad, is not dirt) | kept, now "the operator-only paths" | `test_a_dirty_operator_scratchpad_does_not_stop_the_drive` |
+| resumes a parked claimed branch else claims the next queued WI in build order (integrate.claim | kept, now "(the integrator's claim" | `test_drive_resumes_a_parked_branch_and_stalls_on_no_progress`, `test_drive_end_to_end_claims_builds_merges_and_drains` |
+| branch name check-ref-format-validated) | kept, now "its branch name validated as a git branch name)" | **landed** `test_a_spec_name_that_is_no_valid_branch_stops_the_run_before_a_claim` |
+| launches one worker session on the claimed branch's worktree (agent_loop.py --worktree --wi with the session dials forwarded) | kept, now "(the loop's worker mode on that worktree and work item, with the session dials forwarded)" | `test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials` (landed by F2 in phase A; this ruling's two breakages prove it red) |
+| merges each finished branch through the serial merge slot (integrate.integrate) counting the WIs merged | kept, now "(the integrator's merge)" | `test_drive_end_to_end_claims_builds_merges_and_drains`, `test_residue_settled_at_barrier_open_is_counted_in_the_drained_banner` ("5 WI(s) integrated this run.") |
+| and stops loudly on any composed refusal once the live lanes drain - a stall aborts, an empty frontier drains to exit 0 | kept verbatim | `test_drive_claim_refusal_stops_the_run`, `test_drive_stops_on_failing_landing_checks`, `test_drive_resumes_a_parked_branch_and_stalls_on_no_progress`, `test_drive_empty_frontier_drains_and_exits_zero` |
+| A NEEDS-OPERATOR worker does not stop the run: its lane hands back (the WI closes partial and merges) and the run drives on | kept verbatim | `test_a_needs_operator_worker_hands_back_and_the_run_keeps_going` |
+| an active/ directory with no branch ref is residue, not a refusal | kept verbatim | `test_a_claim_dir_with_no_branch_ref_no_longer_stops_the_run` |
+| A parked claimed branch whose claimed row reads blocked in the shared schedule is left out of resume: it launches no worker, keeps its claim, and the next ready row is claimed; the excluded lane does not count as a stall | kept verbatim | `test_a_parked_blocked_lane_draws_no_worker_and_the_ready_row_is_claimed` |
+| A parked lane whose claimed row reads anything else resumes as before | kept verbatim | `test_a_parked_lane_citing_a_ruled_item_still_resumes_first` |
+| The session-config preflight applies only when work needs a worker | kept verbatim | `test_drive_unwired_config_still_drains_an_empty_queue_to_zero`, `test_drive_refuses_an_unwired_agent_command_before_claiming` |
+| Never pushes | kept verbatim | **landed** `test_a_run_that_claims_builds_and_merges_never_pushes` |
+| rationale "Ordering only, no new authority: every refusal stays where it already lives" | kept verbatim | (reason; every refusal the run stops on is a composed part's, as the refusal tests show) |
+| rationale ", and the driver is ~400 lines of composition against the 4,042-line dispatcher it replaces" | **dropped (ruling 2): history, not an obligation** | — |
+
+**Row rule 3.** Within SR-026: the drive loop resumes headless from claimed
+assignments and trunk history and never blocks on a prompt; its cycle order,
+lanes dial, refusals, branch-name check and no-push are this row's design,
+below the parent, and none contradicts it. TC-137 verifies SR-026 and LLR-143
+only: each sentence added is one of the row's clauses; nothing in it exceeds
+SR-026's acceptance (a worker reconciles from its assignment and committed
+evidence, the integrator from trunk history, stdin closed).
+
+**Tests landed** (in `tests/test_dispatch.py`, slow, the module tagged TC-137
+whole; no new docstring tag needed):
+- `test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more` (after `test_drive_empty_frontier_drains_and_exits_zero`); breakages: an undeclared dial answers 2 — red; a declared dial ignored (always 1) — red.
+- `test_a_spec_name_that_is_no_valid_branch_stops_the_run_before_a_claim` (after `test_drive_claim_refusal_stops_the_run`; a queued spec named `WI-401-bad..name.md`); breakage: the dispatcher's branch-name check dropped — red (the claim's own refusal then stops the run with exit 1 and a different message, so the test asserts the dispatcher's own preflight exit and message).
+- `test_a_run_that_claims_builds_and_merges_never_pushes` with its helper `_build_and_close_in_the_lane` (after `test_a_decided_exit_after_the_lane_closed_merges_on_its_declared_outcome`; a bare remote outside the trunk, a full claim-build-merge cycle, the remote holds no ref after); breakage: the drained run pushes every branch to the remote — red.
+- Not landed: the phase-A draft `test_the_lane_worker_runs_on_the_claimed_worktree_with_the_dials_forwarded`. F2's `test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials` (landed in phase A, same module) asserts the same argv and more; the two drafted breakages were run against it instead: the worker run on the primary checkout — red; the command map not forwarded — red.
+
+**Case amended.** TC-137 `method`: the serial-by-default lanes dial, the
+branch-name refusal, the untouched remote and the worker's worktree, work item
+and forwarded dials stated (lesson (a)); "agent_common.OPERATOR_ONLY_PATHS" now
+"the operator-only paths" and "The plain agent_loop.py launch" now "The plain
+launch of the loop" (rule 1, the case going before the sitting whole). Its
+`expected` ("Satisfies SR-026 AcceptanceCriteria") is unedited and scanned: the
+registry column name only. It has no `parameters` cell.
+
+**Considered and kept.** lanes=1 (the dial's value as written); NEEDS-OPERATOR
+(the worker's exit state); active/ (the claim folder); "authority" (an English
+word that is also a module stem); TC-137's "AcceptanceCriteria" (the SR
+registry's column, as in TC-045 in slice 4); "claim->build->merge->drained
+banner" (the passing path, in words).
+
+### 13.3 LLR-144: to the code (ruling 3)
+
+**LLR-144** (SR-144; TC-138) — amended: detail; TC-138 amended: method. **MEANING: the outcome folders are complete/, cancelled/ and partial/, and a close into an open folder names no outcome and the merge refuses it (it no longer reads as a handback).**
+
+Tests: `test_handback` (slow, tagged TC-138 whole), `test_integrate_admission` (slow).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "Terminal lane outcomes (handback + quarantine)" | kept verbatim | — |
+| close_partial: commits the lane's work as-is | kept, now "The partial close commits ..." | `tests/test_handback.py::test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branch` (the work committed, the lane clean) |
+| moves the one claimed spec to the TERMINAL partial/ (nothing re-claims it, so nothing strands) | kept verbatim | same test; `::test_the_closed_spec_leaves_the_ready_frontier` |
+| and writes ONE IMMUTABLE per-close report under docs/handbacks/ naming the claimed outcome, the reason | kept verbatim | `::test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branch` (claimed outcome, reason, tier, keep list in the report) |
+| the commit range | kept verbatim | **new** `::test_the_report_names_the_commit_range_of_the_work_so_far` |
+| and the keep/discard split | kept verbatim | the first test (`keep_commits`); `::test_a_partial_report_silent_about_the_keep_discard_split_refuses` |
+| A close whose claim holds no work item or more than one refuses before it writes any report or moves, commits or changes anything | kept verbatim | `::test_handback_refuses_a_branch_trunk_holds_no_claim_for`, `::test_a_partial_close_of_a_two_spec_claim_refuses_before_any_report` |
+| The report is the close EVENT's identity — immutable so it never moves, unique so a second close is a second document — which is what dissolves the starvation class a mutable dedup proxy re-opens | kept verbatim | `::test_the_report_is_immutable_and_a_refused_close_leaves_no_residue` (the reason rides with it) |
+| A second close is refused rather than overwriting the first | kept verbatim | same test |
+| and any refusal restores the one report the call wrote | kept verbatim | `::test_a_partial_close_restores_the_single_report_after_move_refusal` |
+| the terminal partial/ move alone is the anti-livelock property — the spec never returns to queued/, so the driver cannot claim, hand back and re-claim the same row forever | kept verbatim | `::test_a_close_writes_no_blockref_because_the_folder_is_terminal`, `::test_the_closed_spec_leaves_the_ready_frontier` |
+| quarantine: the failure arm - reverts the product paths to the merge base and keeps the failing diff as a checks-inert .patch under docs/work/handback/ | kept, now "The quarantine is the failure arm: it reverts ..." | `::test_quarantine_reverts_the_product_and_keeps_the_failing_diff`, `::test_quarantine_leaves_the_handback_bookkeeping_alone` |
+| reading `git diff --name-status -z` as three-field RECORDS so a rename cannot revert the wrong path | kept, the command now "git's NUL-separated name-status diff" | `::test_quarantine_reverts_a_rename_and_keeps_the_failing_file` |
+| checking every git return code, and restoring rather than reporting when a revert step fails | kept verbatim | `::test_a_failed_revert_step_refuses_and_restores_rather_than_reporting` |
+| Both leave the branch finished, so integrate.branch_outcomes reads the outcome off the spec's DIRECTORY | kept, now "the merge coordinator's outcome read takes the outcome off the spec's DIRECTORY" | `::test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branch` (finished, outcome partial) |
+| - complete/=merged, cancelled/=cancelled, | kept verbatim | **newly tagged** `tests/test_integrate_admission.py::test_the_outcome_is_read_off_the_folder_the_specs_landed_in` |
+| **any open folder=handback** - | **"partial/=partial; a close into an open folder names no outcome and the merge refuses it"** | same newly tagged test (partial/ partial); **newly tagged** `tests/test_integrate_admission.py::test_a_close_into_an_OPEN_folder_names_no_outcome_at_all` |
+| and every lane ends in a merge | kept verbatim | the close tests (each closed branch is finished and merges) |
+| rationale "Making the outcome the directory leaves no fourth answer and no state file that could hold one; partial work lands in trunk where a future WI can find it instead of on a branch nobody will look at." | kept verbatim | (reason) |
+
+**Row rule 3.** Within SR-144 (as amended for ruling 6): every close is terminal and merges like any other branch; a close into an open folder now names no outcome and is refused, which is the terminal-only contract SR-144 states, so the correction brings the child into line with its parent. TC-138 against LLR-144 (the only row it verifies besides SR-144): each added sentence is a clause of the row; "LOUD when a partial close's terminal spec has no report" now matches SR-144's amended acceptance.
+
+**Tests landed.**
+- `tests/test_handback.py::test_the_report_names_the_commit_range_of_the_work_so_far` (the report's range runs from the branch's merge base with trunk to a commit on the lane); breakage: the report's commit range written empty — red.
+- **newly tagged** TC-138: `tests/test_integrate_admission.py::test_the_outcome_is_read_off_the_folder_the_specs_landed_in`; breakage: partial/ read as the cancelled outcome — red.
+- **newly tagged** TC-138: `tests/test_integrate_admission.py::test_a_close_into_an_OPEN_folder_names_no_outcome_at_all`; breakage: queued/ declares an outcome — red.
+
+**Case amended.** TC-138 `method`: the report's four named fields stated; "R-A exempts partial" now "the terminal Deliverable rule exempts partial" and "the --name-status -z stream" now "git's NUL-separated name-status stream" (rule 1); "LOUD when a terminal spec has no report" now "when a partial close's terminal spec has no report" (SR-144's amended acceptance); a sentence added: "The merge reads each close's outcome off the folder its spec landed in - complete/ merged, cancelled/ cancelled, partial/ partial - and a close into an open folder (queued/, draft/ or deferred/) names no outcome and the merge refuses it." Its `expected` is unchanged; it has no `parameters` cell.
+
+**Considered and kept.** docs/handbacks/, docs/work/handback/, partial/, queued/ and the other folders (the work registry's layout and the report home, as vocabulary); ".patch" (the artefact's file kind); "blockref" in TC-138 (a work-item frontmatter key, as vocabulary); "AcceptanceCriteria" in TC-138's expected (the requirement registry's column name, kept as slice 4 kept TC-045's); "handback" and "bookkeeping" (plain words).
+
+### 13.4 LLR-149: to the code (ruling 4)
+
+**LLR-149** (SR-148; TC-143) — amended: detail, rationale; TC-143 amended: method. **MEANING: acceptance/gate rows surface on an operator-held tier, not "under attended" (a retired acceptance level).**
+
+Tests: `test_dispatch_admission` (smoke, tagged TC-143 whole), `test_dispatch` (slow).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "§A8 admission: the kind x acceptance-level table + the spine barrier" | kept verbatim | — |
+| The dispatcher's one scheduling decision (docs/concurrency-v2.md §A4/§A8), consuming schedule.kind_of - the §A1 classification's enforcement point | kept, now "consuming the scheduler's kind resolution" | **newly tagged** `tests/test_dispatch.py::test_attended_acceptance_row_drains_and_exits_zero_with_the_banner` (the gate row's kind read through the resolution); `tests/test_dispatch_admission.py::test_kind_of_resolves_the_same_kind_classify_keys_its_tables_by`, `::test_kind_of_fails_closed_exactly_where_classify_quarantines` |
+| _kind_action is the ruled §A8 table verbatim per kind x operator-held answer (`agent_common.operator_holds`) | kept, now "The kind-action table ... (the shared operator-hold comparison)" | `::test_the_kind_action_table_is_a8_verbatim`, `::test_no_kind_maps_to_a_batch_arm` |
+| and an operator-held acceptance/gate row SURFACES even under keep_nondependent — that dial answers whether OTHER lanes keep running, never whether the machine may accept | kept, the dial now "the non-dependent continuation dial" | `::test_keep_nondependent_keeps_non_dependent_work_running` |
+| _admission is the barrier as a pure decision: any exclusive-kind frontier row stops new admission (wait) until every lane is back | kept, now "the admission decision is the barrier ..." | `::test_an_exclusive_row_with_a_busy_lane_does_not_admit` |
+| then the first spine row admits alone as one exclusive assignment, and remaining spine rows wait for later exclusive turns | kept verbatim | `::test_lanes_back_in_the_station_the_first_spine_row_admits_alone` |
+| **acceptance/gate rows surface under attended** (drain, exit 0 naming the open-items cards) | **"acceptance/gate rows surface on an operator-held tier"** (drain, exit 0 naming the open-items cards) | `::test_an_operator_held_tier_surfaces_an_acceptance_row_instead_of_dispatching`; the drain and banner: **newly tagged** `tests/test_dispatch.py::test_attended_acceptance_row_drains_and_exits_zero_with_the_banner`, `::test_surface_banner_names_both_sources_and_never_sums_them` |
+| an operator-held acceptance or gate row surfaces even under keep-nondependent, which governs other lanes rather than acceptance and never releases the row's hold | kept verbatim | `::test_keep_nondependent_keeps_non_dependent_work_running` |
+| and a row whose acceptance tier is delegated admits one at a time, exclusive | kept verbatim | `::test_a_loop_held_tier_dispatches_gate_rows_exclusive` |
+| _lane_count resolves the lanes dial CLI > AGENT_LANES > stack.ini [agent-loop] > 1 | kept, now "the lane count resolves the lanes dial command line > the lanes environment variable > docs/stack.ini [agent-loop] > 1" | `::test_lanes_ladder_cli_over_env_over_stack_ini`, `::test_lanes_malformed_or_sub_one_values_fall_to_serial` |
+| (absent key = 1; | kept verbatim | `::test_lanes_absent_key_means_one` |
+| the template seeds 2) | kept verbatim | **new** `tests/test_dispatch_admission.py::test_the_template_seeds_two_lanes` |
+| gap_census is the empty-frontier ladder's rung-1 seam - unverified in-scope SRs, orphan rows and draft SNs from trace.analyze | kept, now "the gap census ... from the traceability analysis" | `::test_gap_census_names_the_three_gap_classes_mechanically`, `::test_gap_census_is_empty_on_a_repo_with_no_registries` |
+| handed to the intake mint helper (docs/concurrency-v2.md §A5.2), never minted in the lane | kept verbatim | **newly tagged** `tests/test_dispatch.py::test_empty_frontier_rung_one_mints_gap_rows_then_drives_them`, `::test_the_census_mint_refusal_stops_the_run_loudly` |
+| rationale "The §A4.1 authority flip: admission replaced the claim rung's deleted safety_class refusal, so the policy must live at ONE decision point and be driven as a pure function." | kept, "safety_class" now "safety-class" | (reason); the pure decision is driven by every table test above |
+
+**Row rule 3.** Within SR-148: operator holds apply only from the declared acceptance level and nothing is admitted past an operator-held stop; the surface arm keyed on "operator-held" is that rule, so the correction states the parent's own term where the retired level name stood. TC-143 against LLR-149 (its one row): every added sentence is a clause of the row; the retired level names are gone from the case as from the row.
+
+**Tests landed.**
+- `tests/test_dispatch_admission.py::test_the_template_seeds_two_lanes` (smoke; the shipped stack profile's lanes dial is 2); breakage: the template seeds 3 — red.
+- **newly tagged** TC-143 (the module is tagged TC-137, TC-144, TC-148; each test now also carries "Implements: TC-143"):
+  - `tests/test_dispatch.py::test_attended_acceptance_row_drains_and_exits_zero_with_the_banner`; breakage: the frontier's kinds not read through the kind resolution (every row "ordinary") — red (the acceptance row dispatched).
+  - `::test_surface_banner_names_both_sources_and_never_sums_them`; breakage: the banner's mixed arm dropped — red.
+  - `::test_empty_frontier_rung_one_mints_gap_rows_then_drives_them`; breakage: the census not handed to the intake mint — red.
+  - `::test_the_census_mint_refusal_stops_the_run_loudly`; breakage: the mint's refusal not said — red.
+- The ruled clause's existing driver, `tests/test_dispatch_admission.py::test_an_operator_held_tier_surfaces_an_acceptance_row_instead_of_dispatching`; breakage: an operator-held tier dispatches acceptance/gate rows exclusive — red.
+
+**Case amended.** TC-143 `method`: the retired levels ("attended surfaces ..., single-approve keeps ..., autonomous dispatches ...") now "an operator-held tier surfaces acceptance/gate rows, and under keep-nondependent keeps non-dependent work running while the held acceptance/gate rows drain and surface at its close without releasing their hold; a loop-held tier dispatches them exclusive one at a time"; "CLI > AGENT_LANES > stack.ini" now "the command line > the lanes environment variable > docs/stack.ini", with "the shipped stack profile seeds 2" added; `gap_census`, `kind_of`, `classify` and "[]" now "the gap census", "the kind resolution", "the classifier" and "empty" (rule 1); and the loop's sentence added: "Run the dispatch loop on real repositories: an operator-held acceptance row with ordinary work behind it drains and exits 0 with a banner naming the queued row and the open-items cards, dispatching nothing, its kind read through the kind resolution; the banner names cards and queued rows separately and never sums them; an empty frontier hands its census to the intake mint, whose gap rows the loop then drives, and a mint refusal stops the run loudly." Its `expected` is unchanged; it has no `parameters` cell.
+
+**Considered and kept.** docs/concurrency-v2.md and §A1/§A4/§A5.2/§A8 (the ruled design document and its sections, cited as accepted); docs/stack.ini (a boundary file, admitted in a design row and a case); "keep-nondependent" (the dial's own name, hyphenated); "AcceptanceCriteria" in TC-143's expected (the column name); "authority" (a plain word in the rationale).
+
+### 13.5 LLR-153: to the code (ruling 5)
+
+**LLR-153** (SR-174, SR-228; TC-147) — amended: detail; TC-147 amended: method. **MEANING: trigger (b) is an early close in the landing (partial or cancelled), keyed off the close's own immutable report, no longer "a merged spec carrying ## Handback"; its outcome list loses the retired re-queue and reads "draft a successor"; a complete close is spot-checked at the declared rate; the report-less arms are pointed to LLR-161.** Everything else is rule 1 only (eight code names).
+
+Tests: `test_intake` and `test_intake_held_act` (slow; both tag TC-147 whole); newly tagged TC-147: two in `test_id_watermark` (smoke), one in `test_integrate_admission` (slow).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The unified trunk-side intake mint + the context block + the acceptance-level arms" | kept verbatim | — |
+| The mint invariant: a WI id is created only by a trunk commit or this helper - lanes never mint | kept verbatim | **newly tagged** `tests/test_integrate_admission.py::test_a_branch_that_mints_a_foreign_id_is_refused_at_the_merge_slot` |
+| next_wi_id counts from max(the docs/id-watermark mark, the sweep of every spec FILENAME under docs/work/ and docs/archive/work/, active/<branch>/ included) + 1 | kept, "next_wi_id" now "The next id" | `test_the_id_is_max_plus_one_over_every_status_directory`; the archive root: the sweep test at `test_intake.py` "the mint sweeps both roots" |
+| - never max(live) alone, so an id freed by a deleted spec is never re-issued - | kept verbatim | **newly tagged** `tests/test_id_watermark.py::test_the_mint_does_not_reissue_a_deleted_id` |
+| and trace.read_watermark's refusal on an absent or malformed mark is deliberately NOT caught: a mint with no record of what has been allocated must not proceed on a guess (TC-158, IF-101) | kept, now "the watermark reader's refusal" | **newly tagged** `tests/test_id_watermark.py::test_the_mint_refuses_when_the_mark_is_missing` |
+| Four triggers, serial by construction | kept verbatim | (frame) |
+| (a) the accepted/routed-cell diff on the merged commit via check_trajectory.staged_spine_amendments, whose walk covers the SR, LLR, TC, SN, DA and SUR tiers -> one adjudication row listing each changed row/cell/before-after (routed traced cells: SR SN-Refs and Boundary-Refs, LLR SR-Refs and TC Verifies per the declared cell split) | kept, now "via the staged spine-amendment walk, which covers" | `test_a_accepted_cell_diff_mints_one_adjudication_row`, `test_a_routed_traced_repoint_mints_and_a_silent_traced_edit_does_not`, `test_an_amended_accepted_need_mints_one_amendment_row`, `test_amended_accepted_assumption_and_surrogate_mint_one_row` |
+| **(b) a merged spec carrying ## Handback -> the disposition row (outcomes cancel / defer / re-queue with drafted follow-up / surface an open item;** | **"(b) an early close in the landing (a partial or cancelled outcome), keyed off the close's own immutable report -> the disposition row (outcomes cancel / defer / draft a successor / surface an open item - re-queue is retired;"** | `test_a_merged_handback_mints_the_disposition_row` (the four outcomes in the title, "re-queue" absent, the title keyed on the report path), `test_a_second_intake_for_the_same_handback_is_deduped`, `test_a_second_close_of_the_same_row_mints_a_second_disposition`, `test_a_merged_handback_mints_from_the_archive_home_too` |
+| NEVER minted for an adjudication row - no recursion, and handback.hand_back refuses the act itself) | kept, "handback.hand_back refuses the act itself" now "the hand-back act refuses itself" | `test_a_handed_back_adjudication_row_mints_no_second_disposition` |
+| **(new) while a complete close is spot-checked at the declared rate (the report-less arms are LLR-161's)** | **added, to the code** | the sweep tests that assert the spot-check of the sampled close (`test_intake.py`, "spot-check the clean close of WI-008") and its absence for an unsampled id (WI-007); the report-less arms are driven under LLR-161's case |
+| (c) the dispatcher's gap census -> concrete gap-closure rows, deduped against every existing row | kept verbatim | `test_the_census_mints_gap_rows_and_dedupes_on_rerun` |
+| (d) a recorded verdict in the merged range whose latest amendment ruling on a row is MEANING ... in the mint's one commit | kept verbatim (B6's label "(d)" untouched) | `test_intake_held_act.py` (whole) |
+| The command re-accepts every row it names and never names a verdict, the act being the operator's, and the item's option (a) directs ... | kept verbatim | `test_intake_held_act.py` (the minted command run through the real act; the widened act of option (a)) |
+| Every other non-refusing state writes nothing, and a row left over ... stays on the amendment row | kept verbatim | `test_intake_held_act.py` (CLARITY, released, equal to the copy, unrecorded verdict, off its bound text) |
+| Where a landing owes an open item ... and the open-items registry is not the TOML carrier, the mint refuses by naming the carrier, writes nothing ... and the merge stands; recovery is converting the carrier and then sweeping the range | kept verbatim | `test_the_oi_mint_refuses_on_a_non_toml_registry`; `test_intake_held_act.py` (non-TOML arm) |
+| A row sat more than once reads at its latest recorded verdict in the range. A replay mints no second item | kept verbatim | `test_intake_held_act.py` |
+| Drafts-not-mints: a merged adjudication row's ## Dispositions fenced-toml drafts mint at ITS merge, validated loudly | kept verbatim | `test_a_merged_adjudication_rows_dispositions_are_minted_at_its_merge`, `test_a_malformed_disposition_block_refuses_and_mints_nothing`, `test_a_draft_declaring_the_adjudication_kind_is_refused` |
+| a draft carrying an [open_item] table also mints a pending open item ... reads blocked until the ruling, and a draft with no SpecRef gets the item's own registry record as its SpecRef | kept verbatim | `test_the_close_mints_a_pending_oi_that_gates_the_successor`, `test_the_minted_open_item_carries_the_adjudicators_brief_verbatim` |
+| Tier signals are measurable (rows touched, gate delta, handback reason class) | kept verbatim | `test_a_merged_handback_mints_the_disposition_row` (the report's typed tier routes strong) |
+| context_block renders the registry joins (cancelled precedent WITH REASONS first, the pending OIs ..., the LLR/TC code map ... or the word unplaced, the CMP knowledge packs and IF seams ..., precedent reviews) - advisory-never-gating, three consumers; an open item's wi_refs joins nothing | kept, "context_block" now "The context block" | `test_the_context_block_renders_from_real_joins_in_failure_cost_order`, `test_the_context_block_is_advisory_never_gating`, `test_minted_rows_carry_the_context_block` |
+| flip_verified resolves the hold from the acceptance dial: held prints a recommendation and writes nothing; released requests the flip, but _apply_flips skips an already Accepted row and refuses every other Status by name, so it writes nothing; an unreadable dial or stage reads as held | kept, now "The verified-flip step", "the flip writer" | `test_under_attended_adjudication_recommends_and_never_flips`, `test_below_the_operator_dial_a_NON_FLIPPABLE_row_is_NAMED_not_skipped`, `test_a_row_already_at_the_written_value_is_the_ONE_silent_skip`, `test_an_unreadable_dial_or_stage_fails_toward_recommend` |
+| adjudication_action(operator_held, verdict) returns flip when released, reaccept when held with a CLARITY verdict, and recommend otherwise | kept, now "The adjudication-action policy, given whether the operator holds the rung and the verdict, returns ..." | the policy assertions in `test_intake.py` (flip, reaccept, recommend) |
+| The mint commit mirrors the claim's bookkeeping shape; every derived title is deterministic, so the sweep CLI re-run is idempotent | kept verbatim | `test_a_range_sweep_run_twice_mints_nothing_the_second_time`, `test_the_amendment_mint_is_idempotent_across_a_rerun` |
+| An adopts-only disposition block allocates no id; a standing row found by exact title whose lineage differs refuses the mint before any write, while one on the draft's own lineage stands; and every replay re-points to the full successor set | kept verbatim | the lineage and replay tests TC-147's evidence names |
+| Trigger (a) excludes only records the merged range already settled under LLR-364 and the rows the operator row carries | kept verbatim | `test_intake_held_act.py` (rows the operator row carries leave the amendment row); the settled filter: LLR-364's tests in the same module |
+| rationale | unchanged | (reason) |
+
+**Row rule 3.** Within SR-174: work items allocated on trunk alone, from the recorded mark, never re-issued, a lane's own mint refused; trigger (b)'s new key is the same allocation rule applied to one more event. Within SR-228: the adjudication-action policy re-accepts on a held rung only with a CLARITY verdict, unchanged. **TC-147 against every row it verifies:** LLR-153 (each added sentence is one of its clauses); LLR-364 (the settled filter: nothing added touches it); SR-148, SR-178, IF-091, IF-224 (nothing added names their contracts); SR-174 (the foreign-id refusal and the mark are its acceptance: "allocation counts from the recorded high-water mark", "an identity freed by deleting its record is not re-issued").
+
+**Tests landed.** No new function: three existing tests newly tagged TC-147.
+- `test_the_mint_does_not_reissue_a_deleted_id` (`test_id_watermark`, smoke); breakage: the next id counted from the live ids instead of the mark — red.
+- `test_the_mint_refuses_when_the_mark_is_missing` (`test_id_watermark`, smoke); breakage: the same — red (no refusal).
+- `test_a_branch_that_mints_a_foreign_id_is_refused_at_the_merge_slot` (`test_integrate_admission`, slow); breakage: the slot's mint rung admitting a foreign added spec — red.
+
+**Case amended.** TC-147 `method`: `adjudication_action` and the frontmatter key `checks_stage` scrubbed; "a merged handback" now "a merged early close", with its outcome list (no re-queue) and the clean-close spot-check stated; the foreign-id refusal, the mark-based next id and the no-mark refusal stated (the newly tagged tests assert them). Every cell scanned: the unedited `expected` keeps "AcceptanceCriteria" (the cell's name).
+
+**WI-1018 B6.** Not closed. B6 is "LLR-153 labels its new trigger (d) where its module says (f)" (WI-1017's Deliverable, case B6): the row still lists the held-MEANING trigger as "(d)", while the module's docstring letters it "(f)" and gives "(d)" to drafts-not-mints, which the row states unlettered. What is left of B6 is exactly that label: the row's "(d)" on the held-act trigger. This ruling corrected trigger (b) only.
+
+**Considered and kept.** docs/id-watermark, docs/work/, docs/archive/work/, active/<branch>/ (paths); SN-Refs, Boundary-Refs, SR-Refs, Verifies, SpecRef (registry cells); `[open_item]` and `wi_refs` (the draft table's and the open-items registry's names); "## Dispositions", "## Context" (spec sections); planmode=dual in TC-147 (a frontmatter key and value); "bookkeeping", "census", "handback", "pending", "registry" (English; the scan reads them as module stems).
+
+### 13.6 LLR-161 and SR-144: to the code (ruling 6)
+
+**LLR-161** (SR-144; TC-156, TC-331) — amended: detail, rationale; TC-156 amended: method. **SR-144** — amended: acceptance_criteria (its requirement untouched). **MEANING: a partial close's terminal spec with no report is loud; a cancelled close with no report mints its one disposition titled on its terminal spec path; the report-path title key applies to a reported close.** SN-027 (SR-144's one need) says nothing on reports or dispositions; no need was found that says otherwise.
+
+Tests: `test_handback` and `test_intake` (both slow, each tagged TC-156 whole).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The close ritual and the disposition it owes" | kept verbatim | — |
+| `close_partial` writes the report FIRST (it is the event's identity) | kept, now "The partial close writes ..." | `tests/test_handback.py::test_a_partial_close_restores_the_single_report_after_move_refusal` (the report is on disk when the move fails) |
+| refuses when one already exists | kept verbatim | `::test_the_report_is_immutable_and_a_refused_close_leaves_no_residue` |
+| and restores the one report it wrote on any refusal, so a refused close leaves no report behind | kept verbatim | `::test_a_partial_close_restores_the_single_report_after_move_refusal` |
+| **`intake._close_drafts` titles the disposition on the report PATH and nothing else** | **"The disposition sweep titles a reported close's disposition on the report PATH and nothing else"** | `tests/test_intake.py::test_a_merged_handback_mints_the_disposition_row`, `::test_a_second_close_of_the_same_row_mints_a_second_disposition` |
+| **and says so LOUDLY when a terminal spec has no report rather than minting zero rows quietly** | **"and says so LOUDLY when a partial close's terminal spec has no report rather than minting zero rows quietly"** | `tests/test_handback.py::test_a_terminal_spec_with_no_close_report_is_LOUD` (nothing minted); **new** `::test_a_partial_spec_with_no_report_says_so_on_the_error_stream` (the line names the row and the missing report) |
+| — | **added: "a cancelled close with no report mints its one disposition titled on its terminal spec path, so no terminal spec is left silently undisposed"** | **new** `tests/test_handback.py::test_a_cancelled_close_with_no_report_mints_one_disposition_on_its_spec_path` |
+| Every partial and cancelled close earns exactly one disposition row — a re-sweep mints none | kept verbatim | `tests/test_intake.py::test_a_merged_handback_mints_the_disposition_row` (one row), `::test_a_second_intake_for_the_same_handback_is_deduped`, `::test_a_range_sweep_run_twice_mints_nothing_the_second_time`; the new cancelled test (exactly one) |
+| a genuinely second close is a second report and so a second row | kept verbatim | `tests/test_intake.py::test_a_second_close_of_the_same_row_mints_a_second_disposition` |
+| and a disposition row never mints a disposition for itself (refused at both ends) | kept verbatim | `tests/test_handback.py::test_a_disposition_rows_own_handback_is_refused_structurally`, `tests/test_intake.py::test_a_handed_back_adjudication_row_mints_no_second_disposition` |
+| a complete close is spot-checked at the declared rate rather than gated | kept verbatim | `tests/test_intake.py::test_merged_needs_a_real_range_and_the_lane_branch`, `::test_a_sweep_after_a_hand_merge_runs_the_merge_checkpoint` (every Nth id) |
+| continuing partial work drafts a successor carrying explicit lineage that survives the id change, never re-opening a terminal row | kept verbatim | `tests/test_intake.py::test_a_drafted_successor_keeps_its_supersedes_lineage_at_the_mint` |
+| A disposition that owes a successor drafts one or adopts an already-filed one that supersedes the disposed row | kept verbatim | `tests/test_handback.py::test_an_adoption_of_a_superseding_row_closes_and_writes_the_record`, `::test_a_drafted_successor_beside_an_adoption_still_mints`, `::test_the_refusal_invariant_stops_a_disposition_with_no_successor` |
+| rationale "The path is the only token in the event's identity that cannot move. Folding the report's `claimed_outcome` in as well was rejected: ..." | kept, the backticked field now "the report's claimed outcome" | (reason) |
+
+**SR-144's acceptance.** "a terminal spec with no report is LOUD rather than silently un-disposed" now reads "a partial close's terminal spec with no report is LOUD, and a cancelled close with no report mints its one disposition titled on its terminal spec path, so no terminal spec is left silently un-disposed"; every other clause unchanged.
+
+**Row rule 3.** LLR-161 within SR-144 (as amended): the row now states the parent's split exactly (partial loud, cancelled disposed on its spec path), and its remaining clauses are the parent's refusals and the record's identity. SR-144 within SN-027: the need asks for parallel work whose failures leave a clean, reviewable state; a disposition for every early close is that, and nothing in SN-027 speaks to which closes carry a report. SR-144's other children: LLR-144 (amended, ruling 3, the folders), LLR-167 (already states "its report-less cancellation ... rows declare none" for the disposition brief, agreeing), LLR-182 and LLR-189 (the vocabulary and the report's shape, untouched by this clause): none contradicts the amended acceptance. TC-156 against LLR-161 (and SR-144, SR-148): the amended sentence is the row's clause and SR-144's acceptance. TC-331 is not amended (no LLR-161 clause it states moved), so it does not go before the sitting; TC-138 (LLR-144's) now says "a partial close's terminal spec", in line with the amended acceptance.
+
+**Tests landed.**
+- `tests/test_handback.py::test_a_partial_spec_with_no_report_says_so_on_the_error_stream` (the sweep mints nothing and names the row and "NO per-close report exists" on the error stream); breakage: the missing-report line printed on the output stream — red.
+- `tests/test_handback.py::test_a_cancelled_close_with_no_report_mints_one_disposition_on_its_spec_path` (one disposition, titled "the cancellation recorded at docs/work/cancelled/WI-401-widget.md", and no missing-report line); breakage: the report-less cancelled arm removed — red (nothing minted).
+
+**Case amended.** TC-156 `method`: "a terminal spec with no report is loud" now "a partial close's terminal spec with no report is loud on the error stream and mints nothing, a cancelled close with no report mints its one disposition titled on its terminal spec path". Its `expected` unchanged (it cites "SR-144 AcceptanceCriteria", the column name); no `parameters` cell. Every cell scanned: no code name.
+
+**Considered and kept.** "LOUD", "PATH" (the accepted emphasis); "AcceptanceCriteria" in TC-156's expected (the column name); the SR cell scanned as a requirement row (no file, no code token).
+
+### 13.7 LLR-164: option (a), the clause narrowed to what the declaration does (ruling 7)
+
+**LLR-164** (SR-146; TC-192) — amended: detail, rationale; TC-192 amended: method. **MEANING: "so the trunk lane owns it and a work branch never commits it" becomes what the declaration does: the catalogue's freshness step holds it on every branch and does not stand down on a claimed work branch, so a branch that edits a template or a composed fragment commits the regenerated catalogue.** The trunk-only enforcement the accepted text promised is not built (the step is not in the trunk-only set, and no rung refuses a branch commit of the file); the coordinator's ruling cuts that unmet obligation rather than building it (F-5's LLR-124 precedent), for the record's found-not-fixed.
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The generated prompt catalogue and its freshness gate" | kept verbatim | — |
+| `render` is PURE — it takes no arguments | kept, "`render`" now "The catalogue render" | **new** `test_the_catalogue_render_takes_nothing_and_reads_only_its_two_sources` (the signature is empty) |
+| and reads only the shipped templates and composed fragments | kept verbatim | same **new** test (with both row readers stubbed, the tables are exactly their rows) |
+| so `--check` and the write path cannot disagree about what "current" means | kept, "`--check`" now "the freshness check" | (reason) |
+| The catalogue carries template rows | kept verbatim | `test_the_catalogue_lists_every_shipped_prompt_with_its_digest` |
+| and a Composed fragments table with each fragment's file, digest and filled slot | kept verbatim | **new** `test_the_fragments_table_lists_each_fragments_file_digest_and_slot` |
+| a `PromptError` from either source fails generation before any write and fails `--check`, leaving the previous catalogue in place and the gate failing | kept, now "a prompt-render refusal ... fails the freshness check ..." | fragments: `test_an_unreadable_home_fails_generation_and_the_check`; templates: **new** `test_an_unreadable_template_fails_generation_and_the_check` |
+| `--check` compares on NORMALIZED line endings ... a CRLF checkout is not a stale catalogue | kept, "`--check`" now "The freshness check" | **new** `test_a_crlf_checkout_of_the_catalogue_is_not_stale`; the digest half `test_a_template_edit_moves_its_digest_and_so_the_catalogue`, `test_a_line_ending_difference_in_the_home_is_not_an_edit` |
+| The file is declared in `docs/stack.ini [generated]` as kind `promptcatalog` | kept (backticks dropped) | **new** `test_the_catalogue_is_declared_generated_and_held_fresh_on_a_work_branch` (the stack profile's row and its kind) |
+| **so the trunk lane owns it and a work branch never commits it** | **"and its freshness step holds it on every branch: unlike the trunk-only artifacts, the step does not stand down on a claimed work branch, so a branch that edits a template or a composed fragment commits the regenerated catalogue to pass its own commit floor"** | same **new** test (on a claimed work branch the catalogue's step is not skipped, while a trunk-only step is); `tests/test_generated_freshness_wiring.py::test_prompt_catalog_step_reds_when_a_template_changes` and `::..._when_the_composed_question_home_changes` (the commit-floor step fails on the edited source and passes once the catalogue is regenerated) |
+| rationale "A generated artifact nobody re-generates is a document that lies ..." | kept verbatim | (reason) |
+| rationale "Same contract `gen_arch_map --check` and `gen_skills_index --check` hold." | kept, now "Same contract the architecture map's and the skills index's freshness checks hold." | (reason) |
+
+**Row rule 3.** Within SR-146 ("listed by digest in a freshness-gated generated catalogue"; "`--check` fails when stale; a line-ending difference is not a digest change"): the narrowed clause states how the catalogue's freshness gate applies on a work branch, which the parent leaves to design; it neither exceeds nor contradicts it. TC-192 against LLR-164: every sentence is one of its clauses. TC-192 against LLR-162 (outside the slice): LLR-162's clauses its tests assert are kept (every shipped key and digest in the catalogue, the fragments listed with file, slot and digest, a fragment absent, undecodable or empty refusing generation); nothing contradicts it. TC-192 against SR-146: within its acceptance.
+
+**Tests landed** (all in `tests/test_routing_and_prompts.py`, smoke, after the unreadable-home test, each tagged TC-192; the module is tagged TC-157 whole; each drives the module-level catalogue object, the one the copy fixture patches):
+- `test_the_catalogue_render_takes_nothing_and_reads_only_its_two_sources`. Breakages: the render takes a parameter — red; a third row source — red.
+- `test_the_fragments_table_lists_each_fragments_file_digest_and_slot`. Breakage: the fragments table drops the filled slot — red.
+- `test_an_unreadable_template_fails_generation_and_the_check`. Breakage: an undecodable template digested instead of refused — red.
+- `test_a_crlf_checkout_of_the_catalogue_is_not_stale`. Breakage: the check reads the catalogue's raw bytes and compares raw line endings — red. (The text read folds line endings before the explicit fold, so dropping either alone stays green; the breakage is one replace of the read and the compare together.)
+- `test_the_catalogue_is_declared_generated_and_held_fresh_on_a_work_branch`. Breakages: the catalogue declared under another kind — red; the catalogue's step added to the trunk-only set (it then stands down on a claimed branch) — red.
+
+**Case amended.** TC-192 `method`, rewritten whole in contract terms: its test names, module names, function names (`gen_prompt_catalog.render`, `prompts.KIT_PROMPTS`, `prompts.catalog_rows()`, `catalog.main`), the flag and the step script removed; the clauses the new tests drive stated; "six declared slots" now "its declared slots" (the act brief carries seven since `scripts` joined; the test asserts the set). `expected` ("Satisfies the acceptance folded into LLR-164 (parent SR-146)") unchanged. TC-192 has no `parameters` cell.
+
+**Considered and kept.** docs/stack.ini, [generated], promptcatalog (a boundary file named at the design tier, its section and the row's kind as the profile writes it); "Composed fragments" (the catalogue's table heading); NORMALIZED, PURE, CRLF (emphasis and the line-ending name).
+
+**For the builder (found, not fixed).** The trunk-only enforcement of the catalogue is not built: the `prompt-catalog` step is not among the steps that stand down on a claimed branch, and no rung refuses a lane commit of the catalogue; lanes commit it (this branch's `1f85514c8`, WI-1024's `d40bccd97`). The ruling cuts the clause to what the code does rather than building the enforcement.
+
+### 13.8 LLR-182 and LLR-189: to the code (ruling 8)
+
+**LLR-182** (SR-144; TC-177) — amended: detail, rationale; TC-177 amended: method. **MEANING: the module imports nothing outside the standard library and its own package (not "nothing").**
+
+Tests: `test_kitlib_station` (smoke; each test tags its own case), `test_import_layers` (smoke).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The lane-close terminal-outcome vocabulary, one home below its readers" | kept verbatim | — |
+| The three terminal states a lane can close into, as a str-subclassing enum (Outcome) | kept, now "as a closed enumeration whose members are strings" | **newly tagged** `tests/test_kitlib_station.py::test_the_outcomes_are_strings_so_no_caller_had_to_move` |
+| the declaring docs/work/ status directory each one is named by (OUTCOME_DIRS, immutable) | kept, now "(the outcome-directory table, immutable)" | **newly tagged** `::test_the_table_is_immutable_and_holds_only_terminal_states`; `::test_outcome_of_names_one_outcome_or_none` |
+| the Checks-Passed: trailer label the station render draws | kept verbatim | **new** `::test_the_station_render_draws_the_passed_checks_label` |
+| and outcome_of, which answers which SINGLE outcome a set of status directories names and answers None for BOTH ways the set fails to name one - naming no declared directory, and naming two | kept, now "the single-outcome decision ... answers no outcome for BOTH ways ..." | `::test_outcome_of_names_one_outcome_or_none` |
+| Reading a branch tree stays in the merge coordinator, which is where the effect belongs | kept verbatim | **new** `::test_the_module_imports_nothing_outside_the_standard_library_and_its_package` (no script, no git in the module); the decision run on strings alone |
+| **this module holds only the decision, so it imports nothing** | **"so it imports nothing outside the standard library and its own package"** | same **new** test |
+| and is exercisable without a repository | kept verbatim | `::test_outcome_of_names_one_outcome_or_none` (no repository) |
+| The merge coordinator re-exports OUTCOME_DIRS and CHECKS_PASSED under their former names, so no caller had to move to gain the type | kept, now "re-exports the outcome-directory table and the passed-checks label" | **newly tagged** `::test_the_merge_coordinator_still_exports_the_former_names` |
+| rationale: a vocabulary several layers read sits below them; the old home made the dashboard import a mutation coordinator, an edge of the strongly connected component; moving it down cut the edge and removed two modules from the cycle | kept verbatim | (reason); `tests/test_import_layers.py::test_a_view_never_imports_a_lifecycle_service`, `::test_the_graph_sees_imports_inside_function_bodies`, `::test_no_new_import_cycle` (TC-177's evidence) |
+| rationale: the component tag is single deliberately | kept verbatim | **new** `::test_the_vocabulary_has_one_cross_component_reader_through_its_seam` |
+| rationale: "the tag STAYS `CMP-008`, unmoved and NOT added to the declared shared-kernel surface" | kept, the backticks dropped | same **new** test |
+| rationale: "Unlike config/git/registry/ladder/stage, this module has exactly one real cross-component consumer - scripts/traj_panels reading the render leaf's own vocabulary - and that single edge was already given its own declared, policed seam (IF-093)" | kept, now "Unlike the shared configuration, git, registry, ladder and stage helpers, ... - the dashboard's panel render reading ..." | same **new** test |
+| rationale: folding it into the kernel declaration would silence an edge | kept verbatim | (reason) |
+
+**Row rule 3.** Within SR-144: the vocabulary of the terminal outcomes every close is named by; the import correction concerns the module's dependencies, below the parent. TC-177 against LLR-182 (its one row): each added sentence is a clause of the row (detail or rationale).
+
+**Tests landed** (all in `tests/test_kitlib_station.py`, smoke).
+- `test_the_station_render_draws_the_passed_checks_label`; breakage: the render draws a literal label instead of the vocabulary's — red.
+- `test_the_module_imports_nothing_outside_the_standard_library_and_its_package` (TC-177, TC-184); breakage: the vocabulary imports a script (the scheduler) — red.
+- `test_the_vocabulary_has_one_cross_component_reader_through_its_seam`; breakages: the vocabulary's tag moved to CMP-006 — red; a second CMP-009 module imports the vocabulary — red.
+- **newly tagged** TC-177: `test_the_outcomes_are_strings_so_no_caller_had_to_move` (breakage: the outcomes a plain enumeration — red), `test_the_table_is_immutable_and_holds_only_terminal_states` (breakage: the table a mutable dict — red), `test_the_merge_coordinator_still_exports_the_former_names` (breakage: the merge coordinator stops re-exporting the table — red).
+
+**Case amended.** TC-177 `method`: `outcome_of` now "the single-outcome decision" (rule 1), and a sentence added: "The outcomes are a closed enumeration whose members are strings; the directory table is immutable and holds only the three terminal folders; the station render draws the vocabulary's own passed-checks label; the merge coordinator re-exports the table and the label as the vocabulary's own objects; the module imports nothing outside the standard library and its own package; its component tag is single and off the declared shared-kernel surface, and its one reader outside that component is the station render, across IF-093." Its `expected` names no code; no `parameters` cell.
+
+**Considered and kept.** "Checks-Passed:" (the trailer's own text, not a code name); docs/work/ (the registry layout); CMP-008, IF-093 (row ids); "registry", "station" (plain words). The station-vocabulary test module tagged TC-184 whole, so its TC-177 tests also counted for TC-184, which states the report half only (review lesson (e)); the builder removed the module's whole tag, each test now naming its own case, and TC-184's evidence names its four tests by node.
+
+**LLR-189** (SR-144; TC-184) — amended: detail; TC-184 amended: method. **MEANING: the frontmatter parse calls the package's own TOML reader (not "the TOML reader directly").**
+
+Tests: `test_kitlib_station` (smoke; its TC-184 tests by node), `test_handback` (slow; tagged TC-184 whole), `test_import_layers` (smoke).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The per-close report's shape, one home below the module that writes it and the one that refuses on it" | kept verbatim | — |
+| The decision half of the immutable per-close record ..., sited beside the outcome vocabulary it belongs to | kept verbatim | **new** `tests/test_kitlib_station.py::test_the_report_shape_lives_with_the_vocabulary_and_the_writer_re_exports_it` |
+| report_path is the event identity - the work item and the branch, a pair that cannot close twice | kept, now "The report path is ..." | same **new** test (the path is the work item and the branch, and differs per branch); `tests/test_handback.py::test_the_report_is_immutable_and_a_refused_close_leaves_no_residue` |
+| and it is what lets a disposition dedupe on positive provenance instead of reconstructing the event | kept verbatim | (reason); `tests/test_handback.py` disposition tests |
+| render_report writes TOML frontmatter carrying every field anything downstream keys off, typed rather than prose, so a review tier is read from a field and never from a substring of a reason | kept, now "The report renderer writes ..." | `tests/test_handback.py::test_the_partial_close_lands_terminal_with_its_report_and_finishes_the_branch` (typed fields, the tier read back) |
+| read_report parses the first frontmatter fence and answers None for all three ways it fails - no fence, unparseable, not a mapping - because every caller refuses on any of them | kept, now "The report reader ... answers nothing for ..." | **new** `tests/test_kitlib_station.py::test_the_report_reader_answers_none_for_each_way_it_fails` |
+| report_refusal is the merge slot's rung: a close claiming an outcome outside the declared set is refused | kept, now "The report refusal is the merge slot's rung" | **new** `::test_a_report_claiming_an_outcome_outside_the_declared_set_is_refused` |
+| and a partial close silent about the keep and discard split is refused by name, since ... a hand cleanup | kept verbatim | `tests/test_handback.py::test_a_partial_report_silent_about_the_keep_discard_split_refuses` |
+| WHAT STAYED WHERE THE EFFECT IS: writing the report, moving the specs and reverting a quarantined diff are worktree and git effects and remain in the module that performs them | kept verbatim | the close and quarantine tests in `tests/test_handback.py` |
+| which re-exports every name above so no caller moved | kept verbatim | the first **new** test (each of the four names in the writer is the vocabulary module's own) |
+| Stdlib only, like every module of this package | kept verbatim | **new** `tests/test_kitlib_station.py::test_the_module_imports_nothing_outside_the_standard_library_and_its_package` |
+| **which is why the frontmatter parse calls the TOML reader directly instead of the shared script helper** | **"calls the package's own TOML reader instead of the shared script helper"** | the reader test (a stand-in for the package's reader is what the parse returns) |
+| rationale (four sentences: the split across two modules, the back edge the merge coordinator's deferred import made, moving the shape down cut it, decision versus effect) | kept verbatim | (reason); **newly tagged** `tests/test_import_layers.py::test_a_lifecycle_edge_never_points_up` (the merge coordinator imports no closing module), `::test_no_new_import_cycle`, `::test_the_graph_sees_imports_inside_function_bodies` |
+
+**Row rule 3.** Within SR-144: the record's shape, the refusal of an outcome outside the declared set and of a silent split; the reader correction concerns where the parse goes, below the parent. TC-184 against LLR-189 (its one row): each added sentence is a clause of the row.
+
+**Tests landed** (in `tests/test_kitlib_station.py`, smoke).
+- `test_the_report_shape_lives_with_the_vocabulary_and_the_writer_re_exports_it`; breakages: the writer wraps the report path instead of re-exporting it — red; the path drops the branch — red.
+- `test_the_report_reader_answers_none_for_each_way_it_fails` (no fence, an unparseable fence, a non-table parse; a stand-in package reader's answer is returned); breakages: the not-a-mapping arm removed — red; the parse calls the TOML library directly — red (the unparseable fence raises instead of answering None).
+- `test_a_report_claiming_an_outcome_outside_the_declared_set_is_refused`; breakage: the claimed-outcome check skipped — red.
+- `test_the_module_imports_nothing_outside_the_standard_library_and_its_package` (shared with LLR-182); breakage: the vocabulary imports a script — red.
+- **newly tagged** TC-184: `tests/test_import_layers.py::test_a_lifecycle_edge_never_points_up`; breakage: the merge coordinator imports the closing module — red.
+
+**Case amended.** TC-184 `method`: added after the round trip: "the report's path is the work item and the branch, and each name the writer exports is the vocabulary module's own; the reader answers None for no fence, an unparseable fence and a parse that is not a table, the parse going through the package's own TOML reader, and the module imports nothing outside the standard library and its own package". Its other text names no code ("the merge coordinator no longer imports the closing module at all" is now driven by the newly tagged lifecycle test); `expected` names no code; no `parameters` cell.
+
+**Considered and kept.** "TOML" (the format); docs/handbacks/ (the report home, in the test only); "provenance" (a plain word).
+
+### 13.9 LLR-188: to the code (ruling 9)
+
+**LLR-188** (SR-148; TC-183) — amended: detail; TC-183 amended: method. **MEANING: the evidence-gap census names a test case that is not accepted, drafted or founded (the exempt set stated), not any test case "not accepted".** (The census is structurally dead in a conformant repository; that is noted for the coordinator as a WI-1104 candidate, nothing folded.)
+
+Tests: `test_loop_order` (smoke, per-function tags), `test_dispatch_admission` (smoke), `test_import_layers` (smoke).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title "The registry-gap census as a read model, sited below every module that reads it" | kept verbatim | — |
+| The empty-frontier ladder's rung-1 derivation, its evidence-gap class and the grammar that carries both, in one module that decides nothing about lanes and writes nothing | kept verbatim | (siting); **new** `tests/test_loop_order.py::test_the_census_imports_no_minting_module_and_names_no_work_layout` |
+| gap_census re-uses trace.load_registries + trace.analyze (phase unfiltered, require_verified on) rather than re-deriving a second orphan/status engine | kept, now "The gap census re-uses the traceability check's registry load and analysis (phase unfiltered, verified evidence required)" | `tests/test_dispatch_admission.py::test_gap_census_names_the_three_gap_classes_mechanically` (an unverified requirement named) |
+| and returns finding strings: orphan rows, status findings, draft needs, then the evidence-gap lines | kept verbatim | **new** `tests/test_loop_order.py::test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps`; `tests/test_dispatch_admission.py::test_gap_census_is_empty_on_a_repo_with_no_registries` |
+| **evidence_gap_census names a test case that is not accepted** | **"The evidence-gap census names a test case that is not accepted, drafted or founded"** | `tests/test_loop_order.py::test_the_three_exempt_statuses_are_never_an_evidence_gap`, `::test_an_evidence_gap_under_a_closed_row_is_named` |
+| while every requirement it verifies is cited by a work item recorded done | kept verbatim | `::test_an_evidence_gap_under_a_closed_row_is_named`, `::test_an_OPEN_row_never_makes_an_evidence_gap`, `::test_a_partial_close_never_makes_an_evidence_gap`, `::test_a_tc_verifying_a_MIX_of_claimed_and_unclaimed_is_no_evidence_gap` |
+| stated as exemptions rather than as a list of gap statuses so the rule fails toward naming a gap | kept verbatim | `::test_the_three_exempt_statuses_are_never_an_evidence_gap` (an out-of-set status is named) |
+| _evidence_gap_line and parse_evidence_gap are the two halves of the one structured line class and sit adjacent | kept, now "The evidence-gap line writer and its parser are the two halves ..." | `::test_the_evidence_gap_line_grammar_round_trips`, `::test_parse_evidence_gap_returns_None_for_every_other_census_line` |
+| nothing else parses a census line | kept verbatim | **new** `::test_no_other_module_writes_a_census_line_prefix` |
+| _implemented_ids reads the work registry through the one home that derives docs/work/ from the path its callers already declare, so this module carries no layout literal and, more to the point, no import of the minting module that used to supply one | kept, now "The implemented-id read takes the work registry ..." | **new** `::test_the_census_imports_no_minting_module_and_names_no_work_layout` |
+| THE SITING IS THE ROW: three modules read the census ... a census defined in the dispatcher forced the mint to import the scheduling composer back | kept verbatim | (reason); `tests/test_import_layers.py::test_no_new_import_cycle`, `::test_a_view_never_imports_a_lifecycle_service`; `::test_the_evidence_gap_census_rides_the_gap_census_seam` |
+| The dispatcher re-exports gap_census, evidence_gap_census, parse_evidence_gap and the prefix under their former names, so no caller moved to gain the layer | kept, the names now "the gap census, the evidence-gap census, the evidence-gap parser and the prefix" | **new** `::test_the_dispatcher_answers_to_the_census_names_as_the_census_own`; `::test_the_evidence_gap_line_grammar_round_trips` |
+| rationale (four sentences: below every reader, the back edge it cut, no generic drawer, not the stdlib-only package) | kept verbatim | (reason) |
+
+**Row rule 3.** Within SR-148: the census derives the empty frontier's gap rows from the tracked registries alone; the exempt set is a narrowing of when a test case counts as a gap, inside the parent. TC-183 against LLR-188 (its one row): each added sentence is a clause of the row.
+
+**Tests landed** (in `tests/test_loop_order.py`, smoke; each tagged TC-183).
+- `test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps`; breakage: the evidence-gap lines put first — red.
+- `test_the_dispatcher_answers_to_the_census_names_as_the_census_own`; breakage: the dispatcher wraps the gap census — red.
+- `test_the_census_imports_no_minting_module_and_names_no_work_layout`; breakages: a deferred import of the minting module in the census — red; a work-layout literal in the census — red.
+- `test_no_other_module_writes_a_census_line_prefix` (no script but the census spells either census prefix); breakage: the minting module spells the evidence-gap prefix — red.
+- The ruled clause's existing driver, `test_the_three_exempt_statuses_are_never_an_evidence_gap`; breakage: Drafted dropped from the exempt set — red.
+
+**Case amended.** TC-183 `method`: added "its lines in the order orphan rows, status findings, draft needs, then the evidence-gap lines; no other script spells a census line's prefix", and "with the census's own object" and "and that the census imports no minting module and carries no work-layout literal" in the siting half. Its "the three exempt statuses" already states the exempt set. `expected` names no code; no `parameters` cell.
+
+**Considered and kept.** "census" (a plain noun, also the module's stem: the row's subject in words); docs/work/ (the registry layout); "registry" (a plain word).
+
+### 13.10 LLR-176: the log exclusion as the code has it (ruling 10)
+
+**LLR-176** (SR-175; TC-171) — amended: detail; TC-171 amended: method. **MEANING: the accepted text said the adjudication composer "excludes docs/log.md by name, as do plan_briefs and intake.context_block". No composer's code reads or names the log, and no explicit exclusion list exists in any script or in kitlib; the by-name exclusion is carried by the shipped templates. The row now says exactly that.**
+
+**What the code does, found.** An AST scan of every string constant (docstrings aside) in `project-trajectory/scripts/` and `kitlib/` for "log.md": none in any prompt-composing module (the worker and critique brief composers, the planning surface, the adjudication and amendment briefs, the intake, the prompt renderer). The hits elsewhere are not exclusions from a brief: the log's own writers and compiler (the trunk step's log compile, the plan artifacts' verdict summary, the stop banner), the merge audit's bookkeeping prefixes, the plan gate's lane-home paths, the doc-reference and vocabulary checks' file lists, the shipped-file inventory, and a dashboard label. The context block's docstring lists what it excludes (status.md, the knowledge bundle, self-assessments) and does not name the log. The exclusion by name lives in `project-trajectory/prompts/`: the dispatcher notes of the amendment, first-acceptance, disposition and Done-when adjudication templates, and of the dual and single planner and critique templates, name docs/log.md among what the brief leaves out; the critique, single-plan and reviewer prompts as sent tell the session not to read it; and the reviewer's diff scope carries `':(exclude)docs/log.md'`. The other adjudication templates (act, combined, consolidate, dispute, evidence gap, re-judge) and the dual-plan critic and arbiter do not mention it.
+
+Tests: `test_plan_briefs` (smoke), `test_brief_egress_conventions` (smoke).
+
+| Accepted clause | Now | Driving test |
+|---|---|---|
+| title | kept verbatim | — |
+| The brief composers' inclusion rule as it exists today, pinned so the convention is falsifiable while SR-175's declared-set surface is unbuilt | kept verbatim | (frame) |
+| plan_briefs.build_surface reads ONLY the SR and IF registries (the two-file read IS the redaction boundary - status.md, log.md and every self-assessment are unreachable because the function never names them) | as on the branch ("the planning surface") | `test_build_surface_reads_only_the_two_registries` |
+| adjudicate_brief.compose embeds oneline/name-status logs only, never commit bodies | as on the branch | `test_the_adjudication_evidence_is_one_line_logs_and_name_status_only` |
+| **and excludes docs/log.md by name, as do plan_briefs and intake.context_block** | **"no brief composer's code reads or names docs/log.md (the adjudication composer, the planning surface and the intake's context block included), and the exclusion by name is carried by the shipped templates: the amendment, first-acceptance, disposition and Done-when adjudication templates, the single and dual planner templates and the critique template each name docs/log.md among what the brief leaves out, the critique, single-plan and reviewer prompts as sent tell the session not to read it, and the reviewer's diff scope excludes it by path"** | `test_the_activity_log_is_named_by_no_composer_of_a_judged_brief` (now over every prompt-composing module); **new** `test_the_shipped_templates_name_the_activity_log_as_left_out` |
+| agent_loop.worker_prompt clips predecessor Deliverables, an --oneline --no-decorate log and a --name-status diff at declared caps | as on the branch | `test_the_worker_prompt_clips_its_predecessors_log_and_diff_at_their_caps` |
+| agent_loop.critique_brief embeds SR intent, TC Parameters and the rubric files | as on the branch | `test_the_critique_brief_embeds_intent_recipe_and_rubric` |
+| the authorship sweep (zero hits, a standing test) | kept verbatim | `test_no_authorship_token_in_the_prompt_composing_path` |
+| NOT BUILT YET ... the declared-set surface ... and the planted-credential dispatch block do not exist | kept verbatim | (the stated build gap; still true) |
+| rationale | unchanged | (reason) |
+
+**Row rule 3.** Within SR-175: its acceptance names "the composers' by-name exclusions" among today's conventions. Read with the composing path the row already sweeps (the composing modules and the shipped templates they fill), the by-name exclusions are the templates' and the row now says where; nothing beyond the parent. If the coordinator reads SR-175's phrase as the composers' code, the SR's wording is the one that no longer matches the code: a reading for the coordinator, no SR touched here. **TC-171 against LLR-176** (the only row it verifies besides SR-175): the replaced sentence states the two tests' assertions and nothing more.
+
+**Tests landed** (both in `test_brief_egress_conventions`, smoke).
+- `test_the_activity_log_is_named_by_no_composer_of_a_judged_brief` widened from three modules to every prompt-composing module the authorship sweep reads (no new function). Breakage: the worker-brief composer gains a constant naming docs/log.md — red (the three-module version stayed green on it).
+- **new** `test_the_shipped_templates_name_the_activity_log_as_left_out`; breakages: the amendment template's notes stop naming the log among what is absent — red; the single-plan prompt as sent stops telling the planner not to read it — red; the reviewer's diff scope loses its log exclusion — red.
+
+**Case amended.** TC-171 `method`: the sentence "no string in the code of the adjudication composer, the planning surface or the intake's context block names docs/log.md" replaced with the scan over every prompt-composing module and the templates' exclusion by name. Every cell scanned: no code name (git's `--author` kept as the swept token, as before).
+
+**Considered and kept.** docs/log.md, status.md, docs/agents.toml, process.toml (documents and boundary files); "Done-when", "dual planner", "critique", "reviewer" (the templates by their role, not their file names); `--author` and the other authorship tokens (git's, the excluded class).
+
+### 13.11 Red first: the rulings' breakage runs
+
+As in section 7: each new or newly tagged test proved by a byte-exact breakage
+of one kit file, one test node, the file restored in the same process and its
+digest checked. Each ran first in a private copy of `571d33e20` as its test was
+landed, and again over a copy of `680577df9`, the rulings' commit; the second
+run's lines, fifty-five, each `1 failed` (LLR-188's exempt-set node is
+parametrized over the exempt statuses, so its line reads `1 failed, 1 passed`:
+the dropped status fails, the kept one passes). `git status` of the broken
+files was clean after each run. LLR-189's "the parse calls the TOML library
+directly" is red earlier than its stand-in reader's assertion (the
+unparseable fence then raises instead of answering None); the stand-in, whose
+answer the parse must return, is what drives "the package's own TOML reader".
+
+| Row | Breakage (one replace in the kit, restored) | Test | First failing line | Result |
+|---|---|---|---|---|
+| LLR-132 | the four cells: the loop-held keep-going cell moves | `test_page_action_maps_the_acceptance_level_and_fails_safe` | `AssertionError: assert 'surface-bloc...ntinue-others' == 'design-check-session'` | 1 failed in 0.27s |
+| LLR-132 | an unresolved operator-held bit takes bool(None)'s cell | `test_an_unresolved_operator_held_bit_takes_the_strictest_cell` | `AssertionError: assert 'design-check-session' == 'stop-needs-operator'` | 1 failed in 0.19s |
+| LLR-132 | a second entry asks the page-action map | `test_the_dual_plan_entry_is_the_one_caller_of_the_page_action_map` | `AssertionError: assert ['agent_loop....'dispatch.py'] == ['agent_loop.py']` | 1 failed in 0.22s |
+| LLR-132 | a paged round writes no verdict record | `test_a_paged_round_keeps_its_evidence` | `assert {'critique-of...run2.md', ...} <= {'coverage-co...an-B.md', ...}` | 1 failed in 3.82s |
+| LLR-143 | an undeclared lanes dial runs two lanes, not serial | `test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more` | `AssertionError: assert 2 == 1` | 1 failed in 1.37s |
+| LLR-143 | the declared lanes dial is ignored (always serial) | `test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more` | `AssertionError: assert 1 == 2` | 1 failed in 1.18s |
+| LLR-143 | the branch-name validation before the claim is dropped | `test_a_spec_name_that_is_no_valid_branch_stops_the_run_before_a_claim` | `AssertionError: assert 1 == 2` | 1 failed in 1.71s |
+| LLR-143 | the drained run pushes its branches | `test_a_run_that_claims_builds_and_merges_never_pushes` | `AssertionError: assert '5a9947bb8cdc.../heads/main\n' == ''` | 1 failed in 11.01s |
+| LLR-143 | the worker runs on the primary checkout, not the claimed worktree | `test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials` | `AssertionError: assert 'D:\\rt1028\\...gv_names_the0' == 'D:\\rt1028\\...ames_the0\\wt'` | 1 failed in 0.40s |
+| LLR-143 | the command map is not forwarded to the worker | `test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials` | `assert None == 'c'` | 1 failed in 0.32s |
+| LLR-144 | the report's commit range written empty | `test_the_report_names_the_commit_range_of_the_work_so_far` | `assert '' == '86ae4d70a7'` | 1 failed in 4.08s |
+| LLR-144 | partial/ read as the cancelled outcome | `test_the_outcome_is_read_off_the_folder_the_specs_landed_in` | `AssertionError: assert ({'WI-401': <...celled'>}, []) == ({'WI-401': 'partial'}, [])` | 1 failed in 11.56s |
+| LLR-144 | queued/ declared an outcome (a handback) | `test_a_close_into_an_OPEN_folder_names_no_outcome_at_all` | `assert {'WI-401': <O...L: 'partial'>} == {}` | 1 failed in 4.62s |
+| LLR-149 | an operator-held tier dispatches acceptance/gate rows | `test_an_operator_held_tier_surfaces_an_acceptance_row_instead_of_dispatching` | `AssertionError: assert 'admit-exclusive' == 'surface'` | 1 failed in 0.35s |
+| LLR-149 | the template seeds 3 lanes | `test_the_template_seeds_two_lanes` | `AssertionError: assert '3' == '2'` | 1 failed in 0.29s |
+| LLR-149 | the frontier's kinds not read through the kind resolution | `test_attended_acceptance_row_drains_and_exits_zero_with_the_banner` | `assert 4 == 0` | 1 failed in 4.08s |
+| LLR-149 | the banner's mixed arm dropped (cards only) | `test_surface_banner_names_both_sources_and_never_sums_them` | `assert '2 queued acceptance row(s) on the frontier' in 'queue drained - 1 acceptance(s) waiting in open-ite...` | 1 failed in 1.02s |
+| LLR-149 | the census not handed to the intake mint | `test_empty_frontier_rung_one_mints_gap_rows_then_drives_them` | `assert ('minted' in "integrate: no finished claimed branches - nothing to merge.\ndispatch: gap census: SR ...` | 1 failed in 1.90s |
+| LLR-149 | a mint refusal not said | `test_the_census_mint_refusal_stops_the_run_loudly` | `AssertionError: assert 'the mint REFUSED (stub)' in ''` | 1 failed in 1.89s |
+| LLR-153 | the mint counts from the live ids, not the mark: a deleted id re-issued | `test_the_mint_does_not_reissue_a_deleted_id` | `AssertionError: assert 'WI-001' == 'WI-006'` | 1 failed in 0.37s |
+| LLR-153 | the mint proceeds with no mark | `test_the_mint_refuses_when_the_mark_is_missing` | `Failed: DID NOT RAISE ValueError` | 1 failed in 0.30s |
+| LLR-153 | a lane's added spec outside its claim is admitted | `test_a_branch_that_mints_a_foreign_id_is_refused_at_the_merge_slot` | `AssertionError: assert 'WI-777' in 'no [product] test declaration - the required checks are undeclared'` | 1 failed in 4.83s |
+| LLR-161 | the missing-report line on the output stream, not the error stream | `test_a_partial_spec_with_no_report_says_so_on_the_error_stream` | `assert ('WI-401' in '')` | 1 failed in 3.21s |
+| LLR-161 | the report-less cancelled arm removed | `test_a_cancelled_close_with_no_report_mints_one_disposition_on_its_spec_path` | `assert 0 == 1` | 1 failed in 2.93s |
+| LLR-164 | the render takes an argument | `test_the_catalogue_render_takes_nothing_and_reads_only_its_two_sources` | `AssertionError: assert ['extra'] == []` | 1 failed in 0.43s |
+| LLR-164 | the render reads a third source | `test_the_catalogue_render_takes_nothing_and_reads_only_its_two_sources` | `AssertionError: assert ['/ 'K'` | [k....0` | `{x}` |'] == ['| `K` | [k....2` | `{s}` |'] | 1 failed in 0.33s |
+| LLR-164 | the fragments table drops the filled slot | `test_the_fragments_table_lists_each_fragments_file_digest_and_slot` | `AssertionError: assert '/ [spine-questions.md](spine-questions.md)` | `sha256:e38846dc4208` | `{questions}` |' in '<!-- GENERATED by scripts/gen_prompt_catalog.py — do not hand-edit.\n      | 1 failed in 0.34s |
+| LLR-164 | an undecodable template is digested instead of refused | `test_an_unreadable_template_fails_generation_and_the_check` | `assert 0 == 1` | 1 failed in 0.40s |
+| LLR-164 | the check reads the catalogue's raw bytes and compares raw line endings (the text read folds them too) | `test_a_crlf_checkout_of_the_catalogue_is_not_stale` | `AssertionError: assert 1 == 0` | 1 failed in 0.41s |
+| LLR-164 | the catalogue is declared under another kind | `test_the_catalogue_is_declared_generated_and_held_fresh_on_a_work_branch` | `AssertionError: assert 'skillsindex' == 'promptcatalog'` | 1 failed in 0.35s |
+| LLR-164 | the catalogue's freshness step stands down on a claimed work branch | `test_the_catalogue_is_declared_generated_and_held_fresh_on_a_work_branch` | `assert ('SKIP', "work branch 'wi-1' — generated freshness is the trunk lane's, concurrency-restructure §5.2...` | 1 failed in 0.33s |
+| LLR-182 | the outcomes a plain enumeration, not strings | `test_the_outcomes_are_strings_so_no_caller_had_to_move` | `AssertionError: assert <Outcome.MERGED: 'merged'> == 'merged'` | 1 failed in 0.19s |
+| LLR-182 | the directory table a mutable dict | `test_the_table_is_immutable_and_holds_only_terminal_states` | `AssertionError: OUTCOME_DIRS must not be mutable` | 1 failed in 0.17s |
+| LLR-182 | the merge coordinator stops re-exporting the table | `test_the_merge_coordinator_still_exports_the_former_names` | `AttributeError: module 'integrate' has no attribute 'OUTCOME_DIRS'` | 1 failed in 0.24s |
+| LLR-182 | the station render draws a literal label | `test_the_station_render_draws_the_passed_checks_label` | `assert 'pass \u21d2 Checks-Passed @ branch tip' in '<svg class="stationsvg" viewBox="0 0 900 545" style="wi...` | 1 failed in 0.21s |
+| LLR-182 | the vocabulary imports a script | `test_the_module_imports_nothing_outside_the_standard_library_and_its_package` | `assert ['schedule'] == []` | 1 failed in 0.17s |
+| LLR-182 | the vocabulary's tag moved to CMP-006 | `test_the_vocabulary_has_one_cross_component_reader_through_its_seam` | `AssertionError: assert 'CMP-006' == 'CMP-008'` | 1 failed in 0.91s |
+| LLR-182 | a second CMP-009 module imports the vocabulary | `test_the_vocabulary_has_one_cross_component_reader_through_its_seam` | `assert ['rendering.t...'traj_status'] == ['rendering.traj_panels']` | 1 failed in 0.87s |
+| LLR-188 | Drafted dropped from the exempt set | `test_the_three_exempt_statuses_are_never_an_evidence_gap` | `AssertionError: assert ['evidence ga...ot accepted)'] == []` | 1 failed, 1 passed in 0.39s |
+| LLR-188 | the evidence-gap lines put first | `test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps` | `assert ([3] and 'SN SN-002 is... (unaccepted)' == 'evidence gap X'` | 1 failed in 0.30s |
+| LLR-188 | the dispatcher wraps the gap census | `test_the_dispatcher_answers_to_the_census_names_as_the_census_own` | `assert <function <lambda> at 0x000001E76DAAFEC0> is <function gap_census at 0x000001E76D55E520>` | 1 failed in 0.30s |
+| LLR-188 | a deferred import of the minting module in the census | `test_the_census_imports_no_minting_module_and_names_no_work_layout` | `AssertionError: assert 'intake' not in {'agent_common': 'module', 'assumption_rules': 'module', 'schedule':...` | 1 failed in 1.05s |
+| LLR-188 | a work-layout literal in the census | `test_the_census_imports_no_minting_module_and_names_no_work_layout` | `assert ('"docs/work' not in '"""census.p...rn claimed\n'` | 1 failed in 1.03s |
+| LLR-188 | the minting module spells the evidence-gap prefix | `test_no_other_module_writes_a_census_line_prefix` | `assert ['intake.py'] == []` | 1 failed in 1.03s |
+| LLR-189 | the writer wraps the report path | `test_the_report_shape_lives_with_the_vocabulary_and_the_writer_re_exports_it` | `assert <function <lambda> at 0x00000261F1C04400> is <function report_path at 0x00000261F137D4E0>` | 1 failed in 0.24s |
+| LLR-189 | the report path drops the branch | `test_the_report_shape_lives_with_the_vocabulary_and_the_writer_re_exports_it` | `AssertionError: assert 'docs/handbacks/WI-401.md' == 'docs/handbac...401-wi-401.md'` | 1 failed in 0.24s |
+| LLR-189 | the not-a-mapping arm removed | `test_the_report_reader_answers_none_for_each_way_it_fails` | `AssertionError: assert ['wi'] is None` | 1 failed in 0.20s |
+| LLR-189 | the parse calls the TOML library directly | `test_the_report_reader_answers_none_for_each_way_it_fails` | `tomllib.TOMLDecodeError: Invalid value (at end of document)` | 1 failed in 0.22s |
+| LLR-189 | the claimed-outcome check skipped | `test_a_report_claiming_an_outcome_outside_the_declared_set_is_refused` | `assert (None)` | 1 failed in 0.18s |
+| LLR-189 | the vocabulary imports a script | `test_the_module_imports_nothing_outside_the_standard_library_and_its_package` | `assert ['schedule'] == []` | 1 failed in 0.17s |
+| LLR-189 | the merge coordinator imports the closer | `test_a_lifecycle_edge_never_points_up` | `assert not ['integrate (rank 2) -> handback (rank 1) [module]']` | 1 failed in 0.90s |
+| LLR-176 | (ruling 10) the worker-brief composer names the activity log | `test_the_activity_log_is_named_by_no_composer_of_a_judged_brief` | `assert not ['docs/log.md']` | 1 failed in 0.22s |
+| LLR-176 | (ruling 10) the amendment template no longer names the log among what is absent | `test_the_shipped_templates_name_the_activity_log_as_left_out` | `assert False` | 1 failed in 0.18s |
+| LLR-176 | (ruling 10) the single-plan prompt as sent no longer tells the planner not to read the log | `test_the_shipped_templates_name_the_activity_log_as_left_out` | `assert False` | 1 failed in 0.18s |
+| LLR-176 | (ruling 10) the reviewer's diff scope no longer excludes the log by path | `test_the_shipped_templates_name_the_activity_log_as_left_out` | `assert "':(exclude)docs/log.md'" in "You are an INDEPENDENT reviewer launched by the unattended coordinator...` | 1 failed in 0.19s |
+<!-- fig: cmd="python D:/rt1028/s5/breakage.py D:/rt1028/s5/break_RUL.json, in a copy of the tip" rev="680577df9" -->
+
+### 13.12 The standing list, the tests run, found and not fixed, and the acts owed now
+
+**The standing list.** After the rulings: **15 tokens over 4 rows**, the
+four Done-when 4 rows only (LLR-050 3, LLR-157 3, LLR-159 6, LLR-187 3); SN,
+SR, IF and CMP 0. The brief's target is met. At `680577df9`: `WARNING
+(advisory): ... +5 more no-code advisory(ies) in the report (15 in all)`,
+`Traceability: SN=31 SR=141 LLR=388 TC=466 orphans=0 integrity=0
+verified-mechanized=134 verified-demonstrated=7 verified-vouched=0 budgets=4
+budget-findings=0 components=4 component-findings=0 interfaces=241
+interface-findings=0 ac-advisories=1 paraphrase-advisories=1`, and
+`check_trajectory: clean (1106 work item(s), 982 done (89%), 37 cancelled,
+graph acyclic).`
+<!-- fig: cmd="python D:/rt1028/s1/standing.py project-trajectory/scripts .; python project-trajectory/scripts/trace.py --root . --strict; python project-trajectory/scripts/check_trajectory.py --root . --strict" rev="680577df9" -->
+
+**The tests.** Twenty-six new tests (nineteen in smoke modules: the station
+vocabulary 6, loop order 4, dispatch admission 1, the plan round 2, routing
+and prompts 5, brief egress 1; seven in slow modules: handback 3, dispatch 3,
+dual-plan round 1) and fourteen existing tests newly tagged (the folder-read
+and open-folder tests to TC-138; the drain banner, its two sources, the
+census mint and its refusal to TC-143; three vocabulary tests to TC-177; the
+lifecycle-edge test to TC-184; the four-cell page-action test to TC-098; the
+two watermark tests and the foreign-id refusal to TC-147). Of the drafts in
+section 8, LLR-143's worker-launch test did not land: phase A's
+`test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials`
+(TC-137's module) already drives that clause, and both of the draft's
+breakages turn it red. The station-vocabulary test module no longer tags
+TC-184 whole: its TC-177 tests counted for TC-184, which states only the
+report half (review lesson (e)); each test now names its own case, and
+TC-184's evidence names its four tests by node.
+
+`-n 6`, `--basetemp` under `D:/rt1028/s5/`:
+- the modules holding the tests of every touched case (TC-070, TC-098,
+  TC-137, TC-138, TC-143, TC-147, TC-156, TC-171, TC-177, TC-183, TC-184,
+  TC-192, TC-331), with prompts, the freshness census, trace and disposition
+  adoption and the four whole-tree modules, before `680577df9`: `868 passed,
+  2 skipped in 915.59s (0:15:15)`;
+- the plan's section 10.2 union, as in section 10, at `680577df9`:
+  `742 passed, 3 skipped in 332.68s (0:05:32)`;
+- `check_docs.py --root .`: `check_docs: OK - 3858 doc(s), 3907 intra-repo
+  link(s), 0 broken.` (with this section in the tree);
+- `run_menu.py smoke`, once, with this section in the tree over `680577df9`:
+  exit 0; `... +5 more no-code advisory(ies) in the report (15 in all)`;
+  `check_trajectory: clean (1106 work item(s), 982 done (89%), 37 cancelled,
+  graph acyclic).`; `check_docs: OK - 3858 doc(s), 3907 intra-repo link(s), 0
+  broken.`; `check_resync: OK, no shipped path changed (base
+  ba9257961829bd4b396378f16850f7d3243786be)`; the tier `4398 passed, 3
+  skipped, 14 warnings in 93.34s (0:01:33)` (membership 4401, from phase A's
+  4382: the nineteen new smoke tests; under `max-tests = 4405`, four of
+  headroom, so no re-stamp) and the report-only CPU line (`smoke budget: CPU
+  644.8 s vs 540 s cpu-seconds; wall 93.9 s vs 600 s wall-seconds; meter
+  windows-job; 24 logical CPUs -> OVER`). The tier is four tests under its
+  stamp: the next lane adding smoke tests will cross it (rule 16).
+
+**Found, not fixed.**
+1. **LLR-164: the catalogue's trunk-only enforcement is not built** (ruling 7,
+   option (a)). The accepted clause "the trunk lane owns it and a work branch
+   never commits it" was an unmet obligation: the catalogue's freshness step
+   is not among the steps that stand down on a claimed work branch, nothing
+   refuses a lane that commits the file, and lanes do (`1f85514c8`,
+   `d40bccd97`). The coordinator's ruling cut the clause to what the code
+   does, as WI-1025's slice 2 cut LLR-124's branch rule (WI-1095); a later
+   code row may build it. Named in the Deliverable under Done-when 3.
+2. **LLR-188: the evidence-gap census finds nothing in a conformant
+   repository.** With the exempt set (accepted, drafted, founded) covering
+   the closed status vocabulary, only an out-of-vocabulary status reaches a
+   finding. A candidate for WI-1104's re-cut beside LLR-159; not folded into
+   it here.
+3. **LLR-096's failure paths.** TC-098 named "regeneration failure, and
+   salvage cases" that no test runs; its amended method no longer claims
+   them, so LLR-096's "validated atomically with their generated views" is
+   driven only by the SELECT round's validator run, with no failure-path
+   test. LLR-096 is outside this slice and not amended.
+4. **LLR-176 and SR-175.** SR-175's acceptance speaks of "the composers'
+   by-name exclusions"; the code's exclusion by name is in the templates the
+   composers fill, not in their code. Read as covering those templates,
+   SR-175 is untouched; if it means the composers' code, SR-175's wording is
+   what no longer matches.
+5. **WI-1018's B6 is not closed.** LLR-153 still letters the held-act trigger
+   "(d)" where its module letters it "(f)" (the module gives "(d)" to the
+   drafts-not-mints rule, which the row states without a letter). Ruling 5
+   left the label alone; that label is all that is left of B6.
+
+**Acts owed now** (each `Accepted`, text only; to automated adjudication):
+- design rows (46): the thirty-six of section 12 (LLR-176's `detail`
+  amended again by ruling 10) and the ten ruled rows: LLR-144, LLR-153,
+  LLR-188 and LLR-189 (`detail`); LLR-132, LLR-143, LLR-149, LLR-161, LLR-164
+  and LLR-182 (`detail`, `rationale`);
+- test cases (45): the thirty-five of section 12 and TC-098, TC-137, TC-138,
+  TC-143, TC-147, TC-156, TC-177, TC-183, TC-184 and TC-192 (`method`; TC-171
+  already owed);
+- SR-144 (`acceptance_criteria`).
+
+`docs/ratify/CURRENT.md` lists twenty-six chains, all waiting for automated
+adjudication: section 12's twenty-four and SR-144 and SR-155. TC-070, TC-278
+and TC-337 changed only in their regenerated evidence and owe nothing.
+
+**The sitting's size.** The amendment brief's evidence for these ninety-two
+rows, assembled by the amendment brief's own assembler over this tree, is
+281,219 characters, and the template 14,667: about 296K, under the 400K
+ceiling, so no split is proposed.
+<!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 46 design rows, 45 cases and SR-144>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="680577df9" -->
