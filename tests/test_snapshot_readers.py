@@ -994,6 +994,38 @@ def test_a_mixed_act_reaccepting_outside_its_amendment_scope_is_refused(scaffold
     assert refusal and "SR-001 re-accepted OUTSIDE" in refusal, refusal
 
 
+def test_the_reacceptance_scope_is_judged_before_the_first_acceptance(scaffold):
+    """An act whose two halves both lie outside their claiming rows' scopes
+    is refused for the re-acceptance, by name, before the first-acceptance
+    judgement runs: the refusal names the re-accepted row, not the accepted
+    one.
+
+    Implements: TC-278
+    """
+    refusal = _mixed_act(scaffold, ["SR-009"], ["SR-009"])
+    assert refusal and "SR-001 re-accepted OUTSIDE" in refusal, refusal
+    assert "SR-002" not in refusal, refusal
+
+
+def test_two_single_kind_rows_acting_in_two_registries_merge(scaffold):
+    """The act that accepts a need and re-accepts a requirement, claimed by a
+    first-acceptance row and an amendment row (not one combined sitting),
+    merges with each half inside its own row's scope, the two halves in
+    different registries.
+
+    Implements: TC-278
+    """
+    base, head = _split_act(scaffold, accept=True)
+    metas = [
+        ("WI-680.md", {"brief": "amendment", "adjudicates": ["SR-001"]}),
+        ("WI-682.md", {"brief": "first-acceptance", "adjudicates": ["SN-091"]}),
+    ]
+    assert AR.merge_acceptance_refusal(scaffold, base, head, metas, trunk=head) is None
+    metas[0] = ("WI-680.md", {"brief": "amendment", "adjudicates": ["SR-009"]})
+    refusal = AR.merge_acceptance_refusal(scaffold, base, head, metas, trunk=head)
+    assert refusal and "SR-001 re-accepted OUTSIDE" in refusal, refusal
+
+
 def test_a_combined_act_carrying_a_plain_MEANING_reacceptance_is_refused_whole(
     scaffold,
 ):

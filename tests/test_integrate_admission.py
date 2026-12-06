@@ -971,6 +971,7 @@ def test_an_unbacked_ledger_only_acceptance_is_refused_by_name(tmp_path):
 
 
 def test_a_lane_that_mints_a_row_born_accepted_is_refused(tmp_path):
+    """Implements: TC-278"""
     # The second measured shape, and the one a flip-only rung would miss whole:
     # four lanes (WI-483, WI-500, WI-501, WI-507) minted rows that ARRIVED
     # `Accepted`, so no Status ever moved and the acceptance brief never saw them.
