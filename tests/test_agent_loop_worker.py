@@ -366,6 +366,36 @@ def test_the_one_row_prompt_renders_as_today(tmp_path):
     assert prompt == expected
 
 
+def test_the_worker_prompt_carries_predecessors_the_branch_diff_and_rework(tmp_path):
+    # The assignment prompt's three conditional blocks, each carried when its
+    # input exists: a hard predecessor's row, the branch's commits and files
+    # since the integration base, and a pending rework finding.
+    _git(tmp_path, "init", "-q")
+    hooks_on(tmp_path)
+    _git(tmp_path, "config", "user.email", "t@example.com")
+    _git(tmp_path, "config", "user.name", "T")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "seed")
+    base = _git(tmp_path, "rev-parse", "HEAD")
+    (tmp_path / "earlier.txt").write_text("x\n", encoding="utf-8")
+    _git(tmp_path, "add", "earlier.txt")
+    _git(tmp_path, "commit", "-q", "-m", "earlier work on the branch")
+    rows = {
+        "WI-004": {"WI-ID": "WI-004", "Title": "the groundwork", "Status": "done"},
+        "WI-005": {"WI-ID": "WI-005", "Title": "t", "Predecessors": "WI-004"},
+    }
+    prompt = agent_loop.worker_prompt(
+        tmp_path,
+        rows,
+        "WI-005",
+        "wi-005",
+        base,
+        rework_text="the reader skips the lock",
+    )
+    assert "  - WI-004 [done] the groundwork" in prompt
+    assert "earlier work on the branch" in prompt and "earlier.txt" in prompt
+    assert "REWORK FINDING" in prompt and "the reader skips the lock" in prompt
+
+
 def test_worker_brief_names_the_one_turn_close_checks_scratch_and_amendments(tmp_path):
     # WI-580 Done-when 1 / 4 / 5 (WI-559 item 1, WI-560 item 2, WI-562 item 2):
     # three clauses the shipped brief must carry, asserted on the RENDERED

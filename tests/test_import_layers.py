@@ -634,6 +634,8 @@ def test_a_lifecycle_edge_never_points_up():
     `integrate -> intake` is a DOWNWARD edge rather than the inversion WI-483's
     spec called it for two slices, and for why re-ranking to get a pass is
     accepting what this measures.
+
+    Implements: TC-184
     """
     graph = import_graph()
     offenders = sorted(

@@ -151,6 +151,52 @@ def test_the_dispute_brief_names_the_findings_file_it_was_composed_over(tmp_path
 
 
 @env_gate_skipif("git")
+def test_each_finding_and_its_position_sit_between_labelled_delimiters(tmp_path):
+    """Implements: TC-334"""
+    repo, span = _lane(tmp_path)
+    (repo / "findings.toml").write_text(_findings_toml(span), encoding="utf-8")
+    text, why = ab.compose(repo, _row(), "v.md")
+    assert why is None, why
+    block = (
+        "=== FINDING F1 (the position is held by the builder) ===\n"
+        "--- as the reviewer wrote it ---\n" + FINDING_ONE + "\n"
+        "--- the builder's position on it ---\n" + POSITION_ONE + "\n"
+    )
+    assert block in text
+
+
+@env_gate_skipif("git")
+def test_a_range_git_resolves_but_not_hexadecimal_refuses_the_brief(tmp_path):
+    """Implements: TC-334"""
+    repo, _span = _lane(tmp_path)
+    (repo / "findings.toml").write_text(
+        _findings_toml("trunk~1..trunk"), encoding="utf-8"
+    )
+    text, why = ab.compose(repo, _row(), "v.md")
+    assert text is None and "is not <base>..<head>" in why, why
+
+
+@env_gate_skipif("git")
+def test_a_dispute_brief_filled_in_part_is_refused(tmp_path, monkeypatch):
+    """The strict fill refuses a brief its assembler fills only in part.
+
+    Implements: TC-334
+    """
+    repo, span = _lane(tmp_path)
+    (repo / "findings.toml").write_text(_findings_toml(span), encoding="utf-8")
+    whole = ab._ASSEMBLERS["dispute"]
+
+    def partial(root, row):
+        values, why = whole(root, row)
+        values.pop("findings")
+        return values, why
+
+    monkeypatch.setitem(ab._ASSEMBLERS, "dispute", partial)
+    text, why = ab.compose(repo, _row(), "v.md")
+    assert text is None and "findings" in why, why
+
+
+@env_gate_skipif("git")
 @pytest.mark.parametrize(
     "body,cell,needle",
     [

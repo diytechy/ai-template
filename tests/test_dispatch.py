@@ -328,6 +328,12 @@ def test_drive_empty_frontier_drains_and_exits_zero(tmp_path, capfd):
     assert worker.calls == []
 
 
+def test_a_plain_launch_runs_serial_unless_the_lanes_dial_admits_more(tmp_path):
+    root = git_repo(tmp_path)
+    assert drv._lane_count(drive_args(), root) == 1  # no dial declared: serial
+    assert drv._lane_count(drive_args(lanes=2), root) == 2
+
+
 # --- the composed refusals stop the run ---------------------------------------
 
 
@@ -346,6 +352,20 @@ def test_drive_claim_refusal_stops_the_run(tmp_path, capfd):
     assert (root / "docs" / "work" / "queued" / "WI-401-widget.md").is_file()
 
 
+def test_a_spec_name_that_is_no_valid_branch_stops_the_run_before_a_claim(
+    tmp_path, capfd
+):
+    root = git_repo(tmp_path)
+    write_spec(root, "queued", "WI-401", slug="bad..name", specref="seed.txt")
+    _commit(root, "file WI-401", when=T_CODE)
+    worker = Recorder()
+
+    rc = drv.run(root, drive_args(), worker=worker)
+    assert rc == drv.ac.EXIT_PREFLIGHT
+    assert "does not map to a valid git branch name" in capfd.readouterr().err
+    assert worker.calls == []
+
+
 def write_pause(root, reason="owner says stop", since="2026-07-31"):
     """The tracked §5.6 pause, uncommitted — the caller commits it with
     whatever else its scenario is writing."""
@@ -360,6 +380,7 @@ def write_pause(root, reason="owner says stop", since="2026-07-31"):
 
 
 def test_drive_pause_appearing_mid_run_stops_the_next_claim(tmp_path, capfd):
+    """Implements: TC-131"""
     # §5.6: pause = stop CLAIMING, and ONLY that. The file is re-read at the
     # top of every tick, so one dropped while a worker ran stops the next
     # CLAIM — while the lane in flight finishes, refreshes and MERGES, which is
@@ -388,6 +409,7 @@ def test_drive_pause_appearing_mid_run_stops_the_next_claim(tmp_path, capfd):
 
 
 def test_a_fresh_launch_under_a_pause_resumes_the_lane_in_flight(tmp_path, capfd):
+    """Implements: TC-131"""
     # MEASURED 2026-09-04: a fresh `agent_loop.py --root .` under a tracked
     # pause exited 8 AT ONCE, with an active claim whose lane was parked
     # mid-work — the pause stranding the very in-flight lane its own contract
@@ -520,6 +542,162 @@ def test_a_parked_lane_claimed_with_two_specs_stops_the_run(tmp_path, capfd):
     active = root / "docs" / "work" / "active" / "wi-401"
     assert (active / "WI-401-alpha.md").is_file()
     assert (active / "WI-402-beta.md").is_file()
+
+
+# --- one lane's mechanics (LLR-150): worktree, worker, refresh ------------------
+
+
+def test_a_lane_finds_its_worktree_through_the_integrators_one_home(
+    tmp_path, monkeypatch
+):
+    asked = []
+
+    def home(root, branch):
+        asked.append((root, branch))
+        return tmp_path / "the-one-home", None
+
+    monkeypatch.setattr(drv.lane.integrate, "lane_worktree", home)
+    assert drv.lane.ensure_worktree(tmp_path, "wi-401") == (
+        tmp_path / "the-one-home",
+        None,
+    )
+    assert asked == [(tmp_path, "wi-401")]
+
+
+def test_the_worker_argv_names_the_lanes_one_item_and_forwards_the_dials(tmp_path):
+    args = drive_args(
+        session_timeout=60,
+        session_idle_timeout=30,
+        no_session_echo=True,
+        live_status=True,
+        model="m",
+        model_map="BUILD=m",
+        cmd_map="c",
+        prompt_map="REVIEW-A=r.md",
+        tier_map="BUILD=strong",
+        prefer_map="BUILD=x",
+        wait_on_limit=5,
+    )
+    argv = drv.lane.worker_argv(tmp_path, tmp_path / "wt", "wi-401", "WI-401", args)
+    assert argv[0] == str(drv.ac.harness_python(tmp_path))
+    pairs = dict(zip(argv, argv[1:]))
+    assert pairs["--worktree"] == str(tmp_path / "wt")
+    assert pairs["--wi"] == "WI-401" and pairs["--train"] == "wi-401"
+    assert argv.count("--wi") == 1
+    for flag, value in (
+        ("--agent-cmd", "stub-agent"),
+        ("--session-timeout", "60"),
+        ("--session-idle-timeout", "30"),
+        ("--model", "m"),
+        ("--model-map", "BUILD=m"),
+        ("--cmd-map", "c"),
+        ("--prompt-map", "REVIEW-A=r.md"),
+        ("--tier-map", "BUILD=strong"),
+        ("--prefer-map", "BUILD=x"),
+        ("--stall-limit", "3"),
+        ("--wait-on-limit", "5"),
+        ("--limit-retry-fallback", "3600"),
+    ):
+        assert pairs.get(flag) == value, flag
+    assert "--no-session-echo" in argv and "--live-status" in argv
+
+
+class _Proc:
+    def __init__(self, code=0):
+        self.code = code
+
+    def poll(self):
+        return None
+
+    def wait(self):
+        return self.code
+
+
+def test_the_dispatchers_launch_spawns_and_the_blocking_form_is_a_declared_seam(
+    tmp_path, monkeypatch, capsys
+):
+    spawned = []
+
+    def spawn(root, branch, wi_id, args):
+        spawned.append((root, branch, wi_id, args))
+        return _Proc(5), None
+
+    monkeypatch.setattr(drv.ac, "git", lambda root, *args: (0, "HEAD-SHA"))
+    monkeypatch.setattr(drv.lane, "spawn_worker", spawn)
+    table = []
+    drv._launch(tmp_path, table, "wi-1", "WI-1", False, "ARGS", None)
+    assert spawned == [(tmp_path, "wi-1", "WI-1", "ARGS")]
+    assert isinstance(table[0].proc, _Proc), "the default launch does not wait"
+    # The blocking form waits on the same spawn and returns its exit code.
+    assert drv.lane.run_worker(tmp_path, "wi-1", "WI-1", "ARGS") == 5
+    monkeypatch.setattr(drv.lane, "spawn_worker", lambda *a: (None, "no worktree"))
+    assert drv.lane.run_worker(tmp_path, "wi-1", "WI-1", "ARGS") == (
+        drv.ac.EXIT_PREFLIGHT
+    )
+    assert "no worktree" in capsys.readouterr().err
+    # A declared seam: nothing in the kit calls it, and the injected worker the
+    # launch substitutes takes its shape.
+    import inspect
+
+    callers = [
+        path.name
+        for path in SCRIPTS.rglob("*.py")
+        if "run_worker(" in path.read_text(encoding="utf-8") and path.name != "lane.py"
+    ]
+    assert callers == []
+    shape = list(inspect.signature(drv.lane.run_worker).parameters)
+    assert shape == list(inspect.signature(spawn).parameters)
+
+
+def test_the_station_refresh_is_the_lanes_own_subprocess(tmp_path, monkeypatch):
+    import types
+
+    popened = []
+    monkeypatch.setattr(
+        drv.lane,
+        "subprocess",
+        types.SimpleNamespace(
+            DEVNULL=subprocess.DEVNULL,
+            Popen=lambda argv, **kwargs: popened.append((argv, kwargs)) or "PROC",
+        ),
+    )
+    monkeypatch.setattr(drv.lane.ac, "harness_python", lambda root: "HARNESS-PY")
+    assert drv.lane.spawn_refresh(tmp_path, "wi-401", "smoke") == "PROC"
+    ((argv, kwargs),) = popened
+    assert argv[0] == "HARNESS-PY"
+    assert argv[1] == str(SCRIPTS / "integrate.py")
+    assert argv[2:] == [
+        "--root",
+        str(tmp_path),
+        "refresh",
+        "--branch",
+        "wi-401",
+        "--tier",
+        "smoke",
+    ]
+    assert kwargs == {"cwd": str(tmp_path), "stdin": subprocess.DEVNULL}
+
+
+def test_the_lane_mechanics_write_no_state_file_and_open_no_back_channel():
+    import ast
+
+    tree = ast.parse((SCRIPTS / "lane.py").read_text(encoding="utf-8"))
+    called = {
+        node.func.attr if isinstance(node.func, ast.Attribute) else node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, (ast.Attribute, ast.Name))
+    }
+    assert not called & {
+        "open",
+        "write_text",
+        "write_bytes",
+        "read_text",
+        "mkdir",
+        "socket",
+        "Pipe",
+        "Queue",
+    }
 
 
 # --- a parked lane at a filed operator-held step (LLR-143) -----------------------
@@ -806,6 +984,38 @@ def test_a_decided_exit_after_the_lane_closed_merges_on_its_declared_outcome(
     assert "merged (WI-401=merged)" in out, out
     assert (root / "docs" / "work" / "complete" / "WI-401-widget.md").is_file()
     assert (root / "shipped.py").is_file()
+
+
+def _build_and_close_in_the_lane(root, branch):
+    wt, err = drv.integrate.lane_worktree(root, branch)
+    assert err is None, err
+    (wt / "shipped.py").write_text("VALUE = 1\n", encoding="utf-8", newline="\n")
+    src = wt / "docs" / "work" / "active" / branch / "WI-401-widget.md"
+    dst = wt / "docs" / "work" / "complete" / "WI-401-widget.md"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(
+        src.read_text(encoding="utf-8").replace('specref = "seed.txt"\n', ""),
+        encoding="utf-8",
+        newline="\n",
+    )
+    _git(wt, "rm", "-q", "docs/work/active/{}/WI-401-widget.md".format(branch))
+    _commit(wt, "WI-401: build + close", when=T_LATER)
+
+
+def test_a_run_that_claims_builds_and_merges_never_pushes(tmp_path, capfd):
+    root = stub_harness_repo(tmp_path)
+    remote = tmp_path.parent / (tmp_path.name + "-remote.git")  # off the trunk
+    _git(tmp_path.parent, "init", "-q", "--bare", str(remote))
+    _git(root, "remote", "add", "origin", str(remote))
+
+    def worker(root_, branch, wi_id, args):
+        _build_and_close_in_the_lane(root_, branch)
+        return 0
+
+    rc = drv.run(root, drive_args(), worker=worker, tier="smoke")
+    assert rc == 0
+    assert "merged (WI-401=merged)" in capfd.readouterr().out
+    assert _git(remote, "for-each-ref") == ""  # nothing reached the remote
 
 
 def test_a_failing_handback_is_reverted_to_a_checks_inert_artefact_and_merges(
@@ -1305,6 +1515,7 @@ def test_the_worker_preflight_passes_the_resumed_finished_lane(tmp_path):
 
 
 def test_attended_acceptance_row_drains_and_exits_zero_with_the_banner(tmp_path, capfd):
+    """Implements: TC-143"""
     # THE HONEST CORRECTION (§A8): before WI-381 a queued gate row sorted
     # first, the driver claimed ready[0], `_claim_refusal` rejected it and the
     # run stopped NONZERO — a failure banner over a machine that had finished
@@ -1335,6 +1546,7 @@ def test_attended_acceptance_row_drains_and_exits_zero_with_the_banner(tmp_path,
 
 
 def test_surface_banner_names_both_sources_and_never_sums_them(tmp_path, monkeypatch):
+    """Implements: TC-143"""
     # The mixed arm. `_pending_cards` and `surfaced` OVERLAP — one waiting row
     # can be both a projected card and a queued gate row — so they must never
     # be SUMMED. Review drove the cost of the first fix, which suppressed the
@@ -1401,6 +1613,7 @@ def census_repo(tmp_path):
 
 
 def test_empty_frontier_rung_one_mints_gap_rows_then_drives_them(tmp_path, capfd):
+    """Implements: TC-143"""
     # Rung 1, LIVE (WI-388): the census is handed to the intake mint, each gap
     # becomes a concrete gap-closure row in ONE bookkeeping commit, and the
     # run KEEPS DRIVING — the same walk-away loop claims, builds and merges
@@ -1426,6 +1639,7 @@ def test_empty_frontier_rung_one_mints_gap_rows_then_drives_them(tmp_path, capfd
 
 
 def test_the_census_mint_refusal_stops_the_run_loudly(tmp_path, capfd, monkeypatch):
+    """Implements: TC-143"""
     # A mint that cannot complete must never be driven past: the run stops
     # with the refusal named (the merge-slot arm has the same contract).
     root = census_repo(tmp_path)

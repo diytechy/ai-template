@@ -220,6 +220,28 @@ def test_the_loop_full_lane_brief_states_its_range_and_binding(tmp_path):
     assert "NARROW" not in text
 
 
+def test_the_loop_full_lane_brief_is_strict_and_leaves_the_recording_to_its_reviewer(
+    tmp_path,
+):
+    """Implements: TC-082"""
+    root = trunk_repo(tmp_path)
+
+    def full(templates):
+        return agent_brief.reviewer_prompt(
+            templates, "REVIEW-A", "v.md", root=root, worker=None, base=BASE, sha=SHA
+        )
+
+    text = full({})
+    assert "Write your verdict to v.md" in text
+    assert "- The launcher records the verdict." not in text
+    for override in (
+        "Review. Write to {verdict}.",
+        "Review {unknown_slot}. Write to {verdict}{round_facts}",
+    ):
+        with pytest.raises(rb.prompts.PromptError, match="unfilled|unknown"):
+            full({"REVIEW-A": override})
+
+
 def _loop_narrow(root, templates=None):
     return agent_brief.narrow_reviewer_prompt(
         templates or {},

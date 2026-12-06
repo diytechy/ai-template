@@ -1671,6 +1671,72 @@ def test_the_rollup_is_generated_and_its_check_has_two_answers(tmp_path):
     assert gen.main(["--root", str(root), "--check"]) == 0
 
 
+def _one_scope(root, *rounds):
+    """docs/reviews/wi-401/ holding the named round files, no git needed."""
+    scope = root / "docs" / "reviews" / "wi-401"
+    scope.mkdir(parents=True, exist_ok=True)
+    for name, text in rounds:
+        (scope / name).write_text(text, encoding="utf-8", newline="\n")
+
+
+def test_each_rollup_row_states_one_round_files_facts_and_no_governing_verdict(
+    tmp_path,
+):
+    """Implements: TC-206"""
+    # One row per round file: ordinal, phase, reviewed sha, the parsed verdict
+    # word, the finding count and the filename - and the table has no column
+    # for a governing verdict, so every row is a fact about one file.
+    gen = load_script("gen_verdict_rollup")
+    _one_scope(
+        tmp_path,
+        ("003-REVIEW-A-abc1234.md", CHANGES),
+        ("004-REVIEW-B-def5678.md", APPROVE),
+    )
+    [(path, text)] = gen.targets(tmp_path)
+    assert path == tmp_path / "docs" / "reviews" / "rollup" / "wi-401.md"
+    lines = text.splitlines()
+    assert "| # | phase | reviewed | verdict | findings | file |" in lines
+    rows = [ln for ln in lines if ln.startswith("| ") and ln[2].isdigit()]
+    assert rows == [
+        "| 3 | REVIEW-A | `abc1234` | CHANGES-REQUESTED | 1 | `003-REVIEW-A-abc1234.md` |",
+        "| 4 | REVIEW-B | `def5678` | APPROVE | 0 | `004-REVIEW-B-def5678.md` |",
+    ], rows
+
+
+def test_a_crlf_checkout_of_a_fresh_rollup_is_not_stale(tmp_path):
+    """Implements: TC-206"""
+    # The freshness check compares on normalized line endings: the written
+    # rollup checked out with CRLF line endings is fresh, while a changed row
+    # is still stale.
+    gen = load_script("gen_verdict_rollup")
+    _one_scope(tmp_path, ("003-REVIEW-A-abc1234.md", APPROVE))
+    assert gen.main(["--root", str(tmp_path), "--trunk-step"]) == 0
+    rollup = tmp_path / "docs" / "reviews" / "rollup" / "wi-401.md"
+    lf = rollup.read_bytes()
+    assert b"\r\n" not in lf
+    rollup.write_bytes(lf.replace(b"\n", b"\r\n"))
+    assert gen.main(["--root", str(tmp_path), "--check"]) == 0
+    rollup.write_bytes(lf.replace(b"APPROVE", b"REJECTED"))
+    assert gen.main(["--root", str(tmp_path), "--check"]) == 1
+
+
+def test_the_check_arm_never_writes(tmp_path):
+    """Implements: TC-206"""
+    # The check arm answers and touches nothing: an absent rollup is reported
+    # stale and stays absent, and a retired scope's extra file is reported and
+    # stays where it is - only the write arm prunes.
+    gen = load_script("gen_verdict_rollup")
+    _one_scope(tmp_path, ("003-REVIEW-A-abc1234.md", APPROVE))
+    rollup = tmp_path / "docs" / "reviews" / "rollup" / "wi-401.md"
+    assert gen.main(["--root", str(tmp_path), "--check"]) == 1
+    assert not rollup.exists()
+    retired = rollup.parent / "wi-999.md"
+    retired.parent.mkdir(parents=True, exist_ok=True)
+    retired.write_text("# retired\n", encoding="utf-8")
+    assert gen.main(["--root", str(tmp_path), "--check"]) == 1
+    assert retired.exists() and not rollup.exists()
+
+
 def test_a_work_branch_cannot_write_the_rollup_but_the_trunk_step_can(tmp_path, capsys):
     """Implements: TC-206"""
     # LLR-208's exclusive-writer clause, DRIVEN in the shape that broke it
@@ -1762,7 +1828,7 @@ def test_the_coordinator_lands_the_trailer_on_the_round_s_own_commit(tmp_path, c
 
 
 def test_a_stale_owed_marker_over_served_evidence_redraws_nothing(tmp_path):
-    """Implements: TC-205"""
+    """Implements: TC-205, TC-082"""
     # ROUND 033, FINDING 2. `resume_owed_round` proceeded when the marker
     # existed OR the evidence owed a phase, and `schedule_review_round` then
     # read the empty owed list as "the caller named nothing" and queued EVERY
@@ -2669,7 +2735,7 @@ def test_the_loop_draws_narrow_rounds_and_then_the_fresh_full_lane_round(tmp_pat
 def test_only_a_full_round_drawn_under_the_final_stage_records_the_final_kind(
     tmp_path,
 ):
-    """Implements: TC-205"""
+    """Implements: TC-205, TC-082"""
     # WI-887 D-001: the `final` kind is derived from the stage the loop's draw
     # settled (`session_keep.review_retention`), never composed by hand, so a
     # narrow round, and a full round drawn under no stage, cannot carry it.
@@ -2697,6 +2763,25 @@ def test_only_a_full_round_drawn_under_the_final_stage_records_the_final_kind(
     log = "# review-scope: {}\n# session-gen: 2\n".format(scope(None, "final"))
     assert kv.gating_span(log, persisted=True) == (claim(root), tip)
     assert kv.gating_span(log, persisted=False) is None
+
+
+def test_the_round_brief_expands_a_short_reviewed_sha_before_it_records(tmp_path):
+    """Implements: TC-082"""
+    al = _al()
+    root = rounds_repo(tmp_path)
+    ctx = _loop_ctx(al, root)
+    tip = _rev(root, "wi-401")
+    brief, scope = al.review_round_brief(
+        {},
+        "REVIEW-A",
+        "v.md",
+        root=root,
+        worker=ctx.worker,
+        sha=tip[:7],
+        narrow_from=None,
+    )
+    assert scope == kv.format_scope(kv.FULL, claim(root), tip)
+    assert "Reviewed: {}".format(tip) in brief
 
 
 def _next_brief_kind(al, root, st, worker):

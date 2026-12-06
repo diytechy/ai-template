@@ -1093,6 +1093,29 @@ def test_an_unparseable_act_ledger_at_the_head_is_refused_by_name(
     assert "does not parse" in refusal, refusal
 
 
+def test_an_unparseable_act_ledger_at_the_base_is_refused_by_name(
+    tmp_path, monkeypatch
+):
+    """The other side: a merge base whose act ledger does not parse is
+    refused at the merge's acceptance rung, naming the ledger and the base,
+    even when the lane's head carries a ledger that parses. Witness: a ledger
+    reader judging only the head would read the base as empty.
+
+    Implements: TC-278
+    """
+    root = _trunk(tmp_path, monkeypatch)
+    ledger = "{}/{}".format(snap.SNAPSHOT_DIR, ar.SNAPSHOT_ACTS)
+    _write(root, ledger, "[[act]\nseq = \n")
+    _commit(root, "an unparseable act ledger", when=T_CODE)
+    base = _rev(root, "HEAD")
+    _write(root, ledger, "")
+    _commit(root, "the ledger mended", when=T_LATER)
+    head = _rev(root, "HEAD")
+    refusal = ar.merge_acceptance_refusal(root, base, head, [], trunk=head)
+    assert refusal and ar.SNAPSHOT_ACTS in refusal, refusal
+    assert "does not parse at {}".format(base) in refusal, refusal
+
+
 def test_an_act_already_on_trunk_is_not_re_read(tmp_path, monkeypatch):
     """Trunk's own unbacked act (an operator's re-acceptance, recorded in the
     act ledger) is in the merge base; a lane that adds one act of its own,

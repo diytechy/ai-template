@@ -404,6 +404,34 @@ def test_the_done_when_verdict_grammar(tmp_path):
     assert "omits digest" in ab.verdict_refusal("done-when", bad)
 
 
+def test_the_done_when_brief_takes_one_item_and_reads_its_claim_at_the_lanes_base(
+    tmp_path,
+):
+    """Implements: TC-327"""
+    _trunk_root, lane = _lane(tmp_path)
+    text, why = ab.compose(lane, _row("done-when", WI), "v.md")
+    assert why is None, why
+    base = agent_loop.default_base(lane)
+    assert "the claim copy at the lane's base {}".format(base[:10]) in text
+    for scope in ("", "{};WI-008".format(WI)):
+        text, why = ab.compose(lane, _row("done-when", scope), "v.md")
+        assert text is None and "names exactly one work item" in why, why
+
+
+def test_the_done_when_grammar_takes_each_outcome_on_exactly_one_line(tmp_path):
+    """Implements: TC-327"""
+    verdict = tmp_path / "v.md"
+    line = "DONE-WHEN: {} changes=1 digest=sha256:ab"
+    for outcome in ("CLARITY", "BLESSED", "SUCCESSOR"):
+        verdict.write_text(line.format(outcome) + "\n", "utf-8")
+        assert ab.verdict_refusal("done-when", verdict) is None, outcome
+    verdict.write_text(line.format("RETURNED") + "\n", "utf-8")
+    assert ab.verdict_refusal("done-when", verdict)
+    twice = line.format("CLARITY") + "\n" + line.format("BLESSED") + "\n"
+    verdict.write_text(twice, "utf-8")
+    assert ab.verdict_refusal("done-when", verdict)
+
+
 # --- one combined sitting per lane checkpoint ----------------------------------
 
 
@@ -896,6 +924,23 @@ def test_the_done_when_brief_clips_a_long_context_at_its_stated_limit(tmp_path):
         "line {}\n".format(limit) in text and "line {}\n".format(limit + 1) not in text
     )
     assert "clipped at {} lines".format(limit) in text
+
+
+def test_a_context_of_exactly_the_limit_is_briefed_whole(tmp_path):
+    """Implements: TC-327"""
+    _trunk_root, lane = _lane(tmp_path)
+    limit = ab.CANDIDATE_CLIP
+    whole = "\n".join("line {}".format(n) for n in range(1, limit + 1))
+    path = lane / "docs/work/active/{}/{}".format(BRANCH, SPEC)
+    path.write_text(
+        _spec(NARROWED).replace("A widget.", whole),
+        encoding="utf-8",
+        newline="\n",
+    )
+    _commit(lane, "a context of exactly the limit")
+    text, why = ab.compose(lane, _row("done-when", WI), "v.md")
+    assert why is None, why
+    assert "line {}\n".format(limit) in text and "clipped at" not in text
 
 
 # --- round 7: the CURRENT side, test runs, and the merge-time covers ---------
@@ -1530,6 +1575,27 @@ def test_a_build_after_a_dirty_completed_lane_is_held_at_dispatch(tmp_path):
     assert agent_loop.worker_endstate(lane, worker, False, False, 0) is None
     held = _dispatch_hold(lane, worker=worker)
     assert held and held[:2] == (agent_loop.EXIT_NEEDS_OPERATOR, "HELD")
+
+
+def test_the_end_state_asks_no_hold_and_the_close_names_the_digest_and_changes(
+    tmp_path,
+):
+    """A completed, clean lane over an unblessed Done-when change: its end
+    state is DONE (the end state holds nothing of its own); the hand close of
+    it is refused naming the digest and both checklists' changes.
+
+    Implements: TC-325
+    """
+    _trunk_root, lane = _lane(tmp_path)
+    _write(lane, "src/work.py", "x = 1\n")
+    _git(lane, "add", "-A")
+    _git(lane, "commit", "-qm", "work\n\nWI: " + WI)
+    end = agent_loop.worker_endstate(lane, _worker(lane), False, False, 0)
+    assert end is not None and end[0] == agent_loop.EXIT_DONE, end
+    _stage_close(lane)
+    staged = integrate.staged_done_when_refusal(lane)
+    assert staged and _digest() in staged, staged
+    assert "60 fps" in staged and "30 fps" in staged, staged
 
 
 def test_a_resumed_blocked_lanes_first_build_is_held_at_dispatch(tmp_path):

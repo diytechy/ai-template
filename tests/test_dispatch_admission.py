@@ -258,6 +258,21 @@ def test_lanes_absent_key_means_one(tmp_path, monkeypatch):
     assert dsp._lane_count(_args(), tmp_path) == 1
 
 
+def test_the_template_seeds_two_lanes():
+    """The shipped stack profile seeds the lanes dial at 2, while an absent
+    key reads as 1 (the test above).
+
+    Implements: TC-143
+    """
+    import configparser
+
+    from conftest import KIT
+
+    cp = configparser.ConfigParser(interpolation=None)
+    cp.read(KIT / "stack.ini.template", encoding="utf-8")
+    assert cp["agent-loop"]["lanes"].strip() == "2"
+
+
 def test_lanes_ladder_cli_over_env_over_stack_ini(tmp_path, monkeypatch):
     ini = tmp_path / "docs" / "stack.ini"
     ini.parent.mkdir(parents=True, exist_ok=True)

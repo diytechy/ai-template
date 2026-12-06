@@ -227,3 +227,58 @@ def test_session_log_redacts_credential_shapes_in_header_values(tmp_path):
     assert "[REDACTED]" in header
     assert "# redacted: 1 credential-shaped token(s)" in header
     assert "clean transcript" in text
+
+
+def test_session_log_redacts_github_and_slack_shapes_counting_both_paths(tmp_path):
+    """Implements: TC-172"""
+    # Split literals, so no planted shape is whole in this file.
+    ac = load_script("agent_common")
+    github = "gh" + "p_" + "F" * 24
+    fine_grained = "github" + "_pat_" + "G" * 24
+    slack = "xo" + "xb-" + "H" * 12
+    meta = {"session": "011", "stamp": "t", "raw-usage": "result " + slack}
+    path = ac.write_session_log(tmp_path, meta, github + " / " + fine_grained + "\n")
+    text = path.read_text(encoding="utf-8")
+    assert [text.count(p) for p in (github, fine_grained, slack)] == [0, 0, 0]
+    assert text.count("[REDACTED]") == 3
+    assert "# redacted: 3 credential-shaped token(s)" in text  # 2 + 1
+
+
+def test_session_log_passes_an_unknown_token_shape_through(tmp_path):
+    """Implements: TC-172"""
+    ac = load_script("agent_common")
+    odd = "tok_live_" + "E" * 30
+    path = ac.write_session_log(tmp_path, {"session": "010", "stamp": "t"}, odd + "\n")
+    text = path.read_text(encoding="utf-8")
+    assert odd in text and "[REDACTED]" not in text
+    assert "# redacted:" not in text
+
+
+def test_the_raw_stream_keeps_its_text_only_in_the_ignored_run_logs(tmp_path):
+    """Implements: TC-172"""
+    from pathlib import Path
+
+    svc = load_script("session_service")
+    key = "sk-ant-api03-" + "D" * 30
+    outcome = svc.Outcome(str(tmp_path), 0, "", False, "leaked " + key + "\n", {})
+    raw, report = tmp_path / "out" / "run-logs", {}
+    meta = {"session": "009", "stamp": "t"}
+    svc.record(outcome, meta, raw_dir=raw, raw_name="009.log", report=report)
+    assert key in (raw / "009.log").read_text(encoding="utf-8")
+    assert key not in Path(report["path"]).read_text(encoding="utf-8")
+    loop_text = (SCRIPTS / "agent_loop.py").read_text(encoding="utf-8")
+    assert 'raw_dir=root / "out" / "run-logs"' in loop_text  # the loop's raw dir
+    ignore = (SCRIPTS.parent / "gitignore.template").read_text(encoding="utf-8")
+    assert "out/run-logs/" in ignore.splitlines()
+
+
+def test_the_redaction_set_is_the_shared_tables_redact_side_and_no_more():
+    """Implements: TC-172"""
+    # SR-176's stated gap: the set is the credential classes' redact side;
+    # no privacy-gate (PII/identity) class is in it yet.
+    ac = load_script("agent_common")
+    table = sys.modules["kitlib.secret_classes"].SECRET_CLASSES
+    redact_side = tuple(c.redact_pattern for c in table if c.redact_pattern)
+    assert ac._SECRET_RES == redact_side
+    privacy = load_script("check_privacy")  # the gate's added identity class
+    assert privacy.EMAIL_RE.pattern not in {rx.pattern for rx in ac._SECRET_RES}

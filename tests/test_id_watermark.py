@@ -433,7 +433,7 @@ def _wi_repo(tmp_path, existing=(), mark=None):
 
 
 def test_the_mint_does_not_reissue_a_deleted_id(tmp_path):
-    """Implements: TC-158, TC-624"""
+    """Implements: TC-158, TC-624, TC-147"""
     # THE POINT OF THE WHOLE MECHANISM. Under D-4 a superseded row is DELETED,
     # so `max(live) + 1` hands its number straight back out — and a reused id
     # silently re-points every commit message and archived document citing it.
@@ -523,7 +523,7 @@ def test_the_mint_still_respects_a_live_id_above_the_mark(tmp_path):
 
 
 def test_the_mint_refuses_when_the_mark_is_missing(tmp_path):
-    """Implements: TC-624"""
+    """Implements: TC-624, TC-147"""
     # A mint with no record of what has been allocated is the one operation that
     # must not proceed on a guess, so the reader's refusal is NOT caught.
     import pytest

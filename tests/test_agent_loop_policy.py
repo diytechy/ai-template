@@ -53,6 +53,7 @@ def _tracked_pause(docs, body):
 
 
 def test_tracked_pause_reads_reason_and_since(tmp_path):
+    """Implements: TC-131"""
     ac = load_script("agent_common")
     assert ac.tracked_pause(tmp_path) is None  # absent -> not paused
     _tracked_pause(
@@ -68,6 +69,7 @@ def test_tracked_pause_reads_reason_and_since(tmp_path):
 
 
 def test_tracked_pause_fails_closed_on_malformation(tmp_path):
+    """Implements: TC-131"""
     # A pause file we cannot read is STILL a pause: unparseable TOML and a
     # missing `reason` both return a paused dict carrying the loud message that
     # routes the operator to the fix — never None, which would resume the loop.
@@ -265,6 +267,41 @@ def test_seconds_until_reset_parses_both_clock_formats():
         assert agent_loop.seconds_until_reset(garbage, now=noon) is None
 
 
+def test_a_plain_text_throttle_is_read_only_on_a_nonzero_exit():
+    """Implements: TC-168"""
+    # The recognition gate's plain-text arm: a template with no JSON result is
+    # read as throttled only when the session exited nonzero AND its message
+    # carries a reset wording. The same words on a clean exit are a healthy
+    # transcript, and a nonzero exit with no reset wording is no throttle.
+    agent_loop = load_script("agent_loop")
+    text = "working...\nYou've hit your usage limit · resets 3:45pm\n"
+    assert agent_loop.limit_reset_hint(text, {}, 1) == "3:45pm"
+    assert agent_loop.limit_reset_hint(text, {}, 0) is None
+    assert agent_loop.limit_reset_hint("the agent crashed\n", {}, 1) is None
+    # A JSON result is judged by its error flag, never by the exit code.
+    healthy = {"is_error": False, "result": "usage limit resets 3:45pm"}
+    assert agent_loop.limit_reset_hint(text, healthy, 1) is None
+
+
+def test_the_two_wait_dials_are_declared_flags_defaulting_to_0_and_3600(monkeypatch):
+    """Implements: TC-168"""
+    # Both clocks are declared flags with declared defaults: the wait ceiling
+    # defaults to 0 (no consent to wait, so a throttle stops the run) and the
+    # unparseable-reset fallback to 3600 seconds.
+    agent_loop = load_script("agent_loop")
+    monkeypatch.setattr(sys, "argv", ["agent_loop.py"])
+    args = agent_loop.parse_args()
+    assert args.wait_on_limit == 0
+    assert args.limit_retry_fallback == 3600
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["agent_loop.py", "--wait-on-limit", "90", "--limit-retry-fallback", "7"],
+    )
+    args = agent_loop.parse_args()
+    assert (args.wait_on_limit, args.limit_retry_fallback) == (90, 7)
+
+
 def test_declared_policy_parsers_agree():
     # One parse rule for the one-word policy files (docs/gate, gate-policy,
     # push-policy, privacy-check, run-state): the FIRST non-empty, non-comment
@@ -326,6 +363,7 @@ def test_session_model_seam():
 
 
 def test_session_template_seam():
+    """Implements: TC-040"""
     # A phase-keyed template wins; an unknown phase falls back to the default.
     al = load_script("agent_loop")
     cmd_map = {"REVIEW-A": "agent --review", "BUILD": "agent --build"}
@@ -333,6 +371,16 @@ def test_session_template_seam():
         "agent --review"
     )
     assert al.session_template(cmd_map, "agent --default", "PLAN") == "agent --default"
+
+
+def test_a_template_carrying_a_comma_or_semicolon_does_not_parse():
+    """Implements: TC-040"""
+    al = load_script("agent_loop")
+    one = "REVIEW-B=agent -p {prompt}"
+    assert al.parse_map(one) == {"REVIEW-B": "agent -p {prompt}"}
+    for sep in (",", ";"):
+        with pytest.raises(ValueError, match="without '='"):
+            al.parse_map(one + sep + "--flag")
 
 
 def test_compose_session_prompt_plain(tmp_path):

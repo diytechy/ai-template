@@ -728,6 +728,47 @@ def test_a_marked_loop_writer_commit_after_a_reclaim_reopens_the_window(
     assert _judged(root) is None
 
 
+def test_a_reclaim_met_while_the_window_is_closed_changes_nothing(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-242"""
+    # A second re-claim, met after the first closed the window, neither
+    # re-opens it nor is judged: the attended commit after both still passes.
+    root = _lane(tmp_path / "twice", monkeypatch)
+    _reclaim(root)
+    _reclaim(root)
+    _work(root, "an attended commit")
+    assert _judged(root) is None
+
+
+def test_the_claim_and_the_mint_take_their_trailer_from_the_one_commit_helper(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-242"""
+    # Under the marker, the claim's and the mint's commits are both built by
+    # the bookkeeping commit's one object writer, and the commit it writes is
+    # the one that carries the trailer.
+    root = _station_repo(tmp_path)
+    monkeypatch.setenv(MARK, SESSION)
+    bk = integ.bookkeeping
+    assert intake.bookkeeping is bk
+    real = bk._commit_object
+    built = []
+
+    def spy(*args, **kwargs):
+        sha = real(*args, **kwargs)
+        built.append(sha)
+        return sha
+
+    monkeypatch.setattr(bk, "_commit_object", spy)
+    assert integ.claim(root, "WI-401", "wi-401") == 0
+    minted, refusal = intake.mint_gap_rows(root, [GAP])
+    assert refusal is None and minted, refusal
+    assert len(built) == 2, built
+    for sha in built:
+        assert provenance.parse_loop_trailer(_message(root, sha)) == SESSION
+
+
 def test_a_lane_never_marked_stays_a_persons(tmp_path, monkeypatch):
     # The trailer rung's window only: a held rung reads no window, and a
     # re-claimed lane's held acceptances are the lane rule's

@@ -106,6 +106,7 @@ def _close_to(root, branch, directory, wi="WI-401", slug="widget", archive=False
 
 
 def test_the_outcome_is_read_off_the_folder_the_specs_landed_in(tmp_path):
+    """Implements: TC-138"""
     # Three outcomes, one read, no state file — and the read must DISCRIMINATE,
     # so all three are driven on identical branches that differ only in which
     # folder the closing commit moved the spec into.
@@ -149,7 +150,10 @@ def test_a_close_into_an_OPEN_folder_names_no_outcome_at_all(tmp_path):
     back on the frontier, and only a `blockref` stopped the driver claiming and
     closing it forever. Those three are gone from `OUTCOME_DIRS`, so such a
     close now names NOTHING and the merge refuses: stopping early is a state
-    with a name and a report, not a return to the queue."""
+    with a name and a report, not a return to the queue.
+
+    Implements: TC-138
+    """
     for directory in ("queued", "draft", "deferred"):
         home = tmp_path / ("open-" + directory)
         home.mkdir()
@@ -288,6 +292,7 @@ def _mint_repo(home, minted=None, directory="complete"):
 
 
 def test_a_branch_that_mints_a_foreign_id_is_refused_at_the_merge_slot(tmp_path):
+    """Implements: TC-147"""
     # RULING R1 (operator, 2026-08-01). Two lanes cannot see each other's trees, so
     # a branch-side `max(id) + 1` collides by construction — it happened twice in
     # one session. The rung makes it unrepresentable at the one point every lane
@@ -971,6 +976,7 @@ def test_an_unbacked_ledger_only_acceptance_is_refused_by_name(tmp_path):
 
 
 def test_a_lane_that_mints_a_row_born_accepted_is_refused(tmp_path):
+    """Implements: TC-278"""
     # The second measured shape, and the one a flip-only rung would miss whole:
     # four lanes (WI-483, WI-500, WI-501, WI-507) minted rows that ARRIVED
     # `Accepted`, so no Status ever moved and the acceptance brief never saw them.

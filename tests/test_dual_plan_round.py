@@ -315,6 +315,30 @@ def test_arbiter_disagreement_pages(tmp_path):
     assert "position-unstable" in proc.stderr
 
 
+def test_a_paged_round_keeps_its_evidence(tmp_path):
+    """Implements: TC-098"""
+    root, fake = make_fixture(tmp_path)
+    fake.write_text(
+        FAKE_CLI.replace('label = "A" if "ALPHA" in a else "B"', 'label = "A"'),
+        encoding="utf-8",
+    )
+    proc = run_dualplan(root, fake)
+    assert proc.returncode == 7, proc.stdout + proc.stderr
+    (round_dir,) = list((root / "docs" / "plans").iterdir())
+    names = {p.name for p in round_dir.iterdir()}
+    assert {
+        "plan-A.md",
+        "plan-B.md",
+        "critique-of-A.md",
+        "critique-of-B.md",
+        "verdict-run1.md",
+        "verdict-run2.md",
+        "verdict.md",
+    } <= names, names
+    verdict = (round_dir / "verdict.md").read_text(encoding="utf-8")
+    assert "- PAGE" in verdict and "position-unstable" in verdict
+
+
 def test_arbiter_disagreement_on_a_loop_held_tier_stalls_not_pages(tmp_path):
     """Implements: TC-098"""
     # The same position-unstable PAGE on a LOOP-HELD tier must NOT hard-gate

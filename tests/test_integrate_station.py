@@ -491,6 +491,158 @@ def test_the_merge_slot_mints_the_adjudication_row_at_intake(tmp_path):
     assert subjects[1].startswith("integrate: merge wi-401"), subjects[:3]
 
 
+def _amended_spine_lane(tmp_path):
+    """The adjudication-row fixture above as a helper: an accepted SR cell
+    amended on a closed lane, the stub harness green, the slot ready."""
+    root = claim_repo(tmp_path)
+    req = root / "docs" / "requirements"
+    req.mkdir(parents=True, exist_ok=True)
+    sr_header = (
+        "SR-ID,Title,SN-Refs,Requirement,Rationale,AcceptanceCriteria,"
+        "Permutations,Priority,VerificationMethod,Status\n"
+    )
+    (req / "system-requirements.csv").write_text(
+        sr_header + 'SR-001,Adder,SN-001,"the original text","why","ac",,C,'
+        "Test,Accepted\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (root / ".gitignore").write_text(
+        "out/\nchecks-cache/\n", encoding="utf-8", newline="\n"
+    )
+    (root / "docs" / "stack.ini").write_text(
+        "[product]\ntest = {py} -m pytest -q\n"
+        + MARKER_DECLARATION
+        + "[generated]\nPROJECT_STATE.html = trajectory\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (root / "docs" / "review-policy").write_text("0\n", encoding="utf-8", newline="\n")
+    scripts = root / "scripts"
+    scripts.mkdir(exist_ok=True)
+    (scripts / "trunk_step.py").write_text(
+        STUB_TRUNK_STEP, encoding="utf-8", newline="\n"
+    )
+    (scripts / "check.py").write_text(STUB_CHECK_GREEN, encoding="utf-8", newline="\n")
+    _commit(root, "the accepted spine + the stub harness", when=T_CODE)
+    assert integ.claim(root, "WI-401", "wi-401") == 0
+    wt = close_branch(root, "wi-401")
+    (wt / "docs" / "requirements" / "system-requirements.csv").write_text(
+        sr_header + 'SR-001,Adder,SN-001,"the AMENDED text","why","ac",,C,'
+        "Test,Accepted\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    _commit(wt, "WI-401: amend the requirement without the flip", when=T_LATER)
+    return root
+
+
+def test_a_refused_post_merge_mint_stops_the_slot_and_the_merge_stands(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-148"""
+    # The intake's post-merge arm refusing, for real: its amendment arm cannot
+    # read what the range settled. The slot returns the refusal (the run stops
+    # on it), the merge commit stays on trunk, nothing is minted, and the
+    # refusal names the recovery: a sweep over exactly the range the arm was
+    # handed, the pre-merge head to the merge.
+    import landing_rules
+
+    root = _amended_spine_lane(tmp_path)
+    pre_merge = _rev(root, "HEAD")
+    monkeypatch.setattr(
+        landing_rules,
+        "settled_amendments",
+        lambda *_a, **_k: (set(), "a planted unreadable verdict record"),
+    )
+    refusal = integ.integrate_one(root, "wi-401", "smoke")
+    assert refusal and "a planted unreadable verdict record" in refusal, refusal
+    assert "(the merge stands)" in refusal, refusal
+    merge = _rev(root, "HEAD")
+    subjects = _git(root, "log", "--format=%s").splitlines()
+    assert subjects[0].startswith("integrate: merge wi-401"), subjects[:3]
+    assert "intake.py sweep --before {} --after {}".format(pre_merge, merge) in refusal
+    assert not list((root / "docs" / "work" / "queued").glob("WI-402-*.md"))
+
+
+def test_the_post_merge_mint_plans_its_commit_scope_before_any_write(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-148"""
+    # The bookkeeping commit's planned scope, exactly: the registry directory
+    # whole and the id watermark; the open-items registry only when a draft
+    # owes an open item; a consolidation's archive moves only when a draft
+    # absorbs rows, planned from the ids it will absorb; and an archive
+    # refusal refuses the plan before anything is written.
+    import consolidate
+    import intake
+
+    root = claim_repo(tmp_path)
+    asked = []
+
+    def archive_scope(_root, absorbing):
+        asked.append(absorbing)
+        if any(ids == ["WI-999"] for _wi, ids in absorbing):
+            return None, "a planted archive refusal"
+        moves = ["docs/archive/work/complete/WI-401-widget.md"] if absorbing else []
+        return moves, None
+
+    monkeypatch.setattr(consolidate, "archive_scope", archive_scope)
+    plain = {"title": "a gap row"}
+    scope, refusal = intake._mint_scope(root, [plain])
+    assert refusal is None, refusal
+    assert scope == ["docs/work/", "docs/id-watermark"], scope
+
+    registry = root / "docs" / "requirements" / "open-items.toml"
+    registry.parent.mkdir(parents=True, exist_ok=True)
+    registry.write_text("", encoding="utf-8")
+    assert intake._mint_scope(root, [plain])[0] == ["docs/work/", "docs/id-watermark"]
+    owing = {"title": "a ruling", "open_item": {"one_line": "decide it"}}
+    scope, _refusal = intake._mint_scope(root, [plain, owing])
+    assert scope == [
+        "docs/work/",
+        "docs/id-watermark",
+        "docs/requirements/open-items.toml",
+    ], scope
+
+    absorbing = {"title": "one row", "consolidated": True, "supersedes": ["WI-401"]}
+    scope, _refusal = intake._mint_scope(root, [plain, absorbing])
+    assert scope == [
+        "docs/work/",
+        "docs/id-watermark",
+        "docs/archive/work/complete/WI-401-widget.md",
+    ], scope
+    assert asked[-1] == [("WI-403", ["WI-401"])], asked
+
+    refused = {"title": "bad", "consolidated": True, "supersedes": ["WI-999"]}
+    scope, refusal = intake._mint_scope(root, [refused])
+    assert scope is None and refusal == "a planted archive refusal"
+
+
+def test_the_post_merge_mint_commits_its_scope_and_the_regeneration_only(tmp_path):
+    """Implements: TC-148"""
+    # The post-merge mint's one trunk commit holds exactly what the mint wrote
+    # inside its planned scope (the minted spec, the raised id watermark) and
+    # the regeneration's writes, and never a path outside them: an operator's
+    # uncommitted edit and untracked file in the checkout stay theirs.
+    root = _amended_spine_lane(tmp_path)
+    (root / "operator-notes.txt").write_text("mine\n", encoding="utf-8")
+    (root / "seed.txt").write_text("an uncommitted edit\n", encoding="utf-8")
+    assert integ.integrate_one(root, "wi-401", "smoke") is None
+    assert _git(root, "log", "-1", "--format=%s").startswith("mint: WI-402")
+    paths = set(_git(root, "show", "--name-only", "--format=", "HEAD").split())
+    minted = [p for p in paths if p.startswith("docs/work/")]
+    assert minted == ["docs/work/queued/WI-402-adjudicate-sr-001-accepted.md"], paths
+    assert "docs/id-watermark" in paths
+    regenerated = paths - set(minted) - {"docs/id-watermark"}
+    assert "PROJECT_STATE.html" in regenerated, paths
+    assert all(
+        p == "PROJECT_STATE.html" or p.startswith("docs/okf/") for p in regenerated
+    ), paths
+    status = _git(root, "status", "--short", "--untracked-files=all")
+    assert " M seed.txt" in status and "?? operator-notes.txt" in status, status
+
+
 def test_the_checks_stage_key_reaches_check_py(tmp_path):
     # WI-388 (5): an optional frontmatter `checks_stage = DevStg-Reqs|DevStg-Tests|
     # DevStg-Impl` pins the stage the lane's landing checks run at — the refresh
@@ -611,6 +763,17 @@ def test_a_lane_whose_one_row_is_ordinary_runs_the_checks(tmp_path):
     _sha, refusal = integ.refresh(root, "wi-401", "smoke")
     assert refusal is None, refusal
     assert "check" in _order(wt)
+
+
+def test_an_unreadable_claimed_frontmatter_runs_the_checks(tmp_path):
+    # Fail toward the checks: the no-checks arm needs the claimed spec READ as
+    # the adjudication kind; a frontmatter that cannot be read runs them.
+    root = station_repo(tmp_path, safety="adjudication", product=False)
+    assert integ._lane_checks_directives(root, "wi-401") == (True, None, None)
+    (spec,) = (root / "docs" / "work" / "active" / "wi-401").glob("WI-401-*.md")
+    spec.write_text("+++\nnot = [toml\n+++\n", encoding="utf-8", newline="\n")
+    _commit(root, "the claimed spec's frontmatter breaks", when=T_LATER)
+    assert integ._lane_checks_directives(root, "wi-401") == (False, None, None)
 
 
 # 5b.3 — the disposable-commit rule (§A2.1)

@@ -236,6 +236,30 @@ def test_a_status_is_read_trimmed_and_in_lower_case(tmp_path):
     assert _reported(tmp_path) == ["OI-5"]
 
 
+def test_a_duplicated_id_is_read_once_and_its_last_row_wins():
+    """The rule reads each real item once: of two rows carrying one id, the
+    last one stands, whichever status it carries."""
+    from kitlib import spine as kitspine
+
+    held_then_ruled = [
+        {"OI-ID": "OI-5", "Status": "pending"},
+        {"OI-ID": "OI-5", "Status": "ruled"},
+    ]
+    ruled_then_held = list(reversed(held_then_ruled))
+    assert [oid for oid, _row in kitspine.ruled_uncovered(held_then_ruled, {})] == [
+        "OI-5"
+    ]
+    assert kitspine.ruled_uncovered(ruled_then_held, {}) == []
+
+
+def test_the_findings_come_in_id_order_by_number(tmp_path):
+    """In id order, by the item's number: a registry listing OI-10 before OI-9
+    is reported OI-9 first, which neither the registry's order nor the ids'
+    spelling gives."""
+    _registry(tmp_path, [("OI-10", "ruled", {}), ("OI-9", "ruled", {})])
+    assert _reported(tmp_path) == ["OI-9", "OI-10"]
+
+
 # --- TC-431: the report and the audit -------------------------------------------
 
 
@@ -270,6 +294,15 @@ def test_a_covered_registry_reports_no_finding(tmp_path, capsys):
     assert gen.main(["--root", str(tmp_path), "--ruled-cover"]) == 0
     out = capsys.readouterr().out
     assert "WARN" not in out and "0 finding" in out, out
+
+
+def test_the_report_renders_nothing(tmp_path, capsys):
+    """The ruled-cover run prints its lines and writes no view: no
+    open-items page appears beside the registry."""
+    _registry(tmp_path, [("OI-5", "ruled", {})])
+    assert gen.main(["--root", str(tmp_path), "--ruled-cover"]) == 0
+    assert "OI-5" in capsys.readouterr().out
+    assert not (tmp_path / gen.OUT_REL).exists()
 
 
 def _audit_steps():

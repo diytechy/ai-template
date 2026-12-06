@@ -237,6 +237,101 @@ def test_the_evidence_gap_census_rides_the_gap_census_seam(tmp_path):
     assert any(dsp.parse_evidence_gap(line) for line in dsp.gap_census(tmp_path))
 
 
+def _census_spine(tmp_path):
+    req = tmp_path / "docs" / "requirements"
+    req.mkdir(parents=True)
+    (req / "stakeholder-needs.md").write_text(
+        "# Needs\n\nSN-001: The product does a thing.\n\n"
+        "## Draft needs (unaccepted)\n\nSN-002: A thought still forming.\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (req / "system-requirements.csv").write_text(
+        "SR-ID,Title,SN-Refs,Requirement,Rationale,AcceptanceCriteria,"
+        "Permutations,Priority,VerificationMethod,Status,Phase,Area,SupersededBy\n"
+        "SR-001,Widget,SN-001,Shall widget.,Because.,Widgets.,,1,Test,"
+        "Accepted,,,\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps(
+    tmp_path, monkeypatch
+):
+    """The finding classes come in their declared order: orphan rows, status
+    findings, draft needs, then the evidence-gap lines. Each class is fed a
+    distinct, nonempty finding (two orphans, so the order inside a class is
+    kept too), and the whole census is compared, so no two classes can trade
+    places unseen.
+
+    Implements: TC-183
+    """
+    import sys
+    from types import SimpleNamespace
+
+    _census_spine(tmp_path)
+    cns.gap_census(tmp_path)  # the traceability check the census imports
+    tr = sys.modules["trace"]
+    monkeypatch.setattr(
+        tr, "load_registries", lambda docs: SimpleNamespace(sn_draft={"SN-009"})
+    )
+    found = SimpleNamespace(
+        orphans=["orphan row A", "orphan row B"], status_findings=["status finding C"]
+    )
+    monkeypatch.setattr(tr, "analyze", lambda reg, flags: found)
+    monkeypatch.setattr(
+        cns, "evidence_gap_census", lambda root, reg: ["evidence gap X"]
+    )
+    assert cns.gap_census(tmp_path) == [
+        "orphan row A",
+        "orphan row B",
+        "status finding C",
+        "SN SN-009 is a draft need (unaccepted)",
+        "evidence gap X",
+    ]
+
+
+def test_the_dispatcher_answers_to_the_census_names_as_the_census_own():
+    """Implements: TC-183"""
+    own = dsp.census
+    for name in ("gap_census", "evidence_gap_census", "parse_evidence_gap"):
+        assert getattr(dsp, name) is getattr(own, name), name
+    assert dsp.EVIDENCE_GAP_PREFIX == own.EVIDENCE_GAP_PREFIX
+
+
+def test_the_census_imports_no_minting_module_and_names_no_work_layout():
+    """Implements: TC-183"""
+    from conftest import SCRIPTS
+    from test_import_layers import import_graph
+
+    assert "intake" not in import_graph()["census"]
+    text = (SCRIPTS / "census.py").read_text(encoding="utf-8")
+    assert '"docs/work' not in text and "'docs/work" not in text
+
+
+def test_no_other_module_writes_a_census_line_prefix():
+    """Nothing else parses a census line: no other script spells the
+    evidence-gap prefixes, so every reader goes through the census's parser.
+
+    Implements: TC-183
+    """
+    import ast
+
+    from conftest import SCRIPTS
+
+    prefixes = (cns.EVIDENCE_GAP_PREFIX.strip(), cns.ASSUMPTION_GAP_PREFIX.strip())
+    spelled = []
+    for path in sorted(SCRIPTS.rglob("*.py")):
+        if path.name == "census.py" or "__pycache__" in path.parts:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if node.value.strip() in prefixes:
+                    spelled.append(path.name)
+    assert spelled == [], spelled
+
+
 # --- rung 6, intake side: the estimator ---------------------------------------
 
 

@@ -169,7 +169,9 @@ def test_recording_into_a_closed_round_is_a_cap_error():
 
 
 def test_page_action_maps_the_acceptance_level_and_fails_safe():
-    """SN-029: keyed on the two independent bits the retired enum bundled.
+    """Implements: TC-070, TC-098
+
+    SN-029: keyed on the two independent bits the retired enum bundled.
     `attended` was (operator-held, stop), `single-approve` (operator-held, keep
     going), `autonomous` (loop-held) — and the fourth cell, which the enum
     could not name at all, resolves the same way its sibling does."""
@@ -180,6 +182,31 @@ def test_page_action_maps_the_acceptance_level_and_fails_safe():
     # Defaulted: the strictest cell, which is where an unreadable dial lands
     # (`agent_common.operator_holds` resolves anything unreadable to operator-held).
     assert pr.page_action(True) == "stop-needs-operator"
+
+
+def test_an_unresolved_operator_held_bit_takes_the_strictest_cell():
+    """Implements: TC-098"""
+    # `None` is not `bool(None)`: it normalizes to operator-held, the strictest
+    # cell, whatever the keep-going bit says.
+    assert pr.page_action(None) == "stop-needs-operator"
+    assert pr.page_action(None, False) == "stop-needs-operator"
+    assert pr.page_action(None, True) == "surface-block-continue-others"
+
+
+def test_the_dual_plan_entry_is_the_one_caller_of_the_page_action_map():
+    """Implements: TC-098"""
+    # One entry handles a PAGE: the dual-plan round's single-shot entry. The
+    # dispatcher's arm retired with the serial driver.
+    callers = sorted(
+        path.name
+        for path in SCRIPTS.rglob("*.py")
+        if "page_action(" in path.read_text(encoding="utf-8")
+        and path.name != "plan_round.py"
+    )
+    assert callers == ["agent_loop.py"]
+    source = (SCRIPTS / "agent_loop.py").read_text(encoding="utf-8")
+    entry = source.split("def _dual_plan_entry(", 1)[1].split("\ndef ", 1)[0]
+    assert "page_action(" in entry
 
 
 def test_cli_walk_prints_the_happy_path(tmp_path):

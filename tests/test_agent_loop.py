@@ -302,6 +302,57 @@ def test_done_exit_writes_logs_and_index(loop_repo):
     assert list((repo / "out" / "run-logs").glob("*.log"))
 
 
+def test_the_index_folds_each_session_log_into_one_row_with_its_derived_pace(
+    tmp_path,
+):
+    """Implements: TC-191"""
+    # The folding the report would extend, run on two written session logs:
+    # one index row per session, carrying the header columns as written and
+    # the two like-for-like values derived from them - API seconds per turn
+    # (60 / 4 = 15.0) and context carried per turn (cache-read / turns,
+    # 80000 / 4 = 20k) - and a dash where a session reported no turns.
+    ac = load_script("agent_common")
+    docs = tmp_path / "docs"
+    iter_dir = docs / "iteration"
+    full = {
+        "session": "001",
+        "date": "2026-01-01",
+        "outcome": "COMMITTED",
+        "tokens": "10+5",
+        "wall-secs": "90",
+        "api-secs": "60",
+        "turns": "4",
+        "cache-read": "80000",
+        "cache-create": "9000",
+        "stamp": "x",
+    }
+    bare = {"session": "002", "date": "2026-01-01", "outcome": "ERROR", "stamp": "y"}
+    head = ac.write_session_log(iter_dir, dict(full), "a transcript\n")
+    ac.write_session_log(iter_dir, dict(bare), "another\n")
+    head = head.read_text(encoding="utf-8")
+    for key in (
+        "wall-secs",
+        "api-secs",
+        "turns",
+        "tokens",
+        "cache-read",
+        "cache-create",
+    ):
+        assert "# {}: {}\n".format(key, full[key]) in head, key
+    ac.regenerate_index(docs)
+    rows = [
+        ln
+        for ln in (docs / "iteration_index.md").read_text(encoding="utf-8").splitlines()
+        if ln.startswith("| 00")
+    ]
+    assert len(rows) == 2, rows
+    cells = [c.strip() for c in rows[0].strip("|").split("|")]
+    assert cells[0] == "001" and cells[7] == "10+5"
+    assert cells[9:14] == ["90", "60", "4", "15.0", "20k"], cells
+    other = [c.strip() for c in rows[1].strip("|").split("|")]
+    assert other[0] == "002" and other[12:14] == ["—", "—"], other
+
+
 def test_blocked_exit(loop_repo):
     repo, ctl, template = loop_repo
     (ctl / "actions.txt").write_text("blocked", encoding="utf-8")
@@ -367,6 +418,34 @@ def test_cmd_map_broken_entry_fails_preflight(loop_repo):
     proc = _loop(repo, template, "--cmd-map", "REVIEW-B=no-such-cli-xyz -p {prompt}")
     assert proc.returncode == 2, proc.stdout + proc.stderr
     assert "cmd-map [REVIEW-B]" in proc.stderr
+    assert _invocations(ctl) == 0
+
+
+def test_a_mapped_phase_runs_its_own_template_and_not_the_default(loop_repo, tmp_path):
+    """Implements: TC-040"""
+    # The worker route's in-process phase is the ''-keyed one: its command-map
+    # entry is the template the session runs, and the default never fires.
+    repo, ctl, template = loop_repo
+    (ctl / "actions.txt").write_text("done", encoding="utf-8")
+    ctl2 = tmp_path / "control2"
+    ctl2.mkdir()
+    (ctl2 / "actions.txt").write_text("done", encoding="utf-8")
+    mapped = template.replace(str(ctl), str(ctl2))
+    proc = _loop(repo, template, "--cmd-map", "=" + mapped)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (_invocations(ctl2), _invocations(ctl)) == (1, 0)
+
+
+def test_cmd_map_entry_that_does_not_parse_fails_preflight(loop_repo):
+    """Implements: TC-040"""
+    # The command map shares the phase maps' KEY=value parser: a template
+    # carrying ';' splits into an entry with no '=', which exits preflight
+    # before any session starts.
+    repo, ctl, template = loop_repo
+    (ctl / "actions.txt").write_text("done", encoding="utf-8")
+    proc = _loop(repo, template, "--cmd-map", "REVIEW-B=" + template + ";x")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "without '='" in proc.stderr
     assert _invocations(ctl) == 0
 
 
@@ -837,7 +916,10 @@ def test_a_reset_landing_EXACTLY_on_the_ceiling_is_slept_not_abandoned(
 
     Freezing the clock is what makes the equal case constructible: at
     2026-01-01 12:00:00 a "3:45pm" hint parses to exactly 13500s, so the ceiling
-    can be set to precisely that."""
+    can be set to precisely that.
+
+    Implements: TC-168
+    """
     repo, ctl, template = loop_repo
     frozen = datetime.datetime(2026, 1, 1, 12, 0, 0)
     exact = 3 * 3600 + 45 * 60  # 12:00:00 -> 15:45:00
@@ -862,7 +944,10 @@ def test_a_reset_ONE_SECOND_past_the_ceiling_abandons_the_run(loop_repo, tmp_pat
     """The other arm of the same fork, so the boundary pin above cannot be
     satisfied by a predicate that simply always sleeps. Same frozen clock, same
     13500s parsed wait, ceiling one second lower: the run must stop at
-    EXIT_WAITING (5) rather than sleep past what the operator consented to."""
+    EXIT_WAITING (5) rather than sleep past what the operator consented to.
+
+    Implements: TC-168
+    """
     repo, ctl, template = loop_repo
     frozen = datetime.datetime(2026, 1, 1, 12, 0, 0)
     exact = 3 * 3600 + 45 * 60
@@ -905,6 +990,38 @@ def test_stall_limit_defaults_to_three_no_commit_sessions(loop_repo):
     assert proc.returncode == 4, proc.stdout + proc.stderr
     assert "STALL" in proc.stdout
     assert _invocations(ctl) == 3, "the declared default (3) must stop the run"
+
+
+def test_a_napped_throttle_never_counts_and_the_stall_banner_points_at_the_log(
+    loop_repo, tmp_path
+):
+    """Implements: TC-169"""
+    # A throttle the loop naps through bypasses the stall counter too, not only
+    # the one that stops the run: at stall limit 2, a napped throttle followed by
+    # two no-commit sessions stops at the THIRD invocation (the two no-commits),
+    # never the second (a counted throttle plus one no-commit). The stop is the
+    # stall's own exit, under a STALL banner pointing at the latest session log.
+    repo, ctl, template = loop_repo
+    (ctl / "actions.txt").write_text("limit-odd noop noop", encoding="utf-8")
+    proc, waits = _nosleep_loop(
+        tmp_path,
+        repo,
+        template,
+        "--wait-on-limit",
+        "30",
+        "--limit-retry-fallback",
+        "1",
+        "--stall-limit",
+        "2",
+        "--max-iterations",
+        "6",
+    )
+    assert proc.returncode == 4, proc.stdout + proc.stderr
+    assert 1.0 in waits, "the throttle must have been napped, not stopped on"
+    assert _invocations(ctl) == 3, "the napped throttle must not count"
+    assert "STALL" in proc.stdout
+    assert re.search(r"2 consecutive session\(s\) without a commit", proc.stdout)
+    assert re.search(r"See the latest \S*iteration\S* log", proc.stdout), proc.stdout
 
 
 def test_healthy_transcript_mentioning_limits_is_not_a_throttle(loop_repo):

@@ -337,3 +337,73 @@ def test_an_unreadable_home_fails_generation_and_the_check(
     assert catalog.main([]) == 1
     assert HOME_NAME in capsys.readouterr().err
     assert (prompts_copy / "CATALOG.md").read_bytes() == written
+
+
+def test_the_catalogue_render_takes_nothing_and_reads_only_its_two_sources(
+    monkeypatch,
+):
+    """Implements: TC-192"""
+    import inspect
+
+    assert list(inspect.signature(catalog.render).parameters) == []
+    monkeypatch.setattr(
+        catalog.prompts, "catalog_rows", lambda: [("K", "k.md", "a;b", "d1")]
+    )
+    monkeypatch.setattr(catalog.prompts, "fragment_rows", lambda: [("f.md", "s", "d2")])
+    rows = [ln for ln in catalog.render().splitlines() if ln.startswith("| ")]
+    body = [ln for ln in rows if not ln.startswith(("| Key", "| File", "|---"))]
+    assert body == [
+        "| `K` | [k.md](k.md) | `d1` | `{a}`, `{b}` |",
+        "| [f.md](f.md) | `d2` | `{s}` |",
+    ]
+
+
+def test_the_fragments_table_lists_each_fragments_file_digest_and_slot():
+    """Implements: TC-192"""
+    text = catalog.render()
+    rows = catalog.prompts.fragment_rows()
+    assert rows
+    for name, slot, digest in rows:
+        assert "| [{0}]({0}) | `{1}` | `{{{2}}}` |".format(name, digest, slot) in text
+
+
+def test_an_unreadable_template_fails_generation_and_the_check(prompts_copy, capsys):
+    """Implements: TC-192"""
+    name = catalog.prompts.KIT_PROMPTS[catalog.prompts.REVIEWER]
+    (prompts_copy / name).write_bytes(b"## heading\n\xff\xfe not utf-8\n")
+    written = (prompts_copy / "CATALOG.md").read_bytes()
+    capsys.readouterr()
+    assert catalog.main(["--check"]) == 1
+    assert catalog.main([]) == 1
+    assert name in capsys.readouterr().err
+    assert (prompts_copy / "CATALOG.md").read_bytes() == written
+
+
+def test_a_crlf_checkout_of_the_catalogue_is_not_stale(prompts_copy):
+    """Implements: TC-192"""
+    path = prompts_copy / "CATALOG.md"
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    path.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+    assert catalog.main(["--check"]) == 0
+
+
+def test_the_catalogue_is_declared_generated_and_held_fresh_on_a_work_branch(
+    monkeypatch,
+):
+    """Implements: TC-192"""
+    import configparser
+
+    from conftest import ROOT
+
+    cp = configparser.ConfigParser(interpolation=None)
+    cp.optionxform = str
+    cp.read(ROOT / "docs" / "stack.ini", encoding="utf-8-sig")
+    kind = cp.get("generated", "project-trajectory/prompts/CATALOG.md")
+    assert kind.split("|")[0].strip() == "promptcatalog"
+    # Unlike the trunk-only artifacts, its freshness step does not stand down
+    # on a claimed work branch: a branch that edits a source commits the
+    # regenerated catalogue.
+    check = load_script("check")
+    monkeypatch.setattr(check, "_work_branch", lambda root=".": "wi-1")
+    assert check._work_branch_skip("prompt-catalog") is None
+    assert check._work_branch_skip("trajectory-map")[0] == "SKIP"

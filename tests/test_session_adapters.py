@@ -79,6 +79,37 @@ def test_the_adapter_is_chosen_by_the_cli_actually_launched():
     assert adapters.adapter_for([]).cli == ""
 
 
+def _roster_claude_templates():
+    import tomllib
+
+    roster = tomllib.loads(
+        (Path(__file__).parents[1] / "docs" / "agents.toml").read_text("utf-8")
+    )
+    return [
+        row["cmd_template"]
+        for row in roster.get("agent", {}).values()
+        if str(row.get("cmd_template", "")).startswith("claude ")
+    ]
+
+
+def test_claude_and_a_stand_in_launch_as_their_route_is_written():
+    # claude's route already emits stream-json, so its adapter adds no flag;
+    # a stand-in's plain adapter changes nothing: its argv, its final text
+    # and its claude-shaped usage are as the claude reader returns them.
+    templates = _roster_claude_templates()
+    assert templates and all("--output-format stream-json" in t for t in templates)
+    for argv in (
+        ["claude", "-p", "--output-format", "stream-json"],
+        ["python", "a.py"],
+    ):
+        assert adapters.adapter_for(argv).prepare(argv) == (argv, None)
+    plain = adapters.adapter_for(["python", "a.py"])
+    result = ' {"type": "result", "usage": {"input_tokens": 3, "output_tokens": 2}}\n'
+    assert plain.final_text(result, None, 0) == result
+    usage = plain.usage(result)
+    assert usage["gen_ai.usage.input_tokens"] == 3 and usage["cli"] == ""
+
+
 # --- codex: `exec --json` beside `-o` (WI-606) --------------------------------
 
 
@@ -133,6 +164,116 @@ def test_a_successful_opencode_call_keeps_its_usage_and_its_final_text():
     finishes = [ln for ln in stream.splitlines() if '"step_finish"' in ln]
     assert len(finishes) == 2
     assert json.loads(metrics["raw-usage"]) == [json.loads(ln) for ln in finishes]
+
+
+def test_opencode_format_flag_is_not_doubled_when_the_template_carries_it():
+    argv, _ = adapters.adapter_for(["opencode"]).prepare(
+        ["opencode", "run", "--format", "json"]
+    )
+    assert argv.count("--format") == 1
+
+
+def test_the_final_text_is_the_failed_codex_stream_and_opencodes_last_spoken_step():
+    # codex reads its last-message file only on a zero exit; a failed call's
+    # final text is the stream it captured.
+    stream = _fixture("codex-exec-json.jsonl")
+    runner, _ = _runner(stream, last_message="PINEAPPLE")
+
+    def failing(argv, root, timeout, **kwargs):
+        return 1, runner(argv, root, timeout, **kwargs)[1], False
+
+    assert _invoke(["codex", "exec"], failing)[1] == stream
+    # opencode's is the text of the last step that SPOKE, not of the last step.
+    steps = [
+        {"type": "step_start"},
+        {"type": "text", "part": {"text": "the answer"}},
+        {"type": "step_finish", "part": {"tokens": {"input": 1, "output": 1}}},
+        {"type": "step_start"},
+        {"type": "step_finish", "part": {"tokens": {"input": 1, "output": 0}}},
+    ]
+    spoken = "\n".join(json.dumps(e) for e in steps) + "\n"
+    assert adapters.adapter_for(["opencode"]).final_text(spoken, None, 0) == (
+        "the answer"
+    )
+
+
+def test_an_attached_sitting_keeps_its_argv_as_written():
+    seen = {}
+
+    def attached(argv, root, timeout, **kwargs):
+        seen["argv"] = list(argv)
+        return 0, "", False
+
+    template = ["codex", "exec", "--model", "m"]
+    service.act(
+        service.Call(
+            root=".",
+            role="BUILD",
+            template=json.dumps(template),
+            runner=attached,
+            attached=True,
+        )
+    )
+    assert seen["argv"] == template
+
+
+def test_occupancy_reads_the_calls_composed_codex_home_and_no_other(
+    tmp_path, monkeypatch
+):
+    # The ambient CODEX_HOME holds another account's rollout of this thread;
+    # the call's composed environment names its own home. Only that one is
+    # read, and the four occupancy columns are written for the call.
+    ambient, own = tmp_path / "ambient", tmp_path / "own"
+    _put_rollout(ambient, _fixture("codex-rollout.jsonl").replace("15224", "20000"))
+    _put_rollout(own, _fixture("codex-rollout.jsonl"))
+    monkeypatch.setenv("CODEX_HOME", str(ambient))
+    runner, _ = _runner(_fixture("codex-exec-json.jsonl"), last_message="x")
+    out = service.act(
+        service.Call(
+            root=".",
+            role="BUILD",
+            template=json.dumps(["codex", "exec"]),
+            runner=runner,
+            env={"CODEX_HOME": str(own)},
+        )
+    )
+    metrics = out.metrics
+    assert metrics["session-id"] == THREAD
+    assert (metrics["context-used"], metrics["context-window"]) == (15224, 258400)
+    assert metrics["context-pct"] == round(15224 * 100 / 258400)
+
+
+def test_claude_occupancy_falls_back_to_the_results_last_iteration():
+    # No assistant event: the result's LAST usage.iterations entry is the
+    # final request; its model is unknown, so no window is guessed.
+    result = {
+        "type": "result",
+        "session_id": "s",
+        "usage": {
+            "input_tokens": 9,
+            "iterations": [
+                {"input_tokens": 1, "cache_read_input_tokens": 2},
+                {
+                    "input_tokens": 5,
+                    "cache_read_input_tokens": 10,
+                    "cache_creation_input_tokens": 1,
+                },
+            ],
+        },
+        "modelUsage": {"claude-x": {"contextWindow": 1000}},
+    }
+    assert adapters.adapter_for(["claude"]).context(json.dumps(result)) == (
+        "s",
+        16,
+        "",
+        "",
+    )
+
+
+def test_the_percent_needs_a_used_count_and_a_positive_window():
+    pct = adapters._pct
+    assert pct(25, 100) == 25 and pct(1, 3) == 33
+    assert pct(10, 0) == "" and pct(10, "") == "" and pct("", 100) == ""
 
 
 def test_opencode_output_with_no_json_event_passes_through_as_text():

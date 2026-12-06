@@ -101,6 +101,23 @@ def test_no_fragments_is_a_clean_idempotent_noop(tmp_path, capsys):
     assert log_text(root) == SEED_LOG
 
 
+def test_no_retired_pointer_ships_and_the_upgrade_recipe_deletes_both():
+    # Both directions of the deletion: the shipped-file inventory carries
+    # neither retired pointer, so a fresh scaffold never writes one; the
+    # upgrade recipe's "delete local reliance on the retired surfaces" step
+    # names both, so a migrated repository deletes them.
+    from conftest import KIT
+    from kitlib import bootstrap_manifest
+
+    shipped = {entry.dst for entry in bootstrap_manifest.mapping_entries()}
+    recipe = (KIT / "RESYNC_PACK.md").read_text(encoding="utf-8")
+    start = recipe.index("delete local reliance on the retired surfaces")
+    step = recipe[start : recipe.index("\n\n", start)]
+    for pointer in ("docs/next-wi", "docs/run-phase"):
+        assert pointer not in shipped
+        assert pointer in step
+
+
 def test_fragments_compile_in_git_order_and_are_deleted(tmp_path):
     """Implements: TC-130"""
     # The heart of §5.1: merge order is DERIVED from history, not asserted. The
@@ -431,6 +448,19 @@ def test_regen_really_writes_the_verdict_rollup(tmp_path, capsys):
     # The row it wrote is the round file's, so this is the real generator's real
     # output and not an empty file that happens to exist.
     assert "001-REVIEW-A-abc1234.md" in rollup.read_text(encoding="utf-8")
+
+
+def test_regen_skips_the_verdict_rollup_naming_why_where_no_review_exists(
+    tmp_path, capsys
+):
+    """Implements: TC-206"""
+    # The rollup's regen row is armed by docs/reviews/ alone: where that
+    # directory is absent the trunk step skips it with a printed notice saying
+    # so, and writes nothing.
+    assert ts.regen(tmp_path) == 0, capsys.readouterr().err
+    out = capsys.readouterr().out
+    assert "skipping verdict-rollup (docs/reviews/ absent)." in out, out
+    assert not (tmp_path / "docs" / "reviews").exists()
 
 
 def test_regen_really_writes_the_acceptance_brief(tmp_path, capsys):

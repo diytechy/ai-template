@@ -176,6 +176,93 @@ def test_every_provider_row_carries_the_same_columns():
     assert all(set(row) == set(adapters.USAGE_KEYS) for row in rows)
 
 
+def test_the_record_columns_the_pinned_revision_and_the_one_builder():
+    assert adapters.USAGE_KEYS == (
+        "cli",
+        "semconv",
+        "gen_ai.provider.name",
+        "gen_ai.response.model",
+        "gen_ai.conversation.id",
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.cache_read.input_tokens",
+        "gen_ai.usage.cache_write.input_tokens",
+        "gen_ai.usage.output_tokens",
+        "gen_ai.usage.reasoning.output_tokens",
+        "fresh-input-tokens",
+        "cost-usd",
+        "usage-scope",
+        "raw-usage",
+    )
+    assert adapters.OTEL_SEMCONV == (
+        "open-telemetry/semantic-conventions-genai@" + PINNED
+    )
+    # Input sums only the parts reported; an unreported count is "", never 0,
+    # and input is "" only when no part was reported.
+    row = adapters.usage_record(
+        "x", "", fresh=5, cache_read=None, cache_write=3, output=None
+    )
+    assert row["gen_ai.usage.input_tokens"] == 8 and row["fresh-input-tokens"] == 5
+    assert row["gen_ai.usage.cache_read.input_tokens"] == ""
+    assert row["gen_ai.usage.output_tokens"] == ""
+    none = adapters.usage_record(
+        "x", "", fresh=None, cache_read=None, cache_write=None, output=None
+    )
+    assert none["gen_ai.usage.input_tokens"] == "" == none["fresh-input-tokens"]
+
+
+def test_claude_reported_model_falls_back_to_the_results_own_model():
+    # No assistant event: the result's own model comes before any modelUsage
+    # entry, even one whose counts match.
+    result = {
+        "type": "result",
+        "model": "claude-own",
+        "usage": {"input_tokens": 3, "output_tokens": 2},
+        "modelUsage": {"claude-match": {"inputTokens": 3, "outputTokens": 2}},
+    }
+    usage = adapters.adapter_for(["claude"]).usage(json.dumps(result))
+    assert usage["gen_ai.response.model"] == "claude-own"
+
+
+def test_codex_reads_its_last_usage_event_and_leaves_unreported_values_empty():
+    first = {"type": "turn.completed", "usage": {"input_tokens": 1, "output_tokens": 1}}
+    last = {"type": "turn.completed", "usage": {"input_tokens": 50, "output_tokens": 7}}
+    stream = "\n".join(json.dumps(e) for e in (first, last)) + "\n"
+    usage = adapters.adapter_for(["codex"]).usage(stream)
+    assert usage["gen_ai.usage.input_tokens"] == 50
+    assert usage["gen_ai.usage.output_tokens"] == 7
+    assert usage["gen_ai.usage.reasoning.output_tokens"] == ""  # not reported
+    assert usage["gen_ai.response.model"] == ""  # codex reports none
+    assert usage["usage-scope"] == "thread"
+
+
+def test_opencode_cost_is_summed_from_its_steps_and_no_model_is_named():
+    usage = adapters.adapter_for(["opencode"]).usage(
+        _fixture("opencode-run-json.jsonl")
+    )
+    assert usage["cost-usd"] == pytest.approx(0.034224 + 0.01242)
+    assert usage["gen_ai.response.model"] == ""
+
+
+def test_the_usage_mapping_reads_only_the_calls_own_stream():
+    # No usage reader opens a file or reads the environment: account-home
+    # telemetry is the occupancy reader's, never the usage record's.
+    tree = ast.parse((SCRIPTS / "session_adapters.py").read_text(encoding="utf-8"))
+    readers = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"usage", "_claude_usage", "_claude_model", "usage_record"}
+    ]
+    assert len(readers) >= 6
+    banned = {"open", "read_text", "read_bytes", "glob", "rglob", "iterdir", "getenv"}
+    for fn in readers:
+        for node in ast.walk(fn):
+            name = node.attr if isinstance(node, ast.Attribute) else None
+            assert name not in banned | {"environ"}, (fn.name, name)
+            if isinstance(node, ast.Name):
+                assert node.id not in banned, (fn.name, node.id)
+
+
 def test_gemini_usage_is_recorded_with_unread_values_empty():
     result = json.dumps(
         {

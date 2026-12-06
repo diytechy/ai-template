@@ -459,6 +459,26 @@ def test_every_act_on_a_queued_spec_refuses_two_of_one_id(tmp_path):
     assert "no longer a queued spec" in refusal
 
 
+def test_the_lookup_names_each_copy_and_the_notice_and_return_write_read_it(
+    tmp_path,
+):
+    """Implements: TC-444"""
+    work = _two_queued(tmp_path)
+    with pytest.raises(ValueError) as exc:
+        kitlib_registry.queued_spec(work, "WI-401")
+    assert "WI-401-x.md, WI-401-y.md" in str(exc.value)
+    # The claim's Done-when notice finds the spec through the same lookup.
+    with pytest.raises(ValueError, match="2 queued specs carry WI-401"):
+        integrate._done_when_warning(tmp_path, "WI-401")
+    # A handback return write: refused with the lookup's reason, nothing planned.
+    plan, refusal = handback._enact_plan(
+        tmp_path, {"edges": [], "returns": ["WI-401"], "finding": "a finding"}
+    )
+    assert plan == [] and "2 queued specs carry WI-401" in refusal, refusal
+    names = sorted(p.name for p in (work / "queued").iterdir())
+    assert names == ["WI-401-x.md", "WI-401-y.md"]
+
+
 # --- 8. rolling review §13.13: which copy of a spec governs ---------------------------
 # `agent_policy.authoritative_spec` ranked `docs/archive/work` before
 # `docs/work`, then sorted by path; `kitlib.done_when.spec_at` took the copy in
@@ -516,6 +536,49 @@ def test_the_done_when_hold_reads_the_governing_copy(tmp_path):
         git("commit", "-q", "-m", "clear")
 
 
+def _copies(root, rels):
+    for rel in rels:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(rel + "\n", encoding="utf-8", newline="\n")
+
+
+def test_every_caller_reads_the_governing_copy_through_the_one_key(tmp_path):
+    """Implements: TC-445"""
+    import subprocess
+    from pathlib import Path
+
+    agent_brief = load_script("agent_brief")
+    review_brief = load_script("review_brief")
+    adoption_record = load_script("adoption_record")
+    assert agent_policy.authoritative_spec is kitlib_registry.governing_spec
+    assert agent_common.authoritative_spec is kitlib_registry.governing_spec
+    # The path order and the key disagree on this pair: the claim sorts first.
+    # A second claim copy beside the first leaves the choice to the path.
+    _copies(tmp_path, [ACTIVE, LEGACY, ACTIVE.replace("-a.md", "-b.md")])
+    assert agent_brief.lane_spec_text(tmp_path, "WI-1") == LEGACY + "\n"
+    assert review_brief.spec_path(tmp_path, "WI-1") == LEGACY
+    for args in (
+        ("init", "-q", "-b", "lane-1"),
+        ("config", "user.email", "t@example.com"),
+        ("config", "user.name", "T"),
+        ("add", "-A"),
+        ("commit", "-q", "-m", "copies"),
+    ):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True)
+    # The merge slot's verdict-owed check reads the branch's copy by the key.
+    text = integrate._branch_spec_text(tmp_path, "lane-1", "WI-1-a.md")
+    assert text.strip() == LEGACY
+    # The Done-when claim-copy read chooses among the claim copies by the key.
+    claimed, why = kitlib_done_when.claim_copy(tmp_path, "HEAD", "lane-1", "WI-1")
+    assert (claimed, why) == (ACTIVE + "\n", None)
+    # The adoption record refuses several copies and does not ask the key.
+    with pytest.raises(ValueError, match="2 specs carry one id"):
+        adoption_record._spec_at(tmp_path, "HEAD", [ACTIVE, LEGACY])
+    source = Path(adoption_record.__file__).read_text(encoding="utf-8")
+    assert "governing_spec" not in source and "authoritative_spec" not in source
+
+
 # --- 9. rolling review §13.22: the command tokenizer -------------------------------
 # `check._split_template` (every `docs/stack.ini` step command) and
 # `agent_session.split_cmd` (agent command templates, the product test command)
@@ -555,6 +618,36 @@ def test_a_command_template_has_one_tokenizer():
         "a b",
     ]
     assert kitlib_config.split_cmd("claude -p # x") == ["claude", "-p", "#", "x"]
+
+
+def test_the_tokenizer_splits_before_substituting_and_splits_the_test_command(
+    tmp_path,
+):
+    """Implements: TC-446"""
+    # Split first, then substitute: an interpreter path holding a space stays
+    # one token.
+    spaced = {"py": "C:/Program Files/py.exe"}
+    assert check._expand("{py} -m pytest", spaced) == [
+        "C:/Program Files/py.exe",
+        "-m",
+        "pytest",
+    ]
+    with pytest.raises(ValueError, match="non-string"):
+        kitlib_config.split_cmd('["codex", 3]')
+    # The product test command splits through the same tokenizer.
+    assert agent_common.split_cmd is kitlib_config.split_cmd
+    ini = tmp_path / "stack.ini"
+    ini.write_text(
+        '[product]\ntest = {py} .venv\\Scripts\\pytest "a b" # fast\n',
+        encoding="utf-8",
+    )
+    assert agent_common._declared_test_command(ini, py="python3") == [
+        "python3",
+        ".venv\\Scripts\\pytest",
+        "a b",
+        "#",
+        "fast",
+    ]
 
 
 # --- 10. rolling review §13.16: the declared-file grammar ---------------------------
