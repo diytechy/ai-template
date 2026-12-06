@@ -12,8 +12,8 @@ closed, with the rows beside them (through WI-1110); F-8 (WI-1028) is
 closed, all five slices merged and sat. The interface checks (coverage, repeat, the
 hand-over, the stale cell, the crossing `call` form, the role tags, the
 discharge rule) fail `--strict` on trunk, and the no-code check refuses a
-code token a commit adds to requirement or architecture text. Twenty-seven
-adjudication sittings have run (the twenty-seventh, WI-1110, fourteenth
+code token a commit adds to requirement or architecture text. Twenty-eight
+adjudication sittings have run (the twenty-eighth, WI-1115, fifteenth
 session). No spine row drifts or is `Drafted`; IF-312 and CMP-006 to
 CMP-009 drift off-spine, which no sitting is shown.
 Thirteenth session: F-5 closed (slice 5), WI-1100, WI-1102 and F-6
@@ -22,13 +22,70 @@ built; the twenty-first to twenty-fourth sittings run and closed; the
 operator signed SN-026 and ruled F-6's roles (§3.6, tags only); plans now
 come from the Antigravity CLI (§6). Fourteenth session: F-8 slices 3
 to 5 reviewed, merged and sat (WI-1108 to WI-1110), F-8 closed;
-WI-1104 planned. Fifteenth session: WI-1039 built, reviewed and
-merged (the smoke tier back under its CPU budget); WI-1104's build next.
-**Start at §0.**
+WI-1104 planned. Fifteenth session: WI-1039 and WI-1104 built, reviewed
+and merged, WI-1104's rows sat (WI-1115) and accepted; the test-tiers
+review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
+with WI-1114 from WI-1104's review. **Start at §0.**
 
 ## 0. Resume here (2026-12-06, fifteenth session)
 
-**Next, in order** (the fifteenth session; step 1 is done, below):
+**Next, in order** (the fifteenth session's close; the operator's order of
+2026-12-06: B2, then B1, then B3, ahead of the rest of the queue):
+
+1. **WI-1112 (test-tiers B2, `priority = 10`): the trajectory check's
+   history walk cached and the architecture inventory scanned once.** Filed
+   `413f32a58`, critiqued (Sol one finding, Neon low two:
+   `docs/reviews/2026-12-06-scope-critiques/WI-1112.md`, its dispositions
+   held for the ruling below).
+   **Held for the operator's choice (both critics' B4 finding, asked
+   2026-12-06, not yet answered):** (i) keep each commit's held-status
+   answer in an untracked cache under the git directory, keyed by commit id
+   and the judging code's digest (the coordinator's recommendation: output
+   byte-identical, every finding kept), or (ii) move the held-status
+   advisory to the run menu's audit (changes LLR-249, a sitting, and
+   replaces the byte-identical Done-when). When ruled: delete the unchosen
+   branch from S3, S5 and Done-when, write the critique record, commit;
+   then open `D:/ai-template-wt-wi1112`, an agy Neon high planner (§6), a
+   Claude builder. The hook's `trajectory` step read 64 to 91 s per commit
+   on 2026-12-06.
+2. **WI-1111 (test-tiers B1, `priority = 9`, needs WI-1112): the kit ships
+   the iterate commit checks, the canary set and a landing that runs the
+   unfiltered suite once; this repository runs on them.** Re-scoped
+   2026-12-06 to ship in the kit (the operator: "all tooling here is
+   typically intended to be taken from the template that's provided");
+   critiqued twice, all findings adopted (`fa636102b`,
+   `docs/reviews/2026-12-06-scope-critiques/WI-1111.md`). The first planner
+   run was stopped when the scope changed (nothing written); plan it afresh
+   from a new worktree once WI-1112 is under way. Its landing run (26 to 35
+   minutes) will apply to every landing after it, the drill's included.
+3. **WI-1113 (test-tiers B3, `priority = 8`, needs WI-1111): this
+   repository's tiers onto the template's opt-in smoke marks;
+   `SLOW_MODULES`, `[smoke-budget]` and the budget step retired.** Filed and
+   critiqued (`5cdf4c153`; LLR-260 and TC-255 named as amended).
+4. **WI-1114 (`priority = 3`): SR-139's acceptance criteria to the code**
+   (the top dial holds the terminal rung, the deliberate fix five tests
+   pin), from WI-1104's review. Filed `b57ea75dc`, updated `7c76edc93`; not
+   critiqued; `planmode = "none"`. Then WI-1105 (SN-037's choice), F-10,
+   F-9, as below.
+
+**Noted for later rows, from WI-1104** (its record §10.2 to §10.4): SR-049
+asks for a pending-amendment count the stage record no longer carries; the
+evidence-gap routing code has no live design row since LLR-159 retired (its
+six tests sit under TC-155's module tag; with D5's later row);
+`test_the_clean_close_sample_is_DETERMINISTIC` asserts nothing.
+
+**Earlier in the fifteenth session** (kept for the record):
+
+- **WI-1104 merged** `f59906d4e` (regen `d5d033557`; smoke `4147 passed, 3
+  skipped`): built by a Claude builder (73 one-line breakages, 70 red),
+  the coordinator's rulings applied (LLR-186 states the order the
+  stage fall-through reads its holds in; TC-151 makes no claim on the top
+  dial, WI-1114 filed); review round 1 Sol three MINORs and Neon low three,
+  round 2 Sol one and Neon low two (a stale account), all fixed. **The
+  twenty-eighth sitting, WI-1115** (filed `4600911af`, 149K, Neon high
+  about 4 minutes): all 7 amendments MEANING+BLESS (4 removals), LLR-603
+  and TC-719 ACCEPT; act `e5e8680e5` (seq 228) and `7931ea567`; closed
+  `722bfaa86`. No spine row drifts or is `Drafted`.
 
 0. **WI-1039 done (2026-12-06).** Planned by agy Neon high (38 minutes,
    its own measurements: quiet readings 986.0 cold / 667.7 / 653.8 CPU s,
@@ -750,7 +807,10 @@ deprecated; the notes say what is stale in each spec.
 | Item | What | State | Notes (2026-11-29) |
 |---|---|---|---|
 | WI-1025 (F-5) | One home per contract: slices 3 to 5 | Closed 2026-12-01 (thirteenth session); its five returned rows are WI-1102's | Slice 4 takes §3.8's findings 2, 10(a) and 15; slice 3's ruling refuses IF-089's "does no I/O" (finding 32: false, `analyze` reads retired cells from the root) |
-| WI-1111 | A commit passes the iterate checks; a landing runs the unfiltered suite once (test-tiers B1) | Filed and critiqued 2026-12-06; next after WI-1104 (`priority = 9`) | The operator's D6 and D7 of 2026-11-11; the prototype is on trunk (`b5ea4d29c`) |
+| WI-1112 | The trajectory check's history walk cached, the inventory scanned once (test-tiers B2) | Filed and critiqued 2026-12-06; next (`priority = 10`); held for the operator's cache-or-audit choice | The hook's trajectory step 64 to 91 s per commit |
+| WI-1111 | The kit ships the iterate checks, the canary set and the landing run; this repo runs on them (test-tiers B1) | Filed, re-scoped to the kit, critiqued twice 2026-12-06; after WI-1112 (`priority = 9`) | The operator's D6 and D7 of 2026-11-11; the prototype is on trunk (`b5ea4d29c`) |
+| WI-1113 | This repo's tiers onto the template's opt-in smoke marks (test-tiers B3) | Filed and critiqued 2026-12-06; after WI-1111 (`priority = 8`) | Retires `SLOW_MODULES`, `[smoke-budget]`, the budget step |
+| WI-1114 | SR-139's acceptance criteria to the code: the top dial holds the terminal rung | Filed 2026-12-06, not critiqued | From WI-1104's review |
 | WI-1039 | The smoke tier back under its CPU budget | Merged 2026-12-06 (`5d7a48dfb`) | Its figures are stale (the tier now reads 840 to 895 CPU s against 540, 4,179 tests); it measures before it moves, so it stands. Lands before WI-1032, which moves `[smoke-budget]` |
 | WI-1026 (F-6) | `Consumes:` and `Requests:` tags; side-by-side hand-over | Critiqued 2026-11-21; F-5 closed; next F row | §3.6's third question ruled 2026-12-01: tags only, as filed. Its data: 103 `call` rows today (F-2 kept 79 crossing rows and 25 internal ones), against 136 rows on other channels |
 | WI-1028 (F-8) | No code in requirement text; rows rewritten in place | Critiqued; needs F-3, F-5 | Its measure is stale: a rough pattern now finds code-like tokens in 130 of 382 LLRs (222 of 347 at filing). It excludes test cases, so drifted case text has no home (§3.8, R6) |
@@ -2520,3 +2580,11 @@ Append one line per step taken: the item, what happened, the commit.
   one round (`f06744e69`), merged `5d7a48dfb` (regen `6baa0230c`, smoke
   `4145 passed, 3 skipped`, CPU 428.8 s within 540). Worktree removed.
   Next: WI-1104's build (merge trunk into its branch first).
+- 2026-12-06 (fifteenth session, later): at the operator's direction the
+  test-tiers review's B1, B2 and B3 filed and critiqued (WI-1111 re-scoped
+  to ship in the kit; WI-1112 first, held for the operator's cache-or-audit
+  choice; WI-1113 after WI-1111). WI-1104 built, ruled, reviewed in two
+  rounds and merged `f59906d4e` (smoke `4147 passed, 3 skipped`); WI-1114
+  filed from its review; the twenty-eighth sitting WI-1115 all blessed and
+  accepted (`e5e8680e5`, seq 228; `7931ea567`), closed `722bfaa86`. No
+  drill worktree open. Next: WI-1112 once the operator rules.
