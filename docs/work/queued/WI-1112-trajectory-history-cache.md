@@ -68,21 +68,19 @@ same code, so the change reaches every adopter through re-sync.
   repository and for every adopter. Coverage: identical output on every
   history, cold or warm, with the kept answers present, absent, unreadable,
   corrupt, or written by another version of the judging code (`## Trust`).
-  **The operator's choice, before the build** (README §7 named the
-  cache's home "the owner's call"): (i) keep the per-commit answers in an
-  untracked file under the git directory (shared by worktrees), keyed by
-  commit id and the judging code's digest; or (ii) move the held-status
-  report out of the per-commit check into the run menu's audit. The plan
-  recommends one with its reason; (ii) changes what LLR-249 states, so it
-  is an amendment owed to a sitting.
+  **The operator's ruling (2026-12-06; README §7 named the cache's home
+  "the owner's call"):** the per-commit answers are kept in an untracked
+  file under the git directory (shared by worktrees), keyed by commit id
+  and the judging code's digest ("WI-1112: Can try your recommendation",
+  the coordinator having recommended this over moving the advisory to the
+  run menu's audit). The advisory stays in the per-commit check.
 - **S4.** `planmode = "single"`: the key, the invalidation rule and the
   sharing of the inventory are design; identity of output must be shown
   over the input space.
-- **S5.** **The architectural delta:** under (i), one new piece of local,
-  untracked state (the kept answers) owned by the trajectory check, in
-  CMP-006, read and written by it alone; no interface, no tracked file, no
-  new component. Under (ii), no new state; the report moves to the audit
-  route. The inventory change adds no state beyond one run's memory. If
+- **S5.** **The architectural delta:** one new piece of local, untracked
+  state (the kept answers) owned by the trajectory check, in CMP-006, read
+  and written by it alone; no interface, no tracked file, no new component.
+  The inventory change adds no state beyond one run's memory. If
   LLR-249's text no longer states the behaviour (it says the check "visits
   every ... commit ... once each"), the plan writes its amendment, and any
   new design row and case it needs, from the ranges below; TC-243 follows.
@@ -119,8 +117,8 @@ IF or WI id.
 - [ ] Measured before, on a quiet box: `check_trajectory.py --strict`
       three times and the hook's `trajectory` step once, with a profile of
       one run naming the top costs, quoted in the plan.
-- [ ] The operator's choice of S3 is applied. Under (i): a second run over
-      an unchanged history reads every kept answer and judges no commit
+- [ ] The per-commit answers are kept (S3's ruling): a second run over an
+      unchanged history reads every kept answer and judges no commit
       afresh; a new loop commit is judged once and kept.
 - [ ] The architecture inventory is computed once per trajectory-check run,
       every consumer reading the same result.
