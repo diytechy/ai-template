@@ -399,7 +399,7 @@ SLOW_MODULES = frozenset(
         # grammar and the planner's brief stay in smoke in test_plan_pass.py.
         "test_plan_gate",  # 27 tests, ~20 s at -n 2
         "test_plan_filing",  # 22 tests, ~17 s at -n 2
-        "test_plan_coverage_shapes",  # the coverage command's argument shapes, five subprocess runs; the rules stay in test_plan_coverage
+        "test_plan_coverage_shapes",  # the coverage command's argument shapes, five subprocess runs; plan_coverage's in-process pin is test_rule_sync (test_plan_coverage moved in WI-1039)
         "test_verdict_record",  # 1369 s: 56 cases, each on a real git repo (the merge gate's evidence walk)
         "test_consolidate_close",  # 1016 s: the census close end-to-end on real repos and lanes
         "test_gen_open_items",  # 332 s: gen_open_items.py subprocesses over git-committed scaffolds
@@ -420,7 +420,7 @@ SLOW_MODULES = frozenset(
         # that carried most of their cost. Those cases moved to a sibling module
         # (the test_check_complexity_cli precedent) so the in-process remainder
         # stays in the tier; the sibling is filed here.
-        "test_id_watermark_driven",  # 191 s: two full bootstraps (bootstrap --force keeps the marks)
+        "test_id_watermark_driven",  # 191 s: two full bootstraps (bootstrap --force keeps the marks), + 9 real-git reservation/history cases moved from test_id_watermark in WI-1039; in-process pin stays in test_id_watermark
         "test_rule_sync_driven",  # 84 s: scaffold + trace.py --require-verified subprocess
         "test_check_coverage_driven",  # 53 s: scaffold + check.py driven twice
         "test_dogfood_widening",  # 52 s: four consumers over every live work item, twice
@@ -470,6 +470,21 @@ SLOW_MODULES = frozenset(
         "test_migrate_vocabulary_record",  # a tmp git repo, snapshot acts and the hook's trace.py integrity step per case; its in-process pin is test_migrate_vocabulary
         # WI-1075: the checker census, every shipped checker driven as a process.
         "test_checker_census_driven",  # every case runs a shipped checker as a subprocess; its in-process pin is test_checker_census
+        # WI-1039: smoke tier re-tiered under cpu-seconds = 540 (three quiet
+        # readings 986.0 / 667.7 / 653.8 s CPU; target < 432 s). Ranked by
+        # per-module windows-job CPU; four all-heavy modules move whole and six
+        # hybrid modules split their real-git/subprocess cases into siblings
+        # (plus seven real-git cases moved into existing test_id_watermark_driven).
+        "test_adjudicate_act_git",  # 48 cases, ~63.0 s CPU: real git repos per act case; adjudicate_act's in-process pin stays in test_adjudicate_act (7 pure TC-368 cases)
+        "test_coordinator_adjudicate",  # 65 cases, 17.55 s net CPU: primary + linked-worktree git fixtures per lane case; coordinator_adjudicate's in-process pins are test_judged_identity_lines and test_blackout_window
+        "test_decision_overrule_git",  # 27 cases, ~15.1 s CPU: real git repos + check.py --ruling-sync subprocesses; migrate_decisions and overrule citation/order pins stay in test_decision_overrule
+        "test_session_service_git",  # 10 cases, ~11.0 s CPU: claimed_lane real git repos + whole-repo retired-path AST walk; session_service's in-process pin stays in test_session_service
+        "test_ruling_sync",  # 16 cases, 10.83 s net CPU: real git repos + check.py --ruling-sync subprocesses; in-process pins are test_parent_first and test_kitlib_spec_listing (landing_rules), test_generated_set and test_held_status (integrate), test_rule_sync (check_trajectory)
+        "test_baseline_drift",  # 4 cases, 8.50 s net CPU: copies and parses the full live registries four times; baseline_snapshot's in-process pins are test_acceptance_model, test_acceptance_record and test_rule_sync
+        "test_plan_coverage",  # 54 cases, 7.64 s net CPU: plan_coverage.py driven via run_py subprocess in 51 of them; plan_coverage's in-process pin is test_rule_sync (parse_plan, split_refs), with test_plan_coverage_step
+        "test_stage_ladder_driven",  # 12 cases, ~6.3 s CPU: check_vocab.py subprocess runs incl. live-repo walk; check_vocab's in-process pin stays in test_stage_ladder
+        "test_constrains_git",  # 2 cases, ~4.2 s CPU: three-commit git repos for routed-amendment walks; constrains' in-process pin stays in test_constrains
+        "test_check_resync_git",  # 6 cases, ~4.1 s CPU: real git repos + scripts/check_resync.py CLI subprocesses; check_resync's in-process pin stays in test_check_resync
     }
 )
 
