@@ -150,6 +150,48 @@ def test_a_wrong_typed_value_is_refused(tmp_path):
     assert ac.decision_recording(docs) == "record"
 
 
+def test_a_wrong_typed_value_is_refused_as_the_wrong_type(tmp_path):
+    """The dial is registered among the policy file's own keys as text, so a
+    boolean is refused for its type, not only for its word.
+
+    Implements: TC-292
+    """
+    conflicts = ac.config_conflicts(_dial(tmp_path, "true"))
+    typed = [c for c in conflicts if "decision_recording" in c]
+    assert typed and "expected str" in typed[0], conflicts
+
+
+def test_the_dial_alphabet_is_the_decisions_records_own():
+    """The reader's modes are the decisions record's alphabet itself, and the
+    policy check's vocabulary for the key is those three words.
+
+    Implements: TC-292
+    """
+    assert ac.DECISION_RECORDING_MODES is kd.MODES
+    assert kd.MODES == ("off", "record", "escalate-first")
+    vocab = ac.decision_recording.__globals__["PROCESS_KEY_VOCAB"]
+    assert vocab[("authority", "decision_recording")] == set(kd.MODES)
+
+
+def test_the_dial_is_read_through_the_policy_files_one_reader(tmp_path, monkeypatch):
+    """The dial reads the policy file through its one reader (which fails
+    closed to the defaults on a file that does not parse), never by a read of
+    its own.
+
+    Implements: TC-292
+    """
+    seen = []
+
+    def reader(docs):
+        seen.append(docs)
+        return {"authority": {"decision_recording": "escalate-first"}}
+
+    monkeypatch.setitem(ac.decision_recording.__globals__, "process_config", reader)
+    docs = _dial(tmp_path, '"off"')
+    assert ac.decision_recording(docs) == "escalate-first"
+    assert seen == [docs]
+
+
 def test_the_template_ships_off_and_this_repo_records():
     """Implements: TC-292"""
     template = tomllib.loads((KIT / "process.toml.template").read_text("utf-8"))
@@ -467,6 +509,7 @@ def _worker(rows=None):
 
 
 def test_a_build_session_is_handed_the_note_by_the_dial(tmp_path, monkeypatch):
+    """Implements: TC-294"""
     # The one fork every non-review session takes appends the note, read from
     # the repository the session runs in.
     monkeypatch.setattr(al, "worker_prompt", lambda *a, **k: "BODY")
@@ -480,6 +523,7 @@ def test_a_build_session_is_handed_the_note_by_the_dial(tmp_path, monkeypatch):
 
 
 def test_an_adjudication_session_is_handed_the_note_too(tmp_path, monkeypatch):
+    """Implements: TC-294"""
     # The adjudicator is a delegated altitude that closes a lane, so its brief
     # carries the note through the same fork.
     monkeypatch.setattr(al.adjudicate_brief, "declared_brief", lambda row: "amendment")
@@ -497,6 +541,7 @@ def test_an_adjudication_session_is_handed_the_note_too(tmp_path, monkeypatch):
 
 
 def test_a_review_session_is_not_handed_the_note(tmp_path):
+    """Implements: TC-294"""
     # A reviewer closes nothing: its brief is composed apart from the fork that
     # carries the note, whatever the dial says.
     _dial(tmp_path, '"record"')

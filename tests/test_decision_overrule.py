@@ -296,6 +296,35 @@ def test_an_example_spec_does_not_discharge_an_overrule(tmp_path):
     assert line.startswith(CITE + " is overruled"), line
 
 
+def test_a_record_new_in_the_commit_owes_every_overrule_it_carries(tmp_path):
+    """Implements: TC-319"""
+    # The parent tree lacks the record: its side reads as absent (no prior
+    # overrule), never as unreadable, so each overrule it carries is owed.
+    root = _base(tmp_path)
+    rel = "docs/decisions/wi-080.toml"
+    _record(root, "overruled", rel=rel)
+    _git(root, "add", "-A")
+    (line,) = ar.staged_ruling_sync_lines(root)
+    assert line.startswith(rel + "#D-002 is overruled"), line
+
+
+def test_the_owed_citations_come_in_entry_id_order():
+    """Implements: TC-319"""
+    # Two entries newly overruled in one record, D-10 written before D-9: the
+    # missing-citer lines come in id order, never in text order.
+    after = "high_risk = []\n\n{}{}".format(
+        _entry("D-10", "overruled", "undo"), _entry("D-9", "overruled", "undo")
+    )
+    texts = {RECORD: after}
+    lines = decisions.overrule_sync_lines(
+        [RECORD], lambda rel: None, lambda rel: texts.get(rel)
+    )
+    assert [ln.split(" ", 1)[0] for ln in lines] == [
+        RECORD + "#D-9",
+        RECORD + "#D-10",
+    ]
+
+
 @pytest.mark.parametrize("broken", [False, True])
 def test_a_record_path_git_would_quote_is_still_judged(tmp_path, broken):
     """Implements: TC-319"""
@@ -698,3 +727,49 @@ def test_the_migrator_cli_names_what_it_leaves_and_fails_on_an_unparseable_recor
     out = capsys.readouterr().out
     assert "broken.toml: " in out and "left untouched" in out, out
     assert (folder / "broken.toml").read_bytes() == broken.encode("utf-8")
+
+
+def test_only_the_migrator_reads_the_retired_vocabulary():
+    """Implements: TC-320"""
+    # A record still carrying `reviewed = true` reads as not yet seen; only
+    # the migration turns that value into the operator's confirmation.
+    old = OLD_HEAD + "reviewed = true\n"
+    unseen, overruled, confirmed = decisions.review_queue(old)
+    assert [e["id"] for e in unseen] == ["D-001"] and confirmed == 0
+    assert overruled == []
+    new, _left = decisions.migrate_text(old)
+    assert decisions.review_queue(new)[2] == 1
+
+
+def test_the_re_parse_comparison_holds_types_tables_arrays_and_nan():
+    """Implements: TC-320"""
+    same = decisions._same
+    assert same({"a": 1, "b": [1, "x"]}, {"b": [1, "x"], "a": 1})  # key order aside
+    assert not same(1, 1.0) and not same(True, 1)  # one type
+    assert not same([1, 2], [1]) and not same({"a": 1}, {"a": 1, "b": 2})
+    assert same(float("nan"), float("nan")) and not same(float("nan"), 1.0)
+
+
+def test_the_migrator_rewrites_only_inside_a_decision_table():
+    """Implements: TC-320"""
+    other = "\n[meta]\nreviewed = true\n"
+    text = OLD_HEAD + "reviewed = true\n" + other
+    assert decisions.migrate_text(text) == (
+        OLD_HEAD + 'operator = "confirmed"\n' + other,
+        [],
+    )
+
+
+def test_the_migrator_keeps_a_dropped_lines_comment_at_its_indent():
+    """Implements: TC-320"""
+    new, left = decisions.migrate_text(OLD_HEAD + "    reviewed = false  # waiting\n")
+    assert (new, left) == (OLD_HEAD + "    # waiting\n", [])
+
+
+def test_the_migrator_cli_visits_the_records_in_path_order(tmp_path, capsys):
+    """Implements: TC-320"""
+    old = OLD_HEAD + "reviewed = true\n"
+    _records(tmp_path, b=old, a=old, c=old)
+    assert migrate.main(["--root", str(tmp_path), "--check"]) == 1
+    named = [ln.split()[1] for ln in capsys.readouterr().out.splitlines()]
+    assert named == ["a.toml", "b.toml", "c.toml"]

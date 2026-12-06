@@ -112,6 +112,53 @@ def test_a_malformed_entry_is_reported_and_does_not_refuse(tmp_path, capsys):
     assert RECORD in out and "D-001" in out and "alternative" in out
 
 
+def test_each_finding_of_a_present_record_is_one_line_naming_its_path(tmp_path, capsys):
+    """Implements: TC-294"""
+    malformed = SOUND.replace('alternative = "renamed it"\n', "").replace(
+        'decided = "kept the widget\'s name"\n', ""
+    )
+    root = _lane(tmp_path, "complete", record=malformed, dial="record")
+    capsys.readouterr()  # the claim's own lines
+    assert integ._decision_record_refusal(root, "wi-401", {"WI-401": "merged"}) is None
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.strip()]
+    assert len(lines) == 2, lines
+    assert all(RECORD in ln for ln in lines)
+    assert any("alternative" in ln for ln in lines)
+    assert any("decided" in ln for ln in lines)
+
+
+def test_the_missing_record_refusal_names_the_branch_and_the_dial_and_only_when_owed(
+    tmp_path,
+):
+    """Implements: TC-294"""
+    root = _lane(tmp_path, "complete", dial="escalate-first")
+    refusal = integ._decision_record_refusal(root, "wi-401", {"WI-401": "merged"})
+    assert refusal is not None and refusal.startswith("wi-401 ")
+    assert RECORD in refusal and "'escalate-first'" in refusal
+    # No claimed row closed: the record is not owed, and its absence refuses
+    # nothing.
+    assert integ._decision_record_refusal(root, "wi-401", {}) is None
+
+
+def test_the_record_rung_follows_the_per_close_report_rung(tmp_path):
+    """Implements: TC-294"""
+    # A partial close with neither its per-close report nor its record: the
+    # one owed-records rung refuses for the report first.
+    root = _lane(tmp_path, "partial", dial="record")
+    refusal = _ladder(root)
+    assert refusal is not None and "partial" in refusal, refusal
+    assert RECORD not in refusal
+    assert integ._close_record_refusal(root, "wi-401", {"WI-401": "partial"}) == refusal
+
+
+def test_an_adjudication_lane_writing_its_record_keeps_the_no_checks_scope(tmp_path):
+    """Implements: TC-294"""
+    # The lane's delta is its spec's close and its decisions record: both are
+    # surfaces an adjudication-only lane may touch.
+    root = _lane(tmp_path, "complete", record=SOUND, dial="record")
+    assert integ._adjudication_scope_ok(root, "wi-401") is True
+
+
 @pytest.mark.parametrize("dial", ["record", "escalate-first"])
 def test_a_partial_close_without_its_record_is_refused_too(tmp_path, dial):
     """Implements: TC-294"""

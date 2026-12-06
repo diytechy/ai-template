@@ -307,7 +307,10 @@ def test_the_module_signal_does_not_fire_on_a_bare_module_name(tmp_path):
 
 def test_the_module_signal_reads_the_spec_body_not_only_the_cells(tmp_path):
     """The plan says the signal reads each row's Context and Done-when, and
-    those live in the spec BODY — which `read_spec_rows` does not carry."""
+    those live in the spec BODY — which `read_spec_rows` does not carry.
+
+    Implements: TC-208
+    """
     rows = [_row("WI-001"), _row("WI-002")]
     repo = _repo(tmp_path, rows)
     work = repo / "docs" / "work" / "queued"
@@ -520,6 +523,69 @@ def test_a_queue_state_that_has_been_judged_is_never_judged_again(tmp_path):
     blocked, why = consolidate.census_draft(repo, queue + [judged])
     assert blocked is None
     assert "WI-009" in why and "never judged again" in why
+
+
+def test_a_queue_state_a_cancelled_consolidation_carries_is_not_judged_again(tmp_path):
+    """ANY status: a consolidation row that was cancelled still carries the
+    queue state it was handed, and that state is not handed to a judge again.
+
+    Implements: TC-208
+    """
+    queue = [
+        _row("WI-001", SpecRef="docs/plans/a.md"),
+        _row("WI-002", SpecRef="docs/plans/a.md"),
+    ]
+    repo = _repo(tmp_path, queue)
+    draft, why = consolidate.census_draft(repo, queue)
+    assert draft is not None, why
+    cancelled = _judge(
+        "WI-009", status="cancelled", Brief="consolidate", Digests=draft["digests"]
+    )
+    blocked, why = consolidate.census_draft(repo, queue + [cancelled])
+    assert blocked is None and "WI-009" in why and "never judged again" in why
+
+
+def test_each_of_the_three_spine_registries_moves_the_spine_digest(tmp_path):
+    """Implements: TC-208"""
+    repo = _repo(tmp_path)
+    for rel in (
+        "docs/requirements/system-requirements.toml",
+        "docs/requirements/low-level-requirements.toml",
+        "docs/test/test-cases.toml",
+    ):
+        before = consolidate.spine_digest(repo)
+        (repo / rel).write_text("# moved\n", encoding="utf-8", newline="\n")
+        assert consolidate.spine_digest(repo) != before, rel
+
+
+def test_a_commissioning_finding_names_every_shared_edge_and_the_shared_spec(tmp_path):
+    """Implements: TC-208"""
+    rows = [
+        _row("WI-001", SpecRef="docs/plans/a.md", Predecessors="OI-077; OI-078"),
+        _row("WI-002", SpecRef="docs/plans/a.md", Predecessors="OI-078, OI-077"),
+    ]
+    repo = _repo(tmp_path, rows)
+    (found,) = _commissioned(consolidate.pair_findings(repo, rows))
+    for source in ("OI-077", "OI-078", "docs/plans/a.md"):
+        assert source in found[2], found
+
+
+def test_the_census_module_never_reaches_back_to_the_allocator():
+    """The decision half is separate from the mint: it imports no module of
+    the one work-item allocator, so the import arrow runs one way.
+
+    Implements: TC-208
+    """
+    import ast
+
+    text = (pathlib.Path(consolidate.__file__)).read_text(encoding="utf-8")
+    imported = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            imported |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert "intake" not in imported, imported
 
 
 def test_a_changed_queue_is_a_new_question(tmp_path):
@@ -809,6 +875,7 @@ def test_prior_keeps_an_absorption_after_its_successor_is_itself_absorbed():
 
 
 def test_the_minted_draft_carries_the_scope_the_digests_and_the_evidence(tmp_path):
+    """Implements: TC-208"""
     rows = [
         _row("WI-001", SpecRef="docs/plans/a.md"),
         _row("WI-002", SpecRef="docs/plans/a.md"),
