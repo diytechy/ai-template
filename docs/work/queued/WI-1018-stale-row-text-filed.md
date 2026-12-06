@@ -39,12 +39,29 @@ from the code's back-links. It joined the first set and left it the same
 day: the third adjudication sitting made SR-221's amendment a blocker for
 LLR-263, so WI-1056 amends it, and SR-221 is not in this row's set.
 
+**Narrowed at F-8's close (2026-12-05).** WI-1028 (F-8) rewrote every
+requirement and design row to name no code and closed or touched most of
+the first set (its Deliverable's Done-when 6,
+`docs/archive/work/complete/WI-1028-no-code-in-row-text.md`): B1 and B7
+closed by F-3, B5 by WI-1010, B9 by F-8's slice 3 (both LLR-172 and
+TC-166), and B8 (LLR-208) scrubbed with its meaning kept. The set left:
+- **B2** (LLR-150): its code names are gone, but its stale meaning stands
+  ("specs moved out of active/<branch>/", from before one-item lanes).
+- **B3** (LLR-123's rationale, "traincars") and **B4** (LLR-362's
+  fold-maximum wording): untouched, no code token.
+- **B6** (LLR-153): trigger (b) and its outcomes now match the code, but
+  the row still letters the held-act trigger "(d)" where the code letters
+  it "(f)"; the label only.
+The first Done-when item (the filing rule for a stale-row finding a lane
+does not fix) is untouched by F-8.
+
 ## Done-when
 
 - [ ] A stale-row finding a lane does not fix is filed as a queued row, or
       named in the work item of the next lane that touches the row, so it
       cannot lapse; the coordinator's recipe says so where the post-gate
       rule is stated.
-- [ ] The first set above is amended to the code, each `Accepted` row's
-      text only, for the operator's re-accept; a case another row has
-      already fixed is named and skipped.
+- [ ] The set left (below, "Narrowed at F-8's close") is amended to the
+      code, each `Accepted` row's text only, its re-acceptance owed to
+      automated adjudication (queue-drill HANDOFF §3.3 N4); a case another
+      row has already fixed is named and skipped.
