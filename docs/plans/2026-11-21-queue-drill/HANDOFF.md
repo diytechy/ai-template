@@ -8,37 +8,104 @@ reading before starting.
 **Where the drill stands.** Waves A and B are merged, and WI-1036 and
 WI-1037 beside F-1. Variant F is filed (WI-1021 to WI-1030), critiqued, and
 its cut approved (§3.4). F-1 to F-7 (WI-1021 to WI-1027) are merged and
-closed, with the rows beside them (through WI-1109); F-8 (WI-1028) is four
-slices merged of five, slice 5 building. The interface checks (coverage, repeat, the
+closed, with the rows beside them (through WI-1110); F-8 (WI-1028) is
+closed, all five slices merged and sat. The interface checks (coverage, repeat, the
 hand-over, the stale cell, the crossing `call` form, the role tags, the
 discharge rule) fail `--strict` on trunk, and the no-code check refuses a
-code token a commit adds to requirement or architecture text. Twenty-six
-adjudication sittings have run (the twenty-sixth, WI-1109, fourteenth
+code token a commit adds to requirement or architecture text. Twenty-seven
+adjudication sittings have run (the twenty-seventh, WI-1110, fourteenth
 session). No spine row drifts or is `Drafted`; IF-312 and CMP-006 to
 CMP-009 drift off-spine, which no sitting is shown.
 Thirteenth session: F-5 closed (slice 5), WI-1100, WI-1102 and F-6
 (WI-1026) built and merged, F-8 (WI-1028) slices 1 and 2 merged and slice 3
 built; the twenty-first to twenty-fourth sittings run and closed; the
 operator signed SN-026 and ruled F-6's roles (§3.6, tags only); plans now
-come from the Antigravity CLI (§6). Fourteenth session: F-8 slice 3
-and slice 4 reviewed, merged and sat (WI-1108, WI-1109); slice 5
-building. **Start at §0.**
+come from the Antigravity CLI (§6). Fourteenth session: F-8 slices 3
+to 5 reviewed, merged and sat (WI-1108 to WI-1110), F-8 closed;
+WI-1104 planned. Fifteenth session: WI-1039 built, reviewed and
+merged (the smoke tier back under its CPU budget); WI-1104's build next.
+**Start at §0.**
 
-## 0. Resume here (2026-12-05, fourteenth session)
+## 0. Resume here (2026-12-06, fifteenth session)
 
-**Fourteenth session (2026-12-05), where it stands.** F-8 slices 3 and 4
-reviewed, merged and sat; **slice 5 building, phase A** (a Claude builder
-launched at `ba9257961`, brief `D:/rt1028/s5/brief.md`, record to be
-`docs/plans/WI-1028/slice-5.md`; check `git log` in the worktree and
-`ListAgents` before relaunching). Phase A is the last 46 design rows and
-the record, then a stop for the coordinator to rule its held rows; phase B
-is the close of WI-1028 (Deliverable across all five slices, the spec's
-move, the log fragment), launched by a message to the same builder or, if
-it is gone, by a fresh one from the brief's "Phase B". **Next:** rule the
-held rows, phase B, review (Sol in two halves, Neon low; the checks follow
-`checks-1028s4.md` in the fourteenth session's scratchpad), merge, smoke,
-its sitting, then narrow WI-1018 on trunk to what the Deliverable leaves
-(Done-when 6), and step 2 below.
+**Next, in order** (the fifteenth session; step 1 is done, below):
+
+0. **WI-1039 done (2026-12-06).** Planned by agy Neon high (38 minutes,
+   its own measurements: quiet readings 986.0 cold / 667.7 / 653.8 CPU s,
+   growth not load; whole-module moves alone could not reach 432 s, since
+   the heaviest modules hold their family's only in-process pin beside
+   their git cases); the coordinator's answers D1 to D6 at the plan's end
+   (D1: verbatim splits into `*_git`/`*_driven` siblings; D4: reserve shelf
+   only at or over 432 s). Built by a Claude builder (about 40 minutes):
+   four modules whole and seven verbatim splits, 253 cases out of the
+   tier, each family's pin named in `SLOW_MODULES`; post-move quiet
+   readings 393.7 / 412.7 / 400.5 s; `max-tests` 4405 -> 4315 over 4148.
+   Sol (re-ran the verbatim and collection proofs) and Neon low APPROVE in
+   one round. **Merged** `5d7a48dfb` (regen `6baa0230c`; smoke `4145
+   passed, 3 skipped`, CPU 428.8 s). Worktree removed.
+1. *(done, kept for the record)* **WI-1039, the smoke tier back under its CPU budget** (`single`;
+   critiqued in the second session, Sol alone, its two findings applied,
+   `docs/reviews/2026-11-21-scope-critiques/WI-1039.md`). It MEASURES CPU,
+   so it runs alone: no builder, planner, reviewer or test run beside its
+   planner or its build (the operator's reason for running it now: the
+   tier read 650 to 830 CPU s against 540 all session, and membership
+   stands at 4401 of `max-tests = 4405`, so the next lane adding smoke
+   tests re-stamps). Its Done-when re-stamps `max-tests` from the new
+   collection and never raises `cpu-seconds`. Route: open
+   `D:/ai-template-wt-wi1039` from trunk (§4 step 2, the venv junction),
+   an agy Neon high planner (§6's recipe; a brief like
+   `D:/rt1104/plan-brief.md`, scratch under `D:/rt1039/`, and the quiet-box
+   rule stated as a hard limit: its three budget readings and per-module
+   runs need the box to itself), check its git footprint, commit the plan,
+   answer its decisions, then a Claude builder (§5's rules; it moves
+   modules to `SLOW_MODULES` only with a named in-process pin per family).
+   Review (Sol for the code; Neon low if prose changes), merge, smoke.
+2. **WI-1104 build** (planned and answered, not built). Worktree
+   `D:/ai-template-wt-wi1104`, `maint/wi-1104` at `0dc6bd032` (the plan
+   `docs/plans/WI-1104/plan.md` by agy Neon high, 17 minutes; the
+   coordinator's answers at its end: D1 TC-050 re-pointed to LLR-186; D2
+   LLR-157 retires into LLR-186; D3 Option 1A, LLR-603 and TC-719 minted
+   `Drafted` for the admission partition, LLR-159 and TC-154 retiring into
+   them; D4 the three `Implements:` lines moved off LLR-159 with a
+   comment-only RESYNC entry, IF-124's notes typo fixed; D5 LLR-188 out).
+   Ids: LLR-603 and TC-719 only. Merge trunk in first if WI-1039 lands
+   before it (its smoke membership will have moved). Then review, merge,
+   one combined sitting (4 retirements, 3 amendments, 2 first acceptances,
+   about 173K). The builder brief follows the fourteenth session's
+   `brief-1028-s5.md` (row rules, builder rules, the five review lessons).
+3. **WI-1105** waits for the operator's SN-037 choice (the thirteenth
+   session's step 2 below: (a) retire the signal-typing clause from SN-037
+   too, the sitting judging it with SR-162 and the operator signing, or (b)
+   keep it and have WI-1105 restore a carrier). Then F-10 (WI-1030) and F-9
+   (WI-1029), each `single`, planned by agy; the unfiltered suite when F
+   closes.
+
+**Where it stands at the close.** **F-8 (WI-1028) is closed**: slices 3
+to 5 reviewed, merged and sat; every row it amended is accepted (the
+twenty-fifth to twenty-seventh sittings, WI-1108 to WI-1110); the standing
+no-code list holds only the four re-cut rows (LLR-050, LLR-157, LLR-159 for
+WI-1104; LLR-187 for WI-1105). WI-1018 is narrowed on trunk (`14f6d4b48`)
+to B2's stale meaning, B3, B4 and B6's label. The F-8 worktree is removed;
+`D:/ai-template-wt-wi1104` is the one drill worktree open. Trunk is clean;
+the remote is still at `4c8de47d2` (not pushed). Noted for a later row
+(WI-1104's D5): the evidence-gap rung's fate, LLR-188's census finding
+nothing in a conformant repository (`docs/plans/WI-1028/slice-5.md`
+section 11).
+- **Smoke membership is at 4148 of `max-tests = 4315`** after WI-1039
+  (2026-12-06); the tier reads about 394 to 429 CPU s against 540.
+- **Slice 5** (46 design rows and the close): ten held rows ruled to the
+  code (slice-5.md section 13; SR-144's acceptance narrowed with LLR-161;
+  LLR-164's unbuilt trunk-only catalogue rule cut by ruling and named, the
+  LLR-124 precedent, for a later code row). Review round 1 (the record
+  alone 400K, so Sol's docs half took the registry diffs with a pointer to
+  the record, its code half and Neon low the record's frame; Neon's 687K
+  bundle answered in time): four MINORs fixed `50b0bc2eb`, one dismissed;
+  round 2 both APPROVE. **Merged** `7f8c97065` (regen `de486f7ea`; smoke
+  `4398 passed, 3 skipped`). The twenty-seventh sitting WI-1110 (92 rows,
+  289K, 6 minutes) all blessed, `dad58cb8a` (seq 227), closed `21be081b9`.
+  Left by slice 5 for later rows: LLR-096's validation clause driven only on
+  the success path; SR-175's "by-name exclusions" read as the templates;
+  LLR-188's near-vacuous census (a WI-1104 candidate, its decision).
 - **Slice 4** (37 design rows and the twenty-fifth sitting's five
   returns): the builder held seven rows whose clauses the code does not
   do; the coordinator ruled each to the code (record section 13: LLR-051,
@@ -2421,3 +2488,18 @@ Append one line per step taken: the item, what happened, the commit.
   `4335 passed, 3 skipped`); the twenty-sixth sitting WI-1109 all 73
   blessed `586dd6039`, closed `ba9257961`; slice 5 building from
   `ba9257961`.
+- 2026-12-05 (fourteenth session, later): F-8 slice 5 ruled (ten held
+  rows to the code), closed out, reviewed (round 1 four MINORs fixed
+  `50b0bc2eb`, one dismissed; round 2 both APPROVE), merged `7f8c97065`
+  (regen `de486f7ea`, smoke `4398 passed, 3 skipped`); WI-1110 filed with
+  WI-1018 narrowed (`14f6d4b48`), all 92 blessed `dad58cb8a`, closed
+  `21be081b9`. **F-8 closed.** Worktree removed; WI-1104 planned by agy
+  (`0dc6bd032`, D1 to D5 answered). Closed out at the operator's word:
+  WI-1039 next, on a quiet box.
+- 2026-12-06 (fifteenth session): WI-1039 planned by agy Neon high with
+  its own quiet measurements (`b4bd7f3ac`, D1 to D6 answered), built
+  (`4c34ad969`, `c20613a9d`: four whole moves, seven verbatim splits, 253
+  cases to the full tier, `max-tests` 4315), Sol and Neon low APPROVE in
+  one round (`f06744e69`), merged `5d7a48dfb` (regen `6baa0230c`, smoke
+  `4145 passed, 3 skipped`, CPU 428.8 s within 540). Worktree removed.
+  Next: WI-1104's build (merge trunk into its branch first).

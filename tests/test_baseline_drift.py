@@ -3,11 +3,15 @@
 Split verbatim from `tests/test_baseline_snapshot.py`, which is registered in
 `tests/conftest.py`'s `SLOW_MODULES`. These four copy this repository's real
 registries into a tmp tree, seed a snapshot and compare rows in-process, with
-no git and no subprocess, so they keep TC-153's four corners in the per-commit
-smoke tier: an accepted cell moving under an accepted row is drift, a traced
-cell moving is not, the status marker is never the amendment, and a row below
-acceptance has no claim to fall from. The premise that needs a real two-commit
-repository stays in the slow module.
+no git and no subprocess, and pin TC-153's four corners: an accepted cell
+moving under an accepted row is drift, a traced cell moving is not, the status
+marker is never the amendment, and a row below acceptance has no claim to fall
+from. The premise that needs a real two-commit repository stays in the slow
+module. Copying and re-parsing the whole live registries four times made this
+module heavy by CPU, so it joined `SLOW_MODULES` too (WI-1039);
+`baseline_snapshot`'s in-process pins in the smoke tier are
+`test_acceptance_model`, `test_acceptance_record` (which also keeps TC-153
+there) and `test_rule_sync`.
 """
 
 from baseline_snapshot_fixtures import SR_REL, _first_row_at, _rewrite, _seeded, _tree

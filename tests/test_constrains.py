@@ -14,8 +14,10 @@ naming an interface every row it verifies already constrains fails it too
 (LLR-422). Placement reads the cell (LLR-403).
 
 In-process: synthetic registries under `tmp_path`, and the checker driven
-through `trace.main`, so the module rides the per-commit smoke tier. The one
-git-backed case builds a two-commit repository for the routed-amendment walk.
+through `trace.main`, so the module rides the per-commit smoke tier. The two
+git-backed cases, which build a three-commit repository for the
+routed-amendment walk, live in `test_constrains_git.py` (WI-1039), in
+`tests/conftest.py` `SLOW_MODULES`, which imports the builder below.
 """
 
 import os
@@ -350,46 +352,6 @@ def _two_ranges(tmp_path):
     _project(root, llrs, tcs, srs=srs)
     commit("companions alone")
     return root, commits
-
-
-def test_a_constrains_only_change_routes_with_no_accepted_cell_moved(tmp_path):
-    """Implements: TC-530"""
-    root, (accepted, constrained, _companions) = _two_ranges(tmp_path)
-    records = acceptance_record.staged_spine_amendments(root, accepted, constrained)
-    by_id = {r["id"]: r for r in records}
-    assert set(by_id) == {"SR-001", "LLR-001"}
-    for rec in by_id.values():
-        # The pointer moves no accepted text, on either tier.
-        assert set(rec["traced"]) == {"Constrains"} and not rec["accepted"], rec
-    routed, refusal = intake._routed_amendments(root, accepted, constrained)
-    assert refusal is None
-    assert {r["id"]: set(r["routed"]) for r in routed} == {
-        "SR-001": {"Constrains"},
-        "LLR-001": {"Constrains"},
-    }
-    drafts, refusal = intake._amendment_drafts(root, accepted, constrained)
-    assert refusal is None
-    (draft,) = drafts
-    assert draft["kind"] == "adjudication"
-    assert draft["adjudicates"] == ["LLR-001", "SR-001"]
-
-
-def test_a_companion_cell_change_amends_accepted_text_alone(tmp_path):
-    """Implements: TC-530"""
-    root, (_accepted, constrained, companions) = _two_ranges(tmp_path)
-    records = acceptance_record.staged_spine_amendments(root, constrained, companions)
-    (rec,) = records
-    assert rec["id"] == "LLR-002"
-    assert set(rec["accepted"]) == {"Dimensions", "OutOfDomain"}
-    assert not rec["traced"], rec
-    routed, refusal = intake._routed_amendments(root, constrained, companions)
-    assert refusal is None
-    (minted,) = routed
-    assert minted["id"] == "LLR-002" and not minted["routed"]
-    drafts, refusal = intake._amendment_drafts(root, constrained, companions)
-    assert refusal is None
-    (draft,) = drafts
-    assert draft["adjudicates"] == ["LLR-002"]
 
 
 # --- LLR-421: interface coverage, warn-first --------------------------------

@@ -4,7 +4,9 @@ The pre-pass's argument contract driven end to end: a run takes exactly one
 goal or one item, a findings input only beside an item, and an input file that
 exists; any other shape is malformed input (exit 2), and a malformed run writes
 no report file. Each case launches the command, so the module is slow-tiered;
-the coverage rules themselves are pinned in tests/test_plan_coverage.py.
+the coverage rules themselves are pinned in tests/test_plan_coverage.py,
+which is in the slow tier too since WI-1039, and `plan_coverage`'s in-process
+pin in the smoke tier is tests/test_rule_sync.py (`parse_plan`, `split_refs`).
 """
 
 from conftest import run_py
