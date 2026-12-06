@@ -167,6 +167,24 @@ was a sitting's.
    importers and whole-tree tests ran green in each slice; at this close they
    are below.
 
+### Review
+
+Round 1 over `ba9257961..f72345ee1` (OpenAI Sol in two halves, Gemini Neon
+low on the prose): four MINOR findings adopted and fixed in `50b0bc2eb`, one
+dismissed ([slice 5's section 14](../../../plans/WI-1028/slice-5.md)).
+LLR-384's `detail` and TC-444's `expected` restore the error category the
+rewrite had dropped ("raises a value error", the invalid-value category in
+contract voice); three tests now prove what their cases state (the census's
+complete order, TC-183; the report range's endpoint as the as-is work
+commit, TC-138; the station render following the vocabulary's label,
+TC-177), each red by a one-line breakage (five runs). Dismissed: LLR-149's
+rationale already reads "safety-class". The acts owed are unchanged in
+membership (both amended cells were already owed); the sitting's evidence is
+281,229 characters, about 296K with its template. `183 passed, 1 skipped in
+84.26s (0:01:24)` over the four touched modules and the whole-tree modules. Smoke once
+after it: `4398 passed, 3 skipped, 14 warnings in 92.30s (0:01:32)`
+(membership 4401, unchanged), its CPU over `cpu-seconds` (warn-only).
+
 ### Tests and checks at the close
 
 `-n 6`, `--basetemp` outside the repository:

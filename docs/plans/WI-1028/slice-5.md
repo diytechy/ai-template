@@ -1286,7 +1286,7 @@ Tests: `test_policy_one_home` (smoke; tagged TC-439 to TC-447 whole).
 | title "An id's queued spec has one lookup, which refuses when several queued specs carry the id" | kept verbatim | — |
 | queued_spec in kitlib/registry.py returns the one queued spec of an id under a work folder (a queued file named for the id) | kept, now "The queued-spec lookup in the shared registry library returns ..." | `test_the_queued_spec_lookup_refuses_two_specs_of_one_id` (one queued spec returned) |
 | None when none is queued | kept, "None" now "no spec" | same test (an unqueued id and a missing folder) |
-| and raises a ValueError naming the count and the files when several are | kept, "a ValueError" now "an error" | same test (the count); **new** `test_the_lookup_names_each_copy_and_the_notice_and_return_write_read_it` (both file names) |
+| and raises a ValueError naming the count and the files when several are | kept, "a ValueError" now "a value error" (the invalid-value category, not the symbol; review round 1 restored it from "an error", section 14) | same test (the count, raised as a value error); **new** `test_the_lookup_names_each_copy_and_the_notice_and_return_write_read_it` (both file names, raised as a value error) |
 | integrate's claim and its Done-when notice, handback's edge and return writes, and the consolidation close's archive plan all find the spec through it | kept, "integrate's" now "The integrator's", "handback's" now "the hand-back's" | `test_every_act_on_a_queued_spec_refuses_two_of_one_id` (the claim, an edge write, the close); **new** the test above (the Done-when notice, a return write) |
 | each refuses when none is queued, in its own words | kept verbatim | `test_every_act_on_a_queued_spec_refuses_two_of_one_id` (claim, edge write, close at an unqueued id) |
 | and refuses with the lookup's reason when several are, writing nothing | kept verbatim | the same test and the **new** one (each refuses with "2 queued specs carry", plans nothing; the queued folder unchanged) |
@@ -1300,7 +1300,7 @@ Tests: `test_policy_one_home` (smoke; tagged TC-439 to TC-447 whole).
 **Tests added.**
 - `test_the_lookup_names_each_copy_and_the_notice_and_return_write_read_it` (smoke). Breakages: the lookup's refusal names "several" instead of the files — red; the claim's Done-when notice globs for the spec itself (taking the first) — red (`DID NOT RAISE`); the hand-back's return write skipped — red.
 
-**Case amended.** TC-444 `method` and `expected`: the code names scrubbed (`kitlib.registry.queued_spec`, `handback`, `ValueError`, `None`), and the clauses the new test drives stated: the refusal names both files; the claim's Done-when notice and a hand-back return write refuse the doubled id.
+**Case amended.** TC-444 `method` and `expected`: the code names scrubbed (`kitlib.registry.queued_spec`, `handback`, `None`; `ValueError` now "a value error", the category kept, section 14), and the clauses the new test drives stated: the refusal names both files; the claim's Done-when notice and a hand-back return write refuse the doubled id.
 
 ### LLR-385 (SR-156; TC-445) — amended: detail; TC-445 amended: method, expected
 
@@ -2697,3 +2697,84 @@ rows, assembled by the amendment brief's own assembler over this tree, is
 281,219 characters, and the template 14,667: about 296K, under the 400K
 ceiling, so no split is proposed.
 <!-- fig: cmd="amendment_brief.amendment_values('.', {'Adjudicates': <the 46 design rows, 45 cases and SR-144>}), each value's length; wc -c project-trajectory/prompts/adjudicate-amendment.template.md" rev="680577df9" -->
+
+## 14. Review
+
+Round 1 over `ba9257961..f72345ee1`: OpenAI Sol in two halves (the code, and
+the registries and documents with this record) and Gemini Neon (low) on the
+prose. The coordinator adopted four findings, all MINOR, and dismissed one.
+The four were fixed on the branch in `50b0bc2eb`:
+
+1. **LLR-384's error category** (Sol, documents half). The rewrite turned
+   "raises a ValueError" into "raises an error", which dropped an obligation
+   the code and its tests still hold: the lookup refuses a doubled id with
+   the invalid-value error, and the lookup's test asserts that category.
+   LLR-384's `detail` and TC-444's `expected` now say "raises a value error"
+   (the category in contract voice, not the symbol), and section 6's clause
+   accounting for LLR-384 says so. Both cells were already owed, so the acts
+   are unchanged.
+2. **The census order was not proved** (Sol, code half).
+   `tests/test_loop_order.py::test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps`
+   (TC-183) allowed status findings ahead of orphan rows. It now feeds
+   distinct, nonempty findings of all four classes (two orphan rows, a status
+   finding, a draft need, an evidence-gap line) and compares the whole
+   census, so no two classes can trade places unseen.
+3. **The report's range endpoint was loose** (Sol, code half).
+   `tests/test_handback.py::test_the_report_names_the_commit_range_of_the_work_so_far`
+   (TC-138) accepted any ten-character ancestor, the merge base included. It
+   now asserts the endpoint is the as-is work commit (the close commit's
+   parent, whose change is the lane's work) and neither the merge base nor
+   the close commit.
+4. **The drawn label could be a literal** (Sol, code half).
+   `tests/test_kitlib_station.py::test_the_station_render_draws_the_passed_checks_label`
+   (TC-177) compared fixed strings, so a render drawing a literal copy of the
+   label passed. It now changes the vocabulary's label and asserts the
+   render draws the changed label and not the old one.
+
+**Dismissed:** Neon's finding that LLR-149's rationale still says
+`safety_class`. At the tip it reads "safety-class" (ruling 4's rewrite,
+section 13.4), so there is nothing to fix.
+
+TC-138, TC-177 and TC-183 already state what the strengthened tests assert
+(the commit range of the work so far; the station render draws the
+vocabulary's own label; the census's lines in that order), so no case text
+moved for items 2 to 4. No test was added or removed, so the smoke tier's
+membership is unchanged; no tag moved, so no evidence cell changed.
+
+**Breakage runs**, as in section 7 (one replace in a kit file, one node,
+restored; `git status` of the broken files clean after), in the worktree at
+`50b0bc2eb`:
+
+| Row | Breakage (one replace in the kit, restored) | Test | First failing line | Result |
+|---|---|---|---|---|
+| LLR-384 | the doubled id raises another error category than a value error | `test_the_lookup_names_each_copy_and_the_notice_and_return_write_read_it` | `RuntimeError: 2 queued specs carry WI-401 (WI-401-x.md, WI-401-y.md) - exactly one is needed; remov...` | 1 failed in 0.34s |
+| LLR-188 | the status findings listed ahead of the orphan rows | `test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps` | `AssertionError: assert ['status find...idence gap X'] == ['orphan row ...idence gap X']` | 1 failed in 0.30s |
+| LLR-188 | the draft needs listed after the evidence-gap lines | `test_the_census_lists_orphans_then_status_then_draft_needs_then_evidence_gaps` | `AssertionError: assert ['orphan row ...(unaccepted)'] == ['orphan row ...idence gap X']` | 1 failed in 0.30s |
+| LLR-144 | the report's range ends at the merge base, omitting the lane's work | `test_the_report_names_the_commit_range_of_the_work_so_far` | `assert '2db5b1d023' == 'd75f941507'` | 1 failed in 3.37s |
+| LLR-182 | the render draws a literal copy of the label instead of reading the vocabulary | `test_the_station_render_draws_the_passed_checks_label` | `assert 'pass \u21d2 Probe-Label @ branch tip' in '<svg class="stationsvg" ...` | 1 failed in 0.28s |
+<!-- fig: cmd="python D:/rt1028/s5/breakage.py D:/rt1028/s5/break_REV1.json (and _REV2 to _REV4)" rev="50b0bc2eb" -->
+
+**Acts owed and the sitting's size.** Unchanged in membership: 46 design
+rows, 45 cases and SR-144 (section 13.12); LLR-384's `detail` and TC-444's
+`expected` were already among them. The sitting's evidence is 281,229
+characters (from 281,219), about 296K with the template.
+
+**Tests.** `-n 6`, `--basetemp` under `D:/rt1028/s5/`, before `50b0bc2eb`:
+the four touched modules (policy one-home, loop order, handback, the station
+vocabulary) with dogfood sync, import layers and the two ratchets: `183
+passed, 1 skipped in 84.26s (0:01:24)`. `trace.py --root . --strict`: exit 0,
+`(15 in all)`; `check_trajectory.py --root . --strict`: `check_trajectory:
+clean (1106 work item(s), 983 done (89%), 37 cancelled, graph acyclic).`;
+the hook passed. `check_docs.py --root .`: `check_docs: OK - 3859 doc(s), 3914 intra-repo link(s), 0
+broken.` (with this section in
+the tree). `run_menu.py smoke`, once, with this section in the tree over
+`50b0bc2eb`: exit 0; `... +5 more no-code advisory(ies)
+in the report (15 in all)`; `check_trajectory: clean (1106 work item(s), 983
+done (89%), 37 cancelled, graph acyclic).`; `check_resync: OK, no shipped path
+changed (base ba9257961829bd4b396378f16850f7d3243786be)`; the tier `4398
+passed, 3 skipped, 14 warnings in 92.30s (0:01:32)` (membership 4401, under
+`max-tests = 4405`, unchanged by the round: no re-stamp) and the report-only
+CPU line (`smoke budget: CPU 640.2 s vs 540 s cpu-seconds; wall 92.9 s vs 600
+s wall-seconds; meter windows-job; 24 logical CPUs -> OVER`). Round 2 is the
+coordinator's.
+<!-- fig: cmd="python -m pytest -q -n 6 <the modules named>; python project-trajectory/scripts/run_menu.py smoke" rev="50b0bc2eb" -->
