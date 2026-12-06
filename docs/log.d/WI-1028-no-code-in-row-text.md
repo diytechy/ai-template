@@ -46,7 +46,8 @@ the five slice records under `../plans/WI-1028/`.
   now prove what their cases state, each red by a one-line breakage. The
   dismissed one: LLR-149's rationale already reads "safety-class". Fixed in
   `50b0bc2eb`; `183 passed, 1 skipped` over the touched modules; smoke
-  `4398 passed, 3 skipped, 14 warnings in 92.30s (0:01:32)`. Plan by the
-  Antigravity CLI planner (Gemini Neon high).
+  `4398 passed, 3 skipped, 14 warnings in 92.30s (0:01:32)`. Round 2,
+  narrow, both APPROVE. Plan by the Antigravity CLI planner (Gemini Neon
+  high).
 - Deferred open items: none; every choice is ruled in the plan's answers or
   a slice record's rulings, and the acts owed are listed in the Deliverable.

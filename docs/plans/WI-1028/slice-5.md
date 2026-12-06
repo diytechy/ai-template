@@ -2778,3 +2778,7 @@ CPU line (`smoke budget: CPU 640.2 s vs 540 s cpu-seconds; wall 92.9 s vs 600
 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER`). Round 2 is the
 coordinator's.
 <!-- fig: cmd="python -m pytest -q -n 6 <the modules named>; python project-trajectory/scripts/run_menu.py smoke" rev="50b0bc2eb" -->
+
+Round 2, narrow, over `f72345ee1..67508bafd` (the fix range, with the touched
+rows appended): OpenAI Sol (low) and Gemini Neon (low) each `APPROVE
+findings=0`.

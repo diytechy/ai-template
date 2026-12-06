@@ -184,6 +184,8 @@ membership (both amended cells were already owed); the sitting's evidence is
 84.26s (0:01:24)` over the four touched modules and the whole-tree modules. Smoke once
 after it: `4398 passed, 3 skipped, 14 warnings in 92.30s (0:01:32)`
 (membership 4401, unchanged), its CPU over `cpu-seconds` (warn-only).
+Round 2, narrow, over `f72345ee1..67508bafd` (the fix range, with the
+touched rows appended): Sol and Neon low each `APPROVE findings=0`.
 
 ### Tests and checks at the close
 
