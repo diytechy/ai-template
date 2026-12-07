@@ -68,6 +68,11 @@ if mode == "block":
 if mode == "block-git":
     pathlib.Path("blocked").write_text("x")
     sys.exit(0)
+if mode == "move-sub":
+    who = ["-c", "user.name=S", "-c", "user.email=s@example.com"]
+    move = ["commit", "-q", "--no-verify", "--allow-empty", "-m", "moved"]
+    subprocess.run(["git", "-C", "sub", *who, *move], check=True)
+    sys.exit(0)
 if mode == "untracked":
     pathlib.Path("made.txt").write_bytes(b"made\\r\\nhere\\r\\n")
     print("1 passed in 0.10s")
@@ -716,12 +721,13 @@ def test_a_suite_leaving_a_file_git_cannot_compare_refuses_and_writes_no_record(
     assert not _record(repo).exists()
 
 
-def test_a_change_only_git_s_own_comparison_reports_still_refuses_before_the_run(
-    tmp_path, capsys
+def test_a_change_only_git_s_own_comparison_reports_refuses_before_and_after_the_run(
+    tmp_path, capsys, monkeypatch
 ):
     """Implements: TC-731"""
     # A submodule has no bytes of its own to compare: clean, it passes; once
-    # its checkout moves, git's own comparison reports it and the run refuses.
+    # a suite moves its checkout, or it was moved before the run, git's own
+    # comparison reports it and the run refuses.
     repo = _repo(tmp_path)
     sub = repo / "sub"
     _write(sub, "one.txt", "one\n")
@@ -730,26 +736,38 @@ def test_a_change_only_git_s_own_comparison_reports_still_refuses_before_the_run
     head = fixture_git(sub, "rev-parse", "HEAD")
     fixture_git(repo, "update-index", "--add", "--cacheinfo", "160000", head, "sub")
     assert _land(repo) == 0
+    capsys.readouterr()
+    monkeypatch.setenv("LANDING_MODE", "move-sub")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    assert "{} (sub)".format(DIFFERS) in err
+    assert not _record(repo).exists()
     (repo / "suite-ran").unlink()
-    _write(sub, "two.txt", "two\n")
-    fixture_commit(sub, "two")
+    monkeypatch.setenv("LANDING_MODE", "green")
     assert _land(repo) == 1
     assert "{} (sub)".format(DIFFERS) in capsys.readouterr().err
     assert not (repo / "suite-ran").exists()
 
 
+@pytest.mark.parametrize("when", ["before", "after"])
 @pytest.mark.parametrize("step", ["ls-files", "diff", "check-attr"])
-def test_a_comparison_git_cannot_make_refuses_before_the_run(
-    tmp_path, capsys, monkeypatch, step
+def test_a_comparison_git_cannot_make_refuses_before_and_after_the_run(
+    tmp_path, capsys, monkeypatch, step, when
 ):
     """Implements: TC-731"""
-    # git fails at one step of the comparison: listing the index, its own
-    # comparison of the worktree with the index, or reading the attributes.
+    # git fails at one step of the comparison (listing the index, its own
+    # comparison of the worktree with the index, or reading the attributes),
+    # before the run, or only once the suite has run.
     repo = _repo(tmp_path)
+    _plant_green(repo)
+    ran = (repo / "suite-ran").exists
 
     def failing(real):
         def run(root, args, *rest):
-            return None if args[0] == step else real(root, args, *rest)
+            if args[0] == step and (when == "before" or ran()):
+                return None
+            return real(root, args, *rest)
 
         return run
 
@@ -758,7 +776,11 @@ def test_a_comparison_git_cannot_make_refuses_before_the_run(
     assert _land(repo) == 1
     err = capsys.readouterr().err
     assert "git cannot compare the worktree with the staged tree (" in err
-    assert not (repo / "suite-ran").exists()
+    if when == "before":
+        assert not (repo / "suite-ran").exists()
+    else:
+        assert "the suite moved the tree it ran on" in err
+        assert not _record(repo).exists()
 
 
 def test_an_untracked_file_is_not_refused_before_or_after_the_run(

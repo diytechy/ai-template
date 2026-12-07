@@ -257,3 +257,111 @@ refusal itself, the before-run row.
 - The smoke tier's membership (`check_smoke_budget.count_smoke_tier()`):
   4274, under `[smoke-budget] max-tests = 4315`.
 - `git ls-files --eol` on every changed file: `i/lf w/lf`.
+
+## Commit 3: LLR-615 and TC-731 amended, text only (D5)
+
+**What changed.**
+
+- `docs/requirements/low-level-requirements.toml`, LLR-615: `detail` and
+  `rationale` only. The pre-run clause ("refuses a working tree holding
+  tracked changes its index does not") now says what "not the staged tree"
+  means: a tracked file whose working bytes differ, by content or by line
+  endings alone, from the bytes the checkout writes for its staged entry
+  under the declared attributes and checkout settings (binary and
+  unconverted files byte for byte); any other tracked change git's own
+  comparison reports; a file that cannot be read or checked out; a
+  comparison git cannot make at all; files named, a long list cut to its
+  first names and a count with the total; an untracked file not refused.
+  The post-run clause makes the same comparison and refuses without a
+  record, naming as before. The rationale gains the line-ending reason and
+  keeps both of its earlier sentences.
+- `docs/test/test-cases.toml`, TC-731: `method` and `expected` only, every
+  earlier clause kept, the new cases added as the tests drive them; its
+  `evidence` cell regenerated.
+- No `status`, `title`, link or id changed; both rows stay `Drafted`;
+  nothing under `docs/archive/last_accepted/`; SR-252 untouched (D5); no id
+  minted.
+- `tests/test_landing_checks.py`: two tests grow the after-run case their
+  rows' post-run clause states (rule 2): the submodule test gains a suite
+  that moves the submodule (`move-sub`), and the failing-step test runs
+  each step failing before the run and only after it. Both are renamed for
+  it: `test_a_change_only_git_s_own_comparison_reports_refuses_before_and_after_the_run`
+  and `test_a_comparison_git_cannot_make_refuses_before_and_after_the_run`
+  (the commit 2 tables above use their earlier names).
+- `trunk_step.py --root . --regen` staged its changes (`PROJECT_STATE.html`,
+  `docs/open-items.html`, `docs/ratify/CURRENT.md`, `docs/stage`).
+
+**The three row rules, applied.**
+
+1. *No code names.* Neither row names a file, module, function, symbol,
+   flag or test; "the version-control checkout", "the index", "a required
+   filter", "a submodule" are vocabulary. The inherited "the gate's stage
+   argument" describes the argument without naming the flag, as accepted.
+   The repository's own checks over the amended text
+   (`D:/rt1120/check_rows_build.py`, `trace_text` and `absolute_terms`):
+   `no-code LLR-615: []`, no-code tokens `[]` for every cell of both rows,
+   `provenance: []`, `form (read as Accepted): []`, `EARS advisories: []`,
+   `absolute-term advisories: []`; `tests/test_no_code_row_text.py`: `20
+   passed in 2.15s`.
+2. *Every clause tested.* LLR-615's new clauses, each to the test that
+   drives it: bytes differing by content (the content test, an edit and a
+   deleted file; after the run, `[dirty]`); by line endings alone (the
+   eight before-run cases, the two after-run cases); under the declared
+   attributes and checkout settings (those, the clean checkouts under both
+   `core.autocrlf` values, and D1); binary and unconverted byte for byte
+   (`test_a_file_git_never_converts_is_compared_byte_for_byte`); any other
+   change git reports (the submodule, before and after); cannot be read
+   (denied before and after; a directory after); cannot be checked out (the
+   required filter, before and after); a comparison git cannot make (each
+   step, before and after); naming the files and the long list's cut (every
+   refusal asserts the names; the twelve-file test); untracked not refused
+   (before and after). The two after-run cases added in this commit close
+   the only gaps (a git-reported change after the run, a failing step after
+   the run). No boundary value is stated in either row (the cut's ten lives
+   in the code and its test, not in the text). TC-731's method and expected
+   name only the cases its evidence drives.
+3. *Child within parent.* LLR-615 against SR-252: SR-252 runs the landing
+   suite "once on the staged landing tree" and records a pass "against that
+   tree's identity", a "moved-tree landing run" leaving no record; holding
+   the working tree to the staged tree's checked-out bytes before and after
+   the run is what "on the staged landing tree" asks, and refuses only, so
+   it neither exceeds nor contradicts the parent. TC-731 against LLR-615 and
+   SR-252: every case it states is a clause of LLR-615 (the D1 cases check
+   the comparison "under the repository's declared file attributes and
+   checkout settings"). Every clause either row stated before is kept: the
+   pre-run tracked-change refusal and the post-run "working tree holds
+   tracked changes" survive as "any other tracked change git's own
+   comparison reports" and "the working tree is not the staged tree", and
+   TC-731's earlier cases and outcomes are all still there.
+
+**D5: owed to the next sitting.** LLR-615 and TC-731 go to the next
+adjudication sitting either way. WI-1121's ACCEPT judged their earlier text,
+so it no longer covers them; if the thirty-third sitting has accepted SR-252
+and flipped them before this branch merges, they are amendments owed,
+otherwise first acceptances again. The coordinator decides which at the
+merge.
+
+**Breakage proofs, again on this commit's staged tree** (the same 26 rows,
+the renamed tests and their after-run cases added to the rows that reach
+them): every row failed every test it ran and restored, the changed counts
+being `post-run ... 10 failed in 26.11s` (the six of commit 2, the
+submodule and the three after-run failing steps), `pre-run ... 9 failed in
+24.79s`, `ls-files-fails ... 2 failed in 4.98s`, `diff-fails ... 2 failed
+in 4.73s`, `check-attr-fails ... 2 failed in 4.86s`, `git-reports ... 1
+failed in 4.02s`, `gitlink ... 1 failed in 2.53s`; each `restored=True
+worktree==index=True`.
+
+**Checks.**
+
+- `run_menu.py iterate`: `iterate: ok 53.0s tests | 164 passed, 1 skipped
+  in 52.34s` (focus `tests/test_landing_checks.py`,
+  `tests/test_trace_rules.py`, the canary set); `check_resync: OK, 2 shipped
+  path(s) changed; ...`; `check_docs: OK - 3910 doc(s), 3932 intra-repo
+  link(s), 0 broken.`; both strict lints ok.
+- Whole-tree tests: `68 passed, 1 skipped in 6.94s`.
+- `trace.py --root . --strict`: `Traceability: SN=31 SR=142 LLR=395 TC=475
+  orphans=0 integrity=0 ...`, no finding naming LLR-615 or TC-731;
+  `check_trajectory.py --root . --strict`: `check_trajectory: clean (1119
+  work item(s), 995 done (89%), 37 cancelled, graph acyclic).`
+- Readability (staged): `readability: OK - no worsening (index against
+  HEAD)`.
