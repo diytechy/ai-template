@@ -684,13 +684,11 @@ suite.
 
 ## 9. Held, unsettled, or worth the coordinator's eye
 
-- **A declared landing suite does not take the work item's `checks_stage`
-  pin.** The full gate passed `--stage <pin>`; a declared suite runs as
-  written (with `{tier}` only). The RESYNC entry says so. A `{stage}`
-  placeholder would carry it; not built, no spec clause asks for it.
-- **A declared landing suite's SKIP lines are not refused.** The full gate's
-  route refused any SKIP line in check.py's report; the declared route trusts
-  the suite's exit status, since a suite is the project's own command.
+- **Ruled and fixed in review round 1 (§12):** the declared landing route
+  now carries the work item's `checks_stage` pin into the suite through a
+  `{stage}` placeholder, refusing a pinned landing whose line cannot take it;
+  and a landing run whose output reports a skipped step is refused, by the
+  full gate's own reading. Neither is held any more.
 - The dupes census warned at commit 1 (3 groups against a stamped 2); the
   third group, `contract_home._changed_paths` and `row_text_gate._changed`,
   is in files this branch does not touch.
@@ -742,3 +740,31 @@ this measurement found and the rebuilt commit 2 fixes (section 8, item 12);
 the shared-module run's second was the module-size ratchet reading the timing
 touch itself. Neither iterate run selected the frame test: a miss of the kind
 the landing run exists to catch, here caught by the smoke tier first.
+
+## 12. Review round 1
+
+Review round 1: Sol (code) two MAJORs and two MINORs, Sol (registries) the same two MAJORs and one MINOR, Neon low the same MAJOR; fixed in `8fd4819e2`, `bfb072616`, `ca4f7b182`, `54c49973a` and `2437eae1f`. One commit per ruling, each green on its own (its hook,
+`trace.py --strict`, `check_trajectory.py --strict`, and the tests below).
+
+| Ruling | Commit | What changed | Red line |
+|---|---|---|---|
+| 1. MAJOR: the declared landing route dropped the `checks_stage` pin | `2437eae1f` | The merge slot hands the pin to the landing step (`--stage`); a `{stage}` in the suite's line stands for `--stage <rung>`, nothing when unpinned; a pinned work item whose line has no `{stage}` is refused before its suite runs, naming the pin and the line. The shipped landing line takes `{stage}`. LLR-615, LLR-616, TC-731, TC-732, the RESYNC entry and GLOSSARY.md. | Both new tests red on the code before (`1 failed` each); R1-pin-dropped `1 failed`, R1-pin-unrefused `1 failed`, R1-slot-pin-dropped `1 failed` |
+| 2. MAJOR: an exit-zero declared suite printing SKIP lines got a green record | `54c49973a` | The full gate's SKIP reading moves unchanged into the shared reader (`skip_lines`); the merge slot's full gate and the landing step both read it, the step refusing such a run before it writes a record. LLR-615, TC-731, IF-332's form. | The declared-route test red on the code before (`1 failed`); R1-skip-unread `2 failed`, R1-skip-not-refused `1 failed` |
+| 3. MINOR: a widened run's escapes were judged against focus files it never ran | `ca4f7b182` | On a widened selection only the smoke tier's tests and the canary nodes are inside; the entry records no selected file. The widened test now needs the smoke collection (an unchanged smoke test inside, a focused unmarked one an escape). LLR-617, TC-733. | The rewritten test red on the code before (`1 failed`); R1-widen-focus-counted `1 failed`, R1-smoke-collection-removed `1 failed` |
+| 4. MINOR: a parametrize suffix was stripped before the canary check | `bfb072616` | With a selector, each parametrized entry is checked against the node ids pytest collects from its file, parameters included. The test names a real case and refuses a case the parametrization does not make and a parameter on an unparametrized test. LLR-613, TC-729. | Red on the code before (`1 failed`); R1-param-uncollected `1 failed` |
+| 5. MINOR: an unavailable base exited 2 where LLR-611 promises a widened run | `8fd4819e2` | The command prints that no merge base exists and plans with no comparison, which widens. TC-727 names the command-line case. | Red on the code before (`1 failed`); R1-base-refused `1 failed` |
+
+Every breakage run restored its file byte for byte (`D:/rt1111/scr/breakage_r1.py`).
+
+**Tests.** `tests/test_check_iterate.py`: `54 passed` after rulings 5 and
+4; `tests/test_landing_checks.py`: `35 passed` after ruling 2; before
+ruling 1's commit, `integrate.py`'s importers, the landing step's and the
+iterate step's importers and readers of the stack template, with the
+whole-tree tests (55 modules, `D:/rt1111/r1-set.txt`): `2389 passed, 3
+skipped in 2519.52s (0:41:59)`; the byte caps: `3 passed, 73 deselected`;
+`trace.py --strict`, `check_trajectory.py --strict` and `check_resync.py`
+clean. `run_menu.py iterate --base fb45ffd61` over the round's range: 20
+changed paths, `integrate.py` narrowed to 8 test files for
+`_run_landing_checks` and `_run_landing_step`, `docs/test/test-cases.toml`
+unmapped (too broad), every lint ok, `1147 passed, 2 skipped in 299.48s`,
+`iterate: passed in 300.2s wall`.

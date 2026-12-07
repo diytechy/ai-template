@@ -38,7 +38,13 @@ The spec, with its Deliverable, is
   The unfiltered suite was not run: this row's own landing runs it, the first
   landing the new step governs.
 
+- **Review round 1: Sol (code) two MAJORs and two MINORs, Sol (registries) the same two MAJORs and one MINOR, Neon low the same MAJOR; fixed in `8fd4819e2`, `bfb072616`, `ca4f7b182`, `54c49973a` and `2437eae1f`.** The declared landing route
+  carries the `checks_stage` pin (`{stage}`) or refuses; a run reporting a
+  skipped step is refused by the full gate's own reading; a widened run's
+  escapes are judged against what it ran; a parametrized canary entry is
+  checked against its collected node ids; an unavailable base widens. Record
+  §12. Tests: 55 modules `2389 passed, 3 skipped in 2519.52s`; the iterate
+  checks over the round `1147 passed, 2 skipped in 299.48s`. <!-- fig: cmd="python -m pytest -q -n 6 (55 modules, record §12); run_menu.py iterate --base fb45ffd61" rev=2437eae1f -->
+
 Deferred open items: none — every call the build met was the plan's or the
-coordinator's (D1 to D9); the held items (a declared landing suite does not
-take the `checks_stage` pin or refuse SKIP lines) are recorded in the
-build record §9 for the coordinator's review.
+coordinator's (D1 to D9, and review round 1's rulings, all fixed).

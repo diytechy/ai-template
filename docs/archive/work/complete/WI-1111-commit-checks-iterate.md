@@ -110,8 +110,25 @@ only):** LLR-006 (`detail`) and TC-006 (`method`, `expected`). Amended
 
 **Departures and held items** are in the record (§8, §9): the rows landed with
 the code in commit 2; the lints run beside the tests; the base stays `HEAD`;
-the widened run is two runs; the shipped landing line carries `{tier}`; a
-declared landing suite does not take the `checks_stage` pin.
+the widened run is two runs; the shipped landing line carries `{tier}` and
+`{stage}`.
+
+**Review round 1: Sol (code) two MAJORs and two MINORs, Sol (registries) the same two MAJORs and one MINOR, Neon low the same MAJOR; fixed in `8fd4819e2`, `bfb072616`, `ca4f7b182`, `54c49973a` and `2437eae1f`.** Ruling by ruling (record §12): (1) the merge slot hands
+the `checks_stage` pin to the landing step, a `{stage}` in the suite's line
+takes it, and a pinned landing whose line cannot take it is refused; (2) a
+landing run reporting a skipped step is refused, by the full gate's own
+reading, now in the shared reader; (3) a widened run's escapes are judged
+against the smoke tier and the canary set it ran; (4) a parametrized canary
+entry is checked against its file's collected node ids; (5) an unavailable
+comparison base widens the iterate checks. Each fix's test was red on the
+code before it, and each one-line breakage of it red (R1-* runs). Rows
+changed in text: LLR-613, LLR-615, LLR-616, LLR-617, TC-727, TC-729,
+TC-731, TC-732, TC-733 and IF-332 (all Drafted, still first acceptances).
+Tests: `integrate.py`'s importers with the landing and iterate tests and
+the whole-tree tests (55 modules): `2389 passed, 3 skipped in 2519.52s`;
+the byte caps `3 passed`; `trace.py --strict`, `check_trajectory.py
+--strict` and `check_resync.py` clean; `run_menu.py iterate --base
+fb45ffd61`: `1147 passed, 2 skipped in 299.48s`, `iterate: passed`.
 
 ## Context
 
