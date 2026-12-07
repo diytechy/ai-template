@@ -14036,6 +14036,23 @@ command's output, help text, exit code or scaffolded file changed.
 
 **Project-owned files — edit:** none.
 
+### The landing module's record reader passes its verdict's fields by name [since 3fd239e26]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed. The shared reader of the landing
+record in `scripts/kitlib/landing.py` (`verify_record`) builds each of its
+eight answers with the verdict's fields named (`ok=False, refusal=...`,
+`ok=True, record=...`) rather than a bare truth value in first place, so the
+flag-axis readability measure counts no boolean-literal call site in the
+module. No command's output, exit code or record changed.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/kitlib/landing.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

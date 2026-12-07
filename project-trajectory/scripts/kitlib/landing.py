@@ -285,10 +285,10 @@ def verify_record(root, tree):
     """
     path = record_path(root)
     if path is None:
-        return Verdict(False, refusal="git cannot name the landing record's path")
+        return Verdict(ok=False, refusal="git cannot name the landing record's path")
     if not path.is_file():
         return Verdict(
-            False,
+            ok=False,
             refusal="no landing record at {}: run the landing step on the staged "
             "tree".format(path),
         )
@@ -296,37 +296,38 @@ def verify_record(root, tree):
         text = path.read_bytes().decode("utf-8")
     except (OSError, UnicodeError) as exc:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is unreadable ({})".format(path, exc),
         )
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is malformed ({})".format(path, exc),
         )
     why = _malformed(data)
     if why:
         return Verdict(
-            False, refusal="the landing record at {} is malformed: {}".format(path, why)
+            ok=False,
+            refusal="the landing record at {} is malformed: {}".format(path, why),
         )
     if data["exit_status"] != 0:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is not green (exit status {})".format(
                 path, data["exit_status"]
             ),
         )
     if data["tree"] != tree:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} names tree {}, not the tree being "
             "landed, {}: the tree moved after the landing run".format(
                 path, data["tree"], tree
             ),
         )
-    return Verdict(True, data)
+    return Verdict(ok=True, record=data)
 
 
 def trailer_line(record):
