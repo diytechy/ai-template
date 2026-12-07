@@ -2521,7 +2521,10 @@ def _invocation_plan(args, coverage, profile):
 def without_tests(plan, profile):
     """`plan` less the test step and every project step serialized onto its
     lane (a reader of the test step's report, which would find none); every
-    other step is kept, in order."""
+    other step is kept, in order.
+
+    Implements: SR-006, LLR-006
+    """
     laned = {
         name
         for name, lane in extra_step_lanes(profile).items()

@@ -283,7 +283,10 @@ def read_config(root):
     Absent declarations read the defaults: sources `[paths] src` (default
     `src`) plus `[iterate] extra_src`, tests `[paths] tests` (default
     `tests`), the list `tests/canary.txt`, the cap 20, selector `auto`, and the
-    test command `{py} -m pytest -q`."""
+    test command `{py} -m pytest -q`.
+
+    Implements: SR-252, LLR-612, LLR-613
+    """
     root = Path(root)
     try:
         profile = _kitconfig.read_stack_ini(
@@ -380,7 +383,10 @@ def _dangling(root, node, selectable):
 def validate_canary(root, config):
     """The refusals of the canary list, `[]` when it is usable: one line per
     cause, each naming the list. With no selector and a declared canary
-    command, the command is the canary set and the list is not read."""
+    command, the command is the canary set and the list is not read.
+
+    Implements: SR-252, LLR-613
+    """
     if not config.selectable and config.canary_command:
         return []
     layout = config.layout
@@ -943,7 +949,10 @@ def select(
 
     `change_of(path)` answers the `Touched` for a changed Python file, or None
     when it cannot; absent, nothing is narrowed. `spine(root, path)` and
-    `tagged(root, tags)` default to the registries' links."""
+    `tagged(root, tags)` default to the registries' links.
+
+    Implements: SR-252, LLR-611
+    """
     if paths is None:
         return Selection({}, [], [], "the comparison base is unavailable", True)
     tests = layout.tests
@@ -1027,7 +1036,10 @@ def _shell_test(config, tail):
 
 def wide_runs(config, canary):
     """The smoke tier then the canary set, as `[(label, command)]`: argv lists
-    on a stack with a selector, shell lines on one without."""
+    on a stack with a selector, shell lines on one without.
+
+    Implements: SR-252, LLR-611, LLR-612
+    """
     if config.selectable:
         smoke = _kitconfig.split_cmd(config.smoke or "")
         every = ["-n", "auto"] if _xdist() else []
@@ -1050,7 +1062,10 @@ def wide_runs(config, canary):
 
 
 def fallback_refusal(config):
-    """Why a stack with no selector cannot run its smoke tier, or None."""
+    """Why a stack with no selector cannot run its smoke tier, or None.
+
+    Implements: SR-252, LLR-612
+    """
     if not config.test_command:
         return "{} [product] test is absent or empty".format(_kitconfig.STACK_INI)
     if config.smoke is None:
@@ -1061,7 +1076,10 @@ def fallback_refusal(config):
 def declared_lints(root, config):
     """The lint steps this run carries: `[iterate] lints`, each a shell line,
     else the gate harness beside this script at the smoke tier with its test
-    step left out, as one argument list."""
+    step left out, as one argument list.
+
+    Implements: SR-252, LLR-611
+    """
     if config.lints:
         return list(config.lints)
     check = str(SCRIPTS / "check.py")
@@ -1071,7 +1089,10 @@ def declared_lints(root, config):
 def plan(root, base, config, wide=False, *, tip=None):
     """The whole plan as one JSON-ready mapping: the change since `base` (to
     `tip` when given, else to the working tree), what it selects, and the
-    steps that run."""
+    steps that run.
+
+    Implements: SR-252, LLR-611, LLR-612
+    """
     layout = config.layout
     paths = _kitgit.changed_paths(root, base, tip)
     index = read_tests(root, layout) if config.selectable else {}

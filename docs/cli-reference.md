@@ -553,6 +553,21 @@ _The iterate checks: prove the change in hand, then check the product is alive._
 | `--wide` | run the smoke tier and the canary set whatever the change |
 | `--no-lints` | skip the declared lints |
 
+### `scripts/landing_checks`
+_The landing checks: the unfiltered suite, once, on the exact tree that lands._
+
+| Option | Help |
+|---|---|
+| `--root` | the project root (default: .) |
+| `--verify` |  |
+| `--verify-hook` |  |
+| `--escapes` |  |
+| `--work-item` |  |
+| `--base` |  |
+| `--tip` |  |
+| `--tree` |  |
+| `--tier` | the tier a `{tier}` in the suite's line stands for (default: all) |
+
 ### `scripts/migrate_carrier`
 _Convert the requirement registries from their `.md` + `.csv` carriers to one_
 Contracts (interfaces): IF-103

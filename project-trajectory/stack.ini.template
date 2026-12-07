@@ -313,11 +313,16 @@ lanes = 2
 # interpreter (a directory whose `python` is it comes first on PATH, as for
 # [run]). There is NO default: when the suite docs/process.toml names is
 # absent here or empty, `record-checks` refuses. Shipped with the kit's own smoke
-# run and the iterate checks ([iterate] above); add a line for a suite of your
-# own and name it in docs/process.toml.
+# run, the iterate checks ([iterate] above) and the landing suite, the full
+# gate run once on the staged landing tree (`scripts/landing_checks.py` runs it,
+# docs/process.toml [required-checks] landing names it; `{tier}` in its line is
+# the tier the landing route names, `all` unless the merge slot's `--tier`
+# names another); add a line for a suite of your own and name it in
+# docs/process.toml.
 [check-suites]
 smoke = python scripts/check.py --jobs 0 --tier smoke
 iterate = python scripts/iterate_checks.py
+landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane
 
 # --- Project-specific gate steps ---------------------------------------------
 # Add gates your DOMAIN needs (duplicate-code, license-lint, capability or

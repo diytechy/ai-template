@@ -323,6 +323,19 @@ kit_policy pre-commit commit || exit 1
 #    silent no-op outside a git checkout and when the registry is untouched.
 "$PY" "$SCRIPTS_DIR/check_trajectory.py" --root "$REPO_ROOT" --staged || true
 
+# 2b. Landing-record report (report-only, never blocks): on the declared trunk
+#    (docs/process.toml [policies] trunk), during a merge or a squash (git holds
+#    MERGE_HEAD or SQUASH_MSG), with [required-checks] landing declared, a
+#    warning names why the staged tree has no valid landing record and points
+#    at the landing step (`landing_checks.py`). Silent on every other commit
+#    and where the setting is absent. The landing step and the merge slot are
+#    what refuse a landing; this report cannot see a fast-forward, a plain
+#    `git merge` that commits without stopping, a `--no-verify` commit, or a
+#    hand-written record.
+if [ -f "$SCRIPTS_DIR/landing_checks.py" ]; then
+  "$PY" "$SCRIPTS_DIR/landing_checks.py" --verify-hook --root "$REPO_ROOT" || true
+fi
+
 # 3. Secrets + privacy lint. The always-on SECRETS FLOOR (private-key headers,
 #    key/token shapes) runs in EVERY repo — the security net an ordinary
 #    project gets too; opt out with the one word `off` in docs/secrets-scan. The

@@ -478,9 +478,23 @@ context_window_tokens = 200000
 #            scaffold is written `smoke`, the whole smoke tier. A re-sync never
 #            rewrites the value: switch by hand once tests/canary.txt exists.
 #
-# A landing is not a setting: the merge slot runs the full gate
-# (`check.py --tier all`) on the refreshed tree whatever this table says.
+#   landing  every landing, once, on the exact staged tree that lands, before
+#            the landing commit: `scripts/landing_checks.py` runs the named
+#            suite (the unfiltered suite: a commit ran a selection, so the
+#            landing is where a missed dependency is caught) and writes an
+#            untracked landing record bound to that tree's object id. The
+#            merge slot's refresh runs it and the slot merges only a branch
+#            whose record holds; a hand landing runs it on the staged squash
+#            and checks it with `landing_checks.py --verify` before committing.
+#            A red landing test outside the whole change's selection and the
+#            canary set is counted as an escape in one log under the git
+#            directory. An empty value, a value that is not a name, or a name
+#            docs/stack.ini does not declare refuses before anything runs. An
+#            ABSENT key keeps the landing as it was before the setting existed
+#            (the merge slot runs the full gate, `check.py --tier all`), so a
+#            policy file that predates it lands unchanged.
 commit = "iterate"
+landing = "landing"
 
 [build]
 # THE COMMIT-CHECK FAILURE CAP. A managed loop draws a review only over a tip

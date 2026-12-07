@@ -50,6 +50,7 @@ def _touch(tmp_path, *names):
 
 
 def test_a_source_path_reads_as_its_importable_module():
+    """Implements: TC-727"""
     assert STEP.source_module(SRC + "trace.py", LAYOUT) == ("trace", "trace")
     assert STEP.source_module(SRC + "kitlib/spine.py", LAYOUT) == (
         "kitlib.spine",
@@ -67,6 +68,7 @@ def test_a_source_path_reads_as_its_importable_module():
 
 
 def test_a_test_names_a_module_by_import_by_load_and_by_file_name():
+    """Implements: TC-727"""
     index = _index(
         {
             "test_a.py": "from kitlib import spine\n",
@@ -84,6 +86,7 @@ def test_a_test_names_a_module_by_import_by_load_and_by_file_name():
 
 
 def test_a_helper_carries_what_it_names_and_conftest_carries_nothing():
+    """Implements: TC-727"""
     index = _index(
         {
             "lane_fixtures.py": 'INTEGRATE = load_script("integrate")\n',
@@ -99,6 +102,7 @@ def test_a_helper_carries_what_it_names_and_conftest_carries_nothing():
 
 
 def test_a_changed_test_file_selects_itself_and_a_deleted_one_does_not(tmp_path):
+    """Implements: TC-727"""
     _touch(tmp_path, "tests/test_here.py")
     got = _select(tmp_path, ["tests/test_here.py", "tests/test_gone.py"], {})
     assert list(got.files) == ["tests/test_here.py"]
@@ -106,6 +110,7 @@ def test_a_changed_test_file_selects_itself_and_a_deleted_one_does_not(tmp_path)
 
 
 def test_a_change_of_records_and_lint_held_state_runs_no_test(tmp_path):
+    """Implements: TC-727"""
     paths = [
         "docs/reviews/wi-1/round-1.md",
         "docs/handoff-2026-11-11.md",
@@ -121,6 +126,7 @@ def test_a_change_of_records_and_lint_held_state_runs_no_test(tmp_path):
 def test_a_declared_generated_view_runs_no_test_and_a_generated_test_file_does(
     tmp_path,
 ):
+    """Implements: TC-727"""
     layout = LAYOUT._replace(generated=("docs/cli-reference.md", "docs/rollup/"))
     got = _select(
         tmp_path, ["docs/cli-reference.md", "docs/rollup/a.md"], {}, layout=layout
@@ -132,6 +138,7 @@ def test_a_declared_generated_view_runs_no_test_and_a_generated_test_file_does(
 
 
 def test_what_no_selection_can_be_honest_about_widens(tmp_path):
+    """Implements: TC-727"""
     assert _select(tmp_path, None, {}).widen  # the comparison was unavailable
     assert "pytest.ini" in _select(tmp_path, ["pytest.ini"], {}).widen
     wide = _select(tmp_path, ["pytest.ini"], {})
@@ -139,6 +146,7 @@ def test_what_no_selection_can_be_honest_about_widens(tmp_path):
 
 
 def test_a_widened_run_is_the_smoke_tier_then_the_canary_set():
+    """Implements: TC-727"""
     config = STEP.read_config(ROOT)
     canary = ["tests/test_x.py::test_y"]
     runs = STEP.wide_runs(config, canary)
@@ -149,12 +157,14 @@ def test_a_widened_run_is_the_smoke_tier_then_the_canary_set():
 
 
 def test_an_unnamed_source_file_is_reported_unmapped_not_dropped(tmp_path):
+    """Implements: TC-727"""
     got = _select(tmp_path, [SRC + "brand_new.py"], _index({"test_a.py": "x = 1\n"}))
     assert got.unmapped == [SRC + "brand_new.py (no test names it)"]
     assert got.behaviour  # so the canary set still runs
 
 
 def test_a_non_python_file_selects_the_tests_that_name_it(tmp_path):
+    """Implements: TC-727"""
     index = _index(
         {
             "test_hook.py": 'HOOK = KIT / "hooks" / "pre-commit"\n',
@@ -166,6 +176,7 @@ def test_a_non_python_file_selects_the_tests_that_name_it(tmp_path):
 
 
 def test_a_broadly_named_file_keeps_only_the_readers_of_the_repos_own_copy(tmp_path):
+    """Implements: TC-727"""
     files = {
         "test_scaffold_{}.py".format(
             n
@@ -211,6 +222,7 @@ def _line(needle):
 
 
 def test_a_changed_line_names_its_definition_and_that_definitions_requirements():
+    """Implements: TC-727"""
     at = _line("    return row")
     got = STEP.touched(SOURCE, [(at, at)])
     assert got == (frozenset({"judge"}), frozenset({"SR-210", "LLR-249"}), False)
@@ -221,6 +233,7 @@ def test_a_changed_line_names_its_definition_and_that_definitions_requirements()
 
 
 def test_comments_imports_and_the_docstring_touch_nothing_and_loose_code_is_whole():
+    """Implements: TC-727"""
     quiet = [(1, 1), (_line("import os"),) * 2, (2, 2)]
     assert STEP.touched(SOURCE, quiet) == (frozenset(), frozenset(), False)
     at = _line("    LIMIT = 4")
@@ -229,6 +242,7 @@ def test_comments_imports_and_the_docstring_touch_nothing_and_loose_code_is_whol
 
 
 def test_hunk_ranges_read_the_new_side_and_a_pure_removal_touches_one_line():
+    """Implements: TC-727"""
     diff = "@@ -10,2 +12,3 @@ def f\n+a\n@@ -40 +44 @@\n+b\n@@ -50,4 +53,0 @@\n-c\n"
     assert STEP.hunk_ranges(diff) == [(12, 14), (44, 44), (53, 53)]
 
@@ -246,6 +260,7 @@ def _hub(extra):
 def test_a_shared_module_is_narrowed_to_its_own_tests_mentions_and_tagged_evidence(
     tmp_path,
 ):
+    """Implements: TC-727"""
     index = _hub(
         {
             "test_agent_common_harness.py": 'ac = load_script("agent_common")\n',
@@ -271,6 +286,7 @@ def test_a_shared_module_is_narrowed_to_its_own_tests_mentions_and_tagged_eviden
 
 
 def test_a_shared_module_changed_outside_a_definition_keeps_every_test(tmp_path):
+    """Implements: TC-727"""
     index = _hub({"test_route.py": 'ac = load_script("agent_common")\n'})
     path = SRC + "agent_common.py"
     for change in (None, STEP.Touched(frozenset(), frozenset(), True)):
@@ -279,6 +295,7 @@ def test_a_shared_module_changed_outside_a_definition_keeps_every_test(tmp_path)
 
 
 def test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens(tmp_path):
+    """Implements: TC-727"""
     index = _index(
         {
             "test_tier.py": "from conftest import SLOW_MODULES\n",
@@ -298,6 +315,7 @@ def test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens(tmp_path
 
 
 def test_the_one_run_names_the_focus_files_and_the_canary_nodes_outside_them(tmp_path):
+    """Implements: TC-727"""
     _touch(tmp_path, "tests/test_a.py")
     index = _index({"test_a.py": "def test_one():\n    pass\n"})
     got = _select(tmp_path, ["tests/test_a.py"], index)
@@ -308,6 +326,7 @@ def test_the_one_run_names_the_focus_files_and_the_canary_nodes_outside_them(tmp
 
 
 def test_a_handful_runs_serially_and_a_large_run_never_takes_the_whole_machine():
+    """Implements: TC-727"""
     half = max(1, (STEP.os.cpu_count() or 2) // 2)
     assert STEP.workers_for(STEP.SERIAL_BELOW - 1) == 0
     assert STEP.workers_for(STEP.SERIAL_BELOW) == 2
@@ -316,6 +335,7 @@ def test_a_handful_runs_serially_and_a_large_run_never_takes_the_whole_machine()
 
 
 def test_an_inventory_of_script_names_does_not_name_each_script():
+    """Implements: TC-727"""
     sources = frozenset("script_{}".format(n) for n in range(40))
     names = ", ".join('"scripts/script_{}.py"'.format(n) for n in range(40))
     listing = "FILES = [{}]; ".format(names)
@@ -329,6 +349,7 @@ def test_an_inventory_of_script_names_does_not_name_each_script():
 
 
 def test_this_repos_lints_are_its_declared_strict_lints():
+    """Implements: TC-727"""
     config = STEP.read_config(ROOT)
     lints = STEP.declared_lints(ROOT, config)
     assert lints[0] == "python project-trajectory/scripts/trace.py --strict"
@@ -340,6 +361,7 @@ def test_this_repos_lints_are_its_declared_strict_lints():
 
 
 def test_this_repos_canary_set_is_capped_and_every_node_it_lists_is_a_real_test():
+    """Implements: TC-729"""
     config = STEP.read_config(ROOT)
     listed = read_canary()
     assert listed and len(listed) == len(set(listed)) == len(CANARY) == 16
@@ -354,6 +376,7 @@ def test_this_repos_canary_set_is_capped_and_every_node_it_lists_is_a_real_test(
 
 
 def test_a_definitions_design_rows_are_followed_before_its_system_requirement():
+    """Implements: TC-727"""
     assert STEP.design_tags({"SR-156", "LLR-207"}) == {"LLR-207"}
     assert STEP.design_tags({"SR-156"}) == {"SR-156"}  # no design row named
 
@@ -364,6 +387,7 @@ def test_a_spine_link_outside_the_index_is_skipped_and_only_test_files_can_run(
     # The spine can link a path the index does not hold (evidence names a
     # golden file, or a file since removed). Narrowing skips it; it is not an
     # error, and only a test file is ever a candidate for the run.
+    """Implements: TC-727"""
     path = SRC + "agent_common.py"
     change = STEP.Touched(frozenset({"judge"}), frozenset({"LLR-1"}), False)
     got = _select(
@@ -456,6 +480,7 @@ def _run(repo, capsys, *extra):
 
 
 def test_a_change_of_records_alone_runs_the_lints_and_no_test(tmp_path, capsys):
+    """Implements: TC-727"""
     repo = _project(tmp_path)
     (repo / "docs" / "log.d").mkdir(parents=True)
     (repo / "docs" / "log.d" / "note.md").write_text("## a note\n", encoding="utf-8")
@@ -471,6 +496,7 @@ def test_a_change_of_records_alone_runs_the_lints_and_no_test(tmp_path, capsys):
 def test_a_one_script_change_runs_the_tests_naming_it_and_the_canary_set(
     tmp_path, capsys
 ):
+    """Implements: TC-727"""
     repo = _project(tmp_path)
     (repo / "src" / "widget.py").write_text(
         WIDGET + "\n\nLIMIT = 2\n", encoding="utf-8"
@@ -489,6 +515,7 @@ def test_a_one_script_change_runs_the_tests_naming_it_and_the_canary_set(
 
 
 def test_a_failing_lint_fails_the_run(tmp_path, capsys):
+    """Implements: TC-727"""
     repo = _project(tmp_path, lint=3)
     (repo / "src" / "widget.py").write_text(WIDGET + "\nX = 1\n", encoding="utf-8")
     code, out = _run(repo, capsys)
@@ -497,6 +524,7 @@ def test_a_failing_lint_fails_the_run(tmp_path, capsys):
 
 
 def test_an_unmapped_behaviour_file_is_reported_and_does_not_fail(tmp_path, capsys):
+    """Implements: TC-727"""
     repo = _project(tmp_path)
     (repo / "notes.cfg").write_text("x = 1\n", encoding="utf-8")
     plan = _plan(repo, capsys)
@@ -510,6 +538,7 @@ def test_an_unmapped_behaviour_file_is_reported_and_does_not_fail(tmp_path, caps
 def test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why(
     tmp_path, capsys
 ):
+    """Implements: TC-727"""
     repo = _project(tmp_path)
     plan = _plan(repo, capsys, "--wide")
     assert plan["widen"] == "--wide was asked for"
@@ -532,6 +561,7 @@ def _refusal(repo, capsys):
 
 
 def test_a_canary_list_at_its_cap_passes_and_one_over_refuses(tmp_path, capsys):
+    """Implements: TC-729"""
     two = "tests/test_alive.py::test_alive\ntests/test_other.py::test_other\n"
     repo = _project(tmp_path, canary=two, cap=2)
     assert _plan(repo, capsys)["changed"] == []
@@ -543,6 +573,7 @@ def test_a_canary_list_at_its_cap_passes_and_one_over_refuses(tmp_path, capsys):
 
 
 def test_a_canary_list_with_a_duplicate_refuses(tmp_path, capsys):
+    """Implements: TC-729"""
     node = "tests/test_alive.py::test_alive"
     repo = _project(tmp_path, canary="{0}\n{0}  # again\n".format(node))
     code, out = _refusal(repo, capsys)
@@ -560,6 +591,7 @@ def test_a_canary_list_with_a_duplicate_refuses(tmp_path, capsys):
     ids=["dangling-file", "dangling-test", "dangling-class", "no-node"],
 )
 def test_a_canary_entry_naming_no_test_refuses(tmp_path, capsys, node, cause):
+    """Implements: TC-729"""
     repo = _project(tmp_path, canary=node + "\n")
     code, out = _refusal(repo, capsys)
     assert code == 1 and "tests/canary.txt names {}".format(node) in out
@@ -567,6 +599,7 @@ def test_a_canary_entry_naming_no_test_refuses(tmp_path, capsys, node, cause):
 
 
 def test_a_canary_entry_names_a_class_method_and_a_parametrized_case(tmp_path):
+    """Implements: TC-729"""
     repo = _project(tmp_path)
     (repo / "tests" / "test_k.py").write_text(
         "class TestK:\n    def test_m(self):\n        pass\n", encoding="utf-8"
@@ -580,6 +613,7 @@ def test_a_canary_entry_names_a_class_method_and_a_parametrized_case(tmp_path):
 def test_an_absent_or_empty_canary_list_refuses_even_a_change_of_records(
     tmp_path, capsys, listing
 ):
+    """Implements: TC-729"""
     repo = _project(tmp_path, canary=listing)
     (repo / "docs" / "log.md").write_text("## a record\n", encoding="utf-8")
     code, out = _refusal(repo, capsys)
@@ -600,6 +634,7 @@ def test_an_absent_or_empty_canary_list_refuses_even_a_change_of_records(
 def test_an_unusable_iterate_declaration_refuses_before_running(
     tmp_path, capsys, key, value, cause
 ):
+    """Implements: TC-728, TC-729"""
     repo = _project(tmp_path)
     text = (repo / "docs" / "stack.ini").read_text(encoding="utf-8")
     old = {"canary_max": "canary_max = 20", "selector": "selector = python-pytest"}
@@ -612,6 +647,7 @@ def test_an_unusable_iterate_declaration_refuses_before_running(
 
 
 def test_the_template_and_this_repo_declare_the_iterate_suite():
+    """Implements: TC-729"""
     tmpl = kconfig.read_stack_ini(ROOT / "project-trajectory" / "stack.ini.template")
     live = kconfig.read_stack_ini(ROOT / "docs" / "stack.ini")
     assert tmpl.get("check-suites", "iterate") == "python scripts/iterate_checks.py"
@@ -632,6 +668,7 @@ CANARY_COMMAND = (
 def test_a_stack_with_no_selector_runs_lints_alone_on_a_change_of_records(
     tmp_path, capsys
 ):
+    """Implements: TC-728"""
     repo = _project(tmp_path, canary=None, selector="none", extra=CANARY_COMMAND)
     (repo / "docs" / "log.md").write_text("## a record\n", encoding="utf-8")
     plan = _plan(repo, capsys)
@@ -643,6 +680,7 @@ def test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command(
 ):
     # The smoke tier is any declared command line; here, `[product] test` with
     # `[tiers] smoke` runs pytest by path so the case needs no marker.
+    """Implements: TC-728, TC-729"""
     repo = _project(
         tmp_path,
         canary=None,
@@ -666,6 +704,7 @@ def test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command(
 
 
 def test_auto_reads_a_non_pytest_runner_as_a_stack_with_no_selector(tmp_path):
+    """Implements: TC-728"""
     repo = _project(tmp_path, selector="auto", test="npx vitest run")
     config = STEP.read_config(repo)
     assert not config.selectable
@@ -682,6 +721,7 @@ def test_auto_reads_a_non_pytest_runner_as_a_stack_with_no_selector(tmp_path):
 
 
 def test_an_absent_iterate_section_reads_the_shipped_defaults(tmp_path):
+    """Implements: TC-727, TC-729"""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "stack.ini").write_text(
         "[paths]\nsrc = lib\n", encoding="utf-8"
@@ -706,6 +746,7 @@ def test_an_absent_iterate_section_reads_the_shipped_defaults(tmp_path):
 
 
 def test_a_spine_linked_test_file_is_selected_for_its_module(tmp_path):
+    """Implements: TC-727"""
     _touch(tmp_path, "tests/test_linked.py")
     index = _index({"test_linked.py": "x = 1\n", "test_other.py": "y = 2\n"})
     got = _select(
@@ -720,6 +761,7 @@ def test_a_spine_linked_test_file_is_selected_for_its_module(tmp_path):
 def test_a_stack_with_no_selector_hands_the_canary_list_to_its_test_command(
     tmp_path, capsys
 ):
+    """Implements: TC-728"""
     repo = _project(
         tmp_path, selector="none", test="{py} -m pytest -q -p no:cacheprovider"
     )
@@ -757,6 +799,7 @@ def test_a_stack_with_no_selector_hands_the_canary_list_to_its_test_command(
 def test_a_stack_with_no_selector_and_no_smoke_tier_refuses_before_running(
     tmp_path, capsys, edit, cause
 ):
+    """Implements: TC-728"""
     repo = _project(tmp_path, canary=None, selector="none", extra=CANARY_COMMAND)
     text = (repo / "docs" / "stack.ini").read_text(encoding="utf-8")
     (repo / "docs" / "stack.ini").write_text(text.replace(*edit), encoding="utf-8")
@@ -767,6 +810,7 @@ def test_a_stack_with_no_selector_and_no_smoke_tier_refuses_before_running(
 
 
 def test_the_step_runs_as_a_script_from_the_project_root(tmp_path):
+    """Implements: TC-727"""
     repo = _project(tmp_path)
     proc = subprocess.run(
         [sys.executable, str(STEP.SCRIPTS / "iterate_checks.py"), "--print"],

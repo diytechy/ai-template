@@ -124,8 +124,8 @@ branch whose own checks passed on this exact tree, then by the intake mint
 that follows it.
 
 Component: CMP-008
-Consumes: IF-161
-Requests: IF-091, IF-101
+Consumes: IF-161, IF-330
+Requests: IF-091, IF-101, IF-332
 
 Contracts: IF-080, IF-154 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
@@ -189,6 +189,7 @@ from kitlib import config as _kitconfig
 from kitlib import decisions as kdecisions
 from kitlib import provenance as _kitprovenance
 from kitlib import expected_failure as _kitexpected
+from kitlib import landing as _kitlanding
 from kitlib import registry as kregistry
 from kitlib import done_when as kdone
 from kitlib import verdict as kverdict
@@ -1842,8 +1843,16 @@ def _passed_steps(out):
     return names
 
 
-def _run_landing_checks(wt, root, tier, stage=None):
-    """check.py at the derived gate on the refreshed branch; fail-closed reading.
+def _run_landing_checks(wt, root, tier, stage=None, landing=None):
+    """The refreshed branch's landing checks; fail-closed reading.
+
+    The lane's own `[required-checks] landing` decides which (WI-1111): a
+    declared suite runs through the landing step (`_run_landing_step`), an
+    unusable setting refuses before anything runs, and an absent one keeps the
+    full gate below, as before the setting existed. `landing` is the
+    `(work item, trunk, work tip)` the landing step records and selects by.
+
+    The full gate: check.py at the derived gate on the refreshed branch.
 
     Passing means: exit 0 AND the report carries no SKIP line. `--trunk-lane` is
     passed because the tree being checked IS the tree that becomes trunk (the
@@ -1856,6 +1865,11 @@ def _run_landing_checks(wt, root, tier, stage=None):
     at that stage if the derived stage moves mid-flight. None keeps
     check.py on its own derived-stage read, exactly as before.
     """
+    suite = _kitlanding.read_landing_suite(wt)
+    if suite.status == "invalid":
+        return False, "", suite.refusal
+    if suite.status == "declared":
+        return _run_landing_step(wt, root, suite, landing, tier)
     py = ac.harness_python(root)
     check = _branch_tree_script(wt, root, "check.py")
     argv = [str(py), str(check), "--jobs", "0", "--tier", tier, "--trunk-lane"]
@@ -1878,6 +1892,72 @@ def _run_landing_checks(wt, root, tier, stage=None):
             len(_passed_steps(out)), tier, ", stage " + stage if stage else ""
         ),
     )
+
+
+def _run_landing_step(wt, root, suite, landing, tier):
+    """The declared landing suite, run once on the staged tree through the
+    branch tree's landing step at the slot's `tier`, then its record verified
+    through the shared reader against that tree: `(ok, output, summary)`.
+
+    Implements: SR-252, LLR-616
+    """
+    work_item, trunk, tip = landing or ("", None, None)
+    argv = [
+        str(ac.harness_python(root)),
+        str(_branch_tree_script(wt, root, "landing_checks.py")),
+        "--root",
+        str(wt),
+        "--work-item",
+        work_item or "unnamed",
+        "--tier",
+        tier,
+    ]
+    if trunk and tip:
+        argv += ["--base", trunk, "--tip", tip]
+    code, out = _run(argv, wt)
+    if code != 0:
+        return False, out, "landing checks ({}) exit {}".format(suite.suite, code)
+    tree = _kitlanding.staged_tree(wt)
+    verdict = _kitlanding.verify_record(wt, tree or "")
+    if not verdict.ok:
+        return False, out, verdict.refusal
+    return (
+        True,
+        out,
+        "landing PASS ({}: {})".format(suite.suite, verdict.record["summary"]),
+    )
+
+
+def _landing_record_refusal(root, branch):
+    """`(trailer line, refusal)` for a branch about to merge: where its lane
+    declares a landing suite and its tip records landing checks, the lane
+    worktree's landing record must verify, through the shared reader,
+    against the tip's tree; the line is the `Landing-Checks:` trailer the
+    merge commit carries. `("", None)` when nothing is declared to verify.
+
+    Implements: SR-252, LLR-616
+    """
+    passed = kverdict.passed_checks(root, branch)
+    if passed is None or passed.checks != "landing":
+        return "", None
+    wt, _primary = _worktree_holding(root, branch)
+    if wt is None:
+        return "", None
+    suite = _kitlanding.read_landing_suite(wt)
+    if suite.status == "absent":
+        return "", None
+    if suite.status == "invalid":
+        return "", suite.refusal
+    code, tree = ac.git(root, "rev-parse", branch + "^{tree}")
+    verdict = _kitlanding.verify_record(wt, tree.strip() if code == 0 else "")
+    if not verdict.ok:
+        return (
+            "",
+            "the landing record of {} does not hold ({}); nothing was merged".format(
+                branch, verdict.refusal
+            ),
+        )
+    return _kitlanding.trailer_line(verdict.record), None
 
 
 def _run_trunk_step(wt, root):
@@ -2807,7 +2887,14 @@ def refresh(root, branch, tier):
         branch,
         checks="none" if skip_checks else "landing",
         tests=(),
-        run_checks=lambda: _refresh_checks(wt, root, tier, skip_checks, checks_stage),
+        run_checks=lambda: _refresh_checks(
+            wt,
+            root,
+            tier,
+            skip_checks,
+            checks_stage,
+            (", ".join(_claimed_wi_ids(root, branch)) or branch, trunk, work_tip),
+        ),
         message="{}{}\n\n{}".format(
             kverdict.refresh_subject(branch), trunk[:10], _REFRESH_BODY
         ),
@@ -2848,7 +2935,7 @@ _REFRESH_BODY = (
 )
 
 
-def _refresh_checks(wt, root, tier, skip_checks, checks_stage):
+def _refresh_checks(wt, root, tier, skip_checks, checks_stage, landing=None):
     """The refresh's checks step, with the WI-388 no-checks arm: `(ok, out, summary)`.
 
     `skip_checks` is the adjudication arm (§A5.2): the trunk step still ran and
@@ -2861,7 +2948,7 @@ def _refresh_checks(wt, root, tier, skip_checks, checks_stage):
     """
     if skip_checks:
         return True, "", "no checks run (adjudication, §A5.2)"
-    return _run_landing_checks(wt, root, tier, checks_stage)
+    return _run_landing_checks(wt, root, tier, checks_stage, landing)
 
 
 def _record_checks_commit(wt, root, branch, checks, tests, run_checks, message):
@@ -3482,20 +3569,24 @@ def integrate_one(root, branch, tier, held=None):
                 "the refresh reported a pass, so this is a real anomaly, not a "
                 "lost race; nothing was merged".format(branch, why)
             )
+    landing_line, refusal = _landing_record_refusal(root, branch)
+    if refusal:
+        return refusal
+    message = "integrate: merge {} ({})\n\nThe §A2 merge: trunk was already an ancestor of this branch, so the\nmerge is trivially clean and its tree IS the branch tip's - the tree the\nbranch's own landing checks passed ({}).\n\nOutcomes (§A3): {}".format(
+        branch,
+        ", ".join(wi_ids),
+        why,
+        ", ".join("{}={}".format(w, outcomes[w]) for w in wi_ids),
+    )
+    if landing_line:
+        message = _kitprovenance.append_trailer(message, landing_line)
     pre_merge_head = _head(root)
     code, out = ac.git(
         root,
         "merge",
         "--no-ff",
         "-m",
-        _kitprovenance.with_loop_trailer(
-            "integrate: merge {} ({})\n\nThe §A2 merge: trunk was already an ancestor of this branch, so the\nmerge is trivially clean and its tree IS the branch tip's - the tree the\nbranch's own landing checks passed ({}).\n\nOutcomes (§A3): {}".format(
-                branch,
-                ", ".join(wi_ids),
-                why,
-                ", ".join("{}={}".format(w, outcomes[w]) for w in wi_ids),
-            )
-        ),
+        _kitprovenance.with_loop_trailer(message),
         branch,
     )
     if code != 0:

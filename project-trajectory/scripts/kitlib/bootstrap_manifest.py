@@ -447,6 +447,7 @@ MAPPING = [
     # `integrate.py`, in this list, imports it, so a scaffold missing it
     # ImportErrors on its first refresh.
     ("scripts/kitlib/expected_failure.py", "scripts/kitlib/expected_failure.py"),
+    ("scripts/kitlib/landing.py", "scripts/kitlib/landing.py"),
     # WI-621 added `done_when`: a spec's Done-when as comparable items (S13).
     # `integrate.py` (the claim warning), `intake.py` (the merge-time flag) and
     # `agent_loop.py` (the reviewer's brief) import it, all three in this list.
@@ -571,6 +572,11 @@ MAPPING = [
     # the lints, the tests a change names and the canary set. Imports the gate
     # harness's kitlib and the spine carrier, both in this list.
     ("scripts/iterate_checks.py", "scripts/iterate_checks.py"),
+    # The landing step (`[required-checks] landing`): the declared landing suite
+    # run once on the staged landing tree, its tree-bound record and the escape
+    # log, all read through `kitlib/landing.py`, the one shared reader the merge
+    # slot imports too.
+    ("scripts/landing_checks.py", "scripts/landing_checks.py"),
     ("scripts/check_flows.py", "scripts/check_flows.py"),
     ("scripts/check_docs.py", "scripts/check_docs.py"),
     ("scripts/check_doc_refs.py", "scripts/check_doc_refs.py"),

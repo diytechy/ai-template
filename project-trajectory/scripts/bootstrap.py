@@ -1723,7 +1723,10 @@ def seed_non_python_commit_suite(dest, stack, created, dry_run):
     """A non-Python stack has no change selector and no starter canary set, so
     its fresh declarations say so: `[iterate] selector = none` in the profile
     and the smoke suite as the commit checks in the policy file, each only on
-    the run that created the file. Answers whether anything was written."""
+    the run that created the file. Answers whether anything was written.
+
+    Implements: SR-252, LLR-613
+    """
     if dry_run or stack not in NON_PYTHON_STACKS:
         return False
     wrote = False
@@ -2615,7 +2618,10 @@ def _pytest_ini_withheld(dst, dest, plan):
 def _withheld(dst_rel, dst, dest, plan):
     """Whether the copy pass skips a Python artifact this scaffold must not
     get: `pytest.ini` (`_pytest_ini_withheld`), or a canary starter on an
-    explicitly non-Python stack."""
+    explicitly non-Python stack.
+
+    Implements: SR-252, LLR-613
+    """
     if dst_rel == "pytest.ini":
         return _pytest_ini_withheld(dst, dest, plan)
     return dst_rel in CANARY_STARTERS and plan.stack in NON_PYTHON_STACKS

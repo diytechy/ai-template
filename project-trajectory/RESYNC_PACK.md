@@ -13913,7 +13913,7 @@ needed.
 
 **Project-owned files — edit:** none.
 
-### The iterate commit checks and the canary set ship in the kit [since 413eac3]
+### The iterate commit checks, the canary set and the landing run ship in the kit [since 413eac3]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
@@ -13940,15 +13940,40 @@ with no `[iterate] lints` declared, the iterate checks run
 `check.py --jobs 0 --tier smoke --skip-tests` as their lints, so no test
 runs twice. The shipped `pytest.ini` registers the `canary` marker.
 
+A landing is now a setting: `[required-checks] landing` names a check suite
+(`[check-suites] landing`) that `scripts/landing_checks.py` runs once on the
+staged landing tree, before the landing commit. A green run on a tree that did
+not move writes an untracked landing record, `kit-landing-record.toml` under
+the worktree's own git directory (`git rev-parse --git-path`), naming the work
+item, the staged tree's object id, the suite, the summary line, exit status 0,
+the escape log's path and the time; any earlier record is deleted before the
+run, so a red, killed or tree-moving run leaves none. Every landing route
+checks the record through one shared reader (`scripts/kitlib/landing.py`):
+`landing_checks.py --verify` on a hand landing, and the merge slot
+(`integrate.py`), whose refresh runs the landing step where the lane declares
+the setting and which merges a branch only when its lane's record holds for
+the tip's tree. The step prints a `Landing-Checks: <tree> <suite> <summary>`
+line; the merge slot puts it on the merge commit, and a hand landing puts it on
+the landing commit. It is a record, never read as a gate. A red landing test
+outside the whole change's iterate selection and the canary set is appended to
+the escape log, `kit-landing-escapes.toml` under the common git directory,
+before the refusal; every run prints the log's running count, and
+`landing_checks.py --escapes` lists it. The pre-commit hook reports (never
+refuses) a merge or squash commit on the declared trunk whose landing record
+does not hold, when the setting is declared.
+
 A fresh Python scaffold now gets `tests/canary.txt` (a starter list naming one
 starter test), `tests/test_canary.py`, `[iterate]` in `docs/stack.ini`,
-`[check-suites] iterate`, and `[required-checks] commit = "iterate"`. A
-non-Python scaffold (`--stack node|go|rust|powershell`) gets neither starter,
-`[iterate] selector = none`, and keeps `commit = "smoke"`.
+`[check-suites] iterate` and `landing`, `[required-checks] commit = "iterate"`
+and `landing = "landing"`. A non-Python scaffold (`--stack
+node|go|rust|powershell`) gets neither starter, `[iterate] selector = none`,
+and keeps `commit = "smoke"`.
 
 **Forced migrations: none.** A re-sync never rewrites `docs/process.toml` or
 `docs/stack.ini`: a project on `commit = "smoke"` runs exactly as before, and
-nothing asks for a canary list until its commit suite is `iterate`.
+nothing asks for a canary list until its commit suite is `iterate`. With no
+`landing` key, the merge slot runs the full gate (`check.py --tier all
+--trunk-lane`) on the refreshed tree as before, and the hook says nothing.
 
 **What to do.** Take the kit-owned files. To switch onto the iterate checks
 (recommended for a Python tree tested by pytest):
@@ -13964,9 +13989,22 @@ nothing asks for a canary list until its commit suite is `iterate`.
 4. Run `python scripts/iterate_checks.py --print` and read the plan, then set
    `commit = "iterate"` under `[required-checks]` in `docs/process.toml`.
 
+To declare the landing run (the unfiltered suite, once per landing): add
+`landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane` (or
+your unfiltered suite) under `[check-suites]` and `landing = "landing"` under
+`[required-checks]`. A `{tier}` in the line is the tier the route names: the
+merge slot's `--tier`, or `all` on a hand landing. A declared suite is run as
+written: the work item's `checks_stage` pin, which the full gate takes as
+`--stage`, does not reach it. Then a hand landing runs, on the staged squash,
+`python scripts/landing_checks.py --work-item WI-NNN --tip <lane>` and
+`python scripts/landing_checks.py --verify`, and commits with the
+`Landing-Checks:` line it printed.
+
 **Kit-owned files — overwrite:** `scripts/iterate_checks.py` (new),
-`scripts/check.py`, `scripts/kitlib/git.py`, `scripts/kitlib/bootstrap_manifest.py`,
-`pytest.ini` (the kit's copy; merge the marker into yours).
+`scripts/landing_checks.py` (new), `scripts/kitlib/landing.py` (new),
+`scripts/check.py`, `scripts/integrate.py`, `scripts/kitlib/git.py`,
+`scripts/kitlib/bootstrap_manifest.py`, `.githooks/pre-commit`, `pytest.ini`
+(the kit's copy; merge the marker into yours).
 
 **Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
 `tests/canary.txt` (new), `pytest.ini`, only when you switch.
