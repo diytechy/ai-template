@@ -293,3 +293,95 @@ of each skill file copied byte for byte from the kit's source):
   `test_dashboard_size_budget`): `294 passed, 7 warnings in 135.17s`.
 - `tests/test_bootstrap.py -k "byte_caps or size_budget or baselines"`:
   `3 passed, 73 deselected in 0.12s`.
+
+## Commit 4: the close-out
+
+**What changed.** The spec gains its `## Deliverable` (before `## Context`)
+with its seven Done-when boxes ticked, moves to
+`docs/archive/work/complete/` by `spec_move.py`, and its `specref` is
+cleared; `check_docs.py --root .`: `check_docs: OK - 3900 doc(s), 3932
+intra-repo link(s), 0 broken.` The log fragment is
+`docs/log.d/WI-1113-repo-tiers-opt-in.md`. `trunk_step.py --regen` refreshed
+`PROJECT_STATE.html`, `docs/stage` and `docs/status.md` (the row leaves the
+queue). No test module changes in this commit, so the after list below,
+collected at `fddf94006`, is the final commit's.
+
+**The collection proof** (Done-when 5). Before: `c1c09f8e3`'s tree (the
+planner's `D:/rt1113/co_all.txt` and this build's `D:/rt1113/before_all.txt`
+hold the same 9,572 node ids). After: `fddf94006`. Both by `python -m pytest
+--collect-only -q -p no:cacheprovider -p no:xdist`, node ids diffed by
+`D:/rt1113/coll_diff.py`, which enumerates each difference against the plan's
+section 6:
+
+```
+9485 tests collected in 4.89s
+3140/9485 tests collected (6345 deselected) in 4.92s
+before: 9572 node ids; after: 9485 node ids
+removed: 95 (before - after); added: 8 (after - before)
+removed, enumerated against the plan's section 6:
+    73  tests/test_check_smoke_budget.py
+     1  tests/test_ruled_open_item_cover.py::test_the_audit_runs_the_report_before_the_budget_step
+     4  tests/test_smoke_budget.py
+     4  tests/test_smoke_budget_meter.py
+     1  tests/test_smoke_tier.py::test_slow_modules_are_real_test_files
+     1  tests/test_smoke_tier.py::test_tiering_is_total_smoke_or_slow
+     1  tests/test_smoke_tier.py::test_wi277_split_modules_stay_slow
+     9  tests/test_stack_profile.py check_smoke_budget._profile cells
+     1  tests/test_stack_profile.py::test_the_ruled_read_changes_move_exactly_seventeen_cells
+added, enumerated against the plan's section 6:
+     1  tests/test_kitlib_winjob.py::test_a_joined_job_counts_an_exited_grandchild
+     1  tests/test_ruled_open_item_cover.py::test_the_audit_runs_the_ruled_cover_report
+     1  tests/test_smoke_tier.py::test_collection_hook_adds_only_canary_never_a_tier_marker
+     1  tests/test_smoke_tier.py::test_every_smoke_marked_module_has_no_heavy_fixture
+     1  tests/test_smoke_tier.py::test_smoke_mark_reader_handles_single_list_tuple_and_unmarked
+     1  tests/test_smoke_tier.py::test_smoke_marks_are_module_level_so_path_tiering_stays_exact
+     1  tests/test_smoke_tier.py::test_unmarked_module_defaults_to_full_tier
+     1  tests/test_stack_profile.py::test_the_ruled_read_changes_move_exactly_sixteen_cells
+unexpected removed: none
+unexpected added: none
+```
+
+The smoke tier: 3,140 tests in 89 modules (4,221 in 150 modules before).
+Nothing unenumerated.
+
+**The zero-reader proof** (Done-when 4). Over the live code, configuration
+and instructions:
+
+```
+$ git grep -n -E "SLOW_MODULES|smoke-budget|smoke_budget|max-tests|check_smoke_budget" -- tests/ scripts/ project-trajectory/scripts/ conftest.py pytest.ini project-trajectory/pytest.ini docs/stack.ini docs/process.toml .github/ CLAUDE.md .claude/ .agents/ project-trajectory/skills/
+$ echo $?
+1
+```
+
+Over the whole tree, history excluded (`OPERATOR_SCRATCHPAD.md`,
+`PROJECT_STATE.html`, `docs/archive/`, `docs/reviews/`, `docs/log.md`,
+`docs/log.d/`, `docs/decisions/`, `docs/decisions-for-review-*`,
+`docs/iteration/`, `docs/handbacks/`, `docs/handoff-*`, `docs/work/handback/`,
+`docs/ratify/`, `docs/plans/`, `docs/ai-template-redesign-*/`,
+`docs/requirements/open-items.toml`, `docs/specs/`, `docs/status.md`,
+`project-trajectory/RESYNC_PACK.md`, this spec), `git grep -c` names four
+files, none a reader:
+
+```
+docs/open-items.html:1
+docs/work/queued/WI-1030-arch-audit-builds.md:1
+docs/work/queued/WI-1032-stack-ini-into-process-toml.md:4
+project-trajectory/prompts/worker.template.md:1
+```
+
+`docs/open-items.html` is generated: TC-374's re-accept card shows its
+accepted evidence struck through until the sitting. WI-1030 (line 37) and
+WI-1032 (lines 21, 24, 39, 74) are the stale lines D7 leaves to the
+coordinator. `worker.template.md:35` is a past-tense dispatcher note in an
+HTML comment, left by D8.
+
+**Other checks.** `check_figures.py --root . --strict` reports the same 41
+pre-existing findings with and without this commit's files, none in them.
+`gen_open_items.py --check`: `open-items view up to date.`
+`run_menu.py iterate`: `iterate: no test - the change is records or
+lint-held state`; `check_resync: OK, 3 shipped path(s) changed`;
+`check_docs: OK - 3901 doc(s), 3935 intra-repo link(s), 0 broken.`;
+`trace.py --strict` ok; `check_trajectory: clean (1116 work item(s), 994 done
+(89%), 37 cancelled, graph acyclic).`; `iterate: passed in 12.7s wall.`
+`run_menu.py smoke` (the lints, then the opt-in tier): exit 0, `3140 passed,
+7 warnings in 51.69s`.
