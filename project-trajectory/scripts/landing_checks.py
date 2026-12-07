@@ -118,15 +118,18 @@ def landing_selection(root, base, tip):
 
 
 def classify(root, failing, plan, config, problem):
-    """`(escapes, selection_files, widen)` for the `failing` tests.
+    """`(escapes, selection_files, widen)` for the `failing` tests, judged
+    against the tests the landing-time selection would have run: the focus
+    files and the canary set, or, when it widens, the smoke tier's tests and
+    the canary set (a widened run never runs the focus files).
 
     Implements: SR-252, LLR-617
     """
     if plan is None:
         return list(failing), [], problem or ""
-    files = set(plan["focus"])
     canary = {_bare(n) for n in iterate_checks.read_canary(root, config.layout)}
     widen = plan["widen"] or plan["fallback"] or ""
+    files = set() if widen else set(plan["focus"])
     smoke = set()
     if widen and config.selectable:
         smoke = _smoke_nodes(root, config) or set()

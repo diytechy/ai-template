@@ -5267,13 +5267,13 @@ evidence = "tests/test_integrate_station.py::test_a_declared_landing_suite_runs_
 [test.TC-733]
 verifies = ["SR-252", "LLR-617", "IF-331", "IF-315"]
 level = "Integration"
-method = "On a squash landing staged in a real repository, run the landing step with a suite failing a test outside the whole change's selection and the canary set, reset the landing, land again green and list the log; then with a suite failing a selected test, one failing a canary test, one naming no failing test, and, over a change that widens the selection, one failing a test the smoke tier collects and one failing a test it does not."
+method = "On a squash landing staged in a real repository, run the landing step with a suite failing a test outside the whole change's selection and the canary set, reset the landing, land again green and list the log; then with a suite failing a selected test, one failing a canary test, one naming no failing test, and, over a change that widens the selection, one failing an unchanged test the smoke tier collects and one failing a selected test the smoke tier does not collect."
 tier = "Smoke"
-expected = "Satisfies SR-252 through LLR-617: the test outside appends one entry naming the work item, the suite, the failing and escaped test, the changed path, the selected test file, no widening reason and the canary node, which survives the reset; the later green record points at the same log, every run prints the running count and the listing names the escape; the selected, canary and smoke-collected failures and the unnamed failure append nothing; the failure the widened smoke tier does not collect is an escape carrying the widening reason."
+expected = "Satisfies SR-252 through LLR-617: the test outside appends one entry naming the work item, the suite, the failing and escaped test, the changed path, the selected test file, no widening reason and the canary node, which survives the reset; the later green record points at the same log, every run prints the running count and the listing names the escape; the selected, canary and smoke-collected failures and the unnamed failure append nothing; the selected failure the widened smoke tier does not collect is an escape carrying the widening reason and no selected file."
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_landing_checks.py::test_a_red_test_inside_the_selection_or_the_canary_set_is_no_escape; tests/test_landing_checks.py::test_a_red_test_outside_the_selection_is_an_escape_that_survives_the_reset; tests/test_landing_checks.py::test_over_a_widened_change_a_red_test_the_smoke_tier_collects_is_no_escape"
+evidence = "tests/test_landing_checks.py::test_a_red_test_inside_the_selection_or_the_canary_set_is_no_escape; tests/test_landing_checks.py::test_a_red_test_outside_the_selection_is_an_escape_that_survives_the_reset; tests/test_landing_checks.py::test_over_a_widened_change_only_the_tests_the_widened_run_ran_are_inside"
 
 [test.TC-734]
 verifies = ["SR-252", "LLR-618", "IF-330"]

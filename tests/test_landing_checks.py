@@ -78,7 +78,9 @@ trunk = "main"
 commit = "smoke"
 landing = "landing"
 """
-A_TEST = "import a  # noqa: F401\n\n\ndef test_a():\n    pass\n"
+# Names src/a.py by its file name, so the selection maps it without the test
+# having to import it (a collection here needs no import path).
+A_TEST = 'SOURCE = "src/a.py"\n\n\ndef test_a():\n    pass\n'
 
 
 def _write(repo, rel, text):
@@ -87,7 +89,7 @@ def _write(repo, rel, text):
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def _repo(tmp_path, profile=PROFILE, policy=POLICY):
+def _repo(tmp_path, profile=PROFILE, policy=POLICY, extra=None):
     """The trunk and the lane, the lane's change squashed onto trunk and staged:
     a hand landing in progress."""
     repo = tmp_path / "repo"
@@ -103,6 +105,7 @@ def _repo(tmp_path, profile=PROFILE, policy=POLICY):
         "docs/process.toml": policy,
         ".gitignore": "suite-ran\n__pycache__/\n",
     }
+    files.update(extra or {})
     for rel, text in files.items():
         _write(repo, rel, text)
     fixture_git(repo, "init", "-q", "-b", "main")
@@ -461,29 +464,33 @@ def test_a_red_test_inside_the_selection_or_the_canary_set_is_no_escape(
     assert not kl.escape_log_path(repo).exists()
 
 
-def test_over_a_widened_change_a_red_test_the_smoke_tier_collects_is_no_escape(
+def test_over_a_widened_change_only_the_tests_the_widened_run_ran_are_inside(
     tmp_path, capsys, monkeypatch
 ):
     """Implements: TC-733"""
-    repo = _repo(tmp_path)
+    # The lane changes src/a.py (whose test, unmarked, the focused run would
+    # name) and pytest.ini (which widens the run to the smoke tier and the
+    # canary set). tests/test_d.py is a smoke test the lane does not touch.
+    smoke = "import pytest\n\n\n@pytest.mark.smoke\ndef test_d():\n    pass\n"
+    tiers = PROFILE.replace("[iterate]", "[tiers]\nsmoke = -m smoke\n\n[iterate]")
+    repo = _repo(tmp_path, profile=tiers, extra={"tests/test_d.py": smoke})
     fixture_git(repo, "reset", "-q", "--hard", "HEAD")
     fixture_git(repo, "checkout", "-q", "lane")
     _write(repo, "pytest.ini", "[pytest]\nmarkers =\n    smoke: fast\n")
-    _write(
-        repo,
-        "tests/test_d.py",
-        "import pytest\n\n\n@pytest.mark.smoke\ndef test_d():\n    pass\n",
-    )
     fixture_commit(repo, "lane: the harness")
     fixture_git(repo, "checkout", "-q", "main")
     fixture_git(repo, "merge", "--squash", "-q", "lane")
+    # The smoke tier ran the unchanged smoke test: inside, no escape.
     monkeypatch.setenv("LANDING_MODE", "red:tests/test_d.py::test_d")
     assert _land(repo) == 1
     assert "no escape" in capsys.readouterr().out
-    monkeypatch.setenv("LANDING_MODE", "red:tests/test_b.py::test_b")
+    assert kl.read_escapes(repo) == ([], None)
+    # The widened run never ran the focused, unmarked test: an escape.
+    monkeypatch.setenv("LANDING_MODE", "red:tests/test_a.py::test_a")
     assert _land(repo) == 1
     (entry,), _problem = kl.read_escapes(repo)
-    assert entry["escapes"] == ["tests/test_b.py::test_b"]
+    assert entry["escapes"] == ["tests/test_a.py::test_a"]
+    assert entry["selection_files"] == []
     assert entry["selection_widen"] == "pytest.ini is shared by every test"
 
 
