@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-05 (dad58cb8a)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-06 (7931ea567)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-06 (7931ea567)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-06 (61cd3314f)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-06 (61cd3314f)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 230, dated 2026-12-06; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 230, dated 2026-12-06, added by commit 61cd3314f45f._
 
 ## Off-spine census
 
