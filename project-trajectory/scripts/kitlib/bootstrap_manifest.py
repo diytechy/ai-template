@@ -567,6 +567,10 @@ MAPPING = [
     # without it can run no check at all.
     ("scripts/id_carrier.py", "scripts/id_carrier.py"),
     ("scripts/check.py", "scripts/check.py"),
+    # The iterate checks (`[check-suites] iterate`): the commit checks that run
+    # the lints, the tests a change names and the canary set. Imports the gate
+    # harness's kitlib and the spine carrier, both in this list.
+    ("scripts/iterate_checks.py", "scripts/iterate_checks.py"),
     ("scripts/check_flows.py", "scripts/check_flows.py"),
     ("scripts/check_docs.py", "scripts/check_docs.py"),
     ("scripts/check_doc_refs.py", "scripts/check_doc_refs.py"),
@@ -926,6 +930,12 @@ MAPPING = [
     # points here). Deleting it falls back to check.py's identical built-ins.
     ("stack.ini.template", "docs/stack.ini", None, "boundary"),
     ("pytest.ini", "pytest.ini", None, "boundary"),
+    # The iterate checks' canary set: a starter list naming one starter test,
+    # so a fresh Python scaffold's commit checks run from its first commit.
+    # Both are the adopter's once written (a re-sync never overwrites them);
+    # a non-Python scaffold gets neither (`CANARY_STARTERS` in bootstrap.py).
+    ("canary.template.txt", "tests/canary.txt", None, "boundary"),
+    ("test_canary.template.py", "tests/test_canary.py"),
     ("gitignore.template", ".gitignore", None, "boundary"),
     # eol=lf pin for the sh-based git hook (a CRLF shebang breaks it under
     # Windows autocrlf). Skipped if the repo already has a .gitattributes —

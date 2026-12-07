@@ -502,11 +502,12 @@ def smoke_tier_for(module_stem):
 # with the suite and holds none of the end-to-end runs. The canary set is
 # chosen by what a test SHOWS, one happy path per capability, and it is capped
 # by count, so it stays the same size while the suite grows. The iterate checks
-# (scripts/check_iterate.py) run it beside the tests a change names. A test is
-# a canary only by being listed in tests/canary.txt, and the mark rides beside
-# its tier mark: the two tiers still partition the suite.
+# (project-trajectory/scripts/iterate_checks.py) run it beside the tests a
+# change names, and refuse a list past its cap (docs/stack.ini [iterate]
+# canary_max) or naming no test. A test is a canary only by being listed in
+# tests/canary.txt, and the mark rides beside its tier mark: the two tiers
+# still partition the suite.
 CANARY_LIST = ROOT / "tests" / "canary.txt"
-CANARY_MAX = 20
 
 
 def read_canary(path=CANARY_LIST):

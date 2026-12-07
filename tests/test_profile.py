@@ -10,9 +10,10 @@ Implements: TC-009
 """
 
 import itertools
+import tomllib
 
 import pytest
-from conftest import KIT, SCRIPTS, load_script, run_py
+from conftest import KIT, SCRIPTS, fixture_commit, fixture_git, load_script, run_py
 
 boot = load_script("bootstrap")
 
@@ -202,6 +203,41 @@ def test_node_scaffold_gates_python_artifacts_and_appends_checklist(tmp_path):
     _zero_findings(dest)
     profile = (dest / "docs" / "kit-profile").read_text(encoding="utf-8")
     assert "stack=node" in profile
+    # No change selector and no starter canary set: the profile says so and the
+    # commit checks stay the smoke suite.
+    assert not (dest / "tests" / "canary.txt").exists()
+    assert not (dest / "tests" / "test_canary.py").exists()
+    ini = (dest / "docs" / "stack.ini").read_text(encoding="utf-8")
+    assert "\nselector = none\n" in ini and "\nselector = auto\n" not in ini
+    assert (
+        tomllib.loads((dest / "docs" / "process.toml").read_text("utf-8"))[
+            "required-checks"
+        ]["commit"]
+        == "smoke"
+    )
+
+
+def test_a_python_scaffold_ships_the_iterate_checks_with_a_starter_canary_set(
+    tmp_path,
+):
+    dest = _bootstrap(tmp_path, "--stack", "python")
+    assert (
+        tomllib.loads((dest / "docs" / "process.toml").read_text("utf-8"))[
+            "required-checks"
+        ]["commit"]
+        == "iterate"
+    )
+    assert (dest / "scripts" / "iterate_checks.py").is_file()
+    assert "\n    canary:" in (dest / "pytest.ini").read_text(encoding="utf-8")
+    fixture_git(dest, "init", "-q")
+    fixture_commit(dest, "seed")
+    plan = run_py(["scripts/iterate_checks.py", "--print"], cwd=dest)
+    assert plan.returncode == 0, plan.stdout + plan.stderr
+    starter = run_py(
+        ["-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "canary"], cwd=dest
+    )
+    assert starter.returncode == 0, starter.stdout + starter.stderr
+    assert "1 passed" in starter.stdout
 
 
 def test_stack_any_matches_default_byte_for_byte(tmp_path):

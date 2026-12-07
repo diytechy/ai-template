@@ -74,6 +74,37 @@ full = -m "not release"
 release =
 all =
 
+# --- The iterate checks (scripts/iterate_checks.py) ---------------------------
+# The commit checks a change runs while it is being built: the lints, the tests
+# this change names, and the fixed-size canary set. A change of records alone
+# runs the lints and no test; a change the selection cannot map runs the smoke
+# tier and the canary set, and says why. A sensor, not a landing claim: the
+# unfiltered suite still runs once per landing (`[check-suites] landing`).
+#   selector        auto (default) | python-pytest | none. The selection reads
+#                   Python imports and script loads, so it serves a Python tree
+#                   tested by pytest; `auto` selects unless [arch-map] mode is
+#                   `files` or [product] test does not run pytest. With no
+#                   selector a change runs the lints, the smoke tier ([product]
+#                   test + [tiers] smoke) and the canary set, never an empty run.
+#   canary_list     the canary list, one test node id per line, `#` a comment
+#                   (default tests/canary.txt). Every run checks it first: an
+#                   absent or empty list, a duplicate, an entry past the cap or
+#                   one naming no test refuses the run.
+#   canary_max      the list's inclusive cap, a positive whole number (default
+#                   20). The set is fixed-size: a new entry past the cap
+#                   replaces one.
+#   extra_src       optional source roots beside [paths] src, space-separated.
+#   lints           optional lint lines, one shell line per line; absent, the
+#                   lints are `check.py --jobs 0 --tier smoke --skip-tests`.
+#   canary_command  optional, a stack with no selector: the stack-native command
+#                   that runs its canary set (else the list's entries are handed
+#                   to [product] test).
+[iterate]
+selector = auto
+canary_list = tests/canary.txt
+canary_max = 20
+# canary_command = npx vitest run tests/canary
+
 # --- CI moment -> tier: the ONE home for "which checks run when" ---------------
 # What a person runs is tiered BY MOMENT, and the reference CI workflow
 # (ci/check.yml -> .github/workflows/check.yml) mirrors it BY TRIGGER. That
@@ -282,9 +313,11 @@ lanes = 2
 # interpreter (a directory whose `python` is it comes first on PATH, as for
 # [run]). There is NO default: when the suite docs/process.toml names is
 # absent here or empty, `record-checks` refuses. Shipped with the kit's own smoke
-# run; add a line for a suite of your own and name it in docs/process.toml.
+# run and the iterate checks ([iterate] above); add a line for a suite of your
+# own and name it in docs/process.toml.
 [check-suites]
 smoke = python scripts/check.py --jobs 0 --tier smoke
+iterate = python scripts/iterate_checks.py
 
 # --- Project-specific gate steps ---------------------------------------------
 # Add gates your DOMAIN needs (duplicate-code, license-lint, capability or

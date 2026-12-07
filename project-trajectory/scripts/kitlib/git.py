@@ -69,6 +69,12 @@ reads it to tell a result every read of which was answered from one that met
 a failure, and keeps only the first. What a failed read MEANS stays the
 caller's, as with `git_out`.
 
+THE CHANGE SINCE A BASE. `changed_paths` lists what a change touches since a
+base revision: the committed, staged, unstaged and untracked paths up to the
+working tree, or the paths between the base and a named tip. The commit
+checks select their tests from it, and the landing step its whole-change
+selection. None is "the comparison is unavailable", never an empty change.
+
 Component: CMP-006
 """
 
@@ -83,6 +89,7 @@ __all__ = [
     "ArchiveError",
     "SPEC_NAME",
     "UnreadableBlob",
+    "changed_paths",
     "claimed_specs",
     "claimed_work_branch",
     "failed_reads",
@@ -524,3 +531,32 @@ def lanes_containing(root, tip):
         ["for-each-ref", "--format=%(refname:short)", "--contains", tip, "refs/heads/"],
     )
     return None if out is None else out.split()
+
+
+def changed_paths(root, base, tip=None):
+    """The sorted repository-relative paths a change touches since `base`, or
+    None when the comparison is unavailable (never an empty change): `base`
+    names no commit, is not an ancestor of HEAD (of `tip` when given), or a
+    listing fails. With no `tip` the change runs up to the working tree, so
+    committed, staged and unstaged edits are all in it, and untracked files
+    git does not ignore are added. With a `tip` it is the paths that differ
+    between the two commits, and nothing in the working tree counts.
+    """
+    commit = git_out(root, ["rev-parse", "--verify", "--quiet", base + "^{commit}"])
+    if not commit:
+        return None
+    commit = commit.strip()
+    head = "HEAD" if tip is None else tip
+    if git_out(root, ["merge-base", "--is-ancestor", commit, head]) is None:
+        return None
+    if tip is None:
+        tracked = git_paths(root, ["diff", "--name-only", "--no-renames", commit, "--"])
+        added = git_paths(root, ["ls-files", "--others", "--exclude-standard"])
+    else:
+        tracked = git_paths(
+            root, ["diff", "--name-only", "--no-renames", commit, tip, "--"]
+        )
+        added = []
+    if tracked is None or added is None:
+        return None
+    return sorted(set(tracked) | set(added))

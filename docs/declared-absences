@@ -182,3 +182,5 @@ src/widget.py — a synthetic path inside tests/test_verdict_record.py's fake `<
 # entry below is in a DATED ACCEPTANCE BRIEF, which `check.py --acceptance-immutable`
 # forbids editing once minted — so the fact is declared here instead.
 kitlib/spine.py — the sn_cited_ids one-home module, written package-relative in the immutable dated brief docs/ratify/2026-08-23-spine-approval.md; its real home is project-trajectory/scripts/kitlib/spine.py and the portable spelling is scripts/kitlib/spine.py. This path can never materialize at the repo root: a copy there would be the second home the one-home rule exists to prevent.
+
+tests/test_canary.py — the starter canary a fresh scaffold gets beside its one-entry tests/canary.txt (bootstrap MAPPING, WI-1111). This repo carries its own tests/canary.txt, sixteen nodes over its real test modules (one end-to-end happy path per capability), so the scaffold starter it would replace has no test to stand for here.

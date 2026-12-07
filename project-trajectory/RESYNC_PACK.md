@@ -13913,6 +13913,64 @@ needed.
 
 **Project-owned files — edit:** none.
 
+### The iterate commit checks and the canary set ship in the kit [since 413eac3]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** The kit ships a second commit suite beside `smoke`:
+`iterate` (`scripts/iterate_checks.py`). It runs the project's lints, the
+tests the change names (a changed test file, the tests that import or load a
+changed source module or name a changed file, and the tests the spine links
+to it, a shared module narrowed to the definitions the change touches), and a
+small fixed-size **canary set**, the test nodes listed in `tests/canary.txt`.
+A change of records alone (reviews, logs, plans, work-item rows, generated
+views) runs the lints and no test; a change the selection cannot map
+(`pytest.ini`, a conftest hook, an unavailable base) runs the smoke tier and
+the canary set and says why. Every run checks the canary list first and
+refuses an absent or empty list, a duplicate, a list over its cap
+(`docs/stack.ini` `[iterate] canary_max`, default 20) or an entry naming no
+test. The selection reads Python imports, so it serves a Python tree tested
+by pytest: `[iterate] selector` is `auto` (the default), `python-pytest` or
+`none`, and a stack with no selector runs its lints, its declared smoke tier
+and its canary set (`[iterate] canary_command`, or the list handed to
+`[product] test`), refusing before anything runs when `[product] test` or
+`[tiers] smoke` is undeclared. `scripts/check.py` gains `--skip-tests`, which
+leaves the test step (and any step `lane = tests+coverage`) out of the plan;
+with no `[iterate] lints` declared, the iterate checks run
+`check.py --jobs 0 --tier smoke --skip-tests` as their lints, so no test
+runs twice. The shipped `pytest.ini` registers the `canary` marker.
+
+A fresh Python scaffold now gets `tests/canary.txt` (a starter list naming one
+starter test), `tests/test_canary.py`, `[iterate]` in `docs/stack.ini`,
+`[check-suites] iterate`, and `[required-checks] commit = "iterate"`. A
+non-Python scaffold (`--stack node|go|rust|powershell`) gets neither starter,
+`[iterate] selector = none`, and keeps `commit = "smoke"`.
+
+**Forced migrations: none.** A re-sync never rewrites `docs/process.toml` or
+`docs/stack.ini`: a project on `commit = "smoke"` runs exactly as before, and
+nothing asks for a canary list until its commit suite is `iterate`.
+
+**What to do.** Take the kit-owned files. To switch onto the iterate checks
+(recommended for a Python tree tested by pytest):
+
+1. Add the `canary` marker to your `pytest.ini` (see the kit's `pytest.ini`).
+2. Write `tests/canary.txt`: one test node id per line
+   (`tests/test_x.py::test_y`), one end-to-end happy path per capability, at
+   most `canary_max`. Mark each listed test `@pytest.mark.canary`.
+3. Add the `[iterate]` section (see `stack.ini.template`) and
+   `iterate = python scripts/iterate_checks.py` under `[check-suites]` in
+   `docs/stack.ini`. On a stack with no selector, set `selector = none` and,
+   if the stack runs its canaries natively, `canary_command`.
+4. Run `python scripts/iterate_checks.py --print` and read the plan, then set
+   `commit = "iterate"` under `[required-checks]` in `docs/process.toml`.
+
+**Kit-owned files — overwrite:** `scripts/iterate_checks.py` (new),
+`scripts/check.py`, `scripts/kitlib/git.py`, `scripts/kitlib/bootstrap_manifest.py`,
+`pytest.ini` (the kit's copy; merge the marker into yours).
+
+**Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
+`tests/canary.txt` (new), `pytest.ini`, only when you switch.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

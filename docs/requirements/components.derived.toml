@@ -493,6 +493,7 @@ modules = [
   "project-trajectory/scripts/check_vendored.py",
   "project-trajectory/scripts/check_vocab.py",
   "project-trajectory/scripts/flag_axis.py",
+  "project-trajectory/scripts/iterate_checks.py",
   "project-trajectory/scripts/record_test_evidence.py",
   "project-trajectory/scripts/subagent_gate.py",
 ]

@@ -1,0 +1,12 @@
+# The canary set: is every capability still basically alive?
+#
+# The iterate checks (scripts/iterate_checks.py) run these tests beside the
+# tests a change names. Choose one end-to-end happy path per capability, for
+# breadth. The set is FIXED-SIZE: docs/stack.ini [iterate] canary_max caps it
+# (20 by default), and a new entry past the cap replaces one already here.
+#
+# One test node id per line (<file>::<test>, or <file>::<Class>::<test>); `#`
+# opens a comment. Every run checks this list first: an absent or empty list,
+# a duplicate, an entry past the cap or one naming no test refuses the run.
+# Mark each listed test `@pytest.mark.canary` too (the marker is in pytest.ini).
+tests/test_canary.py::test_canary_scaffold_alive  # the starter: replace it with your own

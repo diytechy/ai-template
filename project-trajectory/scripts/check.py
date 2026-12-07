@@ -67,6 +67,7 @@ Design choices that keep it honest and CI-friendly:
 Usage:
     python scripts/check.py [--stage DevStg-Needs|...|DevStg-Release|all] [--tier smoke|full|release|all]
                             [--coverage N] [--phase LIST] [--lenient] [--list]
+                            [--skip-tests]
                             [--jobs N] [--run-step NAME] [--run-steps A,B,...]
                             [--staged-divergence [--strict]]
 
@@ -89,6 +90,12 @@ Usage:
     --coverage  Line-coverage threshold percent (default: 80; see COVERAGE_THRESHOLD).
                 Enforced for the full/release/all tiers, not smoke.
     --lenient   Treat missing tools as SKIP instead of failure (local dev only).
+    --skip-tests
+                Leave the test step (tests+coverage) out of the plan, with every
+                project step declared `lane = tests+coverage` (a reader of its
+                report); every other step runs as before. The commit checks'
+                default lint step (iterate_checks.py) runs the stage's lints this
+                way and runs the tests it selects itself, so no test runs twice.
     --list      Print the step plan for the stage and exit; each step is tagged
                 [process] (kit-owned, stdlib, identical everywhere) or [product]
                 (language-specific — you wire it to your stack). See process.md
@@ -2506,7 +2513,21 @@ def _invocation_plan(args, coverage, profile):
     plan = resolve_plan(stage, coverage, args.tier, args.phase, profile)
     if args.path_triggered:
         plan = [s for s in plan if s[0] in step_paths(profile) and s[0] != "smoke"]
+    if args.skip_tests:
+        plan = without_tests(plan, profile)
     return stage, plan
+
+
+def without_tests(plan, profile):
+    """`plan` less the test step and every project step serialized onto its
+    lane (a reader of the test step's report, which would find none); every
+    other step is kept, in order."""
+    laned = {
+        name
+        for name, lane in extra_step_lanes(profile).items()
+        if lane == "tests+coverage"
+    }
+    return [s for s in plan if s[0] != "tests+coverage" and s[0] not in laned]
 
 
 def _say_empty_plan(stage, path_triggered):
@@ -2566,6 +2587,12 @@ def main():
         "--lenient",
         action="store_true",
         help="treat missing tools as SKIP (local dev only)",
+    )
+    ap.add_argument(
+        "--skip-tests",
+        action="store_true",
+        help="leave the test step, and every project step serialized onto its "
+        "lane, out of the plan; every other step runs as before",
     )
     ap.add_argument(
         "--trunk-lane",

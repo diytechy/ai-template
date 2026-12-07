@@ -113,6 +113,7 @@ Contracts (interfaces): IF-013, IF-040, IF-144, IF-197, IF-267
 | `--coverage` |  |
 | `--phase` | delivery phase(s) in scope, e.g. v1 or v1,v2 — scopes the DevStg-Impl acceptance criterion to that phase (process.md §4 'Phased delivery') |
 | `--lenient` | treat missing tools as SKIP (local dev only) |
+| `--skip-tests` | leave the test step, and every project step serialized onto its lane, out of the plan; every other step runs as before |
 | `--trunk-lane` | run the generated-artifact freshness gates even on a claimed work branch — the station refresh's checks (integrate.py refresh), where the branch tree IS the tree that becomes trunk |
 | `--list` | print the plan (with [process]/[product] layer tags) and exit |
 | `--run-step` | run just the named step (e.g. 'format') and exit with its status; a missing tool is SKIP (exit 0), a real failure exits 1 (the pre-commit hook uses this to source its format check from docs/stack.ini) |
@@ -540,6 +541,17 @@ Contracts (interfaces): IF-080, IF-154
 | `--message-file` |  |
 | `--tier` | declared check tier for an in-slot refresh (default: all - the full gate checks) |
 | `--since` | the window's base revision |
+
+### `scripts/iterate_checks`
+_The iterate checks: prove the change in hand, then check the product is alive._
+
+| Option | Help |
+|---|---|
+| `--root` | the project root (default: .) |
+| `--base` | the change is everything since the merge base with this revision (default: HEAD) |
+| `--print` | print the plan as JSON and run nothing |
+| `--wide` | run the smoke tier and the canary set whatever the change |
+| `--no-lints` | skip the declared lints |
 
 ### `scripts/migrate_carrier`
 _Convert the requirement registries from their `.md` + `.csv` carriers to one_
