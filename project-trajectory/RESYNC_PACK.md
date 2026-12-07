@@ -14016,6 +14016,26 @@ checks, landing record, escape), and the `session-protocol` skill and the
 **Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
 `tests/canary.txt` (new), `pytest.ini`, only when you switch.
 
+### The scaffolder's starter canary set cites the design row that now states it [since 8b308aecb]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed, only `Implements:` comments. What a
+new scaffold ships for the iterate checks (a starter canary list and test for
+a stack with a change selector; neither, with no selector declared and the
+smoke suite kept as the commit suite, for one without) moved off the design
+row that states the canary list's configuration and checks onto a design row
+of its own. The two docstrings in `scripts/bootstrap.py` that carry it, on the
+step that writes a non-Python stack's commit suite and selector and on the
+copy pass's withholding of the canary starters, cite the new row. No
+command's output, help text, exit code or scaffolded file changed.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/bootstrap.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

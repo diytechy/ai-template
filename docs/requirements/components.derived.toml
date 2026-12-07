@@ -22,7 +22,7 @@
 
 [derived]
 components = 4
-design_rows = 222
+design_rows = 225
 design_rows_unplaced = 206
 seam_rows = 245
 requirements_placed = 96
@@ -467,6 +467,7 @@ llr_refs = [
   "LLR-616",
   "LLR-617",
   "LLR-618",
+  "LLR-619",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -750,6 +751,7 @@ llr_refs = [
   "LLR-368",
   "LLR-564",
   "LLR-614",
+  "LLR-619",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -978,6 +980,7 @@ sr_refs = [
   "SR-170",
   "SR-218",
   "SR-224",
+  "SR-252",
 ]
 sr_shared_refs = [
   "SR-024",
@@ -989,6 +992,7 @@ sr_shared_refs = [
   "SR-158",
   "SR-168",
   "SR-170",
+  "SR-252",
 ]
 llr_refs = [
   "LLR-010",
@@ -1012,6 +1016,7 @@ llr_refs = [
   "LLR-296",
   "LLR-320",
   "LLR-322",
+  "LLR-619",
 ]
 hat_refs = [
   "ACCESSIBILITY",
