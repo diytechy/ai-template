@@ -40,6 +40,15 @@ breakage runs.
   `check_trajectory.py --strict` exit 0; the docstring-stripped syntax trees
   of the changed kit scripts: `same 1 differs 0`.
 <!-- fig: derived="the build record's section 8 (docs/plans/WI-1119/record.md) carries each figure's command and revision" -->
+- **Review round 1** (`8b308aecb..400bbefc6`): Neon low (`gemini-4-neon-low`
+  via `agy`) APPROVE, no findings; Sol low (`gpt-6.1-sol` via `codex exec`)
+  one MINOR, TC-732's cells claiming the wrong-typed records were driven
+  through the verification mode, which only the shared reader's test does.
+  Ruled by the coordinator: narrow the cells to the evidence, no test added.
+  Fixed in "WI-1119: review round 1: TC-732 states the wrong-typed records'
+  evidence as the shared reader's" (the shared reader for the corrupt, red
+  and wrong-typed records; the verification mode for the absent, green,
+  moved-tree and named-tree ones).
 - Deferred open items: none — the spec's Context settled every choice this
   row carried, and the two findings (the slot's second reading needs a lane
   worktree; "fixed-size" in prose) are candidates for later rows, not

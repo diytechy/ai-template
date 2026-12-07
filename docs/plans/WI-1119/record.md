@@ -487,3 +487,53 @@ the tree before the format fix, read `617 passed in 185.40s (0:03:05)`.
    the type check dropped (B7) the reader raises on a text field holding a
    number, because it strips the value next; the check stands as it is, and
    TC-732's new case now pins it.
+
+## 10. Review round 1
+
+Over `8b308aecb..400bbefc6`. Gemini Neon at low effort (`gemini-4-neon-low`
+via `agy`): APPROVE, no findings. OpenAI Sol at low effort (`gpt-6.1-sol` via
+`codex exec`): one MINOR. TC-732's method and expected said the wrong-typed
+records were read through the shared reader and the verification mode, which
+exits nonzero; the new test drives the shared reader alone, and the
+verification mode is driven only for the absent record and the green,
+moved-tree and named-tree records. The coordinator ruled to narrow the two
+cells to that evidence, adding no test. Section 2 above keeps the text as at
+`f49aefa32`; the fix commit ("WI-1119: review round 1: TC-732 states the
+wrong-typed records' evidence as the shared reader's") changes the opening of
+each cell, the rest unchanged:
+
+- **method**, before: "Read the landing record through the shared reader and
+  the landing step's verification mode when absent, not text, cut off
+  mid-value, missing a field, holding in turn each field with a value of the
+  wrong type (a number for each text field, a text and a truth value for the
+  exit status), red, and naming a tree before a late edit was staged, and
+  through a named tree."
+- **method**, after: "Read the landing record through the shared reader when
+  absent, not text, cut off mid-value, missing a field, holding in turn each
+  field with a value of the wrong type (a number for each text field, a text
+  and a truth value for the exit status), and red; and through the landing
+  step's verification mode, which reads it through that reader, when absent,
+  when green for the staged tree, when naming a tree before a late edit was
+  staged, and for a named tree."
+- **expected**, before: "Satisfies SR-252 through LLR-616: each record is
+  refused naming the record and its cause, absent, unreadable, malformed,
+  each wrong-typed field named, not green, or the tree moved after the
+  landing run, and the verification mode exits nonzero; the green record
+  holds for its tree, named or staged, and the mode prints its trailer line;"
+- **expected**, after: "Satisfies SR-252 through LLR-616: the shared reader
+  refuses each record, naming the record and its cause, absent, unreadable,
+  malformed, each wrong-typed field named, or not green; the verification
+  mode exits nonzero, naming the cause, for the absent record and for the
+  record whose tree moved after the landing run, and the green record holds
+  for its tree, staged or named, the mode printing its trailer line;"
+
+Rule 2 over LLR-616 after the change: the reader's verdicts (absent,
+unreadable, malformed with each wrong-typed field, not green) are the shared
+reader's tests; acceptance of a green record for the staged or named tree,
+the trailer line, and the refusal of another tree ("the tree moved after the
+run") are the verification mode's test, which reads through the reader; the
+merge slot's clauses are unchanged. One gap the narrowing makes visible, not
+new: for the other-tree refusal the test asserts the cause and not the
+record's path (the path is asserted for the absent, corrupt, red and
+wrong-typed refusals), so the expected cell says "naming the cause" there.
+Rule 1: the cells name no code.

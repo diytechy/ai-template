@@ -179,6 +179,25 @@ verification alone (the row and the code agree; a candidate for a later
 row); and "fixed-size" survives in IF-329's rationale and in shipped and
 live prose outside this row's scope.
 
+**Review round 1** (over `8b308aecb..400bbefc6`): Gemini Neon at low effort
+(`gemini-4-neon-low` via `agy`) APPROVE, no findings; OpenAI Sol at low
+effort (`gpt-6.1-sol` via `codex exec`) one MINOR: TC-732's method and
+expected said the wrong-typed records were read through the verification
+mode, which exits nonzero, while the new test drives only the shared reader,
+and the verification mode is driven for the absent and other-tree records.
+The coordinator ruled to narrow the cells to the evidence, adding no test.
+Fixed in the commit that records this line ("WI-1119: review round 1: TC-732
+states the wrong-typed records' evidence as the shared reader's"): the method
+reads the absent, unreadable, cut-off, field-missing, wrong-typed and red
+records through the shared reader, and the absent, green, moved-tree and
+named-tree records through the verification mode, which reads through that
+reader; the expected says the shared reader refuses each of the first set,
+naming the record and its cause, and the verification mode exits nonzero,
+naming the cause, for the absent and moved-tree records, and holds the green
+one for its tree, staged or named, printing its trailer line. Every LLR-616
+clause is still driven by a test TC-732 names, and the cells name no code.
+TC-732 stays `Drafted`, a first acceptance.
+
 ## Context
 
 Filed on trunk on 2026-12-07 by the queue drill's coordinator at the close
