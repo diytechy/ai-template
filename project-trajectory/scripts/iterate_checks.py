@@ -22,7 +22,8 @@ stage's lints run and no test runs twice. A failing lint fails the run.
 
 THE CANARY LIST IS CHECKED FIRST, on every run, a change of records alone
 included: an absent or empty list, a duplicate entry, a count over the cap, or
-an entry naming a test file or a test that does not exist refuses the run,
+an entry naming a test file, a test or a parametrized case that does not
+exist refuses the run,
 naming the list and the cause, before any lint or test starts. A project whose
 commit suite is not this one never runs it, so its list is never asked for.
 
@@ -413,11 +414,57 @@ def validate_canary(root, config):
                 where, len(nodes), config.canary_max, _where("canary_max")
             )
         )
+    cases = []
     for node in dict.fromkeys(nodes):
         why = _dangling(root, node, config.selectable)
         if why:
             out.append("{} {}".format(where, why))
-    return out
+        elif config.selectable and "[" in node:
+            cases.append(node)
+    return out + _uncollected(root, where, cases)
+
+
+def _collected(root, paths):
+    """The node ids pytest collects from the test files `paths`, rooted at
+    `root`, or None when they cannot be collected."""
+    proc = subprocess.run(
+        [
+            *pytest_base(),
+            "-p",
+            "no:xdist",
+            "--collect-only",
+            "--rootdir",
+            str(root),
+            *sorted(paths),
+        ],
+        cwd=root,
+        env=_env(),
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode not in (0, 5):
+        return None
+    return {line.strip() for line in proc.stdout.splitlines() if "::" in line}
+
+
+def _uncollected(root, where, cases):
+    """The refusals of the parametrized entries `cases`: each must be a node
+    id its test file collects, parameters included."""
+    if not cases:
+        return []
+    found = _collected(root, {case.partition("::")[0] for case in cases})
+    if found is None:
+        return [
+            "{} names parametrized cases ({}) whose test files do not collect".format(
+                where, ", ".join(cases)
+            )
+        ]
+    return [
+        "{} names {}, a test case its file does not collect".format(where, case)
+        for case in cases
+        if case not in found
+    ]
 
 
 # --- What a change names -------------------------------------------------------

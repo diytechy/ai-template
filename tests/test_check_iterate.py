@@ -598,15 +598,29 @@ def test_a_canary_entry_naming_no_test_refuses(tmp_path, capsys, node, cause):
     assert cause in out
 
 
-def test_a_canary_entry_names_a_class_method_and_a_parametrized_case(tmp_path):
+def test_a_canary_entry_names_a_class_method_and_a_real_parametrized_case(tmp_path):
     """Implements: TC-729"""
     repo = _project(tmp_path)
     (repo / "tests" / "test_k.py").write_text(
         "class TestK:\n    def test_m(self):\n        pass\n", encoding="utf-8"
     )
-    nodes = ["tests/test_k.py::TestK::test_m", "tests/test_alive.py::test_alive[1]"]
+    (repo / "tests" / "test_p.py").write_text(
+        "import pytest\n\n\n@pytest.mark.parametrize('n', [1, 2])\n"
+        "def test_p(n):\n    pass\n",
+        encoding="utf-8",
+    )
+    nodes = ["tests/test_k.py::TestK::test_m", "tests/test_p.py::test_p[2]"]
     (repo / "tests" / "canary.txt").write_text("\n".join(nodes), encoding="utf-8")
     assert STEP.validate_canary(repo, STEP.read_config(repo)) == []
+    # The complete collected id is what is checked, its parameters included:
+    # a case the parametrization does not make, or one on a test that takes
+    # none, is refused.
+    for node in ("tests/test_p.py::test_p[3]", "tests/test_alive.py::test_alive[1]"):
+        (repo / "tests" / "canary.txt").write_text(node + "\n", encoding="utf-8")
+        assert STEP.validate_canary(repo, STEP.read_config(repo)) == [
+            "the canary list tests/canary.txt names {}, a test case its file "
+            "does not collect".format(node)
+        ]
 
 
 @pytest.mark.parametrize("listing", [None, "", "# only a comment\n\n"])
