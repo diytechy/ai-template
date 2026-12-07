@@ -191,6 +191,23 @@ def test_a_broadly_named_file_keeps_only_the_readers_of_the_repos_own_copy(tmp_p
     assert not got.files and "too broad to focus" in got.unmapped[0]
 
 
+def test_the_breadth_limit_is_twelve_test_files(tmp_path):
+    """Implements: TC-727"""
+    # The value is stated here as a number, not read from the step: twelve
+    # test files naming a non-source file are all selected, and a thirteenth
+    # trims them to the one naming the repository's own copy.
+    scaffold = '(scaffold / "docs" / "stack.ini").write_text("")\n'
+    files = {"test_scaffold_{:02}.py".format(n): scaffold for n in range(11)}
+    files["test_live.py"] = 'STACK = ROOT / "docs" / "stack.ini"\n'
+    assert len(files) == 12
+    got = _select(tmp_path, ["docs/stack.ini"], _index(files))
+    assert len(got.files) == 12 and not got.unmapped
+    files["test_scaffold_11.py"] = scaffold
+    assert len(files) == 13
+    got = _select(tmp_path, ["docs/stack.ini"], _index(files))
+    assert list(got.files) == ["tests/test_live.py"] and not got.unmapped
+
+
 SOURCE = '''"""Module docstring."""
 
 import os
@@ -294,6 +311,34 @@ def test_a_shared_module_changed_outside_a_definition_keeps_every_test(tmp_path)
         assert len(got.files) == 5 and not got.notes
 
 
+def test_the_hub_threshold_is_150_test_functions(tmp_path):
+    """Implements: TC-727"""
+
+    # The value is stated here as a number, not read from the step: the tests
+    # naming agent_common hold exactly 150 test functions and are kept whole,
+    # then 151 and are narrowed to the module's own test file.
+    def index(functions):
+        cases = ["def test_case():", "    pass"] * functions
+        return _index(
+            {
+                "test_agent_common_harness.py": 'ac = load_script("agent_common")\n',
+                "test_filler.py": "\n".join(['load_script("agent_common")', *cases]),
+            }
+        )
+
+    path = SRC + "agent_common.py"
+    change = STEP.Touched(frozenset({"judge"}), frozenset(), False)
+    at = index(150)
+    assert sum(entry.functions for entry in at.values()) == 150
+    got = _select(tmp_path, [path], at, change_of=lambda p: change)
+    assert len(got.files) == 2 and not got.notes
+    past = index(151)
+    assert sum(entry.functions for entry in past.values()) == 151
+    got = _select(tmp_path, [path], past, change_of=lambda p: change)
+    assert list(got.files) == ["tests/test_agent_common_harness.py"]
+    assert got.notes and "2 test files name it; kept 1" in got.notes[0]
+
+
 def test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens(tmp_path):
     """Implements: TC-727"""
     index = _index(
@@ -362,17 +407,30 @@ def test_this_repos_lints_are_its_declared_strict_lints():
 
 def test_this_repos_canary_set_is_capped_and_every_node_it_lists_is_a_real_test():
     """Implements: TC-729"""
+    # Non-empty, within its declared cap, and every entry a test the runner
+    # collects: no count is pinned, so a list that grows or shrinks within the
+    # cap passes as long as each entry is real.
     config = STEP.read_config(ROOT)
     listed = read_canary()
-    assert listed and len(listed) == len(set(listed)) == len(CANARY) == 16
+    assert listed and len(listed) == len(set(listed)) == len(CANARY)
     assert tuple(STEP.read_canary(ROOT, config.layout)) == listed  # one list
-    assert len(listed) <= config.canary_max == 20
+    assert len(listed) <= config.canary_max
     assert STEP.validate_canary(ROOT, config) == []
     for node in listed:
         path, _sep, name = node.partition("::")
         tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
         defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
         assert name in defined, node
+    collect = [sys.executable, "-m", "pytest", "--collect-only", "-q"]
+    proc = subprocess.run(
+        [*collect, "-p", "no:cacheprovider", *listed],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    collected = [line for line in proc.stdout.splitlines() if "::" in line]
+    assert sorted(collected) == sorted(listed)
 
 
 def test_a_definitions_design_rows_are_followed_before_its_system_requirement():
@@ -521,6 +579,22 @@ def test_a_failing_lint_fails_the_run(tmp_path, capsys):
     code, out = _run(repo, capsys)
     assert code == 3, out
     assert "FAIL" in out and "iterate: FAILED" in out
+
+
+def test_a_failing_selected_test_fails_the_run(tmp_path, capsys):
+    """Implements: TC-727"""
+    # The lint passes; the test the change selects fails, beside the passing
+    # canary node in the same invocation, and that alone fails the run.
+    repo = _project(tmp_path)
+    (repo / "src" / "widget.py").write_text(
+        "def shape():\n    return 2\n", encoding="utf-8"
+    )
+    plan = _plan(repo, capsys)
+    assert list(plan["focus"]) == ["tests/test_widget.py"]
+    code, out = _run(repo, capsys)
+    assert code == 1, out
+    assert "lint ok" in out and "1 failed, 1 passed" in out
+    assert "iterate: FAILED" in out
 
 
 def test_an_unmapped_behaviour_file_is_reported_and_does_not_fail(tmp_path, capsys):

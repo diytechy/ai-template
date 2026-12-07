@@ -193,7 +193,7 @@ def test_every_profile_permutation_scaffolds_and_passes(tmp_path, omit, stack):
 
 
 def test_node_scaffold_gates_python_artifacts_and_appends_checklist(tmp_path):
-    """Implements: TC-729"""
+    """Implements: TC-735"""
     dest = _bootstrap(tmp_path, "--stack", "node")
     assert not (dest / "pytest.ini").exists(), "node scaffold must skip pytest.ini"
     status = (dest / "docs" / "status.md").read_text(encoding="utf-8")
@@ -221,7 +221,7 @@ def test_node_scaffold_gates_python_artifacts_and_appends_checklist(tmp_path):
 def test_a_python_scaffold_ships_the_iterate_checks_with_a_starter_canary_set(
     tmp_path,
 ):
-    """Implements: TC-729"""
+    """Implements: TC-735"""
     dest = _bootstrap(tmp_path, "--stack", "python")
     assert (
         tomllib.loads((dest / "docs" / "process.toml").read_text("utf-8"))[

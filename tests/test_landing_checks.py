@@ -474,6 +474,38 @@ def test_the_shared_reader_refuses_a_corrupt_or_red_record(tmp_path, text, cause
     assert str(_record(repo)) in verdict.refusal
 
 
+def test_the_shared_reader_refuses_a_field_of_the_wrong_type(tmp_path):
+    """Implements: TC-732"""
+    # Each of the record's seven fields in turn holds a value of the wrong
+    # type, the rest green; a truth value is not an exit status. Each answer is
+    # a refusal naming the record and the field, never an exception.
+    repo = _repo(tmp_path)
+    tree = kl.staged_tree(repo)
+    green = {
+        "work_item": "WI-0",
+        "tree": tree,
+        "suite": "landing",
+        "summary": "1 passed",
+        "exit_status": 0,
+        "escape_log": "x",
+        "recorded_at": "2026-12-06T00:00:00Z",
+    }
+    _record(repo).write_text(kl.render(green), encoding="utf-8")
+    assert kl.verify_record(repo, tree).ok
+    texts = ("work_item", "tree", "suite", "summary", "escape_log", "recorded_at")
+    wrong = [(field, 7, "str") for field in texts]
+    wrong += [("exit_status", "0", "int"), ("exit_status", False, "int")]
+    for field, value, kind in wrong:
+        _record(repo).write_text(kl.render({**green, field: value}), encoding="utf-8")
+        verdict = kl.verify_record(repo, tree)
+        assert not verdict.ok, (field, value)
+        assert (
+            "is malformed: {} is absent or not a {}".format(field, kind)
+            in verdict.refusal
+        ), (field, value, verdict.refusal)
+        assert str(_record(repo)) in verdict.refusal
+
+
 def test_a_record_for_another_tree_is_refused_after_the_tree_moves(tmp_path, capsys):
     """Implements: TC-732"""
     repo = _repo(tmp_path)
@@ -585,6 +617,25 @@ def test_the_shipped_hook_runs_the_report_and_keeps_its_exit():
 def test_the_hook_reports_a_landing_commit_without_a_valid_record(tmp_path, capsys):
     """Implements: TC-734"""
     repo = _repo(tmp_path)
+    assert "WARN: this landing commit has no valid landing record" in _hook(
+        repo, capsys
+    )
+    _plant_green(repo, tree="0" * 40)
+    assert "the tree moved after the landing run" in _hook(repo, capsys)
+    _plant_green(repo)
+    assert _hook(repo, capsys) == ""
+
+
+def test_the_hook_reports_a_merge_on_the_declared_trunk_without_a_valid_record(
+    tmp_path, capsys
+):
+    """Implements: TC-734"""
+    # The squash undone, the lane is merged on the declared trunk and the merge
+    # stops before its commit: a merge, not a squash, in progress.
+    repo = _repo(tmp_path)
+    fixture_git(repo, "reset", "-q", "--hard", "HEAD")
+    assert _hook(repo, capsys) == ""  # no landing commit in progress
+    fixture_git(repo, "merge", "--no-ff", "--no-commit", "-q", "lane")
     assert "WARN: this landing commit has no valid landing record" in _hook(
         repo, capsys
     )

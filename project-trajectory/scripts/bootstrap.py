@@ -1725,7 +1725,7 @@ def seed_non_python_commit_suite(dest, stack, created, dry_run):
     and the smoke suite as the commit checks in the policy file, each only on
     the run that created the file. Answers whether anything was written.
 
-    Implements: SR-252, LLR-613
+    Implements: SR-252, LLR-619
     """
     if dry_run or stack not in NON_PYTHON_STACKS:
         return False
@@ -2620,7 +2620,7 @@ def _withheld(dst_rel, dst, dest, plan):
     get: `pytest.ini` (`_pytest_ini_withheld`), or a canary starter on an
     explicitly non-Python stack.
 
-    Implements: SR-252, LLR-613
+    Implements: SR-252, LLR-619
     """
     if dst_rel == "pytest.ini":
         return _pytest_ini_withheld(dst, dest, plan)

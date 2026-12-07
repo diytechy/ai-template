@@ -1722,6 +1722,90 @@ def test_the_slot_merges_nothing_when_the_landing_record_no_longer_holds(tmp_pat
     assert _git(root, "rev-parse", "HEAD").strip() == trunk
 
 
+LANDING_SUITE_RED = """import sys
+
+print("1 failed, 6 passed in 0.10s")
+sys.exit(1)
+"""
+
+
+def test_an_unrefreshed_lane_is_refreshed_in_the_slot_and_its_record_verified_before_the_merge(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-732"""
+    # Never refreshed, so not merge-ready: the slot refreshes it, the refresh
+    # runs the declared landing suite, and the merge carries the record's
+    # trailer for the tree that landed.
+    (tmp_path / "green").mkdir()
+    root = _landing_repo(tmp_path / "green")
+    ready, _why = integ._merge_ready(root, "wi-401")
+    assert not ready
+    assert integ.integrate_one(root, "wi-401", "smoke") is None
+    passed = kv.passed_checks(root, "HEAD^2")
+    assert passed is not None and passed.checks == "landing", passed
+    assert "landing PASS (landing: 7 passed in 0.10s (smoke))" in passed.summary
+    tree = _git(root, "rev-parse", "HEAD^2^{tree}").strip()
+    message = _git(root, "log", "-1", "--format=%B", "HEAD")
+    assert (
+        "Landing-Checks: {} landing 7 passed in 0.10s (smoke)".format(tree) in message
+    )
+    # A red landing suite in the in-slot refresh writes no record and merges
+    # nothing, naming why.
+    (tmp_path / "red").mkdir()
+    root = station_repo(
+        tmp_path / "red",
+        stack_ini=LANDING_STACK_INI,
+        extra_scripts={"landing_suite.py": LANDING_SUITE_RED},
+        landing_suite="landing",
+    )
+    trunk = _git(root, "rev-parse", "HEAD").strip()
+    refusal = integ.integrate_one(root, "wi-401", "smoke")
+    assert refusal and "landing checks (landing) exit 1" in refusal, refusal
+    assert _git(root, "rev-parse", "HEAD").strip() == trunk
+    assert not klanding.record_path(_lane(root, "wi-401")).exists()
+    # The record is read again before the merge even after an in-slot refresh:
+    # one lost between the refresh and the merge refuses it.
+    (tmp_path / "lost").mkdir()
+    root = _landing_repo(tmp_path / "lost")
+    real = integ.refresh
+
+    def refresh_then_lose_the_record(at, branch, tier):
+        sha, why = real(at, branch, tier)
+        klanding.record_path(_lane(at, branch)).unlink()
+        return sha, why
+
+    monkeypatch.setattr(integ, "refresh", refresh_then_lose_the_record)
+    trunk = _git(root, "rev-parse", "HEAD").strip()
+    refusal = integ.integrate_one(root, "wi-401", "smoke")
+    assert refusal and "the landing record of wi-401 does not hold" in refusal
+    assert "nothing was merged" in refusal
+    assert _git(root, "rev-parse", "HEAD").strip() == trunk
+
+
+def test_an_adjudication_lane_declaring_a_landing_suite_merges_with_no_landing_record(
+    tmp_path,
+):
+    """Implements: TC-732"""
+    # Its refresh runs no checks, so it has no landing run to verify: the slot
+    # merges it with no landing record and no trailer, the suite never run.
+    root = station_repo(
+        tmp_path,
+        stack_ini=LANDING_STACK_INI,
+        extra_scripts={"landing_suite.py": LANDING_SUITE},
+        landing_suite="landing",
+        safety="adjudication",
+        product=False,
+    )
+    wt = _lane(root, "wi-401")
+    assert not klanding.record_path(wt).exists()
+    assert integ.integrate_one(root, "wi-401", "smoke") is None
+    passed = kv.passed_checks(root, "HEAD^2")
+    assert passed is not None and passed.checks == "none", passed
+    assert "no checks run" in passed.summary
+    assert "Landing-Checks:" not in _git(root, "log", "-1", "--format=%B", "HEAD")
+    assert _order(wt) == ["trunk_step"]
+
+
 def test_the_refresh_carries_the_checks_stage_pin_into_the_declared_landing_suite(
     tmp_path,
 ):
