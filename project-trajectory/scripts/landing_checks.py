@@ -9,9 +9,13 @@ checks before it ran a selection (`iterate_checks.py`); this run is where a
 dependency the selection missed is caught.
 
 THE RUN. The setting is read first, and an absent or unusable one refuses
-before anything runs, naming the file and the key. A worktree holding tracked
-changes the index does not refuses too: the suite must see the tree that will
-be committed. The staged tree's object id is read, any earlier landing record
+before anything runs, naming the file and the key. A worktree that is not the
+staged tree refuses too, naming each file: the suite must run on the bytes the
+record will name. A tracked file whose working bytes differ from the bytes
+git's checkout writes for its staged entry, line endings included, or that
+cannot be read or compared, is refused, as is every change git's own
+comparison reports (`kitlib/landing.py`, `worktree_diff`); an untracked file
+is not looked at. The staged tree's object id is read, any earlier landing record
 is deleted, and the suite runs once, its output streamed; a `{tier}` in its
 line is the tier `--tier` names, `all` unless the merge slot names its own,
 and a `{stage}` stands for `--stage <pin>` when the work item pins its checks
@@ -22,8 +26,9 @@ A green run on a
 tree that did not move writes the landing record (`kitlib/landing.py`), checks
 it back through the shared reader, and prints `LANDING PASS` with the
 `Landing-Checks:` line the landing commit carries. A red, interrupted or
-unfinished run writes no record; a run that moved the staged tree or left
-tracked changes refuses and writes none.
+unfinished run writes no record; a run that moved the staged tree, or after
+which the same comparison finds a tracked file differing (line endings alone
+included) or that cannot be read or compared, refuses and writes none.
 
 THE ESCAPE. On a red run the step computes one selection itself, on the
 landing tree, with that tree's own iterate selector, over the work's whole
@@ -78,6 +83,8 @@ from kitlib import landing as klanding
 _FAILED = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
 # The place a suite's line takes the work item's pinned stage.
 STAGE = "{stage}"
+# The files a refusal names before it counts the rest.
+NAMED = 10
 
 
 def _stage_command(command, pin):
@@ -208,10 +215,39 @@ def run_suite(root, command):
     return code, "".join(kept)
 
 
-def _dirt(root):
-    """The tracked paths whose worktree content differs from the index, or None
-    when git cannot say."""
-    return kgit.git_paths(root, ["diff", "--name-only"])
+def _names(paths):
+    """`paths` for a refusal: the first NAMED, then the count of the rest and
+    the total; a byte git's path holds that is not UTF-8 shown escaped."""
+    shown = [
+        p.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+        for p in paths[:NAMED]
+    ]
+    if len(paths) > NAMED:
+        shown.append("and {} more, {} in all".format(len(paths) - NAMED, len(paths)))
+    return ", ".join(shown)
+
+
+def _drift(diff):
+    """What a `TreeDiff` shows, one clause per kind, or "" when it is ok."""
+    parts = []
+    if diff.differing:
+        parts.append(
+            "tracked files whose bytes differ from the staged tree's, line "
+            "endings included ({})".format(_names(diff.differing))
+        )
+    if diff.unreadable:
+        parts.append(
+            "tracked files git cannot read or compare ({})".format(
+                _names(diff.unreadable)
+            )
+        )
+    if diff.error:
+        parts.append(
+            "git cannot compare the worktree with the staged tree ({})".format(
+                diff.error
+            )
+        )
+    return "; ".join(parts)
 
 
 def _summary(output):
@@ -287,20 +323,20 @@ def _refuse(message):
 
 def _preflight(root):
     """`(suite, staged tree, refusal)` before a landing run: the setting
-    declared, no tracked change the index does not hold, the staged tree
-    named and any earlier record deleted."""
+    declared, the working tree the staged tree's bytes, the staged tree named
+    and any earlier record deleted."""
     suite = klanding.read_landing_suite(root)
     if suite.status != "declared":
         why = klanding.absent_refusal() if suite.status == "absent" else suite.refusal
         return suite, None, why
-    dirt = _dirt(root)
-    if dirt is None or dirt:
+    drift = klanding.worktree_diff(root)
+    if not drift.ok:
         return (
             suite,
             None,
             (
-                "the worktree holds tracked changes the index does not ({}): stage "
-                "the landing tree first".format(", ".join(dirt or ["git cannot say"]))
+                "the worktree is not the staged tree ({}): stage the landing tree, "
+                "or restore each file's checked-out form, first".format(_drift(drift))
             ),
         )
     before = klanding.staged_tree(root)
@@ -332,14 +368,12 @@ def _green(root, args, suite, before, output):
     if skipped:
         print(_escape_count(root))
         return _refuse("{}\nno landing record".format(skipped))
-    after, moved = klanding.staged_tree(root), _dirt(root)
-    if after != before or moved is None or moved:
+    after, drift = klanding.staged_tree(root), klanding.worktree_diff(root)
+    if after != before or not drift.ok:
         print(_escape_count(root))
         return _refuse(
-            "the suite moved the tree it ran on (staged {} -> {}; worktree "
-            "changes {}): no landing record".format(
-                before, after, ", ".join(moved or []) or "none"
-            )
+            "the suite moved the tree it ran on (staged {} -> {}; {}): no landing "
+            "record".format(before, after, _drift(drift) or "worktree changes none")
         )
     record = {
         "work_item": args.work_item,

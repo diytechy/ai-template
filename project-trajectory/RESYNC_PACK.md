@@ -14036,20 +14036,55 @@ command's output, help text, exit code or scaffolded file changed.
 
 **Project-owned files — edit:** none.
 
-### The landing module's record reader passes its verdict's fields by name [since 3fd239e26]
+### The landing step refuses a working tree whose bytes differ from the staged tree's, line endings included [since 3fd239e26]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
-**What changed.** No behaviour changed. The shared reader of the landing
-record in `scripts/kitlib/landing.py` (`verify_record`) builds each of its
-eight answers with the verdict's fields named (`ok=False, refusal=...`,
-`ok=True, record=...`) rather than a bare truth value in first place, so the
-flag-axis readability measure counts no boolean-literal call site in the
-module. No command's output, exit code or record changed.
+**What changed.** Before it runs the declared landing suite, and again after
+the suite exits zero, `scripts/landing_checks.py` compares each tracked
+file's working bytes with the bytes git's checkout writes for its staged
+entry under the repository's attributes and checkout settings
+(`scripts/kitlib/landing.py`, `worktree_diff`). It used `git diff
+--name-only` alone, which normalizes line endings before it compares, so a
+working copy that differed from its staged blob by line endings alone (CRLF
+where `.gitattributes` declares LF, LF where it declares CRLF, or mixed) read
+as unchanged, and the suite ran on bytes the landing record does not name. A
+file whose working bytes hash to its staged blob, and that no attribute
+(`text`, `eol`, `filter`, `ident`, `working-tree-encoding`, the old `crlf`)
+or setting (`core.autocrlf`, `core.eol`) can convert on checkout, is equal as
+it stands; every other file is checked out by git itself into a scratch
+directory (`git checkout-index --prefix`, one call) and compared byte for
+byte. Every change `git diff` reports still refuses. Untracked files are
+never read.
 
-**What to do.** Nothing beyond the overwrite.
+The refusal names each file, the first ten and then a count with the total:
+`the worktree is not the staged tree (tracked files whose bytes differ from
+the staged tree's, line endings included (...)): stage the landing tree, or
+restore each file's checked-out form, first`, where it read `the worktree
+holds tracked changes the index does not (...)`. A file that cannot be read,
+or that git cannot check out (a required filter that fails), is named under
+`tracked files git cannot read or compare (...)`, and a git step that fails
+outright says so. After the run, the same comparison refuses with no landing
+record, inside the `the suite moved the tree it ran on (...)` refusal. The
+shared reader of the landing record (`verify_record`) also names its
+verdict's fields (readability only).
 
-**Kit-owned files — overwrite:** `scripts/kitlib/landing.py`.
+**Forced migrations: none.** No configuration changes. What a landing now
+refuses that it ran before: a working tree whose files are not in their
+checked-out form. Under the kit's `.gitattributes` (`* text=auto eol=lf`), a
+text file saved with CRLF refuses; on a checkout with `core.autocrlf = true`
+and no `.gitattributes`, git checks text files out with CRLF, so a file a tool
+rewrote with LF refuses too; and a sparse checkout's absent files refuse. To
+clear one, restore the file's checked-out form (delete it and run `git
+checkout -- <path>`, or rewrite it with the declared line endings) and run the
+landing step again. Each comparison reads every tracked file once; git's
+checkout runs only for the files that differ or that an attribute or setting
+can convert.
+
+**What to do.** Overwrite the two kit-owned scripts.
+
+**Kit-owned files — overwrite:** `scripts/landing_checks.py`,
+`scripts/kitlib/landing.py`.
 
 **Project-owned files — edit:** none.
 

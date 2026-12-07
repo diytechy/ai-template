@@ -48,3 +48,212 @@ cover the comparison).
   orphans=0 integrity=0 ...`; `check_trajectory.py --root . --strict`:
   `check_trajectory: clean (1119 work item(s), 995 done (89%), 37
   cancelled, graph acyclic).`
+
+## Commit 2: the comparison, before and after the run (D1, D2, D3, D6)
+
+**What changed.**
+
+- `project-trajectory/scripts/kitlib/landing.py` gains the comparison
+  (D2: the landing module, beside the staged-tree reader; 690 raw lines
+  after, well under the size ratchet's threshold, and every function at or
+  under complexity 10). `worktree_diff(root)` answers a `TreeDiff`
+  (`differing`, `unreadable`, `error`, `ok`):
+  1. `git ls-files -z --stage` lists the index; each stage-0 regular file
+     (`100644`, `100755`) is read without filters, in 64 KiB chunks, and
+     hashed as a git blob (SHA-1 or SHA-256 by the id's length). Absent:
+     differing. Any other read failure: unreadable. Links, submodules and
+     unmerged paths are left to git's own comparison (no line-ending
+     conversion touches them).
+  2. `git diff --name-only` (the old check) is unioned in, so nothing the
+     step refused before passes now (S2).
+  3. A file whose hash differs from its staged blob, and a file whose hash
+     matches but whose checkout might convert (`might_convert`, over `git
+     check-attr` and `git config`), is checked out by git into a scratch
+     directory, `git checkout-index --force --prefix=<tmp>/ -z --stdin`, in
+     one call (each path alone when that call fails, since git stops at the
+     first file it cannot write), and compared byte for byte. A file git
+     cannot write cannot be compared: unreadable.
+- `project-trajectory/scripts/landing_checks.py`: `_dirt` (`git diff
+  --name-only`) is gone. `_preflight` refuses on `not drift.ok` before the
+  staged tree is read or the record cleared; `_green` refuses, with no
+  record, when the staged tree moved or `not drift.ok`. The wording (D3):
+  `the worktree is not the staged tree (tracked files whose bytes differ from
+  the staged tree's, line endings included (a, b); tracked files git cannot
+  read or compare (c); git cannot compare the worktree with the staged tree
+  (why)): stage the landing tree, or restore each file's checked-out form,
+  first`, and after the run inside `the suite moved the tree it ran on
+  (staged X -> Y; ...): no landing record`. Past ten names a list ends `and N
+  more, M in all`.
+- `tests/test_landing_checks.py`: the fixture pins `core.autocrlf` off in its
+  own repository (`conftest.pin_autocrlf`), the new suite modes, and the new
+  tests below; the two old assertions on the pre-run wording now read the new
+  one.
+- `RESYNC_PACK.md`: the branch's entry rewritten for the comparison (same
+  heading anchor, `[since 3fd239e26]`).
+- `docs/test/test-cases.toml`: TC-731's `evidence` cell regenerated
+  (`trace.py --root . --regen-evidence`: `trace: evidence regenerated for
+  TC-731`), and `trunk_step.py --root . --regen` staged what it changed
+  (`PROJECT_STATE.html`, `docs/open-items.html`, `docs/ratify/CURRENT.md`,
+  `docs/stage`).
+
+**Where the build departs from the plan, and why** (each checked against
+git 2.49.0 on this box, `D:/rt1120/build_probe1.py` to `build_probe3.py`):
+
+1. *The decision reads the old `crlf` attribute.* Git consults `crlf` when
+   `text` is unspecified (`crlf` set is text, `crlf=input` LF); the plan's
+   predicate ignored it and would have answered "no conversion" for `crlf`
+   under `core.eol = crlf`, where git converts (the D1 case `legacy-crlf`).
+   Any value of `filter`, `ident`, `working-tree-encoding` or `crlf` other
+   than unspecified or unset answers "might".
+2. *The settings are read as git reads them.* The plan parsed `git config
+   --list -z` and compared `core.autocrlf` with `"true"`, so `yes`, `on`, `1`
+   or a valueless key (all true to git) would have answered "no conversion"
+   for text with no `eol`. The build asks `git config
+   --type=bool-or-str --default=false --get core.autocrlf` (probe: `yes`,
+   `1` and a valueless key read `true`; `""`, `0`, `off` read `false`) and
+   `git config --default= --get core.eol`; a setting git cannot answer reads
+   "might".
+3. *Links, submodules and unmerged paths go to git's own comparison,* not
+   through the checkout (the plan checked links out). No line-ending
+   conversion applies to a link's target, and `git diff` compares it
+   exactly; `write-tree` refuses an unmerged index before any run.
+4. *A file git cannot check out is named by retrying each path alone,* not
+   by quoting git's stderr: the probe shows git's checkout stops at the first
+   failure (`fatal: a.txt: smudge filter flaky failed`, exit 128, the later
+   file unwritten), so without the retry every later file would be named too.
+5. *Item 14's red claim does not hold at the step.* A staged blob missing
+   from the object store is refused by today's step already: `git
+   write-tree` checks every object, so `staged_tree` fails ("git cannot
+   write the staged tree"). The build drives "git cannot compare" with a real
+   in-bound state instead: a required smudge filter that fails (`test ! -f
+   blocked && cat`), which `git diff` never runs on a stat-clean file, and
+   which is red on the old code before and after the run.
+6. *Item 10's red claim does not hold either.* Rewriting the legacy CRLF
+   blob's file to LF is reported by `git diff` already (git does not
+   normalize a working file against a CRLF blob); the test pins it, and the
+   clean legacy file passing is the case Method A would have got wrong.
+7. *The fixture pins `core.autocrlf` off.* The plan's helper defaulted to
+   `autocrlf="true"`. Without the pin, this box's system `core.autocrlf =
+   true` checks text out CRLF, so every LF file the old fixture writes is
+   (correctly) refused; removing the one pin line gives `landing: REFUSED -
+   the worktree is not the staged tree (tracked files whose bytes differ from
+   the staged tree's, line endings included (.gitignore, docs/process.toml,
+   docs/stack.ini, notes.txt, suite.py, tests/canary.txt, tests/test_a.py,
+   tests/test_b.py, tests/test_c.py)): ...`. That is the adopter view S4
+   asks for (a Windows checkout with `core.autocrlf = true` and no
+   attributes), and it is in the RESYNC entry.
+8. *A sparse checkout fails closed.* Not in the plan: a skip-worktree entry
+   that is absent reads differing, and one present but not the blob's bytes
+   cannot be checked out (git refuses a skip-worktree path), so it reads
+   unreadable (`build_probe3.py`: `TreeDiff(differing=('a.txt',),
+   unreadable=('b.txt',), error='')`, where `git diff` printed nothing).
+   Outside the Trust bound (not a kit workflow), and a widening only.
+9. Names: the plan's `WorktreeDiff` / `worktree_staged_diff` are
+   `TreeDiff` / `worktree_diff`; its symlink test (item 11) is dropped with
+   point 3, and its submodule test (item 12) is kept as the case only git's
+   own comparison reports.
+
+**Red first** (the new tests against the unchanged landing code,
+`pytest tests/test_landing_checks.py`): `41 failed, 41 passed, 1 skipped in
+85.51s (0:01:25)`. The twelve that fail on behaviour, each `AssertionError:
+assert 0 == 1` (the step passed, ran its suite and wrote a record) after the
+test had asserted that `git diff --name-only` prints nothing:
+
+- `test_a_line_ending_only_difference_refuses_before_the_run`, all eight:
+  `[crlf-where-lf-true]`, `[crlf-where-lf-false]`, `[lf-where-crlf-true]`,
+  `[lf-where-crlf-false]`, `[mixed-where-lf-true]`, `[mixed-where-lf-false]`,
+  `[mixed-where-crlf-true]`, `[mixed-where-crlf-false]`;
+- `test_a_suite_leaving_a_line_ending_only_edit_refuses_and_writes_no_record`
+  `[crlf-where-lf]` and `[lf-where-crlf]`;
+- `test_a_tracked_file_git_cannot_compare_refuses_before_the_run` and
+  `test_a_suite_leaving_a_file_git_cannot_compare_refuses_and_writes_no_record`.
+
+The others failed on the new wording (the old step refused them too: a
+content edit, the binary and unconverted files, the legacy blob, the long
+list, the directory left by a suite) or on a name the old module lacks
+(`AttributeError: module 'kitlib.landing' has no attribute
+'checkout_settings'`, the D1 cases, and the read seam `_blob_id`).
+
+**After** (the code in place): `tests/test_landing_checks.py`: `86 passed, 1
+skipped in 84.29s (0:01:24)`, the skip `a mode bit cannot deny a read on
+Windows: nothing to bite` (D6).
+
+**Breakage proofs** (`D:/rt1120/breakage.py`: each a byte-exact one-line
+replace, the named tests run, the file restored, and `git diff --quiet`
+holding, the working tree equal to the staged index, after each):
+
+| Guard | File | One line becomes | Tests run | Result |
+|---|---|---|---|---|
+| raw bytes against the staged blob | landing.py | `return "equal"` | line-ending `[crlf-where-lf-true]`, `[mixed-where-lf-false]`; after-run `[crlf-where-lf]` | `3 failed in 10.92s` |
+| an `eol` other than `lf` might convert | landing.py | `return False` | `[lf-where-crlf-true]`; after-run `[lf-where-crlf]`; D1 `[eol-crlf]`, `[text-eol-crlf]`, `[unnamed-text-value]` | `5 failed in 8.55s` |
+| sizes differ: not the same | landing.py | `return True` | `[lf-where-crlf-false]`, `[crlf-where-lf-true]` | `2 failed in 7.99s` |
+| the chunks compared | landing.py | `if chunk == right.read(_CHUNK):` | clean checkout `[true]`, `[false]` | `2 failed in 5.86s` |
+| the after-run comparison | landing_checks.py | `if after != before:` | after-run eol x2, moved-tree `[dirty]`, unreadable after `[denied]`, `[directory]`, git cannot compare after | `6 failed in 20.38s` |
+| the before-run comparison | landing_checks.py | `if False:` | content edit, `[crlf-where-lf-false]`, binary, unconverted, legacy, unreadable, git cannot compare, submodule, `[ls-files]` | `9 failed in 30.64s` |
+| a file that cannot be read | landing.py | `return "equal"` | unreadable before; after `[denied]`, `[directory]` | `3 failed in 9.32s` |
+| each path alone after a failed checkout | landing.py | `if False:` | git cannot compare before | `1 failed in 3.06s` |
+| a file git did not write | landing.py | `pass` | git cannot compare before, after | `2 failed in 7.85s` |
+| an absent file differs | landing.py | `return "unreadable"` | content edit (with a deleted file) | `1 failed in 2.46s` |
+| git's own comparison unioned in | landing.py | `differing \|= set()` | submodule | `1 failed in 5.53s` |
+| a submodule is not read as a file | landing.py | `if stage != "0":` | submodule (its clean half) | `1 failed in 3.03s` |
+| the index cannot be listed | landing.py | `return TreeDiff()` | git step fails `[ls-files]` | `1 failed in 2.93s` |
+| git's own comparison fails | landing.py | `return _tree_diff(differing, unreadable, "")` | `[diff]` | `1 failed in 2.87s` |
+| the attributes cannot be read | landing.py | `return [], None` | `[check-attr]` | `1 failed in 3.09s` |
+| the name list cut | landing_checks.py | `if False:` | long list | `1 failed in 2.80s` |
+| untracked files never read | landing.py | `reported = kgit.git_paths(root, ["ls-files", "--others"])` | untracked | `1 failed in 3.01s` |
+| D1: filter, ident, re-encoding, `crlf` | landing.py | `return False` | D1 `[filter]`, `[ident]`, `[re-encoding]`, `[legacy-crlf]` | `4 failed in 2.03s` |
+| D1: not text | landing.py | `return True` | `[binary]`, `[not-text]` | `2 failed in 1.51s` |
+| D1: `eol=lf` | landing.py | `return True` | `[auto-eol-lf]`, `[text-eol-lf]`, `[eol-lf]` | `3 failed in 1.58s` |
+| D1: `core.autocrlf = input` | landing.py | `return True` | `[input-alone]`, `[input-text]` | `2 failed in 1.50s` |
+| D1: `core.autocrlf` true or unknown | landing.py | `return False` | `[autocrlf-alone]`, `[autocrlf-auto]` | `2 failed in 1.19s` |
+| D1: no text attribute, `core.autocrlf = false` | landing.py | `return True` | `[no-conversion]` | `1 failed in 0.85s` |
+| D1: `core.eol` names lf or crlf | landing.py | `return core_eol != "crlf"` | `[text-core-eol-crlf]`, `[auto-core-eol-lf]` | `2 failed in 1.33s` |
+| D1: `core.eol` unread | landing.py | `return False` | `[core-eol-unread]` | `1 failed in 0.78s` |
+| D1: `core.eol` native | landing.py | `return os.name != "nt"` | `[text-core-eol-native]` | `1 failed in 0.93s` |
+
+Every row: `restored=True worktree==index=True`. The binary, unconverted and
+legacy cases are guarded twice (the raw comparison and git's own both see a
+byte change git does not normalize), so their one-line breakage is the
+refusal itself, the before-run row.
+
+**The Trust input states and their tests** (`tests/test_landing_checks.py`;
+"D1" is `test_the_conversion_decision_agrees_with_git_s_own_checkout`):
+
+| `## Trust` input state | Test(s) |
+|---|---|
+| Line endings alone differ, before the run (CRLF where LF is declared, LF where CRLF is declared, mixed under each; `core.autocrlf` true and false) | `test_a_line_ending_only_difference_refuses_before_the_run` (8 cases) |
+| Line endings alone differ, after the run (a suite rewrote a tracked file's line endings), no record | `test_a_suite_leaving_a_line_ending_only_edit_refuses_and_writes_no_record` (2) |
+| Content differs, before the run | `test_tracked_changes_the_index_does_not_hold_refuse_before_the_run` (an edit and a deleted file) |
+| Content differs, after the run, no record | `test_a_suite_that_moves_the_tree_refuses_and_writes_no_record[dirty]` (and `[stage]`, the staged tree moved) |
+| A file that cannot be read, before the run | `test_a_tracked_file_that_cannot_be_read_refuses_before_the_run` (the read denied); `test_a_tracked_file_the_box_denies_reading_refuses_before_the_run` (mode bits; skipped on Windows and as root, D6) |
+| A file that cannot be read, after the run, no record | `test_a_suite_leaving_a_tracked_file_unreadable_refuses_and_writes_no_record` (`[denied]`, `[directory]`) |
+| A file git cannot compare, before and after the run | `test_a_tracked_file_git_cannot_compare_refuses_before_the_run`; `test_a_suite_leaving_a_file_git_cannot_compare_refuses_and_writes_no_record`; a git step failing outright: `test_a_comparison_git_cannot_make_refuses_before_the_run` (3) |
+| A file marked binary, or with no line-ending conversion: byte for byte | `test_a_file_git_never_converts_is_compared_byte_for_byte` (`[binary]`, `[unconverted]`: clean holding CRLF passes, line endings alone changed refuses); `test_a_legacy_crlf_blob_is_held_to_what_git_checks_out` |
+| An untracked file, before and after the run: not refused | `test_an_untracked_file_is_not_refused_before_or_after_the_run` |
+| A clean tree runs as before | `test_a_clean_checkout_under_declared_line_endings_runs_and_records` (`[true]`, `[false]`), and every pre-existing green-run test |
+| (S2) every change git's own comparison reports still refuses | `test_a_change_only_git_s_own_comparison_reports_still_refuses_before_the_run` (a submodule) |
+| (D3) a long list cut to a count with its total | `test_a_long_list_of_differing_files_is_cut_to_a_count_with_its_total` |
+| (D1) each branch of the conversion decision against git's own checkout | D1 (21 cases: each "no conversion" branch with an LF, a CRLF and a mixed blob checked out byte for byte; each "might" branch with a blob git converts) |
+
+**Checks.**
+
+- `run_menu.py iterate`: `iterate: ok 137.0s tests | 308 passed, 1 skipped
+  in 136.15s (0:02:16)`, its focus holding `tests/test_landing_checks.py`,
+  `tests/test_integrate_station.py` and `tests/test_resync_pack.py`;
+  `check_resync: OK, 2 shipped path(s) changed; entry anchored at
+  3fd239e265459f28be5e8817ba05689ddc342261`; `check_docs: OK - 3910 doc(s),
+  3932 intra-repo link(s), 0 broken.`; both strict lints ok.
+- `tests/test_integrate_station.py` on its own (the merge slot runs the
+  landing step): `54 passed in 224.05s (0:03:44)`.
+- Whole-tree tests: `68 passed, 1 skipped in 8.39s`.
+- `trace.py --root . --strict`: `Traceability: SN=31 SR=142 LLR=395 TC=475
+  orphans=0 integrity=0 ...`; `check_trajectory.py --root . --strict`:
+  `check_trajectory: clean (1119 work item(s), 995 done (89%), 37
+  cancelled, graph acyclic).` (before the evidence regeneration it reported
+  `check_trajectory: ERROR - TC-731: tag without evidence: ...`).
+- Readability (`check_readability.py --root .`, staged): `readability: OK -
+  no worsening (index against HEAD)`; `flag_axis.py --root .` prints no line
+  for either landing module.
+- The smoke tier's membership (`check_smoke_budget.count_smoke_tier()`):
+  4274, under `[smoke-budget] max-tests = 4315`.
+- `git ls-files --eol` on every changed file: `i/lf w/lf`.
