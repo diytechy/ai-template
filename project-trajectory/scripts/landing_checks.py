@@ -301,8 +301,12 @@ def _red(root, args, suite, code, output):
 
 
 def _green(root, args, suite, before, output):
-    """A green run: refused if the tree moved, else the record written and
-    read back; the exit code."""
+    """A green run: refused if it reported a skipped step or the tree moved,
+    else the record written and read back; the exit code."""
+    skipped = klanding.skip_refusal(output)
+    if skipped:
+        print(_escape_count(root))
+        return _refuse("{}\nno landing record".format(skipped))
     after, moved = klanding.staged_tree(root), _dirt(root)
     if after != before or moved is None or moved:
         print(_escape_count(root))

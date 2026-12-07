@@ -153,6 +153,27 @@ def read_landing_suite(root):
     )
 
 
+_SKIP = re.compile(r"\s*SKIP\s")
+
+
+def skip_lines(output):
+    """The lines of a check run's `output` that report a skipped step (the
+    gate harness's `SKIP` lines), in order. Every landing route refuses a run
+    that carries one, whatever its exit status: a skip is never evidence.
+
+    Implements: SR-252, LLR-615
+    """
+    return [line for line in output.splitlines() if _SKIP.match(line)]
+
+
+def skip_refusal(output):
+    """The refusal for a run whose `output` reports a skipped step, or None."""
+    skips = skip_lines(output)
+    if not skips:
+        return None
+    return "the suite reported SKIP - a skip is a refusal here:\n" + "\n".join(skips)
+
+
 def absent_refusal():
     """The landing step's refusal when the setting is absent: it never runs an
     undeclared suite."""

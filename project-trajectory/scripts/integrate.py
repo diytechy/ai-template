@@ -1876,7 +1876,7 @@ def _run_landing_checks(wt, root, tier, stage=None, landing=None):
     if stage:
         argv += ["--stage", stage]
     code, out = _run(argv, wt)
-    skips = [ln for ln in out.splitlines() if re.match(r"\s*SKIP\s", ln)]
+    skips = _kitlanding.skip_lines(out)
     if code != 0:
         return False, out, "checks exit {}".format(code)
     if skips:

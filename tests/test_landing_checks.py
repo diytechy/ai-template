@@ -30,6 +30,10 @@ pathlib.Path(os.environ.get("LANDING_RAN", "suite-ran")).write_text(mode)
 if mode == "green":
     print("3 passed in 0.10s")
     sys.exit(0)
+if mode == "skip":
+    print("  SKIP  lint             ruff is not installed")
+    print("RESULT: PASS")
+    sys.exit(0)
 if mode == "tier":
     print("ran at tier " + sys.argv[1])
     sys.exit(0)
@@ -316,6 +320,34 @@ def test_an_interrupted_run_leaves_no_record(tmp_path):
         assert not _record(repo).exists()
     finally:
         release.write_text("x")
+
+
+def test_a_green_run_that_reports_a_skipped_step_refuses_and_writes_no_record(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    repo = _repo(tmp_path)
+    _plant_green(repo)
+    monkeypatch.setenv("LANDING_MODE", "skip")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite reported SKIP - a skip is a refusal here" in err
+    assert "SKIP  lint" in err
+    assert not _record(repo).exists()
+
+
+def test_the_full_gate_route_refuses_the_same_skip_lines(tmp_path, monkeypatch):
+    """Implements: TC-731"""
+    # One reading of a skipped step serves both routes: the merge slot's full
+    # gate (a policy file with no landing key) refuses the line the landing
+    # step refuses.
+    policy = '[policies]\ntrunk = "main"\n\n[required-checks]\ncommit = "smoke"\n'
+    repo = _repo(tmp_path, policy=policy)
+    report = "  PASS  trace\n  SKIP  lint             ruff is not installed\n"
+    monkeypatch.setattr(INTEGRATE, "_run", lambda argv, cwd, **kw: (0, report))
+    ok, _out, summary = INTEGRATE._run_landing_checks(repo, repo, "all")
+    assert not ok and "a skip is a refusal here" in summary
+    assert kl.skip_lines(report) == ["  SKIP  lint             ruff is not installed"]
 
 
 @pytest.mark.parametrize("mode", ["stage", "dirty"])
