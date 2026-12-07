@@ -12,8 +12,8 @@ closed, with the rows beside them (through WI-1110); F-8 (WI-1028) is
 closed, all five slices merged and sat. The interface checks (coverage, repeat, the
 hand-over, the stale cell, the crossing `call` form, the role tags, the
 discharge rule) fail `--strict` on trunk, and the no-code check refuses a
-code token a commit adds to requirement or architecture text. Twenty-eight
-adjudication sittings have run (the twenty-eighth, WI-1115, fifteenth
+code token a commit adds to requirement or architecture text. Thirty
+adjudication sittings have run (the thirtieth, WI-1117, fifteenth
 session). No spine row drifts or is `Drafted`; IF-312 and CMP-006 to
 CMP-009 drift off-spine, which no sitting is shown.
 Thirteenth session: F-5 closed (slice 5), WI-1100, WI-1102 and F-6
@@ -64,7 +64,7 @@ with WI-1114 from WI-1104's review. **Start at §0.**
    then open `D:/ai-template-wt-wi1112`, an agy Neon high planner (§6), a
    Claude builder. The hook's `trajectory` step read 64 to 91 s per commit
    on 2026-12-06.
-2. **WI-1111 NEXT (test-tiers B1, `priority = 9`, needs WI-1112, now met): the kit ships
+2. **WI-1111 BUILDING (since 2026-12-06: planned by agy Neon high, D1 to D9 answered `b341b028e`: SR-252 minted, not SR-006 amended; the `Landing-Checks:` trailer; a Claude builder in `D:/ai-template-wt-wi1111` from `D:/rt1111/brief-1111.md`) (test-tiers B1, `priority = 9`, needs WI-1112, now met): the kit ships
    the iterate commit checks, the canary set and a landing that runs the
    unfiltered suite once; this repository runs on them.** Re-scoped
    2026-12-06 to ship in the kit (the operator: "all tooling here is
@@ -78,7 +78,15 @@ with WI-1114 from WI-1104's review. **Start at §0.**
    repository's tiers onto the template's opt-in smoke marks;
    `SLOW_MODULES`, `[smoke-budget]` and the budget step retired.** Filed and
    critiqued (`5cdf4c153`; LLR-260 and TC-255 named as amended).
-4. **WI-1114 (`priority = 3`): SR-139's acceptance criteria to the code**
+4. **WI-1114 DONE (2026-12-06):** critiqued (both APPROVE, `90024b24c`),
+   built by a Claude builder (text only: SR-139 states each level holds the
+   rungs at or below it, the top level the terminal rung; the unreadable-
+   stage clause qualified to the code; TC-151's dial clause covers every
+   dial), review Neon low APPROVE and Sol one MINOR (a breakage account,
+   corrected); merged `3446971b7` (regen `2a96eb00b`; smoke `4147 passed`);
+   the thirtieth sitting WI-1117 both MEANING+BLESS, re-accepted
+   `a4a8891ac` (seq 231), closed `84b275ec4`.
+   *(Its filing notes:)* **WI-1114 (`priority = 3`): SR-139's acceptance criteria to the code**
    (the top dial holds the terminal rung, the deliberate fix five tests
    pin), from WI-1104's review. Filed `b57ea75dc`, updated `7c76edc93`; not
    critiqued; `planmode = "none"`. Then WI-1105 (SN-037's choice), F-10,
@@ -2609,3 +2617,7 @@ Append one line per step taken: the item, what happened, the commit.
   trajectory check about 25 s warm (from 90 to 96 s), the hook step about
   26 s; the twenty-ninth sitting WI-1116 re-accepted LLR-249 and TC-243
   (`61cd3314f`, seq 230), closed `32accd49b`. Next: WI-1111's planner.
+- 2026-12-06 (fifteenth session, evening): WI-1111 planned (D1 to D9
+  answered `b341b028e`) and building; WI-1114 critiqued, built, reviewed,
+  merged `3446971b7`, sat (WI-1117, seq 231) and closed `84b275ec4`. No
+  spine row drifts or is `Drafted`.
