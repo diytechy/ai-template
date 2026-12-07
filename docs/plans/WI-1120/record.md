@@ -365,3 +365,53 @@ worktree==index=True`.
   work item(s), 995 done (89%), 37 cancelled, graph acyclic).`
 - Readability (staged): `readability: OK - no worsening (index against
   HEAD)`.
+
+## Commit 4: the verification before the close-out
+
+The branch so far: `aca9ae736` (commit 1), `bdb6034f1` (commit 2),
+`0aa246e1b` (commit 3), each committed with the hooks on.
+
+**The landing step's tests and every module that imports the landing module
+or the landing step**, at `0aa246e1b`, the working tree clean:
+
+- `tests/test_landing_checks.py` alone: `90 passed, 1 skipped in 90.94s
+  (0:01:30)` (the skip: `a mode bit cannot deny a read on Windows: nothing
+  to bite`).
+- With `tests/test_integrate_station.py` (imports the landing module; the
+  merge slot's refresh runs the landing step in a lane worktree) and
+  `tests/test_integrate.py` (its subject, `integrate.py`, imports the
+  landing module): `201 passed, 1 skipped in 309.90s (0:05:09)`.
+
+**The measurement** (`D:/rt1120/measure_comparison.py`, a read-only scratch
+driver calling `worktree_diff` on this worktree at `0aa246e1b`, three passes
+in one fresh process; the working tree clean before and after, `git ls-files
+--eol` reading `6293 i/lf w/lf`, `13 i/lf w/crlf` (the `*.ps1`, `*.cmd`,
+`*.bat` files, CRLF by declaration) and `5 i/none w/none`):
+
+| Pass | Seconds | Answer | Files git checked out |
+|---|---|---|---|
+| 1 (first in the process) | 1.36 | `ok=True differing=0 unreadable=0 error=''` | 13 |
+| 2 (warm) | 1.29 | same | 13 |
+| 3 (warm) | 1.40 | same | 13 |
+
+The three timings, over 6311 tracked files (118.2 MiB), on Windows 11 with
+Git 2.49.0.windows.1 and Python 3.11:
+<!-- fig: cmd="python D:/rt1120/measure_comparison.py D:/ai-template-wt-wi1120 3" rev=0aa246e1b -->
+1.36 s first, 1.29 s and 1.40 s warm.
+
+The condition, stated rather than assumed: this session had read the
+worktree's files before (earlier passes and test runs), so the "first" pass
+is the first in its process, not a cold read of the disk; a cold read could
+not be forced without administrator rights on this box. The plan's own cold
+figure (38.0 s, its pass over the same tree) is its measurement, not
+reproduced here. The step makes the comparison twice per landing: about 2.7
+s warm against a landing run of about 33 minutes (1,980 s), some 0.14%; at
+the plan's cold figure, about 2%. On a tree no attribute or setting converts
+and whose files match their blobs, git's checkout never runs; this tree
+checks out the 13 CRLF-declared files.
+
+**Readability across the branch.** `flag_axis.py --root .` at the tip
+prints no line naming either landing module or the landing tests (it named
+`kitlib/landing.py` with `0 -> 8 (+8)` on the base); every function in both
+modules is at or under complexity 10 (`ruff check --select C901`, max 10:
+`All checks passed!`).
