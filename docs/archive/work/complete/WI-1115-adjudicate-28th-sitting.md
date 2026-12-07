@@ -14,30 +14,32 @@ priority = 2
 
 ## Deliverable
 
-Run on trunk by the queue drill's coordinator on 2026-12-01 and 2026-12-02.
-The twenty-second adjudication sitting (a combined brief: amendments and
-first acceptances) judged the 17 rows its `adjudicates` names (Gemini Neon
-at high effort, about 5 minutes, one session, on a 244,443-character brief
-composed at `b06b5a22f`). Its verdict
-(`docs/reviews/wi-1103-adjudicate-22nd-sitting/001-ADJUDICATE-b06b5a2.md`,
-`ab05cb165`) was recorded by `record_outcome` (`28a9c86a1`), and the act it
-derives is taken whole. The act's first snapshot was tested read-only and
-read no refusal.
+Run on trunk by the queue drill's coordinator on 2026-12-06. The
+twenty-eighth adjudication sitting (a combined brief, amendment and first
+acceptance) judged the nine rows its `adjudicates` names (Gemini Neon at high
+effort, about 4 minutes, one session, on a 149K-character bundle composed at
+`4600911af`). Its verdict
+(`docs/reviews/wi-1115-adjudicate-28th-sitting/001-ADJUDICATE-4600911.md`,
+`7b8621b3a`) was recorded by `record_outcome` (`43d31850d`), and the act it
+derives is taken whole. The act's snapshot was tested read-only and read no
+refusal; `trace.py --strict` exits 0 after the flips.
 
-- **Re-accepted (`5f493131b`), 4 rows:** LLR-322 and LLR-069 (CLARITY: each
-  gains a `constrains` link to IF-327 or IF-328, the new crossing `call`
-  rows, with no change in obligation) and LLR-067 and TC-067
-  (MEANING+BLESS: cover at the importing file once a requestor endpoint is
-  taken).
-- **Accepted (`8f1d29c85`), 13 rows:** WI-1102's LLR-583, LLR-584, TC-692,
-  TC-693 and TC-694 (the twenty-first sitting's returns, answered), and
-  F-6's LLR-585 to LLR-588 and TC-695 to TC-698. `trace.py --strict` exits
-  0 after the flips.
-- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
-  `Drafted` interface rows, IF-327 and IF-328 among them).
+- **Re-accepted (`e5e8680e5`, seq 228), all MEANING+BLESS:** LLR-186 (the
+  clauses carried from LLR-050 and LLR-157, and the order the stage
+  fall-through reads its holds in), TC-050 and TC-151 (re-pointed to
+  LLR-186; TC-151's dial clauses cover the dials below the top one).
+- **Removals blessed and retired from the recorded copy (`e5e8680e5`),
+  MEANING+BLESS:** LLR-050 and LLR-157 into LLR-186, LLR-159 into LLR-603
+  (and LLR-188 for its census half), TC-154 into TC-719 (and TC-183).
+- **Accepted (`7931ea567`):** LLR-603 and TC-719, the judgement-first
+  admission partition.
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 to CMP-009
+  drifted; the `Drafted` interface rows).
 
-After the act no accepted spine row differs from its recorded copy and no
-spine row is `Drafted`. WI-1102 and WI-1026 (F-6) owe no other act.
+With this act every row WI-1104 retired, amended or minted is accepted. No
+accepted spine row differs from its recorded copy and no spine row is
+`Drafted`. WI-1114 (SR-139's terminal-rung clause, from this row's review)
+remains queued.
 
 ## Context
 

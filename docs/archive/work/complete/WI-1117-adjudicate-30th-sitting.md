@@ -14,30 +14,26 @@ priority = 2
 
 ## Deliverable
 
-Run on trunk by the queue drill's coordinator on 2026-12-01 and 2026-12-02.
-The twenty-second adjudication sitting (a combined brief: amendments and
-first acceptances) judged the 17 rows its `adjudicates` names (Gemini Neon
-at high effort, about 5 minutes, one session, on a 244,443-character brief
-composed at `b06b5a22f`). Its verdict
-(`docs/reviews/wi-1103-adjudicate-22nd-sitting/001-ADJUDICATE-b06b5a2.md`,
-`ab05cb165`) was recorded by `record_outcome` (`28a9c86a1`), and the act it
-derives is taken whole. The act's first snapshot was tested read-only and
-read no refusal.
+Run on trunk by the queue drill's coordinator on 2026-12-06. The thirtieth
+adjudication sitting (a combined brief, amendments only) judged the two rows
+its `adjudicates` names (Gemini Neon at high effort, one session, on a
+39K-character bundle composed at `3a67aed15`). Its verdict
+(`docs/reviews/wi-1117-adjudicate-30th-sitting/001-ADJUDICATE-3a67aed.md`,
+`de911267d`) was recorded by `record_outcome` (`5a804ba1a`), and the act it
+derives is taken whole. The act's snapshot was tested read-only and read no
+refusal.
 
-- **Re-accepted (`5f493131b`), 4 rows:** LLR-322 and LLR-069 (CLARITY: each
-  gains a `constrains` link to IF-327 or IF-328, the new crossing `call`
-  rows, with no change in obligation) and LLR-067 and TC-067
-  (MEANING+BLESS: cover at the importing file once a requestor endpoint is
-  taken).
-- **Accepted (`8f1d29c85`), 13 rows:** WI-1102's LLR-583, LLR-584, TC-692,
-  TC-693 and TC-694 (the twenty-first sitting's returns, answered), and
-  F-6's LLR-585 to LLR-588 and TC-695 to TC-698. `trace.py --strict` exits
-  0 after the flips.
-- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
-  `Drafted` interface rows, IF-327 and IF-328 among them).
+- **Re-accepted (`a4a8891ac`, seq 231), both MEANING+BLESS:** SR-139 (each
+  level holds every rung at or below it, the top level the terminal rung;
+  the end-of-run hold its own dial) and TC-151 (the dial clause for every
+  legal dial, the top one included).
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 to CMP-009
+  drifted; the `Drafted` interface rows).
 
-After the act no accepted spine row differs from its recorded copy and no
-spine row is `Drafted`. WI-1102 and WI-1026 (F-6) owe no other act.
+With this act every row WI-1114 amended is accepted, and the conflict
+WI-1104's review found (SR-139 against the shipped top dial) is closed. No
+accepted spine row differs from its recorded copy and no spine row is
+`Drafted`.
 
 ## Context
 

@@ -14,30 +14,23 @@ priority = 2
 
 ## Deliverable
 
-Run on trunk by the queue drill's coordinator on 2026-12-01 and 2026-12-02.
-The twenty-second adjudication sitting (a combined brief: amendments and
-first acceptances) judged the 17 rows its `adjudicates` names (Gemini Neon
-at high effort, about 5 minutes, one session, on a 244,443-character brief
-composed at `b06b5a22f`). Its verdict
-(`docs/reviews/wi-1103-adjudicate-22nd-sitting/001-ADJUDICATE-b06b5a2.md`,
-`ab05cb165`) was recorded by `record_outcome` (`28a9c86a1`), and the act it
-derives is taken whole. The act's first snapshot was tested read-only and
-read no refusal.
+Run on trunk by the queue drill's coordinator on 2026-12-06. The
+twenty-ninth adjudication sitting (a combined brief, amendments only) judged
+the two rows its `adjudicates` names (Gemini Neon at high effort, one
+session, on a 27K-character bundle composed at `0e52e0f5b`). Its verdict
+(`docs/reviews/wi-1116-adjudicate-29th-sitting/001-ADJUDICATE-0e52e0f.md`,
+`9512bb8ee`) was recorded by `record_outcome` (`a97f438f8`), and the act it
+derives is taken whole. The act's snapshot was tested read-only and read no
+refusal.
 
-- **Re-accepted (`5f493131b`), 4 rows:** LLR-322 and LLR-069 (CLARITY: each
-  gains a `constrains` link to IF-327 or IF-328, the new crossing `call`
-  rows, with no change in obligation) and LLR-067 and TC-067
-  (MEANING+BLESS: cover at the importing file once a requestor endpoint is
-  taken).
-- **Accepted (`8f1d29c85`), 13 rows:** WI-1102's LLR-583, LLR-584, TC-692,
-  TC-693 and TC-694 (the twenty-first sitting's returns, answered), and
-  F-6's LLR-585 to LLR-588 and TC-695 to TC-698. `trace.py --strict` exits
-  0 after the flips.
-- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
-  `Drafted` interface rows, IF-327 and IF-328 among them).
+- **Re-accepted (`61cd3314f`, seq 230), both MEANING+BLESS:** LLR-249 (the
+  kept per-commit judgements: their home, key, fallbacks, the failed-read
+  and object-replacement clauses) and TC-243 (the tests that drive them).
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 to CMP-009
+  drifted; the `Drafted` interface rows).
 
-After the act no accepted spine row differs from its recorded copy and no
-spine row is `Drafted`. WI-1102 and WI-1026 (F-6) owe no other act.
+With this act every row WI-1112 amended is accepted. No accepted spine row
+differs from its recorded copy and no spine row is `Drafted`.
 
 ## Context
 

@@ -14,30 +14,37 @@ priority = 2
 
 ## Deliverable
 
-Run on trunk by the queue drill's coordinator on 2026-12-01 and 2026-12-02.
-The twenty-second adjudication sitting (a combined brief: amendments and
-first acceptances) judged the 17 rows its `adjudicates` names (Gemini Neon
-at high effort, about 5 minutes, one session, on a 244,443-character brief
-composed at `b06b5a22f`). Its verdict
-(`docs/reviews/wi-1103-adjudicate-22nd-sitting/001-ADJUDICATE-b06b5a2.md`,
-`ab05cb165`) was recorded by `record_outcome` (`28a9c86a1`), and the act it
-derives is taken whole. The act's first snapshot was tested read-only and
-read no refusal.
+Run on trunk by the queue drill's coordinator on 2026-12-07. The
+thirty-first adjudication sitting (a combined brief, amendment and first
+acceptance) judged the 19 rows its `adjudicates` names (Gemini Neon at high
+effort, one session, on an 87K-character bundle composed at `c8e48e2bf`).
+Its verdict
+(`docs/reviews/wi-1118-adjudicate-31st-sitting/001-ADJUDICATE-c8e48e2.md`,
+`bc11cb5b7`) was recorded by `record_outcome` (`a3e34b585`), and the act it
+derives is taken whole. The act's snapshot was tested read-only and read no
+refusal.
 
-- **Re-accepted (`5f493131b`), 4 rows:** LLR-322 and LLR-069 (CLARITY: each
-  gains a `constrains` link to IF-327 or IF-328, the new crossing `call`
-  rows, with no change in obligation) and LLR-067 and TC-067
-  (MEANING+BLESS: cover at the importing file once a requestor endpoint is
-  taken).
-- **Accepted (`8f1d29c85`), 13 rows:** WI-1102's LLR-583, LLR-584, TC-692,
-  TC-693 and TC-694 (the twenty-first sitting's returns, answered), and
-  F-6's LLR-585 to LLR-588 and TC-695 to TC-698. `trace.py --strict` exits
-  0 after the flips.
-- **Not shown:** the off-spine rows (IF-312 and CMP-006 drifted; the
-  `Drafted` interface rows, IF-327 and IF-328 among them).
+- **Re-accepted (`c47c53e75`, seq 232), both MEANING+BLESS:** LLR-006 and
+  TC-006 (the gate harness's option to skip its test step).
+- **Accepted, waiting on their parent:** LLR-612, LLR-614, LLR-615,
+  LLR-617 and LLR-618 (ACCEPT). The act derives no flip for them: their
+  parent SR-252 was returned, so the parent-first rule holds them `Drafted`;
+  a later act takes their flips once SR-252 is accepted.
+- **Returned, carried by WI-1119 (filed with this close):** SR-252 (an
+  unbounded refusal clause and an unqualified canary refusal against its
+  children), LLR-611 (two thresholds without values), LLR-613 (scaffolding
+  bundled with canary validation), LLR-616 (an ambiguous merge-gate
+  trigger, a mechanism phrase), and TC-727 to TC-734 (interface links their
+  rows already constrain; missing cases in TC-727, TC-732 and TC-734;
+  TC-729's hardcoded count). The verdict's return lines are WI-1119's
+  specref.
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 to CMP-009
+  drifted; the `Drafted` interface rows, IF-329 to IF-332 among them).
 
-After the act no accepted spine row differs from its recorded copy and no
-spine row is `Drafted`. WI-1102 and WI-1026 (F-6) owe no other act.
+No accepted spine row differs from its recorded copy. Seventeen spine
+rows are `Drafted`: the twelve WI-1119 carries (SR-252, LLR-611, LLR-613,
+LLR-616, TC-727 to TC-734) and the five accepted design rows waiting on
+SR-252.
 
 ## Context
 
