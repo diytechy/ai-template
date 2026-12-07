@@ -32,7 +32,23 @@ with WI-1114 from WI-1104's review. **Start at §0.**
 **Next, in order** (the fifteenth session's close; the operator's order of
 2026-12-06: B2, then B1, then B3, ahead of the rest of the queue):
 
-1. **WI-1112 (test-tiers B2, `priority = 10`): the trajectory check's
+1. **WI-1112 DONE (2026-12-06).** Ruled by the operator (the cache, option
+   (i): "WI-1112: Can try your recommendation", `1148d0316`); planned by agy
+   Neon high (28 minutes; D1 to D6 answered `c60df3760`, with D3(a) a test
+   guarding the digest list against the import closure and D3(b) a
+   judgement that met a failed read never kept); built by a Claude builder
+   (`9132fca29`..`1e870107f`; the digest is the judgement's whole import
+   closure, 19 files; `kitlib/git.py` gained a scoped failed-read log);
+   review round 1 Neon low APPROVE, Sol one MINOR (replacement refs: the
+   cache now stands aside while object replacements could apply,
+   `3e6b8ef9f`), round 2 both APPROVE. **Merged** `c6c0e0fb1` (regen
+   `7d25c0cad`; smoke `4147 passed, 3 skipped`). The strict check went from
+   90 to 96 s to about 25 s warm, byte-identical output; **the hook's
+   `trajectory` step reads about 26 s on trunk.** The twenty-ninth sitting
+   WI-1116: LLR-249 and TC-243 MEANING+BLESS, re-accepted `61cd3314f` (seq
+   230), closed `32accd49b`. The cache is
+   `.git/kit-held-status-cache.json` (untracked, deletable).
+   *(Its filing notes, for the record:)* **WI-1112 (test-tiers B2, `priority = 10`): the trajectory check's
    history walk cached and the architecture inventory scanned once.** Filed
    `413f32a58`, critiqued (Sol one finding, Neon low two:
    `docs/reviews/2026-12-06-scope-critiques/WI-1112.md`, its dispositions
@@ -48,7 +64,7 @@ with WI-1114 from WI-1104's review. **Start at §0.**
    then open `D:/ai-template-wt-wi1112`, an agy Neon high planner (§6), a
    Claude builder. The hook's `trajectory` step read 64 to 91 s per commit
    on 2026-12-06.
-2. **WI-1111 (test-tiers B1, `priority = 9`, needs WI-1112): the kit ships
+2. **WI-1111 NEXT (test-tiers B1, `priority = 9`, needs WI-1112, now met): the kit ships
    the iterate commit checks, the canary set and a landing that runs the
    unfiltered suite once; this repository runs on them.** Re-scoped
    2026-12-06 to ship in the kit (the operator: "all tooling here is
@@ -2588,3 +2604,8 @@ Append one line per step taken: the item, what happened, the commit.
   filed from its review; the twenty-eighth sitting WI-1115 all blessed and
   accepted (`e5e8680e5`, seq 228; `7931ea567`), closed `722bfaa86`. No
   drill worktree open. Next: WI-1112 once the operator rules.
+- 2026-12-06 (fifteenth session, later still): WI-1112 ruled (the cache),
+  planned, built, reviewed in two rounds and merged `c6c0e0fb1`; the
+  trajectory check about 25 s warm (from 90 to 96 s), the hook step about
+  26 s; the twenty-ninth sitting WI-1116 re-accepted LLR-249 and TC-243
+  (`61cd3314f`, seq 230), closed `32accd49b`. Next: WI-1111's planner.
