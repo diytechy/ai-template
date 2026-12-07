@@ -31,8 +31,9 @@ review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
 with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
-(WI-1116 to WI-1118). Sixteenth session (in progress): WI-1119 and
-WI-1120 critiqued, WI-1113 planned, WI-1119 and WI-1113 building.
+(WI-1116 to WI-1118). Sixteenth session (in progress): WI-1119 landed
+and sat (WI-1121, SR-252 and TC-727 returned again, WI-1122 filed); WI-1120
+filed and critiqued; WI-1113 planned; WI-1122 and WI-1113 building.
 **Start at §0.**
 
 ## 0. Resume here (2026-12-07, the sixteenth session, in progress)
@@ -42,8 +43,8 @@ WI-1120 critiqued, WI-1113 planned, WI-1119 and WI-1113 building.
 worktrees are open, each with a Claude builder (check `ListAgents` first: a
 sub-agent can outlive a `/clear`; then `git log --oneline -5` and
 `git status --short` in each):
-- `D:/ai-template-wt-wi1119`, `maint/wi-1119` from `8b308aecb`: WI-1119
-  (`planmode = "none"`), brief `D:/rt1119/brief-1119.md`.
+- `D:/ai-template-wt-wi1122`, `maint/wi-1122` from `14036d681`: WI-1122
+  (`planmode = "none"`), brief `D:/rt1122/brief-1122.md`.
 - `D:/ai-template-wt-wi1113`, `maint/wi-1113` from `c1c09f8e3`, plan
   `a5854055c` with D1 to D8 answered at its end: WI-1113, brief
   `D:/rt1113/brief-1113.md`.
@@ -73,26 +74,47 @@ sub-agent can outlive a `/clear`; then `git log --oneline -5` and
   entry (a recorded departure from S5); LLR-260, TC-255, TC-374 and twelve
   Full cases amended for one sitting. The plan arrived CRLF (§9).
 
+- **WI-1119 built, reviewed and landed** (round 1 Neon low APPROVE, Sol
+  one MINOR on TC-732's evidence, fixed `f3722b183`; round 2 both APPROVE);
+  merged `4963b2056` through the landing step (`9548 passed, 31 skipped`,
+  42 minutes beside a running builder), regen `5ee26bfa3`. Worktree
+  removed. Left for a later row (its builder's finding): the merge slot
+  skips its pre-merge record check when no worktree holds the branch.
+- **The thirty-second sitting, WI-1121** (filed `16e5bd2d3`, 19 rows, 73K,
+  Neon high 7 minutes): LLR-611 to LLR-619 and TC-728 to TC-735 ACCEPT,
+  all waiting on SR-252; SR-252 (widening against LLR-611, the
+  skipped-step run, "neither", the fan-out token) and TC-727 returned. No
+  act derivable. Verdict `9a0ec5fb5`, recorded `26f8328e7`, closed
+  `7e93e4ef9` with **WI-1122** filed (both critics APPROVE, `14036d681`);
+  WI-1122 building in `D:/ai-template-wt-wi1122` (brief
+  `D:/rt1122/brief-1122.md`), with an audit of SR-252 against all nine
+  children so the next sitting finds nothing new.
+
 **Next, in order:**
-1. **WI-1119:** review (Sol for the tests and code; Sol and Neon low for
-   the rows), land through the landing step (§7), then **one sitting**:
-   SR-252, its returned rows, LLR-619 and TC-735 as first acceptances; the
-   act then takes the five waiting flips from WI-1118's verdict (LLR-612,
-   LLR-614, LLR-615, LLR-617, LLR-618) where their text is unchanged (§9:
-   take a flip only from the latest verdict that judged the row's text).
-2. **WI-1113:** review, land after WI-1119 (expect conflicts in
+1. **WI-1122:** review, land, then **one sitting** of SR-252 and TC-727
+   (first acceptances); its act then takes the seventeen flips WI-1121's
+   verdict accepted (LLR-611 to LLR-619, TC-728 to TC-735), provided their
+   text is unchanged since (§9: a flip only from the latest verdict that
+   judged the row's text). If the audit reports a mismatch in an accepted
+   child, rule on it before the sitting.
+2. **WI-1113:** review, land after WI-1122 (expect conflicts in
    `tests/test_check_iterate.py` and the test-case registry), its sitting
    (LLR-260, TC-255, TC-374 and the twelve). Then correct WI-1032's and
-   WI-1030's `[smoke-budget]` lines on trunk (its D7).
+   WI-1030's `[smoke-budget]` lines on trunk (its D7). WI-1119 moved
+   TC-729 to the `Smoke` tier after WI-1113's base: check at the merge
+   that WI-1113's marking rule marks TC-729's evidence modules.
 3. **WI-1120** (needs WI-1119): plan by agy Neon high (§6), build.
 4. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
    and F-9 (WI-1029).
 
 Scratch, this session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/s/282765924271/scratchpad`,
-which may be cleared): a copy of the fifteenth's tools, `crit1119/` and
-`crit1120/` (bundles, verdicts; `crit1119/extra_rows.py` appends rows a
-spec implies but does not name to a critique bundle).
+which may be cleared): a copy of the fifteenth's tools, `crit1119/`,
+`crit1120/` and `crit1122/` (bundles, verdicts; `crit1119/extra_rows.py`
+appends rows a spec implies but does not name to a critique bundle),
+`rev1119/` and `rev1119r2/` (WI-1119's review), and under `sit/` the
+thirty-second sitting's spec, preface, brief, verdict (`neon-1121.md`),
+deliverable and close script (`close_1121.py` asserts its own Deliverable).
 
 **The fifteenth session's close** (kept for the record):
 
