@@ -50,7 +50,10 @@ proofs, the collection diff and the grep; the departures from the
    `docs/stack.ini` `[smoke-budget]` (its history stays in git at
    `c1c09f8e3`); the budget step in `[run] smoke` (now the lints, then
    `python -m pytest -q -n auto -m smoke`) and in `[run] audit` (now the
-   ruled-cover report alone); the CI `smoke-budget` job. `git grep -n -E
+   ruled-cover report alone); the CI `smoke-budget` job; and, at review
+   round 1 by the coordinator's ruling, the shipped job module's two
+   accounting helpers (`create_joined_job`, `job_cpu_seconds`), whose only
+   caller was the budget step, with their two tests. `git grep -n -E
    "SLOW_MODULES|smoke-budget|smoke_budget|max-tests|check_smoke_budget" --
    tests/ scripts/ project-trajectory/scripts/ conftest.py pytest.ini
    project-trajectory/pytest.ini docs/stack.ini docs/process.toml .github/
@@ -64,15 +67,19 @@ proofs, the collection diff and the grep; the departures from the
    `project-trajectory/prompts/worker.template.md:35` (a past-tense dispatcher
    note, left by D8).
 5. *The same identities, except the retired.* Before (`c1c09f8e3`) 9,572
-   node ids, after 9,485 (`--collect-only -q`): 95 removed, 8 added, every
-   one in the plan's section 6 and none other. Removed: the three retired
-   budget modules (73 + 4 + 4), the old partition guard's 3 tests, the
-   stack-profile table's 9 budget-reader cells, and 2 renamed tests' old
-   names. Added: the successor guard's 5 tests, the joined-job case moved to
-   `tests/test_kitlib_winjob.py`, and the 2 renames
+   node ids, after 9,483 (`--collect-only -q`, after review round 1): 96
+   removed, 7 added, every one in the plan's section 6 or the review round's
+   ruling, and none other. Removed: the three retired budget modules (73 + 4
+   + 4), the old partition guard's 3 tests, the stack-profile table's 9
+   budget-reader cells, 2 renamed tests' old names, and (review round 1)
+   `tests/test_kitlib_winjob.py::test_the_cpu_reader_sums_user_and_kernel_time`.
+   Added: the successor guard's 5 tests and the 2 renames
    (`test_the_audit_runs_the_ruled_cover_report`,
-   `test_the_ruled_read_changes_move_exactly_sixteen_cells`). **The smoke
-   tier collects 3,140 tests in 89 modules** (4,221 before). <!-- fig: cmd="python -m pytest --collect-only -q -p no:cacheprovider -p no:xdist [-m smoke]; python D:/rt1113/coll_diff.py before_all.txt after_all.txt" rev=fddf94006 -->
+   `test_the_ruled_read_changes_move_exactly_sixteen_cells`). The joined-job
+   case the plan moved into `tests/test_kitlib_winjob.py` (present at
+   `fddf94006`, 9,485 then) retired at review round 1 with the helpers it
+   tested, so it is among the meter module's 4 removed. **The smoke tier
+   collects 3,140 tests in 89 modules** (4,221 before). <!-- fig: cmd="python -m pytest --collect-only -q -p no:cacheprovider -p no:xdist [-m smoke]; python D:/rt1113/coll_diff.py before_all.txt after2_all.txt" rev="99d2d80b5 plus the review round 1 commit's tree" -->
 6. *The instructions say what the tiers now are.* `CLAUDE.md`, the
    `session-protocol` skill and the `coordinator-cycle` recipes (three copies
    each), the queue-drill hand-off's §9, the registry machinery reference and
@@ -168,11 +175,36 @@ code names; it belongs to its own no-code rewrite row.
 module kept a test "in the per-commit smoke tier" were found at the report
 and fixed at the coordinator's direction: 24 modules, listed in the record.)
 
+**Review round 1** (range `c1c09f8e3..99d2d80b5`): Sol (`gpt-6.1-sol`,
+low, via `codex exec`, in two halves) code half APPROVE; Neon
+(`gemini-4-neon-low`, via `agy`) APPROVE; Sol docs half two MINORs. (1) The
+coordinator-cycle recipe said a TC's tier is "the cheapest tier at which
+every cited arm runs", contradicting LLR-260 (one smoke item suffices).
+**Coordinator's ruling:** restate it as LLR-260's rule, naming that row as
+its home: a `Smoke` TC needs at least one evidence test in a smoke-marked
+module (an error otherwise), and a TC citing only tests in unmarked modules is
+`Full`; keep the check-the-marks advice. Done in all three copies. (2)
+TC-374's CPU-time summation and exited-descendant accounting exceeded its
+parents SR-238 and LLR-026. **Coordinator's ruling:** the shipped job
+module's CPU reader and joined-job maker had no caller but tests once the
+budget meter retired, so by the standing ruling that code and tests serving
+no requirement are cut (B5) both are removed with their two tests, the
+shared accounting query staying for the active-process reader; TC-374 is
+scoped to SR-238 and LLR-026; the RESYNC entry names the removal. `git grep`
+finds no other caller (only history: decisions, a dated hand-off, plans, an
+older RESYNC entry). Fixed in the commit that records this paragraph
+("WI-1113: review round 1: the recipe states LLR-260's tier rule; the unused
+job accounting helpers retire with the budget").
+
 **Rows owed to ONE sitting (Accepted, text only, status unchanged).**
 
 - LLR-260: `detail`, `rationale`.
 - TC-255: `method`, `expected`.
-- TC-374: `method`, `expected` (its `evidence` regenerated from the tags).
+- TC-374: `method`, `expected` (its `evidence` regenerated from the tags),
+  scoped at review round 1 to SR-238 and LLR-026: the helpers import without
+  the kernel library, the session reaches the shared declarations, the
+  active-process reader governs the tree-end bound; evidence, the two
+  job-helper tests and the two tree-end tests.
 - The twelve `Full` cases, `method` each: TC-212, TC-230, TC-231, TC-234,
   TC-238, TC-239, TC-243, TC-249, TC-250, TC-252, TC-254, TC-257.
 - TC-431: `method`, `expected` (added by this build, the plan having missed

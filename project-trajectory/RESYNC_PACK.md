@@ -14033,12 +14033,20 @@ accepted `Full` case an advisory (never an error). The kit's own meta-repo now
 tiers its tests with the same opt-in `smoke` marks the shipped `pytest.ini`
 declares, so that file's header comment no longer describes an inverse
 pairing with it; its markers and options are unchanged. The meta-repo's smoke
-budget step retired with that change, so `scripts/kitlib/winjob.py`'s module
-docstring no longer names it (docstring only; its functions are unchanged).
+budget step retired with that change, and it was the only caller of two job
+helpers in `scripts/kitlib/winjob.py`, which are removed:
+`create_joined_job()` (a new unnamed job the calling process joins) and
+`job_cpu_seconds(job)` (the user plus kernel seconds of every process the job
+has held). The module keeps `win32()`, the accounting structure and
+`job_active_processes(job)`, which the session kill reads; its docstring no
+longer describes the removed helpers or the budget step.
 
 **What to do.** If you bind `tier_findings` to your harness (nothing the kit
 ships calls it), make your `tier_of` answer `"full"` where it answered
-`"slow"`. Otherwise nothing beyond the overwrite.
+`"slow"`. If your own code calls `kitlib.winjob.create_joined_job` or
+`kitlib.winjob.job_cpu_seconds`, keep your own copy of them (take it from your
+current kit before the overwrite; each is a few lines over `win32()`, which
+remains). Otherwise nothing beyond the overwrite.
 
 **Kit-owned files — overwrite:** `scripts/kitlib/spine.py`,
 `scripts/kitlib/winjob.py`, `pytest.ini` (a comment-only change: merge it into

@@ -1225,10 +1225,11 @@ lane commit being replayed.
   `trace.py --strict` on a return's rework before its re-sit: the
   disposition's "shall refuse" gave SR-154 a second `shall`, which the
   one-`shall` form rule reports (WI-913, 2026-10-15).
-- A TC's `tier` is the cheapest tier at which every cited arm runs
-  (TC-205's rule): a TC citing only tests in unmarked modules is `Full`.
-  Check each new TC's evidence modules for the `smoke` mark before its
-  sitting (wi-960 D-013).
+- A TC's `tier` agrees with where its evidence runs by LLR-260's rule,
+  whose home is that row: a `Smoke` TC needs at least one evidence test in
+  a smoke-marked module (an error otherwise), and a TC citing only tests in
+  unmarked modules is `Full`. Check each new TC's evidence modules for the
+  `smoke` mark before its sitting (wi-960 D-013).
 - After every author turn, diff the registries row by row against the
   last commit and compare the changed rows with the set the turn was
   given: a checkpoint turn narrowed two accepted evidence cells outside

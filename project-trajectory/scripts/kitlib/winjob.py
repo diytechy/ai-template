@@ -5,9 +5,7 @@ headless session in a job object and reads the job's basic accounting to
 know when its tree has ended. The same prototypes and the same accounting
 structure serve every other job caller, so they live here once instead of
 in each caller. What stays in `agent_session` is the kill itself: the
-process-id list, the containment, the terminate and the survivor wait. A
-caller that meters a run's CPU uses the same accounting: it creates and joins
-an unnamed job, then reads the CPU seconds the job's processes used.
+process-id list, the containment, the terminate and the survivor wait.
 WHAT IT TOUCHES. kernel32 and ntdll are loaded only when `win32()` is
 called, so the module imports cleanly on POSIX, where nothing calls it.
 Stdlib only (`ctypes`, `functools`), and no sibling import.
@@ -18,11 +16,7 @@ Component: CMP-008
 the prototypes the job calls need (among them SetInformationJobObject,
 IsProcessInJob, GetCurrentProcess and SetPriorityClass); JobAccounting, the basic-accounting
 structure; job_active_processes(job) -> int, the job's active-process
-count, raising OSError when the query fails; create_joined_job() -> job,
-a new unnamed job the calling process has joined, raising OSError when it
-cannot be made or joined; job_cpu_seconds(job) -> float, the user plus
-kernel seconds of every process the job has held, raising OSError when
-the query fails.
+count, raising OSError when the query fails.
 """
 
 import ctypes
@@ -98,7 +92,7 @@ def win32():
 
 
 def _accounting(job):
-    """The job's basic accounting, the one query both readers share.
+    """The job's basic accounting, the query the active-process reader makes.
 
     Implements: SR-238, LLR-026
     """
@@ -117,26 +111,3 @@ def job_active_processes(job):
     Implements: SR-238, LLR-026
     """
     return _accounting(job).ActiveProcesses
-
-
-def job_cpu_seconds(job):
-    """Windows: the CPU seconds, user plus kernel, every process the job has
-    held has used, exited ones included. The counters are 100 ns ticks."""
-    info = _accounting(job)
-    return (info.TotalUserTime + info.TotalKernelTime) / 1e7
-
-
-def create_joined_job():
-    """Windows: a new unnamed job with the calling process inside it, so every
-    process it starts from now on is born in the job. No other process can
-    open an unnamed job by name. A process already in a job nests the new one
-    inside it. Raises OSError when the job cannot be made or joined."""
-    k32, _ = win32()
-    job = k32.CreateJobObjectW(None, None)
-    if not job:
-        raise ctypes.WinError(ctypes.get_last_error())
-    if not k32.AssignProcessToJobObject(job, k32.GetCurrentProcess()):
-        error = ctypes.get_last_error()
-        k32.CloseHandle(job)
-        raise ctypes.WinError(error)
-    return job

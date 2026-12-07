@@ -456,6 +456,102 @@ guard -> 89 marked modules`).
   --strict`: exit 0, `check_trajectory: clean (1116 work item(s), 994 done
   (89%), 37 cancelled, graph acyclic).`
 
+## Commit 6: review round 1
+
+**The round** (range `c1c09f8e3..99d2d80b5`): Sol (`gpt-6.1-sol`, low, via
+`codex exec`, in two halves) code half APPROVE; Neon (`gemini-4-neon-low`,
+via `agy`) APPROVE; Sol docs half two MINORs:
+
+1. `coordinator-cycle` recipes (three copies), the TC-tier bullet: "every
+   cited arm runs" contradicted LLR-260 and its mixed-evidence test (one
+   smoke item suffices). **Coordinator's ruling:** state LLR-260's rule and
+   name that row as its home; keep the check-the-marks advice. The bullet now
+   reads: a `Smoke` TC needs at least one evidence test in a smoke-marked
+   module (an error otherwise), and a TC citing only tests in unmarked
+   modules is `Full`. No watched copy changes size, so no byte re-stamp.
+2. TC-374: CPU-time summation and exited-descendant accounting exceeded its
+   parents SR-238 and LLR-026. **Coordinator's ruling:** `job_cpu_seconds`
+   and `create_joined_job` in `project-trajectory/scripts/kitlib/winjob.py`
+   (no `Implements:` line on either) had no caller but tests once the budget
+   meter retired, so by the standing ruling that code and tests serving no
+   requirement are cut (B5) both are removed, with
+   `test_the_cpu_reader_sums_user_and_kernel_time` and the moved
+   `test_a_joined_job_counts_an_exited_grandchild`; `_accounting`, the query
+   the active-process reader makes, stays. The module docstring no longer
+   describes them. TC-374's `method` and `expected` are scoped to SR-238 and
+   LLR-026 (the helpers import without the kernel library, the session
+   reaches the shared declarations, the active-process reader governs the
+   tree-end bound); `trace.py --regen-evidence` rewrote its evidence to the
+   two job-helper tests and the two tree-end tests. The RESYNC entry says the
+   two helpers are removed and that an adopter calling them keeps its own
+   copy. `tests/test_kitlib_winjob.py` is back to its `c1c09f8e3` text less
+   the CPU-reader case.
+
+**No other caller** (the grep, history excluded only by reading the hits):
+
+```
+$ git grep -n -E "job_cpu_seconds|create_joined_job" -- . ':!docs/iteration/**' ':!docs/archive/**' ':!docs/reviews/**'
+docs/decisions/wi-940.toml:36, :64          (WI-940's decisions record)
+docs/handoff-2026-10-21b-leg08-coordinator.md:109-110   (a dated hand-off)
+docs/plans/WI-1113/plan.md:471, :600         (this row's plan)
+docs/plans/WI-940/critique-2.md:19, docs/plans/WI-940/plan.md (11 lines)   (WI-940's plan)
+project-trajectory/RESYNC_PACK.md:9487-9488  (WI-940's own entry, history)
+```
+
+No kit script, repository script, test, template or registry names either
+function; the only code hits before the change were the definitions and the
+two tests.
+
+**The collection proof, updated** (`D:/rt1113/coll_diff.py`, now also
+enumerating the round's ruling):
+
+```
+before: 9572 node ids; after: 9483 node ids
+removed: 96 (before - after); added: 7 (after - before)
+removed, enumerated against the plan's section 6:
+    73  tests/test_check_smoke_budget.py
+     1  tests/test_kitlib_winjob.py::test_the_cpu_reader_sums_user_and_kernel_time  (review round 1 ruling)
+     1  tests/test_ruled_open_item_cover.py::test_the_audit_runs_the_report_before_the_budget_step
+     4  tests/test_smoke_budget.py
+     4  tests/test_smoke_budget_meter.py
+     1  tests/test_smoke_tier.py::test_slow_modules_are_real_test_files
+     1  tests/test_smoke_tier.py::test_tiering_is_total_smoke_or_slow
+     1  tests/test_smoke_tier.py::test_wi277_split_modules_stay_slow
+     9  tests/test_stack_profile.py check_smoke_budget._profile cells
+     1  tests/test_stack_profile.py::test_the_ruled_read_changes_move_exactly_seventeen_cells
+added, enumerated against the plan's section 6:
+     1  tests/test_ruled_open_item_cover.py::test_the_audit_runs_the_ruled_cover_report
+     1  tests/test_smoke_tier.py::test_collection_hook_adds_only_canary_never_a_tier_marker
+     1  tests/test_smoke_tier.py::test_every_smoke_marked_module_has_no_heavy_fixture
+     1  tests/test_smoke_tier.py::test_smoke_mark_reader_handles_single_list_tuple_and_unmarked
+     1  tests/test_smoke_tier.py::test_smoke_marks_are_module_level_so_path_tiering_stays_exact
+     1  tests/test_smoke_tier.py::test_unmarked_module_defaults_to_full_tier
+     1  tests/test_stack_profile.py::test_the_ruled_read_changes_move_exactly_sixteen_cells
+  plan section 6 added it; review round 1 retired it: tests/test_kitlib_winjob.py::test_a_joined_job_counts_an_exited_grandchild (absent)
+unexpected removed: none
+unexpected added: none
+```
+
+The smoke tier is unchanged: `3140/9483 tests collected (6343 deselected)`.
+
+**Checks run before the commit.**
+
+- `tests/test_kitlib_winjob.py`, `tests/test_session_stdin.py`, the importers
+  of `kitlib/winjob.py` and the spine-linked tests (`test_cpu_cap`,
+  `test_agent_loop`, `test_session_keep`), `test_import_layers`,
+  `test_module_size_ratchet`, `test_resync_pack`, `test_dogfood_sync`,
+  `test_evidence_join`, and the recipes' readers (`test_skills_sync`,
+  `test_prompts`, `test_overnight_legs`, `test_adoption_record`,
+  `test_disposition_adoption`, `test_mapping_purpose`), at `-n 6`: `721
+  passed, 1 skipped, 7 warnings in 367.62s`.
+- `trunk_step.py --regen`: every view `ok`.
+- `trace.py --root . --strict`: exit 0; `check_trajectory.py --root .
+  --strict`: `check_trajectory: clean (1116 work item(s), 994 done (89%), 37
+  cancelled, graph acyclic).`
+- `run_menu.py iterate`: `tests | 336 passed in 83.29s`; `check_resync: OK, 3
+  shipped path(s) changed`; `check_docs: OK - 3901 doc(s), 3935 intra-repo
+  link(s), 0 broken.`; `iterate: passed in 84.3s wall.`
+
 ## Appendix A: the marking script, as run (`D:/rt1113/mark_smoke.py`)
 
 ```python
