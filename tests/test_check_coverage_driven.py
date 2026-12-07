@@ -2,8 +2,8 @@
 
 Split out of `test_check_coverage.py`, whose pure-function and CLI cases stay
 in the per-commit smoke tier. This case takes the `scaffold` fixture (a real
-`bootstrap.py` subprocess) and drives `check.py` twice, so it is registered in
-`tests/conftest.py`'s `SLOW_MODULES` and runs at slice/phase close and in CI.
+`bootstrap.py` subprocess) and drives `check.py` twice, so it carries no smoke
+mark and runs in the full tier.
 """
 
 from conftest import make_minimal_project, run_py

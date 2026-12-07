@@ -1,8 +1,8 @@
 """traj_parse.py's `frame_context`, the depth-0 frame as a read model.
 
 Split verbatim from `tests/test_traj_parse.py`, whose other cases patch the
-git/subprocess seam or drive real git and which is registered in
-`tests/conftest.py`'s `SLOW_MODULES`. These four read registries only (a tmp
+git/subprocess seam or drive real git and which runs in the full tier.
+These four read registries only (a tmp
 tree, the shipped blank form, and this repository's own locked frame), so they
 keep TC-196's read-model clauses in the per-commit smoke tier. The pin over the
 live frame belongs here most of all: in a slow module a registry change that

@@ -4,8 +4,7 @@ Split verbatim out of `test_decision_overrule.py` (WI-1039): every case here
 builds a real git repository and drives the ruling-sync step over HEAD and
 the staged tree, the merge slot over a lane commit, or `check.py
 --ruling-sync` as a subprocess, or probes git's own ref-name rule, so the
-module is in `tests/conftest.py` `SLOW_MODULES` and runs at slice/phase close
-and in CI. Its in-process pin is `test_decision_overrule.py` (the owed
+module carries no smoke mark and runs in the full tier. Its in-process pin is `test_decision_overrule.py` (the owed
 citations' order, the citation reader, and the migrator), whose builders this
 module imports.
 """

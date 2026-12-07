@@ -5,10 +5,9 @@ headless session in a job object and reads the job's basic accounting to
 know when its tree has ended. The same prototypes and the same accounting
 structure serve every other job caller, so they live here once instead of
 in each caller. What stays in `agent_session` is the kill itself: the
-process-id list, the containment, the terminate and the survivor wait. The
-smoke budget step (`scripts/check_smoke_budget.py`) meters its tier through
-the same accounting: it creates and joins an unnamed job, then reads the
-CPU seconds the job's processes used.
+process-id list, the containment, the terminate and the survivor wait. A
+caller that meters a run's CPU uses the same accounting: it creates and joins
+an unnamed job, then reads the CPU seconds the job's processes used.
 WHAT IT TOUCHES. kernel32 and ntdll are loaded only when `win32()` is
 called, so the module imports cleanly on POSIX, where nothing calls it.
 Stdlib only (`ctypes`, `functools`), and no sibling import.

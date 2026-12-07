@@ -13,7 +13,7 @@ IF-144's notes give. The traceability check labels three of its classes by
 the flags that promote them; their table is here too, with the check that
 each is a class the design row names and the rule's in-process pin. The
 driven half, every case run as the harness runs the checker, is
-`test_checker_census_driven.py` (slow tier), which imports the tables from
+`test_checker_census_driven.py` (full tier), which imports the tables from
 here.
 
 Implements: TC-613

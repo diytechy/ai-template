@@ -6,7 +6,7 @@ be stated in a fixture: the claim that three rungs are repo-global is a claim
 about `spine_stage` and is driven on a real bootstrapped scaffold, and the tier
 signal's whole subject is a delta between two committed git trees.
 
-FILED IN `conftest.SLOW_MODULES` by the declared criterion — every test here
+LEFT UNMARKED, in the full tier, by the declared criterion — every test here
 either takes the `scaffold` fixture (a full bootstrap) or builds and commits a
 real git repo, the same class as `test_derive_stage` and `test_phase_rule`. The
 split is by COST, not by importance: WI-497's two demanded regressions and the

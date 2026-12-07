@@ -16,7 +16,7 @@ its text to the shape the planners and critics rely on:
     scaffold layout `bootstrap.py --help` prints names it.
 
 The scaffold run that sees the seeded destination is in test_bootstrap.py,
-which is in the slow tier.
+which is in the full tier.
 """
 
 import re

@@ -9,7 +9,7 @@ such case whose declared inputs no longer hash to that digest, whose result
 expired, or which has no result, is due, and gets exactly one open re-judge
 work item. The check hashes files; it runs no model.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case builds and
+Unmarked, so in the full tier: every case builds and
 commits a real git repository, because the decision reads the inputs at a
 revision, and the release half drives the intake mint's bookkeeping commit.
 

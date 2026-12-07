@@ -5,8 +5,8 @@ entry heading anchored at its own trunk base. Most cases drive the pure
 verdict with no git; a few build a small temp repo whose stub `bootstrap.py`
 carries the inventory, because the check classifies each side with that
 side's own inventory code. Those few live in `test_check_resync_git.py`
-(WI-1039), in `tests/conftest.py` `SLOW_MODULES`, which imports the repo
-builder below; the pure cases here are the check's in-process pin.
+(WI-1039), in the full tier, which imports the repo builder below; the pure
+cases here are the check's in-process pin.
 """
 
 import importlib.util

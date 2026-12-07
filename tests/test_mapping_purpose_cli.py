@@ -7,7 +7,7 @@ adopter's `stack.ini` would — a real interpreter subprocess — so a regressio
 that unwired the CLI mode is caught end-to-end: were the checker left defined but
 reachable only from the test suite, adding an inventory defect or omitting a
 shipped source from the manifest would produce no SR-163 report or gate, and
-these assertions would fail. Kept SEPARATE and re-tiered into conftest.SLOW_MODULES for
+these assertions would fail. Kept SEPARATE and left unmarked for
 the same reason test_check_complexity_cli.py is: each case pays interpreter
 startup, so it is the subprocess-dominated class the per-commit checks drop and the
 slice/phase-close + CI run exercises in full.

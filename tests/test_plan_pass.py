@@ -5,7 +5,7 @@ grammar (`kitlib.plan_pass`), the plan's typed `DELTA:` line, the planner's
 brief (`review_brief.py plan`) rendered strictly in both modes over a
 temporary spec, and the shipped template's delta question. The git-driven
 arms of the gate and the filing step are in `test_plan_gate.py` and
-`test_plan_filing.py`, in `tests/conftest.py`'s `SLOW_MODULES`.
+`test_plan_filing.py`, in the full tier.
 """
 
 import re

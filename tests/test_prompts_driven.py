@@ -2,8 +2,8 @@
 
 Split out of `test_prompts.py`, whose slot-filling, preflight and catalogue
 cases run in-process and stay in the per-commit smoke tier. This case runs a
-full `bootstrap.py` subprocess, so it is registered in `tests/conftest.py`'s
-`SLOW_MODULES` and runs at slice/phase close and in CI.
+full `bootstrap.py` subprocess, so it carries no smoke mark and runs in the
+full tier.
 """
 
 from conftest import SCRIPTS, load_script, run_py

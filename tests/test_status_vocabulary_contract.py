@@ -241,8 +241,8 @@ def test_no_surface_names_the_retired_approval_column_as_current():
 
     Scanned in ONE test over all surfaces rather than parametrized per file:
     the whole scan costs a few milliseconds, the failure names every offending
-    file:line anyway, and the per-commit smoke tier is a membership budget that
-    thirteen ids would spend for no signal."""
+    file:line anyway, and the per-commit smoke tier was a membership budget that
+    thirteen ids would have spent for no signal."""
     hits = []
     for path in _existing(COLUMN_SCAN_SURFACES):
         for n, line in enumerate(_text(path).splitlines(), 1):

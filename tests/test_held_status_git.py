@@ -19,8 +19,8 @@ with its recorded copy, and a claimed lane. The dial holds every rung
 Two cases are characterizations of what the old rules already got right,
 each naming the wrong rule it would catch.
 
-Real git and the merge slot end to end, so this module is registered slow
-(`tests/conftest.py` SLOW_MODULES); the pure halves are
+Real git and the merge slot end to end, so this module runs in the full
+tier; the pure halves are
 `tests/test_held_status.py`'s.
 """
 

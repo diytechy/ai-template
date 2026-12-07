@@ -8,7 +8,7 @@ crossing `call` row's form reads `request: ...; answer: ...` and names no name
 the declared source defines written as code (LLR-584). Under the checkout's
 interfaces-check opt-out none of them reports. The real-repository cases of
 the hand-over live in
-`test_contract_handover_git.py` (slow tier); this module is their in-process
+`test_contract_handover_git.py` (full tier); this module is their in-process
 pin.
 """
 

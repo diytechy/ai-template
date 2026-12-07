@@ -14032,14 +14032,17 @@ There is no `"slow"` alias: a callback still answering `"slow"` makes every
 accepted `Full` case an advisory (never an error). The kit's own meta-repo now
 tiers its tests with the same opt-in `smoke` marks the shipped `pytest.ini`
 declares, so that file's header comment no longer describes an inverse
-pairing with it; its markers and options are unchanged.
+pairing with it; its markers and options are unchanged. The meta-repo's smoke
+budget step retired with that change, so `scripts/kitlib/winjob.py`'s module
+docstring no longer names it (docstring only; its functions are unchanged).
 
 **What to do.** If you bind `tier_findings` to your harness (nothing the kit
 ships calls it), make your `tier_of` answer `"full"` where it answered
 `"slow"`. Otherwise nothing beyond the overwrite.
 
-**Kit-owned files — overwrite:** `scripts/kitlib/spine.py`, `pytest.ini` (a
-comment-only change: merge it into yours, or leave yours as it is).
+**Kit-owned files — overwrite:** `scripts/kitlib/spine.py`,
+`scripts/kitlib/winjob.py`, `pytest.ini` (a comment-only change: merge it into
+yours, or leave yours as it is).
 
 **Project-owned files — edit:** none.
 

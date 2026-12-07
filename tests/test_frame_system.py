@@ -7,9 +7,9 @@ checker-level contract: a value outside the pair joins the frame class that
 fails `--strict`, a missing value is an advisory that never moves the exit code,
 and a project with no crossing (or no frame at all) hears nothing.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case bootstraps a
-scaffold and runs the checker as a subprocess. The pure rules are in
-`tests/test_frame_rules.py`, in the per-commit tier.
+Unmarked, so in the full tier: every case bootstraps a scaffold and runs the
+checker as a subprocess. The pure rules are in `tests/test_frame_rules.py`,
+in the smoke tier.
 
 Implements: TC-212
 """

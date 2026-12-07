@@ -2,7 +2,7 @@
 hook's step judges the index against its parents, the merge slot's rider each
 lane commit against its own, each reading the judged tree's universe (the files
 under its source root, the names its Python sources define, the inventory's
-boundary class) and failing closed on every git read. Slow tier: every case
+boundary class) and failing closed on every git read. Full tier: every case
 builds and commits a repository; the in-process pin is
 `test_no_code_row_text.py`.
 """

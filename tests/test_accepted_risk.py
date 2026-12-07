@@ -13,7 +13,7 @@ from commit ancestry, never from the timestamp the record carries.
 
 Driven on real git repositories, with the acceptance act performed the way the
 kit performs one (`baseline_snapshot.copy_live`, then a commit), so the
-module is registered in `tests/conftest.py`'s `SLOW_MODULES`. The pure state
+module carries no smoke mark and runs in the full tier. The pure state
 rule is `assumption_rules.accepted_risk_state`; the act is read from history by
 `baseline_snapshot.risk_acceptance_act`.
 

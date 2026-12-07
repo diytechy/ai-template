@@ -5,7 +5,7 @@ round unattended through the real agent_loop entry — two planner sessions, the
 real plan_coverage subprocess, one cross-critique each, the position-swapped
 arbiter pair — with a fake agent CLI standing in for the model sessions, and
 never enters the direct BUILD path. Heavy-integration class (subprocess
-sessions), so the module rides SLOW_MODULES like the other end-to-end tests.
+sessions), so the module runs in the full tier like the other end-to-end tests.
 
 Relocated at concurrency-restructure Phase 5 from test_agent_loop_dualplan.py:
 the `--dual-plan` flag path is native agent_loop/plan_runner code and survives

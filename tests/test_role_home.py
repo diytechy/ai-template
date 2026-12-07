@@ -11,7 +11,7 @@ citation the row's side does not name are strict findings (LLR-586). Over
 keeps naming it, and a cited endpoint the row does not name, are refused
 (`role_home.judge_roles`, LLR-587). A local endpoint no file has taken is a
 warning (LLR-588). The real-repository cases of the hand-over live in
-`test_role_handover_git.py` (slow tier); this module is their in-process pin.
+`test_role_handover_git.py` (full tier); this module is their in-process pin.
 """
 
 import sys

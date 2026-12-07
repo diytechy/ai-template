@@ -22,7 +22,7 @@ refuse with the reason. Whether an entry says enough stays with review.
 Usage:
   python scripts/check_resync.py [--root <repo>]
 
-Stdlib-only, cross-platform (a meta-repo dev tool, like check_smoke_budget.py).
+Stdlib-only, cross-platform (a meta-repo dev tool, like scripts/dev-setup).
 """
 
 import argparse

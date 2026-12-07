@@ -10,7 +10,7 @@ change to those inputs makes the result stale without a clock. And a record
 that reached the repository without the writer is judged when found: the
 checker fails `--strict` naming the file.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case drives the
+Unmarked, so in the full tier: every case drives the
 writer or the checker as a subprocess over a bootstrapped scaffold. The
 record's own format is pinned in memory in `tests/test_observation_record.py`.
 

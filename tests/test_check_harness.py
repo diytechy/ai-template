@@ -722,9 +722,9 @@ def test_list_tags_process_and_product_layers(scaffold):
 # the index, and the committed tree failed the very gate that guarded it.
 #
 # HERE rather than beside the census, which is the more natural home: these
-# cases build real git repos, and that module is in the SMOKE tier, whose
-# membership budget (docs/stack.ini [smoke-budget]) is a shared dial this lane
-# did not own. They run at slice close and in CI with the rest of this module.
+# cases build real git repos, and that module was then in the SMOKE tier,
+# whose membership was a shared dial this lane did not own. They run in the
+# full tier with the rest of this module.
 
 
 def _git(repo, *args):

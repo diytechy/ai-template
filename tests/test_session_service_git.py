@@ -5,8 +5,7 @@ Split verbatim out of `test_session_service.py` (WI-1039): the `record` cases
 here each build a claimed lane (a real git repository with a linked worktree,
 `conftest.claimed_lane`) so the log is committed, or not, as the lane decides,
 and one case parses every kit script's syntax tree once per retired name. They
-are in `tests/conftest.py` `SLOW_MODULES` and run at slice/phase close and in
-CI. Their in-process pin is `test_session_service.py` (`act` and `record` in
+carry no smoke mark and run in the full tier. Their in-process pin is `test_session_service.py` (`act` and `record` in
 memory with an injected runner, the usage record, the spool and the
 structural guards), whose runners and fixtures this module imports.
 

@@ -107,3 +107,133 @@ takes 1 positional argument but 2 were given`; `assert ['slow', 'canary'] ==
   4315) and `test_cpu_cap`: `1890 passed, 2 skipped, 7 warnings in 2473.49s`.
   The seven warnings are the evidence join's Full advisories: TC-024, TC-025,
   TC-035, TC-036, TC-055, TC-059, TC-091 (the plan's seven).
+
+**Breakage proofs** (after the commit, on its clean tree; `D:/rt1113/breakage.py
+c1`: each a one-line byte-exact replace, the one test run alone, the file
+restored, `git status` clean after each):
+
+```
+BREAK tests/conftest.py : 'return "smoke" if _marks_smoke_at(str(path), stamp) else "full"' -> '... else "smoke"'
+  RUN  tests/test_smoke_tier.py::test_unmarked_module_defaults_to_full_tier
+  GOT  1 failed in 0.40s | E           AssertionError: test_bootstrap
+BREAK tests/conftest.py : 'marks = value.elts if isinstance(value, (ast.List, ast.Tuple)) else [value]' -> 'marks = [value]'
+  RUN  tests/test_smoke_tier.py::test_smoke_mark_reader_handles_single_list_tuple_and_unmarked
+  GOT  1 failed in 0.32s | E           AssertionError: test_list
+BREAK tests/test_frame_rules.py : 'def test_crossing_systems_of_no_frame_is_empty():' -> '...(scaffold):'
+  RUN  tests/test_smoke_tier.py::test_every_smoke_marked_module_has_no_heavy_fixture
+  GOT  1 failed in 3.57s | E       AssertionError: ["test_frame_rules.py::test_crossing_systems_of_no_frame_is_empty takes ['scaffold']"]
+BREAK tests/test_bootstrap.py : 'import pytest' -> 'import pytest; SMOKE = pytest.mark.smoke'
+  RUN  tests/test_smoke_tier.py::test_smoke_marks_are_module_level_so_path_tiering_stays_exact
+  GOT  1 failed in 5.60s | E       AssertionError: ['test_bootstrap.py:11']
+BREAK tests/conftest.py : 'if item.nodeid in CANARY:' -> 'if item.add_marker("smoke") or item.nodeid in CANARY:'
+  RUN  tests/test_smoke_tier.py::test_collection_hook_adds_only_canary_never_a_tier_marker
+  GOT  1 failed in 0.37s | E       AssertionError: assert ['smoke', 'canary'] == ['canary']
+BREAK tests/test_frame_rules.py : 'pytestmark = pytest.mark.smoke' -> 'pytestmark = []'
+  RUN  tests/test_evidence_join.py::test_every_accepted_smoke_case_has_evidence_in_the_smoke_tier
+  GOT  1 failed, 7 warnings in 3.95s | E           Failed: 1 accepted Smoke test case(s) have no evidence in the smoke tier. ...
+BREAK project-trajectory/scripts/kitlib/spine.py : 'elif tier == "Full" and "full" not in tiers:' -> '... "slow" not in tiers:'
+  RUN  tests/test_evidence_join.py::test_a_full_case_with_slow_evidence_or_a_release_case_is_silent
+  GOT  1 failed in 0.48s | E       AssertionError: assert ([], ['TC-001...t_heavy.py)']) == ([], [])
+```
+
+(The first commit attempt stopped at the hook's format step: `ruff format`
+wanted the evidence join's failure message on one line. Reformatted, its
+module re-run, `16 passed, 7 warnings in 5.73s`, and committed with the hook
+passing.)
+
+## Commit 2: the retirements, TC-374 with its moved test, the twelve Full cases and TC-431, the comment cleanup
+
+**What changed.**
+
+- Deleted: `scripts/check_smoke_budget.py`, `tests/test_smoke_budget.py`,
+  `tests/test_check_smoke_budget.py`, `tests/test_smoke_budget_meter.py`.
+- `docs/stack.ini`: `[smoke-budget]` removed whole (1,012 lines, its stamp
+  history kept in git at `c1c09f8e3`); `[run] smoke` ends with `python -m
+  pytest -q -n auto -m smoke` in place of the budget step; `[run] audit` is
+  the ruled-cover report alone; both `desc` lines say so.
+- **`[step:smoke]` is kept, not deleted (a departure from the plan).** Its
+  command runs the tier directly (`{py} -m pytest -q -n auto -m smoke`) and
+  its paths drop the retired script. Reasons: the spec names the budget step
+  in `[run] smoke` for removal, not the harness's smoke step; the step is a
+  tier run, not budget bookkeeping; deleting it would make TC-304 (Accepted,
+  Smoke: "assert all four sensors cover their code, baseline, script and
+  config inputs") false, a row the plan did not list; and WI-1032's queued
+  spec still plans `[step:smoke]`'s TOML shape. `tests/test_step_path_trigger.py`'s
+  smoke sensor inputs are now `pytest.ini` and `tests/conftest.py`.
+- `.github/workflows/test.yml`: the smoke-budget job and the comment naming
+  it are gone. `tests/test_bootstrap.py` expects at least the test and gate
+  jobs.
+- The moved test: `test_a_joined_job_counts_an_exited_grandchild` moved
+  verbatim from the retired meter module to `tests/test_kitlib_winjob.py`
+  with the two strings it reads and its Windows-only mark. The meter module's
+  other three cases drove the retired step and retire with it.
+- Readers the plan named: `tests/test_ruled_open_item_cover.py` (the audit
+  case renamed, asserting the audit is the report alone),
+  `tests/test_stack_profile.py` (the budget's reader site, nine cells, gone;
+  the ruled-cell count 17 to 16, renamed), `tests/test_check_iterate.py`
+  (three lines: the synthetic helper name is `CANARY`, and the lints are
+  asserted to hold no pytest step), `scripts/check_resync.py`,
+  `project-trajectory/scripts/kitlib/winjob.py` (docstring, shipped: the
+  RESYNC entry names it), `project-trajectory/scripts/check_dupes_census.py`
+  (comments; not shipped), the root `conftest.py` (prose; the private job
+  mode stays, `tests/test_cpu_cap.py` pins it) and `tests/conftest.py` (one
+  comment).
+- **A reader the plan missed:** `tests/test_cpu_cap.py` collected
+  `tests/test_smoke_budget.py` as its repo-test probe; it now collects
+  `tests/test_smoke_tier.py`.
+- D8: the prose of 77 test modules no longer names the retired list (`D:/rt1113/d8_edits.py`,
+  80 byte-exact edits), plus four stale "slow tier"/"membership budget"
+  phrases.
+- Rows, text only, by `D:/rt1113/rows_commit2.py`; `trace.py
+  --regen-evidence` then rewrote TC-374's evidence (the moved test in, the
+  three retired out):
+  - **TC-374** (`method`, `expected`): the test names and `kernel32` scrubbed
+    to contract terms; the clause "excluding an outside process" cut, since
+    its one test drove the retired step's reading, which no code now takes;
+    the dangling `IF-302:` label (no such interface row exists) dropped.
+  - **The twelve Full cases** (`method`): TC-212, TC-230, TC-231, TC-234,
+    TC-238, TC-239, TC-243, TC-249, TC-250, TC-252, TC-254, TC-257. The
+    retired phrase "in a module registered as slow" (TC-257: "in modules")
+    is **cut, not reworded to "in the full tier"** as the plan proposed: no
+    test drives where a case's module is tiered (row rule 2), the tier cell
+    already says Full, and the registration's code is gone (row rule 3).
+    Inherited code names scrubbed (row rule 1): TC-238's two function names
+    (`accepted_risk_state`, `observation_evidence_findings`) become "the
+    observation rules' accepted-risk reading" and "that composition";
+    TC-254's backticked `needs` and its `docs/work` path become "needs line"
+    and "work-item tree".
+  - **TC-431** (`method`, `expected`), **a row the plan missed**: it read
+    "the smoke budget step in enforce mode follows it" and "the audit runs it
+    ahead of the budget step". With the step retired it says the audit's one
+    step runs the report alone; `docs/stack.ini's [run] audit line` became
+    "the declared audit action". D5's reason (a row would otherwise state
+    what no longer exists) applies to it unchanged, so it joins the sitting's
+    list, flagged for the coordinator.
+
+**Checks run before the commit.**
+
+- `trace.py --root . --regen-evidence`: `trace: evidence regenerated for TC-374`.
+- `trunk_step.py --root . --regen`: every view `ok`.
+- `trace.py --root . --strict`: exit 0; `check_trajectory.py --root . --strict`:
+  exit 0, `check_trajectory: clean (1116 work item(s), 993 done (89%), 37
+  cancelled, graph acyclic).`; `scripts/check_resync.py`: `check_resync: OK,
+  3 shipped path(s) changed; entry anchored at
+  c1c09f8e319abf4cdd3215e1dc4e98c8fea39af3`.
+- Whole-suite collection (syntax and import of every edited module):
+  `9485 tests collected in 14.72s`.
+- `run_menu.py iterate`: `iterate: WIDE - tests/conftest.py changed outside
+  a named helper`; `smoke tier | 3140 passed, 7 warnings in 54.03s`; `canary
+  set | 16 passed in 27.26s`; `iterate: passed in 82.4s wall.`
+- `run_menu.py smoke` (the new chain): exit 0, `3140 passed, 7 warnings in
+  49.99s`. `run_menu.py audit`: exit 0, `gen_open_items: ruled-item cover: 0
+  finding(s), warn-only`. `check.py --list`: `smoke [product] [>=DevStg-Tests]
+  ...python.exe -m pytest -q -n auto -m smoke`.
+- 51 modules at `-n 6`: the modules holding the tests tagged with every case
+  this commit touches (TC-212, 230, 231, 234, 238, 239, 243, 249, 250, 252,
+  254, 257, 374, 431, among them `test_verdict_record`,
+  `test_consolidate_close`, `test_integrate`, `test_intake`,
+  `test_done_when_blessing`, `test_agent_loop_review`, `test_bootstrap`), the
+  readers of the live `docs/stack.ini` and the workflow, the importers of
+  `kitlib/winjob.py`, `scripts/check_resync.py`, `check_dupes_census.py` and
+  the root conftest, and the whole-tree tests: `2345 passed, 4 skipped, 7
+  warnings in 2424.45s`.

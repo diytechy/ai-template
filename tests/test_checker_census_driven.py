@@ -4,8 +4,8 @@ The harness reads a checker's verdict from a process's exit code, so each case
 runs the checker as a subprocess on a fresh tree, with git discovery fenced at
 that tree (and no inherited git variable) so no enclosing repository lends it
 a history. The table, and the in-process checks that every shipped checker has
-a case, are `test_checker_census.py`'s. Registered in `tests/conftest.py`'s
-`SLOW_MODULES`: about seventy-five interpreter starts.
+a case, are `test_checker_census.py`'s. Unmarked, so in the full tier: about
+seventy-five interpreter starts.
 
 Implements: TC-613
 """

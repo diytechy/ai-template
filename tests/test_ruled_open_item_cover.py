@@ -5,7 +5,7 @@ for lives on only where something names the item. A `ruled` item is covered
 when a work item in an open or complete directory names it, when a later open
 item (one with a higher number) names it and is `pending`, or `ruled` and itself
 covered, or when its `follow_up` cell is set. `gen_open_items.py --ruled-cover` reports every other
-ruled item, warn-only, and `run.cmd audit` runs it ahead of the smoke budget.
+ruled item, warn-only, and `run.cmd audit` runs it.
 
 Every case here builds a temporary repository and reads it in-process.
 
@@ -313,11 +313,10 @@ def _audit_steps():
     return [step.strip() for step in cp["run"]["audit"].split("&&")]
 
 
-def test_the_audit_runs_the_report_before_the_budget_step():
+def test_the_audit_runs_the_ruled_cover_report():
     steps = _audit_steps()
     report = "python project-trajectory/scripts/gen_open_items.py --ruled-cover"
-    assert steps[0] == report, steps
-    assert "python scripts/check_smoke_budget.py --mode enforce" in steps[1:], steps
+    assert steps == [report], steps
     # The report's own line runs it with no other mode, so it exits 0 on a finding.
     assert shlex.split(steps[0])[2:] == ["--ruled-cover"]
 

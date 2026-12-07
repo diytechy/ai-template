@@ -300,11 +300,11 @@ def test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens(tmp_path
     """Implements: TC-727"""
     index = _index(
         {
-            "test_tier.py": "from conftest import SLOW_MODULES\n",
+            "test_tier.py": "from conftest import CANARY\n",
             "test_other.py": "from conftest import ROOT\n",
         }
     )
-    helper = STEP.Touched(frozenset({"SLOW_MODULES"}), frozenset(), False)
+    helper = STEP.Touched(frozenset({"CANARY"}), frozenset(), False)
     got = _select(tmp_path, ["tests/conftest.py"], index, change_of=lambda p: helper)
     assert list(got.files) == ["tests/test_tier.py"] and got.widen is None
     hook = STEP.Touched(
@@ -355,7 +355,7 @@ def test_this_repos_lints_are_its_declared_strict_lints():
     config = STEP.read_config(ROOT)
     lints = STEP.declared_lints(ROOT, config)
     assert lints[0] == "python project-trajectory/scripts/trace.py --strict"
-    assert all("check_smoke_budget" not in step for step in lints)
+    assert all("pytest" not in step for step in lints)
     # The four are the smoke checks' own lints, ahead of their tier step.
     smoke = kconfig.read_stack_ini(ROOT / "docs" / "stack.ini")
     chain = [s.strip() for s in smoke.get("run", "smoke").split("&&")]

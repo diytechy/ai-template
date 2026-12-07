@@ -1,8 +1,8 @@
 """check_trajectory's forward-only status rule over this repository itself.
 
 Split verbatim from `tests/test_trajectory.py`, whose cases drive
-`check_trajectory.py` as a subprocess and which is registered in
-`tests/conftest.py`'s `SLOW_MODULES`. This one calls the rule in-process over
+`check_trajectory.py` as a subprocess and which runs in the full tier. This
+one calls the rule in-process over
 the live work-item folder and `docs/status.md`, so it keeps TC-075's in-memory
 clause in the per-commit smoke tier, where a closed id left in the status file
 is seen at the commit that leaves it.

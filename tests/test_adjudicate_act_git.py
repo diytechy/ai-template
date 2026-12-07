@@ -5,8 +5,8 @@ Split verbatim out of `test_adjudicate_act.py` (WI-1039): every case here
 builds a real git repository and commits a verdict, its binding, the
 registries and their recorded copies, because the derivation reads them at a
 revision (`scripts/adjudicate_act.py`). That made the module the heaviest the
-per-commit smoke tier carried, so these cases are in `tests/conftest.py`
-`SLOW_MODULES` and run at slice/phase close and in CI. Their in-process pin
+per-commit smoke tier carried, so these cases carry no smoke mark and run
+in the full tier. Their in-process pin
 is `test_adjudicate_act.py` (the bless-mark reader, the act arm against the
 held-rung policy, and the parent-first wait's one predicate), whose fixture
 builders and verdict texts this module imports.

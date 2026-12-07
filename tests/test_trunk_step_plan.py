@@ -4,8 +4,8 @@ A tree that carries none of the generated surfaces makes `regen` walk its whole
 step table, print a skip notice per family and run no generator at all, so the
 declared order and the skip notice are observable with no git repository and no
 subprocess. These two cases were split out of `test_trunk_step.py`, whose other
-cases need a real git history or a real generator run and are registered in
-`tests/conftest.py`'s `SLOW_MODULES`; they keep the trunk step's step table in
+cases need a real git history or a real generator run and run in the full
+tier; they keep the trunk step's step table in
 the per-commit smoke tier.
 
 Both arms read `REGEN_STEPS` WHOLE rather than a hand-written sample of names.

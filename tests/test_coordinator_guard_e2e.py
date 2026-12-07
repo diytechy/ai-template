@@ -1,7 +1,7 @@
 """The coordinator context guard (WI-822) through real processes: the claim
 refused on the CLI and through a wrapper, the hook CLI, the two relaunch
 launchers with `claude` stubbed, and the close-out's git operations passing
-while drain mode is latched. Subprocess-heavy, so in conftest SLOW_MODULES;
+while drain mode is latched. Subprocess-heavy, so in the full tier;
 the in-process cases are test_coordinator_guard.py.
 """
 

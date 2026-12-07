@@ -12,7 +12,7 @@ write it. A dial value outside its alphabet is refused as configuration BEFORE
 any record is read, so a typo is never reported as a missing record; a padded
 or mixed-case value reads as its trimmed, lowercased word.
 
-Registered in `SLOW_MODULES`: every case claims and closes a lane in a real
+Unmarked, so in the full tier: every case claims and closes a lane in a real
 repository.
 """
 

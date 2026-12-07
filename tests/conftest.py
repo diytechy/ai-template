@@ -410,8 +410,8 @@ def skip_below_floor(what):
 # coverage floor, an orphan glob, a ratchet baseline) to make a step pass instead of
 # fixing what it measures.
 #
-# The declaration lives here rather than in docs/stack.ini (where [smoke-budget]
-# sits) because only this suite reads it: stack.ini is what the KIT SCRIPTS
+# The declaration lives here rather than in docs/stack.ini (where the tier
+# selectors sit) because only this suite reads it: stack.ini is what the KIT SCRIPTS
 # parse, and tests/ is not shipped downstream.
 
 EnvGate = collections.namedtuple("EnvGate", "name required probe cost remedy")

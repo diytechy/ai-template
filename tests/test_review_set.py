@@ -6,8 +6,8 @@ base with the declared trunk, the declared roots, the three registries and the
 tag reader. The answer is the set or exactly one named refusal, and it never
 widens to the whole checks. The pure walk is in `tests/test_review_set_walk.py`.
 
-Every case builds a real repository and lane, so this module is filed in
-`tests/conftest.py`'s `SLOW_MODULES`.
+Every case builds a real repository and lane, so this module runs in the
+full tier.
 """
 
 import pytest

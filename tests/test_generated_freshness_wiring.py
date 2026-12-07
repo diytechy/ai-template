@@ -23,8 +23,7 @@ Two rules live here, and the second is the one that matters most:
 
 The census is in test_generated_freshness_census.py, in the per-commit smoke
 tier; this module keeps the tables it reads and the non-vacuity half, which
-runs `check.py` as a subprocess and is registered in `tests/conftest.py`'s
-`SLOW_MODULES`.
+runs `check.py` as a subprocess and runs in the full tier.
 """
 
 import configparser
@@ -290,5 +289,5 @@ def test_skills_sync_cannot_see_index_staleness(tmp_path):
 # check.py `_generated_census`) and asks what these freshness gates cannot — is
 # the artifact on disk the one about to be committed? Its four cases live in
 # tests/test_check_harness.py, with check.py's other step tests: they build real
-# git repos, and this module is in the SMOKE tier, whose membership budget
-# (docs/stack.ini [smoke-budget]) is a shared dial this lane did not own.
+# git repos, and this module was then in the SMOKE tier, whose membership was
+# a shared dial this lane did not own.

@@ -9,7 +9,7 @@ stakeholder fails `--strict` naming the row, a stakeholder status outside the
 spine's vocabulary fails the always-on integrity floor, a need naming nobody is
 one advisory, and the stakeholder rows never leak into the need universe.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case bootstraps a
+Unmarked, so in the full tier: every case bootstraps a
 scaffold and runs the checker as a subprocess.
 
 Implements: TC-215

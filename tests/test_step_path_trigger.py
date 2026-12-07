@@ -173,9 +173,8 @@ def test_repo_sensors_include_their_inputs():
             "project-trajectory/scripts/check_readability.py",
         ],
         "smoke": [
-            "scripts/check_smoke_budget.py",
+            "pytest.ini",
             "tests/conftest.py",
-            "tests/test_smoke_budget.py",
         ],
     }
     for name, inputs in own.items():

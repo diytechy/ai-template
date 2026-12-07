@@ -21,9 +21,8 @@ Also pinned here: the vocabulary duplicated across `spine_rules.py` and
 `check.py` under the F5 no-shared-module rule, which nothing else compares.
 
 The acceptance cases that run `check_vocab.py` as a process live in
-`test_stage_ladder_driven.py` (WI-1039), in `tests/conftest.py`
-`SLOW_MODULES`; the in-process cases here are the family's pin in the smoke
-tier.
+`test_stage_ladder_driven.py` (WI-1039), in the full tier; the in-process
+cases here are the family's pin in the smoke tier.
 
 check_vocab: allow-file — this module's subject is the retired vocabulary, so
 it names the tags it bans. (Until WI-1039 the marker rode in the fixture text

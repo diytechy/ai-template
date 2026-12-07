@@ -2,8 +2,8 @@
 the deferral declarations.
 
 Split out of `test_gen_open_items.py`, verbatim. That module drives the
-generator as a subprocess over git-committed fixtures and is registered in
-`tests/conftest.py`'s `SLOW_MODULES`; every case here calls the generator's own
+generator as a subprocess over git-committed fixtures and runs in the full
+tier; every case here calls the generator's own
 functions, over strings or a `tmp_path` tree with no git and no subprocess, so
 the open-items view keeps a test in the per-commit smoke tier.
 """

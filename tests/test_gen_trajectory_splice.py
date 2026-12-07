@@ -1,7 +1,7 @@
 """gen_trajectory.py's two panel splices, called in-process.
 
 Every other dashboard test runs the generator over a temp project as a
-subprocess and is registered in `tests/conftest.py`'s `SLOW_MODULES`. The two
+subprocess and runs in the full tier. The two
 splices that place the authored Runtime flows and the derived System-context
 view into the How-SW panel are pure string functions, pinned here so the
 dashboard generator keeps a test in the per-commit smoke tier. Each refuses a

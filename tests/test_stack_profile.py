@@ -590,15 +590,6 @@ def _write_class(ini, cls, site):
     ini.write_bytes(data)
 
 
-def _smoke_budget_module():
-    spec = importlib.util.spec_from_file_location(
-        "check_smoke_budget_under_test", ROOT / "scripts" / "check_smoke_budget.py"
-    )
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def _tests_for(docs):
     """`trace._cmd_tests_for` over a one-row spine whose case names a test
     under `tests/` and one under `spec/`: the printed path is the test root."""
@@ -900,25 +891,6 @@ def _sites():
             },
             "ruled": {"directory": (_value(None), _Q2)},
         },
-        {
-            "name": "check_smoke_budget._profile",
-            "call": _smoke_budget_limits,
-            "valid": _SMOKE_LIMITS,
-            "upper": _SMOKE_LIMITS_UPPER,
-            "twin": _SMOKE_LIMITS + "CPU-SECONDS = 950\n",
-            "today": {
-                "absent": _RAISES,
-                "empty": _RAISES,
-                "valid": _value(_SMOKE_LIMITS_VALUE),
-                "bom": _value(_SMOKE_LIMITS_VALUE),
-                "stray": _RAISES,
-                "parse": _RAISES,
-                "upper": _value(_SMOKE_LIMITS_VALUE),
-                "twin": _RAISES,
-                "directory": _RAISES,
-            },
-            "ruled": {"stray": (_value(_SMOKE_LIMITS_VALUE), _Q1)},
-        },
     ]
 
 
@@ -926,21 +898,6 @@ def _kit_evidence():
     from kitlib import evidence
 
     return evidence
-
-
-_SMOKE_LIMITS = (
-    "[smoke-budget]\ncpu-seconds = 900\nwall-seconds = 600\nmax-tests = 3000\n"
-)
-_SMOKE_LIMITS_UPPER = (
-    "[smoke-budget]\nCPU-SECONDS = 900\nWALL-SECONDS = 600\nMAX-TESTS = 3000\n"
-)
-_SMOKE_LIMITS_VALUE = (900.0, 600.0, 3000)
-
-
-def _smoke_budget_limits(root, ini, monkeypatch):
-    budget = _smoke_budget_module()
-    monkeypatch.setattr(budget, "STACK_INI", ini)
-    return tuple(budget.declared_limits(budget._profile()))
 
 
 def _cells():
@@ -962,11 +919,12 @@ def test_each_stack_ini_reader_keeps_its_outcome(site, cls, tmp_path, monkeypatc
     assert got == want
 
 
-def test_the_ruled_read_changes_move_exactly_seventeen_cells():
-    # Seventeen cells moved under Q1 and Q2, every site states all nine
-    # classes, and no cell is an expected failure any more.
+def test_the_ruled_read_changes_move_exactly_sixteen_cells():
+    # Seventeen cells moved under Q1 and Q2; the smoke budget's reader, which
+    # held one of them, retired with its section (WI-1113). Every site states
+    # all nine classes, and no cell is an expected failure any more.
     ruled = [(s["name"], c) for s in _sites() for c in s["ruled"]]
-    assert len(ruled) == 17, ruled
+    assert len(ruled) == 16, ruled
     assert all(set(s["today"]) == set(_CLASSES) for s in _sites())
     assert not [p for p in _cells() if p.marks], "a cell is still marked"
 

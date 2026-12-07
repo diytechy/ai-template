@@ -3,7 +3,7 @@ hook's step judges the index against its parents, the merge slot's rider each
 lane commit against its own, and both read two git trees through the contract
 grammar (`contract_home.handover_lines`). The generated cell's command and the
 stale report are driven here too (LLR-582), since both need a repository on
-disk. Slow tier: every case builds and commits a repository; the in-process
+disk. Full tier: every case builds and commits a repository; the in-process
 pin is `test_contract_home.py`.
 """
 

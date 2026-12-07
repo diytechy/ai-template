@@ -8,7 +8,7 @@ through `check.py --run-steps`), a squash landing on trunk, and the merge
 slot's walk of each lane commit (`plan_gate.landing_refusal`). The plan, its
 critique and the pass record are written through the filing step
 (`review_brief.py plan-file`), in the two-commit order the gate requires.
-They spawn git, so this module is in `tests/conftest.py`'s `SLOW_MODULES`;
+They spawn git, so this module runs in the full tier;
 the in-process pin is `test_plan_pass.py`.
 """
 

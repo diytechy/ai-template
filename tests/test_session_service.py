@@ -8,7 +8,7 @@ describes (`tests/golden/sessions/`; all three are LIVE: the claude one
 recorded 2026-09-28, the codex and opencode ones 2026-09-30, WI-541).
 The cases that record on a claimed lane (a real git repository) and the
 retired paths' whole-kit walk live in `test_session_service_git.py`
-(WI-1039), in `tests/conftest.py` `SLOW_MODULES`; this module is the
+(WI-1039), in the full tier; this module is the
 family's in-process pin in the smoke tier.
 
 Implements: TC-264, TC-265

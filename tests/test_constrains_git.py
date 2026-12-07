@@ -3,8 +3,8 @@
 
 Split verbatim out of `test_constrains.py` (WI-1039): both cases here build a
 git repository committed three times and walk the routed-amendment ranges
-between its commits, so the module is in `tests/conftest.py` `SLOW_MODULES`
-and runs at slice/phase close and in CI. Their in-process pin is
+between its commits, so the module carries no smoke mark and runs in the
+full tier. Their in-process pin is
 `test_constrains.py` (the cell's grammar, coverage and traced class, through
 `trace.main` over synthetic registries), whose repository builder this module
 imports.

@@ -1,8 +1,8 @@
 """check_figures.py's marker judgement, called in-process.
 
 `test_check_figures.py` drives the checker as a subprocess over temp repos
-(every case pays interpreter startup) and is registered in
-`tests/conftest.py`'s `SLOW_MODULES`. The judgement those runs rest on is two
+(every case pays interpreter startup) and runs in the full tier. The
+judgement those runs rest on is two
 pure functions over one line of text, pinned here so the declared-figure
 convention keeps a test in the per-commit smoke tier.
 """

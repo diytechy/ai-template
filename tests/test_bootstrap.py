@@ -371,7 +371,7 @@ def test_meta_ci_runs_on_every_branch_push_exactly_once():
     )
 
     jobs = re.findall(r"^  ([A-Za-z][\w-]*):$", jobs_block, flags=re.MULTILINE)
-    assert len(jobs) >= 3, "expected at least test/smoke-budget/gate, got " + repr(jobs)
+    assert len(jobs) >= 2, "expected at least test/gate, got " + repr(jobs)
     assert jobs_block.count(_FORK_ONLY_PR_GUARD) == len(jobs), (
         "every job must carry the fork-only pull_request guard, or a same-repo "
         "PR double-runs the whole matrix (the two events carry different "

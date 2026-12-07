@@ -8,7 +8,7 @@ That is deliberate and narrower than what it replaces: `[step:dupes]` GATED on
 an unbounded population and 93% of its findings were accepted idioms, so the
 operator tore it down (D-7, 2026-08-10) and ruled F5 duplication UNBOUNDED. OI-58
 (2026-08-22) re-arms the MEASUREMENT, not the gate — a burn-down number beside
-the module-size and smoke-budget ratchets, never a new floor. Do not add
+the module-size ratchet, never a new floor. Do not add
 `--strict` teeth here without bringing that case to the operator, per D-7.
 
 Measures duplicated FUNCTION BODIES over `project-trajectory/scripts/**/*.py`
@@ -21,9 +21,9 @@ two callers (this script's `main`, and any future caller) share instead of
 each re-deriving the AST walk.
 
 Baseline lives in `docs/stack.ini` `[dupes-census]`, hand-maintained like the
-module-size ratchet and the smoke-budget ceiling: DOWNWARD-ONLY by convention
-(a reviewed re-stamp, reason in the log), never a mechanized rewrite — the
-baseline six lines up have narrative for the same reason those two do.
+module-size ratchet: DOWNWARD-ONLY by convention (a reviewed re-stamp, reason
+in the log), never a mechanized rewrite — the baseline six lines up have
+narrative for the same reason that ratchet does.
 
     [step:dupes-census]
     command = {py} project-trajectory/scripts/check_dupes_census.py --root .

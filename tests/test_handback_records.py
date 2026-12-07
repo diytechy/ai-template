@@ -2,7 +2,7 @@
 terminal close's spec rewrite.
 
 `test_handback.py` drives the close and the quarantine through real git lanes
-and is registered in `tests/conftest.py`'s `SLOW_MODULES`. The functions here
+and runs in the full tier. The functions here
 take strings and return strings, so they are pinned in the per-commit smoke
 tier: the record reader was moved out of that module verbatim, and the close
 text rewrite is exercised directly.

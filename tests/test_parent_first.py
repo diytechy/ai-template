@@ -8,7 +8,7 @@ parent LLR and a TC's `Verifies` to SRs and LLRs. `parent_first_line` words
 each entry once. The commit judgement
 (`landing_rules.parent_first_lines`) reads a tree against its parents; its
 arms that need a git failure are driven here with the git reads replaced, and
-the real-repository cases live in `test_parent_first_git.py` (slow tier), whose
+the real-repository cases live in `test_parent_first_git.py` (full tier), whose
 in-process pin this module is. The wiring pins (the lane-commit rider, the
 pre-commit step) close the module.
 

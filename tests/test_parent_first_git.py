@@ -11,8 +11,8 @@ step's. Each registry is read at each tree: a registry absent on the parent
 side counts every row as moved, one the parent cannot parse counts every
 status as moved, and a commit that touches no registry is not read.
 
-Real git throughout, so this module is in `tests/conftest.py`
-`SLOW_MODULES`; its in-process pin is `test_parent_first.py`. Every test here
+Real git throughout, so this module runs in the full tier; its in-process
+pin is `test_parent_first.py`. Every test here
 is new behaviour: each drives the step or the slot, so before the step existed
 each failed on its exit-code assertion (the flag was unknown, so the exit was
 2) or on the lane merging.

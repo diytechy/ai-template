@@ -3,8 +3,8 @@ against the reservation records a git history commits.
 
 Split out of `test_id_watermark.py` so the rest of that suite, which calls the
 watermark rules in-process, stays in the per-commit smoke tier while these
-cases run at slice/phase close and in CI. The module is registered in
-`tests/conftest.py`'s `SLOW_MODULES`: the `bootstrap --force` case runs two
+cases run in the full tier. The module carries no smoke mark: the
+`bootstrap --force` case runs two
 full `bootstrap.py` subprocesses, and the reservation-record history cases
 (moved here in WI-1039) each commit a real git baseline, one a conflicted
 merge, before driving `trace.py --strict-integrity` in process. Their
