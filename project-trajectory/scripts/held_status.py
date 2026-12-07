@@ -52,6 +52,13 @@ the same diff against the same base; nothing ties the two reads together.
 """
 
 import functools
+import hashlib
+import json
+import os
+import tempfile
+import time
+import tomllib
+from pathlib import Path
 
 try:
     import acceptance_record
@@ -62,7 +69,6 @@ try:
     from kitlib import spine as _kitspine
 except ImportError:  # pragma: no cover - in-process fallback
     import sys
-    from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import acceptance_record
@@ -661,3 +667,288 @@ def marked_refusal(root, base, head, dial, paths=None):
         "acceptance lands from a lane only as a CLARITY re-acceptance bound to "
         "its judged text".format(dial, "; ".join(lines))
     )
+
+
+# --- THE KEPT JUDGEMENTS: the history check's per-commit answers (WI-1112) -----
+# The history check (`check_trajectory.loop_held_status_findings`) judges every
+# loop commit the checked-out history reaches. A commit's judgement, the dial
+# its own tree declares and the held lines of its moves against its first
+# parent, depends only on that commit, that parent and the code that judges
+# them, none of which a later run can change. So it is computed once and kept
+# in ONE untracked file in the repository's common git directory, which every
+# linked worktree shares (the operator's ruling, WI-1112 S3), keyed by the
+# commit, its first parent and a digest of the judging code.
+#
+# THE FILE CARRIES NO AUTHORITY. The advisory never moves the exit code, and
+# every state of the file reads as a fresh judgement would: absent, unreadable,
+# corrupt or partly written, an entry under another digest or another first
+# parent, a malformed entry, a write that fails or loses a race to another
+# writer. A kept answer is read only under its exact key, and only for a
+# commit the run's own history listing names, so a commit the history no
+# longer reaches is never reported. A hand-edited file is outside the promise.
+#
+# A JUDGEMENT THAT MET A FAILED GIT READ IS NEVER KEPT. A read git could not
+# answer reads today as an absent side (no move, or a spurious one); keeping
+# that would make a transient fault permanent. So a judgement runs under the
+# git layer's failed-read log, and is kept only when every failed read was an
+# answer: a parent the commit does not have, or a path its tree does not hold.
+# A tainted judgement is reported exactly as today and judged afresh next run.
+#
+# WHILE OBJECT REPLACEMENTS COULD APPLY, NOTHING IS KEPT (review round 1). A
+# replacement ref or a grafts file changes what a judgement reads without
+# changing its key, so a kept answer could hide what a fresh judgement would
+# report. One check a run: a ref under the replace namespace (git's own
+# `GIT_REPLACE_REF_BASE`, `refs/replace/` unset) or a grafts file (the common
+# directory's `info/grafts`, or any `GIT_GRAFT_FILE`) turns the file off for
+# the run, read and write, and every loop commit is judged afresh, as before
+# the file existed. `GIT_NO_REPLACE_OBJECTS` disables the refs for git, so
+# they are not looked for then; a grafts file still turns the file off. Each
+# variable is read from this process's environment, the one every git read
+# of the judgement inherits.
+#
+# THE DIGEST covers every kit module the judgement's import closure holds
+# (`JUDGING_SOURCES`, a hand list a test derives the closure against and
+# fails, naming the module, when one is missing), the kit version stamp and
+# the file's own layout version. Line endings are normalized, so one code on
+# two checkouts is one digest. Up to `HISTORY_CACHE_DIGESTS` digests are kept,
+# newest last, so worktrees on two versions of the judging code do not evict
+# each other on every run.
+HISTORY_CACHE_NAME = "kit-held-status-cache.json"
+HISTORY_CACHE_VERSION = 1
+HISTORY_CACHE_DIGESTS = 4
+POLICY_REL = "docs/process.toml"
+KIT_VERSION_REL = "docs/kit-version"
+JUDGING_SOURCES = (
+    "acceptance_record.py",
+    "held_status.py",
+    "kitlib/__init__.py",
+    "kitlib/authority.py",
+    "kitlib/config.py",
+    "kitlib/decisions.py",
+    "kitlib/done_when.py",
+    "kitlib/evidence.py",
+    "kitlib/git.py",
+    "kitlib/ladder.py",
+    "kitlib/observation.py",
+    "kitlib/registry.py",
+    "kitlib/sitting.py",
+    "kitlib/spine.py",
+    "kitlib/stage.py",
+    "kitlib/station.py",
+    "kitlib/verdict.py",
+    "record_rows.py",
+    "spine_carrier.py",
+)
+_HERE = Path(__file__).resolve().parent
+
+
+def commit_dial(root, rev):
+    """The dial `rev`'s OWN policy file declares, read pure: a missing file, a
+    missing dial or a legacy value is the most-held rung, and nothing prints -
+    one line per visited commit would bury the report it rides.
+
+    Implements: SR-210, LLR-249
+    """
+    text = _git(root, ["show", "{}:{}".format(rev, POLICY_REL)])
+    try:
+        policy = tomllib.loads(text) if text else {}
+    except tomllib.TOMLDecodeError:
+        policy = {}
+    return _kitauthority.dial_from_config(policy)
+
+
+def loop_commit_judgement(root, rev):
+    """`(dial, held lines)` of one loop commit: the dial its own tree declares,
+    and `held_status_lines` of its moves against its first parent.
+
+    Implements: SR-210, LLR-249
+    """
+    dial = commit_dial(root, rev)
+    return dial, held_status_lines(dial, committed_status_moves(root, rev))
+
+
+def history_cache_path(root):
+    """The kept judgements' file in the common git directory of `root`, or
+    None when git cannot name that directory (off git: nothing is kept)."""
+    common = (_git(root, ["rev-parse", "--git-common-dir"]) or "").strip()
+    if not common:
+        return None
+    return (Path(root) / common).resolve() / HISTORY_CACHE_NAME
+
+
+def _framed(label, data):
+    data = data.replace(b"\r\n", b"\n")
+    return "{}\0{}\0".format(label, len(data)).encode("utf-8") + data
+
+
+def judging_digest(root, scripts=_HERE):
+    """The digest of the code that judges a loop commit: every module of
+    `JUDGING_SOURCES` under `scripts`, the kit version stamp under `root`
+    (or its absence) and the file's layout version; None when a source cannot
+    be read, so nothing is read or kept."""
+    digest = hashlib.sha256("version={}\n".format(HISTORY_CACHE_VERSION).encode())
+    stamp = Path(root) / KIT_VERSION_REL
+    try:
+        for rel in sorted(JUDGING_SOURCES):
+            digest.update(_framed(rel, (Path(scripts) / rel).read_bytes()))
+        kit = stamp.read_bytes() if stamp.is_file() else b"(absent)"
+    except OSError:
+        return None
+    digest.update(_framed(KIT_VERSION_REL, kit))
+    return "sha256:" + digest.hexdigest()
+
+
+def _cache_digests(path):
+    """The file's `{digest: {key: entry}}` table, or `{}` for every state that
+    is not a readable file of this layout."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return {}
+    if not isinstance(data, dict) or data.get("version") != HISTORY_CACHE_VERSION:
+        return {}
+    digests = data.get("digests")
+    return digests if isinstance(digests, dict) else {}
+
+
+def _kept_entry(value):
+    """`(dial, held lines)` of one well-formed entry, else None."""
+    if not isinstance(value, dict):
+        return None
+    dial, held = value.get("dial"), value.get("held")
+    if not isinstance(dial, str) or not isinstance(held, list):
+        return None
+    if not all(isinstance(line, str) for line in held):
+        return None
+    return dial, list(held)
+
+
+def _kept(digests, digest):
+    """`{key: (dial, held lines)}` of the well-formed entries under `digest`."""
+    bucket = digests.get(digest)
+    if not isinstance(bucket, dict):
+        return {}
+    found = {key: _kept_entry(value) for key, value in bucket.items()}
+    return {key: entry for key, entry in found.items() if entry is not None}
+
+
+def _replace(tmp, path):
+    """Move `tmp` over `path` atomically, retrying a replace the platform
+    refuses for a moment (a reader holding the file on Windows)."""
+    for attempt in range(3):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 2:
+                raise
+            time.sleep(0.02 * (attempt + 1))
+
+
+def _keep(path, digest, fresh):
+    """Merge `fresh` (`{key: (dial, held lines)}`) under `digest` into the file
+    as it is NOW, through a unique temporary file in its directory and an
+    atomic replace, the newest `HISTORY_CACHE_DIGESTS` digests kept. Never
+    raises and leaves no temporary file: a write that fails keeps nothing,
+    and a write that loses a race costs the other writer a judgement."""
+    tmp = None
+    try:
+        digests = _cache_digests(path)
+        bucket = {
+            key: {"dial": dial, "held": held}
+            for key, (dial, held) in _kept(digests, digest).items()
+        }
+        bucket.update(
+            {key: {"dial": dial, "held": held} for key, (dial, held) in fresh.items()}
+        )
+        digests.pop(digest, None)
+        digests[digest] = bucket
+        kept = dict(list(digests.items())[-HISTORY_CACHE_DIGESTS:])
+        text = json.dumps(
+            {"version": HISTORY_CACHE_VERSION, "digests": kept}, separators=(",", ":")
+        )
+        handle, tmp = tempfile.mkstemp(
+            prefix="." + path.name + ".", suffix=".tmp", dir=path.parent
+        )
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as out:
+            out.write(text)
+        _replace(tmp, path)
+        tmp = None
+    except (OSError, ValueError):
+        pass
+    finally:
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
+def _answered(root, args, parent):
+    """Is a failed git read of a judgement an ANSWER rather than a failure: the
+    first-parent read of a commit with none (`parent` empty), or a blob read
+    of a path the named tree does not list?"""
+    if args[:3] == ["rev-parse", "--verify", "--quiet"] and args[-1].endswith("^1"):
+        return not parent
+    if len(args) == 2 and args[0] == "show" and ":" in args[1]:
+        rev, _colon, path = args[1].partition(":")
+        listed = (
+            _git(root, ["ls-tree", "--name-only", rev, "--", path]) if rev else None
+        )
+        return listed is not None and not listed.strip()
+    return False
+
+
+def _judged(root, rev, parent):
+    """`((dial, held lines), clean)`: the commit judged afresh, and whether
+    every git read the judgement made was answered."""
+    with _kitgit.failed_reads() as failed:
+        judged = loop_commit_judgement(root, rev)
+    return judged, all(_answered(root, args, parent) for args in failed)
+
+
+def _replacements_could_apply(root, common):
+    """Could an object replacement apply to the git reads of `root`, whose
+    common git directory is `common`: a grafts file, or, unless git is told
+    to ignore them, a ref under the replace namespace (also when git cannot
+    list it)?"""
+    if os.environ.get("GIT_GRAFT_FILE") is not None:
+        return True
+    if (common / "info" / "grafts").exists():
+        return True
+    if os.environ.get("GIT_NO_REPLACE_OBJECTS") is not None:
+        return False
+    base = os.environ.get("GIT_REPLACE_REF_BASE") or "refs/replace/"
+    listed = _git(root, ["for-each-ref", "--count=1", "--format=%(refname)", base])
+    return listed is None or bool(listed.strip())
+
+
+def kept_loop_judgements(root, commits):
+    """`[(dial, held lines)]`, one per `(commit, first parent)` of `commits`
+    (`""` for none), in order: each read from the kept judgements under its
+    exact commit, first parent and judging digest, else judged afresh
+    (`loop_commit_judgement`) and, when every read it made was answered,
+    kept. Every state of the file answers as a fresh judgement would, and
+    while an object replacement could apply nothing is read or kept.
+
+    Implements: SR-210, LLR-249
+    """
+    if not commits:
+        return []
+    path = history_cache_path(root)
+    if path is not None and _replacements_could_apply(root, path.parent):
+        path = None
+    digest = judging_digest(root) if path is not None else None
+    kept = _kept(_cache_digests(path), digest) if digest else {}
+    fresh, out = {}, []
+    for rev, parent in commits:
+        key = "{}:{}".format(rev, parent)
+        judged = kept.get(key)
+        if judged is None:
+            judged, clean = _judged(root, rev, parent)
+            if clean:
+                fresh[key] = judged
+        out.append(judged)
+    if fresh and digest:
+        _keep(path, digest, fresh)
+    return out

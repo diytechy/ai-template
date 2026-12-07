@@ -13875,6 +13875,44 @@ command's output, help text or exit code changed.
 
 **Project-owned files — edit:** none.
 
+### The trajectory check keeps each loop commit's held-status judgement in an untracked file under the git directory, and scans the architecture once per run [since 1148d0316]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** The trajectory check's history report (each loop commit
+that moved a status its own tree's dial holds, an advisory that never moves
+the exit code) used to judge every loop commit in the history on every run.
+It now keeps each commit's judgement, the dial and the held lines, in one
+untracked JSON file in the repository's common git directory,
+`<git-common-dir>/kit-held-status-cache.json`, which every linked worktree of
+the checkout shares. An answer is read back only under its exact commit,
+first parent and a digest of the judging code (every kit module the
+judgement's import closure holds, the `docs/kit-version` stamp and the file's
+layout version), so a re-sync that changes the judging code judges afresh. A
+judgement during which a git read failed is reported as before and never
+kept. The file carries no authority: an absent, unreadable, corrupt or partly
+written file, an entry under another digest, or a write that fails reads as a
+fresh judgement, with the same advisories and exit code; it is never tracked
+or shipped, and **it may be deleted at any time** (the next run rebuilds it).
+Off git, nothing is kept, and nothing is read or kept either while object
+replacements could apply (a ref under the replace namespace, `refs/replace/`
+or `GIT_REPLACE_REF_BASE`, unless `GIT_NO_REPLACE_OBJECTS` is set; or a grafts
+file): a checkout that uses `git replace` or grafts runs the check uncached,
+as before. Within one run of the check, the architecture
+inventory is now scanned once and shared by the rules that read it; a call
+outside a run scans afresh, as before. `scripts/kitlib/git.py` gains a
+failed-read log the judgement reads; no other answer of it changed.
+
+**What to do.** Nothing beyond the overwrite. The file appears under `.git/`
+on the next trajectory check; no configuration, registry or ignore entry is
+needed.
+
+**Kit-owned files — overwrite:** `scripts/check_trajectory.py`,
+`scripts/held_status.py`, `scripts/arch_inputs.py`,
+`scripts/trajectory_arch.py`, `scripts/kitlib/git.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
