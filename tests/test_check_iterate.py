@@ -604,6 +604,7 @@ def test_an_unmapped_behaviour_file_is_reported_and_does_not_fail(tmp_path, caps
     plan = _plan(repo, capsys)
     assert plan["unmapped"] == ["notes.cfg (no test names it)"]
     assert plan["canary"]  # a behaviour change still runs the canary set
+    assert plan["widen"] is None  # and an unmapped file never widens the run
     code, out = _run(repo, capsys)
     assert code == 0, out
     assert "UNMAPPED notes.cfg" in out
@@ -625,6 +626,49 @@ def test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why(
     # The smoke tier selects nothing in this project (pytest exits 5), and that
     # is a failing step, never a silent pass.
     assert code != 0
+
+
+FIXTURES = """import pathlib
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
+
+
+@pytest.fixture
+def sized():
+    return 1
+"""
+
+
+def test_a_named_fixture_selects_its_users_and_fixture_code_outside_one_widens(
+    tmp_path, capsys
+):
+    """Implements: TC-727"""
+    # Fixture code that parses: a change inside a fixture's definition, a named
+    # helper, selects the tests that name it, and a change to the fixture
+    # file's module-level code, outside every definition, widens and says why.
+    repo = _project(tmp_path)
+    fixtures = repo / "tests" / "conftest.py"
+    fixtures.write_text(FIXTURES, encoding="utf-8")
+    (repo / "tests" / "test_sized.py").write_text(
+        "def test_sized(sized):\n    assert sized == 1\n", encoding="utf-8"
+    )
+    fixture_commit(repo, "a fixture file")
+    inside = FIXTURES.replace("return 1", "return int('1')")
+    fixtures.write_text(inside, encoding="utf-8")
+    plan = _plan(repo, capsys)
+    assert plan["changed"] == ["tests/conftest.py"]
+    assert list(plan["focus"]) == ["tests/test_sized.py"] and plan["widen"] is None
+    outside = FIXTURES.replace("sys.path.insert(0, ", "sys.path.append(")
+    fixtures.write_text(outside, encoding="utf-8")
+    plan = _plan(repo, capsys)
+    why = "tests/conftest.py changed outside a named helper"
+    assert plan["widen"] == why and plan["focus"] == {}
+    assert [label for label, _argv in plan["runs"]] == ["smoke tier", "canary set"]
+    _code, out = _run(repo, capsys)
+    assert "WIDE - " + why in out
 
 
 # --- The canary list ----------------------------------------------------------
