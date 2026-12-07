@@ -23,7 +23,8 @@ the row rules (7), the tests run (8) and what is reported (9).
 
 - `6fdeb3972`: SR-252 and TC-727, the new test and the added assertion,
   TC-727's evidence regenerated from the tags, the generated views.
-- The commit after it: the build record and this close-out.
+- `6e464b084`: the build record and this close-out.
+- The commit after it: review round 1 (below).
 
 **Done-when 1: SR-252.** Each change, before -> after (every other clause
 kept):
@@ -142,6 +143,19 @@ disagree on a wide request over a change of records alone with no selector
 LLR-611 does not state what a change inside a named fixture helper runs,
 which TC-727 states (record section 9, items 1 and 2).
 
+The coordinator's rulings on the two reports (review round 1):
+
+1. LLR-611 is the row of the selection, which exists only on a stack with a
+   change selector, and LLR-612 owns the stack with none, so they do not
+   conflict. LLR-611 leaves unstated whether a wide request or a change of
+   records alone wins on a stack with a selector, and SR-252 is equally
+   silent, so they agree; and on a stack with no selector a wide request
+   over a change of records alone prints a widening line while running the
+   lints alone. Both are noted for a later row, not fixed: fixing LLR-611
+   would void its ACCEPT.
+2. TC-727's "the fixture helper selects its users" reads as within
+   LLR-611's "through a shared test helper": no change.
+
 **Done-when 4: no kit source, the checks, the rows for one sitting.**
 `git diff --stat 14036d681 HEAD -- project-trajectory/` is empty, and
 `.venv/Scripts/python.exe -I D:/rt1122/ast_same.py . 14036d681 HEAD
@@ -176,6 +190,46 @@ The smoke tier's membership: `4227/9580 tests collected`, under `max-tests =
 is scoped to a stack with a change selector, two further criteria changed
 from the audit, the rationale gained the widening rule's reason, and the
 existing unmapped test gained one assertion; each is argued in the record.
+
+**Review round 1** (over `14036d681..6e464b084`): Gemini Neon at low effort
+(`gemini-4-neon-low` via `agy`) APPROVE, no findings; OpenAI Sol at low
+effort (`gpt-6.1-sol` via `codex exec`) one MINOR: the new test's smoke
+selector matched no test in its fixture repository, so pytest exited 5, the
+run stopped before the canary step, and the discarded exit status left the
+claimed two-step run unverified. The coordinator ruled to adopt it, to give
+the fixture repository a passing smoke-marked test, assert the run's exit
+status and that the smoke step and then the canary step ran after the
+widening line, and to fix any existing widening test with the same gap.
+Fixed in the commit that records this paragraph ("WI-1122: review round 1:
+the fixture-code widening test asserts both steps ran"): a helper writes a
+passing smoke-marked test, and a second asserts the run passed and that,
+after the `WIDE` line, the smoke tier and then the canary set each reported
+`ok`. Two existing widening tests had the same gap and use both: the harness
+configuration test (its run asserted only a nonzero exit, the smoke tier
+selecting nothing; that check is kept, and a second run with the smoke test
+asserts both steps) and the unavailable comparison base test (its run
+asserted only that it was not a refusal). The other widening cases (the wide
+request, the hook, unreadable fixture code) are driven at the plan, with no
+run to verify; their runs are the same widened runs the three tests now
+execute. The strengthened assertion goes red under a one-line breakage of
+the iterate step that skips the canary step after the smoke step, the file
+restored and `git status --porcelain` unchanged (the round's own
+uncommitted test edit before and after):
+
+<!-- fig: cmd="python -I D:/rt1122/breakage.py . B3 (one byte-exact replace, three pytest nodes, restore)" rev="6e464b084 plus the round's test edit, 2026-12-07" -->
+- B3: `if code:` -> `if code or label == "smoke tier":`: the fixture-code
+  test, the harness test and the unavailable-base test each `assert ['smoke
+  tier'] == ['smoke tier', 'canary set']`, `1 failed in 4.15s`, `1 failed in
+  6.79s`, `1 failed in 3.38s`.
+
+The round's tests: the three strengthened tests `3 passed in 28.62s`;
+`tests/test_check_iterate.py` with the five whole-tree modules,
+`test_no_code_row_text` and `test_smoke_budget`: `150 passed, 1 skipped in
+66.79s (0:01:06)`; `run_menu.py iterate` on the round's test change: the
+four lints `ok`, `74 passed in 34.79s`, `iterate: passed in 35.4s wall.`
+TC-727's text is unchanged, and no test was added (the smoke tier's
+membership is unchanged).
+<!-- fig: derived="each figure's command and revision are in the build record's section 10 (docs/plans/WI-1122/record.md)" -->
 
 ## Context
 

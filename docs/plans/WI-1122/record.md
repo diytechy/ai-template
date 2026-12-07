@@ -14,7 +14,8 @@ read and not changed.
 | # | Commit | What changed |
 |---|---|---|
 | 1 | `6fdeb3972` | SR-252's `requirement`, `rationale` and `acceptance_criteria`; TC-727's `method`, `expected` and `evidence` (regenerated from the tags, `trace.py --root . --regen-evidence`); one new test and one added assertion in `tests/test_check_iterate.py`; the generated views (`trunk_step.py --root . --regen`). |
-| 2 | the commit after it | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 2 | `6e464b084` | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 3 | the commit after it | Review round 1 (section 10): the widening tests that run assert both steps ran; the coordinator's rulings recorded. |
 
 ## 2. The rows: the before and after text of each changed cell
 
@@ -296,6 +297,14 @@ the smoke tier were not run: the landing runs the one.
    order either. SR-252 states neither corner (its widening sentence is
    scoped to a stack with a selector). A ruling would amend LLR-611 or
    LLR-612 (voiding its ACCEPT), or the code.
+   **Ruled by the coordinator (review round 1):** LLR-611 is the row of the
+   selection, which exists only on a stack with a change selector, and
+   LLR-612 owns the stack with none, so they do not conflict. LLR-611
+   leaves unstated whether a wide request or a change of records alone wins
+   on a stack with a selector, and SR-252 is equally silent, so they agree;
+   on a stack with no selector a wide request over a change of records alone
+   prints a widening line while running the lints alone. Both are noted for
+   a later row, not fixed: fixing LLR-611 would void its ACCEPT.
 2. **LLR-611 does not state what a change inside a named fixture helper
    runs.** It widens on fixture code outside a named helper, and its
    selection routes name changed source modules, non-source files and the
@@ -306,6 +315,9 @@ the smoke tier were not run: the landing runs the one.
    coordinator reads that as TC-727 exceeding LLR-611, the fix is LLR-611's
    (voiding its ACCEPT) or TC-727's two mentions cut back to "does not
    widen".
+   **Ruled by the coordinator (review round 1):** TC-727's "the fixture
+   helper selects its users" reads as within LLR-611's "through a shared
+   test helper": no change.
 3. **The old widening wording survives in live and shipped prose**: "a
    change the selection cannot map" (or close to it) in `CLAUDE.md`,
    `project-trajectory/GLOSSARY.md`, `project-trajectory/RESYNC_PACK.md` and
@@ -324,3 +336,63 @@ the smoke tier were not run: the landing runs the one.
    hold) comes before the record is cleared, so "leaves no landing record"
    would be false for it. If the coordinator wants any in the criteria, it is
    SR-252 text only.
+
+## 10. Review round 1
+
+Over `14036d681..6e464b084`. Gemini Neon at low effort (`gemini-4-neon-low`
+via `agy`): APPROVE, no findings. OpenAI Sol at low effort (`gpt-6.1-sol` via
+`codex exec`): one MINOR. The new test's smoke selector matched no test in its
+fixture repository, so pytest exited 5, the iterate step stopped before the
+canary step, and the test discarded the exit status, leaving the claimed
+two-step run unverified. The coordinator ruled to adopt it: give the fixture
+repository a passing smoke-marked test (its canary, the shipped project's
+one alive test, already runs), assert the run's exit status and that the
+smoke step and then the canary step ran after the widening line; read the
+existing widening tests for the same gap and fix any that have it; prove the
+strengthened assertion by a one-line breakage. The two reports of section 9
+were ruled in the same message (recorded there).
+
+Fixed in the commit that records this section ("WI-1122: review round 1: the
+fixture-code widening test asserts both steps ran"), in
+`tests/test_check_iterate.py` only:
+
+- `_smoke_test(repo)` writes a passing test the smoke tier's marker selects;
+  `_assert_wide_run(code, out, why)` asserts the run passed and that, after
+  the line `iterate: WIDE - <why>`, the smoke tier and then the canary set
+  each reported `iterate: ok`, in that order.
+- The fixture-code test commits the smoke test with its fixture file and
+  asserts the widened run with both.
+
+The existing widening tests, read for the same gap:
+
+| Test | Before | Same gap? | Now |
+|---|---|---|---|
+| `test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why` | ran the harness-widened run and asserted the `WIDE` line and a nonzero exit (the smoke tier selecting nothing is a failing step) | yes: the canary step never ran | the nonzero-exit run kept; a second run with the smoke test asserts both steps |
+| `test_an_unavailable_comparison_base_widens_and_says_so` | ran the widened run and asserted the `WIDE` line and an exit that is not a refusal's | yes: the smoke tier selected nothing and the canary step never ran | the smoke test written first; the run asserts both steps |
+| the wide request (in the harness test), `test_what_no_selection_can_be_honest_about_widens`, `test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens` | the plan only: the widening reason and the two runs' labels, or the selection's reason | no: no run is claimed or discarded | unchanged; their runs are the same widened runs the three tests now execute |
+| `test_a_widened_run_is_the_smoke_tier_then_the_canary_set` | the two commands the widened run is built from, in order | no: a command check, no run | unchanged |
+
+TC-727's text is unchanged (its expected already says each case "runs the
+smoke tier and then the canary set"; the runs now show it), its evidence is
+unchanged, and no test function was added.
+
+The breakage, run by `D:/rt1122/breakage.py` (section 5's procedure) on
+`6e464b084` with the round's uncommitted test edit, `git status
+--porcelain` the same before and after (that edit alone):
+
+<!-- fig: cmd="python -I D:/rt1122/breakage.py . B3 (one byte-exact replace, three pytest nodes, restore)" rev="6e464b084 plus the round's test edit, 2026-12-07" -->
+| Id | Line before -> after | Test (red) | Failing assertion | Result |
+|---|---|---|---|---|
+| B3 | `if code:` -> `if code or label == "smoke tier":` (the iterate step's ordered runs stop after the smoke step, so the canary step is skipped while the run still passes) | the fixture-code test; the harness test; the unavailable-base test | `assert ['smoke tier'] == ['smoke tier', 'canary set']`, each | `1 failed in 4.15s`; `1 failed in 6.79s`; `1 failed in 3.38s` |
+
+The round's tests, under section 8's conditions:
+
+| Run | Summary |
+|---|---|
+| The three strengthened tests, on the code as it stands | `3 passed in 28.62s` |
+| `tests/test_check_iterate.py`, the five whole-tree modules, `test_no_code_row_text`, `test_smoke_budget` | `150 passed, 1 skipped in 66.79s (0:01:06)` |
+| `run_menu.py iterate` on the round's test change, before these records were written | the four lints `ok`; `74 passed in 34.79s`; `iterate: passed in 35.4s wall.` |
+<!-- fig: derived="each line's command is in its row; run on the working tree over 6e464b084 with the round's test edit, 2026-12-07" -->
+
+The harness test now takes two widened runs, about 16 s on this machine
+(one data point), against one before.
