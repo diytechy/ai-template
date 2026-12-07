@@ -27,3 +27,4 @@ Acts owed for automated adjudication, one sitting: SR-139
 
 Deferred open items: none — the amendment rows are owed to a sitting, not
 an open item.
+- **Review round 1:** Neon low APPROVE; Sol one MINOR (the Deliverable said both comparison breakages failed all five tests; the read-back test is driven by the vocabulary breakage), corrected.

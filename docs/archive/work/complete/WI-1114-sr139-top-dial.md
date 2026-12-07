@@ -169,8 +169,16 @@ UNBROKEN: 0 failed; summary: 27 passed, 72 deselected in 2.61s
 ```
 
 The first breakage is SR-139's old terminal-rung clause made true; the
-second is its old strictly-less-than reading. Both are red on all five
-tests' top-dial cases.
+second is its old strictly-less-than reading. Both are red on the
+top-dial cases of the four comparison tests; the fifth,
+`test_every_legal_dial_reads_back_as_ITSELF`, calls only the dial reader
+and its validator, so the comparison breakages cannot reach it: it is
+driven by the third breakage, the top dial dropped from the vocabulary.
+
+**Review round 1** (over `90024b24c..a9bae0754`): Neon low APPROVE; Sol one
+MINOR, this paragraph's claim that both comparison breakages were red on
+all five tests, corrected here (the read-back test is the vocabulary
+breakage's).
 
 **Tests run** (`-n 6`, `--basetemp` under `D:/rt1114/pt`), on the amended
 tree after `trunk_step.py --regen`:
