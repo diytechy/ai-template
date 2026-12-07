@@ -31,9 +31,70 @@ review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
 with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
-(WI-1116 to WI-1118). **Start at §0.**
+(WI-1116 to WI-1118). Sixteenth session (in progress): WI-1119 and
+WI-1120 critiqued, WI-1113 planned, WI-1119 and WI-1113 building.
+**Start at §0.**
 
-## 0. Resume here (2026-12-07, the fifteenth session's close)
+## 0. Resume here (2026-12-07, the sixteenth session, in progress)
+
+**State.** Trunk `refactor_again` at this hand-off's commit; the remote at
+`c1c09f8e3` (the operator pushed the fifteenth session's close). Two drill
+worktrees are open, each with a Claude builder (check `ListAgents` first: a
+sub-agent can outlive a `/clear`; then `git log --oneline -5` and
+`git status --short` in each):
+- `D:/ai-template-wt-wi1119`, `maint/wi-1119` from `8b308aecb`: WI-1119
+  (`planmode = "none"`), brief `D:/rt1119/brief-1119.md`.
+- `D:/ai-template-wt-wi1113`, `maint/wi-1113` from `c1c09f8e3`, plan
+  `a5854055c` with D1 to D8 answered at its end: WI-1113, brief
+  `D:/rt1113/brief-1113.md`.
+
+**Done this session:**
+- **WI-1119 critiqued** (Sol and Neon low CHANGES-REQUESTED, the same two
+  findings: choices left to a plan under `planmode = "none"`, and the
+  line-ending gap with no Done-when entry). Adopted by settling the three
+  choices from the code (LLR-611's limits are the fixed twelve test files
+  and 150 test functions; the scaffold row goes under SR-252, which gains a
+  FIRST-RUN-ADOPTER clause; LLR-616's trigger is the lane's declared landing
+  suite, the merge slot refreshing an unrefreshed branch first and
+  exempting only an adjudication branch whose refresh ran no checks) and by
+  moving the gap out; `8b308aecb`
+  (`docs/reviews/2026-12-07-scope-critiques/WI-1119.md`).
+- **WI-1120 filed and critiqued** (the landing step's working-tree gap and
+  the landing module's eight boolean-literal call sites; `planmode =
+  "single"`, priority 7, needs WI-1119). Sol CHANGES-REQUESTED, Neon low
+  APPROVE; all six findings adopted (the byte-sensitive comparison runs
+  before and after the suite; the PROCESS.md §6 bound; untracked files not
+  refused; consumers by path), `e10b1fdef`.
+- **WI-1113 planned** by agy Neon high (18 minutes): 89 modules marked by
+  one rule, 3,140 smoke tests against 4,221; the unfiltered collection 9,572
+  to 9,485, every difference enumerated. Answers: the rule in forward terms
+  (the 33 heavy modules a Smoke case cites named in the Deliverable); D4-A
+  moves the shipped tier rule's token from "slow" to "full" with a RESYNC
+  entry (a recorded departure from S5); LLR-260, TC-255, TC-374 and twelve
+  Full cases amended for one sitting. The plan arrived CRLF (§9).
+
+**Next, in order:**
+1. **WI-1119:** review (Sol for the tests and code; Sol and Neon low for
+   the rows), land through the landing step (§7), then **one sitting**:
+   SR-252, its returned rows, LLR-619 and TC-735 as first acceptances; the
+   act then takes the five waiting flips from WI-1118's verdict (LLR-612,
+   LLR-614, LLR-615, LLR-617, LLR-618) where their text is unchanged (§9:
+   take a flip only from the latest verdict that judged the row's text).
+2. **WI-1113:** review, land after WI-1119 (expect conflicts in
+   `tests/test_check_iterate.py` and the test-case registry), its sitting
+   (LLR-260, TC-255, TC-374 and the twelve). Then correct WI-1032's and
+   WI-1030's `[smoke-budget]` lines on trunk (its D7).
+3. **WI-1120** (needs WI-1119): plan by agy Neon high (§6), build.
+4. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
+   and F-9 (WI-1029).
+
+Scratch, this session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/s/282765924271/scratchpad`,
+which may be cleared): a copy of the fifteenth's tools, `crit1119/` and
+`crit1120/` (bundles, verdicts; `crit1119/extra_rows.py` appends rows a
+spec implies but does not name to a critique bundle).
+
+**The fifteenth session's close** (kept for the record):
 
 **State at the close.** Trunk `refactor_again` is clean at this hand-off's
 commit; **no drill worktree is open**; the remote is still at `4c8de47d2`
@@ -1856,6 +1917,11 @@ stops and asks.
   left `deliverable-1103.md` in place, so each closed spec carried WI-1103's
   Deliverable until `9003f6c46` replaced them. After a close, grep the
   closed spec for its own id in the Deliverable.
+- **The agy planner writes its plan with CRLF line endings.** WI-1113's
+  plan arrived CRLF; committed as is, its working copy would differ from
+  its staged blob by line endings alone, which the landing step cannot yet
+  see (WI-1120). Rewrite the bytes with LF before committing a plan, and
+  check `git ls-files --eol` (`w/lf`).
 
 - **File a row with its `planmode` set.** Every row the ninth session filed
   without one (WI-1082 to WI-1085) drew the same critique finding from both
