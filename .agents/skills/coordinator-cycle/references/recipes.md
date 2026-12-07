@@ -46,10 +46,6 @@ Contents: 1 Invocations · 2 Claiming · 3 Landing · 4 Rebasing ·
   `.ruff_cache` its ruff run leaves in the tree: one under
   `project-trajectory/scripts/` failed `test_mapping_purpose` in the smoke
   tier (WI-798, 2026-10-11).
-  Tell every builder never to fold parametrized cases into one looping
-  test to stay under the smoke tier's `max-tests`: in-process growth
-  re-stamps the ceiling instead (wi-927 D-002). Two lanes carrying the
-  same re-stamp hunk, byte for byte, merge cleanly (2026-10-18b).
   A brief derived from another lane's by text substitution keeps that
   lane's spec filename: `ls` the spec path each derived brief names
   before its launch (one builder found the right spec on its own;
@@ -832,10 +828,11 @@ commit of its own, move it to trunk's tip
   the staged squash's tree is the lane tip's, so the checks on the staged
   squash below is that run; a failure there resets the squash and is fixed in
   the lane (leg 28). An act that accepts a row arms checks a Drafted row escapes:
-  an accepted Smoke TC whose evidence sits in a `SLOW_MODULES` module fails
+  an accepted Smoke TC none of whose evidence carries the `smoke` mark fails
   `test_every_accepted_smoke_case_has_evidence_in_the_smoke_tier`. Fix it
-  in the lane (move the case to a fast module, a traced-only change) and
-  re-anchor there, never on trunk (wi-958 D-019).
+  in the lane (mark a light evidence module `smoke` by the rule in
+  `pytest.ini`, or move the case to a marked module, a traced-only change)
+  and re-anchor there, never on trunk (wi-958 D-019).
 - **Squash** on trunk with `git merge --squash <lane>`, one per lane.
   Then fold the id carrier into the staged squash before regenerating:
   `"$PY" "$SCRIPTS/trace.py" --fold-ids`, then `git add docs/id-watermark`.
@@ -1229,9 +1226,9 @@ lane commit being replayed.
   disposition's "shall refuse" gave SR-154 a second `shall`, which the
   one-`shall` form rule reports (WI-913, 2026-10-15).
 - A TC's `tier` is the cheapest tier at which every cited arm runs
-  (TC-205's rule): a TC citing any test in `SLOW_MODULES` is `Full`.
-  Check each new TC against `conftest.SLOW_MODULES` before its sitting
-  (wi-960 D-013).
+  (TC-205's rule): a TC citing only tests in unmarked modules is `Full`.
+  Check each new TC's evidence modules for the `smoke` mark before its
+  sitting (wi-960 D-013).
 - After every author turn, diff the registries row by row against the
   last commit and compare the changed rows with the set the turn was
   given: a checkpoint turn narrowed two accepted evidence cells outside
@@ -1322,19 +1319,11 @@ lane commit being replayed.
   fragment, and in the lane's decisions record only when SKILL §5 sends it
   there.
 - The smoke checks (`run.cmd smoke`, the iterate checks' widening
-  fallback and the audit's subject) run the tier once: the lints run first, then the
-  budget step's run, which exits with the tier's own code on a failing tier
-  and prints its CPU-seconds and wall time, with a WARN line for a limit
-  over. No checks fail on seconds: `run.cmd audit` (`[run] audit`, the same
-  step in enforce mode) judges them and the tier's count against
-  `max-tests`, by hand and at phase close, and a breach there is filed
-  as a re-tier row, never charged to the lane that ran it. A hand wrapper
-  passes the step's exit code through, so a chained `&& git commit` never
-  records a failing tier.
-- A build whose in-process tests take the smoke tier past `max-tests`
-  re-stamps the ceiling in that commit, with its reason and fig line, not
-  at the landing: failed checks are not left standing (wi-911
-  D-005).
+  fallback) run the lints first, then the opt-in smoke tier once, and
+  exit with the tier's own code on a failing tier. No budget caps the
+  tier's size or seconds (WI-1113), and `run.cmd audit` runs the
+  ruled-cover report alone. A hand wrapper passes the run's exit code
+  through, so a chained `&& git commit` never records a failing tier.
 - A commit sometimes exits 1 with every hook step passing. Read the hook
   output and retry with `-F`; never skip the hook.
 - On trunk (or `check.py --trunk-lane`), `acceptance-fresh` refuses a stale
@@ -1409,10 +1398,6 @@ lane commit being replayed.
   to a log, to name it. A failure that run passes is load-sensitive: file
   it under status.md's follow-ups and re-accept; never charge it to the
   lane (2026-10-24a).
-- A tests stage's in-process cases can carry the smoke tier past
-  `max-tests` at its first record-checks run: count the tier first
-  (`pytest -q -m smoke --collect-only`, against `docs/stack.ini`'s
-  `max-tests`) and re-stamp in that commit (wi-856 D-002).
 
 - `record-checks` appends the run's trailer to a message file that already
   carries it, so that commit holds it twice. The last wins and `check-lane`

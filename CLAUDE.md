@@ -61,7 +61,7 @@ that easier to achieve in a real project — or get out of the way.
   strict lints, the tests the change names and the fixed-size canary set
   (`tests/canary.txt`, capped in `docs/stack.ini` `[iterate]`); a change of
   records alone runs the lints, and one it cannot map widens to the smoke
-  tier (`run.cmd smoke`, `tests/conftest.py` `SLOW_MODULES` out) and says so.
+  tier (`run.cmd smoke`, the opt-in `smoke` marks) and says so.
   **Landing:** `landing_checks.py` (`[required-checks] landing`) runs the
   unfiltered suite once on the staged landing tree before the landing commit,
   records the pass against that tree, and logs a red test outside the

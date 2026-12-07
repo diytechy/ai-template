@@ -237,3 +237,59 @@ passing.)
   `kitlib/winjob.py`, `scripts/check_resync.py`, `check_dupes_census.py` and
   the root conftest, and the whole-tree tests: `2345 passed, 4 skipped, 7
   warnings in 2424.45s`.
+
+**Breakage proofs for commit 2's changed assertions** (`D:/rt1113/breakage.py c2`,
+on its clean tree):
+
+```
+BREAK docs/stack.ini : 'audit = python project-trajectory/scripts/gen_open_items.py --ruled-cover' -> '... --ruled-cover && python -m pytest -q -m smoke'
+  RUN  tests/test_ruled_open_item_cover.py::test_the_audit_runs_the_ruled_cover_report
+  GOT  1 failed in 0.25s | E       AssertionError: ['python project-trajectory/scripts/gen_open_items.py --ruled-cover', 'python -m pytest -q -m smoke']
+BREAK docs/stack.ini : 'paths = ... pyproject.toml pytest.ini requirements-dev.txt .coveragerc' -> 'paths = ... pyproject.toml requirements-dev.txt .coveragerc'
+  RUN  tests/test_step_path_trigger.py::test_repo_sensors_include_their_inputs
+  GOT  1 failed in 0.20s | E               AssertionError: ('smoke', 'pytest.ini')
+```
+
+## Commit 3: the prose says what the tiers now are, and the byte re-stamps
+
+**What changed** (`D:/rt1113/c3_edits.py`, byte-exact; the two agent copies
+of each skill file copied byte for byte from the kit's source):
+
+- `CLAUDE.md`'s self-test paragraph: the widening names `run.cmd smoke` and
+  "the opt-in `smoke` marks". 7,773 to 7,759 bytes (-14; cap 8,500).
+- `byte-budget-guard` (three copies): the `CLAUDE.md` row re-stamped (7,759,
+  2026-12-07, "-14: WI-1113 ...") and the skill's own row re-measured to its
+  new size, 4,655 to 4,607 (cap 5,000).
+- `session-protocol` §3 (three copies): `run.cmd smoke` is the strict lints
+  then the smoke tier; tiering is opt-in by the rule beside the marker; no
+  budget caps the tier.
+- `coordinator-cycle` recipes (three copies): the "never fold parametrized
+  cases to stay under `max-tests`" brief line and the "count the tier against
+  `max-tests` and re-stamp" bullet are deleted (each existed only for the
+  ceiling); the act-turn note says an accepted Smoke case with no smoke-marked
+  evidence fails the evidence join and how to fix it; the TC-tier check reads
+  the evidence modules' marks; the smoke-checks bullet says the run is the
+  lints then the opt-in tier, with no budget and the audit the report alone.
+- The queue-drill hand-off's §9 gotcha: no membership budget since WI-1113.
+- `docs/registry-machinery-reference.md` §9.2: the `[smoke-budget]` paragraph
+  becomes one saying this repo tiers its suite the same way, with no budget.
+- `docs/process.toml`'s `[required-checks]` comment: "its opt-in smoke tier".
+- The skill files are not shipped (`scope: this-repo`, excluded by the
+  delivery inventory), so they need no RESYNC entry; `check_resync` still
+  counts three shipped paths.
+
+**Checks run before the commit.**
+
+- `run_menu.py iterate` (not widened: 13 changed paths, 22 test files named
+  by them plus the canary set): `tests | 1464 passed, 1 skipped in 170.00s`;
+  `check_resync: OK, 3 shipped path(s) changed`; `check_docs: OK - 3900
+  doc(s), 3930 intra-repo link(s), 0 broken.`; `trace.py --strict` and
+  `check_trajectory.py --strict` ok; `iterate: passed in 170.6s wall.`
+- The whole-tree tests not in that selection, with the recipes' and the
+  reference's other readers (`test_import_layers`, `test_complexity_ratchet`,
+  `test_ci_tier_declaration`, `test_evidence_join`, `test_resync_pack`,
+  `test_smoke_tier`, `test_adoption_record`, `test_disposition_adoption`,
+  `test_mapping_purpose`, `test_blackout_window`,
+  `test_dashboard_size_budget`): `294 passed, 7 warnings in 135.17s`.
+- `tests/test_bootstrap.py -k "byte_caps or size_budget or baselines"`:
+  `3 passed, 73 deselected in 0.12s`.
