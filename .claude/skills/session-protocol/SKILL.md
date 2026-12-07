@@ -82,39 +82,41 @@ always true.
 
 ## 3. End with the checks passing (gates)
 
-Run the one declared checks command and paste the real output — never a pass
-you didn't produce:
+Two sets of required checks, each named for the claim it supports. Run the one
+the moment owes and paste the real output — never a pass you didn't produce:
 
 ```
-run.cmd smoke                                          # Windows launcher
-python project-trajectory/scripts/run_menu.py smoke    # from a shell
+run.cmd iterate                                          # Windows launcher
+python project-trajectory/scripts/run_menu.py iterate    # from a shell
 ```
 
-It must pass before **each** commit — this is the **commit checks**. Its steps
-are declared once, in `docs/stack.ini` `[run] smoke`, so a build round's checks
-cannot skip the strict lints it carries (review-churn ruling 6, 2026-10-11;
-they never run in the commit hook). The lints run first; the budget check runs
-last, and its run is the checks' only tier run.
-`-m smoke` is the fast per-commit tier; `check_smoke_budget.py --mode warn`
-runs it once, FAILS the commit on a failing tier (with the tier's own exit code),
-and reports the tier's CPU-seconds and wall time against `docs/stack.ini`
-`[smoke-budget]`, with a WARN line for a limit over. No checks fail on seconds
-(the operator, 2026-10-20): `run.cmd audit` judges them, running the same step
-with `--mode enforce` against the tier's own CPU-seconds (`cpu-seconds`;
-other load on the box moves it far less than wall time), a looser wall cap (`wall-seconds`)
-and the tier's test count (`max-tests`), by hand and at phase close. A breach
-there is filed as a re-tier row, never charged to the lane that ran it. The
-tier stays a real smoke test — "is it basically alive?", not a re-run of
-most of the suite. Tiering is
-opt-out: smoke drops the **subprocess/scaffold-heavy** modules
-(`tests/conftest.py` `SLOW_MODULES` — the hook/gate/scaffold/heavy-script runs
-the commit hook and the gate re-exercise anyway), so a **new (in-process) test
-is in the checks by default**. Every checks judge the tier's membership through a
-deterministic ratchet against `max-tests`, `tests/test_smoke_budget.py`
-(it bites if the tier grows back toward the full suite; re-stamp deliberately,
-reason in the log). Run the **full** unfiltered suite (`pytest -q -n auto`)
-once at phase close; mid-phase, only when it demonstrably fits inside one turn,
-and never end a turn waiting on one. The
+- **iterate**, before **each** commit (`[required-checks] commit = "iterate"`,
+  the commit checks; `record-checks` runs the same suite on a lane): the strict
+  lints of `docs/stack.ini` `[iterate] lints`, beside the tests this change
+  names and the fixed-size canary set (`tests/canary.txt`, capped by
+  `[iterate] canary_max`; a new entry past the cap replaces one, and an absent,
+  empty, over-cap, duplicated or dangling list refuses). A change of records
+  alone runs the lints and no test. A change the selection cannot map widens
+  to the smoke tier and the canary set and says why; an unmapped file prints
+  as information, not a failure. A pass says the change works, nothing more:
+  the strict lints never run in the commit hook (review-churn ruling 6,
+  2026-10-11), so they run here.
+- **landing**, once per work item, on the staged landing tree before the
+  landing commit (`[required-checks] landing`):
+  `python project-trajectory/scripts/landing_checks.py --work-item WI-NNN
+  --tip <lane>` runs the unfiltered suite (`[check-suites] landing`) and
+  writes an untracked landing record bound to that exact tree;
+  `landing_checks.py --verify` checks it right before the commit, which
+  carries the `Landing-Checks:` line it prints. A red landing test outside
+  the whole change's selection and the canary set is recorded as an escape
+  (`landing_checks.py --escapes` lists them) before the refusal.
+
+`run.cmd smoke` (`[run] smoke`) is the whole in-process tier with its lints,
+the iterate checks' widening fallback; tiering is opt-out (`tests/conftest.py`
+`SLOW_MODULES`), its membership is ratcheted by `tests/test_smoke_budget.py`
+against `max-tests`, and `run.cmd audit` judges its seconds by hand and at
+phase close, a breach filed as a re-tier row, never charged to a lane. Do not
+run the unfiltered suite inside a build round: the landing runs it. The
 full `check.py --gate <gate>` is the **gate checks** (unfiltered suite + coverage):
 it belongs to gate advancement, phase close, and CI, not to each
 mid-phase slice; `--jobs 0` runs its independent steps concurrently. A per-WI

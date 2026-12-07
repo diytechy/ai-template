@@ -55,25 +55,21 @@ that easier to achieve in a real project — or get out of the way.
   registry rows, enabled sets); STRUCTURE must not (schema headers, launcher
   command contracts, declared-section shapes) — `tests/test_dogfood_sync.py`
   enforces it.
-- **Self-test before claiming done.** The per-commit checks are one declared
-  command, `run.cmd smoke` (`run_menu.py smoke` from a shell; its steps are
-  [`docs/stack.ini`](docs/stack.ini) `[run]`). It runs the smoke tier once: a
-  failing tier FAILS the checks; its CPU-seconds and wall time are only reported
-  (operator, 2026-10-20). `run.cmd audit` judges them, and the tier's test
-  count, against `[smoke-budget]`, by hand and at phase close; a breach is
-  filed as a re-tier row, never charged to the lane that ran it. Heavy cases
-  live in `tests/conftest.py` `SLOW_MODULES`, every script family keeping an
-  in-process pin. A mid-phase WI/slice ends at those commit checks. Run the **full**
-  unfiltered suite (`python -m pytest -q -n auto`, ~10 min on a quiet box,
-  3–4× that while other sessions load it) once at phase close; the lane refresh
-  runs the full checks declared for its current stage in the merge slot. The
-  unfiltered suite bootstraps a temp scaffold and exercises every script
-  end-to-end. Paste the real output; never report a pass you didn't produce.
-  Commit hooks are on before any work (`core.hooksPath` at `.githooks`, which
-  dev-setup sets); every agent route refuses without them, and no commit
-  bypasses them.
-  (Commit checks vs gate checks, and what the smoke tier drops: the
-  `session-protocol` skill §3.)
+- **Self-test before claiming done.** Two named check sets, each matched to
+  the claim it supports (`session-protocol` §3). **Commit:** `run.cmd iterate`
+  (`run_menu.py iterate`; `[required-checks] commit = "iterate"`) runs the
+  strict lints, the tests the change names and the fixed-size canary set
+  (`tests/canary.txt`, capped in `docs/stack.ini` `[iterate]`); a change of
+  records alone runs the lints, and one it cannot map widens to the smoke
+  tier (`run.cmd smoke`, `tests/conftest.py` `SLOW_MODULES` out) and says so.
+  **Landing:** `landing_checks.py` (`[required-checks] landing`) runs the
+  unfiltered suite once on the staged landing tree before the landing commit,
+  records the pass against that tree, and logs a red test outside the
+  selection as an escape. Phase close runs `check.py --gate <gate>` and
+  `run.cmd audit`. Paste the real output; never report a pass you didn't
+  produce. Commit hooks are on before any work (`core.hooksPath` at
+  `.githooks`, which dev-setup sets); every agent route refuses without them,
+  and no commit bypasses them.
 - **Edit conservatively.** This is a foundation many projects inherit; prefer the
   smallest change that fixes the problem, and flag anything that would force
   downstream repos to migrate.

@@ -2186,12 +2186,16 @@ cadence:** mid-phase WI sessions end at the **commit checks** (the pre-commit
 hook floor + the project's test command + `check_docs --stale`), not the full
 gate; the full `check.py --gate <gate>` runs **once at phase close** (the
 coordinating close), and CI runs the gate job on every push regardless — a
-mid-phase regression is still caught by the per-commit suite run. Test-impact
-selection ("run only the relevant tests") is **rejected**: a missed transitive
-dependency passes silently and the coverage floor breaks, so the sanctioned
-cheap per-commit layer for a slow suite is the declared **smoke** tier
-(`stack.ini [tiers]` — `pytest -m smoke` per commit, full tier at gates), not a
-guessed subset. A WI's phase is **derived** from the delivery `Phase` of the SRs
+mid-phase regression is still caught by the per-commit suite run. Test
+selection ("run the tests this change names") is the **inner loop**, never
+evidence for a landing: a selection can miss a dependency, so its pass
+supports one claim, that the change works. The per-commit layer is `iterate`
+(`[required-checks] commit`: the lints, the selected tests and a small
+fixed-size canary set; a stack with no change selector runs its smoke tier and
+canary set instead), and the unfiltered suite runs once per landing on the
+staged landing tree (`[required-checks] landing`), where a miss is caught and
+recorded as an escape; coverage is judged at gate and release runs. A slow
+suite runs `iterate` per commit rather than growing its smoke tier. A WI's phase is **derived** from the delivery `Phase` of the SRs
 it delivers (§4 "Phased delivery"), and the When-view dashboard tiers the WI DAG
 by **phase ⊃ workstream ⊃ work-item** — there is no separate grouping column.
 
@@ -2200,9 +2204,9 @@ by **phase ⊃ workstream ⊃ work-item** — there is no separate grouping colu
 **Parallel test execution.** Running the suite across cores is a **`docs/stack.ini`
 concern**, not a process rule: append `-n auto` to `[product] test` and the harness,
 gate, and CI all parallelize with [pytest-xdist](https://pytest.dev). It is the
-right lever for a slow suite because test-impact selection is **rejected** (above),
-so the sanctioned speed-ups are the **smoke** tier per commit and **parallel
-execution** at the gate. The kit's **template** ships the plain command with the
+right lever for a slow suite beside `iterate` per commit (above): `iterate`
+keeps the inner loop proportional to the change, and `-n auto` shrinks the
+unfiltered landing and gate runs, where every test still executes. The kit's **template** ships the plain command with the
 `-n auto` line **commented** — opting in is a knowing act, since a suite with
 order-dependent or shared-mutable-state tests may not be xdist-safe (each xdist
 worker is a separate process; only filesystem writes to shared, non-`tmp_path`

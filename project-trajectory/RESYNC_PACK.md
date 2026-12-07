@@ -14004,7 +14004,11 @@ written: the work item's `checks_stage` pin, which the full gate takes as
 `scripts/landing_checks.py` (new), `scripts/kitlib/landing.py` (new),
 `scripts/check.py`, `scripts/integrate.py`, `scripts/kitlib/git.py`,
 `scripts/kitlib/bootstrap_manifest.py`, `.githooks/pre-commit`, `pytest.ini`
-(the kit's copy; merge the marker into yours).
+(the kit's copy; merge the marker into yours), `docs/process-options.md` (the
+phase cadence: test selection is the inner loop, the unfiltered suite runs
+once per landing), `docs/glossary.md` (iterate checks, canary set, landing
+checks, landing record, escape), and the `session-protocol` skill and the
+`coordinator-cycle` recipes with your agent copies, if you carry them.
 
 **Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
 `tests/canary.txt` (new), `pytest.ini`, only when you switch.

@@ -475,7 +475,9 @@ def test_the_hand_landing_checks_the_staged_squash_for_an_expected_failure_marke
     assert (
         recipes.index("**Squash** on trunk with `git merge --squash <lane>`")
         < recipes.index(step)
-        < recipes.index('**Run the commit checks, `"$PY" "$SCRIPTS/run_menu.py" smoke`')
+        < recipes.index(
+            "**Run the landing checks on the staged squash before the landing commit**"
+        )
     )
 
 

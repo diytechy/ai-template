@@ -894,9 +894,21 @@ commit of its own, move it to trunk's tip
     bare `--contracts-doc` wipes the interface reference);
   - regenerate `docs/ratify/CURRENT.md` with
     `"$PY" "$SCRIPTS/trace.py" --accept modified --out docs/ratify/CURRENT.md`.
-- **Run the commit checks, `"$PY" "$SCRIPTS/run_menu.py" smoke`, on the staged
-  squash before the landing commit** (ruling 6). Its strict lints catch what the hook's
-  non-strict forms pass: R-F (a closed row's `specref`) and a traced cell off
+- **Run the landing checks on the staged squash before the landing commit**
+  (`[required-checks] landing`):
+  `"$PY" "$SCRIPTS/landing_checks.py" --work-item WI-NNN --tip <lane>`, then
+  `"$PY" "$SCRIPTS/landing_checks.py" --verify` right before the commit. The
+  step runs the declared landing suite (the unfiltered suite) once on the
+  staged tree and writes an untracked landing record bound to that tree's
+  object id; `--verify` reads it through the one shared reader the merge slot
+  uses. Put the `Landing-Checks:` line it prints in the landing commit's
+  message: a record, never a gate. A red run records each failing test outside
+  the whole change's selection and the canary set as an escape, then refuses:
+  reset the squash with `git reset --hard HEAD`, fix it in the lane, and squash
+  again. The hook reports, never refuses, a landing commit whose record does
+  not hold. Run the iterate checks too (ruling 6), `"$PY"
+  "$SCRIPTS/run_menu.py" iterate`: their strict lints catch what the hook's
+  non-strict forms pass, R-F (a closed row's `specref`) and a traced cell off
   its anchor. A lane that adds a doc also runs
   `"$PY" "$SCRIPTS/check_docs.py" --root . --strict-orphans`: the orphan check
   runs only in the full suite.
@@ -1277,21 +1289,23 @@ lane commit being replayed.
   DECLARED CHECK DID NOT RUN": commit every Python change through
   `integrate.py record-checks` (below), which runs under the primary checkout's
   interpreter; a records-only commit may go by hand (2026-10-22c).
-- Run the commit checks on every commit, docs-only ones included. A lane
-  commit runs it through `"$PY" "$SCRIPTS/integrate.py" record-checks --branch
+- Run the commit checks on every commit, docs-only ones included: a
+  change of records alone runs the lints and no test, so the iterate checks
+  decide what runs, not a judgement by hand. A lane
+  commit runs them through `"$PY" "$SCRIPTS/integrate.py" record-checks --branch
   <lane> --checks commit --message-file <msg>` from the
   primary checkout, which runs `[required-checks] commit` and the row's derived test
   set, refuses on a failure, and commits the staged work with the passed-checks record the review render
-  requires (SKILL §3, Iterate step 1). A trunk commit runs the one
-  declared command by hand, `run.cmd smoke` (`"$PY" "$SCRIPTS/run_menu.py" smoke` from
-  a shell), whose steps are `docs/stack.ini` `[run] smoke`. Read the summary
+  requires (SKILL §3, Iterate step 1). A trunk commit other than a landing runs
+  them by hand, `run.cmd iterate` (`"$PY" "$SCRIPTS/run_menu.py" iterate` from
+  a shell); a landing commit runs the landing checks (§3). Read the summary
   lines for `failed` and for each lint's findings before committing; a chain
   gated only on the command's exit code inside `$(...)` committed a failing tier
   (2026-10-10). The commit hook does not run it: run it yourself, before a
   landing commit rather than after it.
-- `integrate.py record-checks` runs `[required-checks] commit`, the smoke action with its
-  budget step in warn mode, so it refuses only failed checks, never the
-  tier's seconds. Run it from the primary checkout, `"$PY"
+- `integrate.py record-checks` runs `[required-checks] commit`, the
+  iterate checks in this repo, so it refuses a failing lint, canary or
+  selected test and never judges seconds. Run it from the primary checkout, `"$PY"
   "$SCRIPTS/integrate.py" --root "$REPO" record-checks --branch <lane> --checks
   commit --message-file <file>`: it finds the lane by
   branch and runs the checks there under the primary checkout's
@@ -1307,7 +1321,8 @@ lane commit being replayed.
   evidence: it is named, with its disposition, in its commit and the log
   fragment, and in the lane's decisions record only when SKILL §5 sends it
   there.
-- The declared checks run the tier once: the lints run first, then the
+- The smoke checks (`run.cmd smoke`, the iterate checks' widening
+  fallback and the audit's subject) run the tier once: the lints run first, then the
   budget step's run, which exits with the tier's own code on a failing tier
   and prints its CPU-seconds and wall time, with a WARN line for a limit
   over. No checks fail on seconds: `run.cmd audit` (`[run] audit`, the same

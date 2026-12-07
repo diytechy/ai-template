@@ -1433,10 +1433,9 @@ Run the commands from the repository root with
    further review; any other change made after the review gets a narrow
    re-review (`--scope narrow --findings <round file>`) before the merge.
 5. **Merge** (§7), one branch at a time, never while the suite runs.
-6. **After each wave:** the unfiltered suite (during F, only at the
-   checkpoints §3.4 names; each other landing runs the smoke tier,
-   `.venv/Scripts/python.exe project-trajectory/scripts/run_menu.py smoke`,
-   on the merged trunk), fixes for anything red, a
+6. **After each wave:** each landing has already run the unfiltered suite
+   once, on its staged merge, through the landing step (§7), so the wave
+   owes fixes for anything red, a
    progress line in §10, and the merged worktrees removed. Unlink the venv
    junction first, `cmd /c rmdir D:\ai-template-wt-wiNNNN\.venv` (that
    removes the link only), or the recursive delete can follow it into
@@ -1454,11 +1453,15 @@ Run the commands from the repository root with
    Need an id outside your ranges: stop and ask.
 4. New spine rows are `Drafted`. Amending an `Accepted` row changes its text
    only. Never flip a status to `Accepted`, never run `intake.py snapshot`.
-5. Run every test module that imports a module you changed (grep the
-   importers; `trace.py --tests-for <module>` lists the spine-linked ones),
-   not just the tests you edited, plus the whole-tree tests your change can
-   reach (`test_import_layers`, `test_module_size_ratchet`, `test_dogfood_sync`).
-   Quote the real summary lines.
+5. Before each commit, run the iterate checks,
+   `.venv/Scripts/python.exe project-trajectory/scripts/run_menu.py iterate`
+   (the strict lints, the tests your change names and the sixteen-node canary
+   set; a change of records alone runs the lints alone), plus every test
+   module that imports a module you changed (grep the importers;
+   `trace.py --tests-for <module>` lists the spine-linked ones) and the
+   whole-tree tests your change can reach (`test_import_layers`,
+   `test_module_size_ratchet`, `test_dogfood_sync`). Do not run the
+   unfiltered suite: the landing runs it. Quote the real summary lines.
 6. Before a commit that changes what a generated view reads, run
    `trunk_step.py --root . --regen` so the hook's freshness steps pass.
 7. A work-item title stays under 120 characters; a spec filename stem under 38.
@@ -1535,21 +1538,29 @@ Run the commands from the repository root with
    generated block, `docs/stage`, `docs/ratify/CURRENT.md`,
    `docs/interface-reference.md`, `docs/cli-reference.md`,
    `docs/requirements/components.derived.toml`) takes trunk's.
-3. Whether or not anything conflicted, run `trunk_step.py --root . --regen`,
-   then commit with hooks: `Merge maint/wi-NNNN: <what it delivers> (WI-NNNN)`.
+3. Whether or not anything conflicted, run `trunk_step.py --root . --regen`
+   and `git add -A`, check the staged merge for the expected-failure marker
+   (`recipes.md` §3), then run the landing step on it,
+   `.venv/Scripts/python.exe project-trajectory/scripts/landing_checks.py
+   --work-item WI-NNNN --tip maint/wi-NNNN` (the unfiltered suite once on the
+   staged tree, measured 26 to 35 minutes; run it in the background), then
+   `landing_checks.py --verify`, and commit with hooks:
+   `Merge maint/wi-NNNN: <what it delivers> (WI-NNNN)`, with the
+   `Landing-Checks:` line the step printed as the message's last paragraph.
+   A red landing refuses: `git merge --abort`, fix on the branch, merge again;
+   any escape it recorded is listed by `landing_checks.py --escapes`.
 4. Then regenerate once more, since the views stamp the merge commit, and
    commit `regen: the generated views over the WI-NNNN merge` if anything
    moved. The same holds after any act commit.
 5. A commit runs the hook's 29 steps and takes 2 to 3 minutes. One past 10
    minutes is stalled: look for a process waiting on input.
-6. The unfiltered suite:
-   `env -u PYTEST_DEBUG_TEMPROOT .venv/Scripts/python.exe -m pytest -q -n auto`,
-   measured 26 to 35 minutes, on a clean trunk. Run it in the background. Until it
-   finishes, make no trunk commit, merge or regeneration and create no
-   worktree; builders already in their D: worktrees keep working. Record the
-   commit it ran on and its summary line in §10. Fix or triage every failure
-   before the next wave starts; the baseline run's failures are fixed before
-   wave A.
+6. The landing step's run is the unfiltered suite (`[check-suites]
+   landing`, `python -m pytest -q -n auto`; run the step under
+   `env -u PYTEST_DEBUG_TEMPROOT`). Until it finishes, make no other trunk
+   commit, merge or regeneration and create no worktree; builders already in
+   their D: worktrees keep working. Record the merge it ran on and its
+   `Landing-Checks:` line in §10. Fix or triage every failure before the next
+   merge.
 
 ## 8. Ids
 
