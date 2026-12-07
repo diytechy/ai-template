@@ -19,7 +19,10 @@ blessed LLR-006 and TC-006 (re-accepted, seq 232) and accepted LLR-612,
 LLR-614, LLR-615, LLR-617 and LLR-618, which stay `Drafted` waiting on their
 parent SR-252 (parent-first). It returned the rest; this row carries every
 return line (the specref is the verdict), as WI-1102 carried the
-twenty-first sitting's.
+twenty-first sitting's. The scope critique (2026-12-07,
+`docs/reviews/2026-12-07-scope-critiques/WI-1119.md`) asked that the three
+choices the returns left open be settled here rather than in a plan; each is
+settled below from the code as it stands.
 
 - **SR-252:** its `requirement` says "refusing any landing that record does
   not cover", an absolute its child LLR-618 contradicts (the commit hook
@@ -28,54 +31,84 @@ twenty-first sitting's.
   refuses" where LLR-613 exempts a no-selector stack declaring a
   stack-native canary command; and "capped" against "fixed-size". Bound the
   refusal to the kit's landing routes (the landing step and the merge slot),
-  distinct from the hook's advisory report; qualify the canary refusal;
-  keep "capped".
+  distinct from the hook's advisory report, and state the one landing the
+  merge slot lets through without a record: an adjudication branch, whose
+  refresh runs no checks. Qualify the canary refusal; keep "capped". SR-252
+  also gains the scaffold clause LLR-613's split needs (below).
 - **LLR-611:** names "the breadth limit" and "the hub threshold" without
-  their values: state each shipped default, whether the toolchain profile
-  declares it, and how an invalid declaration refuses.
+  their values. **Settled from the code:** the breadth limit is twelve test
+  files (a non-source file named by more than twelve test files keeps only
+  the tests naming the repository's own copy) and the hub threshold is 150
+  test functions (the tests naming a source module are narrowed when they
+  hold more than 150). Both are fixed by the harness and read from no
+  declaration, so no declaration of either can be invalid. The row states
+  both values and that they are fixed; TC-727 gains a fixture at each value
+  and one past it (row rule 2). Making either a declared setting is not this
+  row.
 - **LLR-613:** bundles scaffold generation with canary validation, and SR-252
-  never asks for scaffolding. Split the scaffold obligation onto its own
-  design row (from the range below) under a parent that asks for it: SR-252
-  gains a clause for what a new scaffold ships, with its first-run-adopter
-  attribution, or the plan of this row argues another parent. LLR-613 keeps
-  the canary configuration and its pre-run validation.
+  never asks for scaffolding. **Settled:** SR-252 gains one clause for what a
+  new scaffold ships (a stack with a change selector: a starter canary set
+  and the commit check suite as its commit suite; a stack without one:
+  neither, its smoke suite kept), adds `FIRST-RUN-ADOPTER` to its
+  `hat_refs`, and its rationale says why (a new scaffold's commit suite must
+  pass as generated, as SR-010 asks of every scaffold, and an absent canary
+  list refuses). The scaffold obligation moves onto its own design row,
+  LLR-619 under SR-252, verified by TC-735; LLR-613 keeps the canary
+  configuration and its pre-run validation. No other parent is argued.
 - **LLR-616:** "Before merging a branch whose tip records landing checks"
   conflicts with its previous sentence and its rationale (a trailer is never
-  a gate): the trigger is the policy condition, a branch whose tip declares
-  a landing suite. "Never raising" is mechanism; state it in contract voice.
+  a gate), and "never raising" is mechanism. **Settled from the code:** the
+  merge slot refreshes any branch that is not merge-ready before it merges,
+  and that refresh runs the landing step wherever the lane declares a
+  landing suite; the record check before the merge then applies wherever
+  the lane declares a landing suite, except an adjudication branch whose
+  refresh ran no checks. State the trigger as that policy condition (the
+  lane declares a landing suite, the adjudication exemption named); say that
+  a branch never refreshed is refreshed in the slot first, so no branch
+  whose lane declares a landing suite merges without a verified record; and
+  state the reader clause in contract voice (the reader answers every input
+  with a verdict). No code change is expected: if the code is found to
+  differ from this reading, stop and report.
 - **TC-727 to TC-734:** each lists in `Verifies` an interface its design row
   already constrains (remove those links). Further: TC-727 lacks a failing
-  test step case (the run fails); TC-729 hardcodes this repository's count
-  of sixteen (assert non-empty, within the cap, all collected) and follows
-  LLR-613's split; TC-732 lacks a wrong-typed field and an unrefreshed
-  branch declaring a landing suite; TC-734 lacks the positive merge on the
-  declared trunk (a missing or stale record warns, a matching one is
-  silent).
+  test step case (the run fails) and, with LLR-611's values stated, a
+  fixture at each value and one past it; TC-729 hardcodes this repository's
+  count of sixteen (assert non-empty, within the cap, all collected) and
+  hands its scaffold clauses to TC-735; TC-732 lacks a wrong-typed field,
+  an unrefreshed branch whose lane declares a landing suite (refreshed in
+  the slot and its record verified before it merges, or refused when the
+  record does not hold) and the adjudication exemption; TC-734 lacks the
+  positive merge on the declared trunk (a missing or stale record warns, a
+  matching one is silent).
 
-**Also found at WI-1111's landing, for this row or a later one** (not
-returned by the sitting): the landing step binds its record to the staged
-tree but runs the suite on the working tree; its first run on trunk was
-refused by a working copy whose line endings differed from the staged blob
-(WI-1113's spec, a coordinator edit). LLR-615 refuses unstaged tracked
-changes; a line-ending-only difference passed that check. The readability
-step reported eight new boolean-literal call sites in the landing module.
+**Not in this row** (both critics, 2026-12-07): the landing step's
+working-tree gap found at WI-1111's landing (it binds its record to the
+staged tree but runs the suite on the working tree, and a working copy
+differing from its staged blob only by line endings passes its
+unstaged-change check), and the eight boolean-literal call sites the
+readability step reported in the landing module, are WI-1120's, a code row
+filed beside this one. LLR-615 is not amended here.
 
 ## Scope answers
 
 - **S1.** One deliverable: every returned row answered so the next sitting
   can accept SR-252 and all its children, parent first. Rows the sitting
   accepted (LLR-612, LLR-614, LLR-615, LLR-617, LLR-618) are not touched
-  unless an answer here changes what they cite.
-- **S2.** No authority moves; the code changes only where a returned clause
-  needs a test the code cannot pass (expected: none, the returns are text
-  and test coverage).
-- **S3.** The rows named above; the line-ending gap is in scope only as a
-  named decision (the plan of the builder states whether LLR-615's refusal
-  extends to a working tree that differs from the staged tree by line
-  endings, and if so, the test).
-- **S4.** `planmode = "none"`: the returns name each change.
-- **S5.** No new component or interface; one new design row and test case
-  for the scaffold obligation (ids below).
+  unless an answer here changes what they cite; one that needs a word
+  changed is changed and named for the sitting, which judges it again.
+- **S2.** No authority moves and no behaviour changes: every answer above
+  states the code's existing behaviour, and the new tests drive behaviour
+  the code already has. A test the code cannot pass stops the build and is
+  reported. Docstrings change only where an `Implements:` line follows the
+  scaffold obligation from LLR-613 to LLR-619.
+- **S3.** The rows named above, LLR-619 and TC-735; nothing else.
+- **S4.** `planmode = "none"`: each return line names its change, and the
+  three choices the returns left open (LLR-611's values and their source,
+  the scaffold row's parent, LLR-616's trigger) are settled above from the
+  code.
+- **S5.** No new component or interface. One new design row and one new
+  test case (LLR-619, TC-735); LLR-619's `constrains` cell names only
+  interfaces already in the registry that its scaffold obligation crosses.
 - **S6.** Needs WI-1118 (the verdict).
 
 ## Ids
@@ -84,12 +117,30 @@ LLR 619 to 620, TC 735 to 737 (the scaffold row and its case; spares).
 
 ## Done-when
 
-- [ ] SR-252, LLR-611, LLR-613 and LLR-616 rewritten to their return lines,
-      under the three row rules; the scaffold obligation on its own row and
-      case; SR-252's added clause, if any, attributed.
-- [ ] TC-727 to TC-734 answered: redundant interface links removed, the
-      missing cases added as tests that fail on a one-line breakage, TC-729's
-      count removed.
-- [ ] All rows listed for one sitting (SR-252 and the returned rows as first
-      acceptances, the scaffold row and case new); `trace.py --strict` and
+- [ ] SR-252 rewritten to its return line: the refusal bounded to the
+      landing step and the merge slot with the adjudication exemption
+      stated, the hook's report named as advisory, the canary refusal
+      qualified for a no-selector stack declaring a stack-native canary
+      command, "capped" throughout; the scaffold clause added, with
+      `FIRST-RUN-ADOPTER` in its `hat_refs`.
+- [ ] LLR-611 states the breadth limit (twelve test files) and the hub
+      threshold (150 test functions) as fixed values; LLR-613 keeps the
+      canary configuration and validation alone; LLR-619 carries the
+      scaffold obligation under SR-252, verified by TC-735; LLR-616's
+      trigger is the lane's declared landing suite with the adjudication
+      exemption and the in-slot refresh, its reader clause in contract
+      voice. Every row under the three row rules.
+- [ ] TC-727 to TC-734 answered: redundant interface links removed;
+      TC-727's failing test step and its four boundary fixtures; TC-729's
+      count removed and its scaffold clauses on TC-735; TC-732's wrong-typed
+      field, unrefreshed branch and adjudication exemption; TC-734's merge
+      on the declared trunk. Each new test fails on a one-line breakage,
+      quoted.
+- [ ] No behaviour changed: every changed Python file under
+      `project-trajectory/scripts/` has the same syntax tree as at the base
+      once docstrings are removed.
+- [ ] The Deliverable lists every row for one sitting (SR-252, the returned
+      rows, LLR-619 and TC-735 as first acceptances; LLR-612, LLR-614,
+      LLR-615, LLR-617 and LLR-618 named as waiting on SR-252, and any whose
+      text changed named for judging again); `trace.py --strict` and
       `check_trajectory.py --strict` pass.
