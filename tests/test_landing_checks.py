@@ -376,6 +376,23 @@ def test_a_pinned_stage_reaches_the_suite_and_a_suite_that_cannot_take_it_refuse
     assert not (other / "suite-ran").exists() and not _record(other).exists()
 
 
+def test_the_stage_placeholder_is_the_only_part_of_the_line_that_changes(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    line = 'landing = python suite.py "tests/test  landing.py" {stage}'
+    repo = _repo(tmp_path, profile=PROFILE.replace("landing = python suite.py", line))
+    monkeypatch.setenv("LANDING_MODE", "args")
+    assert _land(repo) == 0
+    out = capsys.readouterr().out
+    assert "suite args: ['tests/test  landing.py']" in out
+    assert 'python suite.py "tests/test  landing.py" \n' in out  # the line as run
+    assert _land(repo, "--stage", "DevStg-Impl") == 0
+    out = capsys.readouterr().out
+    assert "suite args: ['tests/test  landing.py', '--stage', 'DevStg-Impl']" in out
+    assert 'python suite.py "tests/test  landing.py" --stage DevStg-Impl\n' in out
+
+
 @pytest.mark.parametrize("mode", ["stage", "dirty"])
 def test_a_suite_that_moves_the_tree_refuses_and_writes_no_record(
     tmp_path, capsys, monkeypatch, mode

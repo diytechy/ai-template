@@ -83,8 +83,10 @@ STAGE = "{stage}"
 def _stage_command(command, pin):
     """`(command, refusal)`: the suite's line with its stage placeholder
     standing for the pinned stage's arguments, `--stage <pin>`, or for nothing
-    when no stage is pinned. A pin the line has no placeholder for is refused,
-    never dropped.
+    when no stage is pinned. Only the placeholder changes: every other byte of
+    the line stays as declared (a removed placeholder may leave a doubled
+    space, which a shell reads the same). A pin the line has no placeholder
+    for is refused, never dropped.
 
     Implements: SR-252, LLR-615
     """
@@ -94,9 +96,7 @@ def _stage_command(command, pin):
             "suite's line ({}) has no {} placeholder to take it: add one, or "
             "remove the pin".format(pin, command, STAGE)
         )
-    return " ".join(
-        command.replace(STAGE, "--stage " + pin if pin else "").split()
-    ), None
+    return command.replace(STAGE, "--stage " + pin if pin else ""), None
 
 
 def failing_tests(output):

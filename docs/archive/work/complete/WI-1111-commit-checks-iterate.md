@@ -130,6 +130,8 @@ the byte caps `3 passed`; `trace.py --strict`, `check_trajectory.py
 --strict` and `check_resync.py` clean; `run_menu.py iterate --base
 fb45ffd61`: `1147 passed, 2 skipped in 299.48s`, `iterate: passed`.
 
+**Review round 2:** Neon low APPROVE; Sol one MINOR (command whitespace), fixed in the commit that records this line ("WI-1111: review round 2: the landing step changes only the stage placeholder of a suite's line"): the placeholder alone is replaced, every other byte of the declared line reaches the shell as written, and a quoted argument holding repeated spaces is driven unpinned and pinned (red on the code before); LLR-615 and TC-731 say so. `tests/test_landing_checks.py`: `38 passed in 48.65s`; `trace.py --strict` and `check_trajectory.py --strict` clean.
+
 ## Context
 
 Filed on trunk on 2026-12-06 by the queue drill's coordinator at the
