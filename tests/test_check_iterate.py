@@ -820,3 +820,17 @@ def test_the_step_runs_as_a_script_from_the_project_root(tmp_path):
     )
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["changed"] == []
+
+
+def test_an_unavailable_comparison_base_widens_and_says_so(tmp_path, capsys):
+    """Implements: TC-727"""
+    repo = _project(tmp_path)
+    plan = _plan(repo, capsys, "--base", "no-such-revision")
+    assert plan["changed"] is None and plan["base"] is None
+    assert plan["widen"] == "the comparison base is unavailable"
+    assert [label for label, _argv in plan["runs"]] == ["smoke tier", "canary set"]
+    code, out = _run(repo, capsys, "--base", "no-such-revision")
+    assert "no merge base with 'no-such-revision'" in out
+    assert "changed path(s) against an unavailable base" in out
+    assert "WIDE - the comparison base is unavailable" in out
+    assert code != 2, out  # a widened run, not a refusal before planning

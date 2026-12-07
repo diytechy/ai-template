@@ -73,7 +73,8 @@ Usage:
   --no-lints   skip the declared lints
 
 Exit: 0 every step passed · 1 a step failed, or the canary list is refused ·
-2 a declaration this step reads is unusable, or no merge base.
+2 a declaration this step reads is unusable. A revision with no merge base
+widens the run, as an unavailable comparison does.
 
 Stdlib-only, cross-platform.
 
@@ -1094,7 +1095,7 @@ def plan(root, base, config, wide=False, *, tip=None):
     Implements: SR-252, LLR-611, LLR-612
     """
     layout = config.layout
-    paths = _kitgit.changed_paths(root, base, tip)
+    paths = None if base is None else _kitgit.changed_paths(root, base, tip)
     index = read_tests(root, layout) if config.selectable else {}
     selection = select(
         root,
@@ -1178,7 +1179,8 @@ def describe(result, layout=Layout()):
     changed = result["changed"]
     lines = [
         "iterate: {} changed path(s) against {}".format(
-            "unknown" if changed is None else len(changed), result["base"][:10]
+            "unknown" if changed is None else len(changed),
+            result["base"][:10] if result["base"] else "an unavailable base",
         )
     ]
     if result["fallback"]:
@@ -1280,9 +1282,8 @@ def main(argv=None):
             print("iterate: REFUSED - {}".format(line), file=sys.stderr)
         return 1
     base = resolve_base(root, args.base)
-    if base is None:
+    if base is None:  # the plan widens, saying why
         print("iterate: no merge base with {!r}".format(args.base), file=sys.stderr)
-        return 2
     result = plan(root, base, config, wide=args.wide)
     if result["fallback"]:
         refusal = fallback_refusal(config)
