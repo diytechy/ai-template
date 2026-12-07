@@ -1701,6 +1701,75 @@ def test_a_root_commit_and_an_absent_registry_side_are_no_failed_read(
     }
 
 
+def _replaced_repo(tmp_path):
+    """A seed and one loop commit moving B-01 Drafted -> Accepted on a rung its
+    dial holds, run once so its judgement is kept."""
+    root = _bare(tmp_path / "replaced")
+    _write(root, POLICY, _dial("DevStg-Boundary"))
+    _write(root, FRAME, _rows("boundary", B_01="Drafted"))
+    seed = _commit_all(root, "seed: the frame", T_BASE)
+    _write(root, FRAME, _rows("boundary", B_01="Accepted"))
+    loop = _commit_all(root, _trailered("loop: accept B-01"), T_BASE + 1)
+    kept = ctraj.loop_held_status_findings(root)
+    assert len(kept) == 1 and loop[:10] in kept[0], kept
+    return root, seed, loop, kept
+
+
+def _replace_parent_tree(root, seed, loop):
+    """Replace the first parent's tree by the loop commit's own, so a fresh
+    judgement of the loop commit sees no move at all."""
+    _git(root, "replace", _rev(root, seed + "^{tree}"), _rev(root, loop + "^{tree}"))
+
+
+@pytest.mark.parametrize("base", ["default", "configured"])
+def test_while_replacements_could_apply_no_kept_judgement_is_read_or_written(
+    tmp_path, monkeypatch, base
+):
+    """Review round 1 (Sol): an object replacement changes what a judgement
+    reads without changing its key, so while one could apply the run judges
+    every loop commit afresh and keeps nothing."""
+    root, seed, loop, kept = _replaced_repo(tmp_path)
+    if base == "configured":
+        monkeypatch.setenv("GIT_REPLACE_REF_BASE", "refs/elsewhere/")
+    _replace_parent_tree(root, seed, loop)
+    if base == "configured":
+        assert _git(root, "for-each-ref", "refs/elsewhere/").strip()
+    fresh = _fresh(root, monkeypatch)
+    assert fresh == [] and fresh != kept  # the replacement moved the answer
+    before = _cache(root).read_bytes()
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert judged == [loop]
+    assert _cache(root).read_bytes() == before  # nothing written either
+
+
+def test_a_grafts_file_turns_the_kept_judgements_off(tmp_path, monkeypatch):
+    root, seed, loop, kept = _replaced_repo(tmp_path)
+    grafts = _cache(root).parent / "info" / "grafts"
+    grafts.parent.mkdir(exist_ok=True)
+    grafts.write_text(seed + "\n", encoding="utf-8")
+    fresh = _fresh(root, monkeypatch)
+    assert fresh == kept
+    before = _cache(root).read_bytes()
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert judged == [loop]
+    assert _cache(root).read_bytes() == before
+
+
+def test_with_replacements_disabled_for_the_run_the_kept_judgements_stay_on(
+    tmp_path, monkeypatch
+):
+    root, seed, loop, kept = _replaced_repo(tmp_path)
+    _replace_parent_tree(root, seed, loop)
+    monkeypatch.setenv("GIT_NO_REPLACE_OBJECTS", "1")
+    fresh = _fresh(root, monkeypatch)
+    assert fresh == kept  # git reads the objects as committed
+    judged = _counted(monkeypatch)
+    assert ctraj.loop_held_status_findings(root) == fresh
+    assert judged == []
+
+
 def test_linked_worktrees_share_one_file(tmp_path, monkeypatch):
     root, shas = _history(tmp_path)
     fresh = _fresh(root, monkeypatch)

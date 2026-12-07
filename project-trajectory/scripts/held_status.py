@@ -694,6 +694,18 @@ def marked_refusal(root, base, head, dial, paths=None):
 # answer: a parent the commit does not have, or a path its tree does not hold.
 # A tainted judgement is reported exactly as today and judged afresh next run.
 #
+# WHILE OBJECT REPLACEMENTS COULD APPLY, NOTHING IS KEPT (review round 1). A
+# replacement ref or a grafts file changes what a judgement reads without
+# changing its key, so a kept answer could hide what a fresh judgement would
+# report. One check a run: a ref under the replace namespace (git's own
+# `GIT_REPLACE_REF_BASE`, `refs/replace/` unset) or a grafts file (the common
+# directory's `info/grafts`, or any `GIT_GRAFT_FILE`) turns the file off for
+# the run, read and write, and every loop commit is judged afresh, as before
+# the file existed. `GIT_NO_REPLACE_OBJECTS` disables the refs for git, so
+# they are not looked for then; a grafts file still turns the file off. Each
+# variable is read from this process's environment, the one every git read
+# of the judgement inherits.
+#
 # THE DIGEST covers every kit module the judgement's import closure holds
 # (`JUDGING_SOURCES`, a hand list a test derives the closure against and
 # fails, naming the module, when one is missing), the kit version stamp and
@@ -895,18 +907,37 @@ def _judged(root, rev, parent):
     return judged, all(_answered(root, args, parent) for args in failed)
 
 
+def _replacements_could_apply(root, common):
+    """Could an object replacement apply to the git reads of `root`, whose
+    common git directory is `common`: a grafts file, or, unless git is told
+    to ignore them, a ref under the replace namespace (also when git cannot
+    list it)?"""
+    if os.environ.get("GIT_GRAFT_FILE") is not None:
+        return True
+    if (common / "info" / "grafts").exists():
+        return True
+    if os.environ.get("GIT_NO_REPLACE_OBJECTS") is not None:
+        return False
+    base = os.environ.get("GIT_REPLACE_REF_BASE") or "refs/replace/"
+    listed = _git(root, ["for-each-ref", "--count=1", "--format=%(refname)", base])
+    return listed is None or bool(listed.strip())
+
+
 def kept_loop_judgements(root, commits):
     """`[(dial, held lines)]`, one per `(commit, first parent)` of `commits`
     (`""` for none), in order: each read from the kept judgements under its
     exact commit, first parent and judging digest, else judged afresh
     (`loop_commit_judgement`) and, when every read it made was answered,
-    kept. Every state of the file answers as a fresh judgement would.
+    kept. Every state of the file answers as a fresh judgement would, and
+    while an object replacement could apply nothing is read or kept.
 
     Implements: SR-210, LLR-249
     """
     if not commits:
         return []
     path = history_cache_path(root)
+    if path is not None and _replacements_could_apply(root, path.parent):
+        path = None
     digest = judging_digest(root) if path is not None else None
     kept = _kept(_cache_digests(path), digest) if digest else {}
     fresh, out = {}, []

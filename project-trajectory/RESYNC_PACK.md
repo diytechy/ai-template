@@ -13894,7 +13894,11 @@ kept. The file carries no authority: an absent, unreadable, corrupt or partly
 written file, an entry under another digest, or a write that fails reads as a
 fresh judgement, with the same advisories and exit code; it is never tracked
 or shipped, and **it may be deleted at any time** (the next run rebuilds it).
-Off git, nothing is kept. Within one run of the check, the architecture
+Off git, nothing is kept, and nothing is read or kept either while object
+replacements could apply (a ref under the replace namespace, `refs/replace/`
+or `GIT_REPLACE_REF_BASE`, unless `GIT_NO_REPLACE_OBJECTS` is set; or a grafts
+file): a checkout that uses `git replace` or grafts runs the check uncached,
+as before. Within one run of the check, the architecture
 inventory is now scanned once and shared by the rules that read it; a call
 outside a run scans afresh, as before. `scripts/kitlib/git.py` gains a
 failed-read log the judgement reads; no other answer of it changed.
