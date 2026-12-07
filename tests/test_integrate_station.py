@@ -62,6 +62,7 @@ from conftest import (
     require_commit_suite,
     run_py,
     seed_row,
+    set_process_key,
 )
 from integrate_fixtures import (
     T_CODE,
@@ -84,6 +85,7 @@ from integrate_fixtures import (
 if str(SCRIPTS) not in sys.path:  # the kit's script-sibling import idiom
     sys.path.insert(0, str(SCRIPTS))
 
+from kitlib import landing as klanding  # noqa: E402
 from kitlib import verdict as kv  # noqa: E402
 
 pytestmark = env_gate_skipif("git")
@@ -157,6 +159,7 @@ def station_repo(
     stack_ini=STATION_STACK_INI,
     extra_scripts=None,
     commit_suite=None,
+    landing_suite=None,
     **spec_kw,
 ):
     """A trunk with WI-401 claimed onto `wi-401` and CLOSED, plus a stub harness.
@@ -170,7 +173,7 @@ def station_repo(
     `stack_ini` is the declared profile, `extra_scripts` maps further
     `scripts/` stubs to their source and `commit_suite` is the check suite
     `docs/process.toml` names as the one a commit must pass (None names
-    none), all committed before the claim so the trunk and the lane carry the
+    none), `landing_suite` likewise the one a landing must pass, all committed before the claim so the trunk and the lane carry the
     same ones (the record-checks tests declare the commit checks and a recording
     `[product] test` this way).
     """
@@ -181,6 +184,8 @@ def station_repo(
     (root / "docs" / "stack.ini").write_text(stack_ini, encoding="utf-8", newline="\n")
     if commit_suite:
         require_commit_suite(root, commit_suite)
+    if landing_suite:
+        set_process_key(root, "required-checks", "landing", landing_suite)
     declare_generated(root)
     (root / "docs" / "review-policy").write_text(
         policy + "\n", encoding="utf-8", newline="\n"
@@ -1286,10 +1291,14 @@ def test_claim_build_and_integrate_end_to_end(tmp_path):
     out = proc.stdout + proc.stderr
     assert proc.returncode == 0, out
 
-    # The checks really ran: a step count, at the tier asked for, with no SKIP.
-    summary = re.search(r"checks PASS \((\d+) steps, tier smoke\)", out)
-    assert summary, out
-    assert int(summary.group(1)) >= 10, out
+    # The checks really ran: the scaffold declares its landing suite (the full
+    # gate at the slot's tier), which the landing step ran and recorded, and
+    # the merge commit carries its trailer line.
+    assert "landing PASS (landing: RESULT: PASS)" in out, out
+    merge_message = _git(repo, "log", "-1", "--format=%B", "HEAD")
+    assert re.search(
+        r"Landing-Checks: [0-9a-f]{40} landing RESULT: PASS", merge_message
+    )
     assert "integrate: wi-401 merged (WI-401=merged)" in out, out
     assert "integrate: audit clean" in out, out
 
@@ -1652,3 +1661,103 @@ def test_the_refresh_and_record_checks_commit_through_one_producer(
     _sha, refusal = integ.refresh(root, "wi-401", "smoke")
     assert refusal is None, refusal
     assert named == ["commit", "landing"]
+
+
+# --- The declared landing suite (WI-1111) --------------------------------------
+# A lane declaring `[required-checks] landing` runs that suite through the
+# landing step at its refresh, and the slot merges it only on a landing record
+# that holds for the refreshed tree, carrying its trailer onto the merge.
+LANDING_SUITE = """import sys
+
+print("7 passed in 0.10s ({})".format(sys.argv[1]))
+sys.exit(0)
+"""
+LANDING_STACK_INI = (
+    STATION_STACK_INI
+    + "[check-suites]\nlanding = python scripts/landing_suite.py {tier}\n"
+)
+
+
+def _landing_repo(tmp_path):
+    return station_repo(
+        tmp_path,
+        stack_ini=LANDING_STACK_INI,
+        extra_scripts={"landing_suite.py": LANDING_SUITE},
+        landing_suite="landing",
+    )
+
+
+def test_a_declared_landing_suite_runs_at_the_refresh_and_its_trailer_rides_the_merge(
+    tmp_path,
+):
+    """Implements: TC-732"""
+    root = _landing_repo(tmp_path)
+    sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    passed = integ.refresh_passed_checks(root, "wi-401")
+    assert (
+        passed is not None
+        and "landing PASS (landing: 7 passed in 0.10s (smoke))" in (passed[1])
+    )
+    wt = _lane(root, "wi-401")
+    tree = _git(root, "rev-parse", "wi-401^{tree}").strip()
+    assert klanding.verify_record(wt, tree).ok
+    assert integ.integrate_one(root, "wi-401", "smoke") is None
+    message = _git(root, "log", "-1", "--format=%B", "HEAD")
+    assert (
+        "Landing-Checks: {} landing 7 passed in 0.10s (smoke)".format(tree) in message
+    )
+
+
+def test_the_slot_merges_nothing_when_the_landing_record_no_longer_holds(tmp_path):
+    """Implements: TC-732"""
+    root = _landing_repo(tmp_path)
+    _sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    klanding.record_path(_lane(root, "wi-401")).unlink()
+    trunk = _git(root, "rev-parse", "HEAD").strip()
+    refusal = integ.integrate_one(root, "wi-401", "smoke")
+    assert refusal and "the landing record of wi-401 does not hold" in refusal
+    assert "no landing record at" in refusal and "nothing was merged" in refusal
+    assert _git(root, "rev-parse", "HEAD").strip() == trunk
+
+
+def test_the_refresh_carries_the_checks_stage_pin_into_the_declared_landing_suite(
+    tmp_path,
+):
+    """Implements: TC-732"""
+    # The declared route keeps the checks_stage pin: the shipped landing line
+    # takes it through its stage placeholder, the recording check.py stub
+    # shows it on its own argv, and with no pin the placeholder is empty.
+    stack = STATION_STACK_INI + (
+        "[check-suites]\n"
+        "landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane {stage}\n"
+    )
+    for name in ("pinned", "unpinned", "bare"):
+        (tmp_path / name).mkdir()
+    root = station_repo(
+        tmp_path / "pinned",
+        stack_ini=stack,
+        landing_suite="landing",
+        checks_stage="DevStg-Impl",
+    )
+    _sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    order = _order(_lane(root, "wi-401"))
+    assert order[order.index("--stage") + 1] == "DevStg-Impl", order
+    root = station_repo(tmp_path / "unpinned", stack_ini=stack, landing_suite="landing")
+    _sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    assert "--stage" not in _order(_lane(root, "wi-401"))
+    # A declared line with no place for the pin refuses the refresh.
+    bare = STATION_STACK_INI + (
+        "[check-suites]\nlanding = python scripts/check.py --jobs 0 --tier {tier}\n"
+    )
+    root = station_repo(
+        tmp_path / "bare",
+        stack_ini=bare,
+        landing_suite="landing",
+        checks_stage="DevStg-Impl",
+    )
+    sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert sha is None and "has no {stage} placeholder to take it" in refusal

@@ -131,6 +131,10 @@ What it creates in the destination:
     pytest.ini                                 (test-tier markers; skipped when
                                                 --stack is explicitly non-Python
                                                 or pyproject.toml configures pytest)
+    tests/canary.txt, tests/test_canary.py     <- canary.template.txt, test_canary.template.py
+                                               (the iterate checks' starter canary
+                                                set; skipped when --stack is
+                                                explicitly non-Python)
     docs/kit-profile                           (generated stamp: stack + omitted axes)
     .gitignore                                 <- gitignore.template
     .gitattributes                             <- gitattributes.template (eol=lf hook pin)
@@ -326,8 +330,10 @@ thing in every adopted repo. The resolved profile is recorded in
 from that record** — re-running bootstrap without `--stack`/`--omit` re-reads
 it, so an upgrade never silently reverts a structural choice (ADOPTING.md §6).
 An explicitly non-Python `--stack` (node|go|rust|powershell) also skips
-`pytest.ini`, seeds the fresh docs/stack.ini's `[arch-map] mode = files`
-(the stack-neutral map — a Python-AST scan would pass vacuously), and
+`pytest.ini` and the starter canary set, seeds the fresh docs/stack.ini's
+`[arch-map] mode = files` (the stack-neutral map — a Python-AST scan would
+pass vacuously) and `[iterate] selector = none`, keeps the smoke suite as the
+fresh docs/process.toml's commit checks, and
 appends the harness-rewiring checklist to the fresh status.md's Open items,
 so the remaining hand-edits are visible work items.
 
@@ -474,6 +480,10 @@ KNOWLEDGE_PACKS = {
 # docs/status.md as Open-items bullets instead (Thread 34, R7/C3). Blank/`any`
 # keeps today's Python-reference scaffold byte-for-byte.
 NON_PYTHON_STACKS = ("node", "go", "rust", "powershell")
+# The iterate checks' starter canary list and test: Python artifacts, withheld
+# with pytest.ini from a non-Python scaffold, which keeps the smoke commit
+# suite and declares no change selector (`seed_non_python_commit_suite`).
+CANARY_STARTERS = ("tests/canary.txt", "tests/test_canary.py")
 
 
 def selected_agents(choice):
@@ -1709,6 +1719,31 @@ def seed_arch_map_mode(dest, stack, created, dry_run):
     return True
 
 
+def seed_non_python_commit_suite(dest, stack, created, dry_run):
+    """A non-Python stack has no change selector and no starter canary set, so
+    its fresh declarations say so: `[iterate] selector = none` in the profile
+    and the smoke suite as the commit checks in the policy file, each only on
+    the run that created the file. Answers whether anything was written.
+
+    Implements: SR-252, LLR-613
+    """
+    if dry_run or stack not in NON_PYTHON_STACKS:
+        return False
+    wrote = False
+    if "docs/stack.ini" in created:
+        ini = dest / "docs" / "stack.ini"
+        text = ini.read_text(encoding="utf-8")
+        if "selector = auto" in text:
+            _write_text_lf(ini, text.replace("selector = auto", "selector = none", 1))
+            wrote = True
+    if "docs/process.toml" in created:
+        wrote = (
+            set_process_key(dest, "required-checks", "commit", "smoke") == "set"
+            or wrote
+        )
+    return wrote
+
+
 def append_stack_checklist(dest, stack, dry_run):
     """Insert the rewiring checklist into the freshly scaffolded status.md's
     Open-items sub-lists (Needs <operator> / In flight). Only called when this
@@ -2580,6 +2615,18 @@ def _pytest_ini_withheld(dst, dest, plan):
     return True
 
 
+def _withheld(dst_rel, dst, dest, plan):
+    """Whether the copy pass skips a Python artifact this scaffold must not
+    get: `pytest.ini` (`_pytest_ini_withheld`), or a canary starter on an
+    explicitly non-Python stack.
+
+    Implements: SR-252, LLR-613
+    """
+    if dst_rel == "pytest.ini":
+        return _pytest_ini_withheld(dst, dest, plan)
+    return dst_rel in CANARY_STARTERS and plan.stack in NON_PYTHON_STACKS
+
+
 def copy_kit_files(dest, plan):
     """The MAPPING copy pass + the GITKEEP_DIRS placeholders, as a
     `CopyOutcome`. Write-once by default (an existing file is skipped, not
@@ -2594,7 +2641,7 @@ def copy_kit_files(dest, plan):
     for src_rel, dst_rel, _ref, _cls in mapping_entries():
         src = KIT / src_rel
         dst = dest / dst_rel
-        if dst_rel == "pytest.ini" and _pytest_ini_withheld(dst, dest, plan):
+        if _withheld(dst_rel, dst, dest, plan):
             continue
         if not src.exists():
             missing.append(src_rel)
@@ -2650,6 +2697,12 @@ def apply_stack_extras(dest, plan, outcome):
             "  set docs/stack.ini [arch-map] mode = files (stack-neutral code "
             "map until a {} symbol-level generator is ported — "
             "ADOPTING.md §3)".format(plan.stack)
+        )
+    if seed_non_python_commit_suite(dest, plan.stack, outcome.created, plan.dry_run):
+        print(
+            "  set docs/stack.ini [iterate] selector = none and docs/process.toml "
+            '[required-checks] commit = "smoke" (no change selector for a {} '
+            "stack; no starter canary set)".format(plan.stack)
         )
 
 

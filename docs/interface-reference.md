@@ -53,7 +53,7 @@ _(process.md §8; rows of record in ../requirements/interfaces.toml)._
 ### `docs/process.toml`
 _docs/process.toml — HOW ITEMS ARE PROCESSED. Hand-edited, machine-read._
 
-**IF-037** — the process settings, TOML: [authority] the operator-acceptance rung and the review holds; [policies] the push, review-round, privacy and secrets dials; [checks] the check-enablement toggles; [required-checks] the check suite a commit must pass, by the name the stack profile's check suites give it; [build] the commit-check failure cap
+**IF-037** — the process settings, TOML: [authority] the operator-acceptance rung and the review holds; [policies] the push, review-round, privacy and secrets dials; [checks] the check-enablement toggles; [required-checks] the check suite a commit must pass, by the name the stack profile's check suites give it, and the optional landing, the check suite a landing must pass once on its staged tree; [build] the commit-check failure cap
 
 **IF-038** — [checks] subagent_gate: off · ask · deny
 
@@ -93,7 +93,7 @@ _row of record in requirements/interfaces.toml)._
 ### `docs/stack.ini`
 _docs/stack.ini — the kit meta-repo's own product toolchain, declared once._
 
-**IF-022** — the stack profile, INI: [paths] the source and test roots; [product] the format, lint and test commands and expected_failure_marker, the expected-failure marker's text; [coverage] the global floor and the coverage arguments; [tiers] one test selector per tier; [arch-map] mode, symbols or files, and headers, the whitespace-separated files outside the source root; [readability] measures, the measure names to run, and gating, the declared ones that gate; [check-suites] one <name> = <shell line> per named set of checks; and one [step:<name>] section per project step, with its command, its from-stage rung and an optional layer and lane; a command may carry the placeholders {py}, {src}, {tests}, {coverage} and {tier}
+**IF-022** — the stack profile, INI: [paths] the source and test roots; [product] the format, lint and test commands and expected_failure_marker, the expected-failure marker's text; [coverage] the global floor and the coverage arguments; [tiers] one test selector per tier; [arch-map] mode, symbols or files, and headers, the whitespace-separated files outside the source root; [readability] measures, the measure names to run, and gating, the declared ones that gate; [iterate] selector, auto, python-pytest or none, canary_list, the canary list's path, canary_max, its inclusive positive cap, and the optional extra_src, the source roots beside the declared one, lints, one lint line per line, and canary_command, a stack-native canary command; [check-suites] one <name> = <shell line> per named set of checks; and one [step:<name>] section per project step, with its command, its from-stage rung and an optional layer and lane; a command may carry the placeholders {py}, {src}, {tests}, {coverage} and {tier}
 
 **IF-049** — [run]: one <name> = <command> line per capability, each value a full shell line, and an optional <name>.desc line, its one-line description
 
@@ -826,4 +826,12 @@ _Convert the work-item registry between its CSV row form and its spec-file form.
 **IF-078** — request: the work-item registry's legacy location, a work folder, or a work folder and one registry row; answer: the work folder beside that location, the spec files under the folder's status directories, or the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
 
 **IF-092** — request: the converter's column list, then a work folder and one registry row keyed by it, its authoring-tags cell the tags joined by semicolons or empty; answer: the column list, then the written spec's path relative to the folder, refused when the row's status has no directory or the written file does not read back as the row
+
+## Forms on the row
+_No file states these interfaces' contract bodies yet, so each one's form is its row's data cell._
+
+- **IF-329** — the canary list: UTF-8 text, one test node identifier per line, a hash mark opening a comment and blank lines ignored; each identifier once, from one entry up to the declared inclusive cap
+- **IF-330** — the landing record: one untracked TOML file in a worktree's own version-control directory, holding the work item, the staged tree's object identity, the landing suite's name, the run's summary line, its exit status of zero, the escape log's location and the time it was written
+- **IF-331** — the escape log: one untracked append-only TOML file in the repository's shared version-control directory, one entry per red landing with escapes, each holding the work item, the suite, the time, the failing tests, the escaped tests, the changed paths, the selected test files, the widening reason or an empty one, and the canary list's entries
+- **IF-332** — request: a worktree root, with an expected tree object identity for a verification; answer: the landing setting's state, absent, declared with the suite's name and shell line, or refused naming the file, the key and the cause; the staged tree's identity; the verdict on the worktree's landing record, accepted with the record or refused naming the cause; for an accepted record, the trailer line its landing commit carries; or, for a check run's output, the lines reporting a skipped step
 <!-- END GENERATED INTERFACE REFERENCE -->

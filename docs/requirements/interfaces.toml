@@ -654,7 +654,11 @@ the expected-failure marker's text; [coverage] the global floor and the
 coverage arguments; [tiers] one test selector per tier; [arch-map] mode,
 symbols or files, and headers, the whitespace-separated files outside the
 source root; [readability] measures, the measure names to run, and
-gating, the declared ones that gate; [check-suites] one
+gating, the declared ones that gate; [iterate] selector, auto,
+python-pytest or none, canary_list, the canary list's path, canary_max,
+its inclusive positive cap, and the optional extra_src, the source roots
+beside the declared one, lints, one lint line per line, and
+canary_command, a stack-native canary command; [check-suites] one
 <name> = <shell line> per named set of checks; and one [step:<name>]
 section per project step, with its command, its from-stage rung and an
 optional layer and lane; a command may carry the placeholders {py},
@@ -906,8 +910,9 @@ the process settings, TOML: [authority] the
 operator-acceptance rung and the review holds; [policies] the push,
 review-round, privacy and secrets dials; [checks] the check-enablement
 toggles; [required-checks] the check suite a commit must pass, by the
-name the stack profile's check suites give it; [build] the commit-check
-failure cap"""
+name the stack profile's check suites give it, and the optional landing,
+the check suite a landing must pass once on its staged tree; [build] the
+commit-check failure cap"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -3834,7 +3839,7 @@ notes = """source - pure data over the standard library's regular-expression and
 [interface.IF-315]
 rationale = """A file another process may read at any moment needs a write that is all or nothing, with a bounded retry while Windows holds the target. The observation record already owns that write, so the coordinator's lease and request files and the guard's settings file take it rather than keeping a second copy that could lose the retry."""
 owner = "CMP-006"
-requestors = ["CMP-008", "CMP-009"]
+requestors = ["CMP-008", "CMP-009", "CMP-007"]
 channel = "call"
 data = """
 request: a target file's path and the text to put there;
@@ -3949,5 +3954,62 @@ lines with declared clauses refused; the declared clauses in order by id,
 an id declared twice refused; or why the cited ruling does not resolve the
 finding, or nothing when it does; beside the patterns that match a dispute
 verdict citation and a declared finding"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-329]
+rationale = """A fixed-size canary set is one human-edited, diff-reviewable list, so the commit checks that run it, the landing step that classifies a red test against it and this repository's test collection that marks it read one file rather than three copies."""
+owner = "CMP-007"
+consumers = ["CMP-007", "external:downstream adopter"]
+channel = "file"
+data = """
+the canary list: UTF-8 text, one test node identifier per line, a
+hash mark opening a comment and blank lines ignored; each identifier once,
+from one entry up to the declared inclusive cap"""
+version = "v1"
+status = "Drafted"
+interface_to_external = "B-05"
+coincident = """The list is what the adopter writes and every reader parses; a list read as this format declares is the whole of what the seam delivers, and what the rows say is judged at their own tiers."""
+
+[interface.IF-330]
+rationale = """A passing landing run is evidence only for the tree it ran on, so its record names that tree by value and lives outside the working tree: a tracked file would change the tree it names, and one shared path would let a parallel lane read another's run."""
+owner = "CMP-007"
+consumers = ["CMP-007", "CMP-008"]
+channel = "file"
+data = """
+the landing record: one untracked TOML file in a worktree's own
+version-control directory, holding the work item, the staged tree's object
+identity, the landing suite's name, the run's summary line, its exit status
+of zero, the escape log's location and the time it was written"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-331]
+rationale = """An escape is written by a refused landing just before its tree is reset, so its home must survive the reset and be shared by every worktree: an untracked log under the shared version-control directory does both and never dirties a checkout."""
+owner = "CMP-007"
+consumers = ["CMP-007"]
+channel = "file"
+data = """
+the escape log: one untracked append-only TOML file in the
+repository's shared version-control directory, one entry per red landing
+with escapes, each holding the work item, the suite, the time, the failing
+tests, the escaped tests, the changed paths, the selected test files, the
+widening reason or an empty one, and the canary list's entries"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-332]
+rationale = """The landing step, the merge slot and a hand landing must clear a tree by one reading of the landing setting and the record, so the merge slot calls the landing package's reader rather than keeping a parse of its own."""
+owner = "CMP-007"
+requestors = ["CMP-008"]
+channel = "call"
+data = """
+request: a worktree root, with an expected tree object identity
+for a verification; answer: the landing setting's state, absent, declared
+with the suite's name and shell line, or refused naming the file, the key
+and the cause; the staged tree's identity; the verdict on the worktree's
+landing record, accepted with the record or refused naming the cause; for
+an accepted record, the trailer line its landing commit carries; or, for a
+check run's output, the lines reporting a skipped step"""
 version = "v1"
 status = "Drafted"

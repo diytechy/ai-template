@@ -30,8 +30,8 @@ before you edit and again before you commit.
 | File | Hard cap | Baseline | Stamped | Latest change |
 |---|---|---|---|---|
 | `project-trajectory/AGENTS.template.md` | **10,000** (≥2k under Gemini's ~12k cap) | 9,964 | 2026-11-16 | -35: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
-| `CLAUDE.md` | **8,500** | 8,052 | 2026-11-16 | +15: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
-| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,607 | 2026-12-02 | Restamps the PROCESS.md row below |
+| `CLAUDE.md` | **8,500** | 7,773 | 2026-12-06 | -279: WI-1111, the self-test paragraph names the iterate commit checks and the landing run |
+| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,655 | 2026-12-06 | Restamps the CLAUDE.md and PROCESS_OPTIONS.md rows |
 
 **`AGENTS.template.md` has less than 1% free**; `CLAUDE.md` about 6% and this skill
 about 10%. The DOC gives — a cap is load-bearing (AGENTS reserves ≥2k for the adopter's own
@@ -46,7 +46,7 @@ WI-498 slice 5 measured them, so re-stamp on the way past.
 | File | Baseline | Stamped | Latest change |
 |---|---|---|---|
 | `project-trajectory/PROCESS.md` | 104,372 | 2026-12-02 | **-96** WI-1028: §3 points at the spine questions' §0 for which tier may name a file |
-| `project-trajectory/PROCESS_OPTIONS.md` | 202,221 | 2026-11-28 | **-359** WI-1024: the seam-TC promotion paragraph becomes the derived rule, pointing at process.md §8 |
+| `project-trajectory/PROCESS_OPTIONS.md` | 202,591 | 2026-12-06 | **+370** WI-1111: the phase cadence names the iterate inner loop and the once-per-landing unfiltered run in place of the rejected test selection |
 
 `docs/status.md` is deliberately **not** here: its length is the kit's shipped
 warn-only S-1 line budget (default 120, `docs/status-lint` overrides) in

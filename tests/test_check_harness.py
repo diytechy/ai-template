@@ -90,7 +90,8 @@ def test_unmarked_test_runs_in_full_tier(scaffold):
         ["scripts/check.py", "--gate", "DevStg-Impl", "--tier", "full"], cwd=scaffold
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "2 passed" in proc.stdout  # the smoke test AND the unmarked one
+    # The smoke test, the unmarked one and the scaffold's starter canary.
+    assert "3 passed" in proc.stdout
 
 
 def test_smoke_tier_runs_only_smoke_and_skips_coverage_gate(scaffold):
@@ -105,7 +106,8 @@ def test_smoke_tier_runs_only_smoke_and_skips_coverage_gate(scaffold):
         cwd=scaffold,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "1 passed" in proc.stdout  # only the @pytest.mark.smoke test
+    # Only the @pytest.mark.smoke tests: the demo's and the starter canary.
+    assert "2 passed" in proc.stdout
 
 
 def test_failing_test_fails_the_harness(scaffold):
@@ -525,6 +527,46 @@ def test_bad_lane_fails_loudly(scaffold):
     proc = run_py(["scripts/check.py", "--gate", "DevStg-Impl", "--list"], cwd=scaffold)
     assert proc.returncode != 0, proc.stdout + proc.stderr
     assert "names no known step" in proc.stdout + proc.stderr
+
+
+def test_skip_tests_leaves_out_the_test_step_and_its_lane_and_keeps_the_rest(scaffold):
+    # The test-omitting plan mode (the iterate checks' default lints): the
+    # test step and a step serialized onto its lane leave the plan; every
+    # other step stays and still governs the exit status.
+    make_minimal_project(scaffold)
+    stack = scaffold / "docs" / "stack.ini"
+    stack.write_text(
+        stack.read_text(encoding="utf-8")
+        + "\n[step:floors]\ncommand = {py} -c pass\nlane = tests+coverage\n"
+        + '\n[step:judge]\ncommand = {py} -c "import sys; sys.exit(7)"\n',
+        encoding="utf-8",
+    )
+    (scaffold / "tests" / "test_broken.py").write_text(
+        "import pytest\n\n\n@pytest.mark.smoke\ndef test_broken():\n    assert False\n",
+        encoding="utf-8",
+    )
+
+    def names(*extra):
+        proc = run_py(
+            ["scripts/check.py", "--gate", "all", "--list", *extra], cwd=scaffold
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        return {
+            ln.strip().split()[1]
+            for ln in proc.stdout.splitlines()
+            if ln.strip().startswith("- ")
+        }
+
+    full, skipped = names(), names("--skip-tests")
+    assert {"tests+coverage", "floors", "judge", "lint"} <= full
+    assert full - skipped == {"tests+coverage", "floors"}
+    run = run_py(
+        ["scripts/check.py", "--gate", "all", "--tier", "smoke", "--skip-tests"],
+        cwd=scaffold,
+    )
+    assert run.returncode == 1, run.stdout + run.stderr
+    assert "test_broken" not in run.stdout
+    assert "FAIL  judge" in run.stdout
 
 
 def test_tier_substitution_available_to_declared_steps():

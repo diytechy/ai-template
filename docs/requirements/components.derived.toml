@@ -22,10 +22,10 @@
 
 [derived]
 components = 4
-design_rows = 211
+design_rows = 222
 design_rows_unplaced = 206
-seam_rows = 241
-requirements_placed = 95
+seam_rows = 245
+requirements_placed = 96
 requirements_unplaced = 46
 seams_unplaced = 0
 
@@ -84,6 +84,7 @@ sr_refs = [
   "SR-236",
   "SR-241",
   "SR-247",
+  "SR-252",
 ]
 sr_shared_refs = [
   "SR-006",
@@ -109,6 +110,7 @@ sr_shared_refs = [
   "SR-228",
   "SR-232",
   "SR-241",
+  "SR-252",
 ]
 llr_refs = [
   "LLR-001",
@@ -193,6 +195,8 @@ llr_refs = [
   "LLR-531",
   "LLR-534",
   "LLR-565",
+  "LLR-615",
+  "LLR-617",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -404,6 +408,7 @@ sr_refs = [
   "SR-209",
   "SR-216",
   "SR-217",
+  "SR-252",
 ]
 sr_shared_refs = [
   "SR-006",
@@ -419,6 +424,7 @@ sr_shared_refs = [
   "SR-209",
   "SR-216",
   "SR-217",
+  "SR-252",
 ]
 llr_refs = [
   "LLR-006",
@@ -453,6 +459,14 @@ llr_refs = [
   "LLR-494",
   "LLR-495",
   "LLR-516",
+  "LLR-611",
+  "LLR-612",
+  "LLR-613",
+  "LLR-614",
+  "LLR-615",
+  "LLR-616",
+  "LLR-617",
+  "LLR-618",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -493,6 +507,9 @@ modules = [
   "project-trajectory/scripts/check_vendored.py",
   "project-trajectory/scripts/check_vocab.py",
   "project-trajectory/scripts/flag_axis.py",
+  "project-trajectory/scripts/iterate_checks.py",
+  "project-trajectory/scripts/kitlib/landing.py",
+  "project-trajectory/scripts/landing_checks.py",
   "project-trajectory/scripts/record_test_evidence.py",
   "project-trajectory/scripts/subagent_gate.py",
 ]
@@ -519,6 +536,7 @@ seam_internal_refs = [
   "IF-239",
   "IF-267",
   "IF-298",
+  "IF-331",
 ]
 seam_boundary_refs = [
   "IF-001",
@@ -580,6 +598,10 @@ seam_boundary_refs = [
   "IF-308",
   "IF-312",
   "IF-314",
+  "IF-315",
+  "IF-329",
+  "IF-330",
+  "IF-332",
 ]
 
 [component_view.CMP-008]
@@ -625,6 +647,7 @@ sr_refs = [
   "SR-243",
   "SR-244",
   "SR-246",
+  "SR-252",
 ]
 sr_shared_refs = [
   "SR-031",
@@ -647,6 +670,7 @@ sr_shared_refs = [
   "SR-228",
   "SR-232",
   "SR-241",
+  "SR-252",
 ]
 llr_refs = [
   "LLR-028",
@@ -725,6 +749,7 @@ llr_refs = [
   "LLR-367",
   "LLR-368",
   "LLR-564",
+  "LLR-614",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -931,6 +956,8 @@ seam_boundary_refs = [
   "IF-326",
   "IF-327",
   "IF-328",
+  "IF-330",
+  "IF-332",
 ]
 
 [component_view.CMP-009]

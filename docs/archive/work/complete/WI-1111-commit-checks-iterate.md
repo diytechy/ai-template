@@ -4,12 +4,136 @@ title = "The kit ships the iterate commit checks and a landing that runs the ful
 workstream = "process"
 sr_refs = ["SR-006"]
 needs = ["WI-1112"]
-specref = "docs/plans/2026-11-11-test-tiers/README.md"
+specref = ""
 buildtier = "medium"
 safety_class = "gate"
 priority = 9
 planmode = "single"
 +++
+
+## Deliverable
+
+Built on `maint/wi-1111` in the plan's four ordered commits (D9), each green
+on its own: `13f0faab4` (the iterate checks and the canary set ship),
+`fb7beb241` (the landing step, its shared reader, the merge slot and the
+hook; SR-252 and its rows), `e3c584ff0` (this repo's commits pass the
+iterate checks), `8d964a06f` (the shipped prose and this repo's
+instructions). The [build record](../../../plans/WI-1111/record.md) holds every
+row's full text, the clause-by-clause accounting, each Trust state's test and
+red line, the departures from the [plan](../../../plans/WI-1111/plan.md) and
+the measurement.
+
+**Done-when, item by item.**
+
+1. *The iterate step ships; the prototype retires onto it.*
+   `project-trajectory/scripts/iterate_checks.py` (CMP-007) carries the
+   prototype's selection and reads its layout from `docs/stack.ini` (`[paths]`
+   and the new `[iterate]`); `scripts/check_iterate.py` is deleted and this
+   repo's `[run] iterate` runs the shipped step. `[check-suites] iterate` is in
+   the template and here. Records alone run the lints and no test; a
+   one-script change runs the tests naming it and the canary set; an
+   unmappable change widens to the smoke tier and the canary set and says why;
+   a stack with no selector runs its lints, smoke tier and canary set, and
+   refuses an undeclared test command or smoke tier before running (LLR-611,
+   LLR-612; TC-727, TC-728; `tests/test_check_iterate.py`).
+2. *The canary mechanism ships; this repo's 16-node list runs on it.* The
+   list (`[iterate] canary_list`), its inclusive cap (`canary_max`, 20), the
+   `canary` marker in the shipped `pytest.ini`, and the check that refuses an
+   absent, empty, duplicated, over-cap or dangling list on every run; a fresh
+   Python scaffold ships a starter list and test, a non-Python one neither
+   (LLR-613, TC-729).
+3. *`[required-checks] landing` ships with its readers.* The landing step
+   `landing_checks.py` runs the named suite once on the staged landing tree
+   and writes the untracked landing record bound to that tree; the merge
+   slot's refresh runs it and the slot merges only on a record that holds for
+   the tip's tree; the hand landing (recipes §3) runs it and `--verify`. Every
+   Trust state is driven by a test, each shown red by a one-line breakage
+   (record §4 and §6) (LLR-614 to 616, LLR-618; TC-730 to 732, TC-734).
+4. *An escape is counted in one named home the record points at.* The
+   escape log, `kit-landing-escapes.toml` under the common git directory; the
+   record's `escape_log` names it; every run prints the running count, and
+   `--escapes` lists it (LLR-617, TC-733). What it cannot see: no per-commit
+   iterate record is kept, so a test an earlier commit's narrower selection
+   skipped but the whole change selects is not an escape; and a runner that
+   names no failing test records nothing.
+5. *This repo runs on them, each reader shown by a real run.*
+   `[required-checks] commit = "iterate"` and `landing = "landing"`
+   (`[check-suites] landing` is `python -m pytest -q -n auto`). The commit
+   reader `record-checks` uses: `commit suite: python
+   project-trajectory/scripts/run_menu.py iterate | refusal: None`
+   (`kitlib.expected_failure.read_commit_check_settings('.')`, at
+   `8d964a06f`). The landing reader: `LandingSuite(status='declared',
+   suite='landing', command='python -m pytest -q -n auto', refusal='')`;
+   `landing_checks.py --verify` on the tree before any landing run: `landing:
+   REFUSED - no landing record at ...kit-landing-record.toml: run the landing
+   step on the staged tree` (exit 1); `--escapes`: `0 escape(s) recorded`.
+   The iterate checks ran for real in the three measured runs below; the
+   merge slot's landing ran for real in
+   `tests/test_integrate_station.py::test_a_declared_landing_suite_runs_at_the_refresh_and_its_trailer_rides_the_merge`.
+   This work item's own landing is the first the new step governs.
+6. *Measured on a quiet box* (every load sample under 25%), one run at a
+   time, at `58666fb69` (rebuilt as `8d964a06f`; record §8 item 12):
+   records alone: iterate **25.8 s**, 0 tests, against the smoke checks'
+   **111.8 s**, 4,216 tests; one script (`flag_axis.py`): **33.0 s**, 37
+   tests, against **113.3 s**; a shared module (`agent_common.py`, narrowed
+   from 47 test files to 3 by the definition touched): **58.1 s**, 114 tests,
+   against **113.7 s**. <!-- fig: cmd="sh D:/rt1111/scr/measure.sh (run_menu.py iterate, run_menu.py smoke per change)" rev=8d964a06f -->
+7. *The prose says what a commit and a landing run.* `session-protocol` §3,
+   the `coordinator-cycle` recipes §3 and §6 (three copies each),
+   `PROCESS_OPTIONS.md`'s phase cadence (+370 bytes), `GLOSSARY.md`,
+   `.claude/agents/kit-builder.md`, `CLAUDE.md`'s self-test paragraph (-279
+   bytes, 7,773 of 8,500), and the queue-drill hand-off's §4 step 6, §5 rule 5
+   and §7. The RESYNC entry "The iterate commit checks, the canary set and the
+   landing run ship in the kit [since 413eac3]" is written. The rows are
+   listed for the sitting below.
+8. *The tests pass.* Per commit, every module importing a changed module
+   (record §7): commit 1, 87 modules, `2 failed, 3361 passed, 21 skipped in
+   1588.26s`, both the scaffold's starter canary moving two pass counts, then
+   fixed (`2 passed`); commit 2, 98 modules, `5 failed, 3538 passed, 6 skipped
+   in 3936.10s`, then fixed (`67 passed, 2 skipped`; `384 passed, 1 skipped`;
+   `34 passed`); commit 3, `979 passed, 1 skipped in 213.61s`; commit 4,
+   `1169 passed, 1 skipped in 155.93s` and `174 passed in 7.83s`. At the tip,
+   `test_dogfood_sync`, `test_import_layers`, `test_module_size_ratchet`,
+   `test_complexity_ratchet`, the commit-check route's own tests
+   (`test_check_iterate`, `test_landing_checks`, `test_integrate_station`,
+   `test_expected_failure`, `test_check_smoke_budget`) and 11 more modules:
+   `732 passed, 2 skipped in 387.83s (0:06:27)`; `trace.py --strict`,
+   `check_trajectory.py --strict`, `check_docs.py` and `check_resync.py`
+   clean. The unfiltered suite was not run: the landing runs it.
+
+**Rows for the sitting.** First acceptances, parent first: SR-252, then
+LLR-611 to LLR-618, then TC-727 to TC-734; IF-329 to IF-332 (Drafted).
+**Acts owed for automated adjudication (amended `Accepted` rows, text
+only):** LLR-006 (`detail`) and TC-006 (`method`, `expected`). Amended
+`Drafted` rows, no act owed: IF-022 (`data`), IF-037 (`data`), IF-315
+(`requestors`). SR-006 is not amended (D6).
+
+**Departures and held items** are in the record (§8, §9): the rows landed with
+the code in commit 2; the lints run beside the tests; the base stays `HEAD`;
+the widened run is two runs; the shipped landing line carries `{tier}` and
+`{stage}`.
+
+**Review round 1: Sol (code) two MAJORs and two MINORs, Sol (registries) the same two MAJORs and one MINOR, Neon low the same MAJOR; fixed in `8fd4819e2`, `bfb072616`, `ca4f7b182`, `54c49973a` and `2437eae1f`.** Ruling by ruling (record §12): (1) the merge slot hands
+the `checks_stage` pin to the landing step, a `{stage}` in the suite's line
+takes it, and a pinned landing whose line cannot take it is refused; (2) a
+landing run reporting a skipped step is refused, by the full gate's own
+reading, now in the shared reader; (3) a widened run's escapes are judged
+against the smoke tier and the canary set it ran; (4) a parametrized canary
+entry is checked against its file's collected node ids; (5) an unavailable
+comparison base widens the iterate checks. Each fix's test was red on the
+code before it, and each one-line breakage of it red (R1-* runs). Rows
+changed in text: LLR-613, LLR-615, LLR-616, LLR-617, TC-727, TC-729,
+TC-731, TC-732, TC-733 and IF-332 (all Drafted, still first acceptances).
+Tests: `integrate.py`'s importers with the landing and iterate tests and
+the whole-tree tests (55 modules): `2389 passed, 3 skipped in 2519.52s`;
+the byte caps `3 passed`; `trace.py --strict`, `check_trajectory.py
+--strict` and `check_resync.py` clean; `run_menu.py iterate --base
+fb45ffd61`: `1147 passed, 2 skipped in 299.48s`, `iterate: passed`.
+
+**Review round 2:** Neon low APPROVE; Sol one MINOR (command whitespace), fixed in the commit that records this line ("WI-1111: review round 2: the landing step changes only the stage placeholder of a suite's line"): the placeholder alone is replaced, every other byte of the declared line reaches the shell as written, and a quoted argument holding repeated spaces is driven unpinned and pinned (red on the code before); LLR-615 and TC-731 say so. `tests/test_landing_checks.py`: `38 passed in 48.65s`; `trace.py --strict` and `check_trajectory.py --strict` clean.
+
+**Review round 3** (narrow, over `20e7db672..b18693e43`): Sol and Neon
+low APPROVE, no findings.
 
 ## Context
 
@@ -200,33 +324,33 @@ confirms the plan's argument for one; no WI id.
 
 ## Done-when
 
-- [ ] The iterate step ships in the kit (`project-trajectory/scripts/`),
+- [x] The iterate step ships in the kit (`project-trajectory/scripts/`),
       this repository's prototype retired onto it, with `[check-suites]
       iterate` in the template and this repository. A records-only change
       runs the lints and no test; a one-script change runs the tests it
       names and the canary set; a change the selection cannot map widens
       and says so; a stack with no selector gets the plan's stated fallback.
       Each driven by a test.
-- [ ] The canary mechanism ships (the list, its cap, its marker, the check
+- [x] The canary mechanism ships (the list, its cap, its marker, the check
       that refuses an over-cap or dangling list), and this repository's
       16-node list runs on it.
-- [ ] `[required-checks] landing` ships and has its readers: the landing
+- [x] `[required-checks] landing` ships and has its readers: the landing
       step runs the suite it names once, on the tree that lands, and writes
       the landing record; the merge slot's landing and the hand landing
       read it. Every input state of `## Trust` is driven by a test that
       fails on the code before it.
-- [ ] An escape is counted in one named home the landing record points at.
-- [ ] This repository runs on them: `[required-checks] commit = "iterate"`
+- [x] An escape is counted in one named home the landing record points at.
+- [x] This repository runs on them: `[required-checks] commit = "iterate"`
       and `landing` set, each reader shown by a real run, quoted.
-- [ ] Measured and quoted in the Deliverable, on a quiet box: for a
+- [x] Measured and quoted in the Deliverable, on a quiet box: for a
       records-only change, a one-script change and a shared-module change,
       the iterate run's wall time and test count beside the smoke tier's
       (README §6's method).
-- [ ] The shipped prose of S3 and this repository's instructions
+- [x] The shipped prose of S3 and this repository's instructions
       (`CLAUDE.md`'s "Self-test before claiming done", the queue-drill
       hand-off's builder rules and landing steps) say what a commit and a
       landing run; the RESYNC entry is written; the rows minted and amended
       are listed for the sitting.
-- [ ] The tests of every changed module and reader, `test_dogfood_sync`,
+- [x] The tests of every changed module and reader, `test_dogfood_sync`,
       `test_import_layers`, `test_module_size_ratchet`,
       `test_complexity_ratchet` and the commit-check route's own tests pass.

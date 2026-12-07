@@ -56,8 +56,9 @@
 #     operator-acceptance rung and the review holds; [policies] the push,
 #     review-round, privacy and secrets dials; [checks] the check-enablement
 #     toggles; [required-checks] the check suite a commit must pass, by the
-#     name the stack profile's check suites give it; [build] the commit-check
-#     failure cap
+#     name the stack profile's check suites give it, and the optional landing,
+#     the check suite a landing must pass once on its staged tree; [build] the
+#     commit-check failure cap
 #
 # Contract IF-038: [checks] subagent_gate: off · ask · deny
 #
@@ -321,10 +322,13 @@ context_window_tokens = 1000000
 
 [required-checks]
 # What a commit must pass (the shipped template's [required-checks] header
-# carries the full reasoning). `smoke` is this repo's lints and its
-# in-process test tier. docs/stack.ini [check-suites] also declares
-# `iterate`, the lints beside the tests a change names.
-commit = "smoke"
+# carries the full reasoning). `iterate` is this repo's strict lints beside
+# the tests a change names and the canary set (docs/stack.ini [iterate]);
+# `smoke`, its lints and its whole in-process tier, stays declared in
+# [check-suites] as the iterate checks' widening fallback. `landing` is the
+# unfiltered suite, run once on the staged landing tree by the landing step.
+commit = "iterate"
+landing = "landing"
 
 [build]
 # The commit-check failure cap (WI-958). The shipped template's [build]

@@ -271,7 +271,7 @@ is kept.
 
 The checks a change must pass at a given moment. `docs/process.toml`
 `[required-checks]` names, for a moment, the [check suite](#check-suite) that
-is required; it declares one moment today, `commit`. Formerly a "bar";
+is required: `commit` and `landing`. Formerly a "bar";
 **required checks** is kept.
 
 ### commit checks
@@ -285,13 +285,48 @@ fail, the loop writes a [failed-checks record](#failed-checks-record).
 Formerly the "commit bar" and the "review bar", two words for one thing;
 **commit checks** is kept.
 
+### iterate checks
+
+The commit checks shipped as the `iterate` suite (`scripts/iterate_checks.py`):
+the project's lints, the tests the change names since its base, and the
+[canary set](#canary-set). A change of records alone runs the lints and no
+test; a change the selection cannot map, or a stack with no change selector,
+runs the smoke tier and the canary set. A pass says the change works, nothing
+more.
+
+### canary set
+
+A small, fixed-size list of test nodes, one end-to-end happy path per
+capability (`tests/canary.txt`, capped by `docs/stack.ini` `[iterate]
+canary_max`), run with every behaviour change by the [iterate
+checks](#iterate-checks). A new entry past the cap replaces one; an absent,
+empty, over-cap, duplicated or dangling list refuses the run.
+
 ### landing checks
 
-The checks a lane's refreshed tree must pass before its
-[landing](#landing): the full gate, run by the station refresh on the tree
-that becomes trunk, at the repository's [stage](#stage) or the work item's
-[checks stage](#checks-stage). Not a declared setting. Formerly the "landing bar";
+The checks a tree must pass, once, before its [landing](#landing): the suite
+`[required-checks] landing` names, run by `scripts/landing_checks.py` on the
+staged landing tree, by the merge slot's refresh or by hand, at the work
+item's [checks stage](#checks-stage) when it pins one (a suite line that
+cannot take the pin refuses); a run reporting a skipped step is refused,
+whatever its exit status. With the setting absent, the merge slot runs the
+full gate at the repository's [stage](#stage) or the work item's checks
+stage. Formerly the "landing bar";
 **landing checks** is kept.
+
+### landing record
+
+The untracked file a green [landing checks](#landing-checks) run writes in
+the worktree's git directory, naming the staged tree's object id, the suite,
+its summary line and the escape log. Every landing route verifies it through
+one shared reader; a landing commit carries its `Landing-Checks:` line as a
+record, not a gate.
+
+### escape
+
+A failing landing test outside the whole change's selection and the
+[canary set](#canary-set), counted in one log under the common git directory
+for tuning the selector, never a reason to widen the commit checks.
 
 ### passed-checks record
 

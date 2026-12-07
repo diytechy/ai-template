@@ -13913,6 +13913,109 @@ needed.
 
 **Project-owned files — edit:** none.
 
+### The iterate commit checks, the canary set and the landing run ship in the kit [since 413eac3]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** The kit ships a second commit suite beside `smoke`:
+`iterate` (`scripts/iterate_checks.py`). It runs the project's lints, the
+tests the change names (a changed test file, the tests that import or load a
+changed source module or name a changed file, and the tests the spine links
+to it, a shared module narrowed to the definitions the change touches), and a
+small fixed-size **canary set**, the test nodes listed in `tests/canary.txt`.
+A change of records alone (reviews, logs, plans, work-item rows, generated
+views) runs the lints and no test; a change the selection cannot map
+(`pytest.ini`, a conftest hook, an unavailable base) runs the smoke tier and
+the canary set and says why. Every run checks the canary list first and
+refuses an absent or empty list, a duplicate, a list over its cap
+(`docs/stack.ini` `[iterate] canary_max`, default 20) or an entry naming no
+test. The selection reads Python imports, so it serves a Python tree tested
+by pytest: `[iterate] selector` is `auto` (the default), `python-pytest` or
+`none`, and a stack with no selector runs its lints, its declared smoke tier
+and its canary set (`[iterate] canary_command`, or the list handed to
+`[product] test`), refusing before anything runs when `[product] test` or
+`[tiers] smoke` is undeclared. `scripts/check.py` gains `--skip-tests`, which
+leaves the test step (and any step `lane = tests+coverage`) out of the plan;
+with no `[iterate] lints` declared, the iterate checks run
+`check.py --jobs 0 --tier smoke --skip-tests` as their lints, so no test
+runs twice. The shipped `pytest.ini` registers the `canary` marker.
+
+A landing is now a setting: `[required-checks] landing` names a check suite
+(`[check-suites] landing`) that `scripts/landing_checks.py` runs once on the
+staged landing tree, before the landing commit. A green run on a tree that did
+not move writes an untracked landing record, `kit-landing-record.toml` under
+the worktree's own git directory (`git rev-parse --git-path`), naming the work
+item, the staged tree's object id, the suite, the summary line, exit status 0,
+the escape log's path and the time; any earlier record is deleted before the
+run, so a red, killed or tree-moving run leaves none. Every landing route
+checks the record through one shared reader (`scripts/kitlib/landing.py`):
+`landing_checks.py --verify` on a hand landing, and the merge slot
+(`integrate.py`), whose refresh runs the landing step where the lane declares
+the setting and which merges a branch only when its lane's record holds for
+the tip's tree. The step prints a `Landing-Checks: <tree> <suite> <summary>`
+line; the merge slot puts it on the merge commit, and a hand landing puts it on
+the landing commit. It is a record, never read as a gate. A red landing test
+outside the whole change's iterate selection and the canary set is appended to
+the escape log, `kit-landing-escapes.toml` under the common git directory,
+before the refusal; every run prints the log's running count, and
+`landing_checks.py --escapes` lists it. The pre-commit hook reports (never
+refuses) a merge or squash commit on the declared trunk whose landing record
+does not hold, when the setting is declared.
+
+A fresh Python scaffold now gets `tests/canary.txt` (a starter list naming one
+starter test), `tests/test_canary.py`, `[iterate]` in `docs/stack.ini`,
+`[check-suites] iterate` and `landing`, `[required-checks] commit = "iterate"`
+and `landing = "landing"`. A non-Python scaffold (`--stack
+node|go|rust|powershell`) gets neither starter, `[iterate] selector = none`,
+and keeps `commit = "smoke"`.
+
+**Forced migrations: none.** A re-sync never rewrites `docs/process.toml` or
+`docs/stack.ini`: a project on `commit = "smoke"` runs exactly as before, and
+nothing asks for a canary list until its commit suite is `iterate`. With no
+`landing` key, the merge slot runs the full gate (`check.py --tier all
+--trunk-lane`) on the refreshed tree as before, and the hook says nothing.
+
+**What to do.** Take the kit-owned files. To switch onto the iterate checks
+(recommended for a Python tree tested by pytest):
+
+1. Add the `canary` marker to your `pytest.ini` (see the kit's `pytest.ini`).
+2. Write `tests/canary.txt`: one test node id per line
+   (`tests/test_x.py::test_y`), one end-to-end happy path per capability, at
+   most `canary_max`. Mark each listed test `@pytest.mark.canary`.
+3. Add the `[iterate]` section (see `stack.ini.template`) and
+   `iterate = python scripts/iterate_checks.py` under `[check-suites]` in
+   `docs/stack.ini`. On a stack with no selector, set `selector = none` and,
+   if the stack runs its canaries natively, `canary_command`.
+4. Run `python scripts/iterate_checks.py --print` and read the plan, then set
+   `commit = "iterate"` under `[required-checks]` in `docs/process.toml`.
+
+To declare the landing run (the unfiltered suite, once per landing): add
+`landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane {stage}`
+(or your unfiltered suite) under `[check-suites]` and `landing = "landing"`
+under `[required-checks]`. A `{tier}` in the line is the tier the route names:
+the merge slot's `--tier`, or `all` on a hand landing. A `{stage}` is
+`--stage <rung>` when the work item pins its checks to a stage
+(`checks_stage`), nothing otherwise; a line with no `{stage}` refuses a pinned
+work item's landing, naming the pin, so a pin is never dropped. A landing run
+whose output carries the gate's SKIP lines is refused with no record, as the
+full gate's route refuses them, whatever the suite's exit status. Then a hand landing runs, on the staged squash,
+`python scripts/landing_checks.py --work-item WI-NNN --tip <lane>` and
+`python scripts/landing_checks.py --verify`, and commits with the
+`Landing-Checks:` line it printed.
+
+**Kit-owned files — overwrite:** `scripts/iterate_checks.py` (new),
+`scripts/landing_checks.py` (new), `scripts/kitlib/landing.py` (new),
+`scripts/check.py`, `scripts/integrate.py`, `scripts/kitlib/git.py`,
+`scripts/kitlib/bootstrap_manifest.py`, `.githooks/pre-commit`, `pytest.ini`
+(the kit's copy; merge the marker into yours), `docs/process-options.md` (the
+phase cadence: test selection is the inner loop, the unfiltered suite runs
+once per landing), `docs/glossary.md` (iterate checks, canary set, landing
+checks, landing record, escape), and the `session-protocol` skill and the
+`coordinator-cycle` recipes with your agent copies, if you carry them.
+
+**Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
+`tests/canary.txt` (new), `pytest.ini`, only when you switch.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

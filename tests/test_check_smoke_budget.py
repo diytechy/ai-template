@@ -481,19 +481,18 @@ def test_the_audit_fails_over_each_limit_naming_its_key(
 
 # --- The checks: no checks fail on the tier's seconds, and a failing tier fails each.
 
-ROUTES = ["by-hand", "record-checks"]
+ROUTES = ["by-hand", "smoke-suite"]
 
 
 def _route_budget_argv(route):
     """The budget step's arguments in one checks' command, read from the real
-    docs/stack.ini. The commit checks run by hand are [run] smoke; the ones
-    `integrate.py record-checks` runs (`review`) are the check suite docs/process.toml
-    [required-checks] commit names, whose [check-suites] line runs the run
-    menu's smoke action, so it resolves to the same line."""
+    docs/stack.ini. The smoke checks run by hand are [run] smoke; the smoke
+    check suite, which `integrate.py record-checks` runs where docs/process.toml
+    [required-checks] commit names it, is the [check-suites] line that runs the
+    run menu's smoke action, so it resolves to the same line."""
     cp = _stack_ini()
-    if route == "record-checks":
-        suite = process_key(ROOT, "required-checks", "commit")
-        assert cp["check-suites"][suite].strip() == (
+    if route == "smoke-suite":
+        assert cp["check-suites"]["smoke"].strip() == (
             "python project-trajectory/scripts/run_menu.py smoke"
         )
     steps = [step.strip() for step in cp["run"]["smoke"].split("&&")]
@@ -560,3 +559,16 @@ def test_every_other_caller_runs_warn_mode(caller):
     for command in commands:
         assert "scripts/check_smoke_budget.py --mode warn" in command, command
         assert "--mode enforce" not in command, command
+
+
+def test_this_repos_commit_suite_is_the_iterate_checks_which_run_no_budget_step():
+    # The commit checks are the iterate checks (WI-1111): record-checks runs
+    # their run-menu action, whose line carries no budget step, so no commit
+    # check can fail on the tier's seconds; the smoke suite above stays the
+    # widening fallback and the audit's subject.
+    cp = _stack_ini()
+    assert process_key(ROOT, "required-checks", "commit") == "iterate"
+    assert cp["check-suites"]["iterate"].strip() == (
+        "python project-trajectory/scripts/run_menu.py iterate"
+    )
+    assert "check_smoke_budget" not in cp["run"]["iterate"]

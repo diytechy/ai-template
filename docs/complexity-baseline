@@ -21,7 +21,7 @@ project-trajectory/scripts/baseline_snapshot.py	_authorised_registries	19	20	arr
 project-trajectory/scripts/baseline_snapshot.py	unanchored_findings	21	39
 project-trajectory/scripts/bookkeeping.py	_restore	20	35	ABSORBED FROM TRUNK at the WI-657 re-stamp (2026-09-27), not introduced by it (the census went unrun at the commit bar and at the repo's effective stage): this new row came with WI-612 (c429dd0c) at 22 and fell to 20 with WI-647 (9da560b6): undoing an install path by path, where a dirty in-scope path that no longer matches what the install wrote is somebody else's edit. Repair is owed on trunk.
 project-trajectory/scripts/bootstrap.py	append_stack_checklist	26	40
-project-trajectory/scripts/bootstrap.py	copy_kit_files	17	31
+project-trajectory/scripts/bootstrap.py	copy_kit_files	16	31
 project-trajectory/scripts/bootstrap.py	main	16	41
 project-trajectory/scripts/bootstrap.py	strip_markers	28	36
 project-trajectory/scripts/bootstrap.py	sync_agent_skills	49	41

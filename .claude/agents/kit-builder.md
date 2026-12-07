@@ -39,8 +39,9 @@ Standing rules, in addition to the prompt:
     `GIT_CEILING_DIRECTORIES` set to your lane's parent folder (the checkout's
     sibling `.wt`). Disk space is tight, so never vary the basetemp path; a
     sub-agent you start that runs tests uses its own basetemp beside yours.
-  - Run your affected modules and the whole smoke tier at `-n 2`. Do not run
-    the full unfiltered suite.
+  - Run your affected modules, then the iterate checks, `run.cmd iterate`
+    (`python project-trajectory/scripts/run_menu.py iterate`). Do not run the
+    full unfiltered suite: the landing runs it.
 - **Before you finish:**
   - Run `check_trajectory.py --strict`, `trace.py --strict`, ruff format and
     ruff check.
