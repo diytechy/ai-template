@@ -2,7 +2,7 @@
 id = "WI-1123"
 title = "adjudicate: the thirty-third sitting, SR-252 and TC-727 as WI-1122 answered them, in one first-acceptance sitting"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1122-sr252-second-returns.md"
+specref = ""
 sr_refs = ["SR-252"]
 needs = ["WI-1122"]
 buildtier = "medium"
@@ -11,6 +11,52 @@ brief = "first-acceptance"
 adjudicates = ["SR-252", "TC-727"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-07. The
+thirty-third adjudication sitting (a first-acceptance brief, single kind)
+judged the 2 rows its `adjudicates` names, in two sessions.
+
+- **First session** (Gemini Neon at high effort, about 4 minutes, a
+  76K-character bundle composed at `ce0e718fb`): verdict
+  `docs/reviews/wi-1123-adjudicate-33rd-sitting/001-ADJUDICATE-ce0e718.md`
+  (`a6e3464a4`, recorded `ff0902350`). It accepted both rows, but wrote its
+  row lines without the brief's brackets (`- ACCEPT SR-252`, where the brief
+  states `- [ACCEPT|RETURN] <row-id> -> ...`). The act's row reader reads
+  only the bracketed form, so its act authorized nothing; `verdict_refusal`
+  passed it, since it checks the `OUTCOME:` line alone (a fail-open gap,
+  filed as WI-1125). It stays as recorded.
+- **Second session** (a fresh Gemini Neon at high effort, about 3 minutes,
+  the same brief with one preface line naming the row form): verdict
+  `docs/reviews/wi-1123-adjudicate-33rd-sitting/002-ADJUDICATE-ff09023.md`
+  (`d5722cf52`, recorded `fd12a81c6`). ACCEPT: SR-252 and TC-727.
+
+**The acts.**
+- **SR-252 accepted** (`dd4f2e1b6`). The flip armed two requirement-form
+  findings the `Drafted` status had exempted (eight `shall`s in one
+  requirement; a `shall be reported` with no actor), so `trace.py --strict`
+  went red on trunk; the act had been committed without gating on it. Fixed
+  by `0e0cc9c2f`: the requirement restated under one `shall`, every
+  obligation kept, the report given its actor. Text only: SR-252 stays
+  `Accepted` and is owed to the next sitting as a clarity amendment.
+- **TC-727** (accepted) waits on LLR-611.
+- **The thirty-second sitting's seventeen waiting flips** (LLR-611 to
+  LLR-619, TC-728 to TC-735, WI-1121's verdict) were derived once SR-252
+  was accepted, flipped and snapshotted in the working tree, and **not
+  committed**: `trace.py --strict` then reported LLR-611's rationale using
+  "such as" (a form finding) and seven orphan findings, every accepted
+  design row that constrains IF-329, IF-330, IF-331 or IF-332 (the
+  interfaces WI-1111 minted, owned by CMP-007) failing because no file of
+  the owning component states those contracts. The working tree was
+  restored; nothing was taken. **Filed as WI-1124:** the four contract
+  homes and LLR-611's rationale. Its LLR-611 change voids the thirty-second
+  sitting's ACCEPT of LLR-611, which then goes to the next sitting; the
+  other sixteen rows keep that ACCEPT while their text is unchanged.
+
+No accepted spine row differs from its recorded copy but SR-252 (the
+clarity amendment above). Eighteen spine rows are `Drafted`: LLR-611 to
+LLR-619 and TC-727 to TC-735.
 
 ## Context
 
@@ -60,12 +106,12 @@ before it is taken. One session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1123-adjudicate-33rd-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
 - [ ] The acts `compose_act` derives are taken (this verdict's, then the
       thirty-second sitting's waiting flips once SR-252 is accepted); a row
       an act leaves owed is listed. A refusal of any other kind goes to the
       operator.
-- [ ] Each RETURN is listed in the Deliverable with its finding, and its
+- [x] Each RETURN is listed in the Deliverable with its finding, and its
       follow-up is filed or named.
