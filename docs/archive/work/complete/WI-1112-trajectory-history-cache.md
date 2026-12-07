@@ -17,7 +17,8 @@ Built on `maint/wi-1112` (base `c60df3760`: trunk `1148d0316` plus the plan)
 from the single plan ([plan](../../../plans/WI-1112/plan.md), by the
 Antigravity CLI planner) and the coordinator's answers D1 to D6 at its end.
 Commits: `9132fca29` (the code, the tests, the line-count re-stamp, the RESYNC
-entry), `56ce69375` (LLR-249 and TC-243, text only), and this close.
+entry), `56ce69375` (LLR-249 and TC-243, text only), `1e870107f` (the
+close) and `3e6b8ef9f` (review round 1).
 
 **What changed, per Done-when item.**
 
@@ -183,6 +184,42 @@ and `test_inside_one_scope_each_reader_gets_its_own_copy`.
 - *The plan's figures held*: `arch_inventory` three times a run, 1,198 git
   processes (1,200 a run, 1,201 cold built, 41 warm); its warm estimate,
   20.8 s, measured about 25 s.
+
+**Review round 1: Neon low APPROVE; Sol one MINOR (replacement refs), fixed
+in `3e6b8ef9f`.** Sol: a replacement ref changes what a judgement reads
+without changing its key, so a warm run could reuse a kept answer and hide a
+finding a fresh judgement reports. The coordinator's ruling, built: while
+object replacements could apply (a ref under the replace namespace,
+`GIT_REPLACE_REF_BASE` or `refs/replace/`, found by one `git for-each-ref
+--count=1` a run, unless `GIT_NO_REPLACE_OBJECTS` is set; or a grafts file,
+the common directory's `info/grafts` or any `GIT_GRAFT_FILE`), no kept answer
+is read or written and every loop commit is judged afresh, as before. The
+variables are read from the check's own environment, which every git read of
+the judgement inherits. A grafts file turns the file off even under
+`GIT_NO_REPLACE_OBJECTS` (the conservative reading). This repository has no
+replacement ref and no grafts file, so its runs stay cached.
+
+- Red first, on `1e870107f`: `3 failed, 1 passed in 7.97s` (the replaced
+  first-parent tree under the default and a configured namespace:
+  `assert ['loop commit... an operator'] == []`; the grafts file:
+  `assert [] == ['81ae7bc61f3...']`; the disabled case passes, as it should).
+- The one-line breakage (the check replaced by `if False:`, restored byte for
+  byte): `R1 replacements never looked for: tests/test_loop_provenance.py -k
+  replacements or grafts -> 3 failed, 1 passed in 5.82s`.
+- Built: `4 passed, 74 deselected in 9.13s`; the held-status module's
+  importers, the four nearest modules and the whole-tree and resync checks
+  (17 modules): `723 passed, 1 skipped in 1464.43s (0:24:24)`;
+  `trace.py --root . --strict` exit 0; `check_trajectory.py --root . --strict`:
+  `check_trajectory: clean (1112 work item(s), 988 done (89%), 37 cancelled,
+  graph acyclic).`; `check_resync: OK, 5 shipped path(s) changed; entry
+  anchored at 1148d0316...`; the commit's hook `PASS  trajectory       28.1s`.
+- LLR-249's `detail` gains "While object replacements could apply to the
+  repository, a replacement ref or a grafts file being present, no kept answer
+  is read or written and every loop commit is judged afresh; replacements
+  disabled for the run leave the kept judgements in use."; TC-243's `method`
+  names the three tests. The RESYNC entry says a checkout using replacements
+  runs uncached. The acts owed are unchanged: LLR-249 (`detail`) and TC-243
+  (`method`, `expected`).
 
 **Acts owed to automated adjudication.** Two `Accepted` rows amended in text,
 each owed a re-acceptance: **LLR-249** (`detail`) and **TC-243** (`method`,

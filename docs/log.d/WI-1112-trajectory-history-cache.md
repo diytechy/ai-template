@@ -36,6 +36,12 @@ and D1 to D6 were the coordinator's; nothing here waits on the operator.
 - **Tests.** Every importer of a changed module plus the whole-tree checks,
   74 modules: `2645 passed, 2 skipped, 14 warnings in 2972.20s (0:49:32)`.
   Smoke: exit 0; `4147 passed, 3 skipped, 14 warnings in 118.06s (0:01:58)`, `smoke budget: CPU 600.2 s vs 540 s cpu-seconds; wall 118.8 s vs 600 s wall-seconds; meter windows-job; 24 logical CPUs -> OVER` (warn mode, the box loaded; the strict lint in it: `check_trajectory: clean (1112 work item(s), 988 done (89%), 37 cancelled, graph acyclic).`).
+- **Review round 1: Neon low APPROVE; Sol one MINOR (replacement refs),
+  fixed in `3e6b8ef9f`.** While object replacements could apply (a
+  replacement ref, unless replacements are disabled for the run, or a grafts
+  file), no kept answer is read or written; red first `3 failed, 1 passed`,
+  its one-line breakage `3 failed, 1 passed`, then `723 passed, 1 skipped in
+  1464.43s (0:24:24)`; LLR-249 and TC-243 gained the clause.
 - **Deviations from the plan:** the digest list is the judgement's import
   closure (19 files, not the plan's 11); a fifth shipped module
   (`kitlib/git.py`) carries D3(b)'s failed-read log; the line count fell
