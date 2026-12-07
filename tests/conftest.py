@@ -1527,8 +1527,9 @@ EXPECTED_FAILURE_MARKER = (
 # `[product]` header would be a duplicate section, which does not parse. The
 # name is the reader's, `CommitCheckSettings.marker`, not the retired `[bars]` section's.
 MARKER_DECLARATION = "expected_failure_marker = {}\n".format(EXPECTED_FAILURE_MARKER)
-# The check suite a fixture names as the one a commit must pass: the name the
-# shipped templates give theirs.
+# The check suite a fixture names as the one a commit must pass: `smoke`, a
+# suite the shipped stack template declares. (The shipped policy template
+# names `iterate`, whose canary list a fixture does not carry.)
 COMMIT_SUITE = "smoke"
 
 

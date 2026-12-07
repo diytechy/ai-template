@@ -322,11 +322,12 @@ context_window_tokens = 1000000
 
 [required-checks]
 # What a commit must pass (the shipped template's [required-checks] header
-# carries the full reasoning). `smoke` is this repo's lints and its
-# in-process test tier. docs/stack.ini [check-suites] also declares
-# `iterate`, the lints beside the tests a change names. `landing` is the
+# carries the full reasoning). `iterate` is this repo's strict lints beside
+# the tests a change names and the canary set (docs/stack.ini [iterate]);
+# `smoke`, its lints and its whole in-process tier, stays declared in
+# [check-suites] as the iterate checks' widening fallback. `landing` is the
 # unfiltered suite, run once on the staged landing tree by the landing step.
-commit = "smoke"
+commit = "iterate"
 landing = "landing"
 
 [build]
