@@ -12,10 +12,13 @@ closed, with the rows beside them (through WI-1110); F-8 (WI-1028) is
 closed, all five slices merged and sat. The interface checks (coverage, repeat, the
 hand-over, the stale cell, the crossing `call` form, the role tags, the
 discharge rule) fail `--strict` on trunk, and the no-code check refuses a
-code token a commit adds to requirement or architecture text. Thirty
-adjudication sittings have run (the thirtieth, WI-1117, fifteenth
-session). No spine row drifts or is `Drafted`; IF-312 and CMP-006 to
-CMP-009 drift off-spine, which no sitting is shown.
+code token a commit adds to requirement or architecture text. **Since
+WI-1111 a commit passes the iterate checks and a landing runs the unfiltered
+suite once through the landing step** (§7). Thirty-one adjudication sittings
+have run (the thirty-first, WI-1118, fifteenth session). No accepted spine
+row drifts; seventeen are `Drafted` (SR-252's chain, owed WI-1119 and a
+sitting); IF-312 and CMP-006 to CMP-009 drift off-spine, which no sitting
+is shown.
 Thirteenth session: F-5 closed (slice 5), WI-1100, WI-1102 and F-6
 (WI-1026) built and merged, F-8 (WI-1028) slices 1 and 2 merged and slice 3
 built; the twenty-first to twenty-fourth sittings run and closed; the
@@ -25,9 +28,76 @@ to 5 reviewed, merged and sat (WI-1108 to WI-1110), F-8 closed;
 WI-1104 planned. Fifteenth session: WI-1039 and WI-1104 built, reviewed
 and merged, WI-1104's rows sat (WI-1115) and accepted; the test-tiers
 review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
-with WI-1114 from WI-1104's review. **Start at §0.**
+with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
+26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
+and the landing run, shipped in the kit) built, reviewed, merged and sat
+(WI-1116 to WI-1118). **Start at §0.**
 
-## 0. Resume here (2026-12-06, fifteenth session)
+## 0. Resume here (2026-12-07, the fifteenth session's close)
+
+**State at the close.** Trunk `refactor_again` is clean at this hand-off's
+commit; **no drill worktree is open**; the remote is still at `4c8de47d2`
+(trunk is 460-odd commits ahead; pushing is the operator's). No builder,
+planner or sitting is running. This repository now runs on what WI-1111
+shipped: `docs/process.toml` `[required-checks] commit = "iterate"` and
+`landing = "landing"`; builders run `run_menu.py iterate` (or the shipped
+`iterate_checks.py`) before a commit (§5), and every merge to trunk runs
+`landing_checks.py` on the staged tree, then `--verify`, and carries the
+`Landing-Checks:` line it prints (§7). The trajectory check keeps its
+per-commit answers at `.git/kit-held-status-cache.json` (untracked,
+deletable: the next run rebuilds it in about 90 s).
+
+**Next, in order:**
+
+1. **WI-1119 (`priority = 9`, `planmode = "none"`): answer the thirty-first
+   sitting's returns** (filed `d8c2d1617`; its specref is the verdict,
+   `docs/reviews/wi-1118-adjudicate-31st-sitting/001-ADJUDICATE-c8e48e2.md`).
+   SR-252's refusal bounded to the landing routes and its canary refusal
+   qualified; LLR-611's two thresholds stated; LLR-613's scaffolding split
+   onto its own row (LLR 619 to 620, TC 735 to 737); LLR-616's trigger and
+   one mechanism phrase; TC-727 to TC-734's redundant interface links
+   removed and the missing cases added. It also names, as a decision, the
+   landing step's working-tree gap (below). Not critiqued yet: critique it
+   (Sol and Neon low, §4), then a Claude builder in a D: worktree, review,
+   land through the landing step, and **one sitting** accepting SR-252, its
+   returned rows and the scaffold row, after which the act takes the five
+   waiting flips (LLR-612, LLR-614, LLR-615, LLR-617, LLR-618: accepted by
+   WI-1118, held parent-first).
+2. **WI-1113 (test-tiers B3, `priority = 8`, needs WI-1111, now met):** this
+   repository's tiers onto the template's opt-in smoke marks;
+   `SLOW_MODULES`, `[smoke-budget]` and the budget step retired. Critiqued
+   (`5cdf4c153`); plan it (agy Neon high, §6). It can run beside WI-1119
+   (different files) but lands after it.
+3. **WI-1105** waits for the operator's SN-037 choice (§0 below, the
+   thirteenth session's step 2); then F-10 (WI-1030) and F-9 (WI-1029).
+
+**For the operator at the close:**
+- A push (remote `4c8de47d2`).
+- The landing step's `{stage}` placeholder expands to `--stage <rung>` (the
+  kit's gate harness flag); a project whose own landing suite takes a
+  pinned stage another way must accept `--stage`, and a suite with no
+  `{stage}` refuses a pinned landing (fail closed). Raised 2026-12-06, no
+  ruling asked for; overrule here if wanted.
+
+**Found this session, not yet rows** (with WI-1119 or a later row):
+- **The landing step's working-tree gap.** It binds its record to the
+  staged tree but runs the suite on the working tree; LLR-615 refuses
+  unstaged tracked changes, but a working copy differing from its staged
+  blob only by line endings passes that check. WI-1111's first landing was
+  refused that way (`docs/work/queued/WI-1113-repo-tiers-opt-in.md`, CRLF
+  from a coordinator edit); the escape log's first entry records it and is
+  not a selector miss.
+- The readability step's report: eight new boolean-literal call sites in
+  `kitlib/landing.py`.
+- The iterate selection maps `kitlib/git.py` `changed_paths` to no test, and
+  missed `test_frame_context` in WI-1111's three measured runs (the landing
+  run is what catches such a miss).
+- From WI-1104's record: SR-049's pending-amendment count the stage record
+  no longer carries; the evidence-gap routing code with no live design row;
+  one test asserting nothing.
+
+**Earlier in the fifteenth session** (kept for the record; the list below
+was the resume list during the session):
 
 **Next, in order** (the fifteenth session's close; the operator's order of
 2026-12-06: B2, then B1, then B3, ahead of the rest of the queue):
@@ -64,7 +134,20 @@ with WI-1114 from WI-1104's review. **Start at §0.**
    then open `D:/ai-template-wt-wi1112`, an agy Neon high planner (§6), a
    Claude builder. The hook's `trajectory` step read 64 to 91 s per commit
    on 2026-12-06.
-2. **WI-1111 BUILDING (since 2026-12-06: planned by agy Neon high, D1 to D9 answered `b341b028e`: SR-252 minted, not SR-006 amended; the `Landing-Checks:` trailer; a Claude builder in `D:/ai-template-wt-wi1111` from `D:/rt1111/brief-1111.md`) (test-tiers B1, `priority = 9`, needs WI-1112, now met): the kit ships
+2. **WI-1111 DONE (2026-12-07).** Planned by agy Neon high (23 minutes;
+   D1 to D9 answered `b341b028e`: SR-252 minted, not SR-006 widened; the
+   `Landing-Checks:` trailer; the hook only reports); built by a Claude
+   builder (four ordered commits); review round 1 (Sol in two halves, Neon
+   low) found the declared landing route dropping the stage pin and the
+   SKIP-line refusal (two MAJORs, all three reviewers) and three MINORs, all
+   fixed; round 2 one MINOR (command whitespace), fixed; round 3 both
+   APPROVE. **Landed** `67bd7be36` through the new landing step (its first
+   run refused on a CRLF working copy, its second `9541 passed, 31 skipped`
+   in 33 minutes; regen `d9118878e`). The thirty-first sitting WI-1118:
+   LLR-006 and TC-006 re-accepted (seq 232); LLR-612, 614, 615, 617, 618
+   accepted, waiting on SR-252; SR-252, LLR-611, 613, 616 and TC-727 to 734
+   returned to WI-1119; closed `d8c2d1617`.
+   *(Its filing notes:)* **WI-1111 (test-tiers B1, `priority = 9`, needs WI-1112, now met): the kit ships
    the iterate commit checks, the canary set and a landing that runs the
    unfiltered suite once; this repository runs on them.** Re-scoped
    2026-12-06 to ship in the kit (the operator: "all tooling here is
@@ -831,10 +914,11 @@ deprecated; the notes say what is stale in each spec.
 | Item | What | State | Notes (2026-11-29) |
 |---|---|---|---|
 | WI-1025 (F-5) | One home per contract: slices 3 to 5 | Closed 2026-12-01 (thirteenth session); its five returned rows are WI-1102's | Slice 4 takes §3.8's findings 2, 10(a) and 15; slice 3's ruling refuses IF-089's "does no I/O" (finding 32: false, `analyze` reads retired cells from the root) |
-| WI-1112 | The trajectory check's history walk cached, the inventory scanned once (test-tiers B2) | Filed and critiqued 2026-12-06; next (`priority = 10`); held for the operator's cache-or-audit choice | The hook's trajectory step 64 to 91 s per commit |
-| WI-1111 | The kit ships the iterate checks, the canary set and the landing run; this repo runs on them (test-tiers B1) | Filed, re-scoped to the kit, critiqued twice 2026-12-06; after WI-1112 (`priority = 9`) | The operator's D6 and D7 of 2026-11-11; the prototype is on trunk (`b5ea4d29c`) |
-| WI-1113 | This repo's tiers onto the template's opt-in smoke marks (test-tiers B3) | Filed and critiqued 2026-12-06; after WI-1111 (`priority = 8`) | Retires `SLOW_MODULES`, `[smoke-budget]`, the budget step |
-| WI-1114 | SR-139's acceptance criteria to the code: the top dial holds the terminal rung | Filed 2026-12-06, not critiqued | From WI-1104's review |
+| WI-1119 | SR-252 and its returned rows answer the thirty-first sitting | Filed 2026-12-07, not critiqued; **next** (`priority = 9`) | Then one sitting accepts SR-252's chain and takes the five waiting flips |
+| WI-1112 | The trajectory check's history walk cached, the inventory scanned once (test-tiers B2) | Merged 2026-12-06 (`c6c0e0fb1`), sat (WI-1116) | About 26 s per commit, from 64 to 96 s |
+| WI-1111 | The kit ships the iterate checks, the canary set and the landing run; this repo runs on them (test-tiers B1) | Landed 2026-12-07 (`67bd7be36`), sat (WI-1118, partly returned to WI-1119) | The operator's D6 and D7 of 2026-11-11 |
+| WI-1113 | This repo's tiers onto the template's opt-in smoke marks (test-tiers B3) | Filed and critiqued 2026-12-06; WI-1111 met; after WI-1119 (`priority = 8`) | Retires `SLOW_MODULES`, `[smoke-budget]`, the budget step |
+| WI-1114 | SR-139's acceptance criteria to the code: the top dial holds the terminal rung | Merged 2026-12-06 (`3446971b7`), sat (WI-1117) | From WI-1104's review |
 | WI-1039 | The smoke tier back under its CPU budget | Merged 2026-12-06 (`5d7a48dfb`) | Its figures are stale (the tier now reads 840 to 895 CPU s against 540, 4,179 tests); it measures before it moves, so it stands. Lands before WI-1032, which moves `[smoke-budget]` |
 | WI-1026 (F-6) | `Consumes:` and `Requests:` tags; side-by-side hand-over | Critiqued 2026-11-21; F-5 closed; next F row | §3.6's third question ruled 2026-12-01: tags only, as filed. Its data: 103 `call` rows today (F-2 kept 79 crossing rows and 25 internal ones), against 136 rows on other channels |
 | WI-1028 (F-8) | No code in requirement text; rows rewritten in place | Critiqued; needs F-3, F-5 | Its measure is stale: a rough pattern now finds code-like tokens in 130 of 382 LLRs (222 of 347 at filing). It excludes test cases, so drifted case text has no home (§3.8, R6) |
@@ -1756,6 +1840,23 @@ stops and asks.
   Sol critiques as two background commands, not `( ... &)` and `wait` in
   one; the second's output file reads empty while it still runs.
 
+- **Write registry and spec files with LF line endings.** On this box
+  `core.autocrlf = true`, and Python's `write_text` on Windows writes
+  CRLF unless given `newline="
+"`. Git stores the file as LF (so the
+  staged tree is right), but tests and the spec parser read the working
+  copy: WI-1113's spec written CRLF by a coordinator edit made WI-1111's
+  first landing run fail in `test_wi_convert.py`. Check with
+  `git ls-files --eol <path>` (`w/lf` is right); fix by rewriting the
+  bytes with `
+` replaced.
+- **A sitting's close script made from an earlier one must change every
+  number in it**, not only the `WI-NNNN` id: the fifteenth session's close
+  scripts for WI-1115 to WI-1118 were made by substituting `WI-1103`, which
+  left `deliverable-1103.md` in place, so each closed spec carried WI-1103's
+  Deliverable until `9003f6c46` replaced them. After a close, grep the
+  closed spec for its own id in the Deliverable.
+
 - **File a row with its `planmode` set.** Every row the ninth session filed
   without one (WI-1082 to WI-1085) drew the same critique finding from both
   critics; a row whose Done-when promises behaviour over an input space
@@ -2632,3 +2733,12 @@ Append one line per step taken: the item, what happened, the commit.
   answered `b341b028e`) and building; WI-1114 critiqued, built, reviewed,
   merged `3446971b7`, sat (WI-1117, seq 231) and closed `84b275ec4`. No
   spine row drifts or is `Drafted`.
+- 2026-12-07 (fifteenth session, close-out at the operator's word: "after
+  the sitting please close out the hand-off"): WI-1111 reviewed in three
+  rounds and landed `67bd7be36` through the new landing step (first run
+  refused on a CRLF working copy, second `9541 passed, 31 skipped`); the
+  thirty-first sitting WI-1118 re-accepted LLR-006 and TC-006 (seq 232),
+  accepted five design rows waiting on SR-252, returned twelve to WI-1119
+  (filed); closed `d8c2d1617`. WI-1115 to WI-1118's Deliverables corrected
+  (`9003f6c46`). No drill worktree open. Resume at §0: WI-1119, then
+  WI-1113.
