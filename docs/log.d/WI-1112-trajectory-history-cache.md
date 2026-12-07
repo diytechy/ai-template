@@ -42,6 +42,8 @@ and D1 to D6 were the coordinator's; nothing here waits on the operator.
   file), no kept answer is read or written; red first `3 failed, 1 passed`,
   its one-line breakage `3 failed, 1 passed`, then `723 passed, 1 skipped in
   1464.43s (0:24:24)`; LLR-249 and TC-243 gained the clause.
+- **Review round 2** (narrow, over `1e870107f..444daff06`): Sol and Neon
+  low APPROVE, no findings.
 - **Deviations from the plan:** the digest list is the judgement's import
   closure (19 files, not the plan's 11); a fifth shipped module
   (`kitlib/git.py`) carries D3(b)'s failed-read log; the line count fell

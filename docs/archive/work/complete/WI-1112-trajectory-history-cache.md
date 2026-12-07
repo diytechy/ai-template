@@ -199,6 +199,9 @@ the judgement inherits. A grafts file turns the file off even under
 `GIT_NO_REPLACE_OBJECTS` (the conservative reading). This repository has no
 replacement ref and no grafts file, so its runs stay cached.
 
+**Review round 2** (narrow, over `1e870107f..444daff06`): Sol APPROVE,
+Neon low APPROVE, no findings.
+
 - Red first, on `1e870107f`: `3 failed, 1 passed in 7.97s` (the replaced
   first-parent tree under the default and a configured namespace:
   `assert ['loop commit... an operator'] == []`; the grafts file:
