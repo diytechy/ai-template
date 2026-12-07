@@ -46,6 +46,8 @@ The spec, with its Deliverable, is
   §12. Tests: 55 modules `2389 passed, 3 skipped in 2519.52s`; the iterate
   checks over the round `1147 passed, 2 skipped in 299.48s`. <!-- fig: cmd="python -m pytest -q -n 6 (55 modules, record §12); run_menu.py iterate --base fb45ffd61" rev=2437eae1f -->
 - **Review round 2:** Neon low APPROVE; Sol one MINOR (command whitespace), fixed in the commit that records this line ("WI-1111: review round 2: the landing step changes only the stage placeholder of a suite's line"): the placeholder alone is replaced, every other byte of the declared line reaches the shell as written, and a quoted argument holding repeated spaces is driven unpinned and pinned (red on the code before); LLR-615 and TC-731 say so. `tests/test_landing_checks.py`: `38 passed in 48.65s`; `trace.py --strict` and `check_trajectory.py --strict` clean.
+- **Review round 3** (narrow, over `20e7db672..b18693e43`): Sol and Neon
+  low APPROVE, no findings.
 
 Deferred open items: none — every call the build met was the plan's or the
 coordinator's (D1 to D9, and review round 1's rulings, all fixed).
