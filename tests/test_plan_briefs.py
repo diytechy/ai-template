@@ -17,6 +17,8 @@ import re
 import pytest
 from conftest import SCRIPTS, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 pb = load_script("plan_briefs")
 hats_roster = load_script("hats")
 

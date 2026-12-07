@@ -39,6 +39,8 @@ import sys
 import pytest
 from conftest import SCRIPTS, load_script
 
+pytestmark = pytest.mark.smoke
+
 dg = load_script("spine_rules")
 check = load_script("check")
 vocab = load_script("check_vocab")

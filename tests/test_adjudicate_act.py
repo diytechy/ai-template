@@ -20,6 +20,7 @@ import inspect
 import shlex
 import subprocess
 
+import pytest
 from conftest import (
     SCRIPTS,
     env_gate_skipif,
@@ -36,7 +37,7 @@ baseline_snapshot = load_script("baseline_snapshot")
 from kitlib import sitting as ksitting  # noqa: E402  (scripts/ is on the path)
 from kitlib import verdict as kverdict  # noqa: E402
 
-pytestmark = env_gate_skipif("git")
+pytestmark = [env_gate_skipif("git"), pytest.mark.smoke]
 
 VERDICT = "docs/reviews/wi-301/001-ADJUDICATE-abc1234.md"
 WI = "WI-301"

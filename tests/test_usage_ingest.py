@@ -19,6 +19,8 @@ from conftest import load_script
 
 import claude_transcript_fixtures as fx
 
+pytestmark = pytest.mark.smoke
+
 ui = load_script("usage_ingest")
 ac = load_script("agent_common")
 

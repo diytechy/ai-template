@@ -20,6 +20,8 @@ import pytest
 
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 load_script("spine_carrier")  # puts scripts/ on the path for the package import
 import kitlib.observation as OBS  # noqa: E402
 

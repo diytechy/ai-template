@@ -19,6 +19,8 @@ import pytest
 from conftest import load_script
 from test_trace_briefs import _ASSUMPTIONS, _assumption_tree
 
+pytestmark = pytest.mark.smoke
+
 GI = load_script("gen_open_items")
 TRACE = load_script("trace")
 SNAP = load_script("baseline_snapshot")

@@ -18,6 +18,8 @@ import pytest
 import routed_link_fixtures as fx
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 gen_open_items = load_script("gen_open_items")
 record_rows = load_script("record_rows")
 spine_carrier = load_script("spine_carrier")

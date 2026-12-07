@@ -25,6 +25,8 @@ from conftest import SCRIPTS, load_script  # noqa: F401  (puts scripts/ on sys.p
 
 from kitlib import ladder, stage
 
+pytestmark = pytest.mark.smoke
+
 
 # --- a tree carrying the declared inputs --------------------------------------
 def _tree(tmp_path, **overrides):

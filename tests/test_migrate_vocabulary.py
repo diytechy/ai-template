@@ -23,6 +23,8 @@ import pytest
 
 from conftest import SCRIPTS, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 migrate = load_script("migrate_vocabulary")
 record_rows = load_script("record_rows")
 

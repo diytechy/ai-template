@@ -6,12 +6,11 @@ agrees with the tier its evidence runs in (`kitlib.spine.tier_findings`).
 
 In-process throughout: synthetic registries under `tmp_path` and the live
 registries read as data, with no scaffold, subprocess or git, so the module
-rides the per-commit smoke tier. That placement is the point of its last case:
-the tier check over the live registry, bound to this repository's module
-tiering, runs in the commit checks themselves, so an accepted Smoke case whose
-evidence moved to a slow module (or whose slow module carries a stale pin
-nobody runs per commit) fails the next commit rather than waiting for a close
-run to notice.
+carries the smoke mark. That placement is the point of its last case: the tier
+check over the live registry, bound to this repository's opt-in smoke marks,
+runs in the smoke tier itself, so an accepted Smoke case whose evidence lost
+its smoke mark (or moved to an unmarked module) fails the next smoke-tier run
+and every full-suite run, rather than waiting for a sitting to notice.
 """
 
 import sys
@@ -21,6 +20,8 @@ from pathlib import Path
 import pytest
 from conftest import ROOT, load_script, smoke_tier_for
 from kitlib import spine
+
+pytestmark = pytest.mark.smoke
 
 spine_carrier = load_script("spine_carrier")
 arch_inputs = load_script("arch_inputs")
@@ -85,7 +86,7 @@ def test_a_spaced_parametrization_stays_one_node():
 
 def test_a_smoke_case_with_slow_only_evidence_is_reported():
     """Implements: TC-255"""
-    tier_of = _tiers({"tests/test_heavy.py": "slow", "tests/test_other.py": "slow"})
+    tier_of = _tiers({"tests/test_heavy.py": "full", "tests/test_other.py": "full"})
     case = _case("Smoke", "tests/test_heavy.py::test_a; tests/test_other.py")
     errors, advisories = spine.tier_findings([case], tier_of)
     assert len(errors) == 1 and advisories == []
@@ -94,16 +95,16 @@ def test_a_smoke_case_with_slow_only_evidence_is_reported():
 
 def test_a_smoke_case_with_fast_evidence_is_not_reported():
     """Implements: TC-255"""
-    # One evidence item running per commit is enough: the case's in-memory
-    # clauses keep fast evidence while its driven clauses run at close.
-    tier_of = _tiers({"tests/test_heavy.py": "slow", "tests/test_fast.py": "smoke"})
+    # One evidence item in the smoke tier is enough: the case's in-memory
+    # clauses keep fast evidence while its driven clauses run in the full tier.
+    tier_of = _tiers({"tests/test_heavy.py": "full", "tests/test_fast.py": "smoke"})
     case = _case("Smoke", "tests/test_heavy.py; tests/test_fast.py::test_b")
     assert spine.tier_findings([case], tier_of) == ([], [])
 
 
 def test_a_smoke_case_whose_evidence_is_no_test_is_reported():
     """Implements: TC-255"""
-    # A document runs in no tier, so it cannot be what makes a case per-commit.
+    # A document runs in no tier, so it cannot be what puts a case in smoke.
     errors, _advisories = spine.tier_findings(
         [_case("Smoke", "docs/review.md")], _tiers({})
     )
@@ -113,8 +114,8 @@ def test_a_smoke_case_whose_evidence_is_no_test_is_reported():
 def test_a_full_case_none_of_whose_evidence_is_slow_is_an_advisory():
     """Implements: TC-255"""
     # Advisory, never a failure: the full tier runs everything, so a Full case
-    # whose evidence runs per commit, or names no test at all, understates where
-    # its evidence runs and is never false about it.
+    # whose evidence all runs in the smoke tier, or names no test at all,
+    # understates where its evidence runs and is never false about it.
     tier_of = _tiers({"tests/test_fast.py": "smoke"})
     cases = [
         _case("Full", "tests/test_fast.py", cid="TC-001"),
@@ -127,7 +128,7 @@ def test_a_full_case_none_of_whose_evidence_is_slow_is_an_advisory():
 
 def test_a_full_case_with_slow_evidence_or_a_release_case_is_silent():
     """Implements: TC-255"""
-    tier_of = _tiers({"tests/test_fast.py": "smoke", "tests/test_heavy.py": "slow"})
+    tier_of = _tiers({"tests/test_fast.py": "smoke", "tests/test_heavy.py": "full"})
     cases = [
         _case("Full", "tests/test_fast.py; tests/test_heavy.py", cid="TC-001"),
         _case("Release", "tests/test_fast.py", cid="TC-003"),
@@ -140,7 +141,7 @@ def test_a_case_below_acceptance_is_not_judged():
     # A Drafted row's tier is a proposal still in work; the tier cell the rule
     # holds true is the one an operator accepted.
     case = _case("Smoke", "tests/test_heavy.py", status="Drafted")
-    assert spine.tier_findings([case], _tiers({"tests/test_heavy.py": "slow"})) == (
+    assert spine.tier_findings([case], _tiers({"tests/test_heavy.py": "full"})) == (
         [],
         [],
     )
@@ -338,12 +339,13 @@ def test_the_live_map_reaches_tests_not_named_for_their_module():
 
 def _live_tier_of(path):
     """This repository's tier for an evidence path: a test module under
-    `tests/` is smoke unless `tests/conftest.py` files it slow; anything else
-    (a missing file, a document, a workflow) runs in no tier."""
+    `tests/` runs in the smoke tier when it carries the module-level smoke mark
+    and in the full tier otherwise; anything else (a missing file, a document,
+    a workflow) runs in no tier."""
     p = Path(path)
     if p.parts[:1] != ("tests",) or p.suffix != ".py" or not (ROOT / p).is_file():
         return None
-    return smoke_tier_for(p.stem)
+    return smoke_tier_for(p.stem, (ROOT / p).parent)
 
 
 def test_every_accepted_smoke_case_has_evidence_in_the_smoke_tier():
@@ -354,9 +356,8 @@ def test_every_accepted_smoke_case_has_evidence_in_the_smoke_tier():
         warnings.warn(advisory, stacklevel=1)
     if errors:
         pytest.fail(
-            "{} accepted Smoke test case(s) have no evidence in the per-commit "
-            "tier. Move the case's in-memory clauses into a fast module and "
-            "point `evidence` at it, or amend `tier` to Full:\n  {}".format(
-                len(errors), "\n  ".join(errors)
-            )
+            "{} accepted Smoke test case(s) have no evidence in the smoke tier. "
+            "Mark a light evidence module smoke (pytest.ini states the rule), "
+            "or move the case's in-memory clauses into one, or amend `tier` to "
+            "Full in its own row:\n  {}".format(len(errors), "\n  ".join(errors))
         )

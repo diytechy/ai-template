@@ -13,8 +13,11 @@ holds every module of that family slow, because each drives the real
 `gen_trajectory.py`, and this one drives nothing.
 """
 
+import pytest
 from conftest import ROOT, load_script
 from traj_core_fixtures import FRAME, write_frame
+
+pytestmark = pytest.mark.smoke
 
 
 # --- WI-455: `frame_context`, the depth-0 frame as a read model ----------------

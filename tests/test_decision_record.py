@@ -33,6 +33,8 @@ import tomllib
 import pytest
 from conftest import KIT, ROOT, SCRIPTS, load_script, trunk_repo
 
+pytestmark = pytest.mark.smoke
+
 if str(SCRIPTS) not in sys.path:  # the kit's script-sibling import idiom
     sys.path.insert(0, str(SCRIPTS))
 

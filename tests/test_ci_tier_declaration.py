@@ -40,7 +40,10 @@ Implements: TC-185, TC-186
 import configparser
 import re
 
+import pytest
 from conftest import KIT, ROOT, SCRIPTS, load_script
+
+pytestmark = pytest.mark.smoke
 
 CHECK = load_script("check")
 

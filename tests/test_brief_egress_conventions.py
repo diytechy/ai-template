@@ -17,6 +17,9 @@ template joins the checks by default without editing this file.
 
 import re
 from pathlib import Path
+import pytest
+
+pytestmark = pytest.mark.smoke
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "project-trajectory" / "scripts"

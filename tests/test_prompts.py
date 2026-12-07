@@ -36,6 +36,8 @@ import re
 import pytest
 from conftest import KIT, ROOT, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 pr = load_script("prompts")
 plan_briefs = load_script("plan_briefs")
 review_brief = load_script("review_brief")

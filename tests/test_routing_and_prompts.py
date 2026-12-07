@@ -21,6 +21,8 @@ Implements: TC-157
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 loop = load_script("agent_loop")
 route = load_script("agent_route")
 session = load_script("agent_session")

@@ -8,7 +8,10 @@ own live population (which drifts every commit).
 Implements: TC-190
 """
 
+import pytest
 from conftest import ROOT, SCRIPTS, load_script, run_py
+
+pytestmark = pytest.mark.smoke
 
 DUPE_FN = """
 def {name}():

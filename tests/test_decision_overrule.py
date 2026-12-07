@@ -27,6 +27,8 @@ import pytest
 
 from conftest import SCRIPTS, load_script, pin_autocrlf, run_py
 
+pytestmark = pytest.mark.smoke
+
 ar = load_script("landing_rules")
 integrate = load_script("integrate")
 migrate = load_script("migrate_decisions")

@@ -20,6 +20,8 @@ import pytest
 
 from conftest import hooked_checkout, hooks_on, load_script
 
+pytestmark = pytest.mark.smoke
+
 guard = load_script("coordinator_guard")
 integ = load_script("integrate")
 svc = load_script("session_service")

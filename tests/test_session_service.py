@@ -25,6 +25,8 @@ import pytest
 from conftest import KIT, ROOT, SCRIPTS, hooked_checkout, load_script
 from kitlib import verdict as kverdict
 
+pytestmark = pytest.mark.smoke
+
 svc = load_script("session_service")
 adapters = load_script("session_adapters")
 common = load_script("agent_common")

@@ -18,6 +18,8 @@ import subprocess
 import runpy
 import sys
 
+pytestmark = pytest.mark.smoke
+
 sched = load_script("schedule")
 
 # The two concurrency values, named once — several fixtures below read them.

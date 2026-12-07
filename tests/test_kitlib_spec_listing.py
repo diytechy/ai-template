@@ -22,6 +22,8 @@ from conftest import load_script
 from kitlib import git as kgit
 from kitlib import registry as kregistry
 
+pytestmark = pytest.mark.smoke
+
 ar = load_script("adoption_record")
 acceptance = load_script("landing_rules")
 

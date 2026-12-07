@@ -29,6 +29,8 @@ Implements: TC-155
 import pytest
 from conftest import load_script, wi_registry_header, wi_row, write_wi_registry
 
+pytestmark = pytest.mark.smoke
+
 dsp = load_script("dispatch")
 cns = load_script("census")
 intake = load_script("intake")

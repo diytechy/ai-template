@@ -20,6 +20,8 @@ import types
 import pytest
 from conftest import KIT, load_script
 
+pytestmark = pytest.mark.smoke
+
 contract_home = load_script("contract_home")
 gen_arch_map = load_script("gen_arch_map")
 spine_carrier = load_script("spine_carrier")

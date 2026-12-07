@@ -13,6 +13,8 @@ from copy import deepcopy
 import pytest
 from conftest import SCRIPTS, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 sched = load_script("schedule")
 ct = load_script("check_trajectory")
 gen = load_script("gen_open_items")

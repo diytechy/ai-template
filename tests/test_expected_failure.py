@@ -34,6 +34,8 @@ from kitlib import expected_failure as kef
 from kitlib import spine as kspine
 from kitlib import verdict as kv
 
+pytestmark = pytest.mark.smoke
+
 REPO = SCRIPTS.parent.parent
 TEMPLATE = SCRIPTS.parent / "stack.ini.template"
 POLICY_TEMPLATE = SCRIPTS.parent / "process.toml.template"

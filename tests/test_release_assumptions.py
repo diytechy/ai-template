@@ -8,6 +8,8 @@ import sys
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 release = load_script("gen_release_checklist")
 
 

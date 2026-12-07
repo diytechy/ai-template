@@ -20,6 +20,8 @@ from conftest import (
 )
 from kitlib import config as kconfig
 
+pytestmark = pytest.mark.smoke
+
 STEP = load_script("iterate_checks")
 SRC = "project-trajectory/scripts/"
 # This repository's own layout: the kit's scripts and its tooling are sources.

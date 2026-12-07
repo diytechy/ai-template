@@ -28,6 +28,8 @@ import pytest
 from conftest import load_script
 from kitlib import spine
 
+pytestmark = pytest.mark.smoke
+
 coherence = load_script("coherence")
 trace = load_script("trace")
 gen_cases = load_script("gen_cases")

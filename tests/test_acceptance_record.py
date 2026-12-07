@@ -21,7 +21,10 @@ So every test here pins the boundary rather than a finding:
 
 import ast
 
+import pytest
 from conftest import SCRIPTS, load_script
+
+pytestmark = pytest.mark.smoke
 
 acceptance_record = load_script("acceptance_record")
 baseline_snapshot = load_script("baseline_snapshot")

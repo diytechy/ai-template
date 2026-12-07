@@ -8,7 +8,10 @@ clause in the per-commit smoke tier, where a closed id left in the status file
 is seen at the commit that leaves it.
 """
 
+import pytest
 from conftest import ROOT, load_script
+
+pytestmark = pytest.mark.smoke
 
 
 def test_forward_only_unit_over_the_real_meta_repo():

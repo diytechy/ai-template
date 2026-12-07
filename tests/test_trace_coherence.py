@@ -37,6 +37,8 @@ import pathlib
 import pytest
 from conftest import SCRIPTS, load_script
 
+pytestmark = pytest.mark.smoke
+
 
 @pytest.fixture(scope="module")
 def coherence():

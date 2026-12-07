@@ -17,6 +17,8 @@ from conftest import load_script
 
 import claude_transcript_fixtures as fx
 
+pytestmark = pytest.mark.smoke
+
 adapters = load_script("session_adapters")
 
 # The usage of each NESTED invocation: the sum over its unique message ids,

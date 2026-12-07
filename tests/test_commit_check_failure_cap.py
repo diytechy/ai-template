@@ -11,6 +11,8 @@ real loop.
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 # `load_script` puts scripts/ on sys.path; the reader is imported after it.
 load_script("agent_common")
 from kitlib import config as kconfig  # noqa: E402

@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 from conftest import ROOT, load_script
 
+pytestmark = pytest.mark.smoke
+
 check = load_script("check")
 
 

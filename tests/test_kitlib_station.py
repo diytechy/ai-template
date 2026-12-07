@@ -7,7 +7,10 @@ repository, a branch and a claim first. Each test names the case it drives:
 the outcome vocabulary's (TC-177) or the close report's (TC-184).
 """
 
+import pytest
 from kitlib import station
+
+pytestmark = pytest.mark.smoke
 
 
 def test_outcome_of_names_one_outcome_or_none():

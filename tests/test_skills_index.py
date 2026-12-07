@@ -9,7 +9,10 @@ Implements: TC-025
 
 import re
 
+import pytest
 from conftest import KIT, load_script
+
+pytestmark = pytest.mark.smoke
 
 SKILLS = KIT / "skills"
 

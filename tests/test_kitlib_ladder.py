@@ -29,6 +29,8 @@ from conftest import SCRIPTS, load_script
 
 from kitlib import ladder
 
+pytestmark = pytest.mark.smoke
+
 
 def test_the_ladder_is_the_ruled_EIGHT_RUNGS_in_the_ruled_ORDER():
     """The order is the OI-21 ruling — requirements before architecture, the

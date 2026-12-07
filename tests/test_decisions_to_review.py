@@ -24,6 +24,8 @@ import pytest
 
 from conftest import KIT, load_script
 
+pytestmark = pytest.mark.smoke
+
 gen = load_script("gen_open_items")
 pending = load_script("pending")
 status = load_script("traj_status")

@@ -24,6 +24,8 @@ import pytest
 from conftest import ROOT, load_script
 from kitlib import spine
 
+pytestmark = pytest.mark.smoke
+
 spine_carrier = load_script("spine_carrier")
 acceptance_record = load_script("acceptance_record")
 coherence = load_script("coherence")

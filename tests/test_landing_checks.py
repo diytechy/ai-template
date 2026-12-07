@@ -14,6 +14,8 @@ import pytest
 from conftest import SCRIPTS, fixture_commit, fixture_git, load_script
 from kitlib import landing as kl
 
+pytestmark = pytest.mark.smoke
+
 STEP = load_script("landing_checks")
 INTEGRATE = load_script("integrate")
 

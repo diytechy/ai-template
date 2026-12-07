@@ -29,6 +29,8 @@ import pytest
 from conftest import hooked_checkout, load_script
 from kitlib import provenance  # noqa: E402  (scripts/ is on the path)
 
+pytestmark = pytest.mark.smoke
+
 route = load_script("agent_route")
 svc = load_script("session_service")
 keep = svc.session_keep

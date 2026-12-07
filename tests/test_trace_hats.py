@@ -39,7 +39,10 @@ from __future__ import annotations
 
 import types
 
+import pytest
 from conftest import ROOT, load_script
+
+pytestmark = pytest.mark.smoke
 
 trace = load_script("trace")
 hats = load_script("hats")

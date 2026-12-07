@@ -16,7 +16,10 @@ warning (LLR-588). The real-repository cases of the hand-over live in
 
 import sys
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 gen_arch_map = load_script("gen_arch_map")
 role_home = load_script("role_home")

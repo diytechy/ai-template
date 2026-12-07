@@ -19,6 +19,8 @@ from kitlib import spine as kspine
 
 import llr_tree_fixtures as fx
 
+pytestmark = pytest.mark.smoke
+
 # --- the walk ---------------------------------------------------------------
 
 

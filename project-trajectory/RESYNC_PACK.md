@@ -14016,6 +14016,33 @@ checks, landing record, escape), and the `session-protocol` skill and the
 **Project-owned files — edit:** `docs/stack.ini`, `docs/process.toml`,
 `tests/canary.txt` (new), `pytest.ini`, only when you switch.
 
+### The tier rule's non-smoke token is `full`, and `pytest.ini` no longer describes the kit's own tiering [since c1c09f8e3]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** `tier_findings(tcs, tier_of)` in `scripts/kitlib/spine.py`
+(the rule that reports an accepted `Smoke` test case none of whose evidence
+runs in your smoke tier) now expects your `tier_of(path)` to answer `"smoke"`,
+`"full"` or `None`, where it expected `"smoke"`, `"slow"` or `None`. `"full"`
+is a test that runs only in the full tier: the shipped `pytest.ini`'s unmarked
+test, since that file declares no `slow` marker. Its advisory for a `Full` case
+now fires when none of the case's evidence is `"full"`, and reads `tier Full,
+but none of its evidence is full-only (...)`; the `Smoke` error is unchanged.
+There is no `"slow"` alias: a callback still answering `"slow"` makes every
+accepted `Full` case an advisory (never an error). The kit's own meta-repo now
+tiers its tests with the same opt-in `smoke` marks the shipped `pytest.ini`
+declares, so that file's header comment no longer describes an inverse
+pairing with it; its markers and options are unchanged.
+
+**What to do.** If you bind `tier_findings` to your harness (nothing the kit
+ships calls it), make your `tier_of` answer `"full"` where it answered
+`"slow"`. Otherwise nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/kitlib/spine.py`, `pytest.ini` (a
+comment-only change: merge it into yours, or leave yours as it is).
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

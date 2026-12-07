@@ -19,6 +19,8 @@ import configparser
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 TWO_FLAGS = "def export(rows, strict=True, verbose=False):\n    return rows\n"
 ANNOTATED = "def merge(a, b, *, fast: bool, dry: bool):\n    return a\n"
 ONE_FLAG = "def export(rows, strict=True):\n    return rows\n"
