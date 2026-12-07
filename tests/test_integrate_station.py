@@ -1720,3 +1720,44 @@ def test_the_slot_merges_nothing_when_the_landing_record_no_longer_holds(tmp_pat
     assert refusal and "the landing record of wi-401 does not hold" in refusal
     assert "no landing record at" in refusal and "nothing was merged" in refusal
     assert _git(root, "rev-parse", "HEAD").strip() == trunk
+
+
+def test_the_refresh_carries_the_checks_stage_pin_into_the_declared_landing_suite(
+    tmp_path,
+):
+    """Implements: TC-732"""
+    # The declared route keeps the checks_stage pin: the shipped landing line
+    # takes it through its stage placeholder, the recording check.py stub
+    # shows it on its own argv, and with no pin the placeholder is empty.
+    stack = STATION_STACK_INI + (
+        "[check-suites]\n"
+        "landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane {stage}\n"
+    )
+    for name in ("pinned", "unpinned", "bare"):
+        (tmp_path / name).mkdir()
+    root = station_repo(
+        tmp_path / "pinned",
+        stack_ini=stack,
+        landing_suite="landing",
+        checks_stage="DevStg-Impl",
+    )
+    _sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    order = _order(_lane(root, "wi-401"))
+    assert order[order.index("--stage") + 1] == "DevStg-Impl", order
+    root = station_repo(tmp_path / "unpinned", stack_ini=stack, landing_suite="landing")
+    _sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert refusal is None, refusal
+    assert "--stage" not in _order(_lane(root, "wi-401"))
+    # A declared line with no place for the pin refuses the refresh.
+    bare = STATION_STACK_INI + (
+        "[check-suites]\nlanding = python scripts/check.py --jobs 0 --tier {tier}\n"
+    )
+    root = station_repo(
+        tmp_path / "bare",
+        stack_ini=bare,
+        landing_suite="landing",
+        checks_stage="DevStg-Impl",
+    )
+    sha, refusal = integ.refresh(root, "wi-401", "smoke")
+    assert sha is None and "has no {stage} placeholder to take it" in refusal

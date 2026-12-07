@@ -13,7 +13,11 @@ before anything runs, naming the file and the key. A worktree holding tracked
 changes the index does not refuses too: the suite must see the tree that will
 be committed. The staged tree's object id is read, any earlier landing record
 is deleted, and the suite runs once, its output streamed; a `{tier}` in its
-line is the tier `--tier` names, `all` unless the merge slot names its own.
+line is the tier `--tier` names, `all` unless the merge slot names its own,
+and a `{stage}` stands for `--stage <pin>` when the work item pins its checks
+to a stage (`--stage`), nothing otherwise; a pin the line has no `{stage}`
+for refuses the run, so a pin is never dropped. A run whose output reports a
+skipped step (the gate's SKIP lines) is refused as the full gate refuses it.
 A green run on a
 tree that did not move writes the landing record (`kitlib/landing.py`), checks
 it back through the shared reader, and prints `LANDING PASS` with the
@@ -36,7 +40,7 @@ run prints the escape log's running count.
 
 Usage:
   python scripts/landing_checks.py --work-item WI-NNN [--base REV] [--tip REV]
-                                   [--tier TIER]
+                                   [--tier TIER] [--stage STAGE]
   python scripts/landing_checks.py --verify [--tree SHA]
   python scripts/landing_checks.py --verify-hook
   python scripts/landing_checks.py --escapes
@@ -72,6 +76,27 @@ from kitlib import git as kgit
 from kitlib import landing as klanding
 
 _FAILED = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
+# The place a suite's line takes the work item's pinned stage.
+STAGE = "{stage}"
+
+
+def _stage_command(command, pin):
+    """`(command, refusal)`: the suite's line with its stage placeholder
+    standing for the pinned stage's arguments, `--stage <pin>`, or for nothing
+    when no stage is pinned. A pin the line has no placeholder for is refused,
+    never dropped.
+
+    Implements: SR-252, LLR-615
+    """
+    if pin and STAGE not in command:
+        return command, (
+            "the work item pins its landing checks to stage {} but the landing "
+            "suite's line ({}) has no {} placeholder to take it: add one, or "
+            "remove the pin".format(pin, command, STAGE)
+        )
+    return " ".join(
+        command.replace(STAGE, "--stage " + pin if pin else "").split()
+    ), None
 
 
 def failing_tests(output):
@@ -344,6 +369,9 @@ def run(root, args):
     if refusal:
         return _refuse(refusal)
     command = suite.command.replace("{tier}", args.tier)
+    command, why = _stage_command(command, args.stage)
+    if why:
+        return _refuse(why)
     print(
         "landing: {} on staged tree {}: {}".format(suite.suite, before, command),
         flush=True,
@@ -425,6 +453,13 @@ def _parse(argv):
         "--tier",
         default="all",
         help="the tier a `{tier}` in the suite's line stands for (default: all)",
+    )
+    parser.add_argument(
+        "--stage",
+        default=None,
+        help="the work item's pinned stage: a `{stage}` in the suite's line "
+        "stands for `--stage STAGE` (nothing when unpinned); a line with no "
+        "`{stage}` refuses a pin",
     )
     args = parser.parse_args(argv)
     if not (args.verify or args.verify_hook or args.escapes) and not (

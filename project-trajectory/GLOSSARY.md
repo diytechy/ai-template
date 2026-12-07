@@ -306,9 +306,12 @@ empty, over-cap, duplicated or dangling list refuses the run.
 
 The checks a tree must pass, once, before its [landing](#landing): the suite
 `[required-checks] landing` names, run by `scripts/landing_checks.py` on the
-staged landing tree, by the merge slot's refresh or by hand. With the setting
-absent, the merge slot runs the full gate at the repository's [stage](#stage)
-or the work item's [checks stage](#checks-stage). Formerly the "landing bar";
+staged landing tree, by the merge slot's refresh or by hand, at the work
+item's [checks stage](#checks-stage) when it pins one (a suite line that
+cannot take the pin refuses); a run reporting a skipped step is refused,
+whatever its exit status. With the setting absent, the merge slot runs the
+full gate at the repository's [stage](#stage) or the work item's checks
+stage. Formerly the "landing bar";
 **landing checks** is kept.
 
 ### landing record

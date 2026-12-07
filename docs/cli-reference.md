@@ -567,6 +567,7 @@ _The landing checks: the unfiltered suite, once, on the exact tree that lands._
 | `--tip` |  |
 | `--tree` |  |
 | `--tier` | the tier a `{tier}` in the suite's line stands for (default: all) |
+| `--stage` | the work item's pinned stage: a `{stage}` in the suite's line stands for `--stage STAGE` (nothing when unpinned); a line with no `{stage}` refuses a pin |
 
 ### `scripts/migrate_carrier`
 _Convert the requirement registries from their `.md` + `.csv` carriers to one_

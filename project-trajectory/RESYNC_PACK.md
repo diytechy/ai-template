@@ -13990,12 +13990,15 @@ nothing asks for a canary list until its commit suite is `iterate`. With no
    `commit = "iterate"` under `[required-checks]` in `docs/process.toml`.
 
 To declare the landing run (the unfiltered suite, once per landing): add
-`landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane` (or
-your unfiltered suite) under `[check-suites]` and `landing = "landing"` under
-`[required-checks]`. A `{tier}` in the line is the tier the route names: the
-merge slot's `--tier`, or `all` on a hand landing. A declared suite is run as
-written: the work item's `checks_stage` pin, which the full gate takes as
-`--stage`, does not reach it. Then a hand landing runs, on the staged squash,
+`landing = python scripts/check.py --jobs 0 --tier {tier} --trunk-lane {stage}`
+(or your unfiltered suite) under `[check-suites]` and `landing = "landing"`
+under `[required-checks]`. A `{tier}` in the line is the tier the route names:
+the merge slot's `--tier`, or `all` on a hand landing. A `{stage}` is
+`--stage <rung>` when the work item pins its checks to a stage
+(`checks_stage`), nothing otherwise; a line with no `{stage}` refuses a pinned
+work item's landing, naming the pin, so a pin is never dropped. A landing run
+whose output carries the gate's SKIP lines is refused with no record, as the
+full gate's route refuses them, whatever the suite's exit status. Then a hand landing runs, on the staged squash,
 `python scripts/landing_checks.py --work-item WI-NNN --tip <lane>` and
 `python scripts/landing_checks.py --verify`, and commits with the
 `Landing-Checks:` line it printed.

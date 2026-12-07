@@ -1869,7 +1869,7 @@ def _run_landing_checks(wt, root, tier, stage=None, landing=None):
     if suite.status == "invalid":
         return False, "", suite.refusal
     if suite.status == "declared":
-        return _run_landing_step(wt, root, suite, landing, tier)
+        return _run_landing_step(wt, root, suite, landing, tier, stage)
     py = ac.harness_python(root)
     check = _branch_tree_script(wt, root, "check.py")
     argv = [str(py), str(check), "--jobs", "0", "--tier", tier, "--trunk-lane"]
@@ -1894,10 +1894,12 @@ def _run_landing_checks(wt, root, tier, stage=None, landing=None):
     )
 
 
-def _run_landing_step(wt, root, suite, landing, tier):
+def _run_landing_step(wt, root, suite, landing, tier, stage=None):
     """The declared landing suite, run once on the staged tree through the
     branch tree's landing step at the slot's `tier`, then its record verified
     through the shared reader against that tree: `(ok, output, summary)`.
+    The work item's `checks_stage` pin, `stage`, goes to the step, which hands
+    it to the suite or refuses a suite with no place for it.
 
     Implements: SR-252, LLR-616
     """
@@ -1912,6 +1914,8 @@ def _run_landing_step(wt, root, suite, landing, tier):
         "--tier",
         tier,
     ]
+    if stage:
+        argv += ["--stage", stage]
     if trunk and tip:
         argv += ["--base", trunk, "--tip", tip]
     code, out = _run(argv, wt)

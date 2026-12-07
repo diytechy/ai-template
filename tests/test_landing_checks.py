@@ -34,6 +34,9 @@ if mode == "skip":
     print("  SKIP  lint             ruff is not installed")
     print("RESULT: PASS")
     sys.exit(0)
+if mode == "args":
+    print("suite args: {}".format(sys.argv[1:]))
+    sys.exit(0)
 if mode == "tier":
     print("ran at tier " + sys.argv[1])
     sys.exit(0)
@@ -348,6 +351,29 @@ def test_the_full_gate_route_refuses_the_same_skip_lines(tmp_path, monkeypatch):
     ok, _out, summary = INTEGRATE._run_landing_checks(repo, repo, "all")
     assert not ok and "a skip is a refusal here" in summary
     assert kl.skip_lines(report) == ["  SKIP  lint             ruff is not installed"]
+
+
+def test_a_pinned_stage_reaches_the_suite_and_a_suite_that_cannot_take_it_refuses(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    line = "landing = python suite.py {tier} {stage}"
+    repo = _repo(tmp_path, profile=PROFILE.replace("landing = python suite.py", line))
+    monkeypatch.setenv("LANDING_MODE", "args")
+    # No pin: the placeholder stands for nothing, as before the pin existed.
+    assert _land(repo) == 0
+    assert "suite args: ['all']" in capsys.readouterr().out
+    # A pin above whatever the stage derives reaches the suite as its stage.
+    assert _land(repo, "--stage", "DevStg-Impl") == 0
+    assert "suite args: ['all', '--stage', 'DevStg-Impl']" in capsys.readouterr().out
+    # A line with no place for the pin refuses rather than drop it.
+    other = _repo(tmp_path / "other")
+    _plant_green(other)
+    assert _land(other, "--stage", "DevStg-Impl") == 1
+    err = capsys.readouterr().err
+    assert "pins its landing checks to stage DevStg-Impl" in err
+    assert "has no {stage} placeholder to take it" in err
+    assert not (other / "suite-ran").exists() and not _record(other).exists()
 
 
 @pytest.mark.parametrize("mode", ["stage", "dirty"])
