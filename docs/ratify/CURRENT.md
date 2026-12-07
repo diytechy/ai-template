@@ -13,7 +13,7 @@ _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 231, dated 2026-12-06, added by commit a4a8891aca56._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 232, dated 2026-12-07; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,27 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-006, SR-252</summary>
-
-## SR-006 — Gate/tier harness enforces required steps
-
-> **Requirement.** The delivered harness shall run the required steps of the gate that must next be passed (the strictness selector the project caches) and fail that gate when a required tool is missing, naming the tool rather than silently passing, the missing tool reported as a skip only under the explicit lenient mode — and, on a claimed work branch (one whose history holds the branch's claim record), SKIP its generated-artifact freshness steps with a stated trunk-lane reason, generated artifacts being trunk-only, while every non-freshness step still runs.
-
-> **Rationale.** Realizes SN-004 (gates enforce their stage's checks), SN-008 (no false pass) and the dissolved edge expectation that a missing tool fails, never skips. A sanctioned SKIP class of this harness's own step plan is not a second crossing observable, it is the same one qualified. The skip is not a weakening: a work branch cannot commit generated artifacts at all (concurrency-restructure §5.2), so demanding their freshness there would force the very conflict the rule deletes; the skip is reported, never silent, and any signal ambiguity resolves toward the full trunk checks.
-
-
-### LLR LLR-006
-- **Detail**
-  - before: Builds the required-step plan per gate and tier. A required tool that is absent fails its step, naming the tool, and only the lenient mode reads it as a skip; the plan listing still names every step. A gate run reports each step's result and exits 0, ending on its RESULT: PASS line, when no step fails, and nonzero, ending on its RESULT: FAIL line, when any step fails. Run over named steps, as the commit floor runs it, each named step runs leniently: its result is reported, a missing tool reads as a SKIP that does not fail the run, the run exits nonzero when any named step fails and 0 otherwise, and a name no step carries fails the run naming it. A named-step run builds its steps at the rung it is given, and at every rung when it is given none. The work-branch lane skip is LLR-141, which decomposes from this same row.
-  - after: Builds the required-step plan per gate and tier. A required tool that is absent fails its step, naming the tool, and only the lenient mode reads it as a skip; the plan listing still names every step. A gate run reports each step's result and exits 0, ending on its RESULT: PASS line, when no step fails, and nonzero, ending on its RESULT: FAIL line, when any step fails. Run over named steps, as the commit floor runs it, each named step runs leniently: its result is reported, a missing tool reads as a SKIP that does not fail the run, the run exits nonzero when any named step fails and 0 otherwise, and a name no step carries fails the run naming it. A named-step run builds its steps at the rung it is given, and at every rung when it is given none. Under the test-omitting mode, the plan leaves out the test step and every project step serialized onto its lane, and every other step runs as before and governs the exit status. The work-branch lane skip is LLR-141, which decomposes from this same row.
-
-### TC TC-006
-- **Expected**
-  - before: Satisfies SR-006 AcceptanceCriteria: the passing gate exits 0 on its RESULT: PASS line and the failing one exits nonzero on its RESULT: FAIL line; the absent tool fails its step naming the tool, reads as a skip only when lenient, and its step still appears in the listing; the named-step run reports every step's result, exits nonzero when a named step fails and 0 otherwise, an absent tool skipping without failing it, and an unknown name fails the run naming it; a named-step run is built at the rung given, else at every rung.
-  - after: Satisfies SR-006 AcceptanceCriteria: the passing gate exits 0 on its RESULT: PASS line and the failing one exits nonzero on its RESULT: FAIL line; the absent tool fails its step naming the tool, reads as a skip only when lenient, and its step still appears in the listing; the named-step run reports every step's result, exits nonzero when a named step fails and 0 otherwise, an absent tool skipping without failing it, and an unknown name fails the run naming it; a named-step run is built at the rung given, else at every rung; under the test-omitting mode the test step and the step on its lane leave the plan while every other step stays, the failing test does not run, and the failing project step fails the run.
-- **Method**
-  - before: Run a gate over a project whose steps pass and over one with a failing test, reading the exit code and the result line; run a step whose declared tool is absent, strictly and leniently, and list the plan with that tool absent; run named steps over a clean project, over two failing steps, with an absent tool and with a name no step carries; and build a named-step run's rung with a rung given and with none.
-  - after: Run a gate over a project whose steps pass and over one with a failing test, reading the exit code and the result line; run a step whose declared tool is absent, strictly and leniently, and list the plan with that tool absent; run named steps over a clean project, over two failing steps, with an absent tool and with a name no step carries; and build a named-step run's rung with a rung given and with none; and list and run a gate under the test-omitting mode over a project declaring a step serialized onto the test step's lane, another project step that fails, and a failing test.
+<summary>Waiting for automated adjudication — 1 chain(s): SR-252</summary>
 
 ## SR-252 — A commit passes checks whose cost follows its change, and a landing passes the declared landing suite once on the tree that lands
 

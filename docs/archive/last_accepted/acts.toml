@@ -1504,3 +1504,11 @@ accepted = []
 reaccepted = ["SR-139", "TC-151"]
 copied = ["docs/requirements/system-requirements.toml", "docs/test/test-cases.toml"]
 kept = []
+
+[[act]]
+seq = 232
+date = "2026-12-07"
+accepted = []
+reaccepted = ["LLR-006", "TC-006"]
+copied = ["docs/requirements/low-level-requirements.toml", "docs/test/test-cases.toml"]
+kept = []
