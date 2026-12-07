@@ -2,7 +2,7 @@
 id = "WI-1121"
 title = "adjudicate: the thirty-second sitting, SR-252's chain whole as WI-1119 answered it, in one first-acceptance sitting"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1119-sr252-returned-rows.md"
+specref = ""
 sr_refs = ["SR-252"]
 needs = ["WI-1119"]
 buildtier = "medium"
@@ -11,6 +11,38 @@ brief = "first-acceptance"
 adjudicates = ["SR-252", "LLR-611", "LLR-612", "LLR-613", "LLR-614", "LLR-615", "LLR-616", "LLR-617", "LLR-618", "LLR-619", "TC-727", "TC-728", "TC-729", "TC-730", "TC-731", "TC-732", "TC-733", "TC-734", "TC-735"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-07. The
+thirty-second adjudication sitting (a first-acceptance brief, single kind)
+judged the 19 rows its `adjudicates` names (Gemini Neon at high effort, one
+session of about 7 minutes, on a 73K-character bundle composed at
+`16e5bd2d3`). Its verdict
+(`docs/reviews/wi-1121-adjudicate-32nd-sitting/001-ADJUDICATE-16e5bd2.md`,
+`9a0ec5fb5`) was recorded by `record_outcome` (`26f8328e7`).
+
+- **Accepted, waiting on their parent (17):** LLR-611 to LLR-619 and TC-728
+  to TC-735 (ACCEPT). The act derives no flip: their parent SR-252 was
+  returned, so the parent-first rule holds every one `Drafted`
+  (`compose_act`: "owes no act that can be taken at HEAD"). A later act
+  takes their flips from this verdict once SR-252 is accepted, provided
+  their text is unchanged.
+- **Returned, carried by WI-1122 (filed with this close):**
+  - SR-252: its acceptance criteria widen "a change the selection cannot
+    map", where LLR-611 reports an unmapped behaviour file without
+    widening and widens only when the mapping cannot be trusted (and the
+    requirement states no widening rule); the no-record conditions omit an
+    exit-zero run reporting a skipped step; "shall ship neither" follows
+    one named item; the fan-out re-stamp is not in its declared token form.
+  - TC-727: its method and expected narrow LLR-611's "fixture code outside
+    a named helper" to unreadable fixture code alone.
+- **Not shown:** the off-spine rows (IF-312 and CMP-006 to CMP-009
+  drifted; the `Drafted` interface rows, IF-329 to IF-332 among them).
+
+No accepted spine row differs from its recorded copy. Nineteen spine rows
+are `Drafted`: SR-252 and TC-727 (returned), and the seventeen accepted rows
+waiting on SR-252.
 
 ## Context
 
@@ -57,10 +89,10 @@ never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1121-adjudicate-32nd-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken; a row the act leaves owed is
+- [x] The act `compose_act` derives is taken; a row the act leaves owed is
       listed. A refusal of any other kind goes to the operator.
-- [ ] Each RETURN is listed in the Deliverable with its finding, and its
+- [x] Each RETURN is listed in the Deliverable with its finding, and its
       follow-up is filed or named.
