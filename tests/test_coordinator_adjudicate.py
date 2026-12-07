@@ -1147,7 +1147,7 @@ def test_a_dispute_verdict_ruling_a_finding_successor_is_valid_and_bound(
     tmp_path, monkeypatch, launched, capsys
 ):
     """WI-911: SUCCESSOR is a ruling of the one grammar, so the entry point
-    binds a verdict carrying it `accepted` (the smoke tier's grammar pin).
+    binds a verdict carrying it `accepted`.
 
     Implements: TC-334
     """

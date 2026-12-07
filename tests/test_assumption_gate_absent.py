@@ -5,8 +5,8 @@ registries it reads that the project tree lacks, in one fixed order; a
 registry it does not read is never named, one present under any carrier it is
 read from is not named even when it holds no row, and a tree holding every
 registry the step reads prints its summary line alone, as before. The line is
-no finding: it is not counted and never sets the exit code. In process, so the
-smoke tier holds it; the census drives the same command as a process
+no finding: it is not counted and never sets the exit code. In process, in
+the full tier; the census drives the same command as a process
 (`test_checker_census_driven.py`), including the enabled gate's kept failure.
 
 Implements: TC-639

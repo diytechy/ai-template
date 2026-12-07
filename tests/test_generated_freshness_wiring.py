@@ -21,8 +21,7 @@ Two rules live here, and the second is the one that matters most:
     SN-008 forbids. The defect is planted in a COPY of the harness under
     `tmp_path`; the live tree is never corrupted.
 
-The census is in test_generated_freshness_census.py, in the per-commit smoke
-tier; this module keeps the tables it reads and the non-vacuity half, which
+The census is in test_generated_freshness_census.py; this module keeps the tables it reads and the non-vacuity half, which
 runs `check.py` as a subprocess and runs in the full tier.
 """
 
@@ -108,7 +107,7 @@ def _step(name, gate="all"):
 
 # --- the census: no declared generated artifact is left unenforced -----------
 # The census reads only the declarations and check.py's plan, so it lives in
-# test_generated_freshness_census.py, in the per-commit smoke tier.
+# test_generated_freshness_census.py, in process.
 
 
 # --- non-vacuity: each new step driven to FAIL on a planted defect ---------------

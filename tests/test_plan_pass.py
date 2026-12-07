@@ -1,11 +1,11 @@
 """The single plan's records and briefs, in process (WI-913).
 
-The smoke tier's pin for the plan gate's script family: the pass record's
+The in-process pin for the plan gate's script family: the pass record's
 grammar (`kitlib.plan_pass`), the plan's typed `DELTA:` line, the planner's
 brief (`review_brief.py plan`) rendered strictly in both modes over a
 temporary spec, and the shipped template's delta question. The git-driven
 arms of the gate and the filing step are in `test_plan_gate.py` and
-`test_plan_filing.py`, in the full tier.
+`test_plan_filing.py`; all three modules run in the full tier.
 """
 
 import re

@@ -1,7 +1,7 @@
 """review_brief.py's command line on a real git repository (WI-852).
 
 The in-process render, refusal and filing cases are in test_review_brief.py,
-in the per-commit smoke tier as this script family's in-process pin. These
+this script family's in-process pin; both modules run in the full tier. These
 cases build a real temporary git repository and drive `main` through
 `lane_commits`, with nothing monkeypatched: a root not on a branch, a revision
 that is not a commit and a base that is not an ancestor each refuse with

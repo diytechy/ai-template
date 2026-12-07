@@ -3,8 +3,8 @@
 Every other dashboard test runs the generator over a temp project as a
 subprocess and runs in the full tier. The two
 splices that place the authored Runtime flows and the derived System-context
-view into the How-SW panel are pure string functions, pinned here so the
-dashboard generator keeps a test in the per-commit smoke tier. Each refuses a
+view into the How-SW panel are pure string functions, pinned here in process;
+this module runs in the full tier too. Each refuses a
 panel it cannot splice rather than emitting an unspliced one.
 """
 

@@ -101,18 +101,30 @@ the kit, and LLR-260 is amended to "smoke, full or no tier" anyway: the rule's
 non-smoke token is now `full`, its Full advisory reads "full-only", and the
 RESYNC entry tells an adopter who binds the rule to answer `full`.
 
-**Other departures from the plan** (record, first section and commit 2):
-`[step:smoke]` is kept, running the tier directly, rather than deleted (the
-spec retires the budget step; TC-304 states four sensors); the twelve `Full`
-cases' retired phrase is cut rather than reworded (no test drives it);
-TC-431, which stated the audit's budget step, is amended too (the plan missed
-it); `tests/test_cpu_cap.py`'s probe collected the retired module and now
-collects the partition guard (the plan missed it). The heavy-fixture guard
-checks parameters only: six marked modules call the `hooked_checkout` or
-`claimed_lane` helpers (`test_accounts`, `test_adjudicator_token`,
-`test_blackout_window`, `test_coordinator_guard`, `test_session_service`;
-`test_session_keep`), light by the retired list's record. The subprocess
-check (D6) was not added: 15 marked modules import the subprocess module.
+**Other departures from the plan, with the coordinator's rulings** (record,
+first section and commit 2; ruled 2026-12-07 on the builder's report):
+
+1. *TC-431 amended* (it stated the audit's budget step; the plan missed it).
+   **Coordinator's ruling: confirmed**, D5's reason applies; 16 rows go to
+   the sitting.
+2. *`[step:smoke]` kept, running the smoke tier directly*, rather than
+   deleted. **Coordinator's ruling: confirmed**, for the builder's reason:
+   TC-304 states four sensors, and WI-1032 plans the step's shape.
+3. *The twelve `Full` cases' retired phrase cut rather than reworded, and the
+   inherited code names scrubbed from TC-238 and TC-254.* **Coordinator's
+   ruling: confirmed** (row rules 1 and 2).
+4. *Six marked modules call the hooked-checkout or claimed-lane helpers*
+   (listed below beside the 33 heavy modules). **Coordinator's ruling:
+   accepted as light under the initial application**, since the smoke tier
+   held them under the retired classification. The rule's sentence beside
+   the marker now says what the guard checks (the heavy fixtures as a test
+   parameter) and leaves the rest to the author's judgement.
+5. *D6's subprocess check not added* (15 marked modules import the
+   subprocess module). **Coordinator's ruling: confirmed**, as the answer
+   allowed.
+
+Also: `tests/test_cpu_cap.py`'s probe collected the retired module and now
+collects the partition guard (the plan missed it).
 
 **The 33 heavy cited modules**, unmarked because the retired opt-out list
 classed them heavy (D1's record of the initial application):
@@ -130,6 +142,15 @@ classed them heavy (D1's record of the initial application):
 `test_wi_folder_loaders`. Every live `Smoke` case citing one also cites a
 marked light module.
 
+**The six marked modules that call the hooked-checkout or claimed-lane
+helpers**, light under the initial application because the smoke tier held
+them under the retired classification (the coordinator's ruling 4): they take
+no heavy fixture as a parameter, which the partition guard checks, but some of
+their tests call a helper that builds a hooked checkout or a claimed lane.
+`test_accounts`, `test_adjudicator_token`, `test_blackout_window`,
+`test_coordinator_guard` and `test_session_service` call `hooked_checkout`;
+`test_session_keep` calls `claimed_lane`.
+
 **Stale lines for the coordinator (D7; not edited here).** WI-1032
 (`docs/work/queued/WI-1032-stack-ini-into-process-toml.md`): line 21 lists
 `[smoke-budget]` among the sections, line 24 sizes it, line 39 moves its
@@ -141,13 +162,11 @@ the smoke-budget judgement"; the audit is now the ruled-cover report alone.
 
 **Found, not fixed.** TC-205's `method` still says "the cited set includes
 slow modules, including test_integrate_admission", beside many other legacy
-code names; it belongs to its own no-code rewrite row. About twenty test
-modules' docstrings still say a family's in-process pin keeps it "in the
-per-commit smoke tier" (for example `test_check_figures_rules`,
-`test_gen_open_items_render`, `test_trunk_step_plan`,
-`test_verdict_rollup_render`); under D1 those pins are unmarked and run in the
-full tier. `tests/test_migrate_vocabulary_record.py` carries an unused
-`import pytest` (ruff F401), present at `c1c09f8e3`.
+code names; it belongs to its own no-code rewrite row.
+`tests/test_migrate_vocabulary_record.py` carries an unused `import pytest`
+(ruff F401), present at `c1c09f8e3`. (The docstrings that said an unmarked
+module kept a test "in the per-commit smoke tier" were found at the report
+and fixed at the coordinator's direction: 24 modules, listed in the record.)
 
 **Rows owed to ONE sitting (Accepted, text only, status unchanged).**
 
@@ -156,8 +175,8 @@ full tier. `tests/test_migrate_vocabulary_record.py` carries an unused
 - TC-374: `method`, `expected` (its `evidence` regenerated from the tags).
 - The twelve `Full` cases, `method` each: TC-212, TC-230, TC-231, TC-234,
   TC-238, TC-239, TC-243, TC-249, TC-250, TC-252, TC-254, TC-257.
-- TC-431: `method`, `expected` (added by this build: the plan missed it; for
-  the coordinator to confirm).
+- TC-431: `method`, `expected` (added by this build, the plan having missed
+  it; confirmed by the coordinator).
 
 ## Context
 

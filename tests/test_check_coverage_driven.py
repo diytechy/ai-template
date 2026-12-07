@@ -1,7 +1,7 @@
 """The per-module coverage step wired into `check.py`, on a bootstrapped scaffold.
 
-Split out of `test_check_coverage.py`, whose pure-function and CLI cases stay
-in the per-commit smoke tier. This case takes the `scaffold` fixture (a real
+Split out of `test_check_coverage.py`, whose pure-function and CLI cases run
+in-process. This case takes the `scaffold` fixture (a real
 `bootstrap.py` subprocess) and drives `check.py` twice, so it carries no smoke
 mark and runs in the full tier.
 """

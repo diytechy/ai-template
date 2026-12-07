@@ -6,8 +6,8 @@ the declaration tables this census reads and the non-vacuity half, which copies
 the harness under `tmp_path` and runs `check.py` as a subprocess per case, so it
 runs in the full tier. Every case here reads the
 declarations and `check.py`'s step plan in-process, so the census, the durable
-guard that catches the next unwired artifact the day it is declared, stays in
-the per-commit smoke tier.
+guard that catches the next unwired artifact the day it is declared, stays
+cheap. It runs in the full tier too.
 """
 
 from conftest import KIT, load_script

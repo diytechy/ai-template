@@ -4,7 +4,7 @@ The rollup's freshness and exclusive-writer arms are driven on real git repos
 and linked worktrees in `test_verdict_record.py`, which runs in the full
 tier. What those arms regenerate comes from
 plain functions over a `tmp_path` tree (`scopes`, `render`, `targets`), pinned
-here so the rollup keeps a test in the per-commit smoke tier.
+here in process; this module runs in the full tier too.
 """
 
 from conftest import load_script

@@ -385,3 +385,233 @@ lint-held state`; `check_resync: OK, 3 shipped path(s) changed`;
 (89%), 37 cancelled, graph acyclic).`; `iterate: passed in 12.7s wall.`
 `run_menu.py smoke` (the lints, then the opt-in tier): exit 0, `3140 passed,
 7 warnings in 51.69s`.
+
+## Commit 5: the coordinator's rulings, and two fixes
+
+**The rulings** (2026-12-07, on the builder's report; recorded in the
+Deliverable's departures): TC-431 amended, confirmed (16 rows to the
+sitting); `[step:smoke]` kept, running the tier directly, confirmed; the
+twelve `Full` cases' phrase cut and TC-238's and TC-254's code names
+scrubbed, confirmed; the six marked modules that call the hooked-checkout or
+claimed-lane helpers accepted as light under the initial application; D6's
+subprocess check not added, confirmed.
+
+**The rule's sentence beside the marker** (root `pytest.ini`) now says what
+the partition guard checks (no test takes the scaffold, hooked-checkout or
+claimed-lane fixture as a parameter) and leaves the rest (no subprocess- or
+git-driven end-to-end flow) to the author's judgement at marking time,
+naming the first application's use of the retired classification. The
+Deliverable lists the six helper-calling modules beside the 33 heavy ones.
+
+**Fix A: test docstrings say which tier a module is in.** Each module below
+said that it, or a sibling module, kept a test "in the (per-commit) smoke
+tier" where the module is unmarked under the new rule; each now says the
+module runs in the full tier, or drops the tier claim (`D:/rt1113/fixA_edits.py`,
+26 byte-exact edits over 24 files):
+
+- unmarked modules, about themselves: `test_assumption_gate_absent`,
+  `test_check_figures_rules`, `test_check_need_form_rules`,
+  `test_commit_floor_census`, `test_coordinator_adjudicate` (a test's
+  docstring), `test_disposition_adoption`, `test_gen_open_items_render`,
+  `test_gen_trajectory_splice`, `test_generated_freshness_census`,
+  `test_handback_records`, `test_held_rung_doctrine`, `test_plan_pass`,
+  `test_stage_event_detectors`, `test_trunk_step_plan`,
+  `test_verdict_rollup_render`;
+- unmarked modules, about an unmarked sibling: `test_baseline_drift`
+  (`test_acceptance_model`), `test_check_coverage_driven`
+  (`test_check_coverage`), `test_dogfood_widening` (`test_dogfood_sync`),
+  `test_gen_open_items` (`test_gen_open_items_render`),
+  `test_generated_freshness_wiring` (`test_generated_freshness_census`, two
+  places), `test_review_brief_git` (`test_review_brief`), `test_trunk_step`
+  (`test_trunk_step_plan`);
+- marked modules whose stated reason no longer held: `test_schedule` ("in
+  the smoke tier by default" is now "by its mark") and `test_blackout_window`
+  (a comment gave the retired membership budget as its reason; dropped).
+
+Left as they are, because still true: a marked module saying it is in the
+smoke tier (for example `test_constrains`, `test_flag_axis`,
+`test_llr_trace_cells`), and an unmarked module naming a marked sibling as
+the smoke-tier pin (`test_frame_system`, `test_id_watermark_driven`,
+`test_mapping_purpose_cli`, `test_plan_coverage_shapes`, `test_prompts_driven`,
+`test_rule_sync_driven`, `test_trace_hats_driven`, `test_traj_parse`) or
+saying it runs outside the smoke tier.
+
+**Fix B: the marking script.** Its text is Appendix A below, byte for byte
+as run, so the selection is reproducible from the repository alone (from the
+worktree root, `python <script> report` prints it; at this branch's tip it
+still prints `live Smoke cases cite 121 test modules`, `heavy (in the retired
+opt-out list at c1c09f8e3): 33`, `light (marked): 88; plus the partition
+guard -> 89 marked modules`).
+
+**Checks run before the commit.**
+
+- The 24 modules whose docstrings changed, at `-n 6`: `499 passed in
+  97.22s`; `ruff format --check` on them: `24 files already formatted`.
+- `run_menu.py iterate`: `iterate: WIDE - pytest.ini is shared by every
+  test`; `smoke tier | 3140 passed, 7 warnings in 54.85s`; `canary set | 16
+  passed in 30.20s`; `check_resync: OK, 3 shipped path(s) changed`;
+  `check_docs: OK - 3901 doc(s), 3935 intra-repo link(s), 0 broken.`;
+  `iterate: passed in 86.4s wall.`
+- `trace.py --root . --strict`: exit 0; `check_trajectory.py --root .
+  --strict`: exit 0, `check_trajectory: clean (1116 work item(s), 994 done
+  (89%), 37 cancelled, graph acyclic).`
+
+## Appendix A: the marking script, as run (`D:/rt1113/mark_smoke.py`)
+
+```python
+"""WI-1113: apply the marking rule (D1) from the live registry, not by hand.
+
+The rule: a test module under tests/ carries module-level
+`pytestmark = pytest.mark.smoke` when a live Smoke-tier test case (Accepted or
+Drafted) cites it as evidence and the module is light, or when it is the
+partition guard (tests/test_smoke_tier.py). The initial application takes the
+retired opt-out list (SLOW_MODULES at the base commit c1c09f8e3) as its record
+of which cited modules are heavy.
+
+Usage (from the worktree root):
+  python D:/rt1113/mark_smoke.py report   # print the selection, change nothing
+  python D:/rt1113/mark_smoke.py apply    # write the marks (LF, bytes)
+"""
+
+import ast
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path.cwd()
+BASE = "c1c09f8e3"
+GUARD = "tests/test_smoke_tier.py"
+sys.path.insert(0, str(ROOT / "project-trajectory" / "scripts"))
+from kitlib import spine  # noqa: E402
+
+
+def retired_heavy_list():
+    """SLOW_MODULES as the base commit's tests/conftest.py declared it."""
+    src = subprocess.run(
+        ["git", "show", BASE + ":tests/conftest.py"],
+        cwd=ROOT, capture_output=True, check=True,
+    ).stdout.decode("utf-8")
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "SLOW_MODULES" for t in node.targets
+        ):
+            call = node.value  # frozenset({...})
+            return frozenset(ast.literal_eval(call.args[0]))
+    raise SystemExit("SLOW_MODULES not found at " + BASE)
+
+
+def cited_modules():
+    """{module path: [citing TC ids]} over live Smoke-tier cases."""
+    rows = tomllib.loads((ROOT / "docs/test/test-cases.toml").read_text("utf-8"))
+    cited = {}
+    for tcid, row in rows["test"].items():
+        if row.get("tier") != "Smoke" or row.get("status") not in ("Accepted", "Drafted"):
+            continue
+        for path, _node in spine.evidence_items(row.get("evidence")):
+            p = Path(path)
+            if p.parts[:1] == ("tests",) and p.suffix == ".py" and (ROOT / p).is_file():
+                cited.setdefault(path, []).append(tcid)
+    return cited
+
+
+def selection():
+    heavy_list = retired_heavy_list()
+    cited = cited_modules()
+    heavy = sorted(p for p in cited if Path(p).stem in heavy_list)
+    light = sorted(p for p in cited if Path(p).stem not in heavy_list)
+    marked = sorted(set(light) | {GUARD})
+    return cited, heavy, light, marked
+
+
+SMOKE = "pytest.mark.smoke"
+
+
+def _is_smoke(node):
+    return ast.unparse(node) == SMOKE
+
+
+def mark_file(path):
+    """Add the module-level smoke mark; returns a short description."""
+    raw = (ROOT / path).read_bytes()
+    assert b"\r\n" not in raw, path
+    text = raw.decode("utf-8")
+    tree = ast.parse(text)
+    lines = text.split("\n")
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "pytestmark" for t in node.targets
+        ):
+            value = node.value
+            if _is_smoke(value) or (
+                isinstance(value, (ast.List, ast.Tuple)) and any(_is_smoke(e) for e in value.elts)
+            ):
+                return "already marked"
+            assert node.lineno == node.end_lineno, (path, "multi-line pytestmark")
+            # The source text as written (its quotes kept), not ast.unparse's.
+            old = ast.get_source_segment(text, value)
+            if isinstance(value, (ast.List, ast.Tuple)):
+                new_value = "[{}, {}]".format(
+                    ", ".join(ast.get_source_segment(text, e) for e in value.elts), SMOKE
+                )
+            else:
+                new_value = "[{}, {}]".format(old, SMOKE)
+            line = lines[node.lineno - 1]
+            head = line[: line.index("=") + 1]
+            lines[node.lineno - 1] = "{} {}".format(head, new_value)
+            (ROOT / path).write_bytes("\n".join(lines).encode("utf-8"))
+            return "merged into the existing pytestmark: " + new_value
+    # The leading run of imports, after the docstring.
+    body = list(tree.body)
+    i = 0
+    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) and isinstance(body[0].value.value, str):
+        i = 1
+    last_import = None
+    while i < len(body) and isinstance(body[i], (ast.Import, ast.ImportFrom)):
+        last_import = body[i]
+        i += 1
+    assert last_import is not None, (path, "no import block")
+    has_pytest = any(
+        isinstance(n, ast.Import) and any(a.name == "pytest" and a.asname is None for a in n.names)
+        for n in tree.body[: i]
+    )
+    insert_at = last_import.end_lineno  # 1-based end -> index of the next line
+    added = ["", "pytestmark = pytest.mark.smoke"]
+    if not has_pytest:
+        # `import pytest` joins the third-party group: before the first
+        # `from conftest`/`from kitlib` import, else after the last import.
+        first_local = None
+        for n in tree.body[: i]:
+            if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in ("conftest", "kitlib", "integrate_fixtures"):
+                first_local = n
+                break
+        if first_local is not None:
+            idx = first_local.lineno - 1
+            lines[idx:idx] = ["import pytest"]
+            insert_at += 1
+        else:
+            lines[insert_at:insert_at] = ["import pytest"]
+            insert_at += 1
+    lines[insert_at:insert_at] = added
+    (ROOT / path).write_bytes("\n".join(lines).encode("utf-8"))
+    return "added" + ("" if has_pytest else " (with import pytest)")
+
+
+def main(argv):
+    mode = argv[1] if len(argv) > 1 else "report"
+    cited, heavy, light, marked = selection()
+    print("live Smoke cases cite {} test modules".format(len(cited)))
+    print("heavy (in the retired opt-out list at {}): {}".format(BASE, len(heavy)))
+    for p in heavy:
+        print("  heavy  {}  ({})".format(p, ", ".join(sorted(set(cited[p])))))
+    print("light (marked): {}; plus the partition guard -> {} marked modules".format(len(light), len(marked)))
+    for p in marked:
+        note = ""
+        if mode == "apply":
+            note = "  -> " + mark_file(p)
+        print("  smoke  {}{}".format(p, note))
+
+
+if __name__ == "__main__":
+    main(sys.argv)
+```

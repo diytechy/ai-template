@@ -4,7 +4,7 @@
 registries (every case pays interpreter startup) and runs in the full tier.
 The rule those runs rest on,
 `need_findings`, takes rows and an exception set and returns findings, so it is
-pinned here and keeps the need-form check in the per-commit smoke tier.
+pinned here in process; this module runs in the full tier too.
 """
 
 from conftest import load_script

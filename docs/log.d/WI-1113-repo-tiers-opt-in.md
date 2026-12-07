@@ -28,7 +28,14 @@ Deliverable, is
   reworded; TC-431 amended; the CPU-cap test's probe moved off the retired
   module; the heavy-fixture guard checks parameters (six marked modules call
   the hooked-checkout or claimed-lane helpers); no subprocess-import check
-  (15 marked modules import it).
+  (15 marked modules import it). The coordinator ruled on each (2026-12-07):
+  all confirmed, the six helper-calling modules accepted as light under the
+  initial application; the rulings are in the Deliverable.
+- **Follow-up at the coordinator's direction.** 24 test modules' docstrings
+  that said an unmarked module kept a test in the smoke tier now say it runs
+  in the full tier (or drop the claim); the rule's sentence beside the marker
+  says what the guard checks and leaves the rest to the author's judgement;
+  the marking script's text is the record's appendix.
 - **Smoke tier and collection.** The smoke tier collects 3,140 tests (4,221
   before); the unfiltered suite 9,485 node ids (9,572 before): 95 removed and
   8 added, every one in the plan's section 6. <!-- fig: cmd="python -m pytest --collect-only -q -p no:cacheprovider -p no:xdist [-m smoke]; python D:/rt1113/coll_diff.py" rev=fddf94006 -->
@@ -45,5 +52,5 @@ Deliverable, is
   still names slow modules (found, not fixed).
 
 Deferred open items: none — every call the build met was the plan's or the
-coordinator's (D1 to D8); the departures are named for the coordinator's
-review, and the amended rows are owed to a sitting, not to an open item.
+coordinator's (D1 to D8, and the rulings on the departures), and the
+amended rows are owed to a sitting, not to an open item.

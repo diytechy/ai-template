@@ -10,8 +10,9 @@ from. The premise that needs a real two-commit repository stays in the
 driven module. Copying and re-parsing the whole live registries four times
 made this module heavy by CPU, so it runs in the full tier too (WI-1039);
 `baseline_snapshot`'s in-process pins in the smoke tier are
-`test_acceptance_model`, `test_acceptance_record` (which also keeps TC-153
-there) and `test_rule_sync`.
+`test_acceptance_record` (which also keeps TC-153 there) and
+`test_rule_sync`; `test_acceptance_model`, another in-process pin, runs in
+the full tier.
 """
 
 from baseline_snapshot_fixtures import SR_REL, _first_row_at, _rewrite, _seeded, _tree

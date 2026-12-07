@@ -1,7 +1,7 @@
 """Scheduler contract fixtures — SR-057 (frontier + deterministic order) and
 SR-058 (deterministic safety classification). Verifies TC-058 / TC-059.
 
-Unit-level and fast (in the smoke tier by default): the scheduler is a pure
+Unit-level and fast (in the smoke tier, by its mark): the scheduler is a pure
 library over in-memory registry rows, so these never bootstrap a scaffold. Two
 CLI tests exercise `schedule.py ready --format json` end-to-end over a temp
 registry to pin the shared decision across the CLI surface.
