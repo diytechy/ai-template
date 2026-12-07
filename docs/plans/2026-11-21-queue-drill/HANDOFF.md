@@ -1842,14 +1842,14 @@ stops and asks.
 
 - **Write registry and spec files with LF line endings.** On this box
   `core.autocrlf = true`, and Python's `write_text` on Windows writes
-  CRLF unless given `newline="
-"`. Git stores the file as LF (so the
+  CRLF unless given a newline argument of a bare line feed. Git stores the
+  file as LF (so the
   staged tree is right), but tests and the spec parser read the working
   copy: WI-1113's spec written CRLF by a coordinator edit made WI-1111's
   first landing run fail in `test_wi_convert.py`. Check with
   `git ls-files --eol <path>` (`w/lf` is right); fix by rewriting the
-  bytes with `
-` replaced.
+  bytes with every carriage-return and line-feed pair made a bare line
+  feed.
 - **A sitting's close script made from an earlier one must change every
   number in it**, not only the `WI-NNNN` id: the fifteenth session's close
   scripts for WI-1115 to WI-1118 were made by substituting `WI-1103`, which
