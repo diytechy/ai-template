@@ -604,6 +604,7 @@ def test_an_unmapped_behaviour_file_is_reported_and_does_not_fail(tmp_path, caps
     plan = _plan(repo, capsys)
     assert plan["unmapped"] == ["notes.cfg (no test names it)"]
     assert plan["canary"]  # a behaviour change still runs the canary set
+    assert plan["widen"] is None  # and an unmapped file never widens the run
     code, out = _run(repo, capsys)
     assert code == 0, out
     assert "UNMAPPED notes.cfg" in out
@@ -625,6 +626,78 @@ def test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why(
     # The smoke tier selects nothing in this project (pytest exits 5), and that
     # is a failing step, never a silent pass.
     assert code != 0
+    # With a smoke test to run, both steps run and pass, the canary set after
+    # the smoke tier.
+    _smoke_test(repo)
+    code, out = _run(repo, capsys)
+    _assert_wide_run(code, out, "pytest.ini is shared by every test")
+
+
+def _smoke_test(repo):
+    """A passing test the smoke tier's marker selects."""
+    (repo / "tests" / "test_smoke.py").write_text(
+        "import pytest\n\n\n@pytest.mark.smoke\ndef test_smoke():\n    pass\n",
+        encoding="utf-8",
+    )
+
+
+def _assert_wide_run(code, out, why):
+    """The run printed why it widened, then ran the smoke tier and then the
+    canary set, each step passing, and passed."""
+    assert code == 0, out
+    lines = out.splitlines()
+    after = lines[lines.index("iterate: WIDE - " + why) + 1 :]
+    ran = [
+        label
+        for line in after
+        for label in ("smoke tier", "canary set")
+        if line.startswith("iterate: ok") and "  {}  |".format(label) in line
+    ]
+    assert ran == ["smoke tier", "canary set"], out
+
+
+FIXTURES = """import pathlib
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
+
+
+@pytest.fixture
+def sized():
+    return 1
+"""
+
+
+def test_a_named_fixture_selects_its_users_and_fixture_code_outside_one_widens(
+    tmp_path, capsys
+):
+    """Implements: TC-727"""
+    # Fixture code that parses: a change inside a fixture's definition, a named
+    # helper, selects the tests that name it, and a change to the fixture
+    # file's module-level code, outside every definition, widens and says why.
+    repo = _project(tmp_path)
+    fixtures = repo / "tests" / "conftest.py"
+    fixtures.write_text(FIXTURES, encoding="utf-8")
+    (repo / "tests" / "test_sized.py").write_text(
+        "def test_sized(sized):\n    assert sized == 1\n", encoding="utf-8"
+    )
+    _smoke_test(repo)
+    fixture_commit(repo, "a fixture file")
+    inside = FIXTURES.replace("return 1", "return int('1')")
+    fixtures.write_text(inside, encoding="utf-8")
+    plan = _plan(repo, capsys)
+    assert plan["changed"] == ["tests/conftest.py"]
+    assert list(plan["focus"]) == ["tests/test_sized.py"] and plan["widen"] is None
+    outside = FIXTURES.replace("sys.path.insert(0, ", "sys.path.append(")
+    fixtures.write_text(outside, encoding="utf-8")
+    plan = _plan(repo, capsys)
+    why = "tests/conftest.py changed outside a named helper"
+    assert plan["widen"] == why and plan["focus"] == {}
+    assert [label for label, _argv in plan["runs"]] == ["smoke tier", "canary set"]
+    code, out = _run(repo, capsys)
+    _assert_wide_run(code, out, why)
 
 
 # --- The canary list ----------------------------------------------------------
@@ -913,6 +986,7 @@ def test_the_step_runs_as_a_script_from_the_project_root(tmp_path):
 def test_an_unavailable_comparison_base_widens_and_says_so(tmp_path, capsys):
     """Implements: TC-727"""
     repo = _project(tmp_path)
+    _smoke_test(repo)
     plan = _plan(repo, capsys, "--base", "no-such-revision")
     assert plan["changed"] is None and plan["base"] is None
     assert plan["widen"] == "the comparison base is unavailable"
@@ -920,5 +994,5 @@ def test_an_unavailable_comparison_base_widens_and_says_so(tmp_path, capsys):
     code, out = _run(repo, capsys, "--base", "no-such-revision")
     assert "no merge base with 'no-such-revision'" in out
     assert "changed path(s) against an unavailable base" in out
-    assert "WIDE - the comparison base is unavailable" in out
-    assert code != 2, out  # a widened run, not a refusal before planning
+    # A widened run, not a refusal before planning: both steps run and pass.
+    _assert_wide_run(code, out, "the comparison base is unavailable")
