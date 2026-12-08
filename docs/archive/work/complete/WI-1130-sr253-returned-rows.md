@@ -173,6 +173,19 @@ fixture on an accepted row); and three code texts (the critique refusal's
 message, `audit.py`'s docstring and the kit README's audit row) still name
 "the requirement and architecture registries" alone.
 
+**Review** (the coordinator, 2026-12-08; HANDOFF §4.4). Round 1 over
+`3ffdf3f22..e83fd76d6`: OpenAI Sol (`gpt-6.1-sol`, low) read the whole
+diff, Gemini Hydrogen (`gemini-4-hydrogen-high`, the operator's prose route
+from 2026-12-08) the prose part with the specref and the code it turns on.
+Sol one MINOR: LLR-633's route refusal "when no enabled route is at the
+strong tier or above" omitted that a run naming an enabled entry takes it
+at any tier (the route selection reads the named entry before the tier, and
+TC-753 drives a named medium route accepted); fixed, the clause now reads
+"or, when the run names none, when no enabled route is at the strong tier
+or above", as SR-253's criteria say. Hydrogen one NIT: the build record's
+section 3 cited section 9 for two items section 10 holds; fixed. Round 2,
+narrow, over the fix: below.
+
 ## Context
 
 Filed on trunk on 2026-12-08 by the queue drill's coordinator at the close
