@@ -2,7 +2,7 @@
 id = "WI-1129"
 title = "adjudicate: the thirty-sixth sitting, F-10's rows: SR-253, LLR-627 to 634, TC-747 to 754; TC-431 amended"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1030-arch-audit-builds.md"
+specref = ""
 sr_refs = ["SR-148", "SR-253"]
 needs = ["WI-1030"]
 buildtier = "medium"
@@ -11,6 +11,35 @@ brief = "combined"
 adjudicates = ["amendment:TC-431", "first-acceptance:SR-253", "first-acceptance:LLR-627", "first-acceptance:LLR-628", "first-acceptance:LLR-629", "first-acceptance:LLR-630", "first-acceptance:LLR-631", "first-acceptance:LLR-632", "first-acceptance:LLR-633", "first-acceptance:LLR-634", "first-acceptance:TC-747", "first-acceptance:TC-748", "first-acceptance:TC-749", "first-acceptance:TC-750", "first-acceptance:TC-751", "first-acceptance:TC-752", "first-acceptance:TC-753", "first-acceptance:TC-754"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-08. The
+thirty-sixth adjudication sitting (a combined brief, amendment and first
+acceptance) judged F-10's 18 rows (Gemini Neon at high effort, one session
+of about 6 minutes, on an 87K-character bundle composed at `e26609ba9`).
+Dry run before filing: every row flipped with the act's copy in a throwaway
+worktree at `5f15a85e8`, `trace.py --strict` exit 0. Its verdict
+(`docs/reviews/wi-1129-adjudicate-36th-sitting/001-ADJUDICATE-e26609b.md`,
+`0bcae5fba`) was checked (its rows counted as the act reads them) and
+recorded by `record_outcome` (`f87ec8902`).
+
+- **Re-accepted** (`3463e46ad`, gated on `trace.py --strict`): TC-431
+  (MEANING+BLESS).
+- **Accepted, waiting on their parent:** LLR-627, LLR-629, LLR-630,
+  LLR-632, TC-747, TC-748, TC-750 and TC-752. The act derives no flip:
+  their parent SR-253 was returned (parent-first); a later act takes their
+  flips from this verdict once SR-253 is accepted, their text unchanged.
+- **Returned, carried by WI-1130 (filed with this close):** SR-253 (its
+  protected set against its children's, its pool-refusal wording, a
+  missing SECURITY hat), LLR-628 (its leave-out condition), LLR-631 (an
+  unstated excerpt bound), LLR-633 and LLR-634 (the protected set without
+  the architecture registries), TC-749, TC-751, TC-753 and TC-754 (missing
+  cases). The verdict's return lines and Dispositions draft are WI-1130's
+  specref.
+
+No accepted spine row differs from its recorded copy. Seventeen spine rows
+are `Drafted`: SR-253, LLR-627 to LLR-634 and TC-747 to TC-754.
 
 ## Context
 
@@ -49,11 +78,11 @@ counted as the act reads them, WI-1125) and recorded, and the acts
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1129-adjudicate-36th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The acts `compose_act` derives are taken, each gated on
+- [x] The acts `compose_act` derives are taken, each gated on
       `trace.py --strict`; a row an act leaves owed is listed. A refusal of
       any other kind goes to the operator.
-- [ ] Each MEANING amendment left unblessed, and each RETURN, is listed in
+- [x] Each MEANING amendment left unblessed, and each RETURN, is listed in
       the Deliverable with its finding, and its follow-up is filed or named.
