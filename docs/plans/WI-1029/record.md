@@ -81,3 +81,69 @@ passed, 1 skipped in 1642.59s (0:27:22)`.
 **SLOC** (`check_complexity.module_sloc`): `component_context.py` 125 (new);
 `kitlib/registry.py` 313 -> 330; `adjudicate_brief.py` 893 -> 884;
 `kitlib/bootstrap_manifest.py` 456.
+
+## Commit 2: the block
+
+**Carries.** `component_context.py` gains the gatherer and the renderers:
+`component_context_block(root, wi, srs, spec_text)` reads the working tree's
+five registries through the carrier, each interface's form and home through the
+effective-contract reader and each file's component declaration through the
+header census, derives, and renders through `render_block` within
+`COMPONENT_CONTEXT_BOUND = 12000`; an input it cannot read (the carrier exits
+on an unparseable registry, so an exit is caught beside an exception) makes the
+block the one line "The component context of WI-NNNN could not be derived:
+<what> could not be read (<cause>)." (D9). Its role line is `Requests: IF-110,
+IF-316, IF-337` (D2's answer: the edges into `spine_carrier.py`,
+`arch_inputs.py` and `contract_home.py` are the new script's, so `agent_brief.py`
+keeps `Requests: IF-109`). Rows: LLR-638 and TC-758 (`Drafted`); IF-337 new
+(`Drafted`, `call`, CMP-006 owns, CMP-008 requests) with its `Contract IF-337:`
+body in `contract_home.py`'s docstring, row and body in this one commit (the
+hand-over took it; `trace.py --regen-forms` rewrapped the cell to the body's
+line breaks, `forms regenerated for IF-337`, the same form under the one
+normalization); IF-316's requestors gain CMP-008; LLR-581 (`Accepted`) gains
+`constrains = ["IF-337"]`, its text unchanged (D5). Watermark: IF 336 -> 337,
+LLR 637 -> 638, TC 757 -> 758; evidence regenerated for TC-755 and TC-758.
+`tests/test_brief_egress_conventions.py` sweeps the new script as a composer
+(D2 moved the composer out of `agent_brief.py`, which LLR-176's sweep read).
+The RESYNC entry and the README row say what the block is.
+
+**Red first.** The eight new tests, before the block's code:
+`7 x AttributeError: module 'component_context' has no attribute 'render_block'`
+and `1 x AttributeError: module 'component_context' has no attribute
+'component_context_block'` (`8 failed, 7 passed in 0.60s`). After the code, the
+reader test failed once on its own fixture: the stale cell was the word "old",
+which "holds" contains; the fixture's stale cell became "the stale cell form".
+Then `15 passed`.
+
+**Breakage:**
+
+| Test (case) | One-line breakage | What failed |
+|---|---|---|
+| `test_each_form_is_read_through_the_effective_contract_reader` (TC-755) | `forms = _step(root, "the contract bodies", contract_home.effective_contracts, root)` -> `forms = {r["IF-ID"]: _kitspine.Contract(r.get("Data"), None) for r in rows.ifs}` | `AssertionError: assert 'the stale cell form' not in 'Component c...scripts/b.py'` (the stale cell stands where the body's form belongs) |
+| `test_components_order_by_held_then_interfaces_then_number` (TC-758) | `entries.sort(key=lambda c: (-c.held, -len(c.interfaces), _order_key(c.id)))` -> `... c.id))` | `At index 2 diff: ('CMP-10', 1, 1) != ('CMP-9', 1, 1)` (CMP-10 precedes CMP-9) |
+| same | -> `entries.sort(key=lambda c: (-c.held, _order_key(c.id)))` | `At index 1 diff: ('CMP-9', 1, 1) != ('CMP-30', 1, 2)` (the two-interface component is not second) |
+| `test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over[12000]` (TC-758) | `if used + _span(whole) + later - 1 <= bound:` -> `... < bound:` | `AssertionError: assert 'Component co...rface): LLR-9' == 'Component co...rface): LLR-9'` (the 12,000 case summarizes) |
+| `...[12001]` | `COMPONENT_CONTEXT_BOUND = 12000` -> `= 12001` | `assert 12001 <= 12000` (the 12,001 case stays whole) |
+| `test_past_the_bound_every_later_component_is_one_line` (TC-758) | `lines += summaries[n:]` / `break` -> `continue` | `Left contains 4 more items, first extra item: "CMP-2 small: holds 1 of the work item's requirements; ancestors: none"` (the small later component renders whole) |
+| `test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line` (TC-758) | `if used + len(line) + 1 + _CLOSING_ROOM > bound:` -> `if False:` | `assert 33696 <= 12000` (the block passes 12,000) |
+| same | `_IDS_A_LINE = 10` -> `_IDS_A_LINE = 10000` | `assert ([])`: no list line kept (one line holding every id is left out whole) |
+| `test_no_component_reached_says_so_in_one_line` (TC-758) | `return "{} has no component context.".format(wi)` -> `return ""` | `AssertionError: assert '' == 'WI-1 has no ...nent context.'` |
+
+**On this repository** the block for WI-1029's three requirements (SR-146,
+SR-159, SR-254) measured 6,966 characters in 3.08 s (the gather dominates):
+CMP-006 whole (holding 7 of the requirements, five reached interfaces), CMP-008
+summarized past the bound (7 reached interfaces, 63 files), 18 unplaced ids.
+
+**Checks before the commit.** `trace.py --root . --strict`: `orphans=0
+integrity=0 ... interfaces=250 interface-findings=0`, `interface coverage: 250
+interface(s): 250 through a constraining design row ... 0 unreached` (IF-337
+reached through LLR-581). `run_menu.py iterate`: `check_resync: OK, 5 shipped
+path(s) changed`, `check_trajectory: clean (1127 work item(s), 1006 done (89%),
+37 cancelled, graph acyclic)`, `tests | 437 passed in 117.36s (0:01:57)`,
+`iterate: passed in 118.4s wall`. The importers of `contract_home` (3 modules)
+and the new module, with the whole-tree tests and the inventory pins
+(`test_bootstrap`, `test_mapping_purpose`), 15 modules, `-n 6`: `352 passed, 1
+skipped in 177.69s (0:02:57)`.
+
+**SLOC:** `component_context.py` 125 -> 247; `contract_home.py` 390 (its
+change is docstring only).

@@ -23,15 +23,25 @@ drift from the architecture it reads:
                       `ComponentContext`
     the ancestry      `component_ancestors(cid, cmps, unknown)`: a component's
                       parent chain, nearest first, each once
+    the block         `component_context_block(root, wi, srs, spec_text)`: the
+                      gatherer reads the working tree's rows (the carrier),
+                      forms (the effective-contract reader) and header
+                      declarations (the header census), derives, and renders
+                      through `render_block`, within `COMPONENT_CONTEXT_BOUND`
+                      characters; an input it cannot read makes the block one
+                      line naming it, never a refusal of the brief
 
 It reads the requirement tree, the interface reach and the placement relation
 through the kernel's one home of each (`kitlib.spine.llrs_under`,
 `interface_reach`, `llr_placement`, `unplaced_llrs`), so the context and the
-checks cannot disagree about which rows sit where.
+checks cannot disagree about which rows sit where. The block states facts and
+tells its reader to do nothing; it carries rows, component headers and
+contract bodies already in the repository, and nothing else.
 
 Stdlib only, Python 3.11+, Windows/POSIX.
 
 Component: CMP-008
+Requests: IF-110, IF-316, IF-337
 """
 
 import sys
@@ -39,9 +49,17 @@ from collections import namedtuple
 from pathlib import Path
 
 try:
+    import arch_inputs
+    import contract_home
+    import spine_carrier
+    from kitlib import registry as _kitregistry
     from kitlib import spine as _kitspine
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import arch_inputs
+    import contract_home
+    import spine_carrier
+    from kitlib import registry as _kitregistry
     from kitlib import spine as _kitspine
 
 # The five tiers' row lists, as the carrier reads them (example rows may be
@@ -232,3 +250,202 @@ def component_context(rows, srs=(), tokens=(), forms=None, declared=None):
 def _order_key(cid):
     """A component id's place by its number (`CMP-9` before `CMP-10`)."""
     return (_kitspine.id_number(cid), cid)
+
+
+# --- the block: the gatherer and its renderers (LLR-638, LLR-639) -------------
+
+# The block's own bound, in characters (`len`, line feeds counted). No other
+# part of a brief carrying it is cut.
+COMPONENT_CONTEXT_BOUND = 12000
+# The room kept for the one closing line when the composed block still passes
+# the bound and its lines are cut; counted inside the bound.
+_CLOSING_ROOM = 160
+# How many identifiers one unplaced or unknown line carries.
+_IDS_A_LINE = 10
+UNPLACED_LABEL = "Unplaced (no placement interface)"
+UNKNOWN_LABEL = "Unknown (no live row)"
+# The five tiers the derivation reads, in `SpineRows` order.
+_REGISTRIES = (
+    ("docs/requirements/system-requirements.toml", "SR-ID"),
+    (arch_inputs.LLR_CSV, "LLR-ID"),
+    (arch_inputs.TC_CSV, "TC-ID"),
+    (arch_inputs.IF_CSV, "IF-ID"),
+    (arch_inputs.CMP_CSV, "CMP-ID"),
+)
+
+
+def _opening(wi, ctx, by_requirements):
+    """The block's first line: what it was derived from, or, with no
+    component reached, that the work item has none."""
+    if not ctx.components:
+        return "{} has no component context.".format(wi)
+    source = (
+        "its requirements"
+        if by_requirements
+        else "the interfaces its specification cites"
+    )
+    return "Component context of {}, derived from {} {}:".format(
+        wi, source, ", ".join(ctx.cited)
+    )
+
+
+def _interface_lines(i):
+    """One reached interface: its line, then its form's lines below it."""
+    where = "no form" if i.form is None else "form read from " + (i.home or "its row")
+    head = "  {} ({}), {}; constrained or observed by: {}".format(
+        i.id, i.channel or "no channel", where, ", ".join(i.rows) or "no row"
+    )
+    return [head] + ["    " + line for line in (i.form or "").split("\n") if line]
+
+
+def _whole(c, by_requirements):
+    """A component's whole entry, as lines."""
+    held = (
+        "holds {} of the work item's requirements".format(c.held)
+        if by_requirements
+        else "owns {} of the cited interfaces".format(len(c.interfaces))
+    )
+    ancestry = (
+        "ancestors, nearest first: " + ", ".join(c.ancestors)
+        if c.ancestors
+        else "ancestors: none"
+    )
+    lines = ["{} {}: {}; {}".format(c.id, c.name, held, ancestry)]
+    for i in c.interfaces:
+        lines += _interface_lines(i)
+    files = ", ".join(c.files) or "none"
+    return lines + ["  Files ({}): {}".format(len(c.files), files)]
+
+
+def _summary(c):
+    """A component's one line past the bound: its id, its name and its counts
+    of reached interfaces and files."""
+    return "{} {}: summarized past the bound; reached interfaces: {}; files: {}".format(
+        c.id, c.name, len(c.interfaces), len(c.files)
+    )
+
+
+def _id_lines(label, ids):
+    """`ids` under `label`, `_IDS_A_LINE` to a line, each line repeating it."""
+    return [
+        "{}: {}".format(label, ", ".join(ids[n : n + _IDS_A_LINE]))
+        for n in range(0, len(ids), _IDS_A_LINE)
+    ]
+
+
+def _span(lines):
+    """The characters `lines` take in the block, a line feed after each."""
+    return sum(len(line) + 1 for line in lines)
+
+
+def _bounded(lines, bound):
+    """`lines` joined; when that passes `bound`, its lines kept in order while
+    they and one closing line fit, the closing line counting the lines left
+    out. A block within the bound is never cut."""
+    text = "\n".join(lines)
+    if len(text) <= bound:
+        return text
+    kept, used = [], 0
+    for line in lines:
+        if used + len(line) + 1 + _CLOSING_ROOM > bound:
+            break
+        kept.append(line)
+        used += len(line) + 1
+    closing = "({} of the block's lines left out past the {:,}-character bound)".format(
+        len(lines) - len(kept), bound
+    )
+    return "\n".join(kept + [closing])
+
+
+def render_block(wi, ctx, by_requirements, bound=COMPONENT_CONTEXT_BOUND):
+    """The component-context block of `wi` over its `ComponentContext`, at
+    most `bound` characters: the opening line, the components in the
+    derivation's order, each whole while the block with every later component
+    on one line and the two lists after them stays within the bound, and from
+    the first that would pass it every component on its one line; then the
+    unplaced and unknown lists. Plain facts, telling the reader to do nothing.
+
+    Implements: SR-254, LLR-638
+    """
+    tail = _id_lines(UNPLACED_LABEL, ctx.unplaced) + _id_lines(
+        UNKNOWN_LABEL, ctx.unknown
+    )
+    lines = [_opening(wi, ctx, by_requirements)]
+    summaries = [_summary(c) for c in ctx.components]
+    used, later = _span(lines), _span(summaries) + _span(tail)
+    for n, c in enumerate(ctx.components):
+        whole = _whole(c, by_requirements)
+        later -= len(summaries[n]) + 1
+        if used + _span(whole) + later - 1 <= bound:
+            lines += whole
+            used += _span(whole)
+            continue
+        lines += summaries[n:]
+        break
+    return _bounded(lines + tail, bound)
+
+
+class _Unread(Exception):
+    """An input of the block could not be read; the text names it."""
+
+
+def _one_line(root, exc):
+    """`exc`'s text on one line, the repository root taken off its paths."""
+    text = " ".join(str(exc).split()) or type(exc).__name__
+    for prefix in {str(Path(root)), str(Path(root).resolve())}:
+        text = text.replace(prefix + "\\", "").replace(prefix + "/", "")
+    return text
+
+
+def _step(root, what, fn, *args):
+    """`fn(*args)`, or `_Unread` naming `what` and the cause: a carrier that
+    refuses a registry exits, so an exit is caught beside an exception."""
+    try:
+        return fn(*args)
+    except (Exception, SystemExit) as exc:
+        raise _Unread(
+            "{} could not be read ({})".format(what, _one_line(root, exc))
+        ) from exc
+
+
+def _gather(root):
+    """`(rows, forms, declared)` from the working tree `root`: the five tiers'
+    rows through the carrier, each interface's form and home through the
+    effective-contract reader, and each file's component declaration through
+    the header census. An absent registry reads as no rows."""
+    root = Path(root)
+    rows = SpineRows(
+        *(
+            _step(root, rel, spine_carrier.load, root / rel, col)
+            for rel, col in _REGISTRIES
+        )
+    )
+    forms = _step(root, "the contract bodies", contract_home.effective_contracts, root)
+    headers = _step(root, "the component headers", arch_inputs.component_headers, root)
+    return rows, forms, headers[0]
+
+
+def component_context_block(root, wi, srs=(), spec_text=None):
+    """THE BLOCK a brief carries: the component context of `wi` in the
+    working tree `root`, derived from its cited requirements `srs`, or, when
+    it cites none, from the interface identifiers its spec text `spec_text`
+    cites, rendered within `COMPONENT_CONTEXT_BOUND` characters. When a
+    registry, the contract bodies or the component headers cannot be read,
+    the block is one line naming what could not be read: it informs and
+    authorizes nothing, so the brief carrying it still renders.
+
+    Implements: SR-254, LLR-638, LLR-639
+
+    Contract:
+      Inputs:  root: a repository root; wi: the work item's id; srs: its
+               cited requirement ids; spec_text: its spec's text, or None
+      Outputs: str — the block, no trailing line feed
+    """
+    srs = [s for s in srs if s]
+    try:
+        rows, forms, declared = _gather(root)
+    except _Unread as exc:
+        return "The component context of {} could not be derived: {}.".format(wi, exc)
+    tokens = () if srs else _kitregistry.spec_interface_tokens(spec_text or "")
+    ctx = component_context(rows, srs, tokens, forms, declared)
+    return render_block(wi, ctx, bool(srs))

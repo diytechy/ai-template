@@ -266,3 +266,224 @@ def test_with_requirements_no_spec_token_is_read():
     assert ctx.cited == ["SR-1"]
     assert _ids(ctx) == ["CMP-9"]
     assert ctx.unknown == []
+
+
+# --- TC-755's forms: read through the effective-contract reader --------------
+
+
+def _write(root, rel, text):
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+
+
+def _mod(component, contracts=""):
+    return '"""A module.\n\nComponent: {}\n\n{}"""\nX = 1\n'.format(
+        component, contracts
+    )
+
+
+def _if_row(iid, owner, far, data):
+    return (
+        '[interface.{}]\nowner = "{}"\nrequestors = ["{}"]\nchannel = "call"\n'
+        "data = {}\n\n".format(iid, owner, far, kspine.toml_text(data))
+    )
+
+
+def _llr_row(lid, srs, constrains):
+    return '[design.{}]\nsr_refs = ["{}"]\nconstrains = ["{}"]\n\n'.format(
+        lid, srs, constrains
+    )
+
+
+def _repo(root, files, ifs, llrs, srs=("SR-001",)):
+    """A repository whose source root is `scripts`, with two components, the
+    requirement, design and interface rows given and the files `files`."""
+    _write(root, "docs/stack.ini", "[paths]\nsrc = scripts\n")
+    _write(
+        root,
+        "docs/requirements/components.toml",
+        "".join(
+            '[component.{}]\nname = "{}"\ncategory = "software"\n'
+            'status = "Accepted"\n\n'.format(cid, name)
+            for cid, name in (("CMP-001", "the first"), ("CMP-002", "the second"))
+        ),
+    )
+    _write(
+        root,
+        "docs/requirements/system-requirements.toml",
+        "".join('[requirement.{}]\ntitle = "a need"\n\n'.format(s) for s in srs),
+    )
+    _write(root, "docs/requirements/low-level-requirements.toml", llrs)
+    _write(root, "docs/requirements/interfaces.toml", ifs)
+    for rel, text in files.items():
+        _write(root, rel, text)
+    return root
+
+
+def _form_repo(root):
+    """IF-001's body is stated in `scripts/a.py`, a file of its owner, beside
+    a stale data cell; IF-002's form is its data cell."""
+    return _repo(
+        root,
+        {
+            "scripts/a.py": _mod(
+                "CMP-001",
+                "Contracts: IF-001 — the seam.\n\n"
+                "Contract IF-001: the body form,\n    on two lines.\n",
+            ),
+            "scripts/b.py": _mod("CMP-002"),
+        },
+        _if_row("IF-001", "CMP-001", "CMP-002", "the stale cell form")
+        + _if_row("IF-002", "CMP-002", "CMP-001", "the cell form"),
+        _llr_row("LLR-001", "SR-001", "IF-001")
+        + _llr_row("LLR-002", "SR-001", "IF-002"),
+    )
+
+
+def test_each_form_is_read_through_the_effective_contract_reader(tmp_path):
+    """Implements: TC-755"""
+    root = _form_repo(tmp_path)
+    block = cc.component_context_block(root, "WI-1", ["SR-001"])
+    lines = block.splitlines()
+    assert (
+        lines[0] == "Component context of WI-1, derived from its requirements SR-001:"
+    )
+    # The stale data cell never stands where the body's form belongs.
+    assert "the stale cell form" not in block
+    one = lines.index(
+        "  IF-001 (call), form read from scripts/a.py; "
+        "constrained or observed by: LLR-001"
+    )
+    assert lines[one + 1 : one + 3] == ["    the body form,", "    on two lines."]
+    two = lines.index(
+        "  IF-002 (call), form read from its row; constrained or observed by: LLR-002"
+    )
+    assert lines[two + 1] == "    the cell form"
+    assert "  Files (1): scripts/a.py" in lines and "  Files (1): scripts/b.py" in lines
+
+
+# --- TC-758: the block's order, bound and opening (LLR-638) -------------------
+
+ORDER_ROWS = _rows(
+    srs=[_sr("SR-1")],
+    llrs=[
+        _llr("LLR-1", srs="SR-1", constrains="IF-20"),
+        _llr("LLR-2", srs="SR-1", constrains="IF-20"),
+        _llr("LLR-3", srs="SR-1", constrains="IF-20"),
+        _llr("LLR-4", srs="SR-1", constrains="IF-31; IF-32"),
+        _llr("LLR-5", srs="SR-1", constrains="IF-9"),
+        _llr("LLR-6", srs="SR-1", constrains="IF-10"),
+    ],
+    ifs=[
+        _if("IF-20", "CMP-20"),
+        _if("IF-31", "CMP-30"),
+        _if("IF-32", "CMP-30"),
+        _if("IF-9", "CMP-9"),
+        _if("IF-10", "CMP-10"),
+    ],
+    cmps=[_cmp(c, c.lower()) for c in ("CMP-9", "CMP-10", "CMP-20", "CMP-30")],
+)
+
+
+def test_components_order_by_held_then_interfaces_then_number():
+    """Implements: TC-758"""
+    ctx = cc.component_context(ORDER_ROWS, srs=["SR-1"])
+    assert [(c.id, c.held, len(c.interfaces)) for c in ctx.components] == [
+        ("CMP-20", 3, 1),
+        ("CMP-30", 1, 2),
+        ("CMP-9", 1, 1),
+        ("CMP-10", 1, 1),
+    ]
+    block = cc.render_block("WI-1", ctx, True)
+    heads = [ln.split(" ")[0] for ln in block.splitlines() if ln.startswith("CMP-")]
+    assert heads == ["CMP-20", "CMP-30", "CMP-9", "CMP-10"]
+
+
+def _ctx(components, unplaced=(), unknown=()):
+    return cc.ComponentContext(
+        ["SR-1"], list(components), list(unplaced), list(unknown)
+    )
+
+
+def _component(cid, name, form, held=1):
+    face = cc.ContextInterface("IF-" + cid[4:], "call", form, None, ["LLR-1"])
+    return cc.ContextComponent(cid, name, [], held, [face], ["src/{}.py".format(name)])
+
+
+def _padded(target):
+    """Three components whose whole block measures `target` characters, the
+    last one padded through its interface's form."""
+    base = [_component("CMP-1", "one", "a form", 3), _component("CMP-2", "two", "b", 2)]
+    short = base + [_component("CMP-3", "three", "x")]
+    whole = cc.render_block("WI-1", _ctx(short, ["LLR-9"]), True, bound=10**9)
+    pad = "x" * (1 + target - len(whole))
+    return base + [_component("CMP-3", "three", pad)]
+
+
+SUMMARY_THREE = (
+    "CMP-3 three: summarized past the bound; reached interfaces: 1; files: 1"
+)
+
+
+@pytest.mark.parametrize("target", [11999, 12000, 12001])
+def test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over(
+    target,
+):
+    """Implements: TC-758"""
+    ctx = _ctx(_padded(target), ["LLR-9"])
+    whole = cc.render_block("WI-1", ctx, True, bound=10**9)
+    assert len(whole) == target
+    block = cc.render_block("WI-1", ctx, True)
+    assert len(block) <= 12000
+    if target <= 12000:
+        assert block == whole
+    else:
+        before = whole[: whole.index("CMP-3 three:")]
+        assert (
+            block
+            == before + SUMMARY_THREE + "\nUnplaced (no placement interface): LLR-9"
+        )
+
+
+def test_past_the_bound_every_later_component_is_one_line():
+    """Implements: TC-758"""
+    big = _component("CMP-1", "big", "y" * 13000, held=2)
+    small = _component("CMP-2", "small", "z")
+    block = cc.render_block("WI-1", _ctx([big, small]), True)
+    assert block.splitlines() == [
+        "Component context of WI-1, derived from its requirements SR-1:",
+        "CMP-1 big: summarized past the bound; reached interfaces: 1; files: 1",
+        "CMP-2 small: summarized past the bound; reached interfaces: 1; files: 1",
+    ]
+
+
+def test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line():
+    """Implements: TC-758"""
+    unknown = ["SR-{}".format(1000 + n) for n in range(3000)]
+    block = cc.render_block("WI-1", cc.ComponentContext([], [], [], unknown), True)
+    assert len(block) <= 12000
+    lines = block.splitlines()
+    assert lines[0] == "WI-1 has no component context."
+    listed = lines[1:-1]
+    assert listed and all(ln.startswith("Unknown (no live row): ") for ln in listed)
+    assert all(len(ln.split(": ", 1)[1].split(", ")) == 10 for ln in listed)
+    left = 300 - len(listed)
+    assert lines[-1] == (
+        "({} of the block's lines left out past the 12,000-character bound)".format(
+            left
+        )
+    )
+
+
+def test_no_component_reached_says_so_in_one_line():
+    """Implements: TC-758"""
+    nothing = cc.component_context(_rows(), tokens=[])
+    assert cc.render_block("WI-1", nothing, False) == "WI-1 has no component context."
+    loose = cc.component_context(
+        _rows(srs=[_sr("SR-1")], llrs=[_llr("LLR-1", srs="SR-1")]), srs=["SR-1"]
+    )
+    assert cc.render_block("WI-2", loose, True).splitlines() == [
+        "WI-2 has no component context.",
+        "Unplaced (no placement interface): SR-1, LLR-1",
+    ]

@@ -3858,7 +3858,7 @@ notes = """The record writer's own call to the atomic write is part of IF-214. T
 [interface.IF-316]
 rationale = """Every architecture rule reads the registry rows, the opt-out dials, the scan profile and the source inventory through one module, so no two rules read one input two ways and no rule keeps a loader of its own."""
 owner = "CMP-006"
-requestors = ["CMP-006", "CMP-009"]
+requestors = ["CMP-006", "CMP-008", "CMP-009"]
 channel = "call"
 data = """
 request: a repository root, or the interface or component rows
@@ -4098,3 +4098,17 @@ refused launch, the need scope, the batch size or the roster"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: the argument vector comes in from the person running the audit, and the frame declares no inbound crossing for an invocation."
+
+[interface.IF-337]
+rationale = "The brief composers render each interface's form from whichever home holds the contract, so they read it through the one reader rather than the row's cell, which stops being the home once a file states the body."
+owner = "CMP-006"
+requestors = ["CMP-008"]
+channel = "call"
+data = """
+request: a repository root; answer: for each live interface
+row, its form and where the form was read from: the repository path of the
+one file on the declared scan surface stating its body, or none when the
+form is its row's data cell; no form when the row has no data cell and no
+file states a body, or when two or more files state one"""
+version = "v1"
+status = "Drafted"

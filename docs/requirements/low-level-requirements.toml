@@ -3345,6 +3345,7 @@ rationale = "A contract stated twice drifts, so it lives in one place at a time:
 test_refs = "TC-691"
 status = "Accepted"
 phase = 6
+constrains = ["IF-337"]
 
 [design.LLR-582]
 sr_refs = ["SR-157"]
@@ -3629,5 +3630,15 @@ title = "A work item citing no requirement takes its context from the interfaces
 detail = "When a work item cites no system requirement, its context is derived from each interface identifier written as a whole word in its specification's context section or its done-when section, in order of first appearance and each once: an identifier naming a live interface row reaches that interface, its owner, its form and the rows constraining it as a requirement's reached interface does, and one naming no live row is unknown. An identifier anywhere else in the specification is not read, and when the work item cites any system requirement no identifier in its specification is read."
 rationale = "A work item with no requirement still acts on named interfaces, and its context and done-when sections are where its specification says what it acts on and what done means; reading only those keeps a passing mention in a history note or a scope answer out of the context. A work item that cites requirements is placed through them, so its prose is not a second source."
 test_refs = "TC-757"
+status = "Drafted"
+phase = 6
+
+[design.LLR-638]
+sr_refs = ["SR-254"]
+hat_refs = ["PERFORMANCE"]
+title = "The component-context block opens with what it was derived from, orders its components by the requirements they hold and stays within 12,000 characters"
+detail = "The block opens with one line naming the work item and the requirements, or the cited interfaces, its context was derived from; when no component is reached it opens instead with one line saying the work item has no component context. The components follow, the one holding the most of the work item's requirements first, a tie going to the one owning more of the reached interfaces and then to the lower component number. Each renders whole while the block, with every later component on one line and the unplaced and unknown lists after them, stays within 12,000 characters; from the first component that would pass that bound, it and every later one render one line each, giving the component's id, its name and its counts of reached interfaces and files. The unplaced and unknown lists follow, ten identifiers to a line. When the block would still pass 12,000 characters, it keeps its lines in order while they fit and ends with one line saying how many lines were left out, that line included in the bound. The bound applies to the block alone: no other part of a brief carrying it is cut."
+rationale = "A brief has a reading budget, so the block is bounded, and the components holding most of the work item's requirements are the ones a builder needs whole first; a summarized component still names itself and its size, so nothing reached is silent. A line of its own for a context that reaches no component keeps an empty context from reading as a lost one."
+test_refs = "TC-758"
 status = "Drafted"
 phase = 6

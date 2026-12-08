@@ -14311,7 +14311,14 @@ through the effective-contract reader) and every row constraining them, and
 its files by `Component:` header; the requirements reaching no component are
 listed as unplaced and the ids naming no live row as unknown. A work item with
 no `sr_refs` takes the `IF-NNN` tokens of its spec's `## Context` and
-Done-when sections instead. `scripts/kitlib/registry.py` gains
+Done-when sections instead. The block a brief carries
+(`component_context_block`) opens with what it was derived from, or with
+"WI-NNNN has no component context." when nothing is reached, orders the
+components by the requirements they hold, and stays within 12,000
+characters: past the bound each remaining component renders one line, and
+the unplaced and unknown lists run ten ids a line. A registry, the contract
+bodies or the component headers that cannot be read make the block one
+line naming what could not be read. `scripts/kitlib/registry.py` gains
 `context_section`, the one reader of a spec's `## Context` section (the
 adjudication brief's purpose line now reads it there, its clip unchanged),
 and `spec_interface_tokens`.
@@ -14321,7 +14328,7 @@ migration is needed.
 
 **Kit-owned files — overwrite:** `scripts/component_context.py` (new),
 `scripts/kitlib/registry.py`, `scripts/adjudicate_brief.py`,
-`scripts/kitlib/bootstrap_manifest.py`.
+`scripts/contract_home.py`, `scripts/kitlib/bootstrap_manifest.py`.
 
 **Project-owned files — edit:** none.
 

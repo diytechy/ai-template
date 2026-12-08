@@ -22,9 +22,9 @@
 
 [derived]
 components = 4
-design_rows = 234
+design_rows = 235
 design_rows_unplaced = 210
-seam_rows = 249
+seam_rows = 250
 requirements_placed = 97
 requirements_unplaced = 47
 seams_unplaced = 0
@@ -197,6 +197,7 @@ llr_refs = [
   "LLR-531",
   "LLR-534",
   "LLR-565",
+  "LLR-581",
   "LLR-615",
   "LLR-617",
   "LLR-627",
@@ -386,6 +387,7 @@ seam_boundary_refs = [
   "IF-326",
   "IF-328",
   "IF-333",
+  "IF-337",
 ]
 
 [component_view.CMP-007]
@@ -969,6 +971,7 @@ seam_boundary_refs = [
   "IF-311",
   "IF-314",
   "IF-315",
+  "IF-316",
   "IF-321",
   "IF-322",
   "IF-326",
@@ -978,6 +981,7 @@ seam_boundary_refs = [
   "IF-332",
   "IF-334",
   "IF-335",
+  "IF-337",
 ]
 
 [component_view.CMP-009]
@@ -1423,7 +1427,6 @@ llr_refs = [
   "LLR-482",
   "LLR-483",
   "LLR-484",
-  "LLR-581",
   "LLR-582",
   "LLR-583",
   "LLR-584",
@@ -1438,5 +1441,6 @@ llr_refs = [
   "LLR-635",
   "LLR-636",
   "LLR-637",
+  "LLR-638",
 ]
 seam_refs = []

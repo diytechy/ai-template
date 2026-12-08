@@ -43,6 +43,15 @@ form report nothing.
 
 Component: CMP-006
 
+Contracts: IF-337 — the interface seam this module declares (process.md §8;
+row of record in docs/requirements/interfaces.toml).
+
+Contract IF-337: request: a repository root; answer: for each live interface
+    row, its form and where the form was read from: the repository path of the
+    one file on the declared scan surface stating its body, or none when the
+    form is its row's data cell; no form when the row has no data cell and no
+    file states a body, or when two or more files state one
+
 The reader reads the declared surface through the definition gate's own
 harvest (`arch_interfaces._declaration_sites`); the hand-over reads two git
 trees through one batch blob read and the same grammar

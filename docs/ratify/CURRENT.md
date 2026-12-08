@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 239, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 12 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
+- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 
@@ -30,7 +30,20 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-253, SR-254</summary>
+<summary>Waiting for automated adjudication — 3 chain(s): SR-159, SR-253, SR-254</summary>
+
+## SR-159 — Declared-architecture connectivity gaps are reported
+
+> **Requirement.** The delivered harness shall report declared-architecture connectivity gaps — an unresolvable interface row, an undeclared endpoint or direction, a cross-component import no declared interface covers, an invalid spec interface citation, and a top view past its declared bound — warn-first with --strict gating, vacuous where the optional inventories are absent.
+
+> **Rationale.** Realizes SN-023 (the parts' connections are as much of the truth as the requirement tree, checked mechanically warn-first — the need's own words), SN-002 (interface rows stay resolvable) and SN-012 (opt-out and vacuity keep the layer free for non-users). One row: the delivered contract is one connectivity verdict; the checkers below it are its decomposition.
+
+
+### LLR LLR-581
+_adjudicated link — goes to a sitting_
+- **Constrains**
+  - before: (empty)
+  - after: IF-337
 
 ## SR-253 — The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 
@@ -293,6 +306,17 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 
+### LLR LLR-638 (current)
+- **LLR-ID**: LLR-638
+- **SR-Refs**: SR-254
+- **Hat-Refs**: PERFORMANCE
+- **Title**: The component-context block opens with what it was derived from, orders its components by the requirements they hold and stays within 12,000 characters
+- **Detail**: The block opens with one line naming the work item and the requirements, or the cited interfaces, its context was derived from; when no component is reached it opens instead with one line saying the work item has no component context. The components follow, the one holding the most of the work item's requirements first, a tie going to the one owning more of the reached interfaces and then to the lower component number. Each renders whole while the block, with every later component on one line and the unplaced and unknown lists after them, stays within 12,000 characters; from the first component that would pass that bound, it and every later one render one line each, giving the component's id, its name and its counts of reached interfaces and files. The unplaced and unknown lists follow, ten identifiers to a line. When the block would still pass 12,000 characters, it keeps its lines in order while they fit and ends with one line saying how many lines were left out, that line included in the bound. The bound applies to the block alone: no other part of a brief carrying it is cut.
+- **Rationale**: A brief has a reading budget, so the block is bounded, and the components holding most of the work item's requirements are the ones a builder needs whole first; a summarized component still names itself and its size, so nothing reached is silent. A line of its own for a context that reaches no component keeps an empty context from reading as a lost one.
+- **TestRefs**: TC-758
+- **Status**: Drafted
+- **Phase**: 6
+
 ### TC TC-755 (current)
 - **TC-ID**: TC-755
 - **Verifies**: SR-254;LLR-635
@@ -303,7 +327,7 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_component_context.py::test_an_external_owner_reaches_no_component; tests/test_component_context.py::test_ancestors_run_nearest_first_each_once_through_a_cycle; tests/test_component_context.py::test_the_requirements_reach_their_components_interfaces_rows_and_files
+- **Evidence**: tests/test_component_context.py::test_an_external_owner_reaches_no_component; tests/test_component_context.py::test_ancestors_run_nearest_first_each_once_through_a_cycle; tests/test_component_context.py::test_the_requirements_reach_their_components_interfaces_rows_and_files; tests/test_component_context.py::test_each_form_is_read_through_the_effective_contract_reader
 
 ### TC TC-756 (current)
 - **TC-ID**: TC-756
@@ -328,5 +352,17 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_component_context.py::test_with_no_requirements_the_context_and_done_when_tokens_are_read; tests/test_component_context.py::test_with_requirements_no_spec_token_is_read
+
+### TC TC-758 (current)
+- **TC-ID**: TC-758
+- **Verifies**: SR-254;LLR-638
+- **Level**: Unit
+- **Method**: Render blocks over derived contexts: four components holding three, one, one and one of the work item's requirements, the second owning two reached interfaces and the third and fourth one each, the third and fourth numbered nine and ten; a context whose whole block measures exactly 12,000 characters, then 11,999, then 12,001, its last component padded through an interface's form; a context whose first component alone passes the bound and whose second is small; a context with 3,000 unknown identifiers; a work item citing no requirement and no interface; a work item whose requirements reach no component; and the dual-plan planner's brief over a goal of 13,000 characters beside a block at the bound.
+- **Tier**: Smoke
+- **Expected**: The components come in the order three held, then the one owning two interfaces, then number nine before number ten. At 12,000 and at 11,999 characters every component renders whole; at 12,001 the last renders one line giving its id, its name and its interface and file counts, and the block is at most 12,000 characters. Past the bound the first and the small second both render one line. The 3,000 unknown identifiers fill lines of ten and the block ends, at most 12,000 characters long, with one line counting the lines left out. Each work item reaching no component opens with the one line saying it has no component context, the second followed by its unplaced list. The planner's brief carries the goal whole.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_component_context.py::test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line; tests/test_component_context.py::test_components_order_by_held_then_interfaces_then_number; tests/test_component_context.py::test_no_component_reached_says_so_in_one_line; tests/test_component_context.py::test_past_the_bound_every_later_component_is_one_line; tests/test_component_context.py::test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over
 
 </details>
