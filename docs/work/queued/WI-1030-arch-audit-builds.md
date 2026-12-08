@@ -75,9 +75,9 @@ is a skill shaped like `render-dashboard-critique`.
 - [ ] Check C renders a per-component dependency matrix as a dashboard
       suggestion, naming missing endpoints.
 - [ ] `run.cmd audit` takes no argument or one part name from the closed
-      set `ruled-cover`, `smoke`, `arch`, `hats`. With none it runs all
-      four in that order; with one it runs that part; any other argument is
-      refused, naming the set.
+      set `ruled-cover`, `arch`, `hats` (the `smoke` part retired with
+      WI-1113). With none it runs all three in that order; with one it runs
+      that part; any other argument is refused, naming the set.
 - [ ] **The `arch` part.** Its mechanical half runs `trajectory_arch`,
       checks A and C, `check_complexity`, `check_readability`, the
       duplicates census and `gen_arch_map`, plus each tool on the run menu's
