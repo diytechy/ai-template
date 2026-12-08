@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-07 (32179a9ca)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-07 (e9d6f4ce5)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-07 (32179a9ca)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-07 (f455fb25c)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-07 (f455fb25c)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 236, dated 2026-12-07; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 237, dated 2026-12-07; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -50,19 +50,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Constrains**: IF-330;IF-315
-
-### TC TC-727 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-727
-- **Verifies**: SR-252;LLR-611
-- **Level**: Integration
-- **Method**: Read the selection over in-memory test indexes: a changed and a deleted test file; records, lint-held state, a declared generated view and the canary list; a source module named by import, by load, by file name and through a shared helper; a non-source file named by a few tests, by more than the breadth limit with and without a test naming the repository's own copy, and by exactly twelve and by thirteen test files, one of them naming the repository's own copy; a module the spine links to a test file; a shared module past the hub threshold changed inside one definition and outside every definition, and one whose tests hold exactly 150 and then 151 test functions, changed inside one definition; the harness configuration, a fixture helper, a fixture hook, unreadable fixture code and an unavailable base; and an unnamed source file. Then run the commit checks in a real repository over a staged one-module change, a change of records alone, an untracked unnamed file, a change with a failing lint, a change whose selected test fails while the lint passes, an explicit wide request, a harness configuration change, and a committed fixture file that parses, changed first inside a fixture's definition and then in its module-level code outside every named helper; run the commit checks' command with a base revision that does not exist; and read the lints a profile declaring none would run.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-611: the existing changed test file runs and the deleted one does not; records, lint-held state, the generated view and the canary list run the lints and no test; each naming route selects its tests, the helper's users included; the few tests naming the file are selected, and past the breadth limit only those naming the repository's own copy, or none, reported as too broad; the file named by twelve test files keeps all twelve, and the file named by thirteen keeps only the one naming the repository's own copy; the spine-linked test file is selected; the hub is narrowed to its own tests, the mentions of the touched definition and the tagged evidence, and kept whole when the change is outside every definition; the tests holding 150 test functions are kept whole, and those holding 151 are narrowed to the module's own test file; each of the harness, the hook, the unreadable fixture code, the parseable fixture code outside every named helper, the unavailable base (the command with the revision that does not exist included, which plans and runs rather than refusing) and the wide request runs the smoke tier and then the canary set with the reason printed, while the fixture helper and the fixture's definition, each a named helper, select the tests that name them; the unnamed file is reported unmapped, and the run neither widens nor fails; the one-module change runs its test and the canary node in one invocation beside the lints, which run; the failing lint… [167 more chars — read the registry row]
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_check_iterate.py::test_a_broadly_named_file_keeps_only_the_readers_of_the_repos_own_copy; tests/test_check_iterate.py::test_a_change_of_records_alone_runs_the_lints_and_no_test; tests/test_check_iterate.py::test_a_change_of_records_and_lint_held_state_runs_no_test; tests/test_check_iterate.py::test_a_changed_line_names_its_definition_and_that_definitions_requirements; tests/test_check_iterate.py::test_a_changed_test_file_selects_itself_and_a_deleted_one_does_not; tests/test_check_iterate.py::test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens; tests/test_check_iterate.py::test_a_declared_generated_view_runs_no_test_and_a_generated_test_file_does; tests/test_check_iterate.py::test_a_definitions_design_rows_are_followed_before_its_system_requirement; tests/test_check_iterate.py::test_a_failing_lint_fails_the_run; tests/test_check_iterate.py::test_a_handful_runs_serially_and_a_large_run_never_takes_the_whole_machine; tests/test_check_iterate.py::test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why; tests/test_check_iterate.py::test_a_helper_carries_what_it_names_and_conftest_carries_nothing; tests/test_check_iterate.py::test_a_non_python_file_selects_the_tests_that_name_it; tests/test_check_iterate.py::test_a_one_script_change_runs_the_tests_naming_it_and_the_canary_set; tests/test_check_iterate.py::test_a_shared_module_changed_outside_a_definition_keeps_every_test; tests/test_check_iterate.py::test_a_shared_module_is_narrowed_to_its_own… [1816 more chars — read the registry row]
 
 ### TC TC-731 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
