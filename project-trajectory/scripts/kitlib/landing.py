@@ -79,10 +79,11 @@ What an escape is is LLR-617's.
 Contract IF-332: request: a worktree root, with an expected tree object identity
     for a verification; answer: the landing setting's state, absent, declared
     with the suite's name and shell line, or refused naming the file, the key
-    and the cause; the staged tree's identity; the verdict on the worktree's
-    landing record, accepted with the record or refused naming the cause; for
-    an accepted record, the trailer line its landing commit carries; or, for a
-    check run's output, the lines reporting a skipped step
+    and the cause; the staged tree's identity, or no identity when git cannot
+    write the tree; the verdict on the worktree's landing record, accepted with
+    the record or refused naming the cause; for an accepted record, the trailer
+    line its landing commit carries; or, for a check run's output, the lines
+    reporting a skipped step, none when the output reports none
 
 `read_landing_suite`, `staged_tree`, `verify_record`, `trailer_line` and
 `skip_lines`: the calls the merge slot makes. What the setting refuses is

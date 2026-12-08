@@ -14135,9 +14135,12 @@ of `scripts/iterate_checks.py`, which reads and checks the canary list, now
 declares the list's interface on its `Contracts:` line and states its
 `Contract IF-###:` body; the module docstring of `scripts/kitlib/landing.py`
 does the same for the landing record, the escape log and the landing
-module's call seam the merge slot uses. Each body is its interface row's `data` cell, word for word and line for line,
-so no cell changes, and a short paragraph after each body names the calls that
-keep it. No command's output, help text or exit code changed.
+module's call seam the merge slot uses. Each body is its interface row's
+`data` cell, word for word and line for line, and a short paragraph after
+each body names the calls that keep it. The call seam's body states two
+answers its calls always gave: no tree identity when git cannot write the
+staged tree, and no lines when a run's output reports no skipped step. No
+command's output, help text or exit code changed.
 
 **What to do.** Nothing beyond the overwrite.
 

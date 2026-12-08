@@ -555,7 +555,7 @@ _The landing's one shared reader: the declared landing suite, the landing_
 
 **IF-331** — the escape log: one untracked append-only TOML file in the repository's shared version-control directory, one entry per red landing with escapes, each holding the work item, the suite, the time, the failing tests, the escaped tests, the changed paths, the selected test files, the widening reason or an empty one, and the canary list's entries
 
-**IF-332** — request: a worktree root, with an expected tree object identity for a verification; answer: the landing setting's state, absent, declared with the suite's name and shell line, or refused naming the file, the key and the cause; the staged tree's identity; the verdict on the worktree's landing record, accepted with the record or refused naming the cause; for an accepted record, the trailer line its landing commit carries; or, for a check run's output, the lines reporting a skipped step
+**IF-332** — request: a worktree root, with an expected tree object identity for a verification; answer: the landing setting's state, absent, declared with the suite's name and shell line, or refused naming the file, the key and the cause; the staged tree's identity, or no identity when git cannot write the tree; the verdict on the worktree's landing record, accepted with the record or refused naming the cause; for an accepted record, the trailer line its landing commit carries; or, for a check run's output, the lines reporting a skipped step, none when the output reports none
 
 ### `scripts/kitlib/observation`
 _The OBSERVATION RECORD: one result of a test the harness cannot rerun, kept_

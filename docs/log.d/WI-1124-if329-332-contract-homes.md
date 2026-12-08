@@ -10,8 +10,9 @@ before and after, the dry run and the acts owed.
   canary list) and states its contract; the landing module's states IF-330
   (the landing record), IF-331 (the escape log) and IF-332 (the call seam the
   merge slot uses). Each body is its interface row's `data` text line for
-  line, checked clause by clause against the code; none needed cutting, so no
-  interface row changed and the cell writer wrote nothing. LLR-611's
+  line, checked clause by clause against the code; none needed cutting. Review
+  round 1 then found IF-332 stating fewer answers than its calls give, so its
+  cell and body were amended together (below). LLR-611's
   rationale drops its open example ("such as the toolchain profile every
   scaffolding test writes"), its claim kept. A comment-only RESYNC entry
   covers the two shipped docstrings. No behaviour changed: each module's
@@ -27,6 +28,17 @@ before and after, the dry run and the acts owed.
 - **Breakage.** One word of the IF-329 body changed: `trace.py --strict`
   reports the stale cell and the commit hook's hand-over refuses the body as
   unlike its cell; restored.
+- **Review round 1** (range `439e31199..6ef4cf776`). Sol (`gpt-6.1-sol`,
+  low, via `codex exec`): one MINOR finding, IF-332's answer named the staged
+  tree's identity and not the no-identity answer the merge slot handles when
+  git cannot write the tree. Neon low (`gemini-4-neon-low`, via `agy`):
+  APPROVE, no findings. The coordinator's ruling on the S4 stop: amend
+  IF-332's `data` cell and body together, word for word the same (it is
+  `Drafted` and off-spine, so no acceptance is voided), and re-read the other
+  bodies for any other omitted answer. The fix commit adds that answer and a
+  second the re-read found (no skipped-step lines when the output reports
+  none); the three file bodies are unchanged, and the Deliverable's
+  completeness claim and the RESYNC entry are corrected.
 - **Deviations from spec:** none. The dry run wrote the act's record copy in
   the clone through the kit's copy step (the acceptance command was not run),
   since flips alone report one acceptance-record finding per row.
