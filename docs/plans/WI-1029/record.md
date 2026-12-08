@@ -329,3 +329,203 @@ integrity=0 ... drafts=30`; `check_trajectory: clean (1127 work item(s), 1006
 done (89%), 37 cancelled, graph acyclic).`), `tests | 41 passed in 36.74s`,
 `iterate: passed in 37.5s wall`. The new module with the whole-tree tests, 10
 modules, `-n 6`: `218 passed, 1 skipped in 12.27s`.
+
+## The clause-to-test tables
+
+Each new case's expected clauses, and the test (all in
+`tests/test_component_context.py`) that drives each.
+
+**TC-755** (SR-254, LLR-635):
+
+| Clause | Test |
+|---|---|
+| The first and second components are reached and no other | `test_the_requirements_reach_their_components_interfaces_rows_and_files` |
+| the first interface lists the work item's design row and the other requirement's design row, the second lists the child design row | same |
+| the external party's interface reaches nothing | `test_an_external_owner_reaches_no_component` |
+| the second component's ancestors are the third, then the fourth, each once; the first component's only ancestor is the fifth, never itself | `test_ancestors_run_nearest_first_each_once_through_a_cycle` |
+| each component lists the files whose headers name it and holds one of the work item's requirements | `test_the_requirements_reach_their_components_interfaces_rows_and_files` |
+| no example row appears | same |
+| The first interface's form is its body's text, read from the stating file's path, and the second's is its data cell, read from its row; 999 is listed before 1000 | `test_each_form_is_read_through_the_effective_contract_reader` |
+
+**TC-756** (SR-254, LLR-636):
+
+| Clause | Test |
+|---|---|
+| Unplaced: the design row that constrains nothing, the second requirement, the third requirement and its design row; the first and fourth requirements are not unplaced | `test_unreached_requirements_are_unplaced` |
+| Unknown, each once in the order met: the cited identifier, the interface with no row (named twice, listed once), the owner with no row and the parent with no row | `test_dangling_identifiers_are_unknown_and_followed_no_further` |
+| the interface whose owner is unknown reaches no component, and nothing is followed past an unknown identifier | same |
+
+**TC-757** (SR-254, LLR-637):
+
+| Clause | Test |
+|---|---|
+| With no requirement cited, the first and second interfaces are reached, in that order and once each, with their owners, forms and constraining rows | `test_with_no_requirements_the_context_and_done_when_tokens_are_read` |
+| the identifier naming no row is unknown; the third, fourth and fifth are not read | same |
+| With the requirement cited, no identifier of the specification is read and none of them is unknown | `test_with_requirements_no_spec_token_is_read` |
+
+**TC-758** (SR-254, LLR-638):
+
+| Clause | Test |
+|---|---|
+| A block reaching a component opens with one line naming the work item and the requirements, or the cited interfaces, it was derived from | `test_the_opening_line_names_what_the_context_was_derived_from` |
+| The components come in the order three held, then the one owning two interfaces, then number nine before number ten | `test_components_order_by_held_then_interfaces_then_number` |
+| At 12,000 and at 11,999 characters every component renders whole; at 12,001 the last renders one line giving its id, its name and its interface and file counts, and the block is at most 12,000 characters | `test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over[11999]`, `[12000]`, `[12001]` |
+| Past the bound the first and the small second both render one line | `test_past_the_bound_every_later_component_is_one_line` |
+| The 3,000 unknown identifiers fill lines of ten and the block ends, at most 12,000 characters long, with one line counting the lines left out | `test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line` |
+| Each work item reaching no component opens with the one line saying it has no component context, the second followed by its unplaced list | `test_no_component_reached_says_so_in_one_line` |
+| The planner's brief carries the goal whole | `test_the_rest_of_the_brief_is_never_cut` |
+
+**TC-759** (LLR-639, LLR-313, LLR-071):
+
+| Clause | Test |
+|---|---|
+| The worker brief carries the block after its registry joins and before its branch diff | `test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff` |
+| the single-plan brief carries it after its inputs | `test_the_single_plan_brief_carries_the_block_after_its_inputs` |
+| the planner's brief carries it among its inputs | `test_the_planner_brief_carries_the_block_and_an_older_override_composes` |
+| each block is byte for byte the rendered block | the three above (each finds `component_context_block`'s text whole, between line feeds) |
+| The operator template composes with no block and no refusal | `test_the_planner_brief_carries_the_block_and_an_older_override_composes` |
+| no judge's template declares the slot | `test_no_judge_brief_declares_the_slot` |
+| With the registry unparseable each brief renders, its block one line naming the interface registry | `test_an_unreadable_registry_renders_one_line_and_the_brief` |
+
+**TC-760** (SR-254, LLR-640):
+
+| Clause | Test |
+|---|---|
+| The first exits 0 and writes to the named file the block the single-plan brief carries for that work item | `test_the_context_command_writes_the_block_and_exits_0` |
+| the second exits 2, names the work item, and writes no file | `test_the_context_command_refuses_a_work_item_with_no_spec` |
+
+`test_the_builder_agent_reads_its_component_context_first` is no case's: it pins
+this repository's own agent definition, which does not ship.
+
+## The dry run (HANDOFF §9)
+
+At `394ee4ce1`, in a throwaway clone (`git clone --no-hardlinks` of the
+worktree into `D:/rt1029/dryrun`, hooks off there), a scratch script
+(`D:/rt1029/scr/dryrun.py`) set `status = "Accepted"` on SR-254, LLR-635 to
+LLR-640 and TC-755 to TC-760, each read `Drafted` first, the three registries
+re-parsed with `tomllib`.
+
+- Flips alone, `trace.py --root . --strict`: exit 1, thirteen `FINDING
+  (acceptance record): <id> reads Status=Accepted but is ABSENT from the
+  docs/archive/last_accepted snapshot ...` lines, one per flipped row, and no
+  other finding: `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0
+  integrity=13 ... acceptance-record=13`.
+- With the act's record copy written by the kit's own copy step
+  (`baseline_snapshot.copy_live(root)`, the step `intake.py snapshot` calls,
+  run in the clone by the script; its act ledger lists the thirteen as
+  accepted and keeps LLR-071, LLR-313 and LLR-581 owed, their amendments),
+  `trace.py --root . --strict`: exit 0, no FINDING line, `Traceability: SN=31
+  SR=144 LLR=409 TC=489 orphans=0 integrity=0 verified-mechanized=136
+  verified-demonstrated=7 verified-vouched=0 drafts=17 budgets=4
+  budget-findings=0 components=4 component-findings=0 interfaces=250
+  interface-findings=0 ac-advisories=1 paraphrase-advisories=2
+  domain-advisories=5`; `check_trajectory.py --root . --strict`: `clean (1127
+  work item(s), 1006 done (89%), 37 cancelled, graph acyclic).`
+- No form finding (a vague word, "such as", a passive or second `shall`), no
+  orphan and no contract-home finding was armed: IF-337, the one interface an
+  accepted row (LLR-581) constrains, states its body in `contract_home.py`.
+- Two advisories name SR-254 (warn-only, the same at `Drafted`, so not this
+  dry run's to fix): "SR SR-254 names crossings of both systems of interest:
+  B-10 (operation) and B-05 (delivery) — a requirement belongs to one system"
+  (five live requirements draw it), and "SR SR-254 declares no Form (interface
+  | assumption | cross-cutting)" (132 draw it). Both come from the plan's text
+  (`boundary_refs = ["B-10", "B-05"]`, no `form` cell); left for the
+  coordinator (see "Left open").
+- A first dry run at `13cf00528`, before the added commit, gave the same two
+  results (exit 1 with the thirteen acceptance-record lines; exit 0 with the
+  record copy).
+
+## What the code showed the plan wrong about, and what was done
+
+1. **The RESYNC entry cannot wait for commit 4.** The commit checks' RESYNC
+   step (`scripts/check_resync.py`) refuses a shipped change with no entry
+   added since the branch's base, so the first iterate run refused commit 1.
+   The entry, anchored `[since ac1eed74a]`, started in commit 1 and grew with
+   each commit to the plan's section 6 text (with D2's change: it names
+   `scripts/component_context.py` and not `kitlib/spine.py`, and lists
+   `scripts/contract_home.py`, whose docstring now states IF-337).
+2. **TC-759 cannot verify SR-254 beside LLR-313 and LLR-071.** The triangle
+   rule (LLR-002) refuses an SR/LLR pair in one case that do not share the
+   parent link; TC-759's `verifies` became `["LLR-639", "LLR-313",
+   "LLR-071"]` (commit 3, above).
+3. **The worker brief did not survive an unreadable registry.** Its advisory
+   registry joins let a carrier refusal out (`except Exception` misses the
+   carrier's `SystemExit`), so LLR-639's "the brief still renders" needed that
+   catch widened in `agent_brief.worker_prompt` (commit 3).
+4. **A dual-plan round needs the id watermark** (its round directory is
+   allocated against it); the planner tests' fixture writes one.
+5. **`plan_runner.py`'s deferred `import plan_briefs` statements** became
+   redundant beside the module-level import D11 asked for, and went; the
+   deferred-edge count fell 48 -> 47, inside the window, not re-stamped.
+6. **Two stated clauses had no test** in the plan's 5.1 table (LLR-635's "in
+   id order", LLR-638's token-mode opening line); TC-755's and TC-758's
+   texts and two tests took them (commit 5, added).
+7. **Smaller readings, each stated where it is built:** a requirement is
+   "placed" when it reaches an interface whose owner cell names a component
+   id, the rule `llr_placement` applies to design rows, so a requirement whose
+   only reached interface's owner has no component row is not unplaced (that
+   owner is listed unknown), and the brief's unplaced list and the strict
+   check's count agree; the unplaced list runs the cited requirements in cited
+   order, then the design rows in registry order; an external party's
+   interface goes nowhere (the breakage that drops the `CMP-` test sends the
+   party's id to the unknown list rather than to an entry, and the test fails
+   there); the ancestor-cycle test's guard is a lookup budget on the component
+   mapping (`RuntimeError: the ancestor walk did not end`) instead of a
+   timeout, which would need a plugin the venv lacks and lets a runaway list
+   grow; the block's summary line reads "<id> <name>: summarized past the
+   bound; reached interfaces: <n>; files: <m>" and a whole entry's ancestry
+   "ancestors, nearest first: ..." or "ancestors: none" (the plan let the
+   builder word the shape); the planner's block sits after the interface seams
+   and before the perspectives.
+8. **No decisions record.** Every call above is either a row's own statement
+   or a coordinator answer (D1 to D13); none is a design call no row states.
+
+## Found, not this row's
+
+- The plan's section 8 items stand as it wrote them (the hat templates outside
+  the catalogue and the digest telemetry; `amendment_brief.py`'s untagged use
+  of the effective-contract reader, which could now take `Requests: IF-337`,
+  and `intake.py`'s untagged use of IF-316; intake's seams section beside the
+  block; LLR-061's non-exclusive list).
+- **The dual-plan round pages on an unreadable requirement or interface
+  registry before its planner brief composes** (`plan_briefs.build_surface`,
+  LLR-071's surface reader, raises the carrier's exit and the round pages).
+  LLR-639's last sentence ("the block is one line naming what could not be
+  read, and the brief still renders") therefore holds for the planner's brief
+  only when the unreadable input is another one (the design or case
+  registries, the component headers, the contract bodies); TC-759 drives it
+  for the worker and single-plan briefs, as its text says. A coordinator's
+  reading: the sentence may want "the worker and single-plan briefs still
+  render" or the planner's surface reader the same tolerance.
+- **`intake.context_block`'s own `except Exception` misses the carrier's
+  `SystemExit`** while its docstring says "any failure answers ''"; the worker
+  brief now catches it at its call, but the mint and the pack-citation check
+  call the same block.
+- **SR-254's two advisories** (both systems of interest; no Form cell), above.
+
+## Commit 6: the close-out
+
+The spec's `## Deliverable` (before `## Context`), every Done-when box ticked;
+the move with `spec_move.py --root . docs/work/queued/WI-1029-brief-component-context.md
+docs/archive/work/complete/WI-1029-brief-component-context.md`, its `specref`
+cleared to `""`; `check_docs.py --root .`: `OK - 3945 doc(s), 3946 intra-repo
+link(s), 0 broken.`; the log fragment `docs/log.d/WI-1029-brief-component-context.md`;
+this record's last sections; the views regenerated.
+
+## Left open, for the coordinator
+
+- SR-254's two advisories (both systems of interest, B-10 and B-05; no `form`
+  cell): the plan's text, warn-only; a `form` cell or one boundary fewer is a
+  text change to make before the sitting if wanted.
+- LLR-639's last sentence and the dual-plan round's page on an unreadable
+  requirement or interface registry ("Found, not this row's").
+- The review (HANDOFF §4.4, routes as D13's answer says) and the landing after
+  WI-1130's; then the one combined sitting.
+
+**Checks before the close-out commit.** `trunk_step.py --root . --regen`;
+`run_menu.py iterate` (7 changed paths against `394ee4ce16`): `iterate: no test
+- the change is records or lint-held state`, the four lints `ok`
+(`check_docs: OK - 3946 doc(s), 3946 intra-repo link(s), 0 broken.`;
+`trace.py --strict ... orphans=0 integrity=0 ... drafts=30`;
+`check_trajectory: clean (1127 work item(s), 1007 done (89%), 37 cancelled,
+graph acyclic).`), `iterate: passed in 22.2s wall`.
