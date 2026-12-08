@@ -1063,6 +1063,7 @@ modules = [
   "project-trajectory/scripts/onboard.template.sh",
   "project-trajectory/scripts/pending.py",
   "project-trajectory/scripts/rendering/__init__.py",
+  "project-trajectory/scripts/rendering/traj_arch_suggest.py",
   "project-trajectory/scripts/rendering/traj_context.py",
   "project-trajectory/scripts/rendering/traj_graph.py",
   "project-trajectory/scripts/rendering/traj_panels.py",

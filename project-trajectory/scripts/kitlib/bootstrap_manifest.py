@@ -668,6 +668,10 @@ MAPPING = [
     ("scripts/rendering/traj_views.py", "scripts/rendering/traj_views.py"),
     ("scripts/rendering/traj_panels.py", "scripts/rendering/traj_panels.py"),
     ("scripts/rendering/traj_context.py", "scripts/rendering/traj_context.py"),
+    (
+        "scripts/rendering/traj_arch_suggest.py",
+        "scripts/rendering/traj_arch_suggest.py",
+    ),
     ("scripts/gen_open_items.py", "scripts/gen_open_items.py"),
     ("scripts/gen_components.py", "scripts/gen_components.py"),
     ("scripts/gen_okf.py", "scripts/gen_okf.py"),

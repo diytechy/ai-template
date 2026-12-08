@@ -14217,14 +14217,27 @@ the interface rows' endpoints, and the cycles among components are read from
 them. Each endpoint it cannot place at a module is named. Nothing reads it to
 pass or fail.
 
+The dashboard (`scripts/gen_trajectory.py`) renders both checks on its How
+(SW architecture) tab, after the runtime flows, in a new section,
+`Architecture suggestions (advisory)`, under a banner saying they never
+gate: check A's findings counted by class with its notices, and check C's
+summary table, each component's module grid (a mark where a row's module
+imports the column's), its hubs, clusters and unplaced endpoints, the
+component-level edges, the cycles and the modules in no component. The
+section is left out when there is nothing to show, so a scaffold's dashboard
+renders as before. The view is a new module of the rendering package,
+`scripts/rendering/traj_arch_suggest.py`.
+
 **Forced migrations: none.** No configuration changes. A traceability run
 prints new warning lines: on a project whose design rows carry no `dimensions`
-cell, one notice says the dimensions half had no input.
+cell, one notice says the dimensions half had no input. A regenerated
+dashboard gains the new section wherever there is something to suggest.
 
 **What to do.** Overwrite the kit-owned scripts.
 
 **Kit-owned files — overwrite:** `scripts/arch_checks.py` (new),
-`scripts/trace.py`, `scripts/kitlib/bootstrap_manifest.py`.
+`scripts/rendering/traj_arch_suggest.py` (new), `scripts/trace.py`,
+`scripts/gen_trajectory.py`, `scripts/kitlib/bootstrap_manifest.py`.
 
 **Project-owned files — edit:** none.
 

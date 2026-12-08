@@ -388,6 +388,8 @@ ComponentMatrix = namedtuple(
     "component modules edges propagation hubs clusters candidate why missing vacuous",
 )
 MatrixReport = namedtuple("MatrixReport", "components edges cycles missing")
+# A component of fewer than two modules: no matrix to judge.
+_VACUOUS = {"candidate": False, "why": "", "vacuous": True}
 
 UNRESOLVED, UNCLASSIFIED, UNTAKEN, NON_MODULE = (
     "unresolved import",
@@ -449,10 +451,9 @@ def _why(n, pairs, clusters):
 def _score(cid, modules, edges, missing):
     modules, edges = tuple(sorted(modules)), tuple(sorted(edges))
     n = len(modules)
-    vacuous = n < 2
-    if vacuous:
+    if n < 2:
         return ComponentMatrix(
-            cid, modules, edges, 0.0, (), (), vacuous, "", missing, vacuous
+            cid, modules, edges, 0.0, (), (), missing=missing, **_VACUOUS
         )
     pairs = _reach(modules, edges)
     degree = {m: 0 for m in modules}
@@ -464,7 +465,7 @@ def _score(cid, modules, edges, missing):
     why = _why(n, pairs, clusters)
     cost = pairs / (n * (n - 1))
     return ComponentMatrix(
-        cid, modules, edges, cost, hubs, clusters, bool(why), why, missing, vacuous
+        cid, modules, edges, cost, hubs, clusters, bool(why), why, missing, n < 2
     )
 
 

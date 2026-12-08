@@ -14,6 +14,7 @@ it is evidence for.
 import argparse
 
 from conftest import load_script
+from traj_fixtures import gen, html_of, make_repo
 
 checks = load_script("arch_checks")
 trace = load_script("trace")
@@ -343,6 +344,7 @@ def test_a_one_module_component_is_vacuous(tmp_path):
     )
     report = checks.dependency_matrices(root)
     assert _matrix(report, "CMP-001").vacuous
+    assert not _matrix(report, "CMP-001").candidate
     assert not _matrix(report, "CMP-002").vacuous
 
 
@@ -537,3 +539,73 @@ def test_the_matrices_never_change_the_strict_checks(tmp_path):
     reg = trace.load_registries(root / "docs")
     args = _trace_args()
     assert trace.exit_code(trace.analyze(reg, args), args) == 0
+
+
+# --- the dashboard: the How-SW tab's advisory section ------------------------------
+
+
+def _suggest():
+    """The dashboard's suggestion view, imported the way the facade imports
+    it (a module of the rendering package)."""
+    from rendering import traj_arch_suggest
+
+    return traj_arch_suggest
+
+
+def test_the_suggestion_section_shows_both_checks_as_advice(tmp_path):
+    """Implements: TC-747, TC-748"""
+    root = _repo(
+        tmp_path,
+        _if_row("IF-001", "CMP-001", "mode: off · ask · off", far=["CMP-002"]),
+        modules=_glued(3) + [_mod("b9", "CMP-002")],
+        components=("CMP-001", "CMP-002"),
+        llrs='[design.LLR-001]\nsr_refs = ["SR-001"]\ntitle = "t"\ndetail = "d"\n'
+        'status = "Drafted"\nphase = 1\n',
+    )
+    block = _suggest().arch_suggestions_block(root)
+    assert "<h2>Architecture suggestions (advisory)</h2>" in block
+    assert "never a gate" in block
+    assert "docs/rubrics/architecture-decomposition.md" in block
+    assert "Value domains (check A): 1 finding(s)" in block
+    assert "duplicate-label 1, undeclared-catchall 0, boolean-cluster 0" in block
+    assert "domain check (duplicate-label): IF-001" in block
+    assert "0 of 1 live design row(s) declare a dimensions cell" in block
+    assert "Component dependency matrices (check C): 1 candidate(s)" in block
+    assert "CMP-001 — 5 modules, propagation cost" in block
+    assert "candidate: separable clusters" in block
+    assert "Hubs excluded: src/h" in block
+    assert "Cluster 1: src/a1, src/a2" in block
+    # The grid: row a1 imports column a2.
+    assert "1 .x...\n2 ....x\n3 ...x.\n4 ....x\n5 ..x..\n\n1 src/a1" in block
+    assert "untaken endpoint: IF-001 consumers CMP-002" in block
+    assert "CMP-002: 1 module(s), vacuous" in block
+
+
+def test_nothing_to_suggest_renders_nothing(tmp_path):
+    """Implements: TC-747, TC-748"""
+    root = _repo(tmp_path, modules=[_mod("a1", "CMP-001")])
+    assert _suggest().arch_suggestions_block(root) == ""
+
+
+def test_the_dashboard_carries_the_section_on_its_architecture_tab(tmp_path):
+    """Implements: TC-747, TC-748"""
+    make_repo(tmp_path)
+    _write(tmp_path, "docs/stack.ini", "[paths]\nsrc = src\n")
+    _write(
+        tmp_path,
+        "docs/requirements/components.toml",
+        _component_rows("CMP-001"),
+    )
+    for name, doc, imports in _glued(3):
+        body = '"""{}\n"""\n'.format("\n\n".join(doc))
+        body += "".join("import {}\n".format(i) for i in imports)
+        _write(
+            tmp_path, "src/{}.py".format(name), body + "\n\ndef run():\n    return 0\n"
+        )
+    proc = gen(tmp_path)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    page = html_of(tmp_path)
+    panel = page[page.index('id="sw"') :]
+    panel = panel[: panel.index("</section>")]
+    assert "<h2>Architecture suggestions (advisory)</h2>" in panel
+    assert "candidate: separable clusters" in panel

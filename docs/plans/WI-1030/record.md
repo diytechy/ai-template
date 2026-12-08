@@ -126,3 +126,64 @@ status` unchanged):
   `test_trace_coherence.py`).
 - `trace.py --root . --strict` exit 0 and `check_trajectory.py --root .
   --strict` `clean`, as in the iterate lints above.
+
+## Commit 2: the dashboard's advisory section for checks A and C
+
+**What changed.**
+- `project-trajectory/scripts/rendering/traj_arch_suggest.py` (new, CMP-009,
+  `Requests: IF-333`): `arch_suggestions_block(root)` renders the How
+  (SW architecture) tab's `Architecture suggestions (advisory)` section under a
+  banner saying the checks never gate: check A's findings counted by class
+  with its notices; check C's summary table, each component's module grid
+  (`x` where the row's module imports the column's, with a numbered key), its
+  excluded hubs, its clusters and its unplaced endpoints, then the
+  component-level edges, the cycles and the modules in no component. "" when
+  there is nothing to show.
+- `gen_trajectory.py`: imports the view and splices the section after the
+  runtime flows through `_splice_suggestions`, a sibling function (a guard
+  inside `build_html` raised its cognitive complexity 27 -> 29, which the
+  hook's complexity step refuses).
+- `arch_checks.py`: a one-module component was reported as a decomposition
+  candidate (commit 1 passed its `vacuous` flag in the `candidate` slot); the
+  dashboard test caught it (`check C): 2 candidate(s)` where one was owed),
+  and the vacuous test now asserts it is no candidate.
+- Rows (`Drafted`, text only): LLR-627 and LLR-628 gain the dashboard
+  sentence; TC-747 and TC-748 gain the section's render and the generated
+  dashboard; their evidence regenerated.
+- `kitlib/bootstrap_manifest.py` ships the view; `README.md` names it; the
+  RESYNC entry gains the section and the two files.
+- The views regenerated (`trunk_step.py --root . --regen`): `PROJECT_STATE.html`
+  carries the section (4,342,556 bytes against the size budget's 4,630,000).
+
+**Red first.** The three dashboard tests before the view:
+`FAILED tests/test_arch_checks.py::test_nothing_to_suggest_renders_nothing`,
+`...::test_the_suggestion_section_shows_both_checks_as_advice` (each
+`ImportError: cannot import name 'traj_arch_suggest' from 'rendering'`) and
+`...::test_the_dashboard_carries_the_section_on_its_architecture_tab`
+(`assert '<h2>Architecture suggestions (advisory)</h2>' in ...` the panel);
+`3 failed, 24 passed in 1.92s`.
+
+**Breakage proofs** (each restored byte-exact, `git status` unchanged):
+- `if not (check.findings or check.notices or shown):` -> `if True:`:
+  `test_the_suggestion_section_shows_both_checks_as_advice -> 1 failed in 0.27s`
+- `shown = [m for m in report.components if not m.vacuous]` -> `shown = report.components`:
+  `test_nothing_to_suggest_renders_nothing -> 1 failed in 0.24s`
+- `gen_trajectory.py`'s `panel = _splice_suggestions(panel, root)` -> removed:
+  `test_the_dashboard_carries_the_section_on_its_architecture_tab -> 1 failed in 0.60s`
+- `"candidate": False` -> `"candidate": True`:
+  `test_a_one_module_component_is_vacuous -> 1 failed in 0.26s`
+
+**Checks before the commit.**
+- `check.py --path-triggered`: dupes-census, complexity, readability all
+  `PASS`, `RESULT: PASS`.
+- `run_menu.py iterate` (14 changed paths against `547a58f642`): check_resync
+  `OK, 5 shipped path(s) changed`; check_docs `OK - 3938 doc(s), 3946
+  intra-repo link(s), 0 broken.`; `trace.py --strict` `Traceability: SN=31
+  SR=143 LLR=397 TC=477 orphans=0 integrity=0 ...`; `check_trajectory.py
+  --strict` `clean (1125 work item(s), ...)`; tests `936 passed in 180.70s
+  (0:03:00)`; `iterate: passed in 181.3s wall.`
+- The importers of `gen_trajectory.py`, the rendering view, `arch_checks.py`
+  and the manifest the selection left out (13 modules), with
+  `test_complexity_ratchet.py`, `test_dogfood_sync.py`, `test_resync_pack.py`,
+  `test_dashboard_size_budget.py` and `test_arch_checks.py`, `-n 6`:
+  `537 passed, 1 skipped in 299.14s (0:04:59)`.
