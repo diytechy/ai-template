@@ -2,7 +2,7 @@
 id = "WI-1128"
 title = "adjudicate: the thirty-fifth sitting, LLR-615 and TC-731 as WI-1127 answered them, closing SR-252's chain"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1127-landing-list-bound.md"
+specref = ""
 sr_refs = ["SR-252"]
 needs = ["WI-1127"]
 buildtier = "medium"
@@ -11,6 +11,27 @@ brief = "first-acceptance"
 adjudicates = ["LLR-615", "TC-731"]
 priority = 2
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-07. The
+thirty-fifth adjudication sitting (a first-acceptance brief, single kind)
+judged LLR-615 and TC-731 (Gemini Neon at high effort, one session of about
+4 minutes, on a 67K-character bundle composed at `5d7681c9a`). Before
+filing, both were flipped with the act's copy in a throwaway worktree at
+`3e657f683`: `trace.py --strict` exit 0 and the evidence-join test passing;
+discarded. Its verdict
+(`docs/reviews/wi-1128-adjudicate-35th-sitting/001-ADJUDICATE-5d7681c.md`,
+`6f3606cf5`) was checked (its rows counted as the act reads them) and
+recorded by `record_outcome` (`36c1e45a5`).
+
+- **Accepted** (`4ffc4da31`, gated on `trace.py --strict` and the
+  evidence-join test): LLR-615 and TC-731.
+
+With them **SR-252's chain is accepted whole**: SR-252, LLR-611 to
+LLR-619 and TC-727 to TC-735, WI-1111's rows after five sittings
+(the thirty-first to the thirty-fifth). No spine row is `Drafted` and
+none differs from its recorded copy.
 
 ## Context
 
@@ -44,9 +65,9 @@ counted as the act reads them, WI-1125) and recorded, and the act
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1128-adjudicate-35th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, gated on `trace.py --strict`.
-- [ ] Each RETURN is listed in the Deliverable with its finding, and its
+- [x] The act `compose_act` derives is taken, gated on `trace.py --strict`.
+- [x] Each RETURN is listed in the Deliverable with its finding, and its
       follow-up is filed or named.
