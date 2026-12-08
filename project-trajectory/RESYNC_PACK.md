@@ -14298,6 +14298,30 @@ nothing.
 **Project-owned files — edit (optional):** `docs/stack.ini` (`[run] audit`,
 `[audit] tools`), `.gitignore` (`out/audit/`).
 
+### The audit-critique skill's spine rule names the whole protected set [since 3ffdf3f22]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** Text only. The `audit-critique` skill's second shared rule,
+"Write nothing to the spine", now names what the spine is: the requirement,
+architecture, open-items and test-case registries, and the authored runtime
+flows, which is every file under `docs/requirements/` (the requirement, needs,
+architecture, open-items, perspective and assumption registries and every
+other file there), every file under `docs/test/`, and `docs/runtime-flows.md`.
+These are the files the audit already reads before and after a critique
+session; before, the rule named the three locations alone, not the registries
+they hold. No script changed, and the audit refuses the same sessions as
+before.
+
+**Forced migrations: none.**
+
+**What to do.** Overwrite the skill, then re-sync your agents' copies of it
+(`bootstrap.py --sync`). The next critique brief carries the new text.
+
+**Kit-owned files — overwrite:** `skills/audit-critique/SKILL.md`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

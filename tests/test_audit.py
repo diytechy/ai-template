@@ -212,6 +212,24 @@ def test_one_part_name_runs_that_part_alone(tmp_path):
     assert step["command"].endswith("--ruled-cover")
 
 
+def test_ruled_cover_launches_no_session_with_its_judgement_halves_on(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-749"""
+    root, bundle = _repo(tmp_path), tmp_path / "bundle"
+    assert not (root / "docs" / "agents-enabled").exists()
+    calls = []
+    select = session.select_route
+    monkeypatch.setattr(
+        session, "select_route", lambda *a, **k: calls.append(a) or select(*a, **k)
+    )
+    monkeypatch.setattr(session.session_service, "call", calls.append)
+    assert _run(root, "ruled-cover", bundle=bundle) == 0
+    assert calls == []
+    (step,) = _bundle_steps(bundle)
+    assert step["name"] == "ruled-cover report" and step["exit_code"] == 0
+
+
 def test_any_other_argument_is_refused_naming_the_set(tmp_path, capsys):
     """Implements: TC-749"""
     root = _repo(tmp_path)
@@ -342,17 +360,23 @@ def test_the_arch_judgement_launches_one_session_and_files_its_findings(tmp_path
     assert _run(root, "arch", bundle=bundle) == 0
     (prompt,) = _prompts(ctl)
     assert str(bundle / "findings-bundle.md") in prompt
+    assert "the architecture map {}".format(bundle / "arch-map.md") in prompt
     assert "docs/rubrics/architecture-decomposition.md" in prompt
     assert "its shared rules and its architecture procedure" in prompt
     assert _skill_body() in prompt
     assert "Rank the components by what a refactor would gain" in prompt
     assert "Write nothing to the spine" in prompt
     assert "## arch / check C" in prompt
-    titles = sorted(r["Title"] for r in _queued(root).values())
+    rows = _queued(root)
+    titles = sorted(r["Title"] for r in rows.values())
     assert titles == [
         "Cut the stand-in component along its two clusters",
         "Decide whether the stand-in component keeps its hub",
     ]
+    (held,) = [r for r in rows.values() if r["Title"].startswith("Decide")]
+    assert "OI-1" in held["Predecessors"]
+    items = (root / "docs/requirements/open-items.toml").read_text(encoding="utf-8")
+    assert "[open_item.OI-1]" in items and 'status = "pending"' in items
     assert (bundle / "arch-critique.md").read_text(encoding="utf-8") == DRAFT_AND_ITEM
     assert (bundle / "arch-brief.md").read_text(encoding="utf-8") == prompt
     assert "citing its anchors by id" in prompt
@@ -545,6 +569,35 @@ def test_a_session_that_changes_the_spine_is_refused_and_files_nothing(tmp_path)
     assert _queued(root) == {}
 
 
+ARCHITECTURE = (
+    "docs/requirements/components.toml",
+    "docs/requirements/interfaces.toml",
+)
+
+
+def test_a_session_that_changes_an_architecture_registry_is_refused(tmp_path, capsys):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    for rel in ARCHITECTURE + ("docs/requirements/open-items.toml",):
+        _write(root, rel, "")
+    ctl = _agent(root, tmp_path, answer=DRAFT_AND_ITEM)
+    _commit(root, "the architecture registries and a route to the stand-in")
+    head = _git(root, "rev-parse", "HEAD")
+    for rel in ARCHITECTURE:
+        _write(ctl, "touch-spine", "change " + rel)
+        bundle = tmp_path / ("bundle-" + Path(rel).stem)
+        assert _run(root, "arch", bundle=bundle) == 1, rel
+        err = capsys.readouterr().err
+        assert "arch judgement refused: the session changed {}:".format(rel) in err
+        assert len(_prompts(ctl)) == 1 and _queued(root) == {}
+        assert _git(root, "rev-parse", "HEAD") == head
+        items = (root / "docs/requirements/open-items.toml").read_text("utf-8")
+        assert items == ""
+        _git(root, "checkout", "-q", "--", rel)
+        for p in ctl.glob("prompt-*.txt"):
+            p.unlink()
+
+
 def test_valid_findings_mint_work_items_and_an_open_item(tmp_path):
     """Implements: TC-753"""
     root = _repo(tmp_path, git=True)
@@ -583,15 +636,22 @@ def test_a_malformed_block_files_nothing(tmp_path):
     assert len(_prompts(ctl)) == 1 and _queued(root) == {}
 
 
-def test_a_long_bundle_is_cut_in_the_brief_and_named_whole(tmp_path, monkeypatch):
+CUT = "\n... (cut; read the whole file)"
+
+
+def test_a_bundle_past_twenty_thousand_characters_is_cut_and_named_whole(tmp_path):
     """Implements: TC-751"""
     bundle = tmp_path / "bundle"
-    _write(bundle, "findings-bundle.md", "# The bundle\n\n" + "x" * 500 + "\nTAIL\n")
+    head = "# The bundle\n\n"
+    at = head + "x" * (20_000 - len(head) - len("TAIL")) + "TAIL"
+    assert len(at) == 20_000
+    _write(bundle, "findings-bundle.md", at)
     whole, _why = session.arch_brief(tmp_path, bundle)
-    assert "TAIL" in whole and str(bundle / "findings-bundle.md") in whole
-    monkeypatch.setattr(session, "EXCERPT_CHARS", 100)
+    assert whole.endswith("\n\n" + at) and CUT not in whole
+    assert str(bundle / "findings-bundle.md") in whole
+    _write(bundle, "findings-bundle.md", at + "Z")
     cut, _why = session.arch_brief(tmp_path, bundle)
-    assert "TAIL" not in cut and "... (cut; read the whole file)" in cut
+    assert cut.endswith("\n\n" + at + CUT) and at + "Z" not in cut
     assert str(bundle / "findings-bundle.md") in cut
 
 
@@ -645,11 +705,21 @@ def test_the_skill_states_both_procedures_and_cites_the_rubric():
     assert "**Shared rules.**" in text
     assert "**The architecture procedure (arch).**" in text
     assert "**The perspectives procedure (hats).**" in text
-    assert "findings bundle" in text and "is evidence, not a crash" in text
+    assert "findings bundle" in text
+    assert "A step whose exit code is not 0 is evidence, not a crash" in text
     assert "`not-installed` did not run" in text
     assert "a decomposition candidate is a question for you, never a verdict" in text
-    for spine in ("`docs/requirements/`", "`docs/test/`", "`docs/runtime-flows.md`"):
-        assert spine in text, spine
+    (rule,) = [
+        line
+        for line in text.splitlines()
+        if line.startswith("2. **Write nothing to the spine.**")
+    ]
+    assert (
+        "the requirement, architecture, open-items and test-case registries, "
+        "and the authored runtime flows" in rule
+    )
+    for path in session.SPINE_PATHS:
+        assert "`" + path in rule, path
     assert "## Dispositions" in text and "```toml" in text
     assert "`[open_item]`" in text and "only the operator can decide" in text
     assert "`docs/rubrics/architecture-decomposition.md`" in text
@@ -728,7 +798,9 @@ def test_each_brief_carries_the_skill_verbatim_and_no_second_copy(tmp_path):
         assert rule not in source, rule
 
 
-def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(tmp_path, monkeypatch):
+def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(
+    tmp_path, monkeypatch, capsys
+):
     """Implements: TC-751, TC-752"""
     monkeypatch.setattr(session, "KIT_SKILL", tmp_path / "absent" / "SKILL.md")
     root, ctl = _hats_repo(tmp_path)
@@ -737,8 +809,12 @@ def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(tmp_path, monkeyp
     brief, why = session.arch_brief(root, bundle)
     assert brief is None and "audit-critique" in why and ".claude/skills" in why
     assert _hats(root, ctl, "--needs", "SN-001") == (2, [])
+    capsys.readouterr()
     assert _run(root, "arch", bundle=tmp_path / "arch-bundle") == 2
+    err = capsys.readouterr().err
+    assert "arch judgement: the audit-critique skill cannot be read" in err
     assert _prompts(ctl) == []
+    assert not (tmp_path / "arch-bundle" / "arch-brief.md").exists()
     _write(root, ".agents/skills/audit-critique/SKILL.md", SKILL.read_text("utf-8"))
     brief, why = session.arch_brief(root, bundle)
     assert why is None and _skill_body() in brief
