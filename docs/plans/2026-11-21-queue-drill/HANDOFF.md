@@ -32,17 +32,17 @@ with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
 (WI-1116 to WI-1118). Sixteenth session: WI-1119, WI-1122, WI-1113 and
-WI-1120 landed; the thirty-second and thirty-third sittings run, SR-252
-accepted; WI-1124 and WI-1125 filed and critiqued.
+WI-1120, WI-1124 and WI-1125 landed; the thirty-second to thirty-fourth
+sittings run; SR-252's chain accepted but LLR-615 and TC-731 (WI-1127).
 **Start at §0.**
 
 ## 0. Resume here (2026-12-07, the sixteenth session)
 
 **State.** Trunk `refactor_again` clean at this hand-off's commit; the
 remote at `c1c09f8e3` (the operator pushed the fifteenth session's close;
-trunk is about 50 commits ahead). Drill worktrees: see "Open" below (check
-`ListAgents` first: a builder sub-agent can outlive a `/clear`; then
-`git log --oneline -5` and `git status --short` in each).
+trunk is about 80 commits ahead). **No drill worktree is open**; no builder,
+planner or sitting is running (check `ListAgents` first all the same: a
+builder sub-agent can outlive a `/clear`).
 
 **Landed this session** (each through the landing step, §7):
 - **WI-1119** (SR-252's chain answers the thirty-first sitting; LLR-619 and
@@ -71,29 +71,27 @@ trunk is about 50 commits ahead). Drill worktrees: see "Open" below (check
   **not committed**: they arm LLR-611's "such as" and six orphan findings
   (IF-329 to IF-332 have no contract home) (WI-1124).
 
-**Open** (filed, critiqued, not built):
-- **WI-1124** (`planmode = "none"`, priority 9): the four contract homes
-  (IF-329 in the iterate step; IF-330 to IF-332 in the landing module) and
-  LLR-611's rationale. Needs WI-1120 (met). Its LLR-611 change sends LLR-611
-  back to a sitting.
-- **WI-1125** (`planmode = "none"`, priority 6): the verdict check counts the
-  rows the act's reader reads against the machine line's counter. Brief
-  drafted, `D:/rt1125/brief-top.md` with `brief-tail.md` (fill `{BASE}`).
+**Landed later this session:** **WI-1124** (IF-329 to IF-332's contract
+homes; LLR-611's rationale), `1b2260274`, its IF-332 cell change taken to
+trunk first (`cc81b9b20`, §9); **WI-1125** (the verdict check counts the
+rows its act reads), `11840dbfc`, the branch first taking IF-332's cell
+(`7dbb9a173`, §9).
+
+**The thirty-fourth sitting, WI-1126** (combined, 22 rows, dry-run first):
+SR-252 CLARITY and eighteen MEANING+BLESS amendments re-accepted
+(`32179a9ca`); LLR-611 accepted (`e9d6f4ce5`); the thirty-second
+sitting's fourteen still-valid flips (`f455fb25c`) and the thirty-third's
+TC-727 (`c91911270`) taken. **SR-252's chain is accepted but LLR-615 and
+TC-731**, returned for the landing refusal's unstated ten-name bound.
+Closed `f836038bc` with **WI-1127** filed. No accepted spine row drifts.
 
 **Next, in order:**
-1. **WI-1124** and **WI-1125:** build (Claude builders in D: worktrees),
-   review, land, one after the other.
-2. **The thirty-fourth sitting, combined, after a dry run** (§9: flip the
-   owed rows in a scratch copy and run `trace.py --strict` first; fix what
-   it reports). First acceptances: LLR-611 (WI-1124), LLR-615 and TC-731
-   (WI-1120 changed them, so WI-1121's ACCEPT no longer covers them). Then
-   amendments (MEANING or CLARITY): SR-252 (`0e0cc9c2f`), WI-1113's sixteen
-   (LLR-260, TC-255, TC-374, TC-431, and TC-212, 230, 231, 234, 238, 239,
-   243, 249, 250, 252, 254, 257), WI-1125's LLR-310 and its case. Its act,
-   with WI-1121's verdict's flips (LLR-612 to LLR-614, LLR-616 to LLR-619,
-   TC-728 to TC-730, TC-732 to TC-735) and WI-1123's (TC-727), closes
-   SR-252's chain, parent first.
-3. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
+1. **WI-1127** (`planmode = "none"`, priority 9): LLR-615 and TC-731 state
+   the bound (up to ten files named; more than ten, the first ten and the
+   rest's count with the total) and TC-731 tests it at ten and eleven.
+   Critique, build, review, land, then a first-acceptance sitting of the two
+   rows (dry-run first), which closes SR-252's chain.
+2. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
    and F-9 (WI-1029).
 
 **For the operator:** a push (remote `c1c09f8e3`). SN-037's choice (§0
@@ -1992,6 +1990,18 @@ stops and asks.
   again because their parent had changed; WI-1123 did not, and the act
   derived their flips from the earlier verdict (WI-1123's Context).
 
+- **Run the hook's own steps on a staged merge before its landing.** A
+  merge commit runs the commit hook's 27 steps, and a landing record binds
+  the exact staged tree, so a hook refusal after a 30-minute landing costs a
+  second landing. Run `check.py --run-steps <the hook's list>` (the list in
+  `project-trajectory/hooks/pre-commit`) on the staged merge first.
+- **During a merge the contract hand-over judges the index against both
+  parents.** A branch that changes an interface row's cell while trunk
+  introduces that interface's contract body (or the reverse) is refused at
+  the merge ("introduced-with-cell-change"). Take the cell change to the
+  side that lacks it in its own commit first (WI-1124: to trunk,
+  `cc81b9b20`; WI-1125: to the branch, `7dbb9a173`), then merge.
+
 - **File a row with its `planmode` set.** Every row the ninth session filed
   without one (WI-1082 to WI-1085) drew the same critique finding from both
   critics; a row whose Done-when promises behaviour over an input space
@@ -2890,3 +2900,10 @@ Append one line per step taken: the item, what happened, the commit.
   `dd4f2e1b6` and restated under one `shall` `0e0cc9c2f`; the seventeen
   waiting flips held by eight strict-trace findings (WI-1124); WI-1124 and
   WI-1125 filed and critiqued `70eda9bbe`. Resume at §0.
+- 2026-12-07 (sixteenth session, later): WI-1124 (contract homes) and
+  WI-1125 (the verdict check counts the act's rows) reviewed and landed
+  (`1b2260274`, `11840dbfc`), each merge first taking IF-332's cell change
+  to the side that lacked it; the thirty-fourth sitting WI-1126 (dry-run
+  first) re-accepted nineteen amendments and accepted LLR-611, after which
+  the earlier sittings' waiting flips were taken; LLR-615 and TC-731
+  returned to WI-1127. Closed `f836038bc`. Resume at §0.
