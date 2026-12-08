@@ -374,3 +374,17 @@ scripts/gen_skills_index.py ...'`; `2 failed, 23 deselected in 0.42s`.
   `test_skills_index.py`, `test_skill_materialization.py` and
   `test_bootstrap.py`), with the whole-tree set, `-n 6`: `1045 passed, 2
   skipped in 363.23s (0:06:03)`.
+
+## Commit 5: SR-253's fan-out re-stamp, the dry run's one advisory
+
+The dry run (below) found no strict finding; with the rows flipped it warned
+`SR SR-253 has 8 direct LLR children, over the declared bound of 7`. SR-253's
+rationale now records its `Fan-out re-stamp:` (the eight design rows are the
+capability's independently observable decisions), which clears the warning.
+Text only, on a `Drafted` row; the views regenerated.
+
+**Checks before the commit.** `run_menu.py iterate` (5 changed paths
+against `24563efa5f`): the four lints `ok` (`trace.py --strict`
+`Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`;
+`check_trajectory.py --strict` `clean (...)`), tests `16 passed in 24.51s`,
+`iterate: passed in 25.0s wall.`
