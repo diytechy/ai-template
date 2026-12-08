@@ -1,8 +1,9 @@
 """The landing's one shared reader: the declared landing suite, the landing
-record bound to the tree it ran on, and the escape log.
+record bound to the tree it ran on, the escape log, and the comparison of the
+working tree with the staged tree the record names.
 
 A landing runs the unfiltered suite once, on the exact tree that lands, before
-the landing commit. Three things carry that run, and each has one home here so
+the landing commit. Four things carry that run, and each has one home here so
 that the landing step, the merge slot and a hand landing cannot read them two
 ways:
 
@@ -29,6 +30,22 @@ an absent, unreadable, malformed, non-zero or other-tree record naming the
 cause, never raising. `trailer_line` is the `Landing-Checks:` line a landing
 commit carries: a record of the run, never read as a gate.
 
+THE BYTES THE SUITE RUNS ON. The record names the staged tree, but the suite
+runs on the working tree, so the landing step compares the two before the run
+and again after it (`worktree_diff`). git's own comparison of working tree and
+index normalizes line endings first, and so reads a working copy that differs
+from its staged blob by line endings alone as unchanged; this one holds each
+tracked file's working bytes, read without filters, to the bytes git's
+checkout writes for its staged entry under the repository's attributes and
+checkout settings. A file whose working bytes hash to its staged blob and
+that no attribute or setting can convert on checkout is equal as it stands
+(`might_convert`, which answers "might" whenever it is unsure); every other
+file is checked out by git itself into a scratch directory, in one call, and
+compared byte for byte. A file that cannot be read, or that git cannot check
+out, is reported by name, never read as unchanged; every change git's own
+comparison reports (a mode, a submodule, an unmerged path) still counts; an
+untracked file is never looked at, since the staged tree holds none.
+
 THE ESCAPE LOG. One untracked append-only file for the whole repository,
 `kit-landing-escapes.toml` under the common git directory, so it survives the
 reset a refused landing makes and every worktree reads the same count. Each
@@ -39,8 +56,11 @@ Component: CMP-007
 Requests: IF-315
 """
 
+import hashlib
 import json
+import os
 import re
+import tempfile
 import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
@@ -285,10 +305,10 @@ def verify_record(root, tree):
     """
     path = record_path(root)
     if path is None:
-        return Verdict(False, refusal="git cannot name the landing record's path")
+        return Verdict(ok=False, refusal="git cannot name the landing record's path")
     if not path.is_file():
         return Verdict(
-            False,
+            ok=False,
             refusal="no landing record at {}: run the landing step on the staged "
             "tree".format(path),
         )
@@ -296,37 +316,38 @@ def verify_record(root, tree):
         text = path.read_bytes().decode("utf-8")
     except (OSError, UnicodeError) as exc:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is unreadable ({})".format(path, exc),
         )
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is malformed ({})".format(path, exc),
         )
     why = _malformed(data)
     if why:
         return Verdict(
-            False, refusal="the landing record at {} is malformed: {}".format(path, why)
+            ok=False,
+            refusal="the landing record at {} is malformed: {}".format(path, why),
         )
     if data["exit_status"] != 0:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} is not green (exit status {})".format(
                 path, data["exit_status"]
             ),
         )
     if data["tree"] != tree:
         return Verdict(
-            False,
+            ok=False,
             refusal="the landing record at {} names tree {}, not the tree being "
             "landed, {}: the tree moved after the landing run".format(
                 path, data["tree"], tree
             ),
         )
-    return Verdict(True, data)
+    return Verdict(ok=True, record=data)
 
 
 def trailer_line(record):
@@ -338,6 +359,249 @@ def trailer_line(record):
     return "{} {} {} {}".format(
         TRAILER, record["tree"], record["suite"], summary
     ).rstrip()
+
+
+# --- The bytes the suite runs on ------------------------------------------------
+# The attributes that let git's checkout write other bytes than a blob's own
+# whatever the line-ending rules say: a filter, the `$Id$` expansion, a
+# re-encoding, and the line-ending attribute git kept from before `text`.
+_REWRITING = ("filter", "ident", "working-tree-encoding", "crlf")
+_ATTRIBUTES = ("text", "eol", *_REWRITING)
+_ABSENT = ("unspecified", "unset")
+_TEXT = ("set", "auto", "unspecified")
+_REGULAR = ("100644", "100755")
+_CHUNK = 1 << 16
+
+
+class TreeDiff(NamedTuple):
+    """The working tree against the staged tree: the tracked paths whose bytes
+    differ from the bytes their staged entries check out to (line endings
+    included), the tracked paths that cannot be read or compared, each sorted,
+    and why git could not compare at all ("" when it could)."""
+
+    differing: tuple = ()
+    unreadable: tuple = ()
+    error: str = ""
+
+    @property
+    def ok(self):
+        return not (self.differing or self.unreadable or self.error)
+
+
+def checkout_settings(root):
+    """`(autocrlf, core_eol)`: the two settings git's checkout reads for line
+    endings, as git reads them (`core.autocrlf` canonical, `"false"` when
+    unset; `core.eol` lower-cased, `""` when unset), each None when git cannot
+    answer, which `might_convert` reads as "might".
+
+    Implements: SR-252, LLR-615
+    """
+    autocrlf = kgit.git_out(
+        root,
+        ["config", "--type=bool-or-str", "--default=false", "--get", "core.autocrlf"],
+    )
+    core_eol = kgit.git_out(root, ["config", "--default=", "--get", "core.eol"])
+    return tuple(None if v is None else v.strip().lower() for v in (autocrlf, core_eol))
+
+
+def path_attributes(root, paths):
+    """`({path: {attribute: value}}, why)`: the attributes the checkout reads
+    for each of `paths`, as git's attribute check reports them, or `(None,
+    why)` when git cannot say.
+
+    Implements: SR-252, LLR-615
+    """
+    found = {}
+    if not paths:
+        return found, None
+    names = b"".join(_path_bytes(p) + b"\0" for p in paths)
+    out = kgit.git_bytes(root, ["check-attr", "-z", "--stdin", *_ATTRIBUTES], names)
+    if out is None:
+        return None, "git cannot read the attributes of the tracked files"
+    fields = out.decode("utf-8", "surrogateescape").split("\0")
+    for at in range(0, len(fields) - 2, 3):
+        path, name, value = fields[at : at + 3]
+        found.setdefault(path, {})[name] = value
+    return found, None
+
+
+def _crlf_eol(core_eol):
+    """Whether text with no `eol` attribute checks out CRLF by `core.eol`
+    alone: git's native ending (CRLF on Windows) unless it names one."""
+    if core_eol is None:
+        return True
+    if core_eol in ("lf", "crlf"):
+        return core_eol == "crlf"
+    return os.name == "nt"
+
+
+def might_convert(attrs, autocrlf, core_eol):
+    """Whether git's checkout of a blob under `attrs` (as `path_attributes`
+    reports them), with `checkout_settings`' two values, can write other bytes
+    than the blob's own. Whatever it is unsure of answers True, which costs
+    only a checkout by git itself; a False must hold for every blob, so each
+    branch here is held against git's own checkout by a test. git's checkout
+    never turns CRLF into LF: it converts only towards CRLF, or by filter,
+    `$Id$` expansion or re-encoding.
+
+    Implements: SR-252, LLR-615
+    """
+    if any(attrs.get(name, "unspecified") not in _ABSENT for name in _REWRITING):
+        return True
+    text, eol = attrs.get("text", "unspecified"), attrs.get("eol", "unspecified")
+    if text == "unset":
+        return False
+    if eol == "lf":
+        return False
+    if eol != "unspecified" or text not in _TEXT:
+        return True
+    if autocrlf == "input":
+        return False
+    if autocrlf != "false":
+        return True
+    if text == "unspecified":
+        return False
+    return _crlf_eol(core_eol)
+
+
+def _path_bytes(path):
+    return path.encode("utf-8", "surrogateescape")
+
+
+def _blob_id(path, size):
+    """The object id, `size` hex digits long, of the bytes at `path` as they
+    are, read without filters; OSError when they cannot be read whole."""
+    digest = hashlib.sha256() if size == 64 else hashlib.sha1(usedforsecurity=False)
+    with open(path, "rb") as handle:
+        length = os.fstat(handle.fileno()).st_size
+        digest.update(b"blob %d\0" % length)
+        read = 0
+        for chunk in iter(lambda: handle.read(_CHUNK), b""):
+            digest.update(chunk)
+            read += len(chunk)
+    if read != length:
+        raise OSError("{} changed while it was read".format(path))
+    return digest.hexdigest()
+
+
+def _index_entries(listing):
+    """`(mode, object id, stage, path)` of each entry the index listing names."""
+    for line in listing.split(b"\0"):
+        if line:
+            meta, _tab, path = line.partition(b"\t")
+            mode, oid, stage = meta.decode("ascii").split()
+            yield mode, oid, stage, path.decode("utf-8", "surrogateescape")
+
+
+def _working_state(root, mode, oid, stage, path):
+    """What the working copy of one index entry shows: `equal` (the staged
+    blob's own bytes), `unequal`, `differing` (absent), `unreadable`, or `git`:
+    an unmerged path, a link or a submodule, which git's own comparison
+    reports and which no line-ending conversion touches."""
+    if stage != "0" or mode not in _REGULAR:
+        return "git"
+    try:
+        same = _blob_id(os.path.join(root, path), len(oid)) == oid
+    except (FileNotFoundError, NotADirectoryError):
+        return "differing"
+    except OSError:
+        return "unreadable"
+    return "equal" if same else "unequal"
+
+
+def _same_bytes(working, expected):
+    """Whether two files hold the same bytes, read in chunks."""
+    if os.path.getsize(working) != os.path.getsize(expected):
+        return False
+    with open(working, "rb") as left, open(expected, "rb") as right:
+        while True:
+            chunk = left.read(_CHUNK)
+            if chunk != right.read(_CHUNK):
+                return False
+            if not chunk:
+                return True
+
+
+def _check_out(root, paths, scratch):
+    """Write each of `paths` into `scratch` as git's checkout writes its staged
+    entry, in one call; when that call fails, each path alone, since git stops
+    at the first file it cannot write and the rest would go unwritten. A file
+    left unwritten cannot be compared."""
+    args = ["checkout-index", "--force", "--prefix=" + scratch + "/", "-z", "--stdin"]
+
+    def wrote(names):
+        stdin = b"".join(_path_bytes(p) + b"\0" for p in names)
+        return kgit.git_bytes(root, args, stdin) is not None
+
+    if not wrote(paths):
+        for path in paths:
+            wrote([path])
+
+
+def _compare_checkouts(root, paths):
+    """`(differing, unreadable)` of `paths`, each held to what git's checkout
+    of its staged entry writes."""
+    differing, unreadable = set(), set()
+    if not paths:
+        return differing, unreadable
+    with tempfile.TemporaryDirectory(prefix="kit-landing-") as scratch:
+        scratch = Path(scratch).as_posix()
+        _check_out(root, paths, scratch)
+        for path in paths:
+            try:
+                same = _same_bytes(
+                    os.path.join(root, path), os.path.join(scratch, path)
+                )
+            except OSError:
+                unreadable.add(path)
+                continue
+            if not same:
+                differing.add(path)
+    return differing, unreadable
+
+
+def _converting(root, paths):
+    """`(paths, why)`: those of `paths` whose checkout might convert."""
+    found, why = path_attributes(root, paths)
+    if found is None:
+        return [], why
+    autocrlf, core_eol = checkout_settings(root)
+    return [
+        p for p in paths if might_convert(found.get(p, {}), autocrlf, core_eol)
+    ], None
+
+
+def worktree_diff(root):
+    """The working tree against the staged tree, as a `TreeDiff`: each tracked
+    file whose working bytes differ from what git's checkout writes for its
+    staged entry, line endings included, with every change git's own
+    comparison reports; each one that cannot be read or checked out; and why
+    git could not compare at all. Untracked files are never read.
+
+    Implements: SR-252, LLR-615
+    """
+    listing = kgit.git_bytes(root, ["ls-files", "-z", "--stage"])
+    if listing is None:
+        return TreeDiff(error="git cannot list the index")
+    states = {}
+    for mode, oid, stage, path in _index_entries(listing):
+        states.setdefault(_working_state(root, mode, oid, stage, path), set()).add(path)
+    differing = states.get("differing", set())
+    unreadable = states.get("unreadable", set())
+    reported = kgit.git_paths(root, ["diff", "--name-only"])
+    if reported is None:
+        why = "git's own comparison of the worktree with the index failed"
+        return _tree_diff(differing, unreadable, why)
+    differing |= set(reported)
+    equal = sorted(states.get("equal", set()) - differing)
+    converting, why = _converting(root, equal)
+    unequal = sorted(states.get("unequal", set()) - differing) + converting
+    changed, blocked = _compare_checkouts(root, unequal)
+    return _tree_diff(differing | changed, unreadable | blocked, why or "")
+
+
+def _tree_diff(differing, unreadable, error):
+    return TreeDiff(tuple(sorted(differing)), tuple(sorted(unreadable)), error)
 
 
 # --- The escape log -------------------------------------------------------------

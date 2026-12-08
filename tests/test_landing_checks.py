@@ -11,7 +11,7 @@ import time
 import tomllib
 
 import pytest
-from conftest import SCRIPTS, fixture_commit, fixture_git, load_script
+from conftest import SCRIPTS, fixture_commit, fixture_git, load_script, pin_autocrlf
 from kitlib import landing as kl
 
 pytestmark = pytest.mark.smoke
@@ -57,6 +57,28 @@ if mode == "stage":
 if mode == "dirty":
     pathlib.Path("notes.txt").write_text("moved\\n")
     sys.exit(0)
+if mode == "dirty-eol":
+    pathlib.Path("lines.txt").write_bytes(b"a\\r\\nb\\r\\n")
+    sys.exit(0)
+if mode == "dirty-eol-crlf":
+    pathlib.Path("script.ps1").write_bytes(b"one\\ntwo\\n")
+    sys.exit(0)
+if mode == "block":
+    os.remove("notes.txt")
+    os.mkdir("notes.txt")
+    sys.exit(0)
+if mode == "block-git":
+    pathlib.Path("blocked").write_text("x")
+    sys.exit(0)
+if mode == "move-sub":
+    who = ["-c", "user.name=S", "-c", "user.email=s@example.com"]
+    move = ["commit", "-q", "--no-verify", "--allow-empty", "-m", "moved"]
+    subprocess.run(["git", "-C", "sub", *who, *move], check=True)
+    sys.exit(0)
+if mode == "untracked":
+    pathlib.Path("made.txt").write_bytes(b"made\\r\\nhere\\r\\n")
+    print("1 passed in 0.10s")
+    sys.exit(0)
 if mode == "wait":
     pathlib.Path(os.environ["LANDING_STARTED"]).write_text("x")
     release = pathlib.Path(os.environ["LANDING_RELEASE"])
@@ -90,17 +112,26 @@ landing = "landing"
 # Names src/a.py by its file name, so the selection maps it without the test
 # having to import it (a collection here needs no import path).
 A_TEST = 'SOURCE = "src/a.py"\n\n\ndef test_a():\n    pass\n'
+# How a refusal names the tracked files the suite would not run on as staged.
+DIFFERS = (
+    "tracked files whose bytes differ from the staged tree's, line endings included"
+)
+UNREADABLE = "tracked files git cannot read or compare"
 
 
 def _write(repo, rel, text):
     path = repo / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8", newline="\n")
+    if isinstance(text, bytes):
+        path.write_bytes(text)
+    else:
+        path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def _repo(tmp_path, profile=PROFILE, policy=POLICY, extra=None):
     """The trunk and the lane, the lane's change squashed onto trunk and staged:
-    a hand landing in progress."""
+    a hand landing in progress. `core.autocrlf` is pinned off in the repository
+    itself, so the box's own setting never converts a line ending here."""
     repo = tmp_path / "repo"
     files = {
         "suite.py": SUITE,
@@ -118,6 +149,7 @@ def _repo(tmp_path, profile=PROFILE, policy=POLICY, extra=None):
     for rel, text in files.items():
         _write(repo, rel, text)
     fixture_git(repo, "init", "-q", "-b", "main")
+    pin_autocrlf(repo)
     fixture_commit(repo, "seed")
     fixture_git(repo, "checkout", "-q", "-b", "lane")
     _write(repo, "src/a.py", "VALUE = 2\n")
@@ -403,7 +435,10 @@ def test_a_suite_that_moves_the_tree_refuses_and_writes_no_record(
     repo = _repo(tmp_path)
     monkeypatch.setenv("LANDING_MODE", mode)
     assert _land(repo) == 1
-    assert "the suite moved the tree it ran on" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    if mode == "dirty":
+        assert DIFFERS + " (notes.txt)" in err
     assert not _record(repo).exists()
 
 
@@ -413,8 +448,11 @@ def test_tracked_changes_the_index_does_not_hold_refuse_before_the_run(
     """Implements: TC-731"""
     repo = _repo(tmp_path)
     _write(repo, "notes.txt", "unstaged\n")
+    (repo / "tests" / "test_b.py").unlink()  # a deleted file differs as well
     assert _land(repo) == 1
-    assert "tracked changes the index does not (notes.txt)" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert DIFFERS + " (notes.txt, tests/test_b.py)" in err
+    assert UNREADABLE not in err
     assert not (repo / "suite-ran").exists()
 
 
@@ -434,6 +472,431 @@ def test_a_record_write_cut_short_leaves_no_record(tmp_path, monkeypatch):
         _land(repo)
     assert not _record(repo).exists()
     assert not list(_record(repo).parent.glob("." + kl.RECORD_NAME))
+
+
+# --- The bytes the suite runs on (WI-1120) ------------------------------------
+# A line-ending fixture declares each file's line endings in its attributes,
+# under a `core.autocrlf` set in the repository itself, and then deletes every
+# tracked file and lets git's own checkout write it again: its working tree is
+# exactly what git checks out, whatever the box's configuration.
+EOL_ATTRS = "* text=auto eol=lf\n*.ps1 text eol=crlf\n*.bin binary\n"
+BINARY = b"raw\r\nbytes\r\n"  # never converted: checked out as staged
+LEGACY = b"old\r\nstyle\r\n"  # a CRLF blob from before the attributes
+
+
+def _checked_out(repo):
+    """Delete every tracked file and have git's checkout write it again."""
+    for rel in fixture_git(repo, "ls-files").splitlines():
+        (repo / rel).unlink()
+    fixture_git(repo, "checkout", "--", ".")
+
+
+def _eol_repo(tmp_path, autocrlf):
+    """A hand landing in progress (as `_repo`) under declared line endings: a
+    text file staged LF, a script staged LF that checks out CRLF, a binary
+    file kept as written, and a legacy blob staged with CRLF."""
+    extra = {
+        ".gitattributes": EOL_ATTRS,
+        "lines.txt": "a\nb\n",
+        "script.ps1": "one\ntwo\n",
+        "data.bin": BINARY,
+    }
+    repo = _repo(tmp_path, extra=extra)
+    fixture_git(repo, "config", "core.autocrlf", autocrlf)
+    _write(repo, "legacy.txt", LEGACY)
+    blob = fixture_git(repo, "hash-object", "-w", "--no-filters", "legacy.txt")
+    fixture_git(
+        repo, "update-index", "--add", "--cacheinfo", "100644", blob, "legacy.txt"
+    )
+    _checked_out(repo)
+    return repo
+
+
+def _git_sees_nothing(repo):
+    """git's own comparison of the working tree with the index reads clean."""
+    return fixture_git(repo, "diff", "--name-only") == ""
+
+
+@pytest.mark.parametrize("autocrlf", ["true", "false"])
+def test_a_clean_checkout_under_declared_line_endings_runs_and_records(
+    tmp_path, capsys, autocrlf
+):
+    """Implements: TC-731"""
+    repo = _eol_repo(tmp_path, autocrlf)
+    # git's checkout wrote each declared form: CRLF for the script, the binary
+    # file and the legacy blob as staged.
+    assert (repo / "lines.txt").read_bytes() == b"a\nb\n"
+    assert (repo / "script.ps1").read_bytes() == b"one\r\ntwo\r\n"
+    assert (repo / "data.bin").read_bytes() == BINARY
+    assert (repo / "legacy.txt").read_bytes() == LEGACY
+    assert _land(repo) == 0
+    assert "LANDING PASS" in capsys.readouterr().out
+    assert kl.verify_record(repo, kl.staged_tree(repo)).ok
+
+
+@pytest.mark.parametrize("autocrlf", ["true", "false"])
+@pytest.mark.parametrize(
+    "rel, planted",
+    [
+        ("lines.txt", b"a\r\nb\r\n"),
+        ("script.ps1", b"one\ntwo\n"),
+        ("lines.txt", b"a\nb\r\n"),
+        ("script.ps1", b"one\r\ntwo\n"),
+    ],
+    ids=["crlf-where-lf", "lf-where-crlf", "mixed-where-lf", "mixed-where-crlf"],
+)
+def test_a_line_ending_only_difference_refuses_before_the_run(
+    tmp_path, capsys, autocrlf, rel, planted
+):
+    """Implements: TC-731"""
+    repo = _eol_repo(tmp_path, autocrlf)
+    _write(repo, rel, planted)
+    assert _git_sees_nothing(repo)  # the difference git's comparison normalizes
+    assert _land(repo) == 1
+    assert "{} ({})".format(DIFFERS, rel) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists() and not _record(repo).exists()
+
+
+@pytest.mark.parametrize(
+    "mode, rel",
+    [("dirty-eol", "lines.txt"), ("dirty-eol-crlf", "script.ps1")],
+    ids=["crlf-where-lf", "lf-where-crlf"],
+)
+def test_a_suite_leaving_a_line_ending_only_edit_refuses_and_writes_no_record(
+    tmp_path, capsys, monkeypatch, mode, rel
+):
+    """Implements: TC-731"""
+    repo = _eol_repo(tmp_path, "true")
+    _plant_green(repo)
+    monkeypatch.setenv("LANDING_MODE", mode)
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    assert "{} ({})".format(DIFFERS, rel) in err
+    assert _git_sees_nothing(repo)
+    assert not _record(repo).exists()
+
+
+@pytest.mark.parametrize("kind", ["binary", "unconverted"])
+def test_a_file_git_never_converts_is_compared_byte_for_byte(tmp_path, capsys, kind):
+    """Implements: TC-731"""
+    # A file the attributes mark binary, and one in a repository that declares
+    # no line-ending conversion at all: each passes clean holding CRLF, and
+    # each refuses once only its line endings change.
+    if kind == "binary":
+        repo, rel = _eol_repo(tmp_path, "true"), "data.bin"
+    else:
+        repo, rel = _repo(tmp_path, extra={"crlf.txt": BINARY}), "crlf.txt"
+    assert (repo / rel).read_bytes() == BINARY
+    assert _land(repo) == 0
+    (repo / "suite-ran").unlink()
+    _write(repo, rel, BINARY.replace(b"\r\n", b"\n"))
+    assert _land(repo) == 1
+    assert "{} ({})".format(DIFFERS, rel) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+def test_a_legacy_crlf_blob_is_held_to_what_git_checks_out(tmp_path, capsys):
+    """Implements: TC-731"""
+    # git keeps a blob staged with CRLF as CRLF under `text=auto eol=lf` (the
+    # clean run above passes it); the same file rewritten LF differs from it.
+    repo = _eol_repo(tmp_path, "true")
+    _write(repo, "legacy.txt", LEGACY.replace(b"\r\n", b"\n"))
+    assert _land(repo) == 1
+    assert "{} (legacy.txt)".format(DIFFERS) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+def test_a_long_list_of_differing_files_is_cut_to_a_count_with_its_total(
+    tmp_path, capsys
+):
+    """Implements: TC-731"""
+    repo = _repo(
+        tmp_path, extra={"many/f{:02}.txt".format(n): "x\n" for n in range(12)}
+    )
+    for n in range(12):
+        _write(repo, "many/f{:02}.txt".format(n), "y\n")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    named = ", ".join("many/f{:02}.txt".format(n) for n in range(10))
+    assert "{} ({}, and 2 more, 12 in all)".format(DIFFERS, named) in err
+
+
+def _unreadable(monkeypatch, name, when=None):
+    """Make the comparison's read of the tracked file `name` fail as a denied
+    read does, from the moment `when()` holds (at once when None)."""
+    real = kl._blob_id
+
+    def blocked(path, size):
+        if os.path.basename(path) == name and (when is None or when()):
+            raise PermissionError(13, "Permission denied", str(path))
+        return real(path, size)
+
+    monkeypatch.setattr(kl, "_blob_id", blocked)
+
+
+def test_a_tracked_file_that_cannot_be_read_refuses_before_the_run(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    repo = _repo(tmp_path)
+    _unreadable(monkeypatch, "notes.txt")
+    assert _land(repo) == 1
+    assert "{} (notes.txt)".format(UNREADABLE) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+@pytest.mark.skipif(
+    os.name == "nt", reason="a mode bit cannot deny a read on Windows: nothing to bite"
+)
+def test_a_tracked_file_the_box_denies_reading_refuses_before_the_run(tmp_path, capsys):
+    """Implements: TC-731"""
+    if os.geteuid() == 0:
+        pytest.skip("root reads a file whatever its mode bits: nothing to bite")
+    repo = _repo(tmp_path)
+    notes = repo / "notes.txt"
+    notes.chmod(0)
+    try:
+        assert _land(repo) == 1
+    finally:
+        notes.chmod(0o644)
+    assert "{} (notes.txt)".format(UNREADABLE) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+@pytest.mark.parametrize("how", ["denied", "directory"])
+def test_a_suite_leaving_a_tracked_file_unreadable_refuses_and_writes_no_record(
+    tmp_path, capsys, monkeypatch, how
+):
+    """Implements: TC-731"""
+    # Denied: the read fails once the suite has run. Directory: the suite puts
+    # a directory where the tracked file was.
+    repo = _repo(tmp_path)
+    _plant_green(repo)
+    if how == "denied":
+        _unreadable(monkeypatch, "notes.txt", when=(repo / "suite-ran").exists)
+    else:
+        monkeypatch.setenv("LANDING_MODE", "block")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    assert "{} (notes.txt)".format(UNREADABLE) in err
+    assert not _record(repo).exists()
+
+
+def _flaky_repo(tmp_path):
+    """A repository whose `flaky.txt` checks out through a required filter that
+    fails while an untracked `blocked` file exists: git cannot write its
+    checked-out form, so it cannot be compared. `z.ps1`, checked out CRLF,
+    is compared after it and stays comparable."""
+    attrs = "flaky.txt filter=flaky\n*.ps1 text eol=crlf\n"
+    extra = {".gitattributes": attrs, "flaky.txt": "x\n", "z.ps1": "one\ntwo\n"}
+    repo = _repo(tmp_path, extra=extra)
+    fixture_git(repo, "config", "filter.flaky.clean", "cat")
+    fixture_git(repo, "config", "filter.flaky.smudge", "test ! -f blocked && cat")
+    fixture_git(repo, "config", "filter.flaky.required", "true")
+    _checked_out(repo)
+    return repo
+
+
+def test_a_tracked_file_git_cannot_compare_refuses_before_the_run(tmp_path, capsys):
+    """Implements: TC-731"""
+    repo = _flaky_repo(tmp_path)
+    (repo / "blocked").write_text("x")
+    assert _git_sees_nothing(repo)
+    assert _land(repo) == 1
+    assert "{} (flaky.txt)".format(UNREADABLE) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+def test_a_suite_leaving_a_file_git_cannot_compare_refuses_and_writes_no_record(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    repo = _flaky_repo(tmp_path)
+    _plant_green(repo)
+    monkeypatch.setenv("LANDING_MODE", "block-git")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    assert "{} (flaky.txt)".format(UNREADABLE) in err
+    assert not _record(repo).exists()
+
+
+def test_a_change_only_git_s_own_comparison_reports_refuses_before_and_after_the_run(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    # A submodule has no bytes of its own to compare: clean, it passes; once
+    # a suite moves its checkout, or it was moved before the run, git's own
+    # comparison reports it and the run refuses.
+    repo = _repo(tmp_path)
+    sub = repo / "sub"
+    _write(sub, "one.txt", "one\n")
+    fixture_git(sub, "init", "-q")
+    fixture_commit(sub, "one")
+    head = fixture_git(sub, "rev-parse", "HEAD")
+    fixture_git(repo, "update-index", "--add", "--cacheinfo", "160000", head, "sub")
+    assert _land(repo) == 0
+    capsys.readouterr()
+    monkeypatch.setenv("LANDING_MODE", "move-sub")
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "the suite moved the tree it ran on" in err
+    assert "{} (sub)".format(DIFFERS) in err
+    assert not _record(repo).exists()
+    (repo / "suite-ran").unlink()
+    monkeypatch.setenv("LANDING_MODE", "green")
+    assert _land(repo) == 1
+    assert "{} (sub)".format(DIFFERS) in capsys.readouterr().err
+    assert not (repo / "suite-ran").exists()
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+@pytest.mark.parametrize("step", ["ls-files", "diff", "check-attr"])
+def test_a_comparison_git_cannot_make_refuses_before_and_after_the_run(
+    tmp_path, capsys, monkeypatch, step, when
+):
+    """Implements: TC-731"""
+    # git fails at one step of the comparison (listing the index, its own
+    # comparison of the worktree with the index, or reading the attributes),
+    # before the run, or only once the suite has run.
+    repo = _repo(tmp_path)
+    _plant_green(repo)
+    ran = (repo / "suite-ran").exists
+
+    def failing(real):
+        def run(root, args, *rest):
+            if args[0] == step and (when == "before" or ran()):
+                return None
+            return real(root, args, *rest)
+
+        return run
+
+    monkeypatch.setattr(kl.kgit, "git_bytes", failing(kl.kgit.git_bytes))
+    monkeypatch.setattr(kl.kgit, "git_paths", failing(kl.kgit.git_paths))
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "git cannot compare the worktree with the staged tree (" in err
+    if when == "before":
+        assert not (repo / "suite-ran").exists()
+    else:
+        assert "the suite moved the tree it ran on" in err
+        assert not _record(repo).exists()
+
+
+def test_an_untracked_file_is_not_refused_before_or_after_the_run(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-731"""
+    # One untracked file holds CRLF where the attributes declare LF before the
+    # run, and the suite writes another: neither is in the staged tree.
+    repo = _eol_repo(tmp_path, "true")
+    _write(repo, "stray.txt", b"left\r\nbehind\r\n")
+    monkeypatch.setenv("LANDING_MODE", "untracked")
+    assert _land(repo) == 0
+    assert (repo / "made.txt").is_file()
+    assert "LANDING PASS" in capsys.readouterr().out
+    assert kl.verify_record(repo, kl.staged_tree(repo)).ok
+
+
+# Each branch of the comparison's decision on whether git's checkout can write
+# other bytes than a staged blob's own, held against git's own checkout of a
+# staged entry under the attribute or setting in question (WI-1120, D1): where
+# the decision says no conversion, git writes each blob (LF, CRLF and mixed)
+# byte for byte; where it says one may happen, git converts the case's blob.
+BLOBS = (b"a\nb\n", b"a\r\nb\r\n", b"a\nb\r\n")
+LF = b"a\nb\n"
+
+
+@pytest.mark.parametrize(
+    "attrs, settings, blob, converts",
+    [
+        ("filter=up", {}, LF, True),
+        ("ident", {}, b"$Id$\n", True),
+        ("working-tree-encoding=UTF-16", {}, LF, True),
+        ("crlf", {"core.eol": "crlf"}, LF, True),
+        ("binary eol=crlf", {"core.autocrlf": "true"}, None, False),
+        ("-text eol=crlf", {"core.autocrlf": "true"}, None, False),
+        ("text=auto eol=lf", {"core.autocrlf": "true"}, None, False),
+        ("text eol=lf", {"core.autocrlf": "true"}, None, False),
+        ("eol=lf", {"core.autocrlf": "true"}, None, False),
+        ("eol=crlf", {}, LF, True),
+        ("text eol=crlf", {}, LF, True),
+        ("text=odd", {"core.autocrlf": "true"}, LF, True),
+        ("", {"core.autocrlf": "input"}, None, False),
+        ("text", {"core.autocrlf": "input", "core.eol": "crlf"}, None, False),
+        ("", {"core.autocrlf": "true"}, LF, True),
+        ("text=auto", {"core.autocrlf": "true"}, LF, True),
+        ("", {"core.eol": "crlf"}, None, False),
+        ("text", {"core.eol": "crlf"}, LF, True),
+        ("text=auto", {"core.eol": "lf"}, None, False),
+        ("text", {"core.eol": "native"}, LF, os.name == "nt"),
+        ("text", {"core.eol": "crlf", "unread": "core.eol"}, LF, True),
+    ],
+    ids=[
+        "filter",
+        "ident",
+        "re-encoding",
+        "legacy-crlf",
+        "binary",
+        "not-text",
+        "auto-eol-lf",
+        "text-eol-lf",
+        "eol-lf",
+        "eol-crlf",
+        "text-eol-crlf",
+        "unnamed-text-value",
+        "input-alone",
+        "input-text",
+        "autocrlf-alone",
+        "autocrlf-auto",
+        "no-conversion",
+        "text-core-eol-crlf",
+        "auto-core-eol-lf",
+        "text-core-eol-native",
+        "core-eol-unread",
+    ],
+)
+def test_the_conversion_decision_agrees_with_git_s_own_checkout(
+    tmp_path, monkeypatch, attrs, settings, blob, converts
+):
+    """Implements: TC-731"""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    fixture_git(repo, "init", "-q")
+    config = {"core.autocrlf": "false", "core.eol": "lf", **settings}
+    config["filter.up.smudge"] = "sed -e s/a/A/"
+    unread = config.pop("unread", None)
+    for key, value in config.items():
+        fixture_git(repo, "config", key, value)
+    (repo / ".gitattributes").write_bytes("f.txt {}\n".format(attrs).encode())
+    if unread:  # git cannot answer for the setting: the decision says "might"
+        real = kl.kgit.git_out
+
+        def git_out(root, args, stdin=None):
+            return None if unread in args else real(root, args, stdin)
+
+        monkeypatch.setattr(kl.kgit, "git_out", git_out)
+    autocrlf, core_eol = kl.checkout_settings(repo)
+    found, why = kl.path_attributes(repo, ["f.txt"])
+    assert why is None
+    decided = kl.might_convert(found["f.txt"], autocrlf, core_eol)
+    assert decided is converts
+    for n, staged in enumerate(BLOBS if blob is None else (blob,)):
+        (repo / "f.txt").write_bytes(staged)
+        oid = fixture_git(repo, "hash-object", "-w", "--no-filters", "f.txt")
+        fixture_git(
+            repo, "update-index", "--add", "--cacheinfo", "100644", oid, "f.txt"
+        )
+        out = tmp_path / "out{}".format(n)
+        fixture_git(
+            repo, "checkout-index", "--prefix={}/".format(out.as_posix()), "f.txt"
+        )
+        written = (out / "f.txt").read_bytes()
+        # No conversion decided: git wrote the blob's own bytes. One decided:
+        # git wrote other bytes for the case's blob.
+        assert (written != staged) is decided, (attrs, settings, staged, written)
 
 
 # --- The shared reader --------------------------------------------------------
