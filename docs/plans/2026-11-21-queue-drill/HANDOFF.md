@@ -32,8 +32,8 @@ with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
 (WI-1116 to WI-1118). Sixteenth session: WI-1119, WI-1122, WI-1113 and
-WI-1120, WI-1124 and WI-1125 landed; the thirty-second to thirty-fourth
-sittings run; SR-252's chain accepted but LLR-615 and TC-731 (WI-1127).
+WI-1120, WI-1124, WI-1125 and WI-1127 landed; the thirty-second to
+thirty-fifth sittings run; SR-252's chain accepted whole.
 **Start at §0.**
 
 ## 0. Resume here (2026-12-07, the sixteenth session)
@@ -85,14 +85,22 @@ TC-727 (`c91911270`) taken. **SR-252's chain is accepted but LLR-615 and
 TC-731**, returned for the landing refusal's unstated ten-name bound.
 Closed `f836038bc` with **WI-1127** filed. No accepted spine row drifts.
 
+**SR-252's chain closed.** WI-1127 (the landing refusal's ten-name bound
+stated and tested) landed `99b392c88`; the thirty-fifth sitting, WI-1128
+(dry-run first), accepted LLR-615 and TC-731 (`4ffc4da31`), closed
+`b1bdd97d0`. SR-252, LLR-611 to LLR-619 and TC-727 to TC-735 are accepted
+whole, after the thirty-first to thirty-fifth sittings. **No spine row is
+`Drafted` and none drifts.**
+
 **Next, in order:**
-1. **WI-1127** (`planmode = "none"`, priority 9): LLR-615 and TC-731 state
-   the bound (up to ten files named; more than ten, the first ten and the
-   rest's count with the total) and TC-731 tests it at ten and eleven.
-   Critique, build, review, land, then a first-acceptance sitting of the two
-   rows (dry-run first), which closes SR-252's chain.
-2. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
-   and F-9 (WI-1029).
+1. **F-10 (WI-1030)** (`planmode = "single"`, critiqued 2026-11-21, its
+   needs met): agy Neon high planner in `D:/ai-template-wt-wi1030` (§6),
+   then a Claude builder. Read its spec against today's code first: its
+   audit text was corrected for the retired smoke budget (WI-1113's D7),
+   and §3.8 notes check A's `dimensions` half has no input.
+2. **F-9 (WI-1029)**, the same route.
+3. **WI-1105** waits for the operator's SN-037 choice (F-10 and F-9 do not
+   need it).
 
 **For the operator:** a push (remote `c1c09f8e3`). SN-037's choice (§0
 of the thirteenth session, below) still holds WI-1105.
@@ -2907,3 +2915,7 @@ Append one line per step taken: the item, what happened, the commit.
   first) re-accepted nineteen amendments and accepted LLR-611, after which
   the earlier sittings' waiting flips were taken; LLR-615 and TC-731
   returned to WI-1127. Closed `f836038bc`. Resume at §0.
+- 2026-12-07 (sixteenth session, late): WI-1127 critiqued (both APPROVE),
+  built, reviewed (both APPROVE) and landed `99b392c88`; the thirty-fifth
+  sitting WI-1128 accepted LLR-615 and TC-731 (`4ffc4da31`): SR-252's
+  chain accepted whole; no spine row `Drafted` or drifting. Next: F-10.
