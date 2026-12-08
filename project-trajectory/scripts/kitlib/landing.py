@@ -54,6 +54,40 @@ and the canary set (`append_escape`); `read_escapes` counts them.
 
 Component: CMP-007
 Requests: IF-315
+
+Contracts: IF-330, IF-331, IF-332 - the seams this module declares (process.md
+§8; rows of record in docs/requirements/interfaces.toml).
+
+Contract IF-330: the landing record: one untracked TOML file in a worktree's own
+    version-control directory, holding the work item, the staged tree's object
+    identity, the landing suite's name, the run's summary line, its exit status
+    of zero, the escape log's location and the time it was written
+
+`write_record` writes it, its keys the ones `FIELDS` names, and `verify_record`
+is its one reader; the landing step fills it after a green run.
+
+Contract IF-331: the escape log: one untracked append-only TOML file in the
+    repository's shared version-control directory, one entry per red landing
+    with escapes, each holding the work item, the suite, the time, the failing
+    tests, the escaped tests, the changed paths, the selected test files, the
+    widening reason or an empty one, and the canary list's entries
+
+`append_escape` adds one `[[escape]]` entry, its keys the ones `ESCAPE_FIELDS`
+names, and `read_escapes` reads them; the landing step classifies the escapes.
+What an escape is is LLR-617's.
+
+Contract IF-332: request: a worktree root, with an expected tree object identity
+    for a verification; answer: the landing setting's state, absent, declared
+    with the suite's name and shell line, or refused naming the file, the key
+    and the cause; the staged tree's identity, or no identity when git cannot
+    write the tree; the verdict on the worktree's landing record, accepted with
+    the record or refused naming the cause; for an accepted record, the trailer
+    line its landing commit carries; or, for a check run's output, the lines
+    reporting a skipped step, none when the output reports none
+
+`read_landing_suite`, `staged_tree`, `verify_record`, `trailer_line` and
+`skip_lines`: the calls the merge slot makes. What the setting refuses is
+LLR-614's, and what the record and its reader do is LLR-615's and LLR-616's.
 """
 
 import hashlib

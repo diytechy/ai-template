@@ -81,6 +81,19 @@ Stdlib-only, cross-platform.
 
 Component: CMP-007
 Requests: IF-102
+
+Contracts: IF-329 - the seam this module declares (process.md §8; its row of
+record in docs/requirements/interfaces.toml).
+
+Contract IF-329: the canary list: UTF-8 text, one test node identifier per line, a
+    hash mark opening a comment and blank lines ignored; each identifier once,
+    from one entry up to the declared inclusive cap
+
+`read_canary` reads the list, for this step and for the landing step;
+`validate_canary` refuses one that breaks this form, naming the list and the
+cause, before any lint or test runs, and does not check it on a stack with no
+change selector that declares its own canary command. What it refuses is
+LLR-613's.
 """
 
 import argparse

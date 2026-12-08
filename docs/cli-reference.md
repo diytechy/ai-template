@@ -544,6 +544,7 @@ Contracts (interfaces): IF-080, IF-154
 
 ### `scripts/iterate_checks`
 _The iterate checks: prove the change in hand, then check the product is alive._
+Contracts (interfaces): IF-329
 
 | Option | Help |
 |---|---|
