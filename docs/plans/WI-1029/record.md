@@ -293,3 +293,39 @@ importers of `review_brief` (8 modules) with the new module, `test_prompts`
 `564 passed, 1 skipped in 312.96s (0:05:12)`.
 
 **SLOC:** `review_brief.py` 803 -> 818.
+
+## Commit 5: two stated clauses no test drove (an added commit)
+
+A check of every new row's clauses against the tests its case names (row rule
+2), before the close-out, found two the plan's 5.1 table left undriven:
+LLR-635's "each reached interface it owns, in id order" (every TC-755 fixture
+gave each component one reached interface) and LLR-638's opening line "or the
+cited interfaces" (no TC-758 fixture rendered a token-mode context that
+reaches a component). Both rows keep their text; the cases and tests take the
+clauses. TC-755's method's last sentence now renders "a repository where one
+component owns two reached interfaces numbered 999 and 1000" (the plan's: "a
+repository whose first interface's body is stated in a file of its owner ...,
+and whose second interface's form is its data cell") and its expected adds
+"999 is listed before 1000" (the numbers differ in string order, so a lexical
+sort would fail it). TC-758's method opens with "a work item citing no
+requirement whose specification cites two interfaces components own" and its
+expected with "A block reaching a component opens with one line naming the
+work item and the requirements, or the cited interfaces, it was derived
+from." The reader test's fixture became IF-999 and IF-1000 under one
+component; `test_the_opening_line_names_what_the_context_was_derived_from`
+(TC-758) is new. Evidence regenerated for TC-758.
+
+**Red first** does not apply (the code already did both); each test is proved
+by its breakage instead:
+
+| Test (case) | One-line breakage | What failed |
+|---|---|---|
+| `test_each_form_is_read_through_the_effective_contract_reader` (TC-755) | `_owned`: `for iid in sorted(wanted, key=_kitspine.id_number):` -> `for iid in sorted(wanted):` | `assert 4 < 2` (IF-1000 listed before IF-999) |
+| `test_the_opening_line_names_what_the_context_was_derived_from` (TC-758) | `_opening`: `else "the interfaces its specification cites"` -> `else "its requirements"` | `AssertionError: assert 'Component co...s IF-1, IF-2:' == 'Component co...s IF-1, IF-2:'` (`- Component context of WI-9, derived from the interfaces its specification cites IF-1, IF-2:`) |
+
+**Checks before the commit.** `run_menu.py iterate` (6 changed paths against
+`13cf005289`): the four lints `ok` (`trace.py --strict ... orphans=0
+integrity=0 ... drafts=30`; `check_trajectory: clean (1127 work item(s), 1006
+done (89%), 37 cancelled, graph acyclic).`), `tests | 41 passed in 36.74s`,
+`iterate: passed in 37.5s wall`. The new module with the whole-tree tests, 10
+modules, `-n 6`: `218 passed, 1 skipped in 12.27s`.

@@ -322,22 +322,23 @@ def _repo(root, files, ifs, llrs, srs=("SR-001",)):
 
 
 def _form_repo(root):
-    """IF-001's body is stated in `scripts/a.py`, a file of its owner, beside
-    a stale data cell; IF-002's form is its data cell."""
+    """The first component owns IF-999 and IF-1000: IF-999's body is stated in
+    `scripts/a.py`, a file of its owner, beside a stale data cell; IF-1000's
+    form is its data cell."""
     return _repo(
         root,
         {
             "scripts/a.py": _mod(
                 "CMP-001",
-                "Contracts: IF-001 — the seam.\n\n"
-                "Contract IF-001: the body form,\n    on two lines.\n",
+                "Contracts: IF-999 — the seam.\n\n"
+                "Contract IF-999: the body form,\n    on two lines.\n",
             ),
             "scripts/b.py": _mod("CMP-002"),
         },
-        _if_row("IF-001", "CMP-001", "CMP-002", "the stale cell form")
-        + _if_row("IF-002", "CMP-002", "CMP-001", "the cell form"),
-        _llr_row("LLR-001", "SR-001", "IF-001")
-        + _llr_row("LLR-002", "SR-001", "IF-002"),
+        _if_row("IF-999", "CMP-001", "CMP-002", "the stale cell form")
+        + _if_row("IF-1000", "CMP-001", "CMP-002", "the cell form"),
+        _llr_row("LLR-001", "SR-001", "IF-999")
+        + _llr_row("LLR-002", "SR-001", "IF-1000"),
     )
 
 
@@ -352,15 +353,17 @@ def test_each_form_is_read_through_the_effective_contract_reader(tmp_path):
     # The stale data cell never stands where the body's form belongs.
     assert "the stale cell form" not in block
     one = lines.index(
-        "  IF-001 (call), form read from scripts/a.py; "
+        "  IF-999 (call), form read from scripts/a.py; "
         "constrained or observed by: LLR-001"
     )
     assert lines[one + 1 : one + 3] == ["    the body form,", "    on two lines."]
     two = lines.index(
-        "  IF-002 (call), form read from its row; constrained or observed by: LLR-002"
+        "  IF-1000 (call), form read from its row; constrained or observed by: LLR-002"
     )
     assert lines[two + 1] == "    the cell form"
-    assert "  Files (1): scripts/a.py" in lines and "  Files (1): scripts/b.py" in lines
+    # One component's interfaces come in id order: 999 before 1000.
+    assert one < two
+    assert "  Files (1): scripts/a.py" in lines
 
 
 # --- TC-758: the block's order, bound and opening (LLR-638) -------------------
@@ -398,6 +401,20 @@ def test_components_order_by_held_then_interfaces_then_number():
     block = cc.render_block("WI-1", ctx, True)
     heads = [ln.split(" ")[0] for ln in block.splitlines() if ln.startswith("CMP-")]
     assert heads == ["CMP-20", "CMP-30", "CMP-9", "CMP-10"]
+
+
+def test_the_opening_line_names_what_the_context_was_derived_from():
+    """Implements: TC-758"""
+    by_srs = cc.component_context(ORDER_ROWS, srs=["SR-1"])
+    assert cc.render_block("WI-1", by_srs, True).splitlines()[0] == (
+        "Component context of WI-1, derived from its requirements SR-1:"
+    )
+    tokens = kregistry.spec_interface_tokens(TOKEN_SPEC)
+    by_tokens = cc.component_context(TOKEN_ROWS, tokens=tokens)
+    assert cc.render_block("WI-9", by_tokens, False).splitlines()[0] == (
+        "Component context of WI-9, derived from the interfaces its specification "
+        "cites IF-1, IF-2:"
+    )
 
 
 def _ctx(components, unplaced=(), unknown=()):
