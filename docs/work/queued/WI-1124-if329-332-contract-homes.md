@@ -3,7 +3,7 @@ id = "WI-1124"
 title = "IF-329 to IF-332 get their contract homes in their owner's files, and LLR-611's rationale names its examples closed"
 workstream = "requirements"
 sr_refs = ["SR-252"]
-needs = ["WI-1123"]
+needs = ["WI-1123", "WI-1120"]
 specref = "docs/archive/work/complete/WI-1123-adjudicate-33rd-sitting.md"
 buildtier = "medium"
 safety_class = "spine"
@@ -34,30 +34,38 @@ committed**: `trace.py --strict` then reported eight findings that the
 
 ## Scope answers
 
-- **S1.** One deliverable: the eight findings answered so the waiting flips
-  can be taken with `trace.py --strict` green.
+- **S1.** Two deliverables, kept together by decision (both are needed
+  before the waiting flips can be taken with `trace.py --strict` green, and
+  one sitting follows them): (1) the four contract homes, (2) LLR-611's
+  rationale. Commit order: the contracts first, then the rationale, then the
+  close-out.
 - **S2.** No behaviour change: contract blocks are docstring text, and
   LLR-611's rationale is row text. A comment-only RESYNC entry covers the
   shipped files' docstrings.
-- **S3.** The four contracts, each stated once in the file of CMP-007 that
-  owns it (the plan-free reading: IF-329 the canary list, in the iterate
-  step; IF-330 the landing record and IF-332 the merge slot's use of it, in
-  the landing module or the landing step; IF-331 the escape log, in the
-  landing module), its body taken from the interface row's own contract
-  text and checked against the code; the cell writer (`trace.py
-  --regen-forms`) run if the hand-over asks for it. LLR-611's rationale:
-  the examples enumerated or cut, its meaning kept.
-- **S4.** `planmode = "none"`: each finding names its file and fix. Which
-  file homes which contract is read off the code (where the record,
-  canary list and escape log are written and read); if that reading is not
-  clear, stop and report.
+- **S3.** The four contracts, each stated once, in the CMP-007 file that
+  reads and writes it (read off the code at filing, 2026-12-07):
+  **IF-329** (the canary list file) in the shipped iterate step,
+  `project-trajectory/scripts/iterate_checks.py`, which reads and checks
+  it; **IF-330** (the landing record file), **IF-331** (the escape log file)
+  and **IF-332** (the landing module's call seam the merge slot uses) in
+  `project-trajectory/scripts/kitlib/landing.py`, which writes and reads
+  the record and the log and answers that call. Each body is the interface
+  row's own `data` text, checked clause by clause against the code (a
+  clause the code does not do is reported, not written); the cell writer
+  (`trace.py --regen-forms`) is run if the hand-over asks for it. LLR-611's
+  rationale: the examples enumerated or cut, its meaning kept.
+- **S4.** `planmode = "none"`: each finding's file and fix is named in S3,
+  and the contract bodies are the interface rows' own text; the review
+  checks each body against the code. If a body cannot be stated true to
+  the code without changing an interface row, stop and report.
 - **S5.** No new component, interface or spine row. LLR-611's text changes,
   which voids the thirty-second sitting's ACCEPT of it: LLR-611 goes to the
   next sitting as a first acceptance. LLR-612 to LLR-619 and TC-728 to
   TC-735 keep that ACCEPT (their text unchanged); no other row's text may
   change. If a contract cannot be homed without changing a design row's
   text, stop and report.
-- **S6.** Needs WI-1123 (SR-252 accepted).
+- **S6.** Needs WI-1123 (SR-252 accepted) and WI-1120 (it changes the
+  landing module where three of the contracts go; build on top of it).
 
 ## Done-when
 
