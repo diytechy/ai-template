@@ -24,7 +24,7 @@ permissions:
 # The root conftest.py hard-caps a local test run at 50% of the machine (a named
 # Windows job object) so a developer's desktop stays usable while the suite runs.
 # CI is the opposite case: an ephemeral runner nobody is sitting at, with far
-# fewer cores, and a smoke-budget job below that reports the tier's seconds.
+# fewer cores.
 # Halving throughput here would buy nothing and would only slow every job, so
 # the cap is off for every job in this workflow.
 env:
@@ -85,34 +85,6 @@ jobs:
 
       - name: Run kit self-tests
         run: python -m pytest -q -n auto
-
-  # WI-281, WI-940: the smoke tier's seconds, reported. The DETERMINISTIC
-  # membership ratchet (tests/test_smoke_budget.py) is the machine-independent
-  # floor and already runs in the test job above; THIS job runs `-m smoke` once
-  # under the budget step in warn mode and prints its CPU seconds and wall time
-  # against docs/stack.ini [smoke-budget] cpu-seconds and wall-seconds, with a
-  # WARN annotation for a limit over. No run of the checks fails on the tier's seconds: the
-  # run menu's audit (docs/stack.ini [run] audit) judges them, by hand and at
-  # phase close. A failing tier still fails this job with the tier's own code. The
-  # CPU budget is stamped on one workstation and applies everywhere, so a WARN
-  # here is a finding for the operator, not a re-stamp (the step's docstring owns
-  # the meters and their bounds). One lane: this is a timing signal, not a
-  # portability check.
-  smoke-budget:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          fetch-depth: 0  # full history: the old-kit re-sync test scaffolds from a pinned older kit commit
-      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: "3.x"
-      - name: Install test tooling
-        run: python -m pip install -r requirements-dev.txt
-      - name: Report the smoke tier's seconds against its budget (warn)
-        run: python scripts/check_smoke_budget.py --mode warn
 
   # The kit self-adopts its own gated process (IMPROVEMENT_PLAN.md Thread 47): this
   # job runs the kit's OWN check.py at the stage docs/stage declares — the same checks

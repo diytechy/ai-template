@@ -30,6 +30,8 @@ import pytest
 
 from conftest import ROOT, load_script
 
+pytestmark = pytest.mark.smoke
+
 hats = load_script("hats")
 plan_briefs = load_script("plan_briefs")
 plan_runner = load_script("plan_runner")

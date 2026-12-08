@@ -1,11 +1,10 @@
 """The WI-242 schema widening is behaviour-neutral: a one-time regression.
 
-Split out of `test_dogfood_sync.py`, whose structural drift checks stay in the
-per-commit smoke tier. This case reads every live work item and runs four
+Split out of `test_dogfood_sync.py`, whose structural drift checks are cheap.
+This case reads every live work item and runs four
 registry consumers over two renderings of them, which made it the costliest
-test in that module; it guards a migration that has already landed, so it is
-registered in `tests/conftest.py`'s `SLOW_MODULES` and runs at slice/phase
-close and in CI.
+test in that module; it guards a migration that has already landed, so it
+carries no smoke mark and runs in the full tier.
 """
 
 import csv

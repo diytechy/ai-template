@@ -7,7 +7,7 @@ concurrent run shares ONE ceiling"; 128-REVIEW-A then refuted the over-correctio
 process trees:
 
   * ON WINDOWS, ONE RUN AND EVERY PROCESS IT SPAWNS — controller, xdist workers,
-    and the subprocesses the slow tier launches per test — is held under a
+    and the subprocesses the full tier launches per test — is held under a
     single hard CPU-rate cap. Job membership is inherited, so this holds
     unconditionally. It is also the guarantee that matters, because the problem
     being solved is that a worker count does not bound processes.
@@ -41,8 +41,8 @@ does not keep a desktop usable:
 
 Why (1) is not enough, measured 2026-07-27 on this 24-thread box:
 
-  * A worker count bounds workers, not PROCESSES. The slow tier is
-    subprocess-per-test by design (SLOW_MODULES; `tests/test_trace.py` alone has
+  * A worker count bounds workers, not PROCESSES. The full tier is
+    subprocess-per-test by design (its unmarked modules; `tests/test_trace.py` alone has
     ~70 subprocess sites), so a 12-worker run measured **42 python + 4 git
     processes live at mean 59% / max 74% CPU**. Half the workers is not half the
     machine.
@@ -63,13 +63,12 @@ anything in the foreground wants it. On POSIX the priority drop is the whole of
 it.
 
 Dial: `PYTEST_CPU_CAP` — a percent, or `off`/`0`/`100` to disable. CI sets it
-off (ephemeral runners, nobody's desktop, and a smoke-budget job that reports
-the tier's seconds).
+off (ephemeral runners, nobody's desktop).
 
 Dial: `PYTEST_CPU_CAP_JOB` — `private` makes the run skip the named job and cap
 itself in an unnamed one, at the same rate and priority, with no fallback
-warning. The smoke budget step sets it so that no other process can open its
-metered job by name and burn inside it. Absent or blank keeps the named job;
+warning. A caller that meters its own job sets it, so that no other process
+can open that job by name and burn inside it. Absent or blank keeps the named job;
 any other value says so on stderr and keeps it too.
 
 Never fatal. A machine that refuses any of this gets a warning and a normal test
@@ -138,7 +137,7 @@ def _warn(message):
 def _requested_job_mode():
     """`PYTEST_CPU_CAP_JOB`: "private" when set to private, else "named".
 
-    A caller that meters its own job (the smoke-budget step) sets `private`,
+    A caller that meters its own job sets `private`,
     so the run it starts is capped in an unnamed job that no concurrent run
     can find by name and join. Any other non-blank value is named, with a
     warning naming it: like the cap itself, the dial is never fatal."""
@@ -222,7 +221,7 @@ def _bound_windows(percent):
         return
 
     # Prefer the NAMED job so this run's own descendants (xdist workers, the
-    # slow tier's per-test subprocesses) land in it. A concurrent run from
+    # full tier's per-test subprocesses) land in it. A concurrent run from
     # another tree will NOT join it — see the module docstring; that limit is
     # Windows', not a bug here, and the fallback below is what it costs.
     shared = k32.CreateJobObjectW(None, JOB_NAME)

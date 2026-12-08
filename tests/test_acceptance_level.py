@@ -44,6 +44,8 @@ from pathlib import Path as _Path
 import pytest
 from conftest import load_script, set_process_key
 
+pytestmark = pytest.mark.smoke
+
 ac = load_script("agent_common")
 dg = load_script("spine_rules")
 # The rung each retired 0-4 level meant: the vocabulary migrator's to write

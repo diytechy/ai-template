@@ -17,6 +17,8 @@ import tomllib
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 migrate_carrier = load_script("migrate_carrier")
 wi_convert = load_script("wi_convert")
 check_docs = load_script("check_docs")

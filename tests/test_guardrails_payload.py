@@ -15,7 +15,10 @@ delivery inventory, with no scaffold run.
 import re
 import tomllib
 
+import pytest
 from conftest import KIT, ROOT, load_script
+
+pytestmark = pytest.mark.smoke
 
 KIT_CORE = "<!-- BEGIN KIT CORE -->\n{}\n<!-- END KIT CORE -->\n"
 

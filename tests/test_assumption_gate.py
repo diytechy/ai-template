@@ -12,7 +12,7 @@ setting absent or off the same findings print as advisories and every step
 passes. The derived stage
 never reads any of it.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case runs the
+Unmarked, so in the full tier: every case runs the
 harness of a bootstrapped scaffold as a subprocess (one bootstrap per module,
 copied per case), and the release half commits an acceptance act to a real git
 repository. The pure rules live in `assumption_rules.py`.

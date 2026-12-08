@@ -1,6 +1,9 @@
 """Assumption-only cases remain visible at both adjudication checkpoints."""
 
+import pytest
 from conftest import load_script, set_process_key
+
+pytestmark = pytest.mark.smoke
 
 ab = load_script("adjudicate_brief")
 carrier = load_script("spine_carrier")

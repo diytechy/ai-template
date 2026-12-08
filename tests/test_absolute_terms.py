@@ -15,7 +15,10 @@ Implements: TC-273
 
 import inspect
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 ABS = load_script("absolute_terms")
 

@@ -13,6 +13,8 @@ import json
 import pytest
 from conftest import SCRIPTS, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 pr = load_script("plan_round")
 
 

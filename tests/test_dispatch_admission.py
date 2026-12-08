@@ -30,7 +30,10 @@ Implements: TC-143
 
 import argparse
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 dsp = load_script("dispatch")
 sched = load_script("schedule")

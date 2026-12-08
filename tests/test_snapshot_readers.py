@@ -5,7 +5,7 @@ re-acceptance held to its amendment's scope at merge, and the snapshot's
 history reader taking the needs carrier from the file.
 
 Driven on scaffolds made by the kit's own bootstrap and on real git
-repositories, so this module is registered slow (tests/conftest.py).
+repositories, so this module runs in the full tier.
 """
 
 import re

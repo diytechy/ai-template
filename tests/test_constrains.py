@@ -16,8 +16,8 @@ naming an interface every row it verifies already constrains fails it too
 In-process: synthetic registries under `tmp_path`, and the checker driven
 through `trace.main`, so the module rides the per-commit smoke tier. The two
 git-backed cases, which build a three-commit repository for the
-routed-amendment walk, live in `test_constrains_git.py` (WI-1039), in
-`tests/conftest.py` `SLOW_MODULES`, which imports the builder below.
+routed-amendment walk, live in `test_constrains_git.py` (WI-1039), in the
+full tier, which imports the builder below.
 """
 
 import os
@@ -27,6 +27,8 @@ import sys
 import pytest
 from conftest import load_script
 from kitlib import spine
+
+pytestmark = pytest.mark.smoke
 
 coherence = load_script("coherence")
 trace = load_script("trace")

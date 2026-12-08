@@ -2,8 +2,8 @@
 
 Split verbatim out of `test_stage_ladder.py` (WI-1039): every case here runs
 `check_vocab.py` as a subprocess, over a planted tree or over this repository's
-whole live tree, and reads its exit code and report. The module is in
-`tests/conftest.py` `SLOW_MODULES` and runs at slice/phase close and in CI.
+whole live tree, and reads its exit code and report. The module carries no
+smoke mark and runs in the full tier.
 Its in-process pin is `test_stage_ladder.py` (the scan, the findings, the
 suggestion table and the harness wiring, called in process), whose `planted`
 fixture and process runner this module imports.

@@ -3,7 +3,10 @@ process-options.md "Unattended operation" -> routing/escalation). Unit-level:
 the pure functions are exercised directly; the loop integration lives in
 test_agent_loop.py."""
 
+import pytest
 from conftest import SCRIPTS, load_script, pin_autocrlf, run_py
+
+pytestmark = pytest.mark.smoke
 
 route = load_script("agent_route")
 

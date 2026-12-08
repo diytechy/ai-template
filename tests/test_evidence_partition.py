@@ -22,6 +22,8 @@ import pytest
 
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 TRACE = load_script("trace")
 COHERENCE = load_script("coherence")
 SPINE_RULES = load_script("spine_rules")

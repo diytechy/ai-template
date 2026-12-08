@@ -20,6 +20,8 @@ import pytest
 
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 arch_seams = load_script("arch_seams")
 gen_arch_map = load_script("gen_arch_map")
 

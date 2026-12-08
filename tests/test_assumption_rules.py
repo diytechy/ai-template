@@ -38,6 +38,8 @@ import pytest
 
 from conftest import KIT, SCRIPTS, load_script
 
+pytestmark = pytest.mark.smoke
+
 CARRIER = load_script("spine_carrier")
 MIGRATE = load_script("migrate_carrier")
 ACCEPTANCE = load_script("acceptance_record")

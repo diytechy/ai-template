@@ -17,6 +17,8 @@ import pytest
 
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 trace = load_script("trace")
 trace_text = load_script("trace_text")
 arch_inputs = load_script("arch_inputs")

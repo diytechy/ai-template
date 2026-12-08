@@ -111,12 +111,12 @@ python project-trajectory/scripts/run_menu.py iterate    # from a shell
   the whole change's selection and the canary set is recorded as an escape
   (`landing_checks.py --escapes` lists them) before the refusal.
 
-`run.cmd smoke` (`[run] smoke`) is the whole in-process tier with its lints,
-the iterate checks' widening fallback; tiering is opt-out (`tests/conftest.py`
-`SLOW_MODULES`), its membership is ratcheted by `tests/test_smoke_budget.py`
-against `max-tests`, and `run.cmd audit` judges its seconds by hand and at
-phase close, a breach filed as a re-tier row, never charged to a lane. Do not
-run the unfiltered suite inside a build round: the landing runs it. The
+`run.cmd smoke` (`[run] smoke`) is the strict lints, then the smoke tier, the
+iterate checks' widening fallback. Tiering is opt-in, as in the shipped
+template: a test runs in the smoke tier only when its module carries the
+`smoke` mark, by the rule stated beside the marker in `pytest.ini`, and an
+unmarked test runs in the full tier; no budget caps the tier. Do not run the
+unfiltered suite inside a build round: the landing runs it. The
 full `check.py --gate <gate>` is the **gate checks** (unfiltered suite + coverage):
 it belongs to gate advancement, phase close, and CI, not to each
 mid-phase slice; `--jobs 0` runs its independent steps concurrently. A per-WI

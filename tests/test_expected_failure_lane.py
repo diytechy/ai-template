@@ -7,8 +7,8 @@ fixtures. A case that holds today is a characterization case, unmarked, with its
 adequacy witness in its docstring: the wrong check it would catch. The rule's
 in-process pin is `tests/test_expected_failure.py`.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES` with its station siblings:
-real repositories and lane worktrees.
+Unmarked, so in the full tier with its station siblings: real repositories
+and lane worktrees.
 """
 
 import os

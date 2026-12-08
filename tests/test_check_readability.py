@@ -2,7 +2,7 @@
 
 Every case drives `check_readability.py` over a REAL git repository whose stack
 profile declares the complexity measure against a stamped baseline, which is why
-the module is registered in conftest.SLOW_MODULES: each case pays `git init`,
+the module carries no smoke mark: each case pays `git init`,
 commits and, on the claimed-branch case, a linked worktree. Most cases call
 `main()` in-process so a second measure adapter can be injected; the gating case
 runs the delivered command as a subprocess, because its exit code is the whole

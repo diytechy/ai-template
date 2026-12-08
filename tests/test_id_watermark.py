@@ -16,6 +16,7 @@ cases that commit a git baseline (they import `_committed` and
 
 import sys
 
+import pytest
 from conftest import (
     fixture_commit,
     fixture_git,
@@ -24,6 +25,8 @@ from conftest import (
     reservation_records,
     reserved_watermark,
 )
+
+pytestmark = pytest.mark.smoke
 
 TRACE = load_script("trace")
 

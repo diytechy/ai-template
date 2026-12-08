@@ -15,9 +15,9 @@ The migrator rewrites `reviewed = true` to `operator = "confirmed"` and drops
 
 The cases that drive the rule on a real repository (the step, the merge slot,
 `check.py --ruling-sync`, git's ref-name rule) live in
-`test_decision_overrule_git.py` (WI-1039), in `tests/conftest.py`
-`SLOW_MODULES`, which imports the builders below; the in-process cases here
-are the family's pin in the smoke tier.
+`test_decision_overrule_git.py` (WI-1039), in the full tier, which imports
+the builders below; the in-process cases here are the family's pin in the
+smoke tier.
 """
 
 import subprocess
@@ -26,6 +26,8 @@ import tomllib
 import pytest
 
 from conftest import SCRIPTS, load_script, pin_autocrlf, run_py
+
+pytestmark = pytest.mark.smoke
 
 ar = load_script("landing_rules")
 integrate = load_script("integrate")

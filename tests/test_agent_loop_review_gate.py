@@ -14,7 +14,7 @@ adjudicator, on the topology a dispatched worker meets: the train branch in
 a linked lane worktree, `main` in the primary, stand-in commit checks declared
 in `docs/stack.ini` and named in `docs/process.toml`
 (`conftest.declare_commit_checks`). Every case runs the real loop as a
-subprocess, so the module is filed in `SLOW_MODULES`; the family's in-process
+subprocess, so the module runs in the full tier; the family's in-process
 pins are the setting's reader in `tests/test_process_config.py` and the count
 reader, called in-process here against the committed logs.
 """

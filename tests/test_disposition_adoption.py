@@ -7,8 +7,8 @@ strict reader, the record-change judgement the commit check wraps, and the
 shared close shape whose relink oracle admits the close's exact relinks. No
 git beyond the census's `git ls-files`: the end-to-end close, commit check and
 sweep live in test_handback.py, test_adoption_record.py, test_intake.py,
-test_verdict_record.py and test_consolidate_close.py (slow tier); each family
-keeps its in-process pin here, in the smoke tier.
+test_verdict_record.py and test_consolidate_close.py; each family keeps its
+in-process pin here. Every one of these modules runs in the full tier.
 
 Two evidence classes (coordinator-cycle skill §3, Intent): new or corrected
 behaviour is a strict expected failure (`_RED`) whose failure reaches the test's

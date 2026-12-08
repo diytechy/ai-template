@@ -57,6 +57,8 @@ import pytest
 
 from conftest import KIT, ROOT, load_script
 
+pytestmark = pytest.mark.smoke
+
 TRACE = load_script("trace")
 GATE = load_script("spine_rules")
 

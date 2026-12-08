@@ -14036,6 +14036,44 @@ command's output, help text, exit code or scaffolded file changed.
 
 **Project-owned files — edit:** none.
 
+### The tier rule's non-smoke token is `full`, and `pytest.ini` no longer describes the kit's own tiering [since c1c09f8e3]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** `tier_findings(tcs, tier_of)` in `scripts/kitlib/spine.py`
+(the rule that reports an accepted `Smoke` test case none of whose evidence
+runs in your smoke tier) now expects your `tier_of(path)` to answer `"smoke"`,
+`"full"` or `None`, where it expected `"smoke"`, `"slow"` or `None`. `"full"`
+is a test that runs only in the full tier: the shipped `pytest.ini`'s unmarked
+test, since that file declares no `slow` marker. Its advisory for a `Full` case
+now fires when none of the case's evidence is `"full"`, and reads `tier Full,
+but none of its evidence is full-only (...)`; the `Smoke` error is unchanged.
+There is no `"slow"` alias: a callback still answering `"slow"` makes every
+accepted `Full` case an advisory (never an error). The kit's own meta-repo now
+tiers its tests with the same opt-in `smoke` marks the shipped `pytest.ini`
+declares, so that file's header comment no longer describes an inverse
+pairing with it; its markers and options are unchanged. The meta-repo's smoke
+budget step retired with that change, and it was the only caller of two job
+helpers in `scripts/kitlib/winjob.py`, which are removed:
+`create_joined_job()` (a new unnamed job the calling process joins) and
+`job_cpu_seconds(job)` (the user plus kernel seconds of every process the job
+has held). The module keeps `win32()`, the accounting structure and
+`job_active_processes(job)`, which the session kill reads; its docstring no
+longer describes the removed helpers or the budget step.
+
+**What to do.** If you bind `tier_findings` to your harness (nothing the kit
+ships calls it), make your `tier_of` answer `"full"` where it answered
+`"slow"`. If your own code calls `kitlib.winjob.create_joined_job` or
+`kitlib.winjob.job_cpu_seconds`, keep your own copy of them (take it from your
+current kit before the overwrite; each is a few lines over `win32()`, which
+remains). Otherwise nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/kitlib/spine.py`,
+`scripts/kitlib/winjob.py`, `pytest.ini` (a comment-only change: merge it into
+yours, or leave yours as it is).
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

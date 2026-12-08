@@ -7,7 +7,7 @@ mechanical. The dial's comments and the gate-advance skill point at it. A
 second home would drift from the first the way the dial's "the operator accepts"
 comments already had, so these tests pin one statement and its pointers.
 
-In-memory: they read files and nothing else, so they sit in the smoke tier.
+In-memory: they read files and nothing else. The module runs in the full tier.
 """
 
 import re

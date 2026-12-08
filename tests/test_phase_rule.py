@@ -12,7 +12,7 @@ is not the phase the settled work was standing in — a new (higher) phase, or a
 already-open lower one.
 
 These are real git repos, because the rule's before-state IS `HEAD`. That puts
-this module in the subprocess/scaffold-heavy tier (`conftest.SLOW_MODULES`)
+this module in the full tier (it carries no smoke mark)
 beside `test_derive_stage`, whose fixtures it borrows.
 """
 

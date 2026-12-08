@@ -1,6 +1,6 @@
 """The toolchain prereq the rest of this suite assumes.
 
-Runs in the SLOW tier (`conftest.SLOW_MODULES`), so the hard stop lands at slice
+Runs in the full tier (it carries no smoke mark), so the hard stop lands at slice
 close and in CI — where a gate result is actually claimed — while the per-commit
 checks stay passable on a machine that has not been provisioned yet. It is the one
 place an environment shortfall is reported as what it is: named once and loudly,

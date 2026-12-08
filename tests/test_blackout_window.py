@@ -20,6 +20,8 @@ import pytest
 
 from conftest import hooked_checkout, hooks_on, load_script
 
+pytestmark = pytest.mark.smoke
+
 guard = load_script("coordinator_guard")
 integ = load_script("integrate")
 svc = load_script("session_service")
@@ -590,7 +592,7 @@ def test_the_hooks_allow_everything_else(root, payload):
 # The command line is read with its shell's quoting: a quoted assignment
 # value is one word, a substitution's command runs, and a quoted operator or a
 # comment is not a command boundary. One test per direction, each naming every
-# case it gets wrong (the smoke tier's membership budget).
+# case it gets wrong.
 QUOTED_DENIED = [
     ('FOO="two words" claude -p x', "Bash"),
     ("timeout --signal=KILL 600 'codex' exec", "Bash"),

@@ -15,7 +15,10 @@ direction) is pinned in `tests/test_trace_rules.py`.
 Implements: TC-275
 """
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 TEXT = load_script("trace_text")
 

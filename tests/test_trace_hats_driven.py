@@ -3,8 +3,8 @@
 Split out of `test_trace_hats.py`, whose rule, vacuity, coverage and
 derivation cases call trace.py's functions in-process and stay in the
 per-commit smoke tier. This case bootstraps a scaffold and runs `trace.py
---strict` as a subprocess twice, so it is registered in `tests/conftest.py`'s
-`SLOW_MODULES` and runs at slice/phase close and in CI.
+--strict` as a subprocess twice, so it carries no smoke mark and runs in the
+full tier.
 """
 
 from conftest import make_minimal_project, run_py

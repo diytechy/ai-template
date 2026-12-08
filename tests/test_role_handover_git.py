@@ -2,7 +2,7 @@
 hook's `contract-handover` step judges the index against its parents, and the
 merge slot's rider each lane commit against its own, for each local endpoint
 a file has taken with a role tag (`role_home.judge_roles`, riding
-`contract_home.handover_lines`). Slow tier: every case builds and commits a
+`contract_home.handover_lines`). Full tier: every case builds and commits a
 repository; the in-process pin is `test_role_home.py`.
 """
 

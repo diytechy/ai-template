@@ -26,6 +26,8 @@ import pytest
 
 from conftest import SCRIPTS, load_script, run_py
 
+pytestmark = pytest.mark.smoke
+
 GEN = "gen_components"
 
 

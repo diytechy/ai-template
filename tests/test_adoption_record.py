@@ -12,7 +12,7 @@ and a merge by what neither parent carried. It rides the lane-commit walk at
 the merge slot and runs as the pre-commit hook's `adoption-record` step,
 squash landings included.
 
-Real git throughout, so this module is in `tests/conftest.py` `SLOW_MODULES`;
+Real git throughout, so this module is unmarked and runs in the full tier;
 its in-process pins are test_disposition_adoption.py's record-change table and
 close-shape oracle. Every test here is new behaviour (coordinator-cycle skill
 §3, Intent): each refusal test failed while no rule existed and the commit

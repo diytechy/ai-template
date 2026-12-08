@@ -10,7 +10,10 @@ parsing, and the captured report payload.
 Implements: TC-073
 """
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 pr = load_script("plan_round")
 step = load_script("plan_coverage_step")

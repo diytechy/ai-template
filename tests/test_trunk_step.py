@@ -12,7 +12,7 @@ would test the wrong thing. The real `docs/` is never written.
 
 The two regen cases that need neither (the skip notice and the declared order,
 read off a run where every family skips) live in test_trunk_step_plan.py, in
-the per-commit smoke tier.
+process.
 
 Implements: TC-060
 """

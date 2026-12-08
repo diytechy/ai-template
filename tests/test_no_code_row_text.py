@@ -9,7 +9,10 @@ warn-only advisory. The repository cases are `test_no_code_row_text_git.py`.
 
 import sys
 
+import pytest
 from conftest import KIT, load_script
+
+pytestmark = pytest.mark.smoke
 
 trace_text = load_script("trace_text")
 row_text_gate = load_script("row_text_gate")

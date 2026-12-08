@@ -6,7 +6,9 @@ tests exercise the scripts the way a downstream user would: bootstrap a real
 scaffold in a temp dir and run the actual commands.
 """
 
+import ast
 import collections
+import functools
 import hashlib
 import importlib.util
 import json
@@ -67,446 +69,73 @@ for _k in [k for k in os.environ if k.startswith("AGENT_")]:
 os.environ["CODEX_HOME"] = str(ROOT / "tests" / "_no-codex-home")
 
 
-# --- WI-122 + WI-281: the meta commit-check smoke tier --------------------------
-# The per-commit checks run the fast SMOKE tier (docs/stack.ini [tiers]
-# smoke = -m smoke); the FULL suite runs at slice/phase close and in CI
-# (PROCESS_OPTIONS.md phased-delivery cadence). Tiering is OPT-OUT: every
-# collected test is `smoke` UNLESS its module is listed below, so a NEW test is
-# in the commit checks by default ("never a false pass" by omission) and a test
-# leaves the checks only by being named here. `smoke` and `slow` PARTITION the
-# suite (every test gets exactly one) — test_smoke_tier.py guards the invariant
-# and that each name below is a real test module.
-#
-# WI-281 re-tiered this set to a BUDGET. A smoke test answers "is it basically
-# alive?", so the commit checks must run <= 60 s wall at -n auto (operator directive
-# 2026-07-23). At 1378 tests the WI-122 opt-out default had inverted its own
-# purpose: 1088/1378 (79%) ran per commit at ~6 min wall (measured 351 s), so
-# the "smoke" checks re-ran most of the full suite every commit. The line below is
-# the MECHANICAL boundary the measured module-wall ranking drew (recorded in
-# docs/specs/WI-281.md): a module whose cost is dominated by driving the heavy
-# scripts (gen_trajectory / trace / check* / agent_loop) or bootstrapping a
-# scaffold through conftest.run_py as SUBPROCESSES runs at close + CI, not per
-# commit; the in-process unit modules stay in the checks. Nothing is deleted or
-# weakened — everything cut still runs at slice/phase close + CI. The runtime is
-# its OWN budget item now (declared seconds + a deterministic membership ratchet
-# that bites if this set shrinks the checks back toward the full suite) — see
-# docs/stack.ini [smoke-budget] and tests/test_smoke_budget.py.
-SLOW_MODULES = frozenset(
-    {
-        # WI-1025: the contract hand-over over real repositories (six cases, each
-        # building and committing one, and three running a script); its in-process
-        # pin is tests/test_contract_home.py.
-        "test_contract_handover_git",
-        # WI-1028: the no-code row-text check over real repositories (each case
-        # building and committing one, one running the hook's step); its
-        # in-process pin is tests/test_no_code_row_text.py.
-        "test_no_code_row_text_git",
-        # WI-1026: the role hand-over over real repositories (four cases, each
-        # building and committing one); its in-process pin is
-        # tests/test_role_home.py.
-        "test_role_handover_git",
-        # WI-996: the expected-failure marker's record-checks and refresh arms on real
-        # lanes; its in-process pin is tests/test_expected_failure.py.
-        "test_expected_failure_lane",
-        # P9R selector tests create/commit real Git fixtures and invoke the
-        # existing generators (45 cases, 11.57s alone); they are integration
-        # assurance at Full/CI, not in-process smoke units. No existing module
-        # changes tier and neither smoke budget changes.
-        "test_changed_selection",
-        # WI-122: heavy end-to-end integration — full hook / gate /
-        # scaffold-bootstrap runs the commit hook re-exercises live and the
-        # close/CI gate re-runs wholesale, so per commit they are redundant.
-        "test_pre_push_hook",  # full pre-push hook end-to-end
-        "test_pre_commit_hook",  # full pre-commit hook end-to-end
-        "test_bootstrap",  # full scaffold bootstraps
-        "test_onboard_devsetup",  # dev-setup.sh on a bootstrapped scaffold
-        "test_run_devsetup",  # run launchers + dev-setup --for-run as subprocesses, a scaffold (WI-834; in-process pins in test_blackout_window)
-        "test_profile",  # scaffold-profile byte-compare
-        "test_stack_profile",  # scaffold-profile byte-compare
-        "test_check_perf",  # perf gate step on a scaffold
-        "test_check_flows",  # design-flow gate step on a scaffold
-        "test_meta_repo_hook",  # meta pre-commit hook integration
-        # WI-439 (OI-27 defect 3): the old-kit re-sync. The heaviest scaffold
-        # shape in the suite — it extracts a pinned older kit from git history
-        # and runs FOUR bootstraps (one old, three current) plus a full harness
-        # over the result. Same class as test_bootstrap directly above, and the
-        # only module here that also reads git history, so it is the one module
-        # that SKIPS on a shallow clone; it belongs at close + CI, never in the
-        # commit checks.
-        "test_old_kit_resync",  # scaffold at an old kit commit, sync forward
-        # Heavy end-to-end session/integrator modules — real subprocesses
-        # driving live git repos, the same heavy-integration class as the
-        # hook/scaffold runs above. (The v4 parallel-dispatch e2e modules that
-        # anchored this group retired with the dispatcher at
-        # concurrency-restructure Phase 5.)
-        "test_dual_plan_round",  # the dual-plan round end-to-end (WI-199)
-        "test_integrate",  # local integrator: real git repos + a real check.py checks
-        "test_coordinator_guard_e2e",  # the guard via CLI, wrapper, launchers, real git (WI-822)
-        # WI-521 slice 2 split test_integrate.py by behavior boundary (M-06).
-        # The three new modules are the SAME heavy class as the module they came
-        # out of — real git repos, real worktrees, the real checks in the e2e — so
-        # they are re-tiered WITH it rather than accreting into the commit checks
-        # by default. The shared fixture surface, tests/integrate_fixtures.py,
-        # carries no `test_` prefix and is never collected.
-        "test_integrate_admission",  # what the slot admits: outcome/mint/verdict/checks
-        "test_integrate_station",  # the station protocol, refresh + merge slot
-        "test_integrate_unload",  # the §5.6 branch + worker-worktree unload
-        "test_integrate_record_checks",  # WI-956: the record-checks route on station repos and lane worktrees
-        "test_passed_checks",  # WI-956: the Checks-Passed grammar and peel, a real git repo per case
-        "test_dispatch",  # the dispatch loop: real git repos + the real checks (WI-374/WI-381)
-        # The two lane closes: real claims (so the real trunk_step --regen
-        # subprocess), real lane worktrees, real reverts — the same heavy class
-        # as its two siblings above, filed with them rather than left to the
-        # opt-out default where it would spend a fifth of the smoke budget.
-        "test_handback",  # handback + quarantine on real git repos (WI-387)
-        # WI-281: subprocess/scaffold-heavy modules moved to slow to hold the
-        # <= 60 s commit-check budget. Each is dominated by run_py subprocesses
-        # (running gen_trajectory / trace / check* / agent_loop) or the scaffold
-        # fixture's full bootstrap — the same heavy class as above, just not
-        # "end-to-end" in name. Ordered by measured module-wall cost (the
-        # ranking is the close deliverable in docs/specs/WI-281.md). All still
-        # run at slice/phase close + CI.
-        "test_gen_trajectory",  # gen_trajectory.py subprocesses (the #1 cost)
-        # WI-277 split test_gen_trajectory.py along the WI-280 production seams.
-        # Every module below is the SAME cost class as the parent — each test
-        # still runs the real gen_trajectory.py over a temp project through
-        # run_py — so they inherit its tier; the split is behavior-preserving,
-        # not a re-tiering. (test_traj_render_sweeps is if anything heavier: it
-        # renders every emitter document per test.)
-        "test_traj_status",  # the --status docs/status.md snapshot
-        "test_traj_panels",  # Knowledge / Process / landing panels
-        "test_traj_views",  # What / When / How-SW view emitters
-        "test_traj_render",  # render primitives + the design system
-        "test_traj_render_sweeps",  # closure sweeps over every emitter
-        "test_traj_lanes",  # Full: fresh real-registry SVG sweep in every wired view
-        "test_traj_graph",  # layout + obstacle-aware wire routing
-        "test_traj_parse",  # source loaders + the git/subprocess seam
-        "test_agent_loop_review",  # review-tail subprocess rounds
-        # WI-958: the review gate and the commit-check failure cap, each case a real
-        # agent_loop.py run on a linked lane worktree; the family's in-process
-        # pins are the setting's reader in test_commit_check_failure_cap and the count
-        # reader, called in-process inside these cases.
-        "test_agent_loop_review_gate",  # review-gate subprocess rounds
-        "test_agent_loop",  # agent_loop.py subprocess loops
-        "test_agent_loop_support",  # coordinator lock + durable log/index support
-        # WI-277 split test_agent_loop.py by behavior boundary. Both inherit the
-        # parent's tier with the split (behavior-preserving); test_agent_loop_routing
-        # is genuinely in-process, and re-tiering it is a separate MEASURED call.
-        "test_agent_loop_routing",  # RoutingState transitions + outcome ladder
-        "test_agent_loop_policy",  # declared-policy parsers + coordinator dials
-        "test_trace",  # trace.py subprocess runs
-        # WI-277 split test_trace.py by behavior boundary; same cost class as the
-        # parent (trace.py run_py subprocesses / real git repos), so same tier —
-        # behavior-preserving, not a re-tiering. test_trace_rules is genuinely
-        # in-process; putting it back in the checks are a separate MEASURED call.
-        "test_trace_rules",  # pure registry-rule decisions
-        "test_trace_briefs",  # re-acceptance brief: git effect + freshness gate
-        # WI-521 slice 3 split the IF-### interface-seam tier out of test_trace.py
-        # (M-06). Every test still drives a real trace.py over a scaffold through
-        # run_py — the SAME heavy class as test_trace above — so it rides that
-        # tier rather than accreting into the commit checks; the split is
-        # behavior-preserving, not a re-tiering.
-        "test_trace_interfaces",  # the IF/CMP interface-seam tier subprocess runs
-        "test_check_docs",  # check_docs on bootstrapped scaffolds
-        "test_registry_checks",  # registry gates on scaffolds
-        "test_check_privacy",  # privacy lint on scaffolds
-        "test_agent_loop_critique",  # critique-round subprocesses
-        "test_check_harness",  # check.py harness on scaffolds
-        "test_trajectory",  # trajectory registry on scaffolds
-        # WI-277 split test_trajectory.py by behavior boundary. The three new
-        # modules carry the SAME cost class as their parent (check_trajectory.py
-        # run_py subprocesses over temp registries), so they inherit its tier —
-        # the split is behavior-preserving, not a re-tiering. (Whether the
-        # decision-only halves belong back in the checks are a separate MEASURED
-        # decision, deliberately not taken here.)
-        "test_trajectory_staged",  # --staged git-effect + git-time recovery
-        "test_trajectory_arch",  # decision over architecture inputs
-        "test_trajectory_phase",  # phase anchors + acceptance-brief evidence
-        "test_trajectory_specs",  # decision over spec bodies
-        "test_trajectory_holdban",  # WI-553 hold-by-rename detector on git scaffolds
-        "test_components_registry",  # components gate on scaffolds
-        "test_spine_rules",  # spine_rules on scaffolds
-        # WI-498 slice 1: the same module, the same cost class — every test in it
-        # takes the `scaffold` fixture (a full bootstrap) and several drive
-        # `derive_stage.py` / `check.py` through run_py. Filed beside its sibling
-        # by the declared criterion, not to buy budget: its PURE half is
-        # `test_kitlib_stage`, which stays in the commit checks where the
-        # in-process default puts it.
-        "test_derive_stage",  # derive_stage on scaffolds
-        # WI-498 slice 3: the phase rule's before-state IS `HEAD`, so every test
-        # in the module builds and commits a real git repo — the same
-        # subprocess-driving class as the module above it, not a borderline call.
-        "test_phase_rule",  # the stage-decrease rule, on real git repos
-        # WI-498 slice 4: the two event detectors' DRIVEN half. Every test in it
-        # either takes the `scaffold` fixture (a full bootstrap — the claim that
-        # three rungs are repo-global is a claim about `spine_stage` and is
-        # driven, not asserted) or builds and commits a real git repo (the tier
-        # signal's whole subject is a delta between two committed trees). Filed
-        # by the declared criterion, not to buy budget: its in-process half is
-        # `test_stage_event_detectors`, which stays in the commit checks where the
-        # default puts it.
-        "test_stage_event_detectors_driven",  # scaffolds + real git repos
-        "test_gen_okf",  # gen_okf on scaffolds
-        "test_gen_trajectory_pending",  # pending-state gen_trajectory subprocesses
-        "test_modules_registry",  # modules gate on scaffolds
-        "test_agent_loop_worker",  # worker-leg subprocesses
-        "test_ac_advisory",  # AC-advisory on scaffolds
-        "test_check_stubs",  # stub gate on scaffolds
-        "test_perf_budgets",  # perf-budget gen/compare on scaffolds
-        "test_procurement",  # procurement gate on scaffolds
-        "test_gen_release_checklist",  # release-checklist gen on scaffolds
-        "test_assets",  # assets gate on scaffolds
-        "test_gen_arch_map",  # gen_arch_map on scaffolds
-        "test_trace_golden",  # trace.py golden subprocess runs
-        "test_gate_policy",  # gate-policy on scaffolds
-        "test_run_menu",  # run-menu subprocesses
-        "test_agent_loop_env",  # agent_loop env-routing subprocesses
-        # WI-281 rework (review A, finding 1): the run_session subprocess/shim
-        # transport module. It drives real CLI subprocesses through run_session
-        # (including Windows .cmd/.bat shim launchers), and it HOSTS the known
-        # Windows batch-shim failures that are WI-275's open subject — one of which
-        # (test_run_session_codex_reads_last_message_not_transcript) still fails
-        # on a Windows checkout and would fail the per-commit checks there. It runs at
-        # slice/phase close + CI (where the full suite exposes those failures for
-        # WI-275 to fix); holding it out of the commit checks keeps them passing on
-        # every supported OS until WI-275 lands. No test deleted or weakened — the
-        # module is re-tiered whole (module-granular, like every entry here), so
-        # its healthy in-process units still run at close + CI. The reviewer named
-        # this the in-scope alternative to landing WI-275's fix from this WI.
-        "test_session_stdin",  # run_session subprocess/shim transport (WI-275 failures)
-        # The toolchain prereq, re-tiered on the SAME precedent as test_session_stdin
-        # directly above: it is DESIGNED to fail on a below-floor checkout, so leaving
-        # it in the checks would make the commit checks unpassable on such a machine — a
-        # developer could then never commit the very fix that installs the floor.
-        # Nothing is weakened: the `pytest_sessionstart` banner still fires on EVERY
-        # run including `-m smoke`, so the commit checks keep the loud warning and
-        # lose only the hard stop; the hard failure lands at slice/phase close and
-        # in CI, which is where a gate result is claimed.
-        "test_prereq_toolchain",  # designed to fail below the declared Python floor
-        # WI-475: the launcher interpreter-selection suite. Filed here by the
-        # MECHANICAL boundary this set is drawn on, not by preference — every
-        # test in it RUNS a launcher (sh / cmd.exe / pwsh) against fake
-        # interpreters and several build a real `python -m venv`, so its cost is
-        # subprocess-dominated exactly like test_bootstrap and test_onboard_devsetup,
-        # the two modules that own the rest of the launcher surface. Measured 8.0 s
-        # serially for 25 tests on this box (3.11.9, 24 cores) — a seventh of the
-        # commit checks' 60 s for a surface that changes about once a year. Nothing is
-        # weakened: it runs in full at slice/phase close and in CI.
-        "test_launcher_interpreter",  # launchers driven against fake interpreters
-        # WI-496 (OI-52 ruling (a), the re-tier owed before enforcement): the
-        # ratchet had been re-stamped up on GROWTH readings alone for a month
-        # (1378 -> 1409 -> 1416) while the WALL-CLOCK side quietly crept back to
-        # 0.9-1.1x its 60 s budget (check_smoke_budget.py's 2026-08-21
-        # re-argument) — the same inversion WI-281 first cut, regrown by five
-        # modules that took the `scaffold` fixture (a real bootstrap.py
-        # subprocess) or a real per-test git repo and were filed as ordinary
-        # in-process growth instead. Measured this box (3.11.9, `-n auto`,
-        # `python -m pytest -q -n auto -m smoke --durations=0`, warm): these
-        # five modules summed to 157.0 s of the tier's 304.5 s total PER-TEST
-        # duration (51.5%) while the wall clock sat at 58.77 s — 0.98x budget,
-        # one bad scheduling tick from a failure honest commit. Every one is the
-        # SAME heavy class already filed above (subprocess-driving a real
-        # script over a real scaffold/repo, exercised again wholesale at
-        # slice/phase close + CI), just not named "end-to-end":
-        "test_external_frame",  # 33 tests, 50.5 s: every finding case takes `scaffold` + trace.py/check subprocesses
-        "test_baseline_snapshot",  # 40 tests, 31.3 s: `scaffold` + repeated trace.py/intake.py run_py subprocesses
-        "test_selection_at_or_above",  # 16 tests, 26.8 s: `scaffold` + derive_stage.py/check.py subprocesses
-        "test_adjudicate_brief",  # 48 tests, 24.9 s: real git repos + agent_loop.py driven as a subprocess (test_agent_loop_review's class)
-        "test_coordinator_act",  # WI-912: 39 cases, 48.0 s at -n 2 (3 to 6 s each): real git lanes + the act turn through a stub adjudicator; the tier read 26 s over its parent in one window; test_adjudicate_act keeps the family's in-process pin
-        "test_intake",  # 26 tests, 23.5 s: a real `git init`/commit repo built per test (test_handback's class)
-        "test_intake_settled",  # 28 cases, about 2 s each: a real git repo and snapshot acts per case, sweep subprocesses, and two landings replayed from the kit's own history (test_intake's class)
-        "test_intake_held_act",  # WI-993: 20 cases, 37.5 s at -n 2 (about 3.5 s each): a real git repo, snapshot and bookkeeping commit per case, some with sweep subprocesses (test_intake_settled's class)
-        # Nothing here is deleted or weakened: all five still run in full at
-        # slice/phase close and in CI. Re-stamped seconds/max-tests together
-        # below with the reason (docs/log.d/2026-08-23-wi496-smoke-retier.md).
-        # WI-537: the complexity census's CLI drives. Each of the 8 cases spawns
-        # check_complexity.py as a subprocess against a synthetic scaffold, so it
-        # is the same interpreter-startup-dominated class as the sibling
-        # subprocess suites above — measured ~5 s for the module. The METRIC
-        # itself is pinned in-process in test_check_complexity.py, which stays in
-        # the commit checks; only the subprocess CLI half is re-tiered here.
-        "test_check_complexity_cli",  # check_complexity.py driven as a subprocess
-        # WI-639 (TC-249): the per-change readability report needs a real git
-        # history (a staged change, a claimed branch in a linked worktree).
-        "test_check_readability",  # git init/commit/worktree per case
-        # WI-638 (TC-247, TC-248): the checkpoint re-judge decision reads inputs
-        # at a revision, and its release half drives the intake mint's commit.
-        "test_rejudge",  # git init/commit per case + the bookkeeping commit
-        "test_assumption_gate",  # check.py subprocess per case + a git acceptance act
-        # WI-543 rework (REVIEW-A): the SR-163 mapping-purpose checker's CLI
-        # drives. Each case spawns gen_arch_map.py --mapping-purpose as a
-        # subprocess (real interpreter startup) to prove the delivered command is
-        # wired end-to-end; the METRIC and the four finding classes are pinned
-        # in-process in test_mapping_purpose.py, which stays in the commit checks —
-        # only the subprocess half is re-tiered here, the test_check_complexity_cli
-        # split's precedent.
-        "test_mapping_purpose_cli",  # gen_arch_map --mapping-purpose as a subprocess
-        # WI-627 (TC-212): a crossing's system cell driven through trace.py on
-        # bootstrapped scaffolds; the pure rules stay in test_frame_rules.py.
-        "test_frame_system",  # scaffold + trace.py subprocess per case
-        # WI-612: the shared trunk bookkeeping commit driven through real claims
-        # and mints, each running the real trunk_step --regen subprocess.
-        "test_bookkeeping",  # real git repos + the real regen per claim/mint
-        # WI-628 (TC-215): the stakeholder list driven through trace.py on
-        # bootstrapped scaffolds, one scaffold and subprocess run per case.
-        "test_stakeholders",  # scaffold + trace.py subprocess per case
-        # WI-629 (TC-217): the assumptions registry driven through trace.py on
-        # bootstrapped scaffolds; the pure rules stay in test_assumption_rules.py.
-        "test_assumptions_registry",  # scaffold + trace.py subprocess per case
-        # WI-629 (TC-222): each new cell's class, read by the amendment
-        # classifier across two commits of a real git repository.
-        "test_cell_classes",  # git init/commit per module
-        # WI-632 (TC-230, TC-231): the observation writer and trace.py run as
-        # subprocesses over a bootstrapped scaffold; the record format stays
-        # in-memory in test_observation_record.py.
-        "test_observation_writer",  # scaffold + writer/trace.py subprocesses
-        # WI-632 (TC-234): the accepted risk's acceptance act read from real git
-        # repositories, a shallow clone among them.
-        "test_accepted_risk",  # git init/commit/clone per case
-        # WI-640 (TC-250): the test-first order exists only in commits, so every
-        # case builds a real git history (a shallow clone, a merge) to read it.
-        "test_check_test_first",  # git init + a commit per step, per case
-        # WI-636 (TC-242, TC-243): the loop provenance trailer, its floor and
-        # the history check, driven through real claims, lanes and loop runs.
-        "test_loop_provenance",  # real git repos + dispatcher/agent_loop runs
-        # WI-665: collection of one module alone can only be seen from outside.
-        "test_conftest_isolation",  # a pytest subprocess over one test module
-        # WI-652 (OI-92 ruling (b): re-tier, the 60 s budget stands). On the
-        # 4-core / 8-thread box the tier had grown to 188 s quiet at -n auto, so
-        # every commit recorded a seconds FAIL and a real regression was
-        # invisible. Profiled with `python -m pytest -q -n 2 -m smoke
-        # --durations=0` under load (the seconds are inflated and are used only
-        # to rank; each figure below is that run's setup+call+teardown sum for
-        # the module). The entries below were 85% of the tier's 5465 s; every
-        # one is the heavy class this set is drawn on (real git repos, the
-        # `scaffold` fixture, or a kit script run as a subprocess per case, or
-        # a whole-live-registry sweep), chosen so that every kit script family
-        # the tier exercised keeps a test in it (the family-to-module table
-        # is WI-652's close record). Where a moved module's script had a pure
-        # seam, that seam keeps a direct in-process pin in the tier (a verbatim
-        # split or one small new test beside the module: test_trunk_step_plan,
-        # test_gen_open_items_render, test_generated_freshness_census,
-        # test_handback_records, test_check_figures_rules,
-        # test_check_need_form_rules, test_verdict_rollup_render,
-        # test_gen_trajectory_splice). Nothing is deleted or weakened: all of
-        # them run at slice/phase close and in CI.
-        # WI-852: review_brief.py's command line on a real git repository
-        # (a repository per case, git spawned for every read); its in-process
-        # render and refusal cases stay in smoke in test_review_brief.py.
-        "test_review_brief_git",
-        # WI-913: the plan gate and its filing step on a real trunk and lane
-        # worktree per case (git and the coverage gate spawned); the record
-        # grammar and the planner's brief stay in smoke in test_plan_pass.py.
-        "test_plan_gate",  # 27 tests, ~20 s at -n 2
-        "test_plan_filing",  # 22 tests, ~17 s at -n 2
-        "test_plan_coverage_shapes",  # the coverage command's argument shapes, five subprocess runs; plan_coverage's in-process pin is test_rule_sync (test_plan_coverage moved in WI-1039)
-        "test_verdict_record",  # 1369 s: 56 cases, each on a real git repo (the merge gate's evidence walk)
-        "test_consolidate_close",  # 1016 s: the census close end-to-end on real repos and lanes
-        "test_gen_open_items",  # 332 s: gen_open_items.py subprocesses over git-committed scaffolds
-        "test_push_policy",  # 210 s: a full bootstrap per case
-        "test_check_doc_refs",  # 165 s: check_doc_refs.py run as a subprocess per case
-        "test_check_lane",  # 162 s: real git repos + check.py driven through its CLI
-        "test_trunk_step",  # 131 s: trunk_step --regen on git scaffolds
-        "test_check_figures",  # 109 s: check_figures.py run as a subprocess per case
-        "test_wi_convert",  # 107 s: converts and round-trips the whole live registry, repeatedly
-        "test_check_need_form",  # 101 s: check_need_form.py run as a subprocess per case
-        "test_process_config",  # 92 s: the real pre-push hook driven per shape
-        "test_generated_freshness_wiring",  # 86 s: check.py over a copied harness per case
-        "test_resync_pack",  # 75 s: scaffold + git history reads
-        "test_wi_folder_loaders",  # 70 s: git-committed spec trees per case
-        "test_csv_header",  # 49 s: a full bootstrap per case
-        "test_skills_sync",  # 48 s: gen_skills_index.py and friends as subprocesses
-        # Six modules were mostly in-process with one heavy case
-        # that carried most of their cost. Those cases moved to a sibling module
-        # (the test_check_complexity_cli precedent) so the in-process remainder
-        # stays in the tier; the sibling is filed here.
-        "test_id_watermark_driven",  # 191 s: two full bootstraps (bootstrap --force keeps the marks), + 9 real-git reservation/history cases moved from test_id_watermark in WI-1039; in-process pin stays in test_id_watermark
-        "test_rule_sync_driven",  # 84 s: scaffold + trace.py --require-verified subprocess
-        "test_check_coverage_driven",  # 53 s: scaffold + check.py driven twice
-        "test_dogfood_widening",  # 52 s: four consumers over every live work item, twice
-        "test_trace_hats_driven",  # 62 s: scaffold + trace.py --strict subprocess, twice
-        "test_prompts_driven",  # 54 s: a full bootstrap, then the loader over it
-        "test_snapshot_readers",  # a bootstrap per case, trace.py subprocesses and real git repos
-        "test_decision_record_merge",  # claims and closes a lane in a real git repo per case
-        "test_retire",  # the retirement command, the log fold and trace.py over real git repos
-        "test_retire_dashboard",  # the generator over git repos, a shallow clone included
-        # WI-869 (the 60 s budget stands): the tier had regrown to 61.7-71.3 s
-        # quiet at -n auto on this box. Ranked with `python -m pytest -q -n auto
-        # -m smoke --durations=0` (setup+call+teardown per module, the mean of
-        # three quiet runs, 515.8 s per-test in all). The three below build a
-        # real git repository, or real lanes, per case, the class this set is
-        # drawn on, and were 43% of that total. Every script family they
-        # exercise keeps a smoke pin elsewhere: kitlib.done_when in
-        # test_done_when, session_keep in test_session_keep, acceptance_record
-        # in test_acceptance_record, adjudicate_brief in test_acceptance_level
-        # and test_consolidate, integrate in test_kitlib_station and
-        # test_generated_set. Nothing is deleted: all three run at slice/phase
-        # close and in CI.
-        "test_done_when_blessing",  # 82 tests, 142.4 s: tmp git repos and lane worktrees per case, one pytest subprocess
-        "test_text_then_act",  # 20 tests, 71.3 s: a tmp git repo per case driven through integrate and check.py
-        "test_dispute",  # 34 tests, 10.9 s: `git init` and commits per case for the dispute brief
-        # WI-917: the overnight-leg launcher on real repositories.
-        "test_overnight_legs_git",  # a tmp git repo per case and stub `claude` legs; its in-process pin is test_overnight_legs
-        # WI-926: every agent route on a real repository with its hooks off.
-        "test_hooks_on_routes",  # a tmp git repo per route case; its in-process pin is test_commit_hooks
-        # WI-940: the smoke budget step's real CPU meters.
-        "test_smoke_budget_meter",  # interpreters and CPU burns per case; its in-process pin is test_check_smoke_budget
-        # WI-969: the adoption-record rule on real commits, lanes and squashes.
-        "test_adoption_record",  # a tmp git repo and lane per case; its in-process pin is test_disposition_adoption
-        # WI-960: the coordinator's codex call on real lanes, stand-in codex.
-        "test_codex_call_git",  # a tmp git repo and lane per case and a stand-in `codex` process; its in-process pin is test_codex_call
-        # WI-961: the usage ingest on real lanes, worktrees and the primary.
-        "test_usage_ingest_git",  # a tmp git repo and lane per case, git spawned per read and record commit; its in-process pin is test_usage_ingest
-        # WI-850: the parent-first commit judgement on real repositories.
-        "test_parent_first_git",  # a tmp git repo per case driven through check.py and the merge slot; its in-process pin is test_parent_first
-        # The held-rung state rule on real repositories.
-        "test_held_status_git",  # a tmp git repo and claimed lane per case driven through the merge slot, check.py and the loop writers; its in-process pin is test_held_status
-        # The id carrier and the reserved-only landing on real repositories.
-        "test_id_carrier_git",  # a tmp git repo with linked worktrees per case driven through trace.py's reserve and fold verbs; its in-process pin is test_id_carrier
-        "test_id_landing",  # a tmp git repo and claimed lane per case driven through the merge slot, a hand squash and check.py; its in-process pins are test_id_carrier's landing and fold-lag cases
-        # WI-995: the review test set read from real lanes.
-        "test_review_set",  # a tmp git repo and lane per case, a bootstrap in one; its in-process pin is test_review_set_walk
-        # WI-1065: the vocabulary migrator over records the snapshot writer wrote.
-        "test_migrate_vocabulary_record",  # a tmp git repo, snapshot acts and the hook's trace.py integrity step per case; its in-process pin is test_migrate_vocabulary
-        # WI-1075: the checker census, every shipped checker driven as a process.
-        "test_checker_census_driven",  # every case runs a shipped checker as a subprocess; its in-process pin is test_checker_census
-        # WI-1039: smoke tier re-tiered under cpu-seconds = 540 (three quiet
-        # readings 986.0 / 667.7 / 653.8 s CPU; target < 432 s). Ranked by
-        # per-module windows-job CPU; four all-heavy modules move whole and six
-        # hybrid modules split their real-git/subprocess cases into siblings
-        # (plus seven real-git cases moved into existing test_id_watermark_driven).
-        "test_adjudicate_act_git",  # 48 cases, ~63.0 s CPU: real git repos per act case; adjudicate_act's in-process pin stays in test_adjudicate_act (7 pure TC-368 cases)
-        "test_coordinator_adjudicate",  # 65 cases, 17.55 s net CPU: primary + linked-worktree git fixtures per lane case; coordinator_adjudicate's in-process pins are test_judged_identity_lines and test_blackout_window
-        "test_decision_overrule_git",  # 27 cases, ~15.1 s CPU: real git repos + check.py --ruling-sync subprocesses; migrate_decisions and overrule citation/order pins stay in test_decision_overrule
-        "test_session_service_git",  # 10 cases, ~11.0 s CPU: claimed_lane real git repos + whole-repo retired-path AST walk; session_service's in-process pin stays in test_session_service
-        "test_ruling_sync",  # 16 cases, 10.83 s net CPU: real git repos + check.py --ruling-sync subprocesses; in-process pins are test_parent_first and test_kitlib_spec_listing (landing_rules), test_generated_set and test_held_status (integrate), test_rule_sync (check_trajectory)
-        "test_baseline_drift",  # 4 cases, 8.50 s net CPU: copies and parses the full live registries four times; baseline_snapshot's in-process pins are test_acceptance_model, test_acceptance_record and test_rule_sync
-        "test_plan_coverage",  # 54 cases, 7.64 s net CPU: plan_coverage.py driven via run_py subprocess in 51 of them; plan_coverage's in-process pin is test_rule_sync (parse_plan, split_refs), with test_plan_coverage_step
-        "test_stage_ladder_driven",  # 12 cases, ~6.3 s CPU: check_vocab.py subprocess runs incl. live-repo walk; check_vocab's in-process pin stays in test_stage_ladder
-        "test_constrains_git",  # 2 cases, ~4.2 s CPU: three-commit git repos for routed-amendment walks; constrains' in-process pin stays in test_constrains
-        "test_check_resync_git",  # 6 cases, ~4.1 s CPU: real git repos + scripts/check_resync.py CLI subprocesses; check_resync's in-process pin stays in test_check_resync
-    }
-)
+# --- WI-1113: the meta suite's tiers are the template's opt-in smoke marks -----
+# A test runs in the smoke tier only when it is marked `smoke`, and an unmarked
+# test runs in the full tier, as in the shipped project-trajectory/pytest.ini.
+# The marking rule is stated beside the marker, in the root pytest.ini. Marks
+# here are module-level (`pytestmark = pytest.mark.smoke` at the module head,
+# merged into a list where the module declares one already), so a test's tier
+# is its module's, and the reader below reads it from the module's source
+# without collecting anything. tests/test_smoke_tier.py holds the reader to the
+# marks: a smoke mark anywhere below module level, which this reading cannot
+# see, is refused there.
+SMOKE_MARK = "pytest.mark.smoke"
 
 
-def smoke_tier_for(module_stem):
-    """The tier a test module belongs to: 'slow' for the heavy end-to-end
-    modules in SLOW_MODULES, else 'smoke'. Total by construction — one test
-    maps to exactly one tier, so nothing lands outside both (the invariant the
-    smoke commit checks lean on)."""
-    return "slow" if module_stem in SLOW_MODULES else "smoke"
+def _is_smoke_mark(node):
+    """`pytest.mark.smoke`, bare or called."""
+    if isinstance(node, ast.Call):
+        node = node.func
+    return isinstance(node, ast.Attribute) and ast.unparse(node) == SMOKE_MARK
+
+
+@functools.lru_cache(maxsize=None)
+def _marks_smoke_at(path, _stamp):
+    """Whether the module at `path` assigns `pytestmark` at its top level to
+    the smoke mark, or to a list or tuple holding it. `_stamp` keys the cache
+    to the file's modification time and size, so an edited file is re-read."""
+    try:
+        tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
+        return False
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            targets, value = node.targets, node.value
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets, value = [node.target], node.value
+        else:
+            continue
+        if not any(isinstance(t, ast.Name) and t.id == "pytestmark" for t in targets):
+            continue
+        marks = value.elts if isinstance(value, (ast.List, ast.Tuple)) else [value]
+        if any(_is_smoke_mark(m) for m in marks):
+            return True
+    return False
+
+
+def smoke_tier_for(module_stem, tests_dir=ROOT / "tests"):
+    """The tier a test module runs in: 'smoke' when `tests_dir/<stem>.py`
+    carries the module-level smoke mark, else 'full' (an unmarked module, and
+    a missing or unreadable one)."""
+    path = Path(tests_dir) / (module_stem + ".py")
+    try:
+        stat = path.stat()
+    except OSError:
+        return "full"
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    return "smoke" if _marks_smoke_at(str(path), stamp) else "full"
 
 
 # --- The canary set: a fixed-size answer to "is it basically alive?" ----------
-# `smoke` and `slow` above sort tests by what they COST, so the smoke tier grows
-# with the suite and holds none of the end-to-end runs. The canary set is
+# The smoke tier above is chosen by which modules the accepted Smoke cases cite,
+# so it grows with them and holds none of the end-to-end runs. The canary set is
 # chosen by what a test SHOWS, one happy path per capability, and it is capped
 # by count, so it stays the same size while the suite grows. The iterate checks
 # (project-trajectory/scripts/iterate_checks.py) run it beside the tests a
 # change names, and refuse a list past its cap (docs/stack.ini [iterate]
 # canary_max) or naming no test. A test is a canary only by being listed in
-# tests/canary.txt, and the mark rides beside its tier mark: the two tiers
-# still partition the suite.
+# tests/canary.txt; the collection hook below adds that mark and no other, so a
+# canary keeps whatever tier its module's own mark gives it.
 CANARY_LIST = ROOT / "tests" / "canary.txt"
 
 
@@ -524,8 +153,6 @@ CANARY = frozenset(read_canary())
 
 def pytest_collection_modifyitems(config, items):
     for item in items:
-        stem = Path(item.nodeid.split("::", 1)[0]).stem
-        item.add_marker(smoke_tier_for(stem))
         if item.nodeid in CANARY:
             item.add_marker("canary")
 
@@ -783,8 +410,8 @@ def skip_below_floor(what):
 # coverage floor, an orphan glob, a ratchet baseline) to make a step pass instead of
 # fixing what it measures.
 #
-# The declaration lives here rather than in docs/stack.ini (where [smoke-budget]
-# sits) because only this suite reads it: stack.ini is what the KIT SCRIPTS
+# The declaration lives here rather than in docs/stack.ini (where the tier
+# selectors sit) because only this suite reads it: stack.ini is what the KIT SCRIPTS
 # parse, and tests/ is not shipped downstream.
 
 EnvGate = collections.namedtuple("EnvGate", "name required probe cost remedy")

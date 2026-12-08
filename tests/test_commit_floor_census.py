@@ -13,7 +13,7 @@ is exactly one of:
     kit states it, or, where no text states it, the reason read from the step.
 
 A new step in none of them, a name in two, or a listed name that is not a step
-fails here, in the smoke tier, at the commit that registered it. In process:
+fails here, in the full tier. In process:
 the hook is read as text and `steps()` is called, nothing is spawned.
 
 Implements: TC-019

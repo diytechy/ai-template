@@ -17,7 +17,10 @@ other input rules in `tests/test_assumption_rules.py`.
 Implements: TC-276
 """
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 WRITER = load_script("record_observation")
 REJUDGE = load_script("rejudge")

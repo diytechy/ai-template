@@ -9,8 +9,8 @@ are what make two lanes' reservations disjoint. Under the floor-briefing
 procedure two lanes cut from different trunk commits each drew "the next
 number" from their own base and collided; there was no verb to separate them.
 
-Real git, worktrees and merges per case, so this module is registered slow
-(`tests/conftest.py` SLOW_MODULES); its in-process pin is test_id_carrier.py.
+Real git, worktrees and merges per case, so this module runs in the full
+tier; its in-process pin is test_id_carrier.py.
 """
 
 import subprocess

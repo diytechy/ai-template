@@ -47,7 +47,10 @@ leaves both cycle tests passing.
 import ast
 import pathlib
 
+import pytest
 from conftest import SCRIPTS
+
+pytestmark = pytest.mark.smoke
 
 # --- the declared layering -------------------------------------------------
 #

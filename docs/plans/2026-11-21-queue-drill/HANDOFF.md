@@ -1865,10 +1865,10 @@ stops and asks.
   commit. Take the act without the child (less than listed, nothing more);
   its flip stays owed under that verdict until the parent is accepted.
   WI-1059 fixes the derivation.
-- **The smoke tier's membership budget** (`docs/stack.ini` `[smoke-budget]`
-  `max-tests`) fails the smoke tier when in-process tests outgrow it.
-  Re-stamp it with the reason and about 4% headroom over the measured
-  count, never at current+1 (`ff5b15e4a`).
+- **The smoke tier has no membership budget** since WI-1113: a test runs
+  in the smoke tier only when its module carries the `smoke` mark (the
+  rule is stated beside the marker in `pytest.ini`), an unmarked test
+  runs in the full tier, and there is no ceiling to re-stamp.
 - **A builder's worktree can show reds that trunk does not.** WI-1056's
   builder met 45 failures in five intake and snapshot modules, on its
   branch and with its changes stashed alike. The same modules passed on

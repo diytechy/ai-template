@@ -5,7 +5,7 @@ filing each critique beside the plan, and the pass record at the cap.
 judged, and from a later commit writes the pass record; `critique --plan`
 renders the critic's brief over the committed plan and its coverage report.
 Each refusal exits 2 and writes nothing. They spawn git and the coverage
-gate, so this module is in `tests/conftest.py`'s `SLOW_MODULES`; the
+gate, so this module runs in the full tier; the
 in-process pin is `test_plan_pass.py`.
 """
 

@@ -15,7 +15,10 @@ Implements: TC-213
 
 import copy
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 FRAME_RULES = load_script("frame_rules")
 import kitlib.spine as SPINE  # noqa: E402  (after the load above puts scripts/ on the path)

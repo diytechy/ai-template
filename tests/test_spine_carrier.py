@@ -20,6 +20,8 @@ import tomllib
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 sc = load_script("spine_carrier")
 
 SR = "SR-ID"

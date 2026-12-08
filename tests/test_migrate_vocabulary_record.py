@@ -11,8 +11,8 @@ the operator's refined (c)).
 Every record judged here is written by the kit's own routes: the snapshot
 writer's seed and acts (`baseline_snapshot.copy_live`, which the snapshot
 command runs) and the migrator's own run over an earlier kit's record. Each
-case builds a real git repository, so the module is slow-tiered
-(`conftest.SLOW_MODULES`); the in-process cases are in
+case builds a real git repository, so the module runs in the full tier;
+the in-process cases are in
 `test_migrate_vocabulary.py`.
 
 Implements: TC-427

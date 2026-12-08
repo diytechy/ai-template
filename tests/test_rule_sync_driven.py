@@ -4,9 +4,8 @@ on a bootstrapped scaffold.
 Split out of `test_rule_sync.py` so the rest of that module, the identity and
 value pins over the kit's one policy home, stays in the per-commit smoke tier.
 This case takes the `scaffold` fixture (a real `bootstrap.py` subprocess) and
-runs `trace.py` as a subprocess to prove the loop side is method-blind, so it is
-registered in `tests/conftest.py`'s `SLOW_MODULES` and runs at slice/phase close
-and in CI.
+runs `trace.py` as a subprocess to prove the loop side is method-blind, so it
+carries no smoke mark and runs in the full tier.
 """
 
 from conftest import load_script, make_minimal_project, run_py

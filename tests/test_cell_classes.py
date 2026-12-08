@@ -7,8 +7,8 @@ trees. A traced cell is a pointer at another row: moving it reports no drift
 from the recorded copy. An accepted cell is a statement the row makes: moving
 it is drift owed a re-acceptance.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: its fixture builds and
-commits a real git repository, which the per-commit tier does not run.
+Unmarked, so in the full tier: its fixture builds and commits a real git
+repository, which the smoke tier does not run.
 
 Implements: TC-222
 """

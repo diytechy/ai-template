@@ -1903,8 +1903,8 @@ def test_a_resume_that_cannot_read_its_evidence_still_draws_the_parked_round(
     # another BUILD — the C2 contract inverted.
     #
     # IN-PROCESS, and that is the point. The end-to-end test that caught this
-    # lives in `test_agent_loop_review`, which `conftest.SLOW_MODULES` drops
-    # from the smoke tier — so the inversion kept failing on the branch for five
+    # lives in `test_agent_loop_review`, which runs outside
+    # the smoke tier — so the inversion kept failing on the branch for five
     # commits under passing commit checks. The guard belongs where the checks run.
     al = _al()
     root = rounds_repo(tmp_path)

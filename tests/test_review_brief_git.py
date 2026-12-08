@@ -1,13 +1,13 @@
 """review_brief.py's command line on a real git repository (WI-852).
 
 The in-process render, refusal and filing cases are in test_review_brief.py,
-in the per-commit smoke tier as this script family's in-process pin. These
+this script family's in-process pin; both modules run in the full tier. These
 cases build a real temporary git repository and drive `main` through
 `lane_commits`, with nothing monkeypatched: a root not on a branch, a revision
 that is not a commit and a base that is not an ancestor each refuse with
 exit 2 and no output file, and a review render and a filing each exit 0 and
-write only their requested file. They spawn git, so this module is registered
-in `tests/conftest.py`'s `SLOW_MODULES`.
+write only their requested file. They spawn git, so this module runs in the
+full tier.
 
 A review renders only over a commit whose commit checks are recorded as passed for
 the round's named tests (WI-957, TC-371): the fixture's reviewed commits carry

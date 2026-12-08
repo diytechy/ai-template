@@ -11,6 +11,8 @@ in-process pin in the smoke tier.
 import pytest
 from kitlib import spine as kspine
 
+pytestmark = pytest.mark.smoke
+
 TEST_A = "tests/test_a.py"
 TEST_B = "tests/test_b.py"
 

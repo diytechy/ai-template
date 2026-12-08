@@ -12,7 +12,10 @@ Implements: TC-123
 
 import re
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 gen = load_script("gen_open_items")
 pending = load_script("pending")

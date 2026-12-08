@@ -33,6 +33,8 @@ import pytest
 
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 adapters = load_script("session_adapters")
 service = load_script("session_service")
 session = load_script("agent_session")

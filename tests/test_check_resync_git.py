@@ -3,8 +3,8 @@
 
 Split verbatim out of `test_check_resync.py` (WI-1039): each case here builds
 a small git repository whose stub `bootstrap.py` carries the inventory, and
-the last two drive the check's command line as a subprocess, so the module is
-in `tests/conftest.py` `SLOW_MODULES` and runs at slice/phase close and in CI.
+the last two drive the check's command line as a subprocess, so the module
+carries no smoke mark and runs in the full tier.
 Its in-process pin is `test_check_resync.py` (the pure verdict and the anchor
 grammar, with no git), whose repository builder this module imports.
 """

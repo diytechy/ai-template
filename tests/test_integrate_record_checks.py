@@ -17,8 +17,8 @@ seam reads the record too: a tip carrying only a `commit` record is not
 merge-ready, and the refusal names both checks. The review render reads it as
 its gate (WI-957): it renders over what `record-checks` writes, deriving the same set.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES` with its station
-siblings: real repositories and lane worktrees.
+Unmarked, so in the full tier with its station siblings: real repositories
+and lane worktrees.
 
 Implements: TC-132
 """

@@ -10,7 +10,7 @@ template arrives as an inert blank form, and a project that declares no frame
 hears nothing from the registry at all. The pure rules are pinned on
 in-memory rows in `tests/test_assumption_rules.py`.
 
-Registered in `tests/conftest.py`'s `SLOW_MODULES`: every case bootstraps a
+Unmarked, so in the full tier: every case bootstraps a
 scaffold and runs the checker as a subprocess.
 
 Implements: TC-217

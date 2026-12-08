@@ -36,7 +36,7 @@ ENTRY = "ANTHROPIC-ROUTE@" + TOK
 
 
 # Every retained launch here prepares with a resolvable runner (WI-846).
-pytestmark = pytest.mark.usefixtures("retained_runners")
+pytestmark = [pytest.mark.usefixtures("retained_runners"), pytest.mark.smoke]
 
 
 @pytest.fixture(autouse=True)

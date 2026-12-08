@@ -25,7 +25,7 @@ plant_id_carrier`), so these cases judge the landing, not the reserve verb.
 
 Three cases characterize what held before the landing check was built, each
 naming the wrong implementation it would catch. Real git and the merge slot per case, so this
-module is registered slow (`tests/conftest.py` SLOW_MODULES); its in-process
+module runs in the full tier; its in-process
 pins are test_id_carrier.py's landing and fold-lag cases.
 """
 

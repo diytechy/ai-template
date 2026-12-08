@@ -30,8 +30,8 @@ before you edit and again before you commit.
 | File | Hard cap | Baseline | Stamped | Latest change |
 |---|---|---|---|---|
 | `project-trajectory/AGENTS.template.md` | **10,000** (≥2k under Gemini's ~12k cap) | 9,964 | 2026-11-16 | -35: the vocabulary migration's close (stage, checks, pass and fail), re-stamped to the measured size |
-| `CLAUDE.md` | **8,500** | 7,773 | 2026-12-06 | -279: WI-1111, the self-test paragraph names the iterate commit checks and the landing run |
-| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,655 | 2026-12-06 | Restamps the CLAUDE.md and PROCESS_OPTIONS.md rows |
+| `CLAUDE.md` | **8,500** | 7,759 | 2026-12-07 | -14: WI-1113, the self-test paragraph names the opt-in smoke marks |
+| `project-trajectory/skills/byte-budget-guard/SKILL.md` | **5,000** | 4,607 | 2026-12-07 | Restamps the CLAUDE.md row |
 
 **`AGENTS.template.md` has less than 1% free**; `CLAUDE.md` about 6% and this skill
 about 10%. The DOC gives — a cap is load-bearing (AGENTS reserves ≥2k for the adopter's own

@@ -48,18 +48,3 @@ def test_agent_session_reaches_the_shared_helpers():
     assert agent_session._win32 is winjob.win32
     assert agent_session._JobAccounting is winjob.JobAccounting
     assert agent_session._job_active_processes is winjob.job_active_processes
-
-
-def test_the_cpu_reader_sums_user_and_kernel_time(monkeypatch):
-    """Implements: TC-374"""
-    from kitlib import winjob
-
-    class FakeKernel32:
-        def QueryInformationJobObject(self, job, cls, info, size, returned):
-            struct = info._obj
-            struct.TotalUserTime = 12_500_000  # 1.25 s in 100 ns units
-            struct.TotalKernelTime = 2_500_000  # 0.25 s
-            return 1
-
-    monkeypatch.setattr(winjob, "win32", lambda: (FakeKernel32(), None))
-    assert winjob.job_cpu_seconds(object()) == 1.5

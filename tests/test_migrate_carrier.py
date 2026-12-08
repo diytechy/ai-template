@@ -16,6 +16,8 @@ import tomllib
 import pytest
 from conftest import ROOT, SCRIPTS, load_script, pin_autocrlf
 
+pytestmark = pytest.mark.smoke
+
 mc = load_script("migrate_carrier")
 
 HEADER = ["SR-ID", "Title", "Requirement", "SN-Refs", "Phase", "Permutations"]

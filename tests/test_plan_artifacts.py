@@ -13,7 +13,10 @@ Implements: TC-074
 
 import csv
 
+import pytest
 from conftest import SCRIPTS, load_script, run_py
+
+pytestmark = pytest.mark.smoke
 
 pa = load_script("plan_artifacts")
 TRACE = load_script("trace")

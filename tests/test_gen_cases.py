@@ -9,7 +9,10 @@ import itertools
 import re
 import tomllib
 
+import pytest
 from conftest import KIT, SCRIPTS, load_script, run_py
+
+pytestmark = pytest.mark.smoke
 
 gen_cases = load_script("gen_cases")
 

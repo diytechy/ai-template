@@ -10,7 +10,10 @@ In-process: a planted kit and destination under tmp_path, no scaffold run, no
 subprocess, no git.
 """
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 COMPANION = "references/extra.md"
 

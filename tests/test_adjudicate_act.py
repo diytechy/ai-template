@@ -11,15 +11,16 @@ and never returns a partial brief.
 Each fixture is a real git repository: the derivation reads the verdict, its
 binding, the registries, their recorded copies and the dial at a revision, so
 an in-memory fake would test a reader the module does not have. The cases
-that build one live in `test_adjudicate_act_git.py` (WI-1039), in
-`tests/conftest.py` `SLOW_MODULES`, which imports the builders below; the
-pure cases here are the family's in-process pin in the smoke tier.
+that build one live in `test_adjudicate_act_git.py` (WI-1039), in the full
+tier, which imports the builders below; the pure cases here are the
+family's in-process pin in the smoke tier.
 """
 
 import inspect
 import shlex
 import subprocess
 
+import pytest
 from conftest import (
     SCRIPTS,
     env_gate_skipif,
@@ -36,7 +37,7 @@ baseline_snapshot = load_script("baseline_snapshot")
 from kitlib import sitting as ksitting  # noqa: E402  (scripts/ is on the path)
 from kitlib import verdict as kverdict  # noqa: E402
 
-pytestmark = env_gate_skipif("git")
+pytestmark = [env_gate_skipif("git"), pytest.mark.smoke]
 
 VERDICT = "docs/reviews/wi-301/001-ADJUDICATE-abc1234.md"
 WI = "WI-301"

@@ -3,7 +3,10 @@
 Implements: TC-307
 """
 
+import pytest
 from conftest import load_script
+
+pytestmark = pytest.mark.smoke
 
 trajectory = load_script("check_trajectory")
 

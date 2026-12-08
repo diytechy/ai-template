@@ -116,7 +116,7 @@ def test_pytest_still_runs_when_xdist_is_absent():
             "-p",
             "no:xdist",
             "--collect-only",
-            "tests/test_smoke_budget.py",
+            "tests/test_smoke_tier.py",
         ],
         cwd=str(ROOT),
         capture_output=True,
@@ -329,7 +329,7 @@ def test_a_run_that_is_already_jobbed_gets_its_own_ceiling(tmp_path):
     job_name = "ai-template-pytest-test-{}".format(os.getpid())
     args = [sys.executable, str(probe), str(ROOT), job_name]
     # The named topology is the one measured, so a run started with the
-    # private job mode (the smoke budget step's tier) does not pass it on.
+    # private job mode does not pass it on.
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_CPU_CAP_JOB"}
 
     holder = subprocess.Popen(
@@ -372,8 +372,8 @@ def test_a_run_that_is_already_jobbed_gets_its_own_ceiling(tmp_path):
 
 
 # --- The job mode: named (shared) or private --------------------------------
-# A caller that meters its own job (the smoke-budget step) needs the tier it
-# starts to stay out of the named job, or a concurrent run from another tree
+# A caller that meters its own job needs the test run it starts to stay out
+# of the named job, or a concurrent run from another tree
 # could join that job and land its CPU in the reading. `PYTEST_CPU_CAP_JOB`
 # set to `private` asks for the fallback's construction from the start.
 

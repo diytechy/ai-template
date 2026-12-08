@@ -7,7 +7,7 @@ part B), the endpoint reachability advisory, the OI-67 owner/consumers reshape
 and IF carriage, and the one ruled home for a seam citation — the TC's `Verifies`
 cell joined against interfaces.toml (WI-065). Every test here rides a
 scaffold-driven trace.py subprocess run, the same heavy class as the module it
-came out of, so tests/conftest.py lists it beside test_trace in SLOW_MODULES.
+came out of, so it is unmarked, in the full tier beside test_trace.
 
 What stays in tests/test_trace.py is the SN->SR->LLR->TC spine: the orphan /
 strict gates, the verification-category buckets, the schema-safe extra columns,

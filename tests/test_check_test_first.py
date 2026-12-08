@@ -2,7 +2,7 @@
 tests) — the test-first order, read from history.
 
 Every case drives `check_test_first.py` over a REAL git repository built commit
-by commit, which is why the module is registered in conftest.SLOW_MODULES: the
+by commit, which is why the module carries no smoke mark: the
 order under test exists only in commits, so no in-memory fixture can stand in
 for it. Most cases call the module's functions in-process on those repositories;
 the cases about what the harness reads back (the printed report, the exit code,

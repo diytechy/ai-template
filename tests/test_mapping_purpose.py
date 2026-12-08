@@ -11,7 +11,10 @@ exactly what it exercises. Its pass over the independently enumerated REAL
 DELIVERY UNIVERSE is the standing every-file-maps evidence.
 """
 
+import pytest
 from conftest import ROOT, SCRIPTS, load_script
+
+pytestmark = pytest.mark.smoke
 
 bootstrap = load_script("bootstrap")
 gen_arch_map = load_script("gen_arch_map")

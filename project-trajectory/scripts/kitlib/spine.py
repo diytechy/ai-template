@@ -1447,23 +1447,24 @@ def tier_findings(tcs, tier_of):
     disagrees with the tier their evidence runs in.
 
     WHICH TIER A TEST RUNS IN IS THE HARNESS'S ANSWER, so the rule takes it as
-    `tier_of(path)` -> `"smoke"`, `"slow"`, or None for a path that is no test
+    `tier_of(path)` -> `"smoke"`, `"full"`, or None for a path that is no test
     the harness runs, and gates wherever a project binds it: a harness that
     tiers whole modules binds that table, one that marks single tests binds its
-    marks, and a binding run inside the per-commit tier gates every commit. A
-    `Smoke` case none of whose evidence runs in the smoke tier is an
-    error: its cell claims a per-commit run that does not happen. A `Full` case
-    none of whose evidence is slow is an advisory: either it runs per commit
-    after all, or it names no test the harness runs (a document, a workflow),
-    and the full tier runs everything, so the cell understates where its
-    evidence runs and is never false. A row below acceptance is not judged; its
-    tier is a proposal.
+    marks, and a binding run inside the smoke tier gates every run of that
+    tier. `"full"` is a test that runs only in the full tier, the shipped
+    pytest.ini's unmarked test. A `Smoke` case none of whose evidence runs in
+    the smoke tier is an error: its cell claims a smoke-tier run that does not
+    happen. A `Full` case none of whose evidence runs only in the full tier is
+    an advisory: either it runs in the smoke tier after all, or it names no
+    test the harness runs (a document, a workflow), and the full tier runs
+    everything, so the cell understates where its evidence runs and is never
+    false. A row below acceptance is not judged; its tier is a proposal.
 
     Implements: SR-157, LLR-260
 
     Contract:
       Inputs:  tcs: iterable of TC row mappings; tier_of: callable(path) ->
-               "smoke" | "slow" | None
+               "smoke" | "full" | None
       Outputs: (list[str], list[str]) — error and advisory lines, each naming
                the case and its evidence paths
     """
@@ -1479,9 +1480,9 @@ def tier_findings(tcs, tier_of):
                 "{}: tier Smoke, but none of its evidence runs in the smoke tier "
                 "({})".format(r.get("TC-ID"), ", ".join(paths) or "no evidence")
             )
-        elif tier == "Full" and "slow" not in tiers:
+        elif tier == "Full" and "full" not in tiers:
             advisories.append(
-                "{}: tier Full, but none of its evidence is slow ({})".format(
+                "{}: tier Full, but none of its evidence is full-only ({})".format(
                     r.get("TC-ID"), ", ".join(paths) or "no evidence"
                 )
             )

@@ -28,6 +28,8 @@ import pytest
 
 from conftest import ROOT, SCRIPTS, hooked_checkout, load_script
 
+pytestmark = pytest.mark.smoke
+
 RECORDED = Path(__file__).parent / "fixtures" / "coordinator_guard"
 REAL_COMPACTION = RECORDED / "compaction-manual-2.1.289.jsonl"
 

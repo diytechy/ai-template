@@ -18,6 +18,8 @@ import tomllib
 import pytest
 from conftest import load_script
 
+pytestmark = pytest.mark.smoke
+
 consolidate = load_script("consolidate")
 wi_convert = load_script("wi_convert")
 
