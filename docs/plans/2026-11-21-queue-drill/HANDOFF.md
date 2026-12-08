@@ -40,6 +40,23 @@ an Opus planner (agy usage near its limit).
 
 ## 0. Resume here (2026-12-08, the sixteenth session's close)
 
+**The seventeenth session (2026-12-08, in progress).** The operator pushed
+through `ac1eed74a`. **Routes ruled at resume (operator, 2026-12-08):**
+"agy is signed in, but prose should run on hydrogen high, and adjudication
+should run on an independent opus session." So prose reviews and a scope
+critique's second critic run on `agy --model gemini-4-hydrogen-high` (the
+§6 bundle recipe, `--mode plan`); sittings run on a fresh Claude Opus
+session that wrote none of the rows, not agy Neon high; planning stays an
+Opus planner sub-agent; code reviews stay Sol. WI-1130 critiqued
+(`3ffdf3f22`: Sol one S4 finding, answered by settling the spec's open
+values from the code with `planmode = "none"` kept; Hydrogen high
+APPROVE); building in `D:/ai-template-wt-wi1130` (brief
+`D:/rt1130/brief-1130.md`). F-9 (WI-1029) planning in
+`D:/ai-template-wt-wi1029` by an Opus planner (brief
+`D:/rt1029/plan-brief.md`; ranges LLR 635 to 644, TC 755 to 766, IF 337 to
+340). Check both worktrees' `git status` and `ListAgents` before
+re-launching either.
+
 **State at the close.** Trunk `refactor_again` is clean at this hand-off's
 commit; **no drill worktree is open**; no builder, planner or sitting is
 running (check `ListAgents` first all the same). The remote is still at
@@ -1674,6 +1691,11 @@ Run the commands from the repository root with
 
 ## 6. Reviewers
 
+- **From 2026-12-08 (operator): prose on Hydrogen high, sittings on an
+  independent Opus session.** Where this section says Neon low for prose,
+  run `--model gemini-4-hydrogen-high` with the same bundle and command;
+  where it says Neon high for a sitting, launch a fresh Claude Opus session
+  that wrote none of the rows, handed only the composed adjudication brief.
 - **Sol (code, and prose alongside Neon low):** from `<scratch>`, not the repo:
   `codex exec -c model_reasoning_effort=low --model gpt-6.1-sol --skip-git-repo-check -o <scratch>/sol-NNNN.md - < <scratch>/rev-NNNN.txt`.
   Several Sol runs may go at once.
