@@ -183,8 +183,10 @@ at any tier (the route selection reads the named entry before the tier, and
 TC-753 drives a named medium route accepted); fixed, the clause now reads
 "or, when the run names none, when no enabled route is at the strong tier
 or above", as SR-253's criteria say. Hydrogen one NIT: the build record's
-section 3 cited section 9 for two items section 10 holds; fixed. Round 2,
-narrow, over the fix: below.
+section 3 cited section 9 for two items section 10 holds; fixed
+(`0e036d0ad`). Round 2, narrow, over `e83fd76d6..0e036d0ad`: Sol APPROVE,
+Hydrogen APPROVE (it checked the new clause against SR-253's criteria,
+TC-753 and the route selection).
 
 ## Context
 

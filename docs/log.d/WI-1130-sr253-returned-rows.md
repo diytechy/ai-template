@@ -41,6 +41,10 @@ breakage runs and the dry run.
   `same 0 differs 0` (none changed); the dry run with every chain row flipped
   and the act's copy written: exit 0, no finding.
 <!-- fig: derived="the build record's section 9 (docs/plans/WI-1130/record.md) carries each figure's command and revision" -->
+- **Review:** round 1, Sol (whole diff) one MINOR (LLR-633's tier refusal
+  applies only when the run names no entry), Gemini Hydrogen high (prose)
+  one NIT (the record's section references); both fixed `0e036d0ad`. Round
+  2, narrow: both APPROVE.
 - Deferred open items: none — the spec's Context settled both open values,
   and the two findings (an unresolved import alone keeps the suggestion
   section; three code texts still name the old set) are candidates for later
