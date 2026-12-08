@@ -5216,7 +5216,7 @@ method = "Read the selector mode from profiles declaring an unrecognised mode, t
 tier = "Smoke"
 expected = "Satisfies SR-252 through LLR-612: the unrecognised mode and the reference mode over the other runner refuse before running; the automatic mode reads no selector for the other runner and for the file-mode map; the change of records alone runs the lints alone; each behaviour change prints that no change selector applies and runs the lints, the smoke tier and then the canary set, the canary command where declared and else the list's entries through the test command; the absent smoke tier, the absent test command and the empty one each refuse before anything runs."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_check_iterate.py::test_a_stack_with_no_selector_and_no_smoke_tier_refuses_before_running; tests/test_check_iterate.py::test_a_stack_with_no_selector_hands_the_canary_list_to_its_test_command; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_lints_alone_on_a_change_of_records; tests/test_check_iterate.py::test_an_unusable_iterate_declaration_refuses_before_running; tests/test_check_iterate.py::test_auto_reads_a_non_pytest_runner_as_a_stack_with_no_selector"
 
@@ -5227,7 +5227,7 @@ method = "Run the commit checks in a real repository over canary lists at their 
 tier = "Smoke"
 expected = "Satisfies SR-252 through LLR-613: the list at its cap passes and the class method and the collected parametrized case are real tests, while both uncollected cases are refused, each named; every other list and both caps refuse, naming the list or the cap and the cause, before any lint runs, the change of records alone included; the undeclared profile reads the shipped list path and a cap of twenty; this repository's list is non-empty, within its declared cap, and every entry is a test the test runner collects; the stack with no selector and a canary command passes without a list."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_check_iterate.py::test_a_canary_entry_naming_no_test_refuses; tests/test_check_iterate.py::test_a_canary_list_at_its_cap_passes_and_one_over_refuses; tests/test_check_iterate.py::test_a_canary_list_with_a_duplicate_refuses; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command; tests/test_check_iterate.py::test_an_absent_iterate_section_reads_the_shipped_defaults; tests/test_check_iterate.py::test_an_absent_or_empty_canary_list_refuses_even_a_change_of_records; tests/test_check_iterate.py::test_an_unusable_iterate_declaration_refuses_before_running; tests/test_check_iterate.py::test_the_template_and_this_repo_declare_the_iterate_suite; tests/test_check_iterate.py::test_this_repos_canary_set_is_capped_and_every_node_it_lists_is_a_real_test; tests/test_check_iterate.py::test_a_canary_entry_names_a_class_method_and_a_real_parametrized_case"
 
@@ -5238,7 +5238,7 @@ method = "Read the landing setting, and run the landing step, over a declared su
 tier = "Smoke"
 expected = "Satisfies SR-252 through LLR-614: the declared suite reads its name and shell line; each unusable state refuses before the suite runs, naming the file, the section, the key and the cause; the absent policy file, table and key read as absent, the landing step refuses naming the key to declare, the merge slot's refresh runs the full gate, and the hook reports nothing."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_landing_checks.py::test_a_declared_landing_suite_reads_its_name_and_line; tests/test_landing_checks.py::test_an_absent_landing_key_refuses_the_step_and_keeps_the_merge_slot_gate; tests/test_landing_checks.py::test_an_undeclared_or_empty_landing_suite_refuses_before_running; tests/test_landing_checks.py::test_an_unusable_landing_value_refuses_before_running_anything"
 
@@ -5260,7 +5260,7 @@ method = "Read the landing record through the shared reader when absent, not tex
 tier = "Full"
 expected = "Satisfies SR-252 through LLR-616: the shared reader refuses each record, naming the record and its cause, absent, unreadable, malformed, each wrong-typed field named, or not green; the verification mode exits nonzero, naming the cause, for the absent record and for the record whose tree moved after the landing run, and the green record holds for its tree, staged or named, the mode printing its trailer line; the refresh runs the landing step at the slot's tier and records its pass; the pinned stage reaches the gate, the unpinned refresh passes none, and the line that cannot take the pin refuses the refresh, naming it; the merge commit carries the trailer line, and the slot merges nothing when the record is gone, naming why; the lane never refreshed is refreshed in the slot, its landing suite run and its record verified, and merges with the trailer line, while the failing suite's lane and the lane whose record was lost after the slot's refresh merge nothing, naming why; the adjudication lane's refresh runs no checks, and it merges with no landing record and no trailer line."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_integrate_station.py::test_a_declared_landing_suite_runs_at_the_refresh_and_its_trailer_rides_the_merge; tests/test_integrate_station.py::test_the_slot_merges_nothing_when_the_landing_record_no_longer_holds; tests/test_landing_checks.py::test_a_record_for_another_tree_is_refused_after_the_tree_moves; tests/test_landing_checks.py::test_the_shared_reader_refuses_a_corrupt_or_red_record; tests/test_landing_checks.py::test_the_shared_reader_refuses_an_absent_record_in_every_route; tests/test_integrate_station.py::test_the_refresh_carries_the_checks_stage_pin_into_the_declared_landing_suite; tests/test_integrate_station.py::test_an_adjudication_lane_declaring_a_landing_suite_merges_with_no_landing_record; tests/test_integrate_station.py::test_an_unrefreshed_lane_is_refreshed_in_the_slot_and_its_record_verified_before_the_merge; tests/test_landing_checks.py::test_the_shared_reader_refuses_a_field_of_the_wrong_type"
 
@@ -5271,7 +5271,7 @@ method = "On a squash landing staged in a real repository, run the landing step 
 tier = "Smoke"
 expected = "Satisfies SR-252 through LLR-617: the test outside appends one entry naming the work item, the suite, the failing and escaped test, the changed path, the selected test file, no widening reason and the canary node, which survives the reset; the later green record points at the same log, every run prints the running count and the listing names the escape; the selected, canary and smoke-collected failures and the unnamed failure append nothing; the selected failure the widened smoke tier does not collect is an escape carrying the widening reason and no selected file."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_landing_checks.py::test_a_red_test_inside_the_selection_or_the_canary_set_is_no_escape; tests/test_landing_checks.py::test_a_red_test_outside_the_selection_is_an_escape_that_survives_the_reset; tests/test_landing_checks.py::test_over_a_widened_change_only_the_tests_the_widened_run_ran_are_inside"
 
@@ -5282,7 +5282,7 @@ method = "Read the shipped commit hook's landing report line, then run the hook 
 tier = "Smoke"
 expected = "Satisfies SR-252 through LLR-618: the hook runs the report without changing its exit; during the squash and during the merge on the declared trunk, the missing and other-tree records each print a warning naming the cause and the landing step and the report exits zero, and the matching record prints nothing; the finished commit, the other branch and the absent setting print nothing."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_landing_checks.py::test_the_hook_is_silent_off_a_landing_commit_or_without_the_setting; tests/test_landing_checks.py::test_the_hook_reports_a_landing_commit_without_a_valid_record; tests/test_landing_checks.py::test_the_shipped_hook_runs_the_report_and_keeps_its_exit; tests/test_landing_checks.py::test_the_hook_reports_a_merge_on_the_declared_trunk_without_a_valid_record"
 
@@ -5293,6 +5293,6 @@ method = "Scaffold a new project for the reference stack and read its commit sui
 tier = "Full"
 expected = "Satisfies SR-252 through LLR-619: the reference scaffold names the commit checks as its commit suite and registers the canary marker, its commit checks plan over its starter list without a refusal, and its one test marked as a canary passes; the scaffold with no selector holds neither the starter list nor the starter test, declares no selector and keeps the smoke suite as its commit suite."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_profile.py::test_a_python_scaffold_ships_the_iterate_checks_with_a_starter_canary_set; tests/test_profile.py::test_node_scaffold_gates_python_artifacts_and_appends_checklist"

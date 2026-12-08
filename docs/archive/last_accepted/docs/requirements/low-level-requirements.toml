@@ -3452,7 +3452,7 @@ title = "A stack with no change selector runs its declared smoke tier and canary
 detail = "The commit checks read whether the stack has a change selector from the toolchain profile's selector mode: the explicit reference mode or none, or, under the automatic mode, a selector unless the architecture map is in its file mode or the declared test command does not run the reference test runner. An unrecognised mode, or the explicit reference mode with a test command that does not run that runner, refuses before anything runs. With no selector, a change of records alone runs the declared lints alone, and any other change prints that no change selector applies and runs the lints, the declared smoke tier, the declared test command with the smoke tier's selector, and then the canary set, the declared stack-native canary command or else the canary list's entries handed to the test command. An absent or empty test command, or an absent smoke tier, refuses before anything runs."
 rationale = "The selection reads Python imports and script loads, so it serves the reference stack only; every other stack still runs the smoke tier and the canary set it declares, in its own commands, so no commit check passes on a test run that ran nothing."
 test_refs = "TC-728"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-022"]
 
@@ -3462,7 +3462,7 @@ title = "The canary list is capped and checked before any lint or test runs"
 detail = "The canary configuration reads the list's path and its inclusive cap from the toolchain profile, the shipped list path and twenty when undeclared, and refuses a cap that is not a positive whole number before anything runs. Every run of the commit checks reads the list before any lint or test starts, a change of records alone included, and refuses, naming the list and the cause, a list that is absent or holds no entry, an entry listed twice, more entries than the cap, or an entry naming a test file that does not exist or, with a change selector, an entry that is not a test node, names a test its file does not define, or names a parametrized case, its parameters included, that the test runner does not collect from its file; a list at its cap passes. With no change selector and a declared stack-native canary command, the list is not read."
 rationale = "A capped floor that every behaviour commit runs is only a floor while it stays small and real: a cap stops it growing back into the suite, and a list that is absent, empty or names a test that is gone would let a commit pass without its floor. Checking the list on every run, a change of records alone included, catches it at the commit that broke it."
 test_refs = "TC-729"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-022", "IF-329"]
 
@@ -3472,7 +3472,7 @@ title = "The landing setting names a declared suite, refuses an unusable one, an
 detail = "The landing setting is read from the policy file's required-checks table and its suite's shell line from the toolchain profile's check-suites table. A policy file that does not parse, a required-checks entry that is not a table, a landing value that is not a non-blank text, or a toolchain profile that is absent, does not parse, or lacks the check-suites section, the suite's key or a non-empty line, refuses before any suite runs, naming the file, the section, the key and the cause. An absent policy file, table or landing key leaves each landing route as it was before the setting existed: the merge slot's refresh runs the full gate, the commit hook reports nothing, and the landing step refuses, naming the key to declare."
 rationale = "What a landing must pass is project policy, so it is declared beside what a commit must pass and read the same fail-closed way; a project whose policy file predates the key keeps its landing unchanged rather than being refused on a re-sync."
 test_refs = "TC-730"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-022", "IF-037"]
 
@@ -3492,7 +3492,7 @@ title = "One shared reader verifies the landing record for the landing step and 
 detail = "One shared reader answers whether a worktree's landing record is a green run on an expected tree, and answers every input with a verdict, an unreadable or malformed record included: it accepts a record that parses, holds every field with its type, exit status zero and the expected tree's identity, and refuses any other, naming the record and the cause, absent, unreadable, malformed, not green, or another tree, which says the tree moved after the run. The landing step's verification mode checks the staged tree, or a named tree, through it and prints the trailer line when the record holds. The merge slot refreshes a branch that is not merge-ready in the slot before merging it. A refresh where the lane declares a landing suite runs the landing step on the refreshed tree at the slot's tier, with the stage the work item pins its checks to when it pins one, and verifies the record it wrote against that tree. Before merging a branch whose lane declares a landing suite, the slot verifies the lane worktree's record against the tip's tree, merges nothing on a refusal, and gives the merge commit the landing commit's trailer line; the one exemption is an adjudication branch, whose refresh runs no checks and which merges with no landing record. So no other branch whose lane declares a landing suite merges without a verified record."
 rationale = "A hand landing and the merge slot clear a tree by the same reading, so neither can land on a record the other would refuse. The slot's gate reads two records, each verified against what it names: the refresh's passed-checks record, which names its commit's own tree and parent and is checked against them, makes a branch merge-ready, and the landing record in the lane's worktree is checked against the tip's tree. The landing trailer a commit carries is never read as a gate: it puts the run's result on the landing commit as a durable record, and a message can be copied onto a tree nobody checked. An adjudication branch's refresh runs no checks, because its change is records no product suite can speak to, so it has no landing run to verify."
 test_refs = "TC-732"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-330", "IF-332"]
 
@@ -3502,7 +3502,7 @@ title = "A failing landing test outside the whole change's selection and the can
 detail = "When the landing suite fails, the landing step reads the failing tests the runner names and computes one selection with the landing tree's own commit-check selector over the work's whole change, from its merge base with the given base to the given tip, with the canary set. A failing test is inside when the selection's run would have run it: its node is in the canary set, or, when the selection does not widen, its file is selected, or, when it widens, the smoke tier collects it, the selected files then not counting; every other failing test is an escape. With one or more escapes the step appends one entry, the work item, the suite, the time, the failing and escaped tests, the changed paths, the selected test files, the widening reason and the canary set, to the one escape log in the repository's shared version-control directory before it reports the refusal; with none, or when the runner names no failing test, it appends nothing. Every landing run prints the log's location and running count, and the listing mode prints the count and each entry."
 rationale = "The selection the landing tree would make for the whole change is the one source of truth an escape is judged against: no record of what each earlier commit ran is kept, so a test an earlier commit's narrower selection skipped but the whole change selects is not counted. The log lives under the shared version-control directory so it survives the reset a refused landing makes and every worktree counts the same entries; an escape tunes the selector or the canary list and never widens the commit checks."
 test_refs = "TC-733"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-331", "IF-315"]
 
@@ -3512,7 +3512,7 @@ title = "The commit hook reports a landing commit whose landing record does not 
 detail = "The commit hook runs the landing step's hook report. During a merge or a squash on the declared trunk, with the landing setting declared, the report checks the staged tree through the shared reader and, when the record does not hold, prints a warning naming the cause and the landing step; the hook's exit is unchanged. It prints nothing when the record holds, off the declared trunk, on a commit that is neither a merge nor a squash, or when the setting is absent."
 rationale = "A hand landing that skipped its landing run is visible at the moment it is committed, while the hook's own floor stays unchanged; the landing step and the merge slot are what refuse. A fast-forward, a plain merge that commits without stopping, a bypassed hook or a hand-written record is outside what the hook can see."
 test_refs = "TC-734"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-330"]
 
@@ -3522,6 +3522,6 @@ title = "A new scaffold of a stack with a change selector ships a starter canary
 detail = "A new scaffold of a stack with a change selector ships a starter canary list its commit checks accept, naming a starter test marked as a canary that passes, registers the canary marker in its shipped test configuration, and names the commit check suite as its commit suite. A new scaffold of a stack with no change selector ships neither the starter list nor the starter test, declares no change selector in its toolchain profile, and keeps the smoke suite as its commit suite."
 rationale = "A new scaffold's commit suite must pass as generated, as every scaffold must, and the commit checks refuse an absent canary list, so a scaffold whose commit suite is the commit checks ships the starter set they read, with the marker its starter test carries registered where its test runner reads markers. For a stack with no change selector the kit has no starter test in the stack's own language, so its scaffold keeps the smoke suite it already passes, and its profile says outright that no change selector applies."
 test_refs = "TC-735"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-014", "IF-022", "IF-037", "IF-329"]

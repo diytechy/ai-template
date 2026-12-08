@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-07 (32179a9ca)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-07 (32179a9ca)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-07 (e9d6f4ce5)._
 _Baseline: `docs/test/test-cases.toml` copied 2026-12-07 (32179a9ca)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 235, dated 2026-12-07; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 236, dated 2026-12-07; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -39,42 +39,6 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Realizes SN-004 and SN-008 at the commit and landing moments. A per-commit run sized to the change keeps the inner loop fast, and its pass claims only that the change works: the unfiltered suite still runs once per landing, on the exact tree that lands, which is where a dependency the selection missed is caught, so no selection ever stands in for the full verdict. A selection that cannot be trusted widens and says why, so a guessed subset never passes silently, while a behaviour file no test names is reported rather than widened on, since widening would add no test that names it. The canary set is capped so it cannot grow back into the suite, an unusable canary list refuses rather than letting a commit pass without its floor, and a stack the selection cannot read falls back to its own smoke tier rather than an empty run. A new scaffold's commit suite must pass as generated, as SR-010 asks of every scaffold, and an absent canary list refuses, so a scaffold whose commit suite is the commit check suite ships the starter canary set that suite reads, while a scaffold of a stack with no change selector, for which the kit has no starter test in the stack's own language, keeps the smoke suite it already passes. A passing landing run is evidence only for the tree it ran on, so the record names that tree and every landing route checks it the same way. The refusal is bounded to the landing step and the merge slot because they are the routes the kit runs a landing through: the commit hoo… [843 more chars — read the registry row]
 
 
-### LLR LLR-612 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-612
-- **SR-Refs**: SR-252
-- **Title**: A stack with no change selector runs its declared smoke tier and canary set, never an empty run
-- **Detail**: The commit checks read whether the stack has a change selector from the toolchain profile's selector mode: the explicit reference mode or none, or, under the automatic mode, a selector unless the architecture map is in its file mode or the declared test command does not run the reference test runner. An unrecognised mode, or the explicit reference mode with a test command that does not run that runner, refuses before anything runs. With no selector, a change of records alone runs the declared lints alone, and any other change prints that no change selector applies and runs the lints, the declared smoke tier, the declared test command with the smoke tier's selector, and then the canary set, the declared stack-native canary command or else the canary list's entries handed to the test command. An absent or empty test command, or an absent smoke tier, refuses before anything runs.
-- **Rationale**: The selection reads Python imports and script loads, so it serves the reference stack only; every other stack still runs the smoke tier and the canary set it declares, in its own commands, so no commit check passes on a test run that ran nothing.
-- **TestRefs**: TC-728
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-022
-
-### LLR LLR-613 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-613
-- **SR-Refs**: SR-252
-- **Title**: The canary list is capped and checked before any lint or test runs
-- **Detail**: The canary configuration reads the list's path and its inclusive cap from the toolchain profile, the shipped list path and twenty when undeclared, and refuses a cap that is not a positive whole number before anything runs. Every run of the commit checks reads the list before any lint or test starts, a change of records alone included, and refuses, naming the list and the cause, a list that is absent or holds no entry, an entry listed twice, more entries than the cap, or an entry naming a test file that does not exist or, with a change selector, an entry that is not a test node, names a test its file does not define, or names a parametrized case, its parameters included, that the test runner does not collect from its file; a list at its cap passes. With no change selector and a declared stack-native canary command, the list is not read.
-- **Rationale**: A capped floor that every behaviour commit runs is only a floor while it stays small and real: a cap stops it growing back into the suite, and a list that is absent, empty or names a test that is gone would let a commit pass without its floor. Checking the list on every run, a change of records alone included, catches it at the commit that broke it.
-- **TestRefs**: TC-729
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-022;IF-329
-
-### LLR LLR-614 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-614
-- **SR-Refs**: SR-252
-- **Title**: The landing setting names a declared suite, refuses an unusable one, and leaves an absent one as it was
-- **Detail**: The landing setting is read from the policy file's required-checks table and its suite's shell line from the toolchain profile's check-suites table. A policy file that does not parse, a required-checks entry that is not a table, a landing value that is not a non-blank text, or a toolchain profile that is absent, does not parse, or lacks the check-suites section, the suite's key or a non-empty line, refuses before any suite runs, naming the file, the section, the key and the cause. An absent policy file, table or landing key leaves each landing route as it was before the setting existed: the merge slot's refresh runs the full gate, the commit hook reports nothing, and the landing step refuses, naming the key to declare.
-- **Rationale**: What a landing must pass is project policy, so it is declared beside what a commit must pass and read the same fail-closed way; a project whose policy file predates the key keeps its landing unchanged rather than being refused on a re-sync.
-- **TestRefs**: TC-730
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-022;IF-037
-
 ### LLR LLR-615 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-615
@@ -86,54 +50,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Constrains**: IF-330;IF-315
-
-### LLR LLR-616 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-616
-- **SR-Refs**: SR-252
-- **Title**: One shared reader verifies the landing record for the landing step and the merge slot
-- **Detail**: One shared reader answers whether a worktree's landing record is a green run on an expected tree, and answers every input with a verdict, an unreadable or malformed record included: it accepts a record that parses, holds every field with its type, exit status zero and the expected tree's identity, and refuses any other, naming the record and the cause, absent, unreadable, malformed, not green, or another tree, which says the tree moved after the run. The landing step's verification mode checks the staged tree, or a named tree, through it and prints the trailer line when the record holds. The merge slot refreshes a branch that is not merge-ready in the slot before merging it. A refresh where the lane declares a landing suite runs the landing step on the refreshed tree at the slot's tier, with the stage the work item pins its checks to when it pins one, and verifies the record it wrote against that tree. Before merging a branch whose lane declares a landing suite, the slot verifies the lane worktree's record against the tip's tree, merges nothing on a refusal, and gives the merge commit the landing commit's trailer line; the one exemption is an adjudication branch, whose refresh runs no checks and which merges with no landing record. So no other branch whose lane declares a landing suite merges without a verified record.
-- **Rationale**: A hand landing and the merge slot clear a tree by the same reading, so neither can land on a record the other would refuse. The slot's gate reads two records, each verified against what it names: the refresh's passed-checks record, which names its commit's own tree and parent and is checked against them, makes a branch merge-ready, and the landing record in the lane's worktree is checked against the tip's tree. The landing trailer a commit carries is never read as a gate: it puts the run's result on the landing commit as a durable record, and a message can be copied onto a tree nobody checked. An adjudication branch's refresh runs no checks, because its change is records no product suite can speak to, so it has no landing run to verify.
-- **TestRefs**: TC-732
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-330;IF-332
-
-### LLR LLR-617 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-617
-- **SR-Refs**: SR-252
-- **Title**: A failing landing test outside the whole change's selection and the canary set is recorded as an escape
-- **Detail**: When the landing suite fails, the landing step reads the failing tests the runner names and computes one selection with the landing tree's own commit-check selector over the work's whole change, from its merge base with the given base to the given tip, with the canary set. A failing test is inside when the selection's run would have run it: its node is in the canary set, or, when the selection does not widen, its file is selected, or, when it widens, the smoke tier collects it, the selected files then not counting; every other failing test is an escape. With one or more escapes the step appends one entry, the work item, the suite, the time, the failing and escaped tests, the changed paths, the selected test files, the widening reason and the canary set, to the one escape log in the repository's shared version-control directory before it reports the refusal; with none, or when the runner names no failing test, it appends nothing. Every landing run prints the log's location and running count, and the listing mode prints the count and each entry.
-- **Rationale**: The selection the landing tree would make for the whole change is the one source of truth an escape is judged against: no record of what each earlier commit ran is kept, so a test an earlier commit's narrower selection skipped but the whole change selects is not counted. The log lives under the shared version-control directory so it survives the reset a refused landing makes and every worktree counts the same entries; an escape tunes the selector or the canary list and never widens the commit checks.
-- **TestRefs**: TC-733
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-331;IF-315
-
-### LLR LLR-618 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-618
-- **SR-Refs**: SR-252
-- **Title**: The commit hook reports a landing commit whose landing record does not hold, and never refuses it
-- **Detail**: The commit hook runs the landing step's hook report. During a merge or a squash on the declared trunk, with the landing setting declared, the report checks the staged tree through the shared reader and, when the record does not hold, prints a warning naming the cause and the landing step; the hook's exit is unchanged. It prints nothing when the record holds, off the declared trunk, on a commit that is neither a merge nor a squash, or when the setting is absent.
-- **Rationale**: A hand landing that skipped its landing run is visible at the moment it is committed, while the hook's own floor stays unchanged; the landing step and the merge slot are what refuse. A fast-forward, a plain merge that commits without stopping, a bypassed hook or a hand-written record is outside what the hook can see.
-- **TestRefs**: TC-734
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-330
-
-### LLR LLR-619 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-619
-- **SR-Refs**: SR-252
-- **Title**: A new scaffold of a stack with a change selector ships a starter canary set, and one with no selector keeps its smoke suite
-- **Detail**: A new scaffold of a stack with a change selector ships a starter canary list its commit checks accept, naming a starter test marked as a canary that passes, registers the canary marker in its shipped test configuration, and names the commit check suite as its commit suite. A new scaffold of a stack with no change selector ships neither the starter list nor the starter test, declares no change selector in its toolchain profile, and keeps the smoke suite as its commit suite.
-- **Rationale**: A new scaffold's commit suite must pass as generated, as every scaffold must, and the commit checks refuse an absent canary list, so a scaffold whose commit suite is the commit checks ships the starter set they read, with the marker its starter test carries registered where its test runner reads markers. For a stack with no change selector the kit has no starter test in the stack's own language, so its scaffold keeps the smoke suite it already passes, and its profile says outright that no change selector applies.
-- **TestRefs**: TC-735
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-014;IF-022;IF-037;IF-329
 
 ### TC TC-727 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
@@ -148,45 +64,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Phase**: 6
 - **Evidence**: tests/test_check_iterate.py::test_a_broadly_named_file_keeps_only_the_readers_of_the_repos_own_copy; tests/test_check_iterate.py::test_a_change_of_records_alone_runs_the_lints_and_no_test; tests/test_check_iterate.py::test_a_change_of_records_and_lint_held_state_runs_no_test; tests/test_check_iterate.py::test_a_changed_line_names_its_definition_and_that_definitions_requirements; tests/test_check_iterate.py::test_a_changed_test_file_selects_itself_and_a_deleted_one_does_not; tests/test_check_iterate.py::test_a_conftest_helper_selects_its_users_and_a_conftest_hook_widens; tests/test_check_iterate.py::test_a_declared_generated_view_runs_no_test_and_a_generated_test_file_does; tests/test_check_iterate.py::test_a_definitions_design_rows_are_followed_before_its_system_requirement; tests/test_check_iterate.py::test_a_failing_lint_fails_the_run; tests/test_check_iterate.py::test_a_handful_runs_serially_and_a_large_run_never_takes_the_whole_machine; tests/test_check_iterate.py::test_a_harness_change_or_wide_widens_to_the_smoke_tier_and_says_why; tests/test_check_iterate.py::test_a_helper_carries_what_it_names_and_conftest_carries_nothing; tests/test_check_iterate.py::test_a_non_python_file_selects_the_tests_that_name_it; tests/test_check_iterate.py::test_a_one_script_change_runs_the_tests_naming_it_and_the_canary_set; tests/test_check_iterate.py::test_a_shared_module_changed_outside_a_definition_keeps_every_test; tests/test_check_iterate.py::test_a_shared_module_is_narrowed_to_its_own… [1816 more chars — read the registry row]
 
-### TC TC-728 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-728
-- **Verifies**: SR-252;LLR-612
-- **Level**: Integration
-- **Method**: Read the selector mode from profiles declaring an unrecognised mode, the explicit reference mode over a test command that does not run the reference runner, and the automatic mode over that command and over an architecture map in its file mode. In a real repository declaring no selector, run the commit checks over a change of records alone, over a behaviour change with a declared smoke tier and a stack-native canary command, over one with a canary list and no canary command, and over a behaviour change with the smoke tier absent, the test command absent, and the test command empty.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-612: the unrecognised mode and the reference mode over the other runner refuse before running; the automatic mode reads no selector for the other runner and for the file-mode map; the change of records alone runs the lints alone; each behaviour change prints that no change selector applies and runs the lints, the smoke tier and then the canary set, the canary command where declared and else the list's entries through the test command; the absent smoke tier, the absent test command and the empty one each refuse before anything runs.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_check_iterate.py::test_a_stack_with_no_selector_and_no_smoke_tier_refuses_before_running; tests/test_check_iterate.py::test_a_stack_with_no_selector_hands_the_canary_list_to_its_test_command; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_lints_alone_on_a_change_of_records; tests/test_check_iterate.py::test_an_unusable_iterate_declaration_refuses_before_running; tests/test_check_iterate.py::test_auto_reads_a_non_pytest_runner_as_a_stack_with_no_selector
-
-### TC TC-729 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-729
-- **Verifies**: SR-252;LLR-613
-- **Level**: Integration
-- **Method**: Run the commit checks in a real repository over canary lists at their cap and one over it, with a duplicate entry, with entries naming a missing test file, a test the file does not define, a missing class and a file with no test node, with a class method and a parametrized case its file collects, with a parametrized case whose parameter the parametrization does not make and one on a test that takes no parameter, absent, empty and holding only a comment under a change of records alone, and over caps of zero and of a word; read a profile with no canary declaration, this repository's own list against its declared cap and the test runner's collection, and a profile declaring no selector and a canary command with no list.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-613: the list at its cap passes and the class method and the collected parametrized case are real tests, while both uncollected cases are refused, each named; every other list and both caps refuse, naming the list or the cap and the cause, before any lint runs, the change of records alone included; the undeclared profile reads the shipped list path and a cap of twenty; this repository's list is non-empty, within its declared cap, and every entry is a test the test runner collects; the stack with no selector and a canary command passes without a list.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_check_iterate.py::test_a_canary_entry_naming_no_test_refuses; tests/test_check_iterate.py::test_a_canary_list_at_its_cap_passes_and_one_over_refuses; tests/test_check_iterate.py::test_a_canary_list_with_a_duplicate_refuses; tests/test_check_iterate.py::test_a_stack_with_no_selector_runs_its_smoke_tier_and_canary_command; tests/test_check_iterate.py::test_an_absent_iterate_section_reads_the_shipped_defaults; tests/test_check_iterate.py::test_an_absent_or_empty_canary_list_refuses_even_a_change_of_records; tests/test_check_iterate.py::test_an_unusable_iterate_declaration_refuses_before_running; tests/test_check_iterate.py::test_the_template_and_this_repo_declare_the_iterate_suite; tests/test_check_iterate.py::test_this_repos_canary_set_is_capped_and_every_node_it_lists_is_a_real_test; tests/test_check_iterate.py::test_a_canary_entry_names_a_class_method_and_a_real_parametrized_case
-
-### TC TC-730 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-730
-- **Verifies**: SR-252;LLR-614
-- **Level**: Integration
-- **Method**: Read the landing setting, and run the landing step, over a declared suite; a policy file that does not parse; a required-checks entry that is not a table; landing values empty, blank and a number; a toolchain profile absent, unparseable, without the check-suites section, without the suite's key and with an empty line; and a policy file, table or key that is absent, reading the merge slot's refresh checks and the commit hook's report over the absent key.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-614: the declared suite reads its name and shell line; each unusable state refuses before the suite runs, naming the file, the section, the key and the cause; the absent policy file, table and key read as absent, the landing step refuses naming the key to declare, the merge slot's refresh runs the full gate, and the hook reports nothing.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_landing_checks.py::test_a_declared_landing_suite_reads_its_name_and_line; tests/test_landing_checks.py::test_an_absent_landing_key_refuses_the_step_and_keeps_the_merge_slot_gate; tests/test_landing_checks.py::test_an_undeclared_or_empty_landing_suite_refuses_before_running; tests/test_landing_checks.py::test_an_unusable_landing_value_refuses_before_running_anything
-
 ### TC TC-731 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-731
@@ -199,57 +76,5 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_landing_checks.py::test_a_green_run_writes_the_record_bound_to_the_staged_tree; tests/test_landing_checks.py::test_a_record_write_cut_short_leaves_no_record; tests/test_landing_checks.py::test_a_red_run_writes_no_record_and_clears_an_earlier_green_one; tests/test_landing_checks.py::test_a_suite_that_moves_the_tree_refuses_and_writes_no_record; tests/test_landing_checks.py::test_an_interrupted_run_leaves_no_record; tests/test_landing_checks.py::test_tracked_changes_the_index_does_not_hold_refuse_before_the_run; tests/test_landing_checks.py::test_the_suite_line_s_tier_is_the_full_tier_unless_the_route_names_one; tests/test_landing_checks.py::test_a_green_run_that_reports_a_skipped_step_refuses_and_writes_no_record; tests/test_landing_checks.py::test_the_full_gate_route_refuses_the_same_skip_lines; tests/test_landing_checks.py::test_a_pinned_stage_reaches_the_suite_and_a_suite_that_cannot_take_it_refuses; tests/test_landing_checks.py::test_the_stage_placeholder_is_the_only_part_of_the_line_that_changes; tests/test_landing_checks.py::test_a_clean_checkout_under_declared_line_endings_runs_and_records; tests/test_landing_checks.py::test_a_file_git_never_converts_is_compared_byte_for_byte; tests/test_landing_checks.py::test_a_legacy_crlf_blob_is_held_to_what_git_checks_out; tests/test_landing_checks.py::test_a_line_ending_only_difference_refuses_before_the_run; tests/test_landing_checks.py::test_a_long_list_of_differing_files_is_cut_to_a_count_with_its_total; tests/test_l… [983 more chars — read the registry row]
-
-### TC TC-732 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-732
-- **Verifies**: SR-252;LLR-616
-- **Level**: Integration
-- **Method**: Read the landing record through the shared reader when absent, not text, cut off mid-value, missing a field, holding in turn each field with a value of the wrong type (a number for each text field, a text and a truth value for the exit status), and red; and through the landing step's verification mode, which reads it through that reader, when absent, when green for the staged tree, when naming a tree before a late edit was staged, and for a named tree. Drive the merge slot over a lane declaring a landing suite whose line names the tier: refresh and merge it at the smoke tier; refresh a lane pinned to a stage through a declared gate line taking the stage, an unpinned one, and a pinned one whose line cannot take it; refuse the merge of a refreshed lane whose record was then removed; merge lanes never refreshed, one with a passing suite, one with a failing suite and one whose record is lost after the slot's own refresh; and merge a never-refreshed adjudication lane declaring a landing suite.
-- **Tier**: Full
-- **Expected**: Satisfies SR-252 through LLR-616: the shared reader refuses each record, naming the record and its cause, absent, unreadable, malformed, each wrong-typed field named, or not green; the verification mode exits nonzero, naming the cause, for the absent record and for the record whose tree moved after the landing run, and the green record holds for its tree, staged or named, the mode printing its trailer line; the refresh runs the landing step at the slot's tier and records its pass; the pinned stage reaches the gate, the unpinned refresh passes none, and the line that cannot take the pin refuses the refresh, naming it; the merge commit carries the trailer line, and the slot merges nothing when the record is gone, naming why; the lane never refreshed is refreshed in the slot, its landing suite run and its record verified, and merges with the trailer line, while the failing suite's lane and the lane whose record was lost after the slot's refresh merge nothing, naming why; the adjudication lane's refresh runs no checks, and it merges with no landing record and no trailer line.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_integrate_station.py::test_a_declared_landing_suite_runs_at_the_refresh_and_its_trailer_rides_the_merge; tests/test_integrate_station.py::test_the_slot_merges_nothing_when_the_landing_record_no_longer_holds; tests/test_landing_checks.py::test_a_record_for_another_tree_is_refused_after_the_tree_moves; tests/test_landing_checks.py::test_the_shared_reader_refuses_a_corrupt_or_red_record; tests/test_landing_checks.py::test_the_shared_reader_refuses_an_absent_record_in_every_route; tests/test_integrate_station.py::test_the_refresh_carries_the_checks_stage_pin_into_the_declared_landing_suite; tests/test_integrate_station.py::test_an_adjudication_lane_declaring_a_landing_suite_merges_with_no_landing_record; tests/test_integrate_station.py::test_an_unrefreshed_lane_is_refreshed_in_the_slot_and_its_record_verified_before_the_merge; tests/test_landing_checks.py::test_the_shared_reader_refuses_a_field_of_the_wrong_type
-
-### TC TC-733 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-733
-- **Verifies**: SR-252;LLR-617
-- **Level**: Integration
-- **Method**: On a squash landing staged in a real repository, run the landing step with a suite failing a test outside the whole change's selection and the canary set, reset the landing, land again green and list the log; then with a suite failing a selected test, one failing a canary test, one naming no failing test, and, over a change that widens the selection, one failing an unchanged test the smoke tier collects and one failing a selected test the smoke tier does not collect.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-617: the test outside appends one entry naming the work item, the suite, the failing and escaped test, the changed path, the selected test file, no widening reason and the canary node, which survives the reset; the later green record points at the same log, every run prints the running count and the listing names the escape; the selected, canary and smoke-collected failures and the unnamed failure append nothing; the selected failure the widened smoke tier does not collect is an escape carrying the widening reason and no selected file.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_landing_checks.py::test_a_red_test_inside_the_selection_or_the_canary_set_is_no_escape; tests/test_landing_checks.py::test_a_red_test_outside_the_selection_is_an_escape_that_survives_the_reset; tests/test_landing_checks.py::test_over_a_widened_change_only_the_tests_the_widened_run_ran_are_inside
-
-### TC TC-734 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-734
-- **Verifies**: SR-252;LLR-618
-- **Level**: Integration
-- **Method**: Read the shipped commit hook's landing report line, then run the hook report on the declared trunk during a squash with no record, with a record for another tree and with a matching green record; on the declared trunk during a merge stopped before its commit, with no record, with a record for another tree and with a matching green record; after the landing commit; on another branch during a merge; and on a trunk whose landing setting is absent.
-- **Tier**: Smoke
-- **Expected**: Satisfies SR-252 through LLR-618: the hook runs the report without changing its exit; during the squash and during the merge on the declared trunk, the missing and other-tree records each print a warning naming the cause and the landing step and the report exits zero, and the matching record prints nothing; the finished commit, the other branch and the absent setting print nothing.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_landing_checks.py::test_the_hook_is_silent_off_a_landing_commit_or_without_the_setting; tests/test_landing_checks.py::test_the_hook_reports_a_landing_commit_without_a_valid_record; tests/test_landing_checks.py::test_the_shipped_hook_runs_the_report_and_keeps_its_exit; tests/test_landing_checks.py::test_the_hook_reports_a_merge_on_the_declared_trunk_without_a_valid_record
-
-### TC TC-735 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-735
-- **Verifies**: SR-252;LLR-619
-- **Level**: Integration
-- **Method**: Scaffold a new project for the reference stack and read its commit suite, its test configuration's markers, the commit checks' plan over its starter list and a run of its tests marked as canaries; scaffold one for a stack with no change selector and read its starter list and test, its toolchain profile's selector and its commit suite.
-- **Tier**: Full
-- **Expected**: Satisfies SR-252 through LLR-619: the reference scaffold names the commit checks as its commit suite and registers the canary marker, its commit checks plan over its starter list without a refusal, and its one test marked as a canary passes; the scaffold with no selector holds neither the starter list nor the starter test, declares no selector and keeps the smoke suite as its commit suite.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_profile.py::test_a_python_scaffold_ships_the_iterate_checks_with_a_starter_canary_set; tests/test_profile.py::test_node_scaffold_gates_python_artifacts_and_appends_checklist
 
 </details>
