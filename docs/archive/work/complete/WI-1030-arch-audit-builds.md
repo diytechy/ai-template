@@ -37,9 +37,11 @@ outside a row).
 software component's dependency matrix reported as advice that changes no
 verdict, naming every endpoint the matrix cannot place, and an on-demand audit
 over a closed set of parts, each running its mechanical instruments into one
-findings bundle and then an independent critique session from the enabled
-route pool, refusing when the pool holds no eligible route, filing through
-intake and writing nothing to the requirement and architecture registries.
+findings bundle, the architecture and perspectives parts then an independent
+critique session from the enabled route pool (the ruled-cover part is
+mechanical only), refusing when the pool holds no eligible route, filing
+through intake and writing nothing to the requirement and architecture
+registries. (Narrowed in review round 1 with SR-253's own text.)
 Its needs are the ones item 12 serves: SN-040 (a repeatable account of why the
 system is divided into its components, which checks A and C and the
 architecture critique supply), SN-041 (a part changed without reworking
