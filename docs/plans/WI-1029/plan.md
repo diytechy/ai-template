@@ -930,3 +930,60 @@ the hats block about 5 KB, and the templates' fixed text and the linked rows
   ends with one left-out line inside the 12,000 characters.
 - **D13. One branch, five commits, then one combined sitting of 16 rows**
   (about 55 to 65 KB), landed after WI-1130.
+
+---
+
+## The coordinator's answers (2026-12-08, the seventeenth session)
+
+Read against the code at `ac1eed74a` and the drill's precedents.
+
+- **D1. Confirmed.** SR-254 is minted for the obligation, as written in 4.1
+  (the coordinator's precedent: SR-252 at WI-1111's D1, SR-253 at F-10's D5).
+  The branch's range gains SR 254 to 254; the spec's `sr_refs` gains it in
+  commit 1.
+- **D2. Neither offered home: a new CMP-008 script.** The kernel allow list
+  admits a module whose consumers span components by design (each entry
+  says so); this derivation's only consumers are CMP-008's brief renderers,
+  so a new kernel module would claim a reason it does not have, and putting
+  it in `kitlib/spine.py` would leave that module about 30 lines under its
+  ratchet for every later row. So the derivation (pure, taking its rows,
+  forms and header declarations as arguments, tested in memory as 5.1
+  says), the gatherer and the renderers go in one new script,
+  `project-trajectory/scripts/component_context.py`, `Component: CMP-008`.
+  The renderers (`agent_brief`, `review_brief`, `plan_runner`) import it
+  within their own component, which is no seam, as the spec's S5 wanted of
+  the kernel. Consequences for the plan: section 1's edges into
+  `contract_home.py` (IF-337), `arch_inputs.py` (IF-316) and
+  `spine_carrier.py` (IF-110) are taken by the new script, and its role line
+  is `Requests: IF-110, IF-316, IF-337` (`agent_brief.py`'s line stays
+  `Requests: IF-109` unless it still imports one of those itself); section
+  2.4's added names move to the new script (the token reader and
+  `context_section` stay in `kitlib/registry.py`, which owns the spec
+  body's shape, D10); section 6's RESYNC entry lists the new script and not
+  `kitlib/spine.py`; the shipped-file inventory and anything that pins the
+  kit's script list take the new file (find them; WI-1030 added scripts the
+  same way). No row text changes: the rows name no code.
+- **D3. Confirmed.** Reached interfaces only, every row on each, every file by
+  header.
+- **D4. Confirmed.**
+- **D5. Confirmed as proposed:** IF-337 (row and body in one commit, or row
+  then body if the hand-over refuses), IF-316's requestors gain CMP-008, and
+  the accepted LLR-581 gains `constrains = ["IF-337"]` with its text
+  unchanged. §5 rule 4 is about status (never flip to `Accepted`); a routed
+  traced cell on an accepted row is an amendment the sitting judges, which
+  is what the design link is. The Deliverable names LLR-581 for the sitting
+  as an amendment (its routed pointer). Not TC-761.
+- **D6. Confirmed.** The `context` command and `kit-builder.md`'s two lines.
+- **D7. Confirmed.** LLR-071 and LLR-313, one phrase each; no other re-cut.
+- **D8. Confirmed.** Intake's block stays (8.3 recorded as found, not filed).
+- **D9. Confirmed.** One line naming what could not be read; the brief renders.
+- **D10. Confirmed.** One `## Context` reader in `kitlib/registry.py`; the
+  adjudication brief delegates with its clip unchanged.
+- **D11. Confirmed.** Module-level imports; the deferred-import window is not
+  re-stamped. If the import-layer test shows a cycle after D2's move, stop and
+  report.
+- **D12. Confirmed.**
+- **D13. Confirmed,** with two changes of route since the plan was written
+  (the operator, 2026-12-08): the prose part of the review goes to Gemini
+  Hydrogen at high effort, not Neon low; and the sitting runs on an
+  independent Claude Opus session, not Neon. The landing follows WI-1130's.
