@@ -607,28 +607,59 @@ def test_a_legacy_crlf_blob_is_held_to_what_git_checks_out(tmp_path, capsys):
     assert not (repo / "suite-ran").exists()
 
 
-def test_a_long_list_of_differing_files_is_cut_to_a_count_with_its_total(
-    tmp_path, capsys
+def _many(tmp_path, monkeypatch, kind, count):
+    """A staged landing with `count` tracked files that each differ from the
+    staged tree (`kind` "differing") or cannot be read ("unreadable"): the
+    repository, the clause a refusal names them under, and their paths in the
+    order a refusal names them."""
+    paths = ["many/f{:02}.txt".format(n) for n in range(count)]
+    repo = _repo(tmp_path, extra={p: "x\n" for p in paths})
+    if kind == "differing":
+        for path in paths:
+            _write(repo, path, "y\n")
+        return repo, DIFFERS, paths
+    _unreadable(monkeypatch, *(os.path.basename(p) for p in paths))
+    return repo, UNREADABLE, paths
+
+
+# The bound on the files a refusal names in full is ten: at ten every file is
+# named and no count follows; past ten the first ten are named, then the count
+# of the rest and the total.
+@pytest.mark.parametrize("kind", ["differing", "unreadable"])
+def test_ten_files_of_a_kind_are_named_in_full_with_no_count(
+    tmp_path, capsys, monkeypatch, kind
 ):
     """Implements: TC-731"""
-    repo = _repo(
-        tmp_path, extra={"many/f{:02}.txt".format(n): "x\n" for n in range(12)}
-    )
-    for n in range(12):
-        _write(repo, "many/f{:02}.txt".format(n), "y\n")
+    repo, clause, paths = _many(tmp_path, monkeypatch, kind, 10)
     assert _land(repo) == 1
     err = capsys.readouterr().err
-    named = ", ".join("many/f{:02}.txt".format(n) for n in range(10))
-    assert "{} ({}, and 2 more, 12 in all)".format(DIFFERS, named) in err
+    assert "{} ({})".format(clause, ", ".join(paths)) in err
+    assert " more, " not in err and " in all" not in err
+    assert not (repo / "suite-ran").exists()
 
 
-def _unreadable(monkeypatch, name, when=None):
-    """Make the comparison's read of the tracked file `name` fail as a denied
-    read does, from the moment `when()` holds (at once when None)."""
+@pytest.mark.parametrize("kind", ["differing", "unreadable"])
+@pytest.mark.parametrize(
+    "count, rest", [(11, "and 1 more, 11 in all"), (12, "and 2 more, 12 in all")]
+)
+def test_past_ten_files_of_a_kind_the_first_ten_are_named_then_the_rest_and_total(
+    tmp_path, capsys, monkeypatch, kind, count, rest
+):
+    """Implements: TC-731"""
+    repo, clause, paths = _many(tmp_path, monkeypatch, kind, count)
+    assert _land(repo) == 1
+    err = capsys.readouterr().err
+    assert "{} ({}, {})".format(clause, ", ".join(paths[:10]), rest) in err
+    assert not (repo / "suite-ran").exists()
+
+
+def _unreadable(monkeypatch, *names, when=None):
+    """Make the comparison's read of each tracked file in `names` fail as a
+    denied read does, from the moment `when()` holds (at once when None)."""
     real = kl._blob_id
 
     def blocked(path, size):
-        if os.path.basename(path) == name and (when is None or when()):
+        if os.path.basename(path) in names and (when is None or when()):
             raise PermissionError(13, "Permission denied", str(path))
         return real(path, size)
 
