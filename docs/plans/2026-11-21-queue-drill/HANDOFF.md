@@ -93,11 +93,16 @@ whole, after the thirty-first to thirty-fifth sittings. **No spine row is
 `Drafted` and none drifts.**
 
 **Next, in order:**
-1. **F-10 (WI-1030)** (`planmode = "single"`, critiqued 2026-11-21, its
-   needs met): agy Neon high planner in `D:/ai-template-wt-wi1030` (§6),
-   then a Claude builder. Read its spec against today's code first: its
-   audit text was corrected for the retired smoke budget (WI-1113's D7),
-   and §3.8 notes check A's `dimensions` half has no input.
+1. **F-10 (WI-1030), building.** Worktree `D:/ai-template-wt-wi1030`,
+   `maint/wi-1030` from `c0bf33e5c` (its audit set corrected to
+   ruled-cover, arch and hats); plan by agy Neon high (20 minutes) with the
+   coordinator's answers D1 to D7 at its end, `3b054eba7`; a Claude builder
+   from `D:/rt1030/brief-1030.md` (check `ListAgents`). The answers' D5
+   mints **SR-253** for its obligations (SR-159 and SR-161 ask for neither
+   value-domain checks nor an on-demand audit), the four new interfaces
+   (IF-333 to IF-336) need contract blocks (§9), and the build ends with a
+   dry run of its flips. Ids: SR 253, LLR 627 to 635, TC 747 to 755, IF 333
+   to 336. Then review (Sol in two halves, Neon low), land, one sitting.
 2. **F-9 (WI-1029)**, the same route.
 3. **WI-1105** waits for the operator's SN-037 choice (F-10 and F-9 do not
    need it).
