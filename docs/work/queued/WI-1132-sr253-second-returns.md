@@ -43,19 +43,24 @@ is the verdict; its Dispositions drafts list the same points).
   scanned module or package; one of those that resolves to no single module
   (none, more than one, or a relative climb past the top) is named with its
   importer as unresolved; any other import (the standard library's, a third
-  party's) is neither an edge nor named. (2) The rendering: TC-748's
-  expectations check the summary row per component, the component-level
-  edges and the cycles (check which the existing tests already drive and add
-  what is missing); keep the row's rendering clause, trimming only a clause
-  no test can drive, and say so.
+  party's) is neither an edge nor named. (2) The rendering: a TC-748
+  expectation checks each rendered element LLR-628 lists: the summary row
+  per component, each component's grid, hubs, clusters and unplaced
+  endpoints, the component-level edges, the cycles and the modules in no
+  component (check which the existing tests already drive and add what is
+  missing); keep the row's rendering clause, trimming only a clause no test
+  can drive, and say so.
 - **TC-748** (accepted by WI-1129, waiting): gains the out-of-tree import
   case (an import naming no scanned module is not named) and the rendering
   expectations above. Its text changes, so it goes to the next sitting again
   as a first acceptance, named there.
-- **TC-753:** for the unreadable enabled-route file, the malformed line,
-  the unknown route and the named entry the pool lacks, its Expected states
-  exit 2, the cause named, and no session launched; the tests assert all
-  three for each (add what is missing).
+- **TC-753:** for every refusal LLR-633 lists (the absent, empty or
+  comment-only file, the unreadable file, the malformed line, the unknown
+  route, the named entry the pool lacks, and a pool holding no route at or
+  above the strong tier when the run names none), its Method drives a part
+  run and its Expected states exit 2, the cause named and no session
+  launched; the tests assert all three for each (add what is missing; the
+  critique added the medium-only pool and the part runs).
 
 Noted by the sitting and not returned (not this row's unless an answer
 reaches them): the module grid's size at the largest components
