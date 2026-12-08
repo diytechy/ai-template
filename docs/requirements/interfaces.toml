@@ -3533,7 +3533,8 @@ data = """
 request: a combined row's scope tokens; a verdict's text; a
 claimed row's front matter, with a kind or without one; the claimed rows'
 front matter; a verdict's text, a kind and that kind's machine keyword; a
-verdict's text, its brief class and its requested kinds; a verdict path; a
+verdict's text, its brief class and its requested kinds; a verdict's text,
+its brief class and its parsed machine lines; a verdict path; a
 verdict path, a brief class, its kinds, an outcome, whether the binding is
 to be created and, optionally, the judged rows' identities and a dispute's
 findings file; a binding's text; a verdict and its binding, as texts or
@@ -3546,8 +3547,11 @@ its row ids by kind and its malformed tokens, read as the adjudication
 route reads them, or its ids for that kind or none, and whether it bounds
 its lane's acts; the merge's refusal of a malformed combined scope, or
 none; that kind's own part of the verdict, or none when that is ambiguous;
-each judged kind's label and fields, or a refusal; the binding's path
-beside the verdict; the binding written, its brief class, kinds and
+each judged kind's label and fields, or a refusal; the refusal of the
+first part whose rows counter is not the number of distinct rows its row
+lines rule on, read as the act reads them, naming the part, both counts
+and, when none is read, the brief's row tag form, or none; the binding's
+path beside the verdict; the binding written, its brief class, kinds and
 outcome, then, when given, its findings file and its identity cell naming
 each judged row's id with its digest, sha256 and 16 lowercase hex digits,
 the entries semicolon-joined, refused as the file system refuses the write,

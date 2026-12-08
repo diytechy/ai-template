@@ -679,7 +679,10 @@ def test_the_live_amendment_mint_is_now_BRIEFED_not_held(tmp_path):
     repo = _amendment_repo(tmp_path)
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "seed")
-    proc, prompts = _session(tmp_path, repo, "WI-301", "VERDICT: MEANING rows=1")
+    verdict = "- [MEANING] SR-001 Requirement -> add -> refuse floats -> moved\n"
+    proc, prompts = _session(
+        tmp_path, repo, "WI-301", verdict + "VERDICT: MEANING rows=1"
+    )
     assert proc.returncode == agent_loop.EXIT_DONE, proc.stdout + proc.stderr
     # The judge received the amendment brief, with the snapshot as its anchor
     # and the before/after the model computed — not the generic worker prompt.
@@ -1776,7 +1779,11 @@ def test_the_first_acceptance_brief_is_ROUTED_and_demands_its_own_verdict(tmp_pa
     verdict = tmp_path / "v.md"
     verdict.write_text("OUTCOME: MEANING rows=1\n", encoding="utf-8")
     assert "not one of ACCEPT|RETURN" in ab.verdict_refusal("first-acceptance", verdict)
-    verdict.write_text("OUTCOME: ACCEPT rows=2\n", encoding="utf-8")
+    verdict.write_text(
+        "- [ACCEPT] SR-001 -> a -> b -> ready\n- [ACCEPT] TC-001 -> a -> b -> ready\n"
+        "OUTCOME: ACCEPT rows=2\n",
+        encoding="utf-8",
+    )
     assert ab.verdict_refusal("first-acceptance", verdict) is None
 
 
@@ -1808,7 +1815,13 @@ def test_an_adjudication_row_declaring_no_brief_still_builds(tmp_path):
     [
         ("disposition", "OUTCOME: PARTIAL successors=1"),
         ("evidence-gap", "OUTCOME: DRAFTED cases=2 drafts=1"),
-        ("amendment", "VERDICT: MEANING rows=3"),
+        (
+            "amendment",
+            "- [MEANING] SR-1 Requirement -> a -> b -> moved\n"
+            "- [CLARITY] SR-2 Requirement -> a -> a -> same\n"
+            "- [MEANING+BLESS] LLR-1 Detail -> a -> b -> moved\n"
+            "VERDICT: MEANING rows=3",
+        ),
         ("consolidate", "OUTCOME: QUEUE-WITH-EDGE needs=WI-009 absorbs=-"),
         ("consolidate", "OUTCOME: CONSOLIDATE needs=- absorbs=WI-1;WI-2"),
     ],

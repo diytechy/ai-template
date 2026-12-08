@@ -102,9 +102,7 @@ def test_the_token_is_read_at_launch_and_never_logged(tmp_path, monkeypatch, cap
     def run(argv, root, timeout, **kw):
         seen["argv"].append(list(argv))
         seen["env"].append(kw.get("env"))
-        coord.VERDICT["path"].write_text(
-            "VERDICT: MEANING rows=SR-1\n", encoding="utf-8"
-        )
+        coord.VERDICT["path"].write_text(coord.VALID_VERDICT, encoding="utf-8")
         return 0, coord._claude_stream(10), False
 
     monkeypatch.setattr(coord.svc, "run_session", run)

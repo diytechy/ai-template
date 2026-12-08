@@ -14149,6 +14149,42 @@ command's output, help text or exit code changed.
 
 **Project-owned files — edit:** none.
 
+### An adjudication verdict's rows are counted the way its act reads them [since 439e31199]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** The verdict check that decides whether an adjudication's
+outcome is recorded (`scripts/adjudicate_brief.py`, `verdict_refusal`) read a
+part's `rows=N` counter on trust, while the act derived from the verdict reads
+its row lines. A verdict whose row lines the act cannot read (`- ACCEPT SR-1`
+for the brief's `- [ACCEPT] SR-1`, a lower-case tag) was recorded, and its act
+authorized none. The check now counts, in each amendment or first-acceptance
+part (the whole file of a single-kind verdict, each `## <kind>` section of a
+combined one), the distinct row ids the act's own row reader reads
+(`scripts/kitlib/sitting.py`, `rows_refusal`, over
+`scripts/kitlib/verdict.py`'s `row_rulings`), and refuses the verdict when
+that number is not N. A row ruled on two lines counts once. The refusal names
+the part, both counts and, when no row is read, the brief's tag form:
+``<verdict> (first-acceptance): its `OUTCOME:` line counts rows=2, but the
+act's row reader reads 0 distinct rows in its row lines; no row line is in the
+brief's tag form (...)``, with `(## <kind>)` for a combined sitting's part. The
+Done-when part (its counter counts changes), the other briefs' verdicts and
+the dispute verdict are judged as before.
+
+**Forced migrations: none.** No configuration changes. What the check now
+refuses that it recorded before: a verdict whose counter is above or below
+the rows its row lines rule on, or is no number. The call is recorded failed
+with the refusal as its reason, as any invalid verdict is; re-sit it. A
+verdict already recorded is not re-read: the recorded-verdict reader and the
+act read it as they did.
+
+**What to do.** Overwrite the two kit-owned scripts.
+
+**Kit-owned files — overwrite:** `scripts/adjudicate_brief.py`,
+`scripts/kitlib/sitting.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

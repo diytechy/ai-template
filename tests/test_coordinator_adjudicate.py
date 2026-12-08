@@ -156,7 +156,7 @@ def launched(monkeypatch, tmp_path):
     def run(argv, root, timeout, **kw):
         seen["argv"].append(list(argv))
         seen["env"].append(kw.get("env"))
-        VERDICT["path"].write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        VERDICT["path"].write_text(VALID_VERDICT, encoding="utf-8")
         stream = seen["streams"].pop(0) if seen["streams"] else _claude_stream(10)
         return 0, stream, False
 
@@ -181,6 +181,10 @@ def _signed_in(monkeypatch, status="signed-in"):
 # The verdict path of the call in flight: each call names a fresh one, as the
 # entry point requires, and the injected launch writes there.
 VERDICT = {"path": None, "n": 0}
+# A valid amendment verdict: one row line in the brief's tag form, counted.
+VALID_VERDICT = (
+    "- [MEANING] SR-1 Requirement -> a -> b -> moved\nVERDICT: MEANING rows=1\n"
+)
 
 
 def _verdict(root):
@@ -237,7 +241,7 @@ def test_a_second_coordinator_adjudication_resumes_the_first(
     assert launched["env"][0]["CLAUDE_CONFIG_DIR"] == str(home) and home.is_dir()
     assert not (keep.store_dir(root) / "home").exists()
     out = capsys.readouterr().out
-    assert "VERDICT: MEANING rows=SR-1" in out
+    assert "VERDICT: MEANING rows=1" in out
 
 
 def test_the_coordinator_route_writes_one_session_log_per_call(
@@ -760,7 +764,7 @@ def test_a_nonzero_exit_or_a_timeout_fails_whatever_file_exists(
     _signed_in(monkeypatch)
 
     def run(argv, root_, timeout, **kw):
-        VERDICT["path"].write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        VERDICT["path"].write_text(VALID_VERDICT, encoding="utf-8")
         return code, _claude_stream(10), timed_out
 
     monkeypatch.setattr(svc, "run_session", run)
@@ -822,7 +826,7 @@ def test_two_calls_naming_one_verdict_path_never_share_its_verdict(
 
     def run_a(argv, root_, timeout, **kw):
         if "b" in seen:  # B's session (only if B was let through): it writes
-            verdict.write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+            verdict.write_text(VALID_VERDICT, encoding="utf-8")
             return 0, _claude_stream(10), False
         seen["b"] = None
         seen["b"] = cli.main(_argv(root, verdict))  # B, while A runs
@@ -853,7 +857,7 @@ def test_the_adjudicate_reading_names_the_keep_the_exit_and_the_verdict(
     assert lines.index("adjudicate: exit 0") < lines.index("adjudicate: verdict valid")
 
     def failed(argv, root_, timeout, **kw):
-        VERDICT["path"].write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        VERDICT["path"].write_text(VALID_VERDICT, encoding="utf-8")
         return 1, _claude_stream(10), False
 
     monkeypatch.setattr(svc, "run_session", failed)
@@ -908,12 +912,12 @@ def test_a_failed_call_leaves_its_written_verdict_for_inspection(
     _signed_in(monkeypatch)
 
     def run(argv, root_, timeout, **kw):
-        VERDICT["path"].write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        VERDICT["path"].write_text(VALID_VERDICT, encoding="utf-8")
         return 1, _claude_stream(10), False
 
     monkeypatch.setattr(svc, "run_session", run)
     assert _adjudicate(root) == 1
-    assert VERDICT["path"].read_text(encoding="utf-8") == "VERDICT: MEANING rows=SR-1\n"
+    assert VERDICT["path"].read_text(encoding="utf-8") == VALID_VERDICT
 
 
 def test_a_missing_or_invalid_verdict_is_recorded_failed_and_a_valid_one_recorded(
@@ -932,7 +936,7 @@ def test_a_missing_or_invalid_verdict_is_recorded_failed_and_a_valid_one_recorde
     for text, code in (
         ("", 1),
         ("no machine line\n", 1),
-        ("VERDICT: MEANING rows=SR-1\n", 0),
+        (VALID_VERDICT, 0),
     ):
 
         def run(argv, root_, timeout, text=text, **kw):
@@ -957,7 +961,7 @@ def test_a_call_whose_session_writes_into_its_reservation_succeeds(
 
     def run(argv, root_, timeout, **kw):
         assert verdict.read_bytes() == b""  # reserved before the launch
-        verdict.write_text("VERDICT: MEANING rows=SR-1\n", encoding="utf-8")
+        verdict.write_text(VALID_VERDICT, encoding="utf-8")
         return 0, _claude_stream(10), False
 
     monkeypatch.setattr(svc, "run_session", run)
@@ -1013,7 +1017,7 @@ def test_a_verdict_path_under_a_missing_directory_is_reserved_and_launches(
     VERDICT["path"] = verdict
     assert cli.main(_argv(root, verdict)) == 0
     assert len(launched["argv"]) == 1
-    assert verdict.read_text(encoding="utf-8").startswith("VERDICT: MEANING")
+    assert verdict.read_text(encoding="utf-8") == VALID_VERDICT
 
 
 RETAINED = '["disposition", "amendment", "evidence-gap", "first-acceptance"]'

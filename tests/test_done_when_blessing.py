@@ -522,7 +522,8 @@ def test_a_combined_sittings_done_when_context_holding_an_identity_line_refuses_
 SITTING = (
     "## amendment\n\n- [CLARITY] LLR-1 Detail -> a -> a -> same\n\n"
     "VERDICT: CLARITY rows=1\n\n"
-    "## first-acceptance\n\nOUTCOME: ACCEPT rows=1\n\n"
+    "## first-acceptance\n\n- [ACCEPT] TC-1 -> a -> its chain -> ready\n\n"
+    "OUTCOME: ACCEPT rows=1\n\n"
     "## done-when\n\nDONE-WHEN: BLESSED changes=2 digest={}\n\n"
     "SITTING: JUDGED kinds=amendment;first-acceptance;done-when\n"
 )
@@ -559,7 +560,8 @@ def test_a_combined_verdict_must_judge_exactly_the_kinds_its_sitting_requested(
     assert ab.verdict_refusal("combined", path, kinds=KINDS)
     assert ab.verdict_refusal("combined", path, kinds=())
     dropped = (
-        "## amendment\n\nVERDICT: CLARITY rows=1\n\nSITTING: JUDGED kinds=amendment\n"
+        "## amendment\n\n- [CLARITY] LLR-1 Detail -> a -> a -> same\n\n"
+        "VERDICT: CLARITY rows=1\n\nSITTING: JUDGED kinds=amendment\n"
     )
     path.write_text(dropped, "utf-8")
     assert "requested" in ab.verdict_refusal("combined", path, kinds=KINDS)

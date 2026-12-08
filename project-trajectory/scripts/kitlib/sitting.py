@@ -19,7 +19,8 @@ record in docs/requirements/interfaces.toml).
 Contract IF-287: request: a combined row's scope tokens; a verdict's text; a
     claimed row's front matter, with a kind or without one; the claimed rows'
     front matter; a verdict's text, a kind and that kind's machine keyword; a
-    verdict's text, its brief class and its requested kinds; a verdict path; a
+    verdict's text, its brief class and its requested kinds; a verdict's text,
+    its brief class and its parsed machine lines; a verdict path; a
     verdict path, a brief class, its kinds, an outcome, whether the binding is
     to be created and, optionally, the judged rows' identities and a dispute's
     findings file; a binding's text; a verdict and its binding, as texts or
@@ -32,8 +33,11 @@ Contract IF-287: request: a combined row's scope tokens; a verdict's text; a
     route reads them, or its ids for that kind or none, and whether it bounds
     its lane's acts; the merge's refusal of a malformed combined scope, or
     none; that kind's own part of the verdict, or none when that is ambiguous;
-    each judged kind's label and fields, or a refusal; the binding's path
-    beside the verdict; the binding written, its brief class, kinds and
+    each judged kind's label and fields, or a refusal; the refusal of the
+    first part whose rows counter is not the number of distinct rows its row
+    lines rule on, read as the act reads them, naming the part, both counts
+    and, when none is read, the brief's row tag form, or none; the binding's
+    path beside the verdict; the binding written, its brief class, kinds and
     outcome, then, when given, its findings file and its identity cell naming
     each judged row's id with its digest, sha256 and 16 lowercase hex digits,
     the entries semicolon-joined, refused as the file system refuses the write,
@@ -51,7 +55,8 @@ Contract IF-287: request: a combined row's scope tokens; a verdict's text; a
 The names, in the form's order: `scopes(tokens)`, `sections(text)`,
 `claim_scope(meta)`, `brief_scope(meta, kind)`, `bounds_acts(meta)`,
 `malformed_refusal(metas)`, `own_section(text, kind, keyword)`, `parse(text,
-brief, kinds)`, `requested_path`, `write_binding` (beside `render_requested`),
+brief, kinds)`, `rows_refusal(text, brief, parsed)`, `requested_path`,
+`write_binding` (beside `render_requested`),
 `read_requested`, `read_identities(text)`, `read_findings_file(text)`,
 `recorded`/`recorded_at`, `recorded_identities(root, rev, verdict)`,
 `judged_rows(parsed)` and `review_line(text)`; the constants `SITTING`, `KINDS`
@@ -63,7 +68,7 @@ import re
 
 from .git import git_out
 from .registry import adjudicates_tokens
-from .verdict import blessed_rows, row_rulings
+from .verdict import ROW_RULINGS, blessed_rows, row_rulings
 
 __all__ = [
     "SITTING",
@@ -85,6 +90,7 @@ __all__ = [
     "named_kinds",
     "sitting_refusal",
     "parse",
+    "rows_refusal",
     "requested_path",
     "render_requested",
     "read_requested",
@@ -617,6 +623,52 @@ def sitting_refusal(text, where, kinds):
     return parse(text, SITTING, kinds, where)[1]
 
 
+def _parts(text, brief):
+    """`{kind: its part's text}` of a verdict of `brief`: each kind-form
+    section of a combined sitting's, the whole text as a single-kind one's."""
+    return dict(sections(text)) if brief == SITTING else {brief: text or ""}
+
+
+# --- the rows a part rules on are the rows its counter counts (WI-1125) -------
+#
+# The verdict check trusted a part's `rows=N` counter while the act read its
+# row lines, so a verdict whose row lines the act could not read (the tag
+# without its brackets) was accepted as a judgement that authorized nothing.
+# The check now counts the rows with the act's own reader: the count is the
+# check, and no line is judged "malformed" on its own.
+def rows_refusal(text, brief, parsed, where=""):
+    """Why a verdict of `brief` that `parse` read as `parsed` rules on a
+    different number of rows than it counts, or None: in each part whose
+    machine line carries a `rows=` counter, the distinct row ids the act's row
+    reader (`kitlib.verdict.row_rulings`) reads must be that number. The
+    refusal names the first such part, both counts and, when the reader read
+    none, the brief's row tag form.
+
+    Implements: SR-232, LLR-310
+    """
+    bodies = _parts(text, brief)
+    for kind, (_label, fields) in (parsed or {}).items():
+        if "rows" not in GRAMMAR[kind][2]:
+            continue
+        read = len(row_rulings(bodies.get(kind, ""), kind))
+        counted = fields.get("rows", "")
+        if not _DIGITS.fullmatch(counted) or int(counted) != read:
+            at = "{} (## {})" if brief == SITTING else "{} ({})"
+            return _rows_reason(kind, counted, read, at.format(where, kind))
+    return None
+
+
+def _rows_reason(kind, counted, read, at):
+    """The row-count refusal for `kind`'s part, located at `at`."""
+    why = "{}: its `{}:` line counts rows={}, but the act's row reader reads {} "
+    why += "distinct row{} in its row lines"
+    why = why.format(at, GRAMMAR[kind][0], counted, read, "" if read == 1 else "s")
+    if not read:
+        forms = ["`{} <row-id>`".format(tag) for tag in ROW_RULINGS[kind][0]]
+        why += "; no row line is in the brief's tag form ({})".format(", ".join(forms))
+    return why
+
+
 # --- the outcome is a RECORDED fact (WI-841 round 11) -------------------------
 
 
@@ -665,7 +717,7 @@ def recorded(text, binding_text):
     lines, _refusal = parse(text or "", brief, kinds)
     if not lines:
         return None
-    bodies = dict(sections(text)) if brief == SITTING else {brief: text}
+    bodies = _parts(text, brief)
     return {
         k: (label, fields, bodies.get(k, ""), row_rulings(bodies.get(k, ""), k))
         for k, (label, fields) in lines.items()
