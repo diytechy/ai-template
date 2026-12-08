@@ -630,6 +630,9 @@ MAPPING = [
     # (WI-1026): `contract_home`, `arch_seams`, `trace` and `check_trajectory`
     # import it unguarded.
     ("scripts/role_home.py", "scripts/role_home.py"),
+    # Checks A and C, the value-domain advisories and the per-component
+    # dependency matrix (WI-1030): `trace.py` imports it unguarded for check A.
+    ("scripts/arch_checks.py", "scripts/arch_checks.py"),
     # The no-code row-text check's shell (WI-1028): the commit hook's
     # `row-text-no-code` step runs it, the merge slot's rider and `trace.py`
     # import it.

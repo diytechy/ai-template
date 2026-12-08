@@ -131,6 +131,10 @@ None. No requirement states two verification methods.
 
 None. No absolute names an open domain.
 
+## Value-domain advisories (warn-only)
+
+- domain check: 0 of 1 live design row(s) declare a dimensions cell, so the dimensions half had no input; 1 interface form(s) were judged alone
+
 ## Fan-out advisories (warn-only)
 
 None. No SR's direct-LLR fan-out exceeds the declared bound.
@@ -207,6 +211,7 @@ WARNING (advisory): TC TC-002 is an observation test case declaring no MaxAge (i
 WARNING (advisory): CMP CMP-001 Knowledge ref 'docs/knowledge/missing-pack' names no pack (docs/knowledge/missing-pack.md)
 WARNING (advisory): SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
 WARNING (advisory): id-watermark monotonicity NOT checked — no committed docs/id-watermark to compare against (first commit, shallow clone, or off a work tree); the live-id and complete-space rules still ran
+WARNING (advisory): domain check: 0 of 1 live design row(s) declare a dimensions cell, so the dimensions half had no input; 1 interface form(s) were judged alone
 placement: 0 design row(s) placed, 1 unplaced (LLR-001); unplaced is counted, never refused
 interface coverage: 1 interface(s): 0 through a constraining design row, 0 through a constraining requirement, 0 through a naming test case, 0 by observation alone, 1 unreached
 Traceability: SN=3 SR=3 LLR=1 TC=2 orphans=0 integrity=1 verified-mechanized=1 verified-demonstrated=0 verified-vouched=1 status-findings=0 drafts=3 budgets=1 budget-findings=0 repos=1 delegation-findings=0 parts=1 assets=1 components=1 component-findings=0 knowledge-advisories=1 interfaces=1 interface-findings=2 ac-advisories=1 watermark-advisories=1. Report -> docs/test/report.md + docs/test/report.html

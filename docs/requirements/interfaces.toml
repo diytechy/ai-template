@@ -4018,3 +4018,21 @@ line its landing commit carries; or, for a check run's output, the lines
 reporting a skipped step, none when the output reports none"""
 version = "v1"
 status = "Drafted"
+
+[interface.IF-333]
+rationale = "The dashboard and the audit read the two checks through one call, so the suggestion a reader sees and the evidence a critic reads cannot disagree."
+owner = "CMP-006"
+requestors = ["CMP-009"]
+channel = "call"
+data = """
+request: a repository root, or interface and design rows
+already read with the interfaces check's setting; answer: the value-domain
+findings, each naming its class, its row and the labels it read, with a
+notice for each half that had no input; for each live software component,
+its modules, its internal import edges, its propagation cost, its excluded
+hubs, its clusters, whether it is a decomposition candidate and why, and
+the endpoints it could not place; the component-level edges by kind, the
+cross-component cycles and the modules in no component; and the
+architecture rules' findings, each as a report line"""
+version = "v1"
+status = "Drafted"

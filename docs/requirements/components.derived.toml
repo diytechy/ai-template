@@ -22,10 +22,10 @@
 
 [derived]
 components = 4
-design_rows = 225
+design_rows = 227
 design_rows_unplaced = 206
-seam_rows = 245
-requirements_placed = 96
+seam_rows = 246
+requirements_placed = 97
 requirements_unplaced = 46
 seams_unplaced = 0
 
@@ -85,6 +85,7 @@ sr_refs = [
   "SR-241",
   "SR-247",
   "SR-252",
+  "SR-253",
 ]
 sr_shared_refs = [
   "SR-006",
@@ -197,6 +198,8 @@ llr_refs = [
   "LLR-565",
   "LLR-615",
   "LLR-617",
+  "LLR-627",
+  "LLR-628",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -222,6 +225,7 @@ modules = [
   "project-trajectory/scripts/README.md",
   "project-trajectory/scripts/absolute_terms.py",
   "project-trajectory/scripts/acceptance_record.py",
+  "project-trajectory/scripts/arch_checks.py",
   "project-trajectory/scripts/arch_components.py",
   "project-trajectory/scripts/arch_inputs.py",
   "project-trajectory/scripts/arch_interfaces.py",
@@ -380,6 +384,7 @@ seam_boundary_refs = [
   "IF-325",
   "IF-326",
   "IF-328",
+  "IF-333",
 ]
 
 [component_view.CMP-007]
@@ -1146,6 +1151,7 @@ seam_boundary_refs = [
   "IF-316",
   "IF-325",
   "IF-327",
+  "IF-333",
 ]
 
 [unplaced]

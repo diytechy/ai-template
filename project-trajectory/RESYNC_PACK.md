@@ -14185,6 +14185,49 @@ act read it as they did.
 
 **Project-owned files — edit:** none.
 
+### The value-domain advisories and the per-component dependency matrix, two advisory checks on the architecture [since c0bf33e5c]
+
+*(Anchored at the preceding commit: the change lands in the commits after it.)*
+
+**What changed.** A new kit script, `scripts/arch_checks.py`, holds two
+checks that report and never gate. The value-domain check reads each
+interface's effective form (its `Contract IF-###:` body where one file states
+it, else its row's `data` cell) and each design row's `dimensions` cell, and
+reports three classes: a label repeated, case folded, in one enumeration (a
+braced list, a pipe-joined list, a middle-dot list of labels or of integer
+codes, a `set{...}` dimension); a catch-all label (`unknown`, `other`,
+`misc`, `else`, `default`) with no declared behaviour (no `<label>:`,
+`<label> —` or `<label> (` elsewhere in the form, and no out-of-domain cell on
+a constraining design row, or beside the dimensions set); and two or more
+booleans standing for one domain (two `bool` dimensions on a row, two boolean
+declarations on a form, or two `whether` switches in one `;` clause). A half
+with no input says so in a notice. `scripts/trace.py` prints each finding and
+notice as `WARNING (advisory): domain check ...`, adds `domain-advisories=<n>`
+to its summary line when there is a finding, and lists both under `## Value-domain
+advisories (warn-only)` in its report; its exit code is unchanged.
+
+The per-component dependency matrix groups the source modules by their
+`Component:` headers, takes each software component's internal imports as its
+module matrix, and reports its propagation cost, the hubs it excludes (degree
+at least three, or a fifth of the component's modules rounded up), the
+clusters left, and whether it is a candidate for decomposition (two or more
+clusters, or more than ten modules with a propagation cost of at least one
+fifth). Component-level edges come from the imports between components and
+the interface rows' endpoints, and the cycles among components are read from
+them. Each endpoint it cannot place at a module is named. Nothing reads it to
+pass or fail.
+
+**Forced migrations: none.** No configuration changes. A traceability run
+prints new warning lines: on a project whose design rows carry no `dimensions`
+cell, one notice says the dimensions half had no input.
+
+**What to do.** Overwrite the kit-owned scripts.
+
+**Kit-owned files — overwrite:** `scripts/arch_checks.py` (new),
+`scripts/trace.py`, `scripts/kitlib/bootstrap_manifest.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

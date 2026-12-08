@@ -404,6 +404,7 @@ except ImportError:  # pragma: no cover - in-process fallback
 # reader, the generated form cell and the crossing `call` form rule. Imported
 # unguarded, as `check_trajectory` (imported below) imports it: a scaffold
 # ships it beside this script.
+import arch_checks  # noqa: E402  (check A, the value domains, WI-1030)
 import arch_interfaces  # noqa: E402
 import contract_home  # noqa: E402
 import role_home  # noqa: E402  (the role tags in code, WI-1026)
@@ -5371,6 +5372,8 @@ class Findings:
     draft_tcs: list = field(default_factory=list)
     n_draft: int = 0
     area_counts: dict = field(default_factory=dict)
+    # Check A's answer (`arch_checks.DomainCheck`), warn-only (WI-1030).
+    domain: object = None
 
 
 def _working_set(rows, id_col):
@@ -6036,6 +6039,7 @@ def analyze(reg, args):
         draft_tcs=draft_tcs,
         n_draft=n_draft,
         area_counts=aspect_counts(srs),
+        domain=arch_checks.domain_check(docs.parent, ifs, llrs, reg.interfaces_check),
     )
 
 
@@ -6281,6 +6285,7 @@ def render_report(reg, findings, args, forest):
         else [f"- {f}" for f in verif_coherence_advis]
     )
     lines += absolute_report_lines(findings.absolute_advis)
+    lines += arch_checks.report_lines(findings.domain)
     lines += ["", "## Fan-out advisories (warn-only)", ""]
     lines += (
         ["None. No SR's direct-LLR fan-out exceeds the declared bound."]
@@ -6579,6 +6584,7 @@ def render_console(reg, findings, args, out, html_out):
         + absolute_summary(findings.absolute_advis)
         + watermark_advis
         + findings.retired_advisories
+        + arch_checks.console_lines(findings.domain)
     ):
         print(f"WARNING (advisory): {a}")
     # ARMED AT MIGRATION STEP 7: the UNANCHORED rule left the advisory loop above
@@ -6643,6 +6649,7 @@ def render_console(reg, findings, args, out, html_out):
         + (f" form-findings={len(form)}" if form else "")
         + (f" ears-advisories={len(ears)}" if ears else "")
         + (f" paraphrase-advisories={len(paraphrase)}" if paraphrase else "")
+        + arch_checks.summary_count(findings.domain)
         + (f" watermark-advisories={len(watermark_advis)}" if watermark_advis else "")
         + (f" acceptance-record={len(snapshot_findings)}" if snapshot_findings else "")
         + f". Report -> {out}"
