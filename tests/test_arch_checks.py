@@ -609,3 +609,30 @@ def test_the_dashboard_carries_the_section_on_its_architecture_tab(tmp_path):
     panel = panel[: panel.index("</section>")]
     assert "<h2>Architecture suggestions (advisory)</h2>" in panel
     assert "candidate: separable clusters" in panel
+
+
+def test_a_vacuous_owner_still_names_its_unplaced_endpoints(tmp_path):
+    """Implements: TC-748"""
+    root = _repo(
+        tmp_path / "owner",
+        _if_row("IF-001", "CMP-001", "the untaken file", far=["CMP-002"]),
+        modules=[_mod("a1", "CMP-001"), _mod("b1", "CMP-002")],
+        components=("CMP-001", "CMP-002"),
+    )
+    report = checks.dependency_matrices(root)
+    owner = _matrix(report, "CMP-001")
+    assert owner.vacuous and owner.missing
+    lines = checks.matrix_lines(report)
+    assert (
+        "  untaken endpoint: IF-001 consumers CMP-002, which no file has taken"
+        " with a role tag" in lines
+    )
+    block = _suggest().arch_suggestions_block(root)
+    assert "CMP-001: 1 module(s), vacuous" in block
+    assert "untaken endpoint: IF-001 consumers CMP-002" in block
+    stray = _repo(
+        tmp_path / "stray",
+        modules=[_mod("a1", "CMP-001"), _mod("loose", None)],
+    )
+    block = _suggest().arch_suggestions_block(stray)
+    assert "unclassified module: src/loose" in block

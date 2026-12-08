@@ -14240,9 +14240,10 @@ architecture rules, checks A and C, `check_complexity.py --mode report`,
 `check_readability.py`, `check_dupes_census.py`, the architecture map
 (`gen_arch_map.py`, written into the bundle) and each line of a new optional
 `[audit] tools` key in `docs/stack.ini`, empty by default (`{py}`, `{src}` and
-`{tests}` expand; a tool that is not installed is recorded `not-installed`,
-never failed); and the perspectives worksheet (`hats.py audit`). The `arch`
-and `hats` parts then each launch an independent critique session
+`{tests}` expand; a tool that is not installed, or whose module probe
+raises, a dotted module whose package is absent among them, is recorded
+`not-installed` with its reason, never failed); and the perspectives
+worksheet (`hats.py audit`). The `arch` and `hats` parts then each launch an independent critique session
 (`scripts/audit_session.py`) from the enabled route pool, the strong tier by
 default or `--route <entry>`, through the session service like every model
 call. The `arch` session ranks the components by what a refactor would gain
@@ -14259,7 +14260,14 @@ follow is a new kit skill, `skills/audit-critique/SKILL.md`: the shared rules
 `## Dispositions` block), the architecture procedure, judged against the
 rubric by its anchor ids, and the perspectives procedure; `skills/INDEX.csv`
 lists it, and a re-sync of your agents' skills (`bootstrap.py --sync`)
-materializes it where your agent reads skills.
+materializes it where your agent reads skills. The skill is the rules' one
+home: each critique brief carries its text whole, read at launch from the
+kit's copy beside the scripts or, in your repository, an agent's copy
+(`.claude/skills/`, `.agents/skills/` or `.gemini/skills/`
+`audit-critique/SKILL.md`), then only that session's evidence; with no copy
+the judgement halves refuse, exit 2, naming the copies tried, so a scaffold
+made with no agent's skills runs `run.sh audit --mechanical-only` or
+materializes them first.
 
 **With no route enabled the judgement halves refuse**, exit 2, naming the file:
 add a route id from `docs/agents.toml` to `docs/agents-enabled`, one per line,

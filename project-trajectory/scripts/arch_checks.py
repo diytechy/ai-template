@@ -651,6 +651,7 @@ def matrix_lines(report):
             lines.append(
                 "{}: {} module(s), vacuous".format(m.component, len(m.modules))
             )
+            lines += ["  " + x for x in m.missing]
             continue
         lines.append(
             "{}: {} modules, {} import edges, propagation cost {:.2f}, hubs {}, "

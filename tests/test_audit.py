@@ -309,6 +309,18 @@ def test_the_arch_mechanical_half_bundles_every_instrument_and_tool(tmp_path):
     assert _git(root, "status", "--porcelain", "--untracked-files=all") == before
 
 
+def test_a_tool_whose_probe_fails_is_not_installed_with_its_reason(tmp_path):
+    """Implements: TC-750"""
+    tools = '[audit]\ntools =\n    {py} -m absent_package_wi1030.tool\n    {py} -m ""\n'
+    root, bundle = _repo(tmp_path, STACK + "\n" + tools), tmp_path / "bundle"
+    assert _run(root, "arch", "--mechanical-only", bundle=bundle) == 0
+    dotted, empty = _bundle_steps(bundle)[7:]
+    assert (dotted["status"], dotted["exit_code"]) == ("not-installed", None)
+    assert "No module named 'absent_package_wi1030'" in dotted["output"]
+    assert (empty["status"], empty["exit_code"]) == ("not-installed", None)
+    assert "ValueError" in empty["output"]
+
+
 def test_with_no_declared_tool_the_built_in_instruments_run_alone(tmp_path):
     """Implements: TC-750"""
     root, bundle = _repo(tmp_path), tmp_path / "bundle"
@@ -331,9 +343,10 @@ def test_the_arch_judgement_launches_one_session_and_files_its_findings(tmp_path
     (prompt,) = _prompts(ctl)
     assert str(bundle / "findings-bundle.md") in prompt
     assert "docs/rubrics/architecture-decomposition.md" in prompt
-    assert "`audit-critique` skill, its architecture procedure" in prompt
+    assert "its shared rules and its architecture procedure" in prompt
+    assert _skill_body() in prompt
     assert "Rank the components by what a refactor would gain" in prompt
-    assert "Write nothing to docs/requirements/" in prompt
+    assert "Write nothing to the spine" in prompt
     assert "## arch / check C" in prompt
     titles = sorted(r["Title"] for r in _queued(root).values())
     assert titles == [
@@ -423,8 +436,9 @@ def test_the_hats_judgement_batches_the_scoped_needs(tmp_path):
     assert "(perspectives recorded: none)" in first
     assert "listens for: A reader left out." in first
     assert "does the failure it listens for stand unaddressed?" in first
-    assert "a candidate work item for a system requirement under that need" in first
-    assert "Write nothing to docs/requirements/" in first
+    assert "its shared rules and its perspectives procedure" in first
+    assert "a candidate work item for a new or amended system requirement" in first
+    assert "Write nothing to the spine" in first and _skill_body() in first
     code, prompts = _hats(root, ctl, "--batch-size", "2")
     assert code == 0 and [p.count("\n### SN-") for p in prompts] == [2, 2, 2, 2, 1]
 
@@ -573,10 +587,10 @@ def test_a_long_bundle_is_cut_in_the_brief_and_named_whole(tmp_path, monkeypatch
     """Implements: TC-751"""
     bundle = tmp_path / "bundle"
     _write(bundle, "findings-bundle.md", "# The bundle\n\n" + "x" * 500 + "\nTAIL\n")
-    whole = session.arch_brief(tmp_path, bundle)
+    whole, _why = session.arch_brief(tmp_path, bundle)
     assert "TAIL" in whole and str(bundle / "findings-bundle.md") in whole
     monkeypatch.setattr(session, "EXCERPT_CHARS", 100)
-    cut = session.arch_brief(tmp_path, bundle)
+    cut, _why = session.arch_brief(tmp_path, bundle)
     assert "TAIL" not in cut and "... (cut; read the whole file)" in cut
     assert str(bundle / "findings-bundle.md") in cut
 
@@ -677,3 +691,56 @@ def test_the_skill_is_indexed_and_its_copies_are_the_kits():
         cwd=str(ROOT),
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+# --- one home for the critique rules: the skill (review round 1) -------------------
+
+RULES = (
+    "Write nothing to the spine",
+    "File every finding as a block",
+    "Rank the components by what a refactor would gain",
+    "stand unaddressed",
+    "```toml",
+)
+
+
+def _skill_body():
+    """The skill's text below its frontmatter."""
+    return SKILL.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip("\n")
+
+
+def test_each_brief_carries_the_skill_verbatim_and_no_second_copy(tmp_path):
+    """Implements: TC-751, TC-752"""
+    body = _skill_body()
+    bundle = tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n")
+    arch, why = session.arch_brief(tmp_path, bundle)
+    assert why is None
+    root, _ctl = _hats_repo(tmp_path / "hats")
+    briefs, _note, why = session.hats_briefs(root, "SN-001,SN-002", 1)
+    assert why is None and len(briefs) == 2
+    for brief in [arch] + [b for _label, b in briefs]:
+        assert brief.count(body) == 1
+        for rule in RULES:
+            assert brief.count(rule) == body.count(rule) >= 1, rule
+    source = Path(session.__file__).read_text(encoding="utf-8")
+    for rule in RULES:
+        assert rule not in source, rule
+
+
+def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(tmp_path, monkeypatch):
+    """Implements: TC-751, TC-752"""
+    monkeypatch.setattr(session, "KIT_SKILL", tmp_path / "absent" / "SKILL.md")
+    root, ctl = _hats_repo(tmp_path)
+    bundle = tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n")
+    brief, why = session.arch_brief(root, bundle)
+    assert brief is None and "audit-critique" in why and ".claude/skills" in why
+    assert _hats(root, ctl, "--needs", "SN-001") == (2, [])
+    assert _run(root, "arch", bundle=tmp_path / "arch-bundle") == 2
+    assert _prompts(ctl) == []
+    _write(root, ".agents/skills/audit-critique/SKILL.md", SKILL.read_text("utf-8"))
+    brief, why = session.arch_brief(root, bundle)
+    assert why is None and _skill_body() in brief
+    code, prompts = _hats(root, ctl, "--needs", "SN-001")
+    assert code == 0 and len(prompts) == 1 and _skill_body() in prompts[0]

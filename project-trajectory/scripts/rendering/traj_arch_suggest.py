@@ -78,10 +78,19 @@ def _grid(matrix):
     return "\n".join(lines + [""] + key)
 
 
+def _unplaced(matrix):
+    """A component's unplaced endpoints as markup, or "" for none."""
+    if not matrix.missing:
+        return ""
+    return "<p>Endpoints not placed:</p><ul>{}</ul>".format(
+        "".join("<li>{}</li>".format(esc(x)) for x in matrix.missing)
+    )
+
+
 def _component(matrix):
     if matrix.vacuous:
-        return "<li>{}: {} module(s), vacuous</li>".format(
-            esc(matrix.component), len(matrix.modules)
+        return "<li>{}: {} module(s), vacuous{}</li>".format(
+            esc(matrix.component), len(matrix.modules), _unplaced(matrix)
         )
     head = "{} — {} modules, propagation cost {:.2f}{}".format(
         matrix.component,
@@ -97,12 +106,7 @@ def _component(matrix):
         "<p>Cluster {}: {}</p>".format(i + 1, esc(", ".join(c)))
         for i, c in enumerate(matrix.clusters)
     ]
-    if matrix.missing:
-        parts.append(
-            "<p>Endpoints not placed:</p><ul>{}</ul>".format(
-                "".join("<li>{}</li>".format(esc(x)) for x in matrix.missing)
-            )
-        )
+    parts.append(_unplaced(matrix))
     return '<li><details class="arch-suggest"><summary>{}</summary>{}</details></li>'.format(
         esc(head), "".join(parts)
     )
@@ -157,8 +161,8 @@ def arch_suggestions_block(root):
     """
     check = arch_checks.domain_check(root)
     report = arch_checks.dependency_matrices(root)
-    shown = [m for m in report.components if not m.vacuous]
-    if not (check.findings or check.notices or shown):
+    shown = [m for m in report.components if not m.vacuous or m.missing]
+    if not (check.findings or check.notices or shown or report.missing):
         return ""
     return (
         "\n<h2>Architecture suggestions (advisory)</h2>\n"

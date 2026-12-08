@@ -4051,11 +4051,13 @@ perspective briefs, the need scope, all live needs, one need or a set,
 and a batch size; answer: the selected route, or a refusal naming the
 enabled-route file or the model registry and its cause; the session's
 final text with a refusal naming a launch refused, a failed session or
-each registry file the session changed, or none; the architecture brief;
-or one brief per batch of needs, each carrying each need's requirements
-and its applicable perspectives' questions, a note when there is no
-roster or no live need, or a refusal naming an unreadable roster, an
-unknown need or a batch size below one"""
+each registry file the session changed, or none; the architecture brief,
+carrying the critique skill's text and the bundle's evidence; or one
+brief per batch of needs, each carrying the skill's text and each need's
+requirements and its applicable perspectives' questions, a note when
+there is no roster or no live need; or a refusal naming the skill files
+it could not read, an unreadable roster, an unknown need or a batch size
+below one"""
 version = "v1"
 status = "Drafted"
 

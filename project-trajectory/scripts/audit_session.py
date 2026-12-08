@@ -25,9 +25,12 @@ its judgement to one or more sessions launched here. Three things live here:
                  need's applicable perspectives chosen by the roster's own
                  evaluator (`hats.applicable`).
 
-Each brief asks the session to follow the `audit-critique` skill and to end
-with a `## Dispositions` section of fenced TOML blocks, the grammar the
-intake's filing arm reads (`intake.file_audit_findings`).
+THE RULES HAVE ONE HOME, THE `audit-critique` SKILL. Each brief carries the
+skill's text, read from the skill file at launch (`skill_text`: the kit's copy
+beside these scripts, else an agent's copy in the repository), so a session
+that cannot read the repository still has it, and then only its own
+evidence: the bundle and the map, or the batch's needs. Nothing here restates
+a rule; with no readable copy of the skill a brief is refused.
 
 Component: CMP-008
 Requests: IF-102
@@ -42,11 +45,13 @@ Contract IF-334: request: a repository root; for the route, an optional
     and a batch size; answer: the selected route, or a refusal naming the
     enabled-route file or the model registry and its cause; the session's
     final text with a refusal naming a launch refused, a failed session or
-    each registry file the session changed, or none; the architecture brief;
-    or one brief per batch of needs, each carrying each need's requirements
-    and its applicable perspectives' questions, a note when there is no
-    roster or no live need, or a refusal naming an unreadable roster, an
-    unknown need or a batch size below one
+    each registry file the session changed, or none; the architecture brief,
+    carrying the critique skill's text and the bundle's evidence; or one
+    brief per batch of needs, each carrying the skill's text and each need's
+    requirements and its applicable perspectives' questions, a note when
+    there is no roster or no live need; or a refusal naming the skill files
+    it could not read, an unreadable roster, an unknown need or a batch size
+    below one
 
 `select_route`, `critique`, `arch_brief` and `hats_briefs` are the four
 calls; `REFUSED` and `FAILED` are the exit codes a caller maps their
@@ -83,12 +88,12 @@ REFUSED, FAILED = 2, 1
 
 AGENTS = "docs/agents.toml"
 ENABLED = "docs/agents-enabled"
-RUBRIC = "docs/rubrics/architecture-decomposition.md"
 SR_CSV = "docs/requirements/system-requirements.toml"
-SKILL_PATHS = (
-    "`.claude/skills/audit-critique/SKILL.md`, or the same file under "
-    "`.agents/skills/` or `.gemini/skills/` for your agent"
-)
+# The critique skill: the kit's copy beside these scripts, then the copies an
+# agent reads in the repository, in that order.
+SKILL = "audit-critique"
+KIT_SKILL = Path(__file__).resolve().parent.parent / "skills" / SKILL / "SKILL.md"
+AGENT_SKILL_DIRS = (".claude/skills", ".agents/skills", ".gemini/skills")
 # What a critique session may not change.
 SPINE_PATHS = ("docs/requirements", "docs/test", "docs/runtime-flows.md")
 # The bundle excerpt a brief carries; the whole file is named beside it.
@@ -239,24 +244,48 @@ def critique(root, route, prompt, event, timeout=None):
 
 # --- the briefs -----------------------------------------------------------------
 
-DISPOSITIONS = """End your answer with a `## Dispositions` section: one fenced block per
-finding, opening with a line reading ```toml and closing with a line reading
-```, both at the start of the line, and nothing else between them but the
-block. A block is a candidate work item: `title` (required), and any of
-`workstream`, `buildtier`, `planmode`, `sr_refs`, `needs` and `priority`. A
-finding the operator must decide carries an `[open_item]` table in its block
-with `one_line`, `blast_radius`, `options` and `recommendation`, each a
-non-empty string. The prose after a block, up to the next block, is the
-candidate's context: its evidence and its scope. With no finding, write no
-such section. Each block is filed through intake as a queued work item, and
-an open item is filed beside the work item that waits on it; a malformed
-block files nothing at all."""
 
-NO_SPINE = (
-    "Write nothing to docs/requirements/, docs/test/ or docs/runtime-flows.md, "
-    "and commit nothing: a session that changes any of them is refused and "
-    "nothing it found is filed."
-)
+def _body(text):
+    """A skill file's text below its frontmatter."""
+    if text.startswith("---\n") and "\n---\n" in text[4:]:
+        text = text[4:].split("\n---\n", 1)[1]
+    return text.strip("\n")
+
+
+def skill_text(root):
+    """`(text, None)`: the critique skill's text, read from the first copy that
+    reads, the kit's then an agent's in `root`; or `(None, refusal)` naming
+    every copy tried.
+
+    Implements: SR-253, LLR-631, LLR-632
+    """
+    tried = [KIT_SKILL] + [
+        Path(root) / d / SKILL / "SKILL.md" for d in AGENT_SKILL_DIRS
+    ]
+    for path in tried:
+        try:
+            return _body(path.read_text(encoding="utf-8")), None
+        except (OSError, UnicodeDecodeError):
+            continue
+    return (
+        None,
+        "the {} skill cannot be read at {}; a re-sync of the kit's skills (bootstrap.py --sync) writes it".format(
+            SKILL, ", ".join(p.as_posix() for p in tried)
+        ),
+    )
+
+
+def _with_skill(opening, skill, evidence):
+    """A brief: its opening, the skill's text whole, then its evidence."""
+    return "\n\n".join(
+        [
+            opening,
+            "--- the {} skill, as its file states it ---".format(SKILL),
+            skill,
+            "--- end of the skill ---",
+        ]
+        + evidence
+    )
 
 
 def _excerpt(path):
@@ -270,36 +299,29 @@ def _excerpt(path):
 
 
 def arch_brief(root, bundle):
-    """The architecture critique's brief over the findings bundle in
-    `bundle`.
+    """`(brief, None)`: the architecture critique's brief, the skill's text
+    and the findings bundle in `bundle`; or `(None, refusal)` with no
+    readable skill.
 
     Implements: SR-253, LLR-631
     """
+    skill, refusal = skill_text(root)
+    if refusal:
+        return None, refusal
     bundle = Path(bundle)
     md = bundle / "findings-bundle.md"
-    return "\n\n".join(
-        [
-            "You are an independent critic of this repository's architecture, "
-            "the judgement half of its on-demand audit. You did not write the "
-            "architecture, and you change nothing in the repository.",
-            "Follow the `audit-critique` skill, its architecture procedure: {}.".format(
-                SKILL_PATHS
-            ),
-            "Read the findings bundle {} (every mechanical instrument's output "
-            "and exit code; a declared tool marked not installed did not run), "
-            "the architecture map {}, the component registry "
-            "docs/requirements/components.toml, the interface registry "
-            "docs/requirements/interfaces.toml and the authored runtime flows "
-            "docs/runtime-flows.md. Judge against the standard {}, citing its "
-            "anchors by id.".format(md, bundle / "arch-map.md", RUBRIC),
-            "Rank the components by what a refactor would gain, the highest "
-            "first, and for each give the evidence and the cut you would argue, "
-            "or why it stays whole.",
-            NO_SPINE,
-            DISPOSITIONS,
-            "The findings bundle, as written:\n\n" + _excerpt(md),
-        ]
+    opening = (
+        "You are the independent critic the on-demand audit launched for its "
+        "architecture part. Follow the skill below, its shared rules and its "
+        "architecture procedure."
     )
+    evidence = [
+        "The findings bundle is {}, and the architecture map {}.".format(
+            md, bundle / "arch-map.md"
+        ),
+        "The findings bundle, as written:\n\n" + _excerpt(md),
+    ]
+    return _with_skill(opening, skill, evidence), None
 
 
 def _scope(needs, scope):
@@ -341,34 +363,25 @@ def _need_section(roster, need, srs):
     return "\n".join(lines)
 
 
-def _hats_brief(roster, batch, srs, number, total):
-    return "\n\n".join(
-        [
-            "You are an independent critic putting the declared perspectives to "
-            "stakeholder needs, the perspectives judgement of this repository's "
-            "on-demand audit: batch {} of {}. You change nothing in the "
-            "repository.".format(number, total),
-            "Follow the `audit-critique` skill, its perspectives procedure: {}.".format(
-                SKILL_PATHS
-            ),
-            "For each need below, put each applicable perspective's question to "
-            "the need's system requirements, and answer one thing per "
-            "perspective: does the failure it listens for stand unaddressed? A "
-            "missing obligation is a candidate work item for a system "
-            "requirement under that need, naming the perspective; a question "
-            "the operator must decide is an open item.",
-            NO_SPINE,
-            DISPOSITIONS,
-        ]
-        + [_need_section(roster, need, srs) for need in batch]
+def _hats_brief(skill, roster, batch, srs, number, total):
+    opening = (
+        "You are the independent critic the on-demand audit launched for its "
+        "perspectives part, batch {} of {}. Follow the skill below, its shared "
+        "rules and its perspectives procedure, for the needs after it.".format(
+            number, total
+        )
+    )
+    return _with_skill(
+        opening, skill, [_need_section(roster, need, srs) for need in batch]
     )
 
 
 def hats_briefs(root, scope="all", size=BATCH_SIZE):
     """`(briefs, note, refusal)`: `[(label, brief)]`, one per batch of at most
-    `size` needs in scope order; a note and no brief when there is no roster
-    or no live need; a refusal for an unreadable roster, an unknown need or a
-    size below one.
+    `size` needs in scope order, each carrying the skill's text; a note and
+    no brief when there is no roster or no live need; a refusal for an
+    unreadable roster, an unknown need, a size below one or no readable
+    skill.
 
     Implements: SR-253, LLR-632
     """
@@ -399,13 +412,16 @@ def hats_briefs(root, scope="all", size=BATCH_SIZE):
     chosen, refusal = _scope(needs, scope)
     if refusal:
         return [], "", refusal
+    skill, refusal = skill_text(root)
+    if refusal:
+        return [], "", refusal
     srs = spine_carrier.load(root / SR_CSV, "SR-ID", keep_examples=False)
     batches = [chosen[i : i + size] for i in range(0, len(chosen), size)]
     return (
         [
             (
                 "batch-{}".format(i + 1),
-                _hats_brief(roster, batch, srs, i + 1, len(batches)),
+                _hats_brief(skill, roster, batch, srs, i + 1, len(batches)),
             )
             for i, batch in enumerate(batches)
         ],

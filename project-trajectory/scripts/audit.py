@@ -213,13 +213,26 @@ def _expand(line, subs):
     return out
 
 
-def _installed(argv, root):
-    """Whether a declared tool's program is there: for `{py} -m <module>`,
-    the module on this interpreter; else the executable on the search path or
-    a file under the root."""
+def _missing(argv, root):
+    """Why a declared tool's program is not there, or "": for `{py} -m
+    <module>`, the module this interpreter cannot find, a probe that raises
+    (a dotted module whose package is absent, an empty name) naming its
+    error; else an executable neither on the search path nor a file under
+    the root.
+
+    Implements: SR-253, LLR-630
+    """
+    if not argv:
+        return "an empty command"
     if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-m":
-        return importlib.util.find_spec(argv[2]) is not None
-    return shutil.which(argv[0]) is not None or (Path(root) / argv[0]).is_file()
+        try:
+            found = importlib.util.find_spec(argv[2]) is not None
+        except Exception as exc:  # the probe's own failure is the reason
+            return "{}: {}".format(type(exc).__name__, exc)
+        return "" if found else "no module {!r} on this interpreter".format(argv[2])
+    if shutil.which(argv[0]) or (Path(root) / argv[0]).is_file():
+        return ""
+    return "{!r} is not on the search path".format(argv[0])
 
 
 def _declared(bundle, root, profile, src, tests):
@@ -227,14 +240,15 @@ def _declared(bundle, root, profile, src, tests):
     for i, line in enumerate(declared_tools(profile), 1):
         argv = _expand(line, subs)
         name = "declared tool {}".format(i)
-        if not argv or not _installed(argv, root):
+        why = _missing(argv, root)
+        if why:
             bundle.add(
                 "arch",
                 name,
                 line,
                 NOT_INSTALLED,
                 None,
-                "declared audit tool not installed: {}".format(line),
+                "declared audit tool not installed: {} ({})".format(line, why),
             )
             continue
         argv[0] = shutil.which(argv[0]) or argv[0]
@@ -349,7 +363,9 @@ def _arch(ctx):
     _arch_mechanical(ctx)
     if ctx.mechanical_only:
         return 0
-    brief = audit_session.arch_brief(ctx.root, ctx.bundle.path)
+    brief, why = audit_session.arch_brief(ctx.root, ctx.bundle.path)
+    if why:
+        raise Refused("arch judgement: {}".format(why))
     return _judge(ctx, "arch", [("", brief)])
 
 
