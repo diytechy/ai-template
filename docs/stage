@@ -28,15 +28,15 @@
 # this file. Regenerate: python scripts/derive_stage.py
 # Freshness is guarded by `--check` (a pre-commit + gate step).
 #
-stage = DevStg-LLReqs
-stage-ord = 4
+stage = DevStg-Tests
+stage-ord = 5
 stage-of = 8
 floored = no
-settled-stage = DevStg-LLReqs
+settled-stage = DevStg-Tests
 live-stage = DevStg-LLReqs
 phase = 6
-per-phase = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-LLReqs
+per-phase = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Tests
 per-phase-live = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-LLReqs
-drafted = 18
-fingerprint = sha256:10b94ac6f53abb845c3c787b76895513c24313acec1d36a6f76dc889b6f32f20
-# computed 2026-12-07 (as-of 83dea85d8)
+drafted = 17
+fingerprint = sha256:86d2c6f4ed1ee34419d3cd40d7a911f51f648f5577ac27163b054e02b795ad36
+# computed 2026-12-07 (as-of 32179a9ca)
