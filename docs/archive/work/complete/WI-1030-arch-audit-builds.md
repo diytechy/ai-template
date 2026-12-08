@@ -30,7 +30,8 @@ outside a row).
   LLR-629 to LLR-633, TC-749 to TC-753; IF-022 and TC-431 amended.
 - `24563efa5`: the audit-critique skill; LLR-634, TC-754.
 - `73a9379e3`: SR-253's fan-out re-stamp (the dry run's one advisory).
-- The commit after it: this close-out.
+- `cd157641a`: the close-out.
+- `4e35b35c0`: review round 1's fixes; the commit after it, its record.
 
 **SR-253 (D5)**, `Drafted`, one `shall`: the value-domain defects and each
 software component's dependency matrix reported as advice that changes no
@@ -228,6 +229,72 @@ TC-747 to TC-754, each read `Drafted` first, both registries re-parsed.
   contract in a file of its owner (`arch_checks.py`, `audit_session.py`,
   `intake.py`, `audit.py`); IF-022 (`Drafted`) is amended. None is owed to
   the sitting by this item's brief.
+
+**Review round 1** (range `c0bf33e5c..cd157641a`). Reviewers: Sol
+(`gpt-6.1-sol`, reasoning effort low, via `codex exec`, a code half and a docs
+half) and Neon (`gemini-4-neon-low`, via `agy`), Neon APPROVE. Sol's findings,
+each adopted by the coordinator's ruling, and the fix commit `4e35b35c0`:
+
+- [MAJOR] a declared `{py} -m absent_package.tool` made the module probe raise
+  `ModuleNotFoundError` and aborted the audit. Ruling 1: any exception from the
+  probe records the tool `not-installed` with the probe's error as the reason
+  (`audit._missing`). Red first: `FAILED
+  tests/test_audit.py::test_a_tool_whose_probe_fails_is_not_installed_with_its_reason`,
+  `ModuleNotFoundError: No module named 'absent_package_wi1030'`. Breakages:
+  the probe's `except Exception` narrowed to `ImportError`, and to
+  `ValueError` (the empty-name probe), each `-> 1 failed in 0.86s`. LLR-630 and
+  TC-750 state and drive it.
+- [MINOR] a vacuous component's unplaced endpoints were dropped by both
+  renderers, and a report holding only unplaced endpoints hid the dashboard
+  section. Ruling 2: every component's endpoints are rendered, and such a
+  section is kept. Red first: `FAILED
+  tests/test_arch_checks.py::test_a_vacuous_owner_still_names_its_unplaced_endpoints`
+  (`assert '  untaken endpoint: IF-001 consumers CMP-002, ...' in
+  ['CMP-001: 1 module(s), vacuous', ...]`). Breakages, each `-> 1 failed`:
+  the vacuous branch's endpoint lines in `matrix_lines` removed (0.25s); the
+  vacuous `_component`'s `_unplaced(matrix)` -> `""` (0.27s); `shown` back to
+  non-vacuous components only (0.27s); the guard without `report.missing`
+  (0.30s). LLR-628 and TC-748 state and drive it.
+- [MINOR] SR-253 gave every audit part a judgement session; `ruled-cover` has
+  none. Ruling 3: its requirement and acceptance criteria give the judgement
+  half to the architecture and perspectives parts only, one `shall` kept. No
+  child or case said otherwise.
+- [MINOR] LLR-634's rationale said the briefs reference the skill, while
+  `audit_session.py` repeated its rules. Ruling 4: the skill is the rules'
+  one home; each brief carries the skill's text whole, read from the skill
+  file at launch (the kit's copy beside the scripts, else an agent's copy in
+  the repository), then only its session's evidence; with no copy the
+  judgement half refuses, exit 2. Red first: `FAILED
+  tests/test_audit.py::test_each_brief_carries_the_skill_verbatim_and_no_second_copy`
+  (`ValueError: too many values to unpack (expected 2)`) and `FAILED
+  ...::test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill`
+  (`AttributeError: ... has no attribute 'KIT_SKILL'`). Breakages, each
+  `-> 1 failed`: the kit's copy dropped from the copies tried (0.33s); the
+  skill's text dropped from the brief (2.11s); the agent copies dropped
+  (2.07s); the arch half's refusal skipped (`if why:` -> `if False:`, 2.74s);
+  one rule restated in the composer's opening (2.12s). LLR-631, LLR-632,
+  LLR-634, TC-751, TC-752 and IF-334's contract state it.
+
+Checks after the fixes: `run_menu.py iterate` (16 changed paths against
+`cd157641ad`): the four lints `ok` (`trace.py --strict` `Traceability: SN=31
+SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`; `check_trajectory.py
+--strict` `clean (1125 work item(s), 1005 done (89%), 37 cancelled, graph
+acyclic).`), tests `327 passed in 40.09s`, `iterate: passed in 40.6s wall.`;
+the changed modules' importers and the whole-tree set (`test_arch_checks.py`,
+`test_audit.py`, `test_ruled_open_item_cover.py`, `test_import_layers.py`,
+`test_module_size_ratchet.py`, `test_complexity_ratchet.py`,
+`test_dogfood_sync.py`, `test_resync_pack.py`, `test_gen_trajectory.py`,
+`test_dashboard_size_budget.py`, `test_bootstrap.py`), `-n 6`: `255 passed,
+1 skipped in 106.67s (0:01:46)`; `check.py --path-triggered` `RESULT: PASS`.
+The dry run again, at `4e35b35c0`: flips alone exit 1 with the seventeen
+acceptance-record findings and no other; with the act's record copy (TC-431
+left owed) exit 0, no FINDING line, `Traceability: SN=31 SR=143 LLR=403
+TC=483 orphans=0 integrity=0 verified-mechanized=136 verified-demonstrated=7
+verified-vouched=0 budgets=4 budget-findings=0 components=4
+component-findings=0 interfaces=249 interface-findings=0 ac-advisories=1
+paraphrase-advisories=2 domain-advisories=5`; `check_trajectory.py --strict`
+`clean`.
+<!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict (SR-253, LLR-627..634, TC-747..754 flipped, the record copy written)" rev=4e35b35c0 -->
 
 **Where the plan was wrong, and what was built instead.**
 - Check C's module matrices hold imports alone. The plan put interface

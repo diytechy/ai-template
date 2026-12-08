@@ -43,6 +43,19 @@ re-run `158 passed, 1 skipped`, then `537 passed, 1 skipped`, `2473 passed, 1
 skipped`, `1045 passed, 2 skipped`.
 <!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the importer modules the record lists> -q -n 6" rev="547a58f64..73a9379e3, each at its own commit" -->
 
+**Review round 1** (Sol `gpt-6.1-sol` low via `codex exec` in two halves;
+Neon `gemini-4-neon-low` via `agy`, APPROVE): one MAJOR (a failing module
+probe aborted the audit) and three MINORs (a vacuous component's unplaced
+endpoints not rendered; SR-253 giving `ruled-cover` a judgement session; the
+briefs repeating the skill's rules), each adopted by the coordinator's ruling
+and fixed in `4e35b35c0`: the probe's error recorded as `not-installed`, every
+component's endpoints rendered, the judgement half the arch and hats parts'
+only, and the skill the rules' one home, its text carried whole by each
+brief. Each fix red first, each guard proved by a one-line breakage; iterate
+`327 passed`, importers `255 passed, 1 skipped`; the dry run passes again at
+`4e35b35c0`.
+<!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the round-1 importer modules the record lists> -q -n 6" rev=4e35b35c0 -->
+
 **Acts owed, to one sitting:** first acceptances of SR-253, LLR-627 to
 LLR-634 and TC-747 to TC-754; the amendment of TC-431 (`method`,
 `expected`). A dry run with those flips and the act's record copy passed
