@@ -47,15 +47,39 @@ should run on an independent opus session." So prose reviews and a scope
 critique's second critic run on `agy --model gemini-4-hydrogen-high` (the
 §6 bundle recipe, `--mode plan`); sittings run on a fresh Claude Opus
 session that wrote none of the rows, not agy Neon high; planning stays an
-Opus planner sub-agent; code reviews stay Sol. WI-1130 critiqued
-(`3ffdf3f22`: Sol one S4 finding, answered by settling the spec's open
-values from the code with `planmode = "none"` kept; Hydrogen high
-APPROVE); building in `D:/ai-template-wt-wi1130` (brief
-`D:/rt1130/brief-1130.md`). F-9 (WI-1029) planning in
-`D:/ai-template-wt-wi1029` by an Opus planner (brief
-`D:/rt1029/plan-brief.md`; ranges LLR 635 to 644, TC 755 to 766, IF 337 to
-340). Check both worktrees' `git status` and `ListAgents` before
-re-launching either.
+Opus planner sub-agent; code reviews stay Sol.
+- **WI-1130 landed** `90fa18661` (regen `d4f1b59c7`; landing `9582 passed,
+  31 skipped` in 55 min): critiqued `3ffdf3f22` (Sol S4, answered by
+  settling the open values from the code, `planmode = "none"` kept);
+  review round 1 Sol one MINOR (LLR-633's tier refusal only when the run
+  names no entry), Hydrogen one NIT; round 2 both APPROVE.
+- **The thirty-seventh sitting, WI-1131** (filed `bc3472846`, 72K bundle,
+  the first on an independent Opus sub-agent, about 9 minutes, two reads of
+  the bundle and nothing else): LLR-633, LLR-634, TC-749, TC-751, TC-754
+  ACCEPT, waiting on SR-253 with WI-1129's eight (no act at HEAD); SR-253
+  ("writes nothing" where the chain refuses after the fact), LLR-628 (the
+  import domain open, the rendering unchecked), LLR-631 (an unconditional
+  filing clause) and TC-753 (four refusals with no exit code or cause)
+  returned. Verdict `696fbd2a7`, recorded `0d6cae712`, closed with
+  **WI-1132** filed `e69b033e7`; WI-1132 critiqued `256aa1d58` (Sol
+  APPROVE; Hydrogen two findings adopted) and building in
+  `D:/ai-template-wt-wi1132` (brief `D:/rt1132/brief-1132.md`). The Opus
+  adjudicator's verdict arrives HTML-escaped in the task notification
+  (`-&gt;`): take it from the sub-agent's transcript
+  (`~/.claude/projects/c--Projects/<session>/subagents/agent-<id>.jsonl`, the
+  last assistant text), never from the notification.
+- **F-9 (WI-1029)** planned by an Opus planner (`215603f56`; D1 to D13
+  answered `a75d14a73`: SR-254 minted; D2 the derivation in a new CMP-008
+  script `component_context.py`, not the kernel, since the kernel list
+  admits only modules whose consumers span components), built (six
+  commits to `796a8b09a`), the coordinator's rulings before review
+  `bec903e77` (SR-254 crosses B-10 alone, `form = "interface"`; LLR-639's
+  render-on-failure clause names the worker and single-plan briefs). Review
+  round 1 (Sol in two halves, Hydrogen high): five MINORs, being fixed by
+  its builder; then a narrow round 2, the landing after WI-1132's or before
+  it (different files), and one combined sitting of 16 rows.
+Check each worktree's `git status` and `ListAgents` before re-launching a
+builder.
 
 **State at the close.** Trunk `refactor_again` is clean at this hand-off's
 commit; **no drill worktree is open**; no builder, planner or sitting is
