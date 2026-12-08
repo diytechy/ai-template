@@ -14185,7 +14185,7 @@ act read it as they did.
 
 **Project-owned files — edit:** none.
 
-### The value-domain advisories and the per-component dependency matrix, two advisory checks on the architecture [since c0bf33e5c]
+### The value-domain advisories and the per-component dependency matrix, and the run menu's audit with its architecture and perspectives parts [since c0bf33e5c]
 
 *(Anchored at the preceding commit: the change lands in the commits after it.)*
 
@@ -14228,18 +14228,61 @@ section is left out when there is nothing to show, so a scaffold's dashboard
 renders as before. The view is a new module of the rendering package,
 `scripts/rendering/traj_arch_suggest.py`.
 
-**Forced migrations: none.** No configuration changes. A traceability run
-prints new warning lines: on a project whose design rows carry no `dimensions`
+The run menu's audit is a new kit script, `scripts/audit.py`, and the shipped
+stack profile's `[run]` section, active now, declares it: `run.sh audit`
+(`run.cmd audit`) runs its three parts in order, `ruled-cover`, `arch` and
+`hats`, and `run.sh audit <part>` runs one; any other argument exits 2 naming
+the set. Each part's mechanical half needs no model and writes every step's
+command, status, exit code and output to one findings bundle under
+`out/audit/<stamp>/` (`bundle.json` and `findings-bundle.md`): the ruled-cover
+report (`gen_open_items.py --ruled-cover`, what `run.sh audit` ran before); the
+architecture rules, checks A and C, `check_complexity.py --mode report`,
+`check_readability.py`, `check_dupes_census.py`, the architecture map
+(`gen_arch_map.py`, written into the bundle) and each line of a new optional
+`[audit] tools` key in `docs/stack.ini`, empty by default (`{py}`, `{src}` and
+`{tests}` expand; a tool that is not installed is recorded `not-installed`,
+never failed); and the perspectives worksheet (`hats.py audit`). The `arch`
+and `hats` parts then each launch an independent critique session
+(`scripts/audit_session.py`) from the enabled route pool, the strong tier by
+default or `--route <entry>`, through the session service like every model
+call. The `arch` session ranks the components by what a refactor would gain
+against `docs/rubrics/architecture-decomposition.md`; the `hats` sessions put
+each need's applicable perspectives to its system requirements, four needs a
+session by default (`--batch-size`, `--needs all|SN-NNN[,SN-NNN]`). A session
+that changes a file under `docs/requirements/`, `docs/test/` or
+`docs/runtime-flows.md` is refused and nothing it found is filed; otherwise its
+`## Dispositions` blocks are filed through intake
+(`intake.file_audit_findings`) as queued work items, an `[open_item]` table
+minting a pending open item beside its work item. The procedure the sessions
+follow is a new kit skill, `audit-critique`.
+
+**With no route enabled the judgement halves refuse**, exit 2, naming the file:
+add a route id from `docs/agents.toml` to `docs/agents-enabled`, one per line,
+to enable one, or run `run.sh audit --mechanical-only` for the bundle alone.
+There is no fallback to the `[agent-loop]` settings.
+
+**Forced migrations: none.** Nothing breaks if you change no file: your
+`docs/stack.ini` keeps whatever `[run]` section it has, and the audit runs only
+where a `[run]` line names it. A traceability run prints new warning lines: on a project whose design rows carry no `dimensions`
 cell, one notice says the dimensions half had no input. A regenerated
 dashboard gains the new section wherever there is something to suggest.
 
-**What to do.** Overwrite the kit-owned scripts.
+**What to do.** Overwrite the kit-owned scripts. To take the audit, add
+these lines to your `docs/stack.ini`: under `[run]`, `audit = python
+scripts/audit.py` and an `audit.desc` line; and a new `[audit]` section with
+`tools =` (empty, or your stack's hygiene tools, one shell line each); then add
+`out/audit/` to your `.gitignore`. A repository that does not want it changes
+nothing.
 
 **Kit-owned files — overwrite:** `scripts/arch_checks.py` (new),
-`scripts/rendering/traj_arch_suggest.py` (new), `scripts/trace.py`,
-`scripts/gen_trajectory.py`, `scripts/kitlib/bootstrap_manifest.py`.
+`scripts/rendering/traj_arch_suggest.py` (new), `scripts/audit.py` (new),
+`scripts/audit_session.py` (new), `scripts/trace.py`,
+`scripts/gen_trajectory.py`, `scripts/intake.py`,
+`scripts/kitlib/bootstrap_manifest.py`, `stack.ini.template`,
+`gitignore.template`.
 
-**Project-owned files — edit:** none.
+**Project-owned files — edit (optional):** `docs/stack.ini` (`[run] audit`,
+`[audit] tools`), `.gitignore` (`out/audit/`).
 
 ## 5. Promotion: when this pack stops being prose
 

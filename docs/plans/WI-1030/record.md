@@ -187,3 +187,134 @@ status` unchanged):
   `test_complexity_ratchet.py`, `test_dogfood_sync.py`, `test_resync_pack.py`,
   `test_dashboard_size_budget.py` and `test_arch_checks.py`, `-n 6`:
   `537 passed, 1 skipped in 299.14s (0:04:59)`.
+
+## Commit 3: the audit, its parts, its mechanical and judgement halves, and the filing
+
+**What changed.**
+- `project-trajectory/scripts/audit.py` (new, CMP-009, `Requests: IF-333,
+  IF-334, IF-335`, states `Contract IF-336:`): the closed part set
+  (`selected_parts`), the findings bundle (`bundle.json`,
+  `findings-bundle.md`, under `out/audit/<stamp>/` or `--bundle`), the
+  ruled-cover part (`ruled_cover_argv`), the arch part's mechanical half (the
+  architecture rules, check A, check C, the complexity census, the
+  readability report, the duplicates census, the architecture map written
+  into the bundle, then `[audit] tools`, a missing program or module recorded
+  `not-installed`), the hats part's worksheet, and both judgement halves
+  (`--mechanical-only` skips them). Exit 0, 1 for a failed or refused session
+  or findings, 2 for a refusal before a part's next step.
+- `project-trajectory/scripts/audit_session.py` (new, CMP-008,
+  `Requests: IF-102`, states `Contract IF-334:`): the route from the enabled
+  pool only (the strong tier, or `--route`), refusing an absent, empty,
+  unreadable or malformed pool, an unknown route, an entry the pool lacks or no
+  strong route, naming `docs/agents-enabled` and how to enable a route (D3);
+  the session through `session_service.call`; the spine guard (every file git
+  tracks or would track under `docs/requirements/`, `docs/test/` and
+  `docs/runtime-flows.md`, hashed before and after); the arch brief and the
+  hats briefs (scope, batches of four by default, D7, each need's
+  applicable perspectives from `hats.applicable`).
+- `intake.py`: `file_audit_findings` (states `Contract IF-335:`), the
+  `## Dispositions` parser and the one mint; an `[open_item]` table on a
+  block mints its pending open item beside the work item.
+- `docs/stack.ini`: `[run] audit` runs the audit; a new `[audit] tools` key,
+  empty; `Contract IF-022:` gains the key, and IF-022's `data` cell is
+  regenerated in the same commit (`--regen-forms`; the hand-over passes, body
+  and cell both moving). `stack.ini.template`: `[run]` is active with the
+  audit (D3), the examples stay commented, and `[audit] tools` ships empty
+  with its commented examples (D4). `gitignore.template`: `out/audit/`.
+- Rows (`Drafted`): IF-334, IF-335, IF-336 (cells generated from their
+  bodies); LLR-629 to LLR-633; TC-749 to TC-753; the watermark raised (IF 336,
+  LLR 633, TC 753). TC-431 (accepted) amended, text only, below.
+- Tests: `tests/test_audit.py` (new, TC-749 to TC-753);
+  `test_ruled_open_item_cover.py` (the declared audit action is the audit
+  command, its ruled-cover part's one step the report alone, read in process,
+  the module staying light); `test_bootstrap.py` (a scaffold's `[run]`
+  declares the audit and ships `scripts/audit.py`); `test_run_devsetup.py`
+  (its scaffold fixture adds its capability inside the scaffold's `[run]`
+  section, which a second `[run]` would refuse);
+  `test_module_size_ratchet.py` (`intake.py` 1947 -> 1954, D6, reason in its
+  entry).
+- `kitlib/bootstrap_manifest.py` ships both scripts; `README.md` kit contents
+  gain their row; the RESYNC entry gains the audit, the optional
+  `docs/stack.ini` lines and the `.gitignore` line, and its title.
+- The views regenerated.
+
+**The existing rows read against the change (D5(a)).**
+- LLR-047 (the run menu): unchanged and still true: the menu forwards
+  `run.cmd audit <part>` as one literal argument, and the audit capability is
+  one more declared line.
+- LLR-370 (the ruled-cover rule and report): unchanged and still true: it
+  states the report, and says nothing of the audit; the report is unchanged.
+- LLR-168 and LLR-251 (the roster reader, `speaks_for`): unchanged and still
+  true: the hats part reads the roster through the same loader and evaluator.
+- **TC-431 (accepted) is amended, text only**: its method read "Read the
+  declared audit action: its one step runs the report and nothing else." and
+  its expected "the audit runs it alone"; the declared action is now the audit
+  command. Method now: "Read the declared audit action and the audit's
+  ruled-cover part: the action runs the audit command, and that part's one
+  step runs the report with its ruled-cover option and nothing else."
+  Expected now: "the audit's ruled-cover part runs it alone". Owed to the
+  sitting as an amendment (cells `Method`, `Expected`).
+
+**Red first.** The test module before the scripts:
+`ERROR tests/test_audit.py - FileNotFoundError: [Errno 2] No such file or
+dire...` (`1 error in 0.28s`). With the scripts in place and the stack
+profiles not yet changed: `8 failed, 11 passed in 15.61s`, among them
+`KeyError: 'run'` (the template's `[run]` was still commented) and a
+`TypeError` from the arch half calling check A's console lines with the
+retired two-argument form; both fixed in the code. Two more reds were the
+stand-in's, not the code's: it read the brief on standard input in the
+console's code page (the em dash arrived mangled), and it wrote the brief in
+text mode (doubling line breaks on Windows); it now reads and writes UTF-8
+bytes. A first `check_trajectory.py --strict` then refused
+`cross-component import scripts/audit_session (CMP-008) ->
+scripts/spine_carrier (CMP-006) has no declared IF-### seam at the
+importing file`: CMP-008's requestor endpoints on the carrier rows are taken
+by tagged files, so `audit_session.py` carries `Requests: IF-102`, as the plan
+said.
+
+**Breakage proofs** (each restored byte-exact, `git status` unchanged):
+- `audit.py` `if len(parts) == 1 and parts[0] in PARTS:` -> `if parts[0] in PARTS:`:
+  `test_any_other_argument_is_refused_naming_the_set -> 1 failed in 0.99s`
+- `audit.py` `return importlib.util.find_spec(argv[2]) is not None` -> `return True`:
+  `test_the_arch_mechanical_half_bundles_every_instrument_and_tool -> 1 failed in 2.08s`
+- `audit_session.py` `if not entries:` -> `if False:`:
+  `test_an_absent_or_empty_pool_refuses_with_no_session -> 1 failed in 1.68s`
+- `audit_session.py` `if changed:` -> `if False:`:
+  `test_a_session_that_changes_the_spine_is_refused_and_files_nothing -> 1 failed in 2.06s`
+- `audit_session.py` `if size < 1:` -> `if size < 0:`:
+  `test_an_unknown_need_or_a_batch_below_one_is_refused_before_any_session -> 1 failed in 2.37s`
+- `audit_session.py` `unknown = [t for t in wanted if t not in by_id]` -> `unknown = []`:
+  same test `-> 1 failed in 2.09s`
+- `audit_session.py` `TIER = "strong"` -> `TIER = "quick"`:
+  `test_an_unknown_or_ineligible_route_refuses -> 1 failed in 1.31s`
+- `audit_session.py` `if len(text) <= EXCERPT_CHARS:` -> `if True:`:
+  `test_a_long_bundle_is_cut_in_the_brief_and_named_whole -> 1 failed in 0.36s`
+- `intake.py` the parse's refusal dropped (`... where)` -> `... where)[0], None`):
+  `test_a_malformed_block_files_nothing -> 1 failed in 1.28s`
+  (a first attempt, `if refusal or not drafts:` -> `if not drafts:`, left the
+  test passing: an empty draft list still returns the refusal, so that line
+  guards nothing alone)
+- `intake.py` the mint call -> `return [], None`:
+  `test_valid_findings_mint_work_items_and_an_open_item -> 1 failed in 1.69s`
+
+**Checks before the commit.**
+- `check.py --path-triggered`: `RESULT: PASS` (its readability step warns
+  of boolean-literal call sites in `tests/test_bootstrap.py`, 5 -> 8, a
+  measure declared non-gating).
+- `trace.py --root . --strict`: exit 0, `Traceability: SN=31 SR=143 LLR=402
+  TC=482 orphans=0 integrity=0 ... drafts=15 ... interfaces=249
+  interface-findings=0 ... domain-advisories=5`.
+  `check_trajectory.py --root . --strict`: `clean (1125 work item(s), 1004
+  done (89%), 37 cancelled, graph acyclic).`
+  `row_text_gate.py --staged`: `ok row-text-no-code no requirement or
+  architecture row adds a code token or a file name its tier may not name`.
+- `run_menu.py iterate` (26 changed paths against `d45d319691`): check_resync
+  `OK, 10 shipped path(s) changed`; check_docs `OK - 3938 doc(s), 3946
+  intra-repo link(s), 0 broken.`; the two strict lints as above; tests
+  `1350 passed, 17 skipped in 216.46s (0:03:36)`; `iterate: passed in 217.0s
+  wall.`
+- The importers of `intake.py`, `audit.py`, `audit_session.py`, the manifest,
+  the stack profile template and the gitignore template the selection left out
+  (50 modules, `test_integrate.py`, `test_hats.py`, `test_dogfood_sync.py`,
+  `test_import_layers.py` and `test_complexity_ratchet.py` among them), `-n 6`:
+  `2473 passed, 1 skipped in 2376.66s (0:39:36)`.

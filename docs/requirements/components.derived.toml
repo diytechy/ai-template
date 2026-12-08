@@ -22,9 +22,9 @@
 
 [derived]
 components = 4
-design_rows = 227
+design_rows = 234
 design_rows_unplaced = 206
-seam_rows = 246
+seam_rows = 249
 requirements_placed = 97
 requirements_unplaced = 46
 seams_unplaced = 0
@@ -112,6 +112,7 @@ sr_shared_refs = [
   "SR-232",
   "SR-241",
   "SR-252",
+  "SR-253",
 ]
 llr_refs = [
   "LLR-001",
@@ -414,6 +415,7 @@ sr_refs = [
   "SR-216",
   "SR-217",
   "SR-252",
+  "SR-253",
 ]
 sr_shared_refs = [
   "SR-006",
@@ -430,6 +432,7 @@ sr_shared_refs = [
   "SR-216",
   "SR-217",
   "SR-252",
+  "SR-253",
 ]
 llr_refs = [
   "LLR-006",
@@ -473,6 +476,7 @@ llr_refs = [
   "LLR-617",
   "LLR-618",
   "LLR-619",
+  "LLR-630",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -654,6 +658,7 @@ sr_refs = [
   "SR-244",
   "SR-246",
   "SR-252",
+  "SR-253",
 ]
 sr_shared_refs = [
   "SR-031",
@@ -677,6 +682,7 @@ sr_shared_refs = [
   "SR-232",
   "SR-241",
   "SR-252",
+  "SR-253",
 ]
 llr_refs = [
   "LLR-028",
@@ -757,6 +763,9 @@ llr_refs = [
   "LLR-564",
   "LLR-614",
   "LLR-619",
+  "LLR-631",
+  "LLR-632",
+  "LLR-633",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -785,6 +794,7 @@ modules = [
   "project-trajectory/scripts/agent_route.py",
   "project-trajectory/scripts/agent_session.py",
   "project-trajectory/scripts/amendment_brief.py",
+  "project-trajectory/scripts/audit_session.py",
   "project-trajectory/scripts/bookkeeping.py",
   "project-trajectory/scripts/census.py",
   "project-trajectory/scripts/consolidate.py",
@@ -965,6 +975,8 @@ seam_boundary_refs = [
   "IF-328",
   "IF-330",
   "IF-332",
+  "IF-334",
+  "IF-335",
 ]
 
 [component_view.CMP-009]
@@ -986,6 +998,7 @@ sr_refs = [
   "SR-218",
   "SR-224",
   "SR-252",
+  "SR-253",
 ]
 sr_shared_refs = [
   "SR-024",
@@ -998,6 +1011,7 @@ sr_shared_refs = [
   "SR-168",
   "SR-170",
   "SR-252",
+  "SR-253",
 ]
 llr_refs = [
   "LLR-010",
@@ -1022,6 +1036,9 @@ llr_refs = [
   "LLR-320",
   "LLR-322",
   "LLR-619",
+  "LLR-629",
+  "LLR-630",
+  "LLR-632",
 ]
 hat_refs = [
   "ACCESSIBILITY",
@@ -1042,6 +1059,7 @@ modules = [
   "project-trajectory/scripts/agent-resume.template.cmd",
   "project-trajectory/scripts/agent-resume.template.command",
   "project-trajectory/scripts/agent-resume.template.sh",
+  "project-trajectory/scripts/audit.py",
   "project-trajectory/scripts/bootstrap.py",
   "project-trajectory/scripts/dev-setup.template.cmd",
   "project-trajectory/scripts/dev-setup.template.command",
@@ -1153,6 +1171,9 @@ seam_boundary_refs = [
   "IF-325",
   "IF-327",
   "IF-333",
+  "IF-334",
+  "IF-335",
+  "IF-336",
 ]
 
 [unplaced]

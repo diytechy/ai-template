@@ -969,7 +969,8 @@ def test_run_launchers_delegate_to_run_menu(scaffold):
     # The evaluator's rungs (WI-067): the root launchers are thin delegates to
     # scripts/run_menu.py, which reads the docs/stack.ini [run] section — the
     # duplicated RUN_CMD is retired, so the launch commands live in one place.
-    # A fresh scaffold ships an inert [run]-less stack.ini (guidance + exit 1).
+    # A fresh scaffold's [run] section carries the kit's one capability, the
+    # on-demand audit (WI-1030), beside its commented examples.
     assert (scaffold / "scripts" / "run_menu.py").exists()
     cmd = (scaffold / "run.cmd").read_text(encoding="utf-8")
     assert "run_menu.py" in cmd, "run.cmd must delegate to run_menu.py"
@@ -980,10 +981,12 @@ def test_run_launchers_delegate_to_run_menu(scaffold):
     command = (scaffold / "run.command").read_text(encoding="utf-8")
     assert "./run.sh" in command, ".command must delegate to run.sh"
     assert "RUN_CMD" not in command, ".command must not carry a third copy"
-    # The shipped stack.ini has no active [run] section (commented examples
-    # only), so the launcher degrades to guidance rather than launching nothing.
+    # The shipped stack.ini's [run] section declares the audit (WI-1030), whose
+    # script the scaffold carries, and leaves the product examples commented.
     ini = (scaffold / "docs" / "stack.ini").read_text(encoding="utf-8")
-    assert "\n[run]" not in ini, "a fresh scaffold ships the [run] examples commented"
+    assert "\n[run]\naudit = python scripts/audit.py\n" in ini
+    assert "\n# serve = " in ini
+    assert (scaffold / "scripts" / "audit.py").exists()
 
 
 def test_scaffold_ships_every_policy_dial_in_one_home(scaffold):

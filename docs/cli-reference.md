@@ -82,6 +82,20 @@ _Model routing for the unattended coordinator — the enable-list + availability
 | `--tier` |  |
 | `--exclude` | a family to prefer against (repeatable); implies --prefer-different |
 
+### `scripts/audit`
+_audit.py — the run menu's on-demand audit: its ruled-cover, arch and hats_
+Contracts (interfaces): IF-336
+
+| Option | Help |
+|---|---|
+| `parts` |  |
+| `--root` | the repository root (default: .) |
+| `--bundle` | the findings bundle's directory |
+| `--mechanical-only` | run no judgement session |
+| `--route` | an entry of docs/agents-enabled |
+| `--needs` | all, SN-NNN, or SN-NNN joined by commas |
+| `--batch-size` |  |
+
 ### `scripts/bootstrap`
 _Scaffold a new project from this trajectory kit._
 Contracts (interfaces): IF-014
@@ -506,7 +520,7 @@ _hats.py — the HATS ROSTER reader: which declared expert perspectives apply to
 
 ### `scripts/intake`
 _intake.py — the unified trunk-side intake mint (WI-388; docs/concurrency-v2.md §A5.2)._
-Contracts (interfaces): IF-229, IF-243, IF-244
+Contracts (interfaces): IF-229, IF-243, IF-244, IF-335
 
 | Option | Help |
 |---|---|

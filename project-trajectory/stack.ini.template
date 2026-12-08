@@ -295,12 +295,36 @@ lanes = 2
 # capability lives in a project script named here once. An absent/empty [run]
 # section degrades to guidance + exit 1 (a pure library deletes the run.*
 # launchers). A line's `python` is the interpreter the launcher resolved (the
-# menu puts a directory whose `python` is it first on PATH). Uncomment and edit:
-# [run]
+# menu puts a directory whose `python` is it first on PATH). The kit ships one
+# capability, the on-demand audit (`run.sh audit [ruled-cover|arch|hats]`,
+# scripts/audit.py). Its arch and hats judgement halves launch an independent
+# critique session from the enabled route pool and refuse when no route is
+# enabled: add a route id from docs/agents.toml to docs/agents-enabled, one per
+# line, to enable one, or run `run.sh audit --mechanical-only`. Add your own
+# capabilities beside it, for example the two commented lines below:
+[run]
+audit = python scripts/audit.py
+audit.desc = the on-demand audit, run by hand and at phase close: no part runs ruled-cover, arch and hats in that order, one part name runs that part alone; each part's mechanical half writes one findings bundle under out/audit/, and the arch and hats judgement halves each launch an independent critique session from the enabled route pool, filing what it finds through intake
 # serve = docker compose up -d && python -m webbrowser http://localhost:8080
 # serve.desc = start the app and open its page
 # iso = ./build_iso.sh
 # iso.desc = build the bootable ISO and launch the burner
+
+# --- The audit's declared tools ----------------------------------------------
+# Optional stack-specific hygiene tools the audit's arch part runs after its
+# built-in instruments (scripts/audit.py), one shell line per line, none by
+# default; a line may carry {py}, {src} and {tests}. The tools are yours to
+# install, and the kit requires none: a declared tool that is not installed is
+# reported in the audit's findings bundle, never failed. Swap for your stack,
+# for example:
+#   npx jscpd {src}
+#   npx knip
+#   {py} -m vulture {src}
+#   lizard {src}
+#   {py} -m radon cc {src}
+#   shellcheck scripts/*.sh
+[audit]
+tools =
 
 # --- Check suites (the named sets of checks this project can run) ------------
 # One `<name> = <command>` line per suite. docs/process.toml [required-checks]

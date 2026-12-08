@@ -55,3 +55,7 @@ out/subagent-gate.log
 # detached checkout, an unclaimed branch) is written here and nothing is
 # committed. Machine-local; never committed.
 out/sessions/
+# The on-demand audit's findings bundles (scripts/audit.py): each run's
+# instruments, their exit codes and output, and its critique briefs and
+# answers, under out/audit/<stamp>/. Machine-local; never committed.
+out/audit/

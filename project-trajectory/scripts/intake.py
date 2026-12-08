@@ -91,7 +91,7 @@ Component: CMP-008
 Consumes: IF-050, IF-161, IF-220
 Requests: IF-091, IF-092, IF-101, IF-110, IF-123, IF-124
 
-Contracts: IF-229, IF-243, IF-244 — the interface seams this module declares
+Contracts: IF-229, IF-243, IF-244, IF-335 — the interface seams this module declares
 (process.md §8; rows of record in docs/requirements/interfaces.toml).
 
 The trunk-side intake mint, by importer.
@@ -137,6 +137,19 @@ Usage: `intake.py [--root <dir>] sweep [--before <sha>] [--after <sha>]
 [--branch <label>] [--with-terminal | --merged WI-###[;WI-###]]`, `_cmd_sweep`
 over `intake_after_merge`. The named-row shape is what a merge made outside the
 slot owes. What each shape judges and when it refuses is LLR-265's.
+
+Contract IF-335: request: a repository root, a critique session's final text
+    and the place it was read from; answer: the work-item identifiers and
+    repository paths minted from the draft blocks of the text's dispositions
+    section, one queued work item per block, with a pending open item minted
+    beside each work item whose block carries an open-item brief; nothing for
+    a text with no such section or whose titles are already queued; or a
+    refusal naming the malformed block or the mint's refusal, with nothing
+    minted
+
+`file_audit_findings(root, text, where)` is the on-demand audit's filing arm,
+over the one parser of a `## Dispositions` section and the one mint. What it
+files, and when it refuses, is LLR-633's.
 """
 
 from __future__ import annotations
@@ -2979,6 +2992,24 @@ def mint_consolidation(root, busy):
     if draft is None:
         return [], None
     return _mint(root, [draft], "consolidation census")
+
+
+def file_audit_findings(root, text, where):
+    """THE AUDIT'S FILING ARM (IF-335): the draft blocks of the `## Dispositions`
+    section a critique session's answer `text` carries, read from `where`,
+    minted through the one mint as queued work items, a block carrying an
+    `[open_item]` table minting its pending open item beside its work item.
+    `([(wi_id, relpath)], refusal)`, all or nothing; a text with no such
+    section mints nothing, and a title already queued is not minted again.
+
+    Implements: SR-253, LLR-633
+    """
+    drafts, refusal = parse_dispositions("\n" + (text or ""), where)
+    if refusal or not drafts:
+        return [], refusal
+    for draft in drafts:
+        draft["context"] = draft.pop("scope", "")
+    return _mint(root, drafts, "audit findings from {}".format(where))
 
 
 # --- CLI: the recovery / by-hand path ------------------------------------------

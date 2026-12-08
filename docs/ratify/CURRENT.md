@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 238, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 9 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
+- `docs/requirements/interfaces.toml` — 237 changed, 12 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 
@@ -30,7 +30,22 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-253</summary>
+<summary>Waiting for automated adjudication — 2 chain(s): SR-148, SR-253</summary>
+
+## SR-148 — Autonomous loop work selection: what it derives from, and in what order
+
+> **Requirement.** The delivered loop content shall select exactly one work item for each assignment an unattended run admits from the repository's tracked registries and git history alone, in this order: ready adjudication rows first, as a stable partition applied at admission rather than by renumbering the ruled rank table; then unresolved handback records; then the earliest incomplete spine tier in SN-to-SR-to-LLR-to-TC order; then implementation work after test-case layout is complete — with the eligible set and its order deterministic, an item whose declared safety, policy or plan-mode inputs are missing, undeclared or contradictory failing closed for that item alone, operator holds applied only from the declared acceptance level, nothing admitted past an operator-held stop, no prose surface and no predefined track in the derivation, no hand-curated next-work or run-phase pointer surface shipped for any live instruction or executable surface to read, write, validate, generate or link, and the status surface a session reads generated and freshness-gated rather than hand-copied.
+
+> **Rationale.** Without one precedence rule, the same repository can resume into implementation while returned obligations or prerequisite requirement tiers remain unresolved. That produces work against stale intent and makes repeated resumes select different next actions. A recorded selection class, source record and hold decision provide replayable evidence of the choice. ONE SR PER (need, property): the loop's work-selection invariant — what the next work derives from, in what order, and that no hand-curated pointer surface participates in it — is stated here and nowhere else, so no second row can drift from it. An explicit three-way partition was rejected: the partition already existed textually and still produced duplicated acceptance. The no-pointer obligation is stated for a migrated repository as well as a fresh scaffold, and the migrated half is the one that matters most: a fresh scaffold never had the files to keep, while an upgraded repository can retain the retired authority files and still pass. Fan-out re-stamp: this row states one decision — what an unattended run's next work derives from and in what order — and its children are the successive stages of that one selection, not separable contracts; the width is the deliberate consolidation of three rows that stated the same invariant into one, so re-splitting to satisfy the bound would restore the duplication the consolidation removed.
+
+
+### TC TC-431
+- **Expected**
+  - before: The report is warn-only and exits 0 on a finding, the audit runs it alone, and both registries' example rows show the follow_up cell.
+  - after: The report is warn-only and exits 0 on a finding, the audit's ruled-cover part runs it alone, and both registries' example rows show the follow_up cell.
+- **Method**
+  - before: Run the open-items generator's ruled-cover report in-process over temporary repositories: with no open-items registry it says the run is vacuous and returns 0; over a registry that does not parse it stops with the carrier's refusal; over a registry with one uncovered ruled item it prints one WARN line naming the item and its title and the follow_up remedy, then a count of 1, and returns 0; over a covered registry it prints no WARN line and a count of 0; and it renders nothing, writing no open-items view. Read the declared audit action: its one step runs the report and nothing else. Parse the shipped open-items template and this repository's registry: each -000 row sets follow_up, and the template's header names the cell and the report.
+  - after: Run the open-items generator's ruled-cover report in-process over temporary repositories: with no open-items registry it says the run is vacuous and returns 0; over a registry that does not parse it stops with the carrier's refusal; over a registry with one uncovered ruled item it prints one WARN line naming the item and its title and the follow_up remedy, then a count of 1, and returns 0; over a covered registry it prints no WARN line and a count of 0; and it renders nothing, writing no open-items view. Read the declared audit action and the audit's ruled-cover part: the action runs the audit command, and that part's one step runs the report with its ruled-cover option and nothing else. Parse the shipped open-items template and this repository's registry: each -000 row sets follow_up, and the template's header names the cell and the report.
 
 ## SR-253 — The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 
@@ -78,6 +93,61 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-333
 
+### LLR LLR-629 (current)
+- **LLR-ID**: LLR-629
+- **SR-Refs**: SR-253
+- **Title**: The audit runs its three parts in order with no part name, one named part alone, and refuses any other
+- **Detail**: Invoked through the run menu's audit capability, the audit takes no part name, running the ruled-cover, arch and hats parts in that order, or one part name from that closed set, running that part alone; any other part name, a retired one included, or more than one part name is refused on the error stream naming the set, exiting 2 before any part runs or any findings bundle is written. The ruled-cover part's one step runs the open-items report with its ruled-cover option alone, into the findings bundle. The shipped stack profile template's run section and this repository's each declare the audit capability with a description, and each declares the audit-tools key empty.
+- **Rationale**: A closed part set keeps a typo or a retired part name from running something unintended, or nothing, while reporting success; shipping the capability in the template gives a new scaffold the audit with no migration.
+- **TestRefs**: TC-749
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-336
+
+### LLR LLR-630 (current)
+- **LLR-ID**: LLR-630
+- **SR-Refs**: SR-253
+- **Title**: The audit's arch part runs its mechanical instruments and the declared tools into one findings bundle
+- **Detail**: The arch part's mechanical half runs no model: the architecture rules, the value-domain check, the per-component dependency matrix, the complexity census in report mode, the readability report, the duplicates census and the architecture map, the map written into the bundle, then each line of the stack profile's audit-tools key, none by default, its interpreter, source-root and tests-root placeholders filled. Every step is recorded in one findings bundle, a machine-readable record and its human-readable reading, written under the audit's output directory in a directory named for the run, or in the directory the run names, with its name, command, status, exit code and output. A declared tool whose program is not on the search path, or, written as the interpreter running a module, whose module the interpreter cannot find, is recorded as not installed with no exit code, and the audit does not fail; an installed tool's nonzero exit code is recorded and the next step runs. No tracked file of the repository changes.
+- **Rationale**: One bundle of every built-in and declared instrument's output gives an independent critic evidence it can reread, while the tools a stack adds stay the adopter's to install: a missing one is evidence that did not run, not a failed audit.
+- **TestRefs**: TC-750
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-336;IF-022
+
+### LLR LLR-631 (current)
+- **LLR-ID**: LLR-631
+- **SR-Refs**: SR-253
+- **Title**: The audit's arch part judges the architecture in one independent session against the decomposition rubric
+- **Detail**: Unless the run asks for the mechanical halves alone, the arch part's judgement half composes one brief and launches one independent critique session on it. The brief asks the session to follow the audit-critique skill's architecture procedure; names the findings bundle's reading, the architecture map, the component and interface registries, the authored runtime flows and the architecture-decomposition rubric, its anchors to be cited by id; asks for the components ranked by what a refactor would gain; forbids any change to the requirement and test-case registries and the runtime flows; asks for a closing dispositions section of candidate work items and open items; and carries the bundle's reading, or its head with a marker when the reading is past the excerpt bound, the whole file named either way. The brief and the session's answer are written into the bundle, and the answer's dispositions are filed through intake.
+- **Rationale**: Measuring the architecture and judging it are kept apart: the instruments inform the ranking without becoming a gate, and the judgement is a session that did not write the architecture, held to the written rubric and unable to edit what it judges.
+- **TestRefs**: TC-751
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-334
+
+### LLR LLR-632 (current)
+- **LLR-ID**: LLR-632
+- **SR-Refs**: SR-253
+- **Title**: The audit's hats part puts each scoped need's applicable perspectives to its requirements, a batch of needs per session
+- **Detail**: The hats part's mechanical half runs the perspectives worksheet into the findings bundle. Unless the run asks for the mechanical halves alone, its judgement half reads the roster and the live stakeholder needs: with no roster, or no live need, it launches nothing and exits 0, and a roster that does not load is refused with exit 2. The scope named at launch is all live needs in registry order by default, one need, or needs joined by commas in the order named; a name that is no live need, an example need's included, is refused with exit 2 before any session. The scoped needs are cut, in order, into batches of at most the batch size, four by default; a size below one is refused with exit 2 before any session. Each batch is one brief to one independent critique session, naming its batch: per need, its text, each live system requirement citing it with the perspectives it records, and each perspective the roster's evaluator finds applicable to the need, with its question and the failure it listens for. The brief asks, per perspective, whether that failure stands unaddressed, a missing obligation filed as a candidate work item for a requirement under the need naming the perspective, and forbids changes to the requirement and test-case registries.
+- **Rationale**: A perspective is put to a need once, when the need is decomposed, so a perspective added or widened later reaches the needs already decomposed only through this recheck; small batches keep each brief bounded, and the scope lets one need be rechecked alone.
+- **TestRefs**: TC-752
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-334;IF-336
+
+### LLR LLR-633 (current)
+- **LLR-ID**: LLR-633
+- **SR-Refs**: SR-253
+- **Title**: Audit critiques run only on an enabled route, are refused when they change the spine, and file their findings through intake
+- **Detail**: A judgement half takes its session's route only from the enabled route pool over the model registry: the entry the run names when the pool holds it, else the router's selection at the strong tier or above. Before any session it refuses with exit 2, naming the enabled-route file and how to enable a route, when that file is absent, empty or comments alone, with no fallback to the loop's single-model settings; and with exit 2 naming the cause when the file cannot be read, carries a malformed line or names a route the registry lacks, when the named entry is not in the pool, or when no enabled route is at the strong tier or above. Before and after each session it reads every file version control tracks or would track under the requirement and test-case registries' directories, and the authored runtime flows; a session that added, changed or removed one is refused, naming the files, with exit 1, and nothing it answered is filed. A clean session's dispositions section is filed through intake's one mint: one queued work item per draft block, a block carrying an open-item brief also minting a pending open item its work item waits on, with the identifier watermark raised in the mint's one commit; an answer with no such section files nothing, a title already queued is not filed again, and a malformed block files nothing at all, exiting 1.
+- **Rationale**: No model runs without the operator's consent, so an empty pool refuses instead of degrading to another setting; the critic may not edit what it judges, or an advisory audit would bypass acceptance; and an identifier is allocated only by the one mint, all or nothing.
+- **TestRefs**: TC-753
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-334;IF-335
+
 ### TC TC-747 (current)
 - **TC-ID**: TC-747
 - **Verifies**: SR-253;LLR-627
@@ -101,5 +171,65 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_arch_checks.py::test_a_component_matrix_holds_its_internal_imports; tests/test_arch_checks.py::test_a_coupling_of_one_fifth_is_the_boundary; tests/test_arch_checks.py::test_a_cross_component_cycle_is_reported; tests/test_arch_checks.py::test_a_hub_at_the_threshold_is_excluded_and_its_clusters_separate; tests/test_arch_checks.py::test_a_module_one_degree_below_the_threshold_is_kept; tests/test_arch_checks.py::test_a_one_module_component_is_vacuous; tests/test_arch_checks.py::test_an_oversized_coupled_core_is_a_candidate_and_ten_modules_are_not; tests/test_arch_checks.py::test_candidates_rank_first_by_coupling_times_size; tests/test_arch_checks.py::test_every_missing_endpoint_is_named; tests/test_arch_checks.py::test_interface_file_and_requestor_edges_join_the_component_matrix; tests/test_arch_checks.py::test_nothing_to_suggest_renders_nothing; tests/test_arch_checks.py::test_the_dashboard_carries_the_section_on_its_architecture_tab; tests/test_arch_checks.py::test_the_hub_threshold_is_three_or_a_fifth_rounded_up; tests/test_arch_checks.py::test_the_matrices_never_change_the_strict_checks; tests/test_arch_checks.py::test_the_suggestion_section_shows_both_checks_as_advice
+
+### TC TC-749 (current)
+- **TC-ID**: TC-749
+- **Verifies**: SR-253;LLR-629
+- **Level**: Integration
+- **Method**: Run the audit over a repository with its mechanical halves alone: with no part name; with each of ruled-cover, arch and hats; and with an unknown name, the retired smoke name, two names and one name twice. Run it through the run menu with an unknown name and with hats. Read each findings bundle, the ruled-cover part's step, and the run section and audit-tools key of the shipped stack profile template and of this repository's stack profile.
+- **Tier**: Full
+- **Expected**: No part name runs ruled-cover, arch and hats in that order; each name runs that part alone and exits 0, the ruled-cover part as one step running the report with its ruled-cover option; each other argument exits 2 with an error naming the parts ruled-cover, arch and hats and leaves no bundle, through the run menu as when run directly; and the template and this repository each declare the audit capability with its description and an empty audit-tools key.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_any_other_argument_is_refused_naming_the_set; tests/test_audit.py::test_no_part_runs_every_part_in_order; tests/test_audit.py::test_one_part_name_runs_that_part_alone; tests/test_audit.py::test_the_run_menu_forwards_a_part_to_the_audit; tests/test_audit.py::test_the_template_and_this_repository_declare_the_audit
+
+### TC TC-750 (current)
+- **TC-ID**: TC-750
+- **Verifies**: SR-253;LLR-630
+- **Level**: Integration
+- **Method**: Run the arch part's mechanical half over a committed repository whose stack profile declares five tools: the interpreter printing a line, the interpreter exiting 3, a program on no search path, the interpreter running a module it cannot find, and the interpreter printing the source-root and tests-root placeholders; then over a repository declaring none, into a named directory. Read the findings bundles, the map, and the repository's status before and after.
+- **Tier**: Full
+- **Expected**: Both runs exit 0. The first writes one bundle under the audit's output directory holding the seven built-in steps in order, each run, then the declared tools: the printing tool run with exit 0 and its output, the exiting tool run with exit 3, the missing program and the missing module each recorded not installed with no exit code and named in the reading, and the placeholders given the declared roots; the map holds the module map; and the repository's status is as it was. The second bundle holds the seven built-in steps alone.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_the_arch_mechanical_half_bundles_every_instrument_and_tool; tests/test_audit.py::test_with_no_declared_tool_the_built_in_instruments_run_alone
+
+### TC TC-751 (current)
+- **TC-ID**: TC-751
+- **Verifies**: SR-253;LLR-631
+- **Level**: Integration
+- **Method**: Run the arch part over a committed repository whose enabled route runs a stand-in agent that records its brief and answers with a dispositions section of two candidate work items, one carrying an open-item brief; and compose the brief over a long findings bundle, then with the excerpt bound lowered below it.
+- **Tier**: Full
+- **Expected**: One session is launched, exit 0; its brief names the findings bundle and the rubric, asks for the skill's architecture procedure, the anchors cited by id and the components ranked by what a refactor would gain, forbids changes to the registries, and carries the bundle's reading; the brief and the answer are in the bundle; and the two work items are queued. Past the bound the brief carries the bundle's head with the cut marker and still names the whole file.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_a_long_bundle_is_cut_in_the_brief_and_named_whole; tests/test_audit.py::test_the_arch_judgement_launches_one_session_and_files_its_findings
+
+### TC TC-752 (current)
+- **TC-ID**: TC-752
+- **Verifies**: SR-253;LLR-632
+- **Level**: Integration
+- **Method**: Over a committed repository with nine live stakeholder needs, an example need, a system requirement citing the first need and a roster of one perspective that always applies and one keyed on a tag the first need alone carries, run the hats part: its mechanical half alone; the default scope and batch size; a batch size of two; one need; two needs named out of order; two needs with a batch size of one; an unknown need, the example need, a batch size of zero and one below zero; no roster; no live need; and a roster that does not load.
+- **Tier**: Full
+- **Expected**: The worksheet step records the needs. The default run launches three sessions of four, four and one needs, the first naming its batch, the first need's text, its requirement with the perspectives it records, both perspectives' questions and listened-for failures, the question to put, the candidate to file and the registries it may not change, the later batches without the tagged perspective; a batch size of two launches five sessions; one need launches one session holding it alone; two needs share one session in the order named, and with a batch size of one launch two; the unknown need, the example need and the two sizes each exit 2 launching nothing; no roster and no live need each exit 0 launching nothing; and the roster that does not load exits 2 naming it.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_roster_is_refused; tests/test_audit.py::test_an_unknown_need_or_a_batch_below_one_is_refused_before_any_session; tests/test_audit.py::test_no_roster_or_no_live_need_launches_nothing; tests/test_audit.py::test_the_hats_judgement_batches_the_scoped_needs; tests/test_audit.py::test_the_hats_mechanical_half_writes_the_worksheet; tests/test_audit.py::test_the_hats_scope_is_one_need_or_a_set
+
+### TC TC-753 (current)
+- **TC-ID**: TC-753
+- **Verifies**: SR-253;LLR-633
+- **Level**: Integration
+- **Method**: Over repositories whose stack profile declares the loop's single-model settings, select a route and run the arch part with no enabled-route file, an empty one and one holding a comment alone. Select with an enabled-route file naming an unknown route, one with a malformed line, one that cannot be read, with only a medium-tier route enabled, that route named, and a route the pool lacks named; and run the hats part with that medium-tier route, unnamed and named. Launch sessions on a stand-in agent that changes the test-case registry, adds a requirement registry file, removes the open-items registry and adds the runtime flows, and run the hats part on one. File an answer with two draft blocks, one carrying an open-item brief, twice, reading the commit; file it with a malformed block beside them, and an answer with no dispositions section; and run the hats part on the malformed answer.
+- **Tier**: Full
+- **Expected**: Each absent, empty or comment-only pool refuses with exit 2 naming the enabled-route file and the registry a route is enabled from, launching no session; the unknown route, the malformed line, the unreadable file, the medium-only pool and the entry the pool lacks each refuse, the medium-only hats run exiting 2 launching nothing, while the named medium route is selected and its hats run launches; each spine change refuses the session naming the file, and the hats run exits 1 filing nothing; the two blocks mint two queued work items and a pending open item the second waits on, in one commit that raises the watermark, and the second filing mints nothing; the malformed block mints nothing and leaves the head where it was, the answer with no section mints nothing, and the hats run on the malformed answer exits 1 after one session, queuing nothing.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_block_files_nothing; tests/test_audit.py::test_a_malformed_or_unreadable_enable_list_refuses; tests/test_audit.py::test_a_session_that_changes_the_spine_is_refused_and_files_nothing; tests/test_audit.py::test_an_absent_or_empty_pool_refuses_with_no_session; tests/test_audit.py::test_an_unknown_or_ineligible_route_refuses; tests/test_audit.py::test_the_mint_raises_the_watermark_in_its_own_commit; tests/test_audit.py::test_valid_findings_mint_work_items_and_an_open_item
 
 </details>

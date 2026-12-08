@@ -647,8 +647,12 @@ def scaffold_root(tmp_path_factory):
     dest = tmp_path_factory.mktemp("scaffold")
     proc = run_py([SCRIPTS / "bootstrap.py", "--dest", dest], cwd=dest)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    with (dest / "docs" / "stack.ini").open("a", encoding="utf-8") as handle:
-        handle.write("\n" + STACK)
+    # The scaffold's [run] section already holds the audit (WI-1030): the
+    # capability joins that section, which a second [run] would refuse.
+    ini = dest / "docs" / "stack.ini"
+    text = ini.read_text(encoding="utf-8")
+    assert "\n[run]\n" in text
+    ini.write_text(text.replace("\n[run]\n", "\n" + STACK, 1), encoding="utf-8")
     return dest
 
 

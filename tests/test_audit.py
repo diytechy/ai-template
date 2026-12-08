@@ -1,0 +1,618 @@
+"""The run menu's on-demand audit: its parts, its mechanical halves and its
+judgement halves (WI-1030).
+
+`audit.py` takes no part, running ruled-cover, arch and hats in that order,
+or one part name, and refuses anything else naming the set. Each part's
+mechanical half writes its instruments to one findings bundle; the arch and
+hats parts' judgement halves launch an independent session from the enabled
+route pool and file what it finds through intake, never editing the spine.
+
+No test calls a model. The judgement halves launch through the session
+service for real, onto a stand-in agent CLI (the kit's fake-agent pattern: a
+route whose command template runs a small script that records the prompt it
+is handed and prints a prepared answer); the empty-pool refusals are driven
+for real. Each test is tagged with the case it is evidence for.
+"""
+
+import configparser
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from conftest import KIT, ROOT, SCRIPTS, hooks_on, load_script, pin_autocrlf
+
+audit = load_script("audit")
+session = audit.audit_session
+intake = audit.intake
+trace = load_script("trace")
+wi_convert = load_script("wi_convert")
+agent_common = load_script("agent_common")
+
+PY = Path(sys.executable).as_posix()
+
+
+# --- fixtures -------------------------------------------------------------------
+
+
+def _write(root, rel, text):
+    path = Path(root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path
+
+
+def _git(root, *args):
+    proc = subprocess.run(
+        ["git", "-C", str(root), *args],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    return proc.stdout
+
+
+STACK = "[paths]\nsrc = src\ntests = tests\n\n[generated]\nPROJECT_STATE.html = trajectory\n"
+
+
+def _repo(tmp_path, stack=STACK, git=False):
+    """A repository root with a stack profile, one source module and, with
+    `git`, a commit, its hooks on and its id watermark, so the intake mint
+    can run there."""
+    root = tmp_path / "repo"
+    _write(root, "docs/stack.ini", stack)
+    _write(root, "src/mod.py", '"""A module."""\n\n\ndef run():\n    return 0\n')
+    _write(root, ".gitignore", "out/\n")
+    (root / "docs" / "work" / "queued").mkdir(parents=True)
+    _write(root, "docs/work/queued/.gitkeep", "")
+    _write(
+        root,
+        trace.WATERMARK,
+        trace.render_watermark({s: 0 for s in trace.WATERMARK_SPACES}),
+    )
+    if git:
+        _git(root, "init", "-q")
+        pin_autocrlf(root)
+        hooks_on(root)
+        _git(root, "config", "user.email", "t@example.com")
+        _git(root, "config", "user.name", "T")
+        _git(root, "config", "commit.gpgsign", "false")
+        _git(root, "symbolic-ref", "HEAD", "refs/heads/main")
+        _commit(root, "seed")
+    return root
+
+
+def _commit(root, message):
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", message)
+
+
+def _bundle_steps(bundle):
+    return json.loads((Path(bundle) / "bundle.json").read_text(encoding="utf-8"))[
+        "steps"
+    ]
+
+
+def _run(root, *args, bundle=None):
+    argv = list(args) + ["--root", str(root)]
+    if bundle is not None:
+        argv += ["--bundle", str(bundle)]
+    return audit.main(argv)
+
+
+# The stand-in agent: it appends the prompt it reads on standard input to the
+# control directory, adds to, changes or removes a registry file when asked to
+# (`touch-spine` holding `change <path>` or `remove <path>`), and prints the
+# prepared answer, or "no findings".
+FAKE_AGENT = r"""
+import pathlib, sys
+ctl = pathlib.Path(sys.argv[sys.argv.index("--control") + 1])
+prompt = sys.stdin.buffer.read().decode("utf-8").replace("\r\n", "\n")
+count = len(list(ctl.glob("prompt-*.txt"))) + 1
+(ctl / "prompt-{}.txt".format(count)).write_bytes(prompt.encode("utf-8"))
+touch = ctl / "touch-spine"
+if touch.exists():
+    how, rel = touch.read_text(encoding="utf-8").split(" ", 1)
+    spine = pathlib.Path(rel.strip())
+    if how == "remove":
+        spine.unlink()
+    else:
+        spine.parent.mkdir(parents=True, exist_ok=True)
+        with spine.open("a", encoding="utf-8") as fh:
+            fh.write("\n# changed by the session\n")
+answer = ctl / "answer.md"
+out = answer.read_text(encoding="utf-8") if answer.exists() else "no findings\n"
+sys.stdout.buffer.write(out.encode("utf-8"))
+"""
+
+
+def _agent(root, tmp_path, answer=None, tier="strong", enabled="TEST-STRONG\n"):
+    """Route the repository's critiques to the stand-in agent: a registry row
+    whose template runs it and an enable list naming `enabled`."""
+    ctl = tmp_path / "ctl"
+    ctl.mkdir(exist_ok=True)
+    fake = _write(tmp_path, "fake_agent.py", FAKE_AGENT)
+    template = '"{}" "{}" --control "{}" --model {{model}}'.format(
+        PY, fake.as_posix(), ctl.as_posix()
+    )
+    _write(
+        root,
+        "docs/agents.toml",
+        '[agent.TEST-STRONG]\nfamily = "TEST"\nmodel = "stand-in"\n'
+        'version = "1"\ntier = "{}"\ncmd_template = {}\nenv = ""\n'
+        'notes = "the stand-in agent"\n'.format(tier, json.dumps(template)),
+    )
+    if enabled is not None:
+        _write(root, "docs/agents-enabled", enabled)
+    if answer is not None:
+        _write(ctl, "answer.md", answer)
+    return ctl
+
+
+def _prompts(ctl):
+    return [
+        p.read_text(encoding="utf-8")
+        for p in sorted(
+            ctl.glob("prompt-*.txt"), key=lambda p: int(p.stem.split("-")[1])
+        )
+    ]
+
+
+def _queued(root):
+    rows = agent_common.read_spec_rows(Path(root) / "docs" / "work")
+    return {r["WI-ID"]: r for r in rows if r.get("Status") == "queued"}
+
+
+DRAFT_AND_ITEM = """The ranking: CMP-001 first.
+
+## Dispositions
+
+```toml
+title = "Cut the stand-in component along its two clusters"
+workstream = "process"
+```
+
+Evidence: the matrix's two clusters.
+
+```toml
+title = "Decide whether the stand-in component keeps its hub"
+workstream = "process"
+
+[open_item]
+one_line = "Whether the hub stays inside the component"
+blast_radius = "One component"
+options = "keep it; move it out"
+recommendation = "keep it"
+```
+"""
+
+
+# --- TC-749: the parts ---------------------------------------------------------------
+
+
+def test_no_part_runs_every_part_in_order(tmp_path):
+    """Implements: TC-749"""
+    root, bundle = _repo(tmp_path), tmp_path / "bundle"
+    assert _run(root, "--mechanical-only", bundle=bundle) == 0
+    parts = [s["part"] for s in _bundle_steps(bundle)]
+    assert list(dict.fromkeys(parts)) == ["ruled-cover", "arch", "hats"]
+
+
+def test_one_part_name_runs_that_part_alone(tmp_path):
+    """Implements: TC-749"""
+    root = _repo(tmp_path)
+    for part in ("ruled-cover", "arch", "hats"):
+        bundle = tmp_path / ("bundle-" + part)
+        assert _run(root, part, "--mechanical-only", bundle=bundle) == 0
+        assert {s["part"] for s in _bundle_steps(bundle)} == {part}
+    (step,) = _bundle_steps(tmp_path / "bundle-ruled-cover")
+    assert step["name"] == "ruled-cover report" and step["exit_code"] == 0
+    assert step["command"].endswith("--ruled-cover")
+
+
+def test_any_other_argument_is_refused_naming_the_set(tmp_path, capsys):
+    """Implements: TC-749"""
+    root = _repo(tmp_path)
+    for args in (["smoke"], ["bogus"], ["arch", "hats"], ["hats", "hats"]):
+        bundle = tmp_path / "bundle"
+        assert _run(root, *args, "--mechanical-only", bundle=bundle) == 2, args
+        err = capsys.readouterr().err
+        assert "the parts are ruled-cover, arch, hats" in err, err
+        assert not bundle.exists(), args
+
+
+def test_the_run_menu_forwards_a_part_to_the_audit(tmp_path):
+    """Implements: TC-749"""
+    root, bundle = _repo(tmp_path), tmp_path / "bundle"
+    ini = _write(
+        tmp_path,
+        "menu.ini",
+        "[run]\naudit = python {} --root {} --bundle {} --mechanical-only\n".format(
+            (SCRIPTS / "audit.py").as_posix(), root.as_posix(), bundle.as_posix()
+        ),
+    )
+    menu = [sys.executable, str(SCRIPTS / "run_menu.py"), "--file", str(ini), "audit"]
+    proc = subprocess.run(menu + ["bogus"], capture_output=True, text=True)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "ruled-cover, arch, hats" in proc.stderr
+    proc = subprocess.run(menu + ["hats"], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert {s["part"] for s in _bundle_steps(bundle)} == {"hats"}
+
+
+def _ini(path):
+    cp = configparser.ConfigParser(interpolation=None)
+    cp.read(path, encoding="utf-8")
+    return cp
+
+
+def test_the_template_and_this_repository_declare_the_audit():
+    """Implements: TC-749"""
+    template = _ini(KIT / "stack.ini.template")
+    live = _ini(ROOT / "docs" / "stack.ini")
+    assert template["run"]["audit"] == "python scripts/audit.py"
+    assert live["run"]["audit"] == "python project-trajectory/scripts/audit.py"
+    for cp in (template, live):
+        assert cp["run"]["audit.desc"].strip()
+        assert cp["audit"]["tools"].strip() == ""
+
+
+# --- TC-750: the arch part's mechanical half ---------------------------------------
+
+BUILT_IN = [
+    "architecture rules",
+    "check A",
+    "check C",
+    "complexity census",
+    "readability report",
+    "duplicates census",
+    "architecture map",
+]
+
+TOOLS = (
+    "[audit]\ntools =\n"
+    "    {py} -c \"print('the tool ran')\"\n"
+    '    {py} -c "import sys; sys.exit(3)"\n'
+    "    no-such-audit-tool-wi1030 --version\n"
+    "    {py} -m no_such_audit_module_wi1030\n"
+    '    {py} -c "import sys; print(sys.argv[1:])" {src} {tests}\n'
+)
+
+
+def test_the_arch_mechanical_half_bundles_every_instrument_and_tool(tmp_path):
+    """Implements: TC-750"""
+    root = _repo(tmp_path, STACK + "\n" + TOOLS, git=True)
+    before = _git(root, "status", "--porcelain", "--untracked-files=all")
+    assert _run(root, "arch", "--mechanical-only") == 0
+    bundles = sorted((root / "out" / "audit").glob("*/bundle.json"))
+    assert len(bundles) == 1
+    steps = _bundle_steps(bundles[0].parent)
+    assert [s["name"] for s in steps][:7] == BUILT_IN
+    assert all(s["status"] == "ran" for s in steps[:7])
+    declared = [(s["status"], s["exit_code"]) for s in steps[7:]]
+    assert declared == [
+        ("ran", 0),
+        ("ran", 3),
+        ("not-installed", None),
+        ("not-installed", None),
+        ("ran", 0),
+    ]
+    assert "the tool ran" in steps[7]["output"]
+    assert "['src', 'tests']" in steps[11]["output"]
+    text = (bundles[0].parent / "findings-bundle.md").read_text(encoding="utf-8")
+    assert "declared audit tool not installed: no-such-audit-tool-wi1030" in text
+    assert "MODULE MAP" in (bundles[0].parent / "arch-map.md").read_text(
+        encoding="utf-8"
+    )
+    assert _git(root, "status", "--porcelain", "--untracked-files=all") == before
+
+
+def test_with_no_declared_tool_the_built_in_instruments_run_alone(tmp_path):
+    """Implements: TC-750"""
+    root, bundle = _repo(tmp_path), tmp_path / "bundle"
+    assert _run(root, "arch", "--mechanical-only", bundle=bundle) == 0
+    assert [s["name"] for s in _bundle_steps(bundle)] == BUILT_IN
+    assert audit.declared_tools(None) == []
+
+
+# --- TC-751: the arch part's judgement half ----------------------------------------
+
+
+def test_the_arch_judgement_launches_one_session_and_files_its_findings(tmp_path):
+    """Implements: TC-751"""
+    root = _repo(tmp_path, git=True)
+    _write(root, "docs/requirements/open-items.toml", "")
+    ctl = _agent(root, tmp_path, answer=DRAFT_AND_ITEM)
+    _commit(root, "route the critiques to the stand-in")
+    bundle = tmp_path / "bundle"
+    assert _run(root, "arch", bundle=bundle) == 0
+    (prompt,) = _prompts(ctl)
+    assert str(bundle / "findings-bundle.md") in prompt
+    assert "docs/rubrics/architecture-decomposition.md" in prompt
+    assert "`audit-critique` skill, its architecture procedure" in prompt
+    assert "Rank the components by what a refactor would gain" in prompt
+    assert "Write nothing to docs/requirements/" in prompt
+    assert "## arch / check C" in prompt
+    titles = sorted(r["Title"] for r in _queued(root).values())
+    assert titles == [
+        "Cut the stand-in component along its two clusters",
+        "Decide whether the stand-in component keeps its hub",
+    ]
+    assert (bundle / "arch-critique.md").read_text(encoding="utf-8") == DRAFT_AND_ITEM
+    assert (bundle / "arch-brief.md").read_text(encoding="utf-8") == prompt
+    assert "citing its anchors by id" in prompt
+
+
+# --- TC-752: the hats part ------------------------------------------------------------
+
+ROSTER = """[hat.ALWAYS]
+applies_when = "always"
+asks = "Who reads this, and what do they need?"
+listens_for = "A reader left out."
+
+[hat.LOOPED]
+applies_when = 'tags contains "loop"'
+asks = "What happens unattended?"
+listens_for = "A failure that pages nobody."
+"""
+
+
+def _needs(count):
+    rows = ['[need.SN-000]\nneed = "The example."\nstatus = "Drafted"\n']
+    for i in range(1, count + 1):
+        tags = ', tags = ["loop"]' if i == 1 else ""
+        rows.append(
+            '[need.SN-{:03d}]\nneed = "Need number {}."\nstatus = "Drafted"{}\n'.format(
+                i, i, "\n" + tags[2:] if tags else ""
+            )
+        )
+    return "\n".join(rows)
+
+
+SRS = """[requirement.SR-001]
+title = "The first need's requirement"
+sn_refs = ["SN-001"]
+requirement = "The delivered harness shall answer the first need."
+status = "Drafted"
+"""
+
+
+def _hats_repo(tmp_path, needs=9, roster=ROSTER):
+    root = _repo(tmp_path, git=True)
+    if roster is not None:
+        _write(root, "docs/requirements/hats.toml", roster)
+    _write(root, "docs/requirements/stakeholder-needs.toml", _needs(needs))
+    _write(root, "docs/requirements/system-requirements.toml", SRS)
+    ctl = _agent(root, tmp_path)
+    _commit(root, "needs, requirements and a roster")
+    return root, ctl
+
+
+def _hats(root, ctl, *args):
+    for p in ctl.glob("prompt-*.txt"):
+        p.unlink()
+    code = _run(root, "hats", *args, bundle=root.parent / "bundle")
+    return code, _prompts(ctl)
+
+
+def test_the_hats_mechanical_half_writes_the_worksheet(tmp_path):
+    """Implements: TC-752"""
+    root, _ctl = _hats_repo(tmp_path)
+    bundle = tmp_path / "mech"
+    assert _run(root, "hats", "--mechanical-only", bundle=bundle) == 0
+    (step,) = _bundle_steps(bundle)
+    assert step["name"] == "perspectives worksheet" and step["exit_code"] == 0
+    assert "SN-001" in step["output"]
+
+
+def test_the_hats_judgement_batches_the_scoped_needs(tmp_path):
+    """Implements: TC-752"""
+    root, ctl = _hats_repo(tmp_path)
+    code, prompts = _hats(root, ctl)
+    assert code == 0 and len(prompts) == 3
+    counts = [p.count("\n### SN-") for p in prompts]
+    assert counts == [4, 4, 1]
+    first = prompts[0]
+    assert "batch 1 of 3" in first
+    assert "SR-001 — The first need's requirement" in first
+    assert "**ALWAYS** — Who reads this" in first and "**LOOPED**" in first
+    assert "**LOOPED**" not in prompts[1]
+    assert "### SN-001 — Need number 1." in first
+    assert "(perspectives recorded: none)" in first
+    assert "listens for: A reader left out." in first
+    assert "does the failure it listens for stand unaddressed?" in first
+    assert "a candidate work item for a system requirement under that need" in first
+    assert "Write nothing to docs/requirements/" in first
+    code, prompts = _hats(root, ctl, "--batch-size", "2")
+    assert code == 0 and [p.count("\n### SN-") for p in prompts] == [2, 2, 2, 2, 1]
+
+
+def test_the_hats_scope_is_one_need_or_a_set(tmp_path):
+    """Implements: TC-752"""
+    root, ctl = _hats_repo(tmp_path)
+    code, prompts = _hats(root, ctl, "--needs", "SN-003")
+    assert code == 0 and len(prompts) == 1
+    assert "### SN-003" in prompts[0] and prompts[0].count("\n### SN-") == 1
+    code, prompts = _hats(root, ctl, "--needs", "SN-005,SN-002")
+    assert code == 0 and len(prompts) == 1
+    assert prompts[0].index("### SN-005") < prompts[0].index("### SN-002")
+
+
+def test_an_unknown_need_or_a_batch_below_one_is_refused_before_any_session(
+    tmp_path, capsys
+):
+    """Implements: TC-752"""
+    root, ctl = _hats_repo(tmp_path)
+    for args in (
+        ["--needs", "SN-099"],
+        ["--needs", "SN-000"],
+        ["--batch-size", "0"],
+        ["--batch-size", "-1"],
+    ):
+        code, prompts = _hats(root, ctl, *args)
+        assert code == 2 and prompts == [], args
+        assert "refused" in capsys.readouterr().err
+
+
+def test_no_roster_or_no_live_need_launches_nothing(tmp_path):
+    """Implements: TC-752"""
+    root, ctl = _hats_repo(tmp_path / "a", roster=None)
+    assert _hats(root, ctl) == (0, [])
+    root, ctl = _hats_repo(tmp_path / "b", needs=0)
+    assert _hats(root, ctl) == (0, [])
+
+
+def test_a_malformed_roster_is_refused(tmp_path, capsys):
+    """Implements: TC-752"""
+    root, ctl = _hats_repo(tmp_path, roster='[hat.BROKEN]\nasks = "only"\n')
+    assert _hats(root, ctl) == (2, [])
+    assert "roster cannot be read" in capsys.readouterr().err
+
+
+# --- TC-753: the route pool, the spine guard and the filing ------------------------
+
+
+def test_an_absent_or_empty_pool_refuses_with_no_session(tmp_path, capsys):
+    """Implements: TC-753"""
+    stack = STACK + "\n[agent-loop]\nmodel = opus\n"
+    for enabled in (None, "", "# a comment\n\n"):
+        root = _repo(tmp_path / str(len(str(enabled))), stack, git=True)
+        ctl = _agent(root, root.parent, enabled=enabled)
+        _commit(root, "a pool")
+        route, why = session.select_route(root)
+        assert route is None and "docs/agents-enabled names no route" in why
+        assert "docs/agents.toml to docs/agents-enabled" in why
+        assert _run(root, "arch", bundle=root.parent / "bundle") == 2
+        assert "enabled route pool is empty" in capsys.readouterr().err
+        assert _prompts(ctl) == []
+
+
+def test_an_unknown_or_ineligible_route_refuses(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    _agent(root, tmp_path, enabled="NO-SUCH-ROUTE\n")
+    route, why = session.select_route(root)
+    assert route is None and "NO-SUCH-ROUTE" in why
+    _agent(root, tmp_path, tier="medium")
+    route, why = session.select_route(root)
+    assert route is None and "tier strong" in why
+    route, why = session.select_route(root, "TEST-STRONG")
+    assert why is None and route.entry == "TEST-STRONG"
+    route, why = session.select_route(root, "OTHER-ROUTE")
+    assert route is None
+
+
+def test_a_session_that_changes_the_spine_is_refused_and_files_nothing(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    _write(root, "docs/requirements/open-items.toml", "")
+    _write(root, "docs/test/test-cases.toml", "")
+    ctl = _agent(root, tmp_path, answer=DRAFT_AND_ITEM)
+    _commit(root, "route the critiques to the stand-in")
+    route, _why = session.select_route(root)
+    for touch in (
+        "change docs/test/test-cases.toml",
+        "change docs/requirements/added.toml",
+        "remove docs/requirements/open-items.toml",
+        "change docs/runtime-flows.md",
+    ):
+        _write(ctl, "touch-spine", touch)
+        result = session.critique(root, route, "judge", "audit:test")
+        assert result.code == session.FAILED, touch
+        assert touch.split(" ", 1)[1] in result.refusal, touch
+        _git(root, "checkout", "-q", "--", ".")
+        _git(root, "clean", "-qfd", "docs")
+    _write(root, "docs/requirements/hats.toml", ROSTER)
+    _write(root, "docs/requirements/stakeholder-needs.toml", _needs(1))
+    _commit(root, "one need and a roster")
+    assert _run(root, "hats", bundle=tmp_path / "bundle") == 1
+    assert _queued(root) == {}
+
+
+def test_valid_findings_mint_work_items_and_an_open_item(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    _write(root, "docs/requirements/open-items.toml", "")
+    _commit(root, "an open-items registry")
+    minted, why = intake.file_audit_findings(root, DRAFT_AND_ITEM, "critique.md")
+    assert why is None and len(minted) == 2
+    rows = _queued(root)
+    held = [r for r in rows.values() if r["Title"].startswith("Decide")]
+    assert held and "OI-1" in held[0]["Predecessors"]
+    items = (root / "docs/requirements/open-items.toml").read_text(encoding="utf-8")
+    assert "[open_item.OI-1]" in items and 'status = "pending"' in items
+    marks = trace.read_watermark(root)
+    assert marks["WI"] >= 2 and marks["OI"] == 1
+    again, why = intake.file_audit_findings(root, DRAFT_AND_ITEM, "critique.md")
+    assert why is None and again == []
+
+
+def test_a_malformed_block_files_nothing(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    head = _git(root, "rev-parse", "HEAD")
+    text = DRAFT_AND_ITEM + '\n```toml\ntitel = "a typo"\n```\n'
+    minted, why = intake.file_audit_findings(root, text, "critique.md")
+    assert minted == [] and "unknown key" in why
+    assert _queued(root) == {} and _git(root, "rev-parse", "HEAD") == head
+    assert intake.file_audit_findings(root, "no findings\n", "critique.md") == (
+        [],
+        None,
+    )
+    ctl = _agent(root, tmp_path, answer=text)
+    _write(root, "docs/requirements/hats.toml", ROSTER)
+    _write(root, "docs/requirements/stakeholder-needs.toml", _needs(1))
+    _commit(root, "a route, one need and a roster")
+    assert _run(root, "hats", bundle=tmp_path / "bundle") == 1
+    assert len(_prompts(ctl)) == 1 and _queued(root) == {}
+
+
+def test_a_long_bundle_is_cut_in_the_brief_and_named_whole(tmp_path, monkeypatch):
+    """Implements: TC-751"""
+    bundle = tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n\n" + "x" * 500 + "\nTAIL\n")
+    whole = session.arch_brief(tmp_path, bundle)
+    assert "TAIL" in whole and str(bundle / "findings-bundle.md") in whole
+    monkeypatch.setattr(session, "EXCERPT_CHARS", 100)
+    cut = session.arch_brief(tmp_path, bundle)
+    assert "TAIL" not in cut and "... (cut; read the whole file)" in cut
+    assert str(bundle / "findings-bundle.md") in cut
+
+
+def test_a_batch_of_one_and_a_named_route(tmp_path):
+    """Implements: TC-752, TC-753"""
+    root, ctl = _hats_repo(tmp_path)
+    code, prompts = _hats(root, ctl, "--needs", "SN-002,SN-001", "--batch-size", "1")
+    assert code == 0 and len(prompts) == 2
+    assert "### SN-002 — Need number 2." in prompts[0]
+    assert "### SN-001 — Need number 1." in prompts[1]
+    _agent(root, tmp_path, tier="medium")
+    assert _hats(root, ctl, "--needs", "SN-001") == (2, [])
+    code, prompts = _hats(root, ctl, "--needs", "SN-001", "--route", "TEST-STRONG")
+    assert code == 0 and len(prompts) == 1
+
+
+def test_a_malformed_or_unreadable_enable_list_refuses(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path)
+    _agent(root, tmp_path, enabled="TEST-STRONG BUILD=many\n")
+    route, why = session.select_route(root)
+    assert route is None and "docs/agents-enabled" in why
+    (root / "docs" / "agents-enabled").unlink()
+    (root / "docs" / "agents-enabled").mkdir()
+    route, why = session.select_route(root)
+    assert route is None and "cannot be read" in why
+
+
+def test_the_mint_raises_the_watermark_in_its_own_commit(tmp_path):
+    """Implements: TC-753"""
+    root = _repo(tmp_path, git=True)
+    _write(root, "docs/requirements/open-items.toml", "")
+    _commit(root, "an open-items registry")
+    minted, why = intake.file_audit_findings(root, DRAFT_AND_ITEM, "critique.md")
+    assert why is None and len(minted) == 2
+    changed = _git(root, "show", "--name-only", "--format=", "HEAD").split()
+    assert "docs/id-watermark" in changed
+    assert "docs/requirements/open-items.toml" in changed
+    assert all(rel in changed for _wi, rel in minted)

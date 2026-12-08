@@ -633,6 +633,10 @@ MAPPING = [
     # Checks A and C, the value-domain advisories and the per-component
     # dependency matrix (WI-1030): `trace.py` imports it unguarded for check A.
     ("scripts/arch_checks.py", "scripts/arch_checks.py"),
+    # The run menu's on-demand audit (WI-1030): the shipped stack profile's
+    # [run] audit line runs it, and it imports its judgement half unguarded.
+    ("scripts/audit.py", "scripts/audit.py"),
+    ("scripts/audit_session.py", "scripts/audit_session.py"),
     # The no-code row-text check's shell (WI-1028): the commit hook's
     # `row-text-no-code` step runs it, the merge slot's rider and `trace.py`
     # import it.
