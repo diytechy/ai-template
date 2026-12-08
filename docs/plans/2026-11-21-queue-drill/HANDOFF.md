@@ -31,113 +31,107 @@ review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
 with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
-(WI-1116 to WI-1118). Sixteenth session: WI-1119, WI-1122, WI-1113 and
-WI-1120, WI-1124, WI-1125 and WI-1127 landed; the thirty-second to
-thirty-fifth sittings run; SR-252's chain accepted whole.
+(WI-1116 to WI-1118). Sixteenth session (closed 2026-12-08): eight rows
+landed (WI-1119, WI-1122, WI-1113, WI-1120, WI-1124, WI-1125, WI-1127 and
+F-10); the thirty-second to thirty-sixth sittings; SR-252's chain accepted
+whole; F-10's SR-253 chain returned in part to WI-1130. Planning moves to
+an Opus planner (agy usage near its limit).
 **Start at §0.**
 
-## 0. Resume here (2026-12-07, the sixteenth session)
+## 0. Resume here (2026-12-08, the sixteenth session's close)
 
-**State.** Trunk `refactor_again` clean at this hand-off's commit; the
-remote at `c1c09f8e3` (the operator pushed the fifteenth session's close;
-trunk is about 80 commits ahead). **No drill worktree is open**; no builder,
-planner or sitting is running (check `ListAgents` first all the same: a
-builder sub-agent can outlive a `/clear`).
+**State at the close.** Trunk `refactor_again` is clean at this hand-off's
+commit; **no drill worktree is open**; no builder, planner or sitting is
+running (check `ListAgents` first all the same). The remote is still at
+`c1c09f8e3` (the operator pushed the fifteenth session's close); trunk is
+about 150 commits ahead.
 
-**Landed this session** (each through the landing step, §7):
-- **WI-1119** (SR-252's chain answers the thirty-first sitting; LLR-619 and
-  TC-735 split from LLR-613), `4963b2056`, `9548 passed`.
-- **WI-1122** (SR-252 and TC-727 answer the thirty-second; SR-252 audited
-  both ways against its nine children), `1cfd32615`, `9549 passed`.
-- **WI-1113** (test-tiers B3: this repository's tiers onto the template's
-  opt-in smoke marks, 89 modules, 3,140 smoke tests; the smoke budget's
-  bookkeeping retired; the shipped tier rule's token "slow" to "full"; two
-  unused job helpers retired), `306fb1c7f`, `9461 passed`. WI-1032's and
-  WI-1030's stale lines corrected on trunk (its D7).
-- **WI-1120** (the landing step refuses a working tree whose bytes differ
-  from the staged tree, line endings included, before and after the run),
-  `0bc7a0934`, `9511 passed`. Its first run on trunk refused sixteen old
-  CRLF documents in trunk's tree (fixed, §9).
+**Model routes changed at the close (operator, 2026-12-08):** "antigravity
+usage is about at its limit, so planning will likely need to switch back to
+opus, and prose I will likely switch to another google account." So:
+- **Planning** (`planmode = "single"`): a Claude (Opus) planner sub-agent,
+  the route before 2026-12-01, under the same hard limits as the agy
+  planner brief (§6: write only `docs/plans/WI-NNNN/plan.md` and the
+  scratch folder, no git state change, LF endings), then the coordinator's
+  answers and a Claude builder as now.
+- **Prose reviews (Neon low) and sittings (Neon high)** may move to
+  another Google account: **ask the operator at resume which agy account or
+  route is live before launching agy.** If agy refuses for usage mid-task,
+  a prose reviewer is skipped (Sol reviews alone, noted in the record) and a
+  sitting stays owed.
 
-**Sittings this session:**
-- **Thirty-second, WI-1121** (19 rows): LLR-611 to LLR-619 and TC-728 to
-  TC-735 ACCEPT; SR-252 and TC-727 returned (WI-1122).
-- **Thirty-third, WI-1123** (SR-252, TC-727): the first session's row lines
-  lacked brackets, so its act read nothing (WI-1125); a second session at
-  `002-ADJUDICATE-ff09023.md` accepted both. **SR-252 is Accepted**
-  (`dd4f2e1b6`), restated under one `shall` after its flip armed a form
-  finding (`0e0cc9c2f`, a clarity amendment owed). TC-727 waits on LLR-611.
-  The thirty-second sitting's seventeen waiting flips were derived and
-  **not committed**: they arm LLR-611's "such as" and six orphan findings
-  (IF-329 to IF-332 have no contract home) (WI-1124).
-
-**Landed later this session:** **WI-1124** (IF-329 to IF-332's contract
-homes; LLR-611's rationale), `1b2260274`, its IF-332 cell change taken to
-trunk first (`cc81b9b20`, §9); **WI-1125** (the verdict check counts the
-rows its act reads), `11840dbfc`, the branch first taking IF-332's cell
-(`7dbb9a173`, §9).
-
-**The thirty-fourth sitting, WI-1126** (combined, 22 rows, dry-run first):
-SR-252 CLARITY and eighteen MEANING+BLESS amendments re-accepted
-(`32179a9ca`); LLR-611 accepted (`e9d6f4ce5`); the thirty-second
-sitting's fourteen still-valid flips (`f455fb25c`) and the thirty-third's
-TC-727 (`c91911270`) taken. **SR-252's chain is accepted but LLR-615 and
-TC-731**, returned for the landing refusal's unstated ten-name bound.
-Closed `f836038bc` with **WI-1127** filed. No accepted spine row drifts.
-
-**SR-252's chain closed.** WI-1127 (the landing refusal's ten-name bound
-stated and tested) landed `99b392c88`; the thirty-fifth sitting, WI-1128
-(dry-run first), accepted LLR-615 and TC-731 (`4ffc4da31`), closed
-`b1bdd97d0`. SR-252, LLR-611 to LLR-619 and TC-727 to TC-735 are accepted
-whole, after the thirty-first to thirty-fifth sittings. **No spine row is
-`Drafted` and none drifts.**
+**Done this session** (each landing through the landing step, §7):
+- **Landed:** WI-1119 (`4963b2056`), WI-1122 (`1cfd32615`), WI-1113
+  (test-tiers B3: opt-in smoke marks, the smoke budget retired,
+  `306fb1c7f`), WI-1120 (the landing step refuses a working tree whose
+  bytes differ from the staged tree, `0bc7a0934`), WI-1124 (IF-329 to
+  IF-332's contract homes, `1b2260274`), WI-1125 (the verdict check counts
+  the rows its act reads, `11840dbfc`), WI-1127 (the landing refusal's
+  ten-name bound, `99b392c88`), **F-10 (WI-1030)** (checks A and C, the
+  three-part `run.cmd audit` with independent critique sessions filing
+  through intake, SR-253 minted, `fa0a55421`).
+- **Sittings:** the thirty-second to thirty-sixth (WI-1121, WI-1123,
+  WI-1126, WI-1128, WI-1129). **SR-252's chain is accepted whole** (WI-1111's
+  rows, after the thirty-first to thirty-fifth sittings). The thirty-sixth
+  judged F-10's rows: TC-431 re-accepted; LLR-627, LLR-629, LLR-630,
+  LLR-632, TC-747, TC-748, TC-750 and TC-752 accepted, waiting on SR-253;
+  nine returned to **WI-1130**.
+- WI-1032's and WI-1030's stale smoke-budget lines corrected; §9 gains
+  nine lessons (below the earlier ones).
 
 **Next, in order:**
-1. **F-10 (WI-1030), building.** Worktree `D:/ai-template-wt-wi1030`,
-   `maint/wi-1030` from `c0bf33e5c` (its audit set corrected to
-   ruled-cover, arch and hats); plan by agy Neon high (20 minutes) with the
-   coordinator's answers D1 to D7 at its end, `3b054eba7`; a Claude builder
-   from `D:/rt1030/brief-1030.md` (check `ListAgents`). The answers' D5
-   mints **SR-253** for its obligations (SR-159 and SR-161 ask for neither
-   value-domain checks nor an on-demand audit), the four new interfaces
-   (IF-333 to IF-336) need contract blocks (§9), and the build ends with a
-   dry run of its flips. Ids: SR 253, LLR 627 to 635, TC 747 to 755, IF 333
-   to 336. Then review (Sol in two halves, Neon low), land, one sitting.
-2. **F-9 (WI-1029)**, the same route.
-3. **WI-1105** waits for the operator's SN-037 choice (F-10 and F-9 do not
-   need it).
+1. **WI-1130** (`planmode = "none"`, priority 8, filed `215e7d1b7`, not
+   critiqued): SR-253 and its returned rows (one protected set, the
+   architecture registries included, for SR-253, LLR-633, LLR-634 and the
+   shipped skill; LLR-628's leave-out condition; LLR-631's excerpt bound;
+   SECURITY and INTEGRITY-RECOVERABILITY hats; TC-749, TC-751, TC-753 and
+   TC-754's missing cases; the spine guard widened if it misses the
+   architecture registries). Critique (Sol; Neon low if agy is live), a
+   Claude builder in a D: worktree, review, land, then **one sitting**,
+   dry-run first (§9): SR-253 and the returned rows as first acceptances;
+   its act then takes the eight flips WI-1129's verdict accepted, where
+   their text is unchanged.
+2. **F-9 (WI-1029)** (`planmode = "single"`, critiqued 2026-11-21, its
+   needs met): an Opus planner (above), then a Claude builder. Read its spec
+   against today's code first.
+3. **WI-1105** waits for the operator's SN-037 choice.
 
-**For the operator:** a push (remote `c1c09f8e3`). SN-037's choice (§0
-of the thirteenth session, below) still holds WI-1105.
+**For the operator:** a push (remote `c1c09f8e3`); SN-037's choice
+(WI-1105); which agy account is live for prose reviews and sittings.
 
 **Found, not yet rows:**
 - LLR-611 does not say whether an explicit wide request or a records-only
   change wins on a stack with a change selector (the code lets the wide
   request win), and on a stack with no selector a wide request over a
-  records-only change prints a widening line while running the lints alone
-  (WI-1122's audit, ruled for a later row: fixing LLR-611 now would have
-  voided its ACCEPT).
+  records-only change prints a widening line while running the lints alone.
 - The merge slot skips its pre-merge record check when no worktree holds
   the branch (WI-1119's builder).
-- "A change the selection cannot map" (the wording SR-252 dropped) survives
-  in CLAUDE.md, the glossary, the RESYNC pack and the session-protocol
-  skill (WI-1122's builder).
-- TC-205's method still names slow modules (WI-1113's record).
+- "A change the selection cannot map" survives in CLAUDE.md, the glossary,
+  the RESYNC pack and the session-protocol skill.
+- TC-205's method still names slow modules.
 - A verdict naming a row the sitting did not adjudicate, or omitting an
-  adjudicated row, is not refused (WI-1125's out-of-scope states).
+  adjudicated row, is not refused (WI-1125's out-of-scope states); the
+  adjudication briefs do not yet tell the adjudicator its row count is
+  checked.
+- The landing record's escape-log location is written empty when git cannot
+  name the shared directory (the reader then refuses the record: it fails
+  closed) (WI-1124's builder).
+- A first-acceptance act still derives a flip from a verdict whose row's
+  text changed since (§9); the coordinator excludes such rows by hand.
 
 Scratch, this session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/s/282765924271/scratchpad`,
 which may be cleared): a copy of the fifteenth's tools; `crit1119/` to
-`crit1125/` (bundles, verdicts; `crit1119/extra_rows.py` appends rows a
-spec implies to a critique bundle); `rev1113/` (with `mksumm.py`, which
-replaces deleted files and long removed runs by summaries in a review
-brief), `rev1119/`, `rev1120/`, `rev1122/` and their round-2 folders; under
-`sit/` the thirty-second and thirty-third sittings' specs, prefaces
-(`preface-1123b-src.md` names the bracketed row form), briefs, verdicts,
-deliverables and close scripts, and `prepare_sit2.py` (a second attempt at
-a fresh verdict path). Builder and planner scratch under `D:/rt1113`,
-`D:/rt1119`, `D:/rt1120`, `D:/rt1122`, `D:/rt1125`.
+`crit1127/` (`crit1119/extra_rows.py` appends rows a spec implies to a
+critique bundle); `rev1113/` (with `mksumm.py`, summaries for deleted files
+and long removed runs), the other review folders and their narrow rounds;
+under `sit/` the thirty-second to thirty-sixth sittings' specs, prefaces
+(`preface-1123b-src.md` single-kind and `preface-1126-src.md` combined, both
+naming the bracketed row form), briefs, verdicts, deliverables and close
+scripts (each asserting its own Deliverable), `prepare_sit2.py` (a second
+attempt at a fresh verdict path). Builder and planner scratch under
+`D:/rt1113`, `D:/rt1119`, `D:/rt1120`, `D:/rt1122`, `D:/rt1124`,
+`D:/rt1125`, `D:/rt1127`, `D:/rt1030` (the operator may delete them).
 
 **The fifteenth session's close** (kept for the record):
 
@@ -1703,8 +1697,15 @@ Run the commands from the repository root with
   operator moved prose to Hydrogen.
 - **Neon (adjudication sittings, operator, 2026-11-21, §3.6 G1):** the
   Antigravity CLI at high effort, `--model gemini-4-neon-high`.
-- **The planner (operator, 2026-12-01: "using antigravity (agy) cli as
-  the planner"; model Neon high, the operator's choice).** A row with
+- **The planner, from 2026-12-08: a Claude (Opus) planner sub-agent**
+  (operator: "antigravity usage is about at its limit, so planning will
+  likely need to switch back to opus"), given the same brief and hard
+  limits as the agy planner below, its plan written with LF endings; the
+  coordinator answers its decisions as before. Prose reviews and sittings
+  stay on agy only while an account has usage: ask the operator at resume
+  which one is live.
+- **The agy planner (operator, 2026-12-01: "using antigravity (agy) cli as
+  the planner"; model Neon high, the operator's choice), until 2026-12-08.** A row with
   `planmode = "single"` gets its plan from agy, not a Claude builder: the
   coordinator opens the row's D: worktree, writes a planner brief to
   `D:/rtNNNN/plan-brief.md` (hard limits first: write only
@@ -2014,6 +2015,13 @@ stops and asks.
   the merge ("introduced-with-cell-change"). Take the cell change to the
   side that lacks it in its own commit first (WI-1124: to trunk,
   `cc81b9b20`; WI-1125: to the branch, `7dbb9a173`), then merge.
+
+- **A new interface facing outside the system joins a pinned list.**
+  `tests/test_frame_context.py` pins the frame's interfaces with no
+  boundary tie-back; F-10's IF-336 was missing from it, which only the
+  landing run caught (the iterate selection missed this test before, at
+  WI-1111). A builder adding an `external:` requestor or an interface
+  with no boundary tie-back runs that test.
 
 - **File a row with its `planmode` set.** Every row the ninth session filed
   without one (WI-1082 to WI-1085) drew the same critique finding from both
@@ -2924,3 +2932,10 @@ Append one line per step taken: the item, what happened, the commit.
   built, reviewed (both APPROVE) and landed `99b392c88`; the thirty-fifth
   sitting WI-1128 accepted LLR-615 and TC-731 (`4ffc4da31`): SR-252's
   chain accepted whole; no spine row `Drafted` or drifting. Next: F-10.
+- 2026-12-08 (sixteenth session, close-out at the operator's word: "wrap up
+  after the sitting"): F-10 (WI-1030) planned by agy, built, reviewed in
+  three rounds, its first landing refused on a pinned interface list (fixed
+  `d0f75d7f4`), landed `fa0a55421`; the thirty-sixth sitting WI-1129
+  re-accepted TC-431, accepted eight of F-10's rows waiting on SR-253 and
+  returned nine to WI-1130 (filed); closed `215e7d1b7`. Planning moves to an
+  Opus planner. Resume at §0.
