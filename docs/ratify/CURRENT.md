@@ -13,7 +13,7 @@ _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 238, dated 2026-12-07, added by commit 4ffc4da31d3e._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 239, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -30,22 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-148, SR-253</summary>
-
-## SR-148 — Autonomous loop work selection: what it derives from, and in what order
-
-> **Requirement.** The delivered loop content shall select exactly one work item for each assignment an unattended run admits from the repository's tracked registries and git history alone, in this order: ready adjudication rows first, as a stable partition applied at admission rather than by renumbering the ruled rank table; then unresolved handback records; then the earliest incomplete spine tier in SN-to-SR-to-LLR-to-TC order; then implementation work after test-case layout is complete — with the eligible set and its order deterministic, an item whose declared safety, policy or plan-mode inputs are missing, undeclared or contradictory failing closed for that item alone, operator holds applied only from the declared acceptance level, nothing admitted past an operator-held stop, no prose surface and no predefined track in the derivation, no hand-curated next-work or run-phase pointer surface shipped for any live instruction or executable surface to read, write, validate, generate or link, and the status surface a session reads generated and freshness-gated rather than hand-copied.
-
-> **Rationale.** Without one precedence rule, the same repository can resume into implementation while returned obligations or prerequisite requirement tiers remain unresolved. That produces work against stale intent and makes repeated resumes select different next actions. A recorded selection class, source record and hold decision provide replayable evidence of the choice. ONE SR PER (need, property): the loop's work-selection invariant — what the next work derives from, in what order, and that no hand-curated pointer surface participates in it — is stated here and nowhere else, so no second row can drift from it. An explicit three-way partition was rejected: the partition already existed textually and still produced duplicated acceptance. The no-pointer obligation is stated for a migrated repository as well as a fresh scaffold, and the migrated half is the one that matters most: a fresh scaffold never had the files to keep, while an upgraded repository can retain the retired authority files and still pass. Fan-out re-stamp: this row states one decision — what an unattended run's next work derives from and in what order — and its children are the successive stages of that one selection, not separable contracts; the width is the deliberate consolidation of three rows that stated the same invariant into one, so re-splitting to satisfy the bound would restore the duplication the consolidation removed.
-
-
-### TC TC-431
-- **Expected**
-  - before: The report is warn-only and exits 0 on a finding, the audit runs it alone, and both registries' example rows show the follow_up cell.
-  - after: The report is warn-only and exits 0 on a finding, the audit's ruled-cover part runs it alone, and both registries' example rows show the follow_up cell.
-- **Method**
-  - before: Run the open-items generator's ruled-cover report in-process over temporary repositories: with no open-items registry it says the run is vacuous and returns 0; over a registry that does not parse it stops with the carrier's refusal; over a registry with one uncovered ruled item it prints one WARN line naming the item and its title and the follow_up remedy, then a count of 1, and returns 0; over a covered registry it prints no WARN line and a count of 0; and it renders nothing, writing no open-items view. Read the declared audit action: its one step runs the report and nothing else. Parse the shipped open-items template and this repository's registry: each -000 row sets follow_up, and the template's header names the cell and the report.
-  - after: Run the open-items generator's ruled-cover report in-process over temporary repositories: with no open-items registry it says the run is vacuous and returns 0; over a registry that does not parse it stops with the carrier's refusal; over a registry with one uncovered ruled item it prints one WARN line naming the item and its title and the follow_up remedy, then a count of 1, and returns 0; over a covered registry it prints no WARN line and a count of 0; and it renders nothing, writing no open-items view. Read the declared audit action and the audit's ruled-cover part: the action runs the audit command, and that part's one step runs the report with its ruled-cover option and nothing else. Parse the shipped open-items template and this repository's registry: each -000 row sets follow_up, and the template's header names the cell and the report.
+<summary>Waiting for automated adjudication — 1 chain(s): SR-253</summary>
 
 ## SR-253 — The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 
