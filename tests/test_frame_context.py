@@ -149,7 +149,8 @@ def test_frame_context_reads_this_repo_s_own_locked_frame():
     # back: the guard's hook response (IF-275) to B-04, a guardrail verdict
     # during a session as the subagent gate's response is, and the review
     # render's exit codes (IF-289) to B-05, a delivered script's result
-    # contract as integrate's is.
+    # contract as integrate's is. The on-demand audit's command line (IF-336,
+    # WI-1030) joined them, run from the adopter's session.
     assert [u["id"] for u in frame["untied"]] == [
         "IF-032",
         "IF-036",
@@ -179,5 +180,6 @@ def test_frame_context_reads_this_repo_s_own_locked_frame():
         "IF-305",
         "IF-306",
         "IF-307",
+        "IF-336",
     ]
     assert all(u["reason"].startswith("No tie-back") for u in frame["untied"])
