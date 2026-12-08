@@ -14254,7 +14254,12 @@ that changes a file under `docs/requirements/`, `docs/test/` or
 `## Dispositions` blocks are filed through intake
 (`intake.file_audit_findings`) as queued work items, an `[open_item]` table
 minting a pending open item beside its work item. The procedure the sessions
-follow is a new kit skill, `audit-critique`.
+follow is a new kit skill, `skills/audit-critique/SKILL.md`: the shared rules
+(the bundle as evidence, nothing written to the spine, every finding a
+`## Dispositions` block), the architecture procedure, judged against the
+rubric by its anchor ids, and the perspectives procedure; `skills/INDEX.csv`
+lists it, and a re-sync of your agents' skills (`bootstrap.py --sync`)
+materializes it where your agent reads skills.
 
 **With no route enabled the judgement halves refuse**, exit 2, naming the file:
 add a route id from `docs/agents.toml` to `docs/agents-enabled`, one per line,
@@ -14279,7 +14284,8 @@ nothing.
 `scripts/audit_session.py` (new), `scripts/trace.py`,
 `scripts/gen_trajectory.py`, `scripts/intake.py`,
 `scripts/kitlib/bootstrap_manifest.py`, `stack.ini.template`,
-`gitignore.template`.
+`gitignore.template`, `skills/audit-critique/SKILL.md` (new),
+`skills/INDEX.csv`.
 
 **Project-owned files — edit (optional):** `docs/stack.ini` (`[run] audit`,
 `[audit] tools`), `.gitignore` (`out/audit/`).

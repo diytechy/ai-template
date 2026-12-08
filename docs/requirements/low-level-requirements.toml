@@ -3595,3 +3595,12 @@ test_refs = "TC-753"
 status = "Drafted"
 phase = 6
 constrains = ["IF-334", "IF-335"]
+
+[design.LLR-634]
+sr_refs = ["SR-253"]
+title = "One audit-critique skill states both judgement procedures, citing the decomposition rubric without restating it"
+detail = "The kit ships one audit-critique skill, the procedure the audit's briefs send each critique session to. It states the shared rules: the findings bundle read as evidence, a step's nonzero exit code as evidence and a tool not installed as evidence that did not run, the value-domain findings and decomposition candidates as questions and not verdicts; nothing written to the requirement and test-case registries or the runtime flows, a change refusing the whole answer; and every finding filed as one block of a closing dispositions section, a candidate work item, or one carrying an open-item brief for a call only the operator can make. Its architecture procedure judges the components against the architecture-decomposition rubric, cited by its path and its anchor identifiers, not by restating them, calls a component under-decomposed only with a candidate cut argued, and ranks the components by what a refactor would gain. Its perspectives procedure puts each applicable perspective's question to the need's system requirements and files a missing obligation as a candidate work item naming the perspective. The skills index carries the skill, and this repository's agent copies of it are byte for byte the kit's."
+rationale = "Both judgement halves follow one written procedure, so the briefs point at it instead of carrying their own rules, and citing the rubric's anchors keeps the procedure from drifting from the standard it applies."
+test_refs = "TC-754"
+status = "Drafted"
+phase = 6

@@ -15,6 +15,7 @@ for real. Each test is tagged with the case it is evidence for.
 """
 
 import configparser
+import re
 import json
 import subprocess
 import sys
@@ -616,3 +617,63 @@ def test_the_mint_raises_the_watermark_in_its_own_commit(tmp_path):
     assert "docs/id-watermark" in changed
     assert "docs/requirements/open-items.toml" in changed
     assert all(rel in changed for _wi, rel in minted)
+
+
+# --- TC-754: the critique skill ----------------------------------------------------
+
+SKILL = KIT / "skills" / "audit-critique" / "SKILL.md"
+RUBRIC = KIT / "rubrics" / "architecture-decomposition.template.md"
+
+
+def test_the_skill_states_both_procedures_and_cites_the_rubric():
+    """Implements: TC-754"""
+    text = SKILL.read_text(encoding="utf-8")
+    assert "**Shared rules.**" in text
+    assert "**The architecture procedure (arch).**" in text
+    assert "**The perspectives procedure (hats).**" in text
+    assert "findings bundle" in text and "is evidence, not a crash" in text
+    assert "`not-installed` did not run" in text
+    assert "a decomposition candidate is a question for you, never a verdict" in text
+    for spine in ("`docs/requirements/`", "`docs/test/`", "`docs/runtime-flows.md`"):
+        assert spine in text, spine
+    assert "## Dispositions" in text and "```toml" in text
+    assert "`[open_item]`" in text and "only the operator can decide" in text
+    assert "`docs/rubrics/architecture-decomposition.md`" in text
+    assert "A1 to A8" in text and "B1 to B4" in text
+    assert "a candidate cut argued under A7" in text
+    assert "Rank the components by what a refactor would gain" in text
+    assert "listens for stand unaddressed" in text
+    assert "naming the perspective" in text
+    # Cited, never restated: no anchor's own statement appears in the skill.
+    anchors = re.findall(
+        r"^\*\*([AB]\d) — ([^*]+)\*\*", RUBRIC.read_text("utf-8"), re.M
+    )
+    assert len(anchors) == 12, anchors
+    flat = " ".join(text.split()).casefold()
+    for anchor_id, statement in anchors:
+        said = " ".join(statement.split()).rstrip(".").casefold()
+        assert said not in flat, anchor_id
+
+
+def test_the_skill_is_indexed_and_its_copies_are_the_kits():
+    """Implements: TC-754"""
+    index = (KIT / "skills" / "INDEX.csv").read_text(encoding="utf-8")
+    assert "\naudit-critique,kit," in index
+    for agent in (".claude", ".agents"):
+        copy = ROOT / agent / "skills" / "audit-critique" / "SKILL.md"
+        assert copy.read_bytes() == SKILL.read_bytes(), agent
+    gen = [sys.executable, str(SCRIPTS / "gen_skills_index.py")]
+    proc = subprocess.run(
+        gen + ["--skills", str(KIT / "skills"), "--check"],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    proc = subprocess.run(
+        gen + ["--check-agents", "--root", str(ROOT)],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr

@@ -148,6 +148,16 @@ _No accepted baseline â€” absent from the docs/archive/last_accepted snapshot â€
 - **Phase**: 6
 - **Constrains**: IF-334;IF-335
 
+### LLR LLR-634 (current)
+- **LLR-ID**: LLR-634
+- **SR-Refs**: SR-253
+- **Title**: One audit-critique skill states both judgement procedures, citing the decomposition rubric without restating it
+- **Detail**: The kit ships one audit-critique skill, the procedure the audit's briefs send each critique session to. It states the shared rules: the findings bundle read as evidence, a step's nonzero exit code as evidence and a tool not installed as evidence that did not run, the value-domain findings and decomposition candidates as questions and not verdicts; nothing written to the requirement and test-case registries or the runtime flows, a change refusing the whole answer; and every finding filed as one block of a closing dispositions section, a candidate work item, or one carrying an open-item brief for a call only the operator can make. Its architecture procedure judges the components against the architecture-decomposition rubric, cited by its path and its anchor identifiers, not by restating them, calls a component under-decomposed only with a candidate cut argued, and ranks the components by what a refactor would gain. Its perspectives procedure puts each applicable perspective's question to the need's system requirements and files a missing obligation as a candidate work item naming the perspective. The skills index carries the skill, and this repository's agent copies of it are byte for byte the kit's.
+- **Rationale**: Both judgement halves follow one written procedure, so the briefs point at it instead of carrying their own rules, and citing the rubric's anchors keeps the procedure from drifting from the standard it applies.
+- **TestRefs**: TC-754
+- **Status**: Drafted
+- **Phase**: 6
+
 ### TC TC-747 (current)
 - **TC-ID**: TC-747
 - **Verifies**: SR-253;LLR-627
@@ -231,5 +241,17 @@ _No accepted baseline â€” absent from the docs/archive/last_accepted snapshot â€
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_block_files_nothing; tests/test_audit.py::test_a_malformed_or_unreadable_enable_list_refuses; tests/test_audit.py::test_a_session_that_changes_the_spine_is_refused_and_files_nothing; tests/test_audit.py::test_an_absent_or_empty_pool_refuses_with_no_session; tests/test_audit.py::test_an_unknown_or_ineligible_route_refuses; tests/test_audit.py::test_the_mint_raises_the_watermark_in_its_own_commit; tests/test_audit.py::test_valid_findings_mint_work_items_and_an_open_item
+
+### TC TC-754 (current)
+- **TC-ID**: TC-754
+- **Verifies**: SR-253;LLR-634
+- **Level**: Unit
+- **Method**: Read the shipped audit-critique skill, its row in the skills index and this repository's two agent copies of it, and run the skills index's freshness check and the agent-copy drift check.
+- **Tier**: Full
+- **Expected**: The skill states the shared rules, the bundle as evidence, a tool not installed as unrun, the checks' findings as questions, no change to the registries or the runtime flows and every finding filed as a dispositions block with an open-item brief where the operator must decide; its architecture procedure cites the rubric's path and anchor identifiers and none of their statements, asks for a candidate cut before calling a component under-decomposed, and ranks by what a refactor would gain; its perspectives procedure puts each applicable perspective's question to the need's requirements and names the perspective in what it files; the index lists the skill; the copies are byte for byte the kit's; and both checks pass.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_audit.py::test_the_skill_is_indexed_and_its_copies_are_the_kits; tests/test_audit.py::test_the_skill_states_both_procedures_and_cites_the_rubric
 
 </details>

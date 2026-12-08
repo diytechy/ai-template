@@ -23,7 +23,7 @@
 [derived]
 components = 4
 design_rows = 234
-design_rows_unplaced = 206
+design_rows_unplaced = 207
 seam_rows = 249
 requirements_placed = 97
 requirements_unplaced = 46
@@ -1432,5 +1432,6 @@ llr_refs = [
   "LLR-601",
   "LLR-602",
   "LLR-603",
+  "LLR-634",
 ]
 seam_refs = []
