@@ -145,5 +145,101 @@ and the new module, with the whole-tree tests and the inventory pins
 (`test_bootstrap`, `test_mapping_purpose`), 15 modules, `-n 6`: `352 passed, 1
 skipped in 177.69s (0:02:57)`.
 
-**SLOC:** `component_context.py` 125 -> 247; `contract_home.py` 390 (its
+**SLOC:** `component_context.py` 125 -> 253; `contract_home.py` 390 (its
 change is docstring only).
+
+## Commit 3: the briefs
+
+**Carries.** The three templates and their notes: `worker.template.md`
+(`{component_context}` between `{context_block}` and `{diff_block}`; twelve
+values, five computed blocks), `plan-single.template.md` (a paragraph "THE WORK
+ITEM'S COMPONENT CONTEXT, derived from its requirements and the architecture
+rows:" after `{inputs}`, before THE PLAN CONTRACT; eight slots) and
+`dual-plan-planner.template.md` (`### The work item's component context` and
+`{{COMPONENT_CONTEXT}}` under `## Inputs`, after the interface seams). Code:
+`agent_brief.work_item_context(root, wi, row)` (the row's `SR-Refs`, or the
+lane's spec text when it cites none) and `worker_prompt` passing it with its
+newline; `review_brief.render_plan` filling `component_context` from the spec's
+`sr_refs` and text; `plan_runner.COMPONENT_CONTEXT_SLOT` and
+`_context_slots(root, wi, row, planner_tmpl)` (the `_hat_slots` guard, through
+`plan_briefs.declares_slot`), merged into the planner's slot set for every
+planner step; `plan_runner.py` imports `agent_brief` and `plan_briefs` at module
+level (D11), and its two deferred `import plan_briefs` statements went with
+them (see 6). Rows: LLR-639 and TC-759 (`Drafted`); LLR-071's and LLR-313's one
+phrase each, word for word as the plan's 4.3, their `test_refs` gaining TC-759
+(LLR-071's `"(see TC-071)"` -> `"(see TC-071); TC-759"`, the shape LLR-364's
+`test_refs` already uses). The worker golden (`tests/golden/worker-prompt-one-row.txt`)
+gains the two block lines between the Assignment and the Rules: "WI-005 has no
+component context." and "Unknown (no live row): SR-001" (its fixture has no
+registries); `tests/test_plan_briefs.py` (`_slots_for`),
+`tests/test_dual_plan_routing.py` (the repair-prompt test) and
+`tests/test_hats.py` (`_compose`) each fill `COMPONENT_CONTEXT=""` with a
+one-line comment. The prompt catalogue regenerated (`gen_prompt_catalog:
+fresh (14 prompts)`; `PLAN-SINGLE` `sha256:9e9630661ec5` -> `sha256:701d80573441`,
+`WORKER` `sha256:0be337f43d49` -> `sha256:bc9328e9b7f2`, each gaining
+`{component_context}`). The RESYNC entry's "What to do" says to overwrite the
+templates with the scripts.
+
+**Red first.** The six new tests, with the block's code in place and the
+briefs' not: the worker, single-plan and planner tests `ValueError: substring
+not found` (no brief carried the block); `test_no_judge_brief_declares_the_slot`
+`AttributeError: module 'plan_runner' has no attribute 'COMPONENT_CONTEXT_SLOT'`;
+`test_the_rest_of_the_brief_is_never_cut` `AttributeError: module 'plan_runner'
+has no attribute 'agent_brief'`; and `test_an_unreadable_registry_renders_one_line_and_the_brief`
+`SystemExit: spine_carrier: ...\docs\requirements\interfaces.toml does not parse
+as TOML ...` raised out of the worker brief by its existing advisory registry
+joins (see 5) (`6 failed, 15 passed in 1.26s`). The planner test first failed on
+its own fixture (`ValueError: docs/id-watermark is missing`: a dual-plan round
+allocates its round directory against the watermark); the fixture writes one
+(`conftest.reserved_watermark({})`). After the code, `21 passed in 0.90s`. The
+golden test failed before its re-stamp with exactly the two added lines
+(`+ WI-005 has no component context.`, `+ Unknown (no live row): SR-001`).
+
+**Breakage:**
+
+| Test (case) | One-line breakage | What failed |
+|---|---|---|
+| `test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff` (TC-759) | `worker.template.md`: `{pred_block}{context_block}{component_context}{diff_block}{rework_block}` -> `{pred_block}{context_block}{diff_block}{rework_block}` | `ValueError: substring not found` (the block is absent; `str.format` ignores the unused value, so the test, not a refusal, catches it) |
+| `test_the_single_plan_brief_carries_the_block_after_its_inputs` (TC-759) | `"component_context": component_context.component_context_block(` -> `"unpassed": ...` | `prompts.PromptError: PLAN-SINGLE: unknown slot(s) unpassed — the template declares clauses, component_context, ...` (the strict fill refuses the render) |
+| `test_the_planner_brief_carries_the_block_and_an_older_override_composes` (TC-759) | `if not plan_briefs.declares_slot(planner_tmpl, COMPONENT_CONTEXT_SLOT):` -> `if False:` | `ValueError: DUALPLAN-PLANNER: unknown slot(s) COMPONENT_CONTEXT — the template declares CRITIQUE, GOAL_BRIEF, HAT_QUESTIONS, IF_REGISTRY, OWN_PLAN, SR_SURFACE` (the older override refuses) |
+| `test_no_judge_brief_declares_the_slot` (TC-759) | `dual-plan-critic.template.md`: `### Requirement surface` -> `{{COMPONENT_CONTEXT}}` above it | `AssertionError: assert not True` (`declares_slot` finds the slot in the critic's template) |
+| `test_an_unreadable_registry_renders_one_line_and_the_brief` (TC-759) | `_step`: `except (Exception, SystemExit) as exc:` -> `except ImportError as exc:` | `SystemExit: spine_carrier: ...interfaces.toml does not parse as TOML ...` (the worker render raises) |
+| same (an added proof, see 5) | `agent_brief.worker_prompt`: `except (Exception, SystemExit):` -> `except Exception:` | the same `SystemExit`, raised from the advisory registry joins |
+| `test_the_rest_of_the_brief_is_never_cut` (TC-758) | the planner's `plan_briefs.assemble(...)` closing `)` -> `)[:12000]` | `AssertionError: assert 'C1: the goal.\nggg...' in 'You are an independent p...` (the 13,000-character goal is cut) |
+
+**What the code showed the plan wrong about, here.** (a) TC-759's `verifies`,
+the plan's `["SR-254", "LLR-639", "LLR-313", "LLR-071"]`, broke the
+traceability check's triangle rule (`integrity=2`: "TC TC-759 cites LLR-313
+alongside SR SR-254 but LLR-313 decomposes SR-146, SR-154, SR-235 (its SR-Refs)
+— an SR/LLR pair in one TC must share the parent link recorded on the LLR", the
+same for LLR-071 and SR-155), which the first iterate run caught (`iterate:
+FAIL ... trace.py --strict ... integrity=2`). Changed to `["LLR-639",
+"LLR-313", "LLR-071"]`, the form eight live cases already take; SR-254 stays
+verified directly by TC-755 to TC-758 and TC-760, and by TC-759 through
+LLR-639. No other cell of TC-759 changed. (b) The worker brief's existing
+advisory registry joins (`intake.context_block`, called from `worker_prompt`
+inside `except Exception`) let a carrier refusal (`SystemExit`) out of the
+worker brief, so with an unparseable registry the worker brief did not render
+at all, before the block was reached; LLR-639's "the brief still renders"
+needs that catch to take `SystemExit` too (one clause, `agent_brief.py`). (c)
+`plan_runner.py`'s module-level `import plan_briefs` (needed by the slot guard
+without a new deferred import) makes its two deferred `import plan_briefs`
+statements redundant; they went, and the import-layer test's deferred-edge
+count falls from 48 to 47 (the edge `plan_runner -> plan_briefs` is now
+module-level), inside its window `14..48`, which is not re-stamped (D11).
+
+**Checks before the commit.** `run_menu.py iterate` (24 changed paths against
+`d19e658590`): the first run `iterate: FAIL ... trace.py --strict ...
+integrity=2` (above), the rest `ok` (`tests | 1014 passed in 210.36s`); after
+TC-759's fix, `check_resync: OK, 11 shipped path(s) changed`, `trace.py
+--strict ... orphans=0 integrity=0 ... drafts=28`, `check_trajectory: clean
+(1127 work item(s), 1006 done (89%), 37 cancelled, graph acyclic).`, `tests |
+1014 passed in 257.40s (0:04:17)`, `iterate: passed in 258.7s wall`. The
+importers of `agent_brief` (9 modules), `agent_loop` (25, which re-exports
+`worker_prompt`), `review_brief` (8) and `plan_runner` (4), with
+`test_plan_briefs`, `test_prompts_driven`, the new module and the whole-tree
+tests and inventory pins, 51 modules, `-n 6`: `2351 passed, 2 skipped in
+2135.34s (0:35:35)`.
+
+**SLOC:** `agent_brief.py` 588 -> 595; `review_brief.py` 799 -> 803;
+`plan_runner.py` 434 -> 444.

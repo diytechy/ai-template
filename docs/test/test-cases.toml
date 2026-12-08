@@ -5427,4 +5427,15 @@ expected = "The components come in the order three held, then the one owning two
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_component_context.py::test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line; tests/test_component_context.py::test_components_order_by_held_then_interfaces_then_number; tests/test_component_context.py::test_no_component_reached_says_so_in_one_line; tests/test_component_context.py::test_past_the_bound_every_later_component_is_one_line; tests/test_component_context.py::test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over"
+evidence = "tests/test_component_context.py::test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line; tests/test_component_context.py::test_components_order_by_held_then_interfaces_then_number; tests/test_component_context.py::test_no_component_reached_says_so_in_one_line; tests/test_component_context.py::test_past_the_bound_every_later_component_is_one_line; tests/test_component_context.py::test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over; tests/test_component_context.py::test_the_rest_of_the_brief_is_never_cut"
+
+[test.TC-759]
+verifies = ["LLR-639", "LLR-313", "LLR-071"]
+level = "Integration"
+method = "In a repository whose work item's requirement reaches one component and which holds a cancelled precedent on the same requirement: render the worker assignment brief, the single-plan brief and the dual-plan planner's brief through the shipped templates; compose the planner's brief through an operator template without the block's slot; read the critic's, the arbiter's, the critique's and the reviewer's shipped templates for the slot; then make the interface registry unparseable and render the worker and single-plan briefs again."
+tier = "Smoke"
+expected = "The worker brief carries the block after its registry joins and before its branch diff; the single-plan brief carries it after its inputs; the planner's brief carries it among its inputs; each block is byte for byte the rendered block. The operator template composes with no block and no refusal; no judge's template declares the slot. With the registry unparseable each brief renders, its block one line naming the interface registry."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_an_unreadable_registry_renders_one_line_and_the_brief; tests/test_component_context.py::test_no_judge_brief_declares_the_slot; tests/test_component_context.py::test_the_planner_brief_carries_the_block_and_an_older_override_composes; tests/test_component_context.py::test_the_single_plan_brief_carries_the_block_after_its_inputs; tests/test_component_context.py::test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff"

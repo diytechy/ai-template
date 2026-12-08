@@ -14,7 +14,7 @@ The derivation's cases build their rows in memory.
 """
 
 import pytest
-from conftest import load_script
+from conftest import load_script, reserved_watermark
 
 from kitlib import registry as kregistry
 from kitlib import spine as kspine
@@ -487,3 +487,184 @@ def test_no_component_reached_says_so_in_one_line():
         "WI-2 has no component context.",
         "Unplaced (no placement interface): SR-1, LLR-1",
     ]
+
+
+# --- TC-759: the build and plan briefs carry the block (LLR-639) --------------
+
+agent_brief = load_script("agent_brief")
+review_brief = load_script("review_brief")
+plan_runner = load_script("plan_runner")
+plan_briefs = load_script("plan_briefs")
+prompts = load_script("prompts")
+
+WI = "WI-950"
+SPEC_REL = "docs/work/active/wi-950/WI-950-plan-first.md"
+BRIEF_SPEC = """+++
+id = "WI-950"
+title = "A row that plans first"
+sr_refs = ["SR-001"]
+planmode = "single"
++++
+
+## Context
+
+Acts on the first component.
+
+## Done-when
+
+- The gate holds the build.
+"""
+PRECEDENT = """+++
+id = "WI-002"
+title = "refuted"
+sr_refs = ["SR-001"]
++++
+
+## Deliverable
+
+cancelled: REFUTED - no driving necessity
+"""
+ROW = {
+    "WI-ID": WI,
+    "Title": "A row that plans first",
+    "SR-Refs": "SR-001",
+    "Predecessors": "",
+    "SpecRef": SPEC_REL,
+    "Workstream": "",
+    "SafetyClass": "",
+}
+
+
+def _brief_repo(root):
+    """A repository whose work item cites SR-001, whose one design row reaches
+    the first component through IF-001, beside a cancelled precedent on SR-001,
+    the plan rubric and the id watermark a dual-plan round raises."""
+    _repo(
+        root,
+        {"scripts/a.py": _mod("CMP-001"), "scripts/b.py": _mod("CMP-002")},
+        _if_row("IF-001", "CMP-001", "CMP-002", "the cell form"),
+        _llr_row("LLR-001", "SR-001", "IF-001"),
+    )
+    _write(root, SPEC_REL, BRIEF_SPEC)
+    _write(root, "docs/work/cancelled/WI-002-refuted.md", PRECEDENT)
+    _write(root, plan_runner.PLAN_RUBRIC, "# Rubric\n")
+    _write(root, "docs/id-watermark", reserved_watermark({}))
+    return root
+
+
+def _fake_git(_root, *args):
+    """The branch's log and changed files since its base, as git answers them."""
+    return (0, "abc1234 earlier work") if args[0] == "log" else (0, "A\tearlier.txt")
+
+
+def _worker(root, monkeypatch):
+    monkeypatch.setattr(agent_brief, "git", _fake_git)
+    return agent_brief.worker_prompt(root, {WI: ROW}, WI, "wi-950", "0" * 7)
+
+
+def test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    prompt = _worker(root, monkeypatch)
+    block = cc.component_context_block(root, WI, ["SR-001"])
+    assert block.startswith(
+        "Component context of WI-950, derived from its requirements SR-001:"
+    )
+    joins = prompt.index("- Context (advisory registry joins;")
+    at = prompt.index("\n" + block + "\n")
+    diff = prompt.index("- Current branch diff")
+    assert joins < at < diff
+
+
+def test_the_single_plan_brief_carries_the_block_after_its_inputs(tmp_path):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    text = review_brief.render_plan(root, WI, "p.md")
+    block = cc.component_context_block(root, WI, ["SR-001"])
+    inputs = text.index("- the runtime flows: `docs/runtime-flows.md`")
+    heading = text.index("THE WORK ITEM'S COMPONENT CONTEXT")
+    at = text.index("\n" + block + "\n")
+    assert inputs < heading < at < text.index("THE PLAN CONTRACT")
+
+
+def _round(root, monkeypatch, prompt_map=None, row=ROW):
+    """The first planner prompt of a dual-plan round, its session refused so
+    the round pages there."""
+    seen = []
+
+    def session(_template, _model, prompt, *_a, **_k):
+        seen.append(prompt)
+        return False, ""
+
+    monkeypatch.setattr(plan_runner, "_dp_session", session)
+    outcome, detail = plan_runner.run_dual_plan_round(
+        root, WI, row, "unused", "unused", 1, prompt_map
+    )
+    assert outcome == "PAGE" and "session failed at PLAN" in detail, detail
+    return seen[0]
+
+
+PLANNER_SECTION = "### The work item's component context\n\n{{COMPONENT_CONTEXT}}\n\n"
+
+
+def test_the_planner_brief_carries_the_block_and_an_older_override_composes(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    prompt = _round(root, monkeypatch)
+    block = cc.component_context_block(root, WI, ["SR-001"])
+    seams = prompt.index("### Declared interface seams")
+    at = prompt.index("### The work item's component context\n\n" + block + "\n")
+    assert seams < at < prompt.index("### Declared perspectives")
+    # An operator's override written before the slot composes, with no block.
+    shipped = plan_briefs.load_template(plan_briefs.HAT_PLANNER)
+    assert PLANNER_SECTION in shipped
+    older = tmp_path / "older-planner.md"
+    older.write_text(shipped.replace(PLANNER_SECTION, ""), encoding="utf-8")
+    prompt = _round(root, monkeypatch, {plan_briefs.HAT_PLANNER: str(older)})
+    assert "Component context of WI-950" not in prompt
+    assert "### Declared interface seams" in prompt
+
+
+def test_no_judge_brief_declares_the_slot():
+    """Implements: TC-759"""
+    for hat in (plan_briefs.HAT_CRITIC, plan_briefs.HAT_ARBITER):
+        text = plan_briefs.load_template(hat)
+        assert not plan_briefs.declares_slot(text, plan_runner.COMPONENT_CONTEXT_SLOT)
+    for key in (prompts.CRITIQUE, prompts.REVIEWER):
+        assert "component_context" not in prompts.slots(prompts.load(key)), key
+
+
+def test_an_unreadable_registry_renders_one_line_and_the_brief(tmp_path, monkeypatch):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    _write(root, "docs/requirements/interfaces.toml", "[interface.IF-001\nowner =\n")
+    worker = _worker(root, monkeypatch)
+    plan = review_brief.render_plan(root, WI, "p.md")
+    assert "Rules (the branch discipline):" in worker
+    assert "THE PLAN CONTRACT" in plan
+    for brief in (worker, plan):
+        found = [
+            line
+            for line in brief.splitlines()
+            if line.startswith("The component context of WI-950 could not be derived:")
+        ]
+        assert len(found) == 1, brief
+        assert "docs/requirements/interfaces.toml" in found[0]
+        assert "Component context of WI-950, derived" not in brief
+
+
+def test_the_rest_of_the_brief_is_never_cut(tmp_path, monkeypatch):
+    """Implements: TC-758"""
+    root = _brief_repo(tmp_path)
+    goal = "C1: the goal.\n" + "g" * (13000 - len("C1: the goal.\n"))
+    assert len(goal) == 13000
+    _write(root, "docs/goal.md", goal)
+    bound = "b" * cc.COMPONENT_CONTEXT_BOUND
+    monkeypatch.setattr(plan_runner.agent_brief, "work_item_context", lambda *a: bound)
+    prompt = _round(root, monkeypatch, row=dict(ROW, SpecRef="docs/goal.md"))
+    assert goal in prompt
+    assert "\n" + bound + "\n" in prompt

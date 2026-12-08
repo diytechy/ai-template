@@ -14318,19 +14318,39 @@ components by the requirements they hold, and stays within 12,000
 characters: past the bound each remaining component renders one line, and
 the unplaced and unknown lists run ten ids a line. A registry, the contract
 bodies or the component headers that cannot be read make the block one
-line naming what could not be read. `scripts/kitlib/registry.py` gains
+line naming what could not be read, and the brief still renders. The worker
+assignment brief carries the block after its registry joins and before its
+branch diff (`prompts/worker.template.md`, slot `{component_context}`); the
+single-plan brief carries it after the inputs its plan must cite
+(`prompts/plan-single.template.md`, slot `{component_context}`); the dual-plan
+planner's brief carries it under its inputs (`prompts/dual-plan-planner.template.md`,
+slot `{{COMPONENT_CONTEXT}}`), filled only when the template declares the slot.
+The critic's, arbiter's, critique's and reviewer's briefs carry none. A
+registry the carrier refuses no longer stops the worker brief through its
+advisory registry joins either. `scripts/kitlib/registry.py` gains
 `context_section`, the one reader of a spec's `## Context` section (the
 adjudication brief's purpose line now reads it there, its clip unchanged),
 and `spec_interface_tokens`.
 
-**What to do.** Overwrite the kit-owned files. No registry row and no
-migration is needed.
+**What to do.** Overwrite the kit-owned files together: an older
+`prompts/plan-single.template.md` beside the new scripts refuses the
+single-plan render (unknown slot `component_context`), and an older
+`prompts/worker.template.md` silently omits the block. An operator
+`--prompt-map` override of the dual-plan planner keeps composing without the
+block; add `{{COMPONENT_CONTEXT}}` under its inputs to receive it. No
+registry row and no migration is needed: a project with no component rows
+sees "WI-NNNN has no component context." and its requirements listed as
+unplaced.
 
 **Kit-owned files — overwrite:** `scripts/component_context.py` (new),
 `scripts/kitlib/registry.py`, `scripts/adjudicate_brief.py`,
-`scripts/contract_home.py`, `scripts/kitlib/bootstrap_manifest.py`.
+`scripts/contract_home.py`, `scripts/agent_brief.py`,
+`scripts/review_brief.py`, `scripts/plan_runner.py`,
+`scripts/kitlib/bootstrap_manifest.py`, `prompts/worker.template.md`,
+`prompts/plan-single.template.md`, `prompts/dual-plan-planner.template.md`,
+`prompts/CATALOG.md`.
 
-**Project-owned files — edit:** none.
+**Project-owned files — edit:** none (an operator's planner override, as above).
 
 ## 5. Promotion: when this pack stops being prose
 

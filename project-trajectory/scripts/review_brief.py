@@ -112,6 +112,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agent_brief  # noqa: E402  (path set above; the script-sibling idiom)
 import agent_common  # noqa: E402
+import component_context  # noqa: E402
 import plan_coverage  # noqa: E402
 import plan_gate  # noqa: E402
 import prompts  # noqa: E402
@@ -634,7 +635,8 @@ def _revision_block(root, wi):
 def render_plan(root, wi, plan_out, revise=False):
     """The planner's brief: the shipped single-plan template filled strictly
     with `wi`'s spec, its Done-when as `D#` clauses, the inputs the plan must
-    cite and the one path the planner writes; in revision mode also its own
+    cite, the work item's component-context block and the one path the
+    planner writes; in revision mode also its own
     plan and the critique's findings. Raises `BriefError` for a missing spec,
     Done-when, plan or critique, `prompts.PromptError` for an unfilled slot.
 
@@ -648,6 +650,9 @@ def render_plan(root, wi, plan_out, revise=False):
         "spec": spec,
         "clauses": _clause_lines(text, spec),
         "inputs": _input_lines(root, srs),
+        "component_context": component_context.component_context_block(
+            root, wi, srs, text
+        ),
         "plan": plan_out,
         "revision": _revision_block(root, wi) if revise else "",
     }
