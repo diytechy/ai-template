@@ -388,3 +388,40 @@ against `24563efa5f`): the four lints `ok` (`trace.py --strict`
 `Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`;
 `check_trajectory.py --strict` `clean (...)`), tests `16 passed in 24.51s`,
 `iterate: passed in 25.0s wall.`
+
+## The dry run (before the close-out)
+
+In a throwaway clone of the branch under `D:/rt1030/` (`git clone`, deleted
+after each run), a scratch script set `status = "Accepted"` on SR-253,
+LLR-627 to LLR-634 and TC-747 to TC-754, each read `Drafted` first and the
+registries re-parsed; then the act's record copy was written by the kit's own
+copy step, `baseline_snapshot.copy_live` (the step `intake.py snapshot`
+calls), on the clone.
+
+- At `24563efa5`: flips alone, `trace.py --root . --strict` exit 1 with
+  seventeen `FINDING (acceptance record)` lines (`... is ABSENT from the
+  docs/archive/last_accepted snapshot`), `orphans=0`, no other finding; with
+  the record copy (it left TC-431 owed), exit 0, no FINDING line, and one
+  advisory on a flipped row: `SR SR-253 has 8 direct LLR children, over the
+  declared bound of 7`. Fixed by commit 5.
+- At `73a9379e3`: flips alone, exit 1, the same seventeen acceptance-record
+  findings and no other; with the record copy (TC-431 left owed), exit 0, no
+  FINDING line, no advisory on a flipped row but check A's five,
+  `Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0
+  verified-mechanized=136 verified-demonstrated=7 verified-vouched=0
+  budgets=4 budget-findings=0 components=4 component-findings=0
+  interfaces=249 interface-findings=0 ac-advisories=1
+  paraphrase-advisories=2 domain-advisories=5`; `check_trajectory.py --root .
+  --strict` `clean (1125 work item(s), 1004 done (89%), 37 cancelled, graph
+  acyclic).`
+
+## Commit 6: the close-out
+
+The spec's `## Deliverable` (before `## Context`, every Done-when box ticked),
+the move with `spec_move.py --root .` to
+`docs/archive/work/complete/WI-1030-arch-audit-builds.md`, its `specref`
+cleared to `""`, `check_docs.py --root .` (`OK - 3938 doc(s), 3946 intra-repo
+link(s), 0 broken.`), the log fragment `docs/log.d/WI-1030-arch-audit-builds.md`,
+and the regenerated views.
+
+**Checks before the commit.** `run_menu.py iterate` (7 changed paths against `73a9379e3d`): `no test - the change is records or lint-held state`; the four lints `ok` (`check_trajectory.py --strict` `clean (1125 work item(s), 1005 done (89%), 37 cancelled, graph acyclic).`); `iterate: passed in 13.1s wall.` `check.py --path-triggered` `RESULT: PASS`; `check_figures.py --root . --strict` names none of this item's five declared figures.
