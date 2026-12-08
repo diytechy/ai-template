@@ -108,7 +108,7 @@ def test_a_counter_that_is_no_number_is_refused(tmp_path):
     """
     path = _verdict(tmp_path, AMENDED + "\nVERDICT: MEANING rows=LLR-1\n")
     why = ab.verdict_refusal("amendment", path)
-    assert why and "counts rows=LLR-1" in why, why
+    assert why and "counts rows=LLR-1" in why and "reads 2 distinct rows" in why, why
 
 
 def test_a_row_ruled_on_two_lines_is_counted_once(tmp_path):
