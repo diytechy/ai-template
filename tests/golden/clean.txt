@@ -104,6 +104,10 @@ None. No requirement states two verification methods.
 
 None. No absolute names an open domain.
 
+## Value-domain advisories (warn-only)
+
+- domain check: 0 of 1 live design row(s) declare a dimensions cell, so the dimensions half had no input; no interface form was judged either
+
 ## Fan-out advisories (warn-only)
 
 None. No SR's direct-LLR fan-out exceeds the declared bound.
@@ -135,5 +139,6 @@ None. Every in-scope accepted SR is Accepted (any method).
 ===STDOUT===
 WARNING (advisory): SR SR-001 AcceptanceCriteria names 'add', a name the scanned code defines, written as code (followed by a parenthesis); a requirement or architecture row states its obligation in contract terms, naming no code (warn-only until the row is rewritten)
 WARNING (advisory): id-watermark monotonicity NOT checked — no committed docs/id-watermark to compare against (first commit, shallow clone, or off a work tree); the live-id and complete-space rules still ran
+WARNING (advisory): domain check: 0 of 1 live design row(s) declare a dimensions cell, so the dimensions half had no input; no interface form was judged either
 placement: 0 design row(s) placed, 1 unplaced (LLR-001); unplaced is counted, never refused
 Traceability: SN=1 SR=1 LLR=1 TC=1 orphans=0 integrity=0 verified-mechanized=1 verified-demonstrated=0 verified-vouched=0 status-findings=0 placeholders=0 schema-findings=0 watermark-advisories=1. Report -> docs/test/report.md

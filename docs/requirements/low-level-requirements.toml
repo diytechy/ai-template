@@ -3525,3 +3525,82 @@ test_refs = "TC-735"
 status = "Accepted"
 phase = 6
 constrains = ["IF-014", "IF-022", "IF-037", "IF-329"]
+
+[design.LLR-627]
+sr_refs = ["SR-253"]
+title = "The value-domain check reports three classes over interface forms and design-row dimensions, warn-only"
+detail = "Reads each live interface's effective form through the effective-contract reader and each live design row's dimensions cell through the permutation parser, and reports three classes of finding, each naming its class and its row. A duplicate label: a label repeated, case folded, within one enumeration, an enumeration being a braced list of two or more bare labels, a pipe-joined list of labels, a middle-dot list whose items are all bare labels or all open with an integer code, the code being the label, or a set in a dimensions cell. An undeclared catch-all: a label of an enumeration of bare labels or of a dimensions set that is, case folded, one of unknown, other, misc, else or default, where the form states no behaviour for it, the label followed elsewhere in the form by a colon, a dash or a parenthesis, and no live design row constraining the interface carries an out-of-domain cell, or, for a dimensions set, where its own row carries none. A boolean cluster: two or more boolean dimensions on one design row; two or more boolean declarations on one form, the word bool or boolean, or true or yes paired with false or no by a bar, a slash, a comma or the word or; or two or more uses of the word whether in one semicolon-separated clause of a form. Any other shape is not judged, and a dimensions cell the parser refuses is skipped. When live design rows exist and none carries a dimensions cell, a notice says so and the forms are still judged; when live interfaces exist and none has a form, a notice says so. Under the interfaces-check opt-out the forms are not judged and the dimensions still are. The traceability check prints each finding and notice as a warning line, counts the findings on its summary line and lists both in its report's value-domain section, and neither changes its exit code. The trajectory dashboard's software-architecture view renders the findings, counted by class, and the notices in its advisory suggestion section."
+rationale = "A domain with a repeated label, an unnamed catch-all or several booleans standing for one choice hides cases no test can enumerate, and reported at the boundary that declares it the defect is cheap to fix. The check reads prose with a heuristic, so it advises and never gates, and a half that read nothing says so, so an empty check is not mistaken for a clean one."
+test_refs = "TC-747"
+status = "Drafted"
+phase = 6
+constrains = ["IF-333"]
+
+[design.LLR-628]
+sr_refs = ["SR-253"]
+title = "The per-component dependency matrix suggests under-decomposed components and names the endpoints it cannot place"
+detail = "Places each inventoried source module in the one live component its file's header declares, and names each module with no such component. For each live software component it builds the module matrix from the imports between its own modules, naming with its importer each import that resolves to no one module, and reports its modules, its edges and its propagation cost, the share of the ordered pairs of distinct modules a directed path joins. A component of fewer than two modules is reported as vacuous, with its unplaced endpoints. A module whose degree, its import edges in and out within the component, is at least the hub threshold, three or a fifth of the component's modules rounded up, whichever is larger, is excluded as a hub, and the connected groups of two or more modules left are its clusters. The component is a candidate for decomposition when two or more clusters are left, or when it holds more modules than the top view's bound of ten and its propagation cost is at least one fifth; candidates are listed first, the higher propagation cost times module count first. Component-level edges come from the imports between components and from each live interface row's endpoints on another component, a file row's consumers and requestors as file edges and any other row's requestors as requestor edges, each pointing at the interface's owner, and the cycles among components are read from them. An endpoint is named against its owner's component when it cannot be placed at a module: one naming the owner's own component, one no file has taken with a role tag, and, for one a file has taken, an interface whose contract no source module states. The matrix is a suggestion: no check reads it to pass or fail. The trajectory dashboard's software-architecture view renders it in an advisory suggestion section under a banner saying so: a summary row per component, then each component's module grid, its excluded hubs, its clusters and its unplaced endpoints, then the component-level edges, the cycles and the modules in no component; every component's unplaced endpoints are rendered, a vacuous one's included, and the section is left out only when there is no value-domain finding or notice, no component of two or more modules and no unplaced endpoint."
+rationale = "A component whose modules fall into separate clusters, or a large one whose modules all reach each other, is the shape an under-decomposed component takes, and a matrix shows it before a change has to pay for it. Static imports miss file and process hand-offs, so the matrix names every endpoint it could not place and stays a suggestion; whether a candidate is cut is argued by a reviewer against the decomposition rubric."
+test_refs = "TC-748"
+status = "Drafted"
+phase = 6
+constrains = ["IF-333"]
+
+[design.LLR-629]
+sr_refs = ["SR-253"]
+title = "The audit runs its three parts in order with no part name, one named part alone, and refuses any other"
+detail = "Invoked through the run menu's audit capability, the audit takes no part name, running the ruled-cover, arch and hats parts in that order, or one part name from that closed set, running that part alone; any other part name, a retired one included, or more than one part name is refused on the error stream naming the set, exiting 2 before any part runs or any findings bundle is written. The ruled-cover part's one step runs the open-items report with its ruled-cover option alone, into the findings bundle. The shipped stack profile template's run section and this repository's each declare the audit capability with a description, and each declares the audit-tools key empty."
+rationale = "A closed part set keeps a typo or a retired part name from running something unintended, or nothing, while reporting success; shipping the capability in the template gives a new scaffold the audit with no migration."
+test_refs = "TC-749"
+status = "Drafted"
+phase = 6
+constrains = ["IF-336"]
+
+[design.LLR-630]
+sr_refs = ["SR-253"]
+title = "The audit's arch part runs its mechanical instruments and the declared tools into one findings bundle"
+detail = "The arch part's mechanical half runs no model: the architecture rules, the value-domain check, the per-component dependency matrix, the complexity census in report mode, the readability report, the duplicates census and the architecture map, the map written into the bundle, then each line of the stack profile's audit-tools key, none by default, its interpreter, source-root and tests-root placeholders filled. Every step is recorded in one findings bundle, a machine-readable record and its human-readable reading, written under the audit's output directory in a directory named for the run, or in the directory the run names, with its name, command, status, exit code and output. A declared tool whose program is not on the search path, or, written as the interpreter running a module, whose module the interpreter cannot find or whose module probe fails, a dotted module whose package is absent among them, is recorded as not installed with no exit code and the reason, and the audit does not fail; an installed tool's nonzero exit code is recorded and the next step runs. No tracked file of the repository changes."
+rationale = "One bundle of every built-in and declared instrument's output gives an independent critic evidence it can reread, while the tools a stack adds stay the adopter's to install: a missing one is evidence that did not run, not a failed audit."
+test_refs = "TC-750"
+status = "Drafted"
+phase = 6
+constrains = ["IF-336", "IF-022"]
+
+[design.LLR-631]
+sr_refs = ["SR-253"]
+title = "The audit's arch part judges the architecture in one independent session against the decomposition rubric"
+detail = "Unless the run asks for the mechanical halves alone, the arch part's judgement half composes one brief and launches one independent critique session on it. The brief carries the audit-critique skill's text whole, read from the skill file at launch, the kit's copy beside the scripts or else an agent's copy in the repository, and asks the session to follow its shared rules and its architecture procedure, then only the session's evidence: the findings bundle's and the architecture map's paths and the bundle's reading, or its head with a marker when the reading is past the excerpt bound, the whole file named either way; it restates no rule of the skill's. With no readable copy of the skill the half refuses with exit 2 before any session. The brief and the session's answer are written into the bundle, and the answer's dispositions are filed through intake."
+rationale = "Measuring the architecture and judging it are kept apart: the instruments inform the ranking without becoming a gate, and the judgement is a session that did not write the architecture, held to the written rubric and unable to edit what it judges."
+test_refs = "TC-751"
+status = "Drafted"
+phase = 6
+constrains = ["IF-334"]
+
+[design.LLR-632]
+sr_refs = ["SR-253"]
+title = "The audit's hats part puts each scoped need's applicable perspectives to its requirements, a batch of needs per session"
+detail = "The hats part's mechanical half runs the perspectives worksheet into the findings bundle. Unless the run asks for the mechanical halves alone, its judgement half reads the roster and the live stakeholder needs: with no roster, or no live need, it launches nothing and exits 0, and a roster that does not load is refused with exit 2. The scope named at launch is all live needs in registry order by default, one need, or needs joined by commas in the order named; a name that is no live need, an example need's included, is refused with exit 2 before any session. The scoped needs are cut, in order, into batches of at most the batch size, four by default; a size below one is refused with exit 2 before any session. Each batch is one brief to one independent critique session, naming its batch and carrying the audit-critique skill's text, read as for the architecture part, for its shared rules and its perspectives procedure, then per need, its text, each live system requirement citing it with the perspectives it records, and each perspective the roster's evaluator finds applicable to the need, with its question and the failure it listens for. The brief restates no rule of the skill's, and with no readable copy of the skill the half refuses with exit 2 before any session."
+rationale = "A perspective is put to a need once, when the need is decomposed, so a perspective added or widened later reaches the needs already decomposed only through this recheck; small batches keep each brief bounded, and the scope lets one need be rechecked alone."
+test_refs = "TC-752"
+status = "Drafted"
+phase = 6
+constrains = ["IF-334", "IF-336"]
+
+[design.LLR-633]
+sr_refs = ["SR-253"]
+title = "Audit critiques run only on an enabled route, are refused when they change the spine, and file their findings through intake"
+detail = "A judgement half takes its session's route only from the enabled route pool over the model registry: the entry the run names when the pool holds it, else the router's selection at the strong tier or above. Before any session it refuses with exit 2, naming the enabled-route file and how to enable a route, when that file is absent, empty or comments alone, with no fallback to the loop's single-model settings; and with exit 2 naming the cause when the file cannot be read, carries a malformed line or names a route the registry lacks, when the named entry is not in the pool, or when no enabled route is at the strong tier or above. Before and after each session it reads every file version control tracks or would track under the requirement and test-case registries' directories, and the authored runtime flows; a session that added, changed or removed one is refused, naming the files, with exit 1, and nothing it answered is filed. A clean session's dispositions section is filed through intake's one mint: one queued work item per draft block, a block carrying an open-item brief also minting a pending open item its work item waits on, with the identifier watermark raised in the mint's one commit; an answer with no such section files nothing, a title already queued is not filed again, and a malformed block files nothing at all, exiting 1."
+rationale = "No model runs without the operator's consent, so an empty pool refuses instead of degrading to another setting; the critic may not edit what it judges, or an advisory audit would bypass acceptance; and an identifier is allocated only by the one mint, all or nothing."
+test_refs = "TC-753"
+status = "Drafted"
+phase = 6
+constrains = ["IF-334", "IF-335"]
+
+[design.LLR-634]
+sr_refs = ["SR-253"]
+title = "One audit-critique skill states both judgement procedures, citing the decomposition rubric without restating it"
+detail = "The kit ships one audit-critique skill, the one home of the critique rules, whose text each audit brief carries whole. It states the shared rules: the findings bundle read as evidence, a step's nonzero exit code as evidence and a tool not installed as evidence that did not run, the value-domain findings and decomposition candidates as questions and not verdicts; nothing written to the requirement and test-case registries or the runtime flows, a change refusing the whole answer; and every finding filed as one block of a closing dispositions section, a candidate work item, or one carrying an open-item brief for a call only the operator can make. Its architecture procedure judges the components against the architecture-decomposition rubric, cited by its path and its anchor identifiers, not by restating them, calls a component under-decomposed only with a candidate cut argued, and ranks the components by what a refactor would gain. Its perspectives procedure puts each applicable perspective's question to the need's system requirements and files a missing obligation as a candidate work item naming the perspective. The skills index carries the skill, and this repository's agent copies of it are byte for byte the kit's."
+rationale = "Both judgement halves follow one written procedure, so each brief carries the skill's own text, read from its file at launch, instead of rules of its own, and citing the rubric's anchors keeps the procedure from drifting from the standard it applies."
+test_refs = "TC-754"
+status = "Drafted"
+phase = 6

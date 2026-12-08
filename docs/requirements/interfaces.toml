@@ -659,10 +659,11 @@ python-pytest or none, canary_list, the canary list's path, canary_max,
 its inclusive positive cap, and the optional extra_src, the source roots
 beside the declared one, lints, one lint line per line, and
 canary_command, a stack-native canary command; [check-suites] one
-<name> = <shell line> per named set of checks; and one [step:<name>]
-section per project step, with its command, its from-stage rung and an
-optional layer and lane; a command may carry the placeholders {py},
-{src}, {tests}, {coverage} and {tier}"""
+<name> = <shell line> per named set of checks; [audit] tools, one
+optional audit tool's shell line per line, none by default; and one
+[step:<name>] section per project step, with its command, its from-stage
+rung and an optional layer and lane; a command may carry the
+placeholders {py}, {src}, {tests}, {coverage} and {tier}"""
 version = "v1"
 status = "Drafted"
 interface_to_external = "B-05"
@@ -4018,3 +4019,82 @@ line its landing commit carries; or, for a check run's output, the lines
 reporting a skipped step, none when the output reports none"""
 version = "v1"
 status = "Drafted"
+
+[interface.IF-333]
+rationale = "The dashboard and the audit read the two checks through one call, so the suggestion a reader sees and the evidence a critic reads cannot disagree."
+owner = "CMP-006"
+requestors = ["CMP-009"]
+channel = "call"
+data = """
+request: a repository root, or interface and design rows
+already read with the interfaces check's setting; answer: the value-domain
+findings, each naming its class, its row and the labels it read, with a
+notice for each half that had no input; for each live software component,
+its modules, its internal import edges, its propagation cost, its excluded
+hubs, its clusters, whether it is a decomposition candidate and why, and
+the endpoints it could not place; the component-level edges by kind, the
+cross-component cycles and the modules in no component; and the
+architecture rules' findings, each as a report line"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-334]
+rationale = "The audit's judgement halves launch through the session service and the enabled route pool like every model call, so one module holds the route selection, the spine guard and the briefs, and the audit command holds none of them."
+owner = "CMP-008"
+requestors = ["CMP-009"]
+channel = "call"
+data = """
+request: a repository root; for the route, an optional
+enabled entry; for a session, the route, a brief and its event label; for
+the architecture brief, the findings bundle's directory; for the
+perspective briefs, the need scope, all live needs, one need or a set,
+and a batch size; answer: the selected route, or a refusal naming the
+enabled-route file or the model registry and its cause; the session's
+final text with a refusal naming a launch refused, a failed session or
+each registry file the session changed, or none; the architecture brief,
+carrying the critique skill's text and the bundle's evidence; or one
+brief per batch of needs, each carrying the skill's text and each need's
+requirements and its applicable perspectives' questions, a note when
+there is no roster or no live need; or a refusal naming the skill files
+it could not read, an unreadable roster, an unknown need or a batch size
+below one"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-335]
+rationale = "An audit's findings reach the queue through the one intake mint, so an identifier is allocated only there and a malformed finding files nothing."
+owner = "CMP-008"
+requestors = ["CMP-009"]
+channel = "call"
+data = """
+request: a repository root, a critique session's final text
+and the place it was read from; answer: the work-item identifiers and
+repository paths minted from the draft blocks of the text's dispositions
+section, one queued work item per block, with a pending open item minted
+beside each work item whose block carries an open-item brief; nothing for
+a text with no such section or whose titles are already queued; or a
+refusal naming the malformed block or the mint's refusal, with nothing
+minted"""
+version = "v1"
+status = "Drafted"
+
+[interface.IF-336]
+rationale = "An operator runs the audit by hand from the run menu, so its argument surface is declared once and refuses what it does not name."
+owner = "CMP-009"
+requestors = ["external:downstream adopter"]
+channel = "cli"
+data = """
+the audit command: no positional argument runs the parts
+ruled-cover, arch and hats in that order; one positional argument from
+that closed set runs that part alone; any other positional argument, or a
+second one, exits 2 naming the set and runs nothing; the options are the
+repository root, the findings bundle's directory, the mechanical-only
+switch, an enabled route entry, the perspective need scope, all, one need
+or needs joined by commas, and the batch size, a positive integer; exit 0
+when every selected part ran, 1 when a judgement half's session failed or
+its output or its findings were refused, and 2 for a refusal before a
+part's next step, an argument, the stack profile, the route pool, a
+refused launch, the need scope, the batch size or the roster"""
+version = "v1"
+status = "Drafted"
+notes = "No tie-back: the argument vector comes in from the person running the audit, and the frame declares no inbound crossing for an invocation."

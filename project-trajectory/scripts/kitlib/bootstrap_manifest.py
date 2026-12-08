@@ -630,6 +630,13 @@ MAPPING = [
     # (WI-1026): `contract_home`, `arch_seams`, `trace` and `check_trajectory`
     # import it unguarded.
     ("scripts/role_home.py", "scripts/role_home.py"),
+    # Checks A and C, the value-domain advisories and the per-component
+    # dependency matrix (WI-1030): `trace.py` imports it unguarded for check A.
+    ("scripts/arch_checks.py", "scripts/arch_checks.py"),
+    # The run menu's on-demand audit (WI-1030): the shipped stack profile's
+    # [run] audit line runs it, and it imports its judgement half unguarded.
+    ("scripts/audit.py", "scripts/audit.py"),
+    ("scripts/audit_session.py", "scripts/audit_session.py"),
     # The no-code row-text check's shell (WI-1028): the commit hook's
     # `row-text-no-code` step runs it, the merge slot's rider and `trace.py`
     # import it.
@@ -665,6 +672,10 @@ MAPPING = [
     ("scripts/rendering/traj_views.py", "scripts/rendering/traj_views.py"),
     ("scripts/rendering/traj_panels.py", "scripts/rendering/traj_panels.py"),
     ("scripts/rendering/traj_context.py", "scripts/rendering/traj_context.py"),
+    (
+        "scripts/rendering/traj_arch_suggest.py",
+        "scripts/rendering/traj_arch_suggest.py",
+    ),
     ("scripts/gen_open_items.py", "scripts/gen_open_items.py"),
     ("scripts/gen_components.py", "scripts/gen_components.py"),
     ("scripts/gen_okf.py", "scripts/gen_okf.py"),

@@ -208,6 +208,7 @@ else:
         tab_panel_open,
     )
     from rendering.traj_context import context_block  # noqa: F401
+    from rendering.traj_arch_suggest import arch_suggestions_block  # noqa: F401
     from rendering.traj_views import (  # noqa: F401
         DEFAULT_PHASE,
         SW_CMPTREE_STYLE,
@@ -857,6 +858,13 @@ def _splice_flows_into_panel(panel, flows_html):
     return panel[: -len("</section>")] + flows_html + "\n</section>"
 
 
+def _splice_suggestions(panel, root):
+    """The How-SW panel with checks A and C's advisory section after its
+    flows (WI-1030), or as it was when there is nothing to suggest."""
+    suggestions = arch_suggestions_block(root)
+    return _splice_flows_into_panel(panel, suggestions) if suggestions else panel
+
+
 # Every How-SW panel shape — the containment drill, the flat seam graph and the
 # files-mode fallback — opens on this heading, which is what makes a prepend
 # splice safe rather than shape-dependent.
@@ -979,6 +987,7 @@ def build_html(root, wis):
         tab, panel = sw_containment(root, mods) or _sw_panel(mods, sw_graph(root, mods))
         if flows_html:
             panel = _splice_flows_into_panel(panel, flows_html)
+        panel = _splice_suggestions(panel, root)
         if context_html:
             panel = _splice_context_into_panel(panel, context_html)
         extra_tabs.append(tab)

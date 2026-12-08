@@ -5,7 +5,7 @@ for lives on only where something names the item. A `ruled` item is covered
 when a work item in an open or complete directory names it, when a later open
 item (one with a higher number) names it and is `pending`, or `ruled` and itself
 covered, or when its `follow_up` cell is set. `gen_open_items.py --ruled-cover` reports every other
-ruled item, warn-only, and `run.cmd audit` runs it.
+ruled item, warn-only, and the ruled-cover part of `run.cmd audit` runs it.
 
 Every case here builds a temporary repository and reads it in-process.
 
@@ -14,7 +14,6 @@ Implements: TC-430, TC-431
 
 import configparser
 import json
-import shlex
 import tomllib
 
 import pytest
@@ -25,6 +24,7 @@ pytestmark = pytest.mark.smoke
 
 gen = load_script("gen_open_items")
 pending = load_script("pending")
+audit = load_script("audit")
 
 
 def _registry(root, items):
@@ -307,18 +307,20 @@ def test_the_report_renders_nothing(tmp_path, capsys):
     assert not (tmp_path / gen.OUT_REL).exists()
 
 
-def _audit_steps():
+def test_the_audit_runs_the_ruled_cover_report(tmp_path):
+    """The declared audit action is the audit command (WI-1030), and its
+    ruled-cover part runs the report alone, with no other mode, so a finding
+    exits 0."""
     cp = configparser.ConfigParser(interpolation=None)
     cp.read(ROOT / "docs" / "stack.ini", encoding="utf-8-sig")
-    return [step.strip() for step in cp["run"]["audit"].split("&&")]
-
-
-def test_the_audit_runs_the_ruled_cover_report():
-    steps = _audit_steps()
-    report = "python project-trajectory/scripts/gen_open_items.py --ruled-cover"
-    assert steps == [report], steps
-    # The report's own line runs it with no other mode, so it exits 0 on a finding.
-    assert shlex.split(steps[0])[2:] == ["--ruled-cover"]
+    assert cp["run"]["audit"] == "python project-trajectory/scripts/audit.py"
+    argv = audit.ruled_cover_argv(tmp_path)
+    assert argv[1:] == [
+        str(KIT / "scripts" / "gen_open_items.py"),
+        "--root",
+        str(tmp_path),
+        "--ruled-cover",
+    ]
 
 
 def _example_row(path):
