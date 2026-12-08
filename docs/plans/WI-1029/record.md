@@ -529,3 +529,21 @@ this record's last sections; the views regenerated.
 `trace.py --strict ... orphans=0 integrity=0 ... drafts=30`;
 `check_trajectory: clean (1127 work item(s), 1007 done (89%), 37 cancelled,
 graph acyclic).`), `iterate: passed in 22.2s wall`.
+
+## The coordinator's rulings on the open items (2026-12-08, before the review)
+
+- **SR-254's crossings and form.** The block goes out to a model runner with
+  the rest of the brief, which is B-10 (operation: the loop invoking a model
+  runner, the prompt and brief out); B-05 (delivery, the packaged template) is
+  not a crossing this obligation is observed at, so `boundary_refs` is
+  `["B-10"]`, and `form = "interface"` (met at that crossing, as SR-253's
+  is). Both advisories are gone.
+- **LLR-639's last sentence.** It claimed every brief still renders when the
+  rows, headers or bodies cannot be read; the dual-plan planner's round
+  refuses an unreadable requirement or interface registry before its brief is
+  composed (LLR-071's code), and TC-759 drives only the worker and
+  single-plan briefs. The sentence now says the worker assignment brief and
+  the single-plan brief still render, and that the dual-plan planner's round
+  is not changed. SR-254's criteria follow: "a context that cannot be derived
+  is one line naming why, and that alone stops no brief from rendering".
+  `trace.py --strict` exit 0 after both.
