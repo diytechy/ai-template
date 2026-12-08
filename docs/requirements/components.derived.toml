@@ -23,10 +23,10 @@
 [derived]
 components = 4
 design_rows = 234
-design_rows_unplaced = 207
+design_rows_unplaced = 210
 seam_rows = 249
 requirements_placed = 97
-requirements_unplaced = 46
+requirements_unplaced = 47
 seams_unplaced = 0
 
 [component_view.CMP-006]
@@ -797,6 +797,7 @@ modules = [
   "project-trajectory/scripts/audit_session.py",
   "project-trajectory/scripts/bookkeeping.py",
   "project-trajectory/scripts/census.py",
+  "project-trajectory/scripts/component_context.py",
   "project-trajectory/scripts/consolidate.py",
   "project-trajectory/scripts/coordinator_adjudicate.py",
   "project-trajectory/scripts/coordinator_guard.py",
@@ -1224,6 +1225,7 @@ sr_refs = [
   "SR-249",
   "SR-250",
   "SR-251",
+  "SR-254",
 ]
 llr_refs = [
   "LLR-003",
@@ -1433,5 +1435,8 @@ llr_refs = [
   "LLR-602",
   "LLR-603",
   "LLR-634",
+  "LLR-635",
+  "LLR-636",
+  "LLR-637",
 ]
 seam_refs = []

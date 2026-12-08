@@ -30,7 +30,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-253</summary>
+<summary>Waiting for automated adjudication — 2 chain(s): SR-253, SR-254</summary>
 
 ## SR-253 — The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 
@@ -238,5 +238,95 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_the_skill_is_indexed_and_its_copies_are_the_kits; tests/test_audit.py::test_the_skill_states_both_procedures_and_cites_the_rubric
+
+## SR-254 — Each brief that starts a build or a plan carries its work item's component context, derived from the rows
+
+> **Requirement.** The delivered loop content shall render the component context of a work item, derived from the requirement and architecture rows and the code's component headers and contract bodies, in each brief that starts the build or the plan of that work item and on an attended launcher's request: for the requirements the work item cites, or, when it cites none, for the interfaces its specification cites, each component they reach with the interfaces and files that tie it to the work, each requirement reaching no component named as unplaced and each cited identifier naming no row named as unknown, within a declared size bound.
+
+> **Rationale.** Realizes SN-025 (an agent building toward the vision with no human curating its next work needs the parts its work touches in front of it) and SN-041 (a part changed without understanding or reworking unrelated parts: the brief names which parts are related). Derived, never authored: the rows already hold which interfaces a requirement constrains or is verified at, which component owns each and which files belong to which component, so a work item carries no interface cell and its context cannot drift from the architecture. Bounded, because a brief is read within a session's budget; unplaced and unknown are named rather than dropped, so a gap in the decomposition reads as a gap. The block crosses to a model runner with the rest of the brief and carries only rows, component headers and contract bodies already in the repository, nothing from the status surface, the activity log or a session's notes.
+
+_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
+
+### SR SR-254 (current)
+- **SR-ID**: SR-254
+- **Title**: Each brief that starts a build or a plan carries its work item's component context, derived from the rows
+- **SN-Refs**: SN-025;SN-041
+- **Boundary-Refs**: B-10;B-05
+- **Hat-Refs**: SECURITY;PERFORMANCE;MAINTAINER
+- **Requirement**: The delivered loop content shall render the component context of a work item, derived from the requirement and architecture rows and the code's component headers and contract bodies, in each brief that starts the build or the plan of that work item and on an attended launcher's request: for the requirements the work item cites, or, when it cites none, for the interfaces its specification cites, each component they reach with the interfaces and files that tie it to the work, each requirement reaching no component named as unplaced and each cited identifier naming no row named as unknown, within a declared size bound.
+- **Rationale**: Realizes SN-025 (an agent building toward the vision with no human curating its next work needs the parts its work touches in front of it) and SN-041 (a part changed without understanding or reworking unrelated parts: the brief names which parts are related). Derived, never authored: the rows already hold which interfaces a requirement constrains or is verified at, which component owns each and which files belong to which component, so a work item carries no interface cell and its context cannot drift from the architecture. Bounded, because a brief is read within a session's budget; unplaced and unknown are named rather than dropped, so a gap in the decomposition reads as a gap. The block crosses to a model runner with the rest of the brief and carries only rows, component headers and contract bodies already in the repository, nothing from the status surface, the activity log or a session's notes.
+- **AcceptanceCriteria**: A work item's context names each component its cited requirements and the design rows below them reach through the interfaces they constrain or are observed at, with the component's ancestry, each reached interface's form and the rows constraining it, and the component's files; a requirement reaching no component is listed as unplaced, and an identifier naming no row as unknown. A work item citing no requirement takes the interfaces its specification cites in its context and done-when sections in its context, and one citing neither has a context that says so in one line. The block is at most 12,000 characters, each component past the bound summarized on one line. The worker assignment brief, the single-plan brief and the dual-plan planner's brief carry it, and the attended launcher writes it on request; a context that cannot be derived is one line naming why, and the brief still renders.
+- **Priority**: S
+- **VerificationMethod**: Test
+- **Status**: Drafted
+- **Phase**: 6
+- **Coincident**: The needs ask for an agent that builds toward the vision from tracked state and for a part changed without reworking unrelated ones; a build or plan brief that puts in front of the builder the components, interfaces and files its work item reaches is that outcome, and what the builder makes of it stays its own work.
+- **Aspect**: process
+
+### LLR LLR-635 (current)
+- **LLR-ID**: LLR-635
+- **SR-Refs**: SR-254
+- **Title**: A work item's component context lists each component its requirements reach, with its ancestry, its reached interfaces, their forms and constraining rows, and its files
+- **Detail**: From the system requirements a work item cites that name live rows, and every design row below them in the requirement tree, the context reaches each live interface one of those requirements constrains or is observed at, a requirement being observed at an interface when a test case verifying it names that interface, and, through each reached interface a component owns, that component; an interface an external party owns reaches no component. For each component reached it gives the component's name; its ancestors through its parent cells, nearest first, each once, the component itself never among them; each reached interface it owns, in id order, with its channel, its form and where the form was read from, the one file stating its body or its row, as the effective-contract reader answers, and every requirement and design row that constrains the interface or is observed at it, whichever work item cites them; how many of the work item's requirements it holds, a component holding each of them that itself reaches an interface the component owns; and the files whose component header names it. Example rows are not read.
+- **Rationale**: Each fact is already held by the rows, the code's component headers and its contract bodies, so the context is derived at each render and cannot drift from them; it is read through the one requirement-tree walk, the one interface-reach derivation and the one form reader the checks use, so the brief and the checks agree. Every row constraining a reached interface is listed, not only the work item's, so the builder sees what else depends on that contract.
+- **TestRefs**: TC-755
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-636 (current)
+- **LLR-ID**: LLR-636
+- **SR-Refs**: SR-254
+- **Title**: A requirement of the work item that reaches no component is unplaced, and an identifier the context follows that names no live row is unknown
+- **Detail**: The context lists as unplaced each design row below the work item's cited requirements that reaches no interface a component owns, and each cited requirement that reaches no such interface itself and has no design row below it that does. It lists as unknown, each once in the order met, each identifier it follows that names no live row: a requirement the work item cites, an interface named by the constrains cell of a cited requirement or of a design row below one, a component named as a reached interface's owner and a component named in a reached component's parent cell. An unknown identifier is followed no further, so an interface whose owner is unknown reaches no component.
+- **Rationale**: A requirement with no placement interface is a legal decomposition and a gap worth seeing, and a dangling identifier is a defect worth seeing, so the context names both instead of dropping them; the two are kept apart because one is a row not yet placed and the other a link to nothing.
+- **TestRefs**: TC-756
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-637 (current)
+- **LLR-ID**: LLR-637
+- **SR-Refs**: SR-254
+- **Title**: A work item citing no requirement takes its context from the interfaces its specification's context and done-when sections cite
+- **Detail**: When a work item cites no system requirement, its context is derived from each interface identifier written as a whole word in its specification's context section or its done-when section, in order of first appearance and each once: an identifier naming a live interface row reaches that interface, its owner, its form and the rows constraining it as a requirement's reached interface does, and one naming no live row is unknown. An identifier anywhere else in the specification is not read, and when the work item cites any system requirement no identifier in its specification is read.
+- **Rationale**: A work item with no requirement still acts on named interfaces, and its context and done-when sections are where its specification says what it acts on and what done means; reading only those keeps a passing mention in a history note or a scope answer out of the context. A work item that cites requirements is placed through them, so its prose is not a second source.
+- **TestRefs**: TC-757
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-755 (current)
+- **TC-ID**: TC-755
+- **Verifies**: SR-254;LLR-635
+- **Level**: Unit
+- **Method**: Derive the context of a work item citing one requirement, over rows held in memory: a top-level design row constraining an interface a first component owns; a child design row below it, verified by a test case naming an interface a second component owns; a design row constraining an interface an external party owns; a design row of another requirement constraining the first interface; example rows of every tier; the second component's parent cell naming a third, the third's a fourth and the fourth's the third again; the first component's parent cell naming a fifth whose parent cell names the first; and component headers declaring files of each component. Then render the context of a repository whose first interface's body is stated in a file of its owner beside a stale data cell, and whose second interface's form is its data cell.
+- **Tier**: Smoke
+- **Expected**: The first and second components are reached and no other; the first interface lists the work item's design row and the other requirement's design row, the second lists the child design row; the external party's interface reaches nothing; the second component's ancestors are the third, then the fourth, each once; the first component's only ancestor is the fifth, never itself; each component lists the files whose headers name it and holds one of the work item's requirements; no example row appears. The first interface's form is its body's text, read from the stating file's path, and the second's is its data cell, read from its row.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_component_context.py::test_an_external_owner_reaches_no_component; tests/test_component_context.py::test_ancestors_run_nearest_first_each_once_through_a_cycle; tests/test_component_context.py::test_the_requirements_reach_their_components_interfaces_rows_and_files
+
+### TC TC-756 (current)
+- **TC-ID**: TC-756
+- **Verifies**: SR-254;LLR-636
+- **Level**: Unit
+- **Method**: Derive the context of a work item citing four requirements and one identifier naming no requirement row: the first requirement's design row reaches a component and a second design row below it constrains nothing; the second requirement has no design row and constrains nothing; the third's only design row constrains an interface an external party owns; the fourth itself constrains an interface a component owns. The first requirement's design row and the fourth requirement each also name, in their constrains cells, the same interface with no row; one reached interface's owner names a component with no row; and one reached component's parent cell names a component with no row.
+- **Tier**: Smoke
+- **Expected**: Unplaced: the design row that constrains nothing, the second requirement, the third requirement and its design row; the first and fourth requirements are not unplaced. Unknown, each once in the order met: the cited identifier, the interface with no row (named twice, listed once), the owner with no row and the parent with no row; the interface whose owner is unknown reaches no component, and nothing is followed past an unknown identifier.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_component_context.py::test_dangling_identifiers_are_unknown_and_followed_no_further; tests/test_component_context.py::test_unreached_requirements_are_unplaced
+
+### TC TC-757 (current)
+- **TC-ID**: TC-757
+- **Verifies**: SR-254;LLR-637
+- **Level**: Unit
+- **Method**: Derive the context of a work item citing no requirement whose specification cites one interface twice in its context section, a second in its done-when section, an identifier naming no interface row in its done-when section, a third interface in its scope answers, a fourth in its title and a fifth joined to a longer word; then of the same specification with one requirement cited that reaches none of those interfaces.
+- **Tier**: Smoke
+- **Expected**: With no requirement cited, the first and second interfaces are reached, in that order and once each, with their owners, forms and constraining rows; the identifier naming no row is unknown; the third, fourth and fifth are not read. With the requirement cited, no identifier of the specification is read and none of them is unknown.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_component_context.py::test_with_no_requirements_the_context_and_done_when_tokens_are_read; tests/test_component_context.py::test_with_requirements_no_spec_token_is_read
 
 </details>

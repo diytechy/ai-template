@@ -2,7 +2,7 @@
 id = "WI-1029"
 title = "The build and plan briefs render each work item's component context, derived from its SRs down to interfaces and files"
 workstream = "process"
-sr_refs = ["SR-146", "SR-159"]
+sr_refs = ["SR-146", "SR-159", "SR-254"]
 specref = "docs/plans/2026-10-11-review-churn/pointer-rules.md#derived-never-authored"
 needs = ["WI-1024", "WI-1025", "WI-1027"]
 buildtier = "medium"

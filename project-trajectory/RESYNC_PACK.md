@@ -14298,6 +14298,33 @@ nothing.
 **Project-owned files — edit (optional):** `docs/stack.ini` (`[run] audit`,
 `[audit] tools`), `.gitignore` (`out/audit/`).
 
+### Each build and plan brief carries its work item's component context, and the attended launcher writes it on request [since ac1eed74a]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** A new kit script, `scripts/component_context.py`, derives a
+work item's component context from the rows: the components its cited
+requirements, and the design rows below them in the requirement tree, reach
+through the interfaces they constrain or are observed at, each with its
+ancestry through `part_of`, its reached interfaces with their forms (read
+through the effective-contract reader) and every row constraining them, and
+its files by `Component:` header; the requirements reaching no component are
+listed as unplaced and the ids naming no live row as unknown. A work item with
+no `sr_refs` takes the `IF-NNN` tokens of its spec's `## Context` and
+Done-when sections instead. `scripts/kitlib/registry.py` gains
+`context_section`, the one reader of a spec's `## Context` section (the
+adjudication brief's purpose line now reads it there, its clip unchanged),
+and `spec_interface_tokens`.
+
+**What to do.** Overwrite the kit-owned files. No registry row and no
+migration is needed.
+
+**Kit-owned files — overwrite:** `scripts/component_context.py` (new),
+`scripts/kitlib/registry.py`, `scripts/adjudicate_brief.py`,
+`scripts/kitlib/bootstrap_manifest.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
