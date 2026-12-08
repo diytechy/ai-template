@@ -264,7 +264,13 @@ def verdict_refusal(brief, verdict_path, kinds=None):
     requested (`requested_kinds` of the composed brief): without them it is
     refused, since a verdict naming its own kinds could judge none. A DISPUTE
     verdict is judged the same way against the finding ids its brief
-    requested (`kitlib.dispute.parse`)."""
+    requested (`kitlib.dispute.parse`).
+
+    A part that counts its rows (`rows=N`) is then counted the act's way
+    (`kitlib.sitting.rows_refusal`, WI-1125): the distinct rows the act's own
+    row reader reads must number N, so a verdict whose row lines the act
+    cannot read is refused here rather than recorded as a judgement that
+    authorizes nothing."""
     if brief not in VERDICT_GRAMMAR and brief != DISPUTE:
         return "unknown brief {!r} — no verdict grammar".format(brief)
     text = _read(verdict_path) if verdict_path else None
@@ -276,7 +282,8 @@ def verdict_refusal(brief, verdict_path, kinds=None):
         # The sitting's kinds and the sitting itself go through the ONE
         # parser the Done-when holds consume (WI-841 round 10).
         requested = kinds if brief == COMBINED else (brief,)
-        return ksitting.parse(text, brief, requested, verdict_path)[1]
+        parsed, why = ksitting.parse(text, brief, requested, verdict_path)
+        return why or ksitting.rows_refusal(text, brief, parsed, verdict_path)
     return _line_refusal(brief, text, verdict_path)
 
 
