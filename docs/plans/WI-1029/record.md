@@ -243,3 +243,53 @@ tests and inventory pins, 51 modules, `-n 6`: `2351 passed, 2 skipped in
 
 **SLOC:** `agent_brief.py` 588 -> 595; `review_brief.py` 799 -> 803;
 `plan_runner.py` 434 -> 444.
+
+## Commit 4: the attended command
+
+**Carries.** `review_brief.py` gains `context_block(root, wi)` (the spec found
+by `spec_path`, its `sr_refs` and text by `_spec_text`, the block by
+`component_context.component_context_block`, the single-plan brief's own
+inputs) and the `context --wi <work item> --out <file> [--root <lane
+worktree>]` command (`_cmd_context`): it writes the block with its newline,
+prints one line naming the file and exits 0; with no spec, `BriefError` and
+exit 2 through `main`, nothing written (IF-289's codes, unchanged). IF-288's
+body in the module docstring opens "six commands" and ends "...; context --wi
+<work item> --out <file>"; its cell regenerated in the same commit (`trace.py
+--regen-forms`: `forms regenerated for IF-288`), the hand-over passing it
+because the body exists on both sides. Rows: LLR-640 (`constrains =
+["IF-288"]`) and TC-760, `Drafted`; watermark LLR 639 -> 640, TC 759 -> 760;
+evidence regenerated for TC-760. `.claude/agents/kit-builder.md`: "Read first"
+tells the builder to write its work item's component context in its lane with
+`python project-trajectory/scripts/review_brief.py context --wi <its work
+item> --out <your scratch>/component-context.md` and read it before the code;
+the "Rows" bullet's stale clause ("(that LLR's `module` names the file), and
+list the function in its `code_symbol`") became "; a design row names no file
+or symbol" (D6). This file is this repository's own and does not ship, so the
+RESYNC entry is silent on it. The RESYNC entry and the README row name the
+command.
+
+**Red first.** The three new tests before the command: both command tests
+`argparse.ArgumentError: argument cmd: invalid choice: 'context' (choose from
+'review', 'critique', 'plan', 'plan-file', 'file')` then `SystemExit: 2`; the
+agent-definition test `assert 'review_brief.py context --wi <its work item>
+--out <your scratch>/component-context.md' in "--- name: kit-builder ..."`
+(`3 failed, 21 passed in 2.79s`). After the code, `24 passed in 1.47s`.
+
+**Breakage:**
+
+| Test (case) | One-line breakage | What failed |
+|---|---|---|
+| `test_the_context_command_writes_the_block_and_exits_0` (TC-760) | `block = context_block(args.root, args.wi)` -> `block = render_plan(args.root, args.wi, "p.md")` | `AssertionError: assert 'You are the ... refused.\n\n' == 'Component co...cripts/a.py\n'` (the file differs) |
+| `test_the_context_command_refuses_a_work_item_with_no_spec` (TC-760) | the same line -> `_write(args.out, ""); block = context_block(args.root, args.wi)` | `AssertionError: assert not True` on `WindowsPath('.../scratch/none.md').exists` (a file exists) |
+| `test_the_builder_agent_reads_its_component_context_first` (no case: this repository's agent definition) | the line `` `python project-trajectory/scripts/review_brief.py context --wi <its work item> `` deleted from `.claude/agents/kit-builder.md` | `assert 'review_brief.py context --wi <its work item> --out <your scratch>/component-context.md' in "--- name: kit-builder ..."` (the command string is absent) |
+
+**Checks before the commit.** `run_menu.py iterate` (17 changed paths against
+`75bc2114f3`): `check_resync: OK, 11 shipped path(s) changed`, `trace.py
+--strict ... orphans=0 integrity=0 ... drafts=30`, `check_trajectory: clean
+(1127 work item(s), 1006 done (89%), 37 cancelled, graph acyclic).`, `tests |
+460 passed in 147.50s (0:02:27)`, `iterate: passed in 148.7s wall`. The
+importers of `review_brief` (8 modules) with the new module, `test_prompts`
+(it reads the agent definition) and the whole-tree tests, 17 modules, `-n 6`:
+`564 passed, 1 skipped in 312.96s (0:05:12)`.
+
+**SLOC:** `review_brief.py` 803 -> 818.

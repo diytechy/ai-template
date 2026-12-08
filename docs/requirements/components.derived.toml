@@ -22,11 +22,11 @@
 
 [derived]
 components = 4
-design_rows = 235
+design_rows = 236
 design_rows_unplaced = 211
 seam_rows = 250
-requirements_placed = 97
-requirements_unplaced = 47
+requirements_placed = 98
+requirements_unplaced = 46
 seams_unplaced = 0
 
 [component_view.CMP-006]
@@ -661,6 +661,7 @@ sr_refs = [
   "SR-246",
   "SR-252",
   "SR-253",
+  "SR-254",
 ]
 sr_shared_refs = [
   "SR-031",
@@ -768,6 +769,7 @@ llr_refs = [
   "LLR-631",
   "LLR-632",
   "LLR-633",
+  "LLR-640",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -1229,7 +1231,6 @@ sr_refs = [
   "SR-249",
   "SR-250",
   "SR-251",
-  "SR-254",
 ]
 llr_refs = [
   "LLR-003",

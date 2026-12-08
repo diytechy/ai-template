@@ -3597,7 +3597,7 @@ owner = "CMP-008"
 requestors = ["external:coordinator"]
 channel = "cli"
 data = """
-five commands, each also taking [--root <lane worktree>]:
+six commands, each also taking [--root <lane worktree>]:
 review --wi <work item> --base <revision> --sha <revision> --scope
 narrow|full --scratch <directory> --out <file> [--findings <round file>]
 [--rubric <rubric>] [--stance ordinary|convergence] [--python
@@ -3607,7 +3607,8 @@ file> --sha <revision> --scope narrow|full [--phase REVIEW-A|REVIEW-B];
 plan --wi <work item> --scratch <directory> --out <file> [--revise];
 plan-file --wi <work item> with one of --critique <verdict file> --sha
 <revision>, --pass [--dispute <verdict file>], or --dispute-findings <path>
---positions <file of one F#: position line per finding>"""
+--positions <file of one F#: position line per finding>; context --wi
+<work item> --out <file>"""
 version = "v1"
 status = "Drafted"
 notes = "No tie-back: a coordinator invokes this local command from its own repository session; the locked frame declares no inbound crossing for that invocation."

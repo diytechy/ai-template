@@ -3652,3 +3652,13 @@ rationale = "The briefs that start a build or a plan are where a builder or plan
 test_refs = "TC-759"
 status = "Drafted"
 phase = 6
+
+[design.LLR-640]
+sr_refs = ["SR-254"]
+title = "The attended launcher's context command writes a work item's component-context block to a named file"
+detail = "The attended launcher's brief tool has a context command taking a work item and an output file. It finds the work item's specification across the repository's work folders as the review and plan renders do, derives the block from it as the briefs do, writes the block to the output file and exits 0; with no specification of the work item in the tree it refuses with exit 2, naming the work item, and writes nothing."
+rationale = "An attended builder starts from a hand-written prompt, not a rendered template, so the kit gives the coordinator and the builder one command that writes the same block the briefs carry, rather than a second derivation or a copy pasted by hand."
+test_refs = "TC-760"
+status = "Drafted"
+phase = 6
+constrains = ["IF-288"]

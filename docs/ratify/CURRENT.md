@@ -444,6 +444,17 @@ _No accepted baseline â€” absent from the docs/archive/last_accepted snapshot â€
 - **Status**: Drafted
 - **Phase**: 6
 
+### LLR LLR-640 (current)
+- **LLR-ID**: LLR-640
+- **SR-Refs**: SR-254
+- **Title**: The attended launcher's context command writes a work item's component-context block to a named file
+- **Detail**: The attended launcher's brief tool has a context command taking a work item and an output file. It finds the work item's specification across the repository's work folders as the review and plan renders do, derives the block from it as the briefs do, writes the block to the output file and exits 0; with no specification of the work item in the tree it refuses with exit 2, naming the work item, and writes nothing.
+- **Rationale**: An attended builder starts from a hand-written prompt, not a rendered template, so the kit gives the coordinator and the builder one command that writes the same block the briefs carry, rather than a second derivation or a copy pasted by hand.
+- **TestRefs**: TC-760
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-288
+
 ### TC TC-755 (current)
 - **TC-ID**: TC-755
 - **Verifies**: SR-254;LLR-635
@@ -503,5 +514,17 @@ _No accepted baseline â€” absent from the docs/archive/last_accepted snapshot â€
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_component_context.py::test_an_unreadable_registry_renders_one_line_and_the_brief; tests/test_component_context.py::test_no_judge_brief_declares_the_slot; tests/test_component_context.py::test_the_planner_brief_carries_the_block_and_an_older_override_composes; tests/test_component_context.py::test_the_single_plan_brief_carries_the_block_after_its_inputs; tests/test_component_context.py::test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff
+
+### TC TC-760 (current)
+- **TC-ID**: TC-760
+- **Verifies**: SR-254;LLR-640
+- **Level**: Integration
+- **Method**: Run the attended launcher's context command for a work item whose specification is in the tree, then for an identifier with no specification.
+- **Tier**: Smoke
+- **Expected**: The first exits 0 and writes to the named file the block the single-plan brief carries for that work item; the second exits 2, names the work item, and writes no file.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0
 
 </details>

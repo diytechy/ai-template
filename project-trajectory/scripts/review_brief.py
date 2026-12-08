@@ -24,6 +24,9 @@ So this module RENDERS, it never launches (the launcher is another component's):
   * `render_critique` fills `prompts/critique.template.md` over a work item's
     spec, with a rubric the caller names as its rubric input — the scope
     critique where a row is born.
+  * the `context` command writes a work item's component-context block
+    (`context_block`), the block the single-plan brief carries, for an
+    attended builder whose prompt no template renders (WI-1029).
   * `file_review` writes a review's text, once it validates, as the round file
     `docs/reviews/<lane>/NNN-REVIEW-X-<sha7>[-narrow].md` that
     `kitlib.verdict.round_file` parses and `gen_verdict_rollup.py` renders. A
@@ -56,7 +59,7 @@ Requests: IF-152, IF-328
 Contracts: IF-288, IF-289 — the seams this module declares (process.md §8; rows
 of record in docs/requirements/interfaces.toml).
 
-Contract IF-288: five commands, each also taking [--root <lane worktree>]:
+Contract IF-288: six commands, each also taking [--root <lane worktree>]:
     review --wi <work item> --base <revision> --sha <revision> --scope
     narrow|full --scratch <directory> --out <file> [--findings <round file>]
     [--rubric <rubric>] [--stance ordinary|convergence] [--python
@@ -66,7 +69,8 @@ Contract IF-288: five commands, each also taking [--root <lane worktree>]:
     plan --wi <work item> --scratch <directory> --out <file> [--revise];
     plan-file --wi <work item> with one of --critique <verdict file> --sha
     <revision>, --pass [--dispute <verdict file>], or --dispute-findings <path>
-    --positions <file of one F#: position line per finding>
+    --positions <file of one F#: position line per finding>; context --wi
+    <work item> --out <file>
 
 The single plan's commands came with WI-913. The review render derives the
 row's test set through `review_set.derive`. A filed review is named
@@ -97,6 +101,7 @@ Usage:
     python scripts/review_brief.py plan-file --wi WI-123 \\
         --dispute-findings docs/reviews/<lane>/NNN-DISPUTE-findings.toml --positions <f>
     python scripts/review_brief.py plan-file --wi WI-123 --pass [--dispute <verdict>]
+    python scripts/review_brief.py context --wi WI-123 --out <component-context.md>
 """
 
 import argparse
@@ -660,6 +665,19 @@ def render_plan(root, wi, plan_out, revise=False):
     return prompts.fill(prompts.PLAN_SINGLE, template, values)
 
 
+def context_block(root, wi):
+    """`wi`'s component-context block as the single-plan brief carries it:
+    derived from its spec's `sr_refs`, or, when it cites none, the identifiers
+    its spec's text cites. Raises `BriefError` naming `wi` when the tree
+    holds no spec of it.
+
+    Implements: SR-254, LLR-640
+    """
+    spec = spec_path(root, wi)
+    text, srs = _spec_text(root, spec)
+    return component_context.component_context_block(root, wi, srs, text)
+
+
 def _blob_text(root, rev, rel, what):
     """`rel`'s text at the commit `rev`, or a refusal naming `what`."""
     data, why = plan_pass.blob(root, rev, rel)
@@ -1122,6 +1140,15 @@ def _cmd_plan(args):
     return 0
 
 
+def _cmd_context(args):
+    block = context_block(args.root, args.wi)
+    _write(args.out, block)
+    print(
+        "review_brief: wrote {}, the component context of {}".format(args.out, args.wi)
+    )
+    return 0
+
+
 def _cmd_plan_file(args):
     if args.passed:
         path = write_pass(args.root, args.wi, args.dispute)
@@ -1203,12 +1230,15 @@ def _parser():
     pfl.add_argument(
         "--positions", help="with --dispute-findings: one `F#: <position>` per line"
     )
+    ctx = sub.add_parser("context", help="write a work item's component context")
+    ctx.add_argument("--wi", required=True, help="the work item whose context it is")
+    ctx.add_argument("--out", required=True, help="where to write the block")
     fil = sub.add_parser("file", help="file a review as the lane's next round file")
     fil.add_argument("--review", required=True, help="the reviewer's verdict file")
     fil.add_argument("--sha", required=True, help="the reviewed commit")
     fil.add_argument("--scope", required=True, choices=SCOPES)
     fil.add_argument("--phase", default="REVIEW-A", choices=PHASES)
-    for each in (rev, crit, fil, pln, pfl):
+    for each in (rev, crit, fil, pln, pfl, ctx):
         each.add_argument(
             "--root", default=".", help="the lane worktree (default: cwd)"
         )
@@ -1224,6 +1254,7 @@ def main(argv=None):
         "file": _cmd_file,
         "plan": _cmd_plan,
         "plan-file": _cmd_plan_file,
+        "context": _cmd_context,
     }
     try:
         return run[args.cmd](args)

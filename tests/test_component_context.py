@@ -14,7 +14,7 @@ The derivation's cases build their rows in memory.
 """
 
 import pytest
-from conftest import load_script, reserved_watermark
+from conftest import ROOT, load_script, reserved_watermark
 
 from kitlib import registry as kregistry
 from kitlib import spine as kspine
@@ -668,3 +668,48 @@ def test_the_rest_of_the_brief_is_never_cut(tmp_path, monkeypatch):
     prompt = _round(root, monkeypatch, row=dict(ROW, SpecRef="docs/goal.md"))
     assert goal in prompt
     assert "\n" + bound + "\n" in prompt
+
+
+# --- TC-760: the attended launcher's context command (LLR-640) -----------------
+
+
+def test_the_context_command_writes_the_block_and_exits_0(tmp_path, capsys):
+    """Implements: TC-760"""
+    root = _brief_repo(tmp_path / "repo")
+    out = tmp_path / "scratch" / "component-context.md"
+    argv = ["context", "--wi", WI, "--out", str(out), "--root", str(root)]
+    assert review_brief.main(argv) == 0
+    block = cc.component_context_block(root, WI, ["SR-001"])
+    assert out.read_text(encoding="utf-8") == block + "\n"
+    assert "\n" + block + "\n" in review_brief.render_plan(root, WI, "p.md")
+    assert str(out) in capsys.readouterr().out
+
+
+def test_the_context_command_refuses_a_work_item_with_no_spec(tmp_path, capsys):
+    """Implements: TC-760"""
+    root = _brief_repo(tmp_path / "repo")
+    out = tmp_path / "scratch" / "none.md"
+    argv = ["context", "--wi", "WI-951", "--out", str(out), "--root", str(root)]
+    assert review_brief.main(argv) == 2
+    assert "WI-951" in capsys.readouterr().err
+    assert not out.exists()
+
+
+# --- this repository's attended builder (its own agent definition, no case) ----
+
+
+def test_the_builder_agent_reads_its_component_context_first():
+    # The coordinator's attended builder starts from a hand-written prompt, so
+    # its agent definition tells it to write its work item's component context
+    # with the launcher's command and read it before the code. The stale row
+    # rule (a design row's module and code-symbol cells, retired) is gone.
+    text = " ".join(
+        (ROOT / ".claude" / "agents" / "kit-builder.md")
+        .read_text(encoding="utf-8")
+        .split()
+    )
+    assert (
+        "review_brief.py context --wi <its work item> --out <your "
+        "scratch>/component-context.md" in text
+    )
+    assert "code_symbol" not in text and "`module` names the file" not in text

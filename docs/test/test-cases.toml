@@ -5439,3 +5439,14 @@ automated = "Yes"
 status = "Drafted"
 phase = 6
 evidence = "tests/test_component_context.py::test_an_unreadable_registry_renders_one_line_and_the_brief; tests/test_component_context.py::test_no_judge_brief_declares_the_slot; tests/test_component_context.py::test_the_planner_brief_carries_the_block_and_an_older_override_composes; tests/test_component_context.py::test_the_single_plan_brief_carries_the_block_after_its_inputs; tests/test_component_context.py::test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff"
+
+[test.TC-760]
+verifies = ["SR-254", "LLR-640"]
+level = "Integration"
+method = "Run the attended launcher's context command for a work item whose specification is in the tree, then for an identifier with no specification."
+tier = "Smoke"
+expected = "The first exits 0 and writes to the named file the block the single-plan brief carries for that work item; the second exits 2, names the work item, and writes no file."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"

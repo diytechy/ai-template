@@ -14327,7 +14327,13 @@ planner's brief carries it under its inputs (`prompts/dual-plan-planner.template
 slot `{{COMPONENT_CONTEXT}}`), filled only when the template declares the slot.
 The critic's, arbiter's, critique's and reviewer's briefs carry none. A
 registry the carrier refuses no longer stops the worker brief through its
-advisory registry joins either. `scripts/kitlib/registry.py` gains
+advisory registry joins either. `scripts/review_brief.py` gains a sixth
+command, `context --wi <work item> --out <file>` (with `--root <lane
+worktree>`, as its others take): it writes the block the single-plan brief
+carries for that work item and exits 0, or, with no spec of the work item in
+the tree, refuses with exit 2 naming it and writes nothing; an attended
+builder whose prompt no template renders reads it there.
+`scripts/kitlib/registry.py` gains
 `context_section`, the one reader of a spec's `## Context` section (the
 adjudication brief's purpose line now reads it there, its clip unchanged),
 and `spec_interface_tokens`.
