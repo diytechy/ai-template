@@ -34,7 +34,8 @@ first). Noisy, so it is a dashboard suggestion only, and it reports missing
 endpoints rather than assuming the import graph is complete.
 
 **The audit.** Today `run.cmd audit` (`[run]` in `docs/stack.ini`) runs the
-ruled-cover report (WI-1006, complete) and then the smoke-budget judgement.
+ruled-cover report (WI-1006, complete); its smoke-budget judgement retired
+with WI-1113 (2026-12-07).
 This row adds the `arch` and `hats` parts (Done-when 3 and 4). Each has a
 mechanical half needing no model and a judgement half: an independent
 critique session that files candidate work items or open items through

@@ -31,90 +31,102 @@ review's B1 to B3 filed at the operator's direction (WI-1111 to WI-1113),
 with WI-1114 from WI-1104's review; WI-1112 (the trajectory check about
 26 s per commit, from 64 to 96 s), WI-1114 and WI-1111 (the iterate checks
 and the landing run, shipped in the kit) built, reviewed, merged and sat
-(WI-1116 to WI-1118). Sixteenth session (in progress): WI-1119 landed
-and sat (WI-1121, SR-252 and TC-727 returned again, WI-1122 filed); WI-1120
-filed and critiqued; WI-1113 planned; WI-1122 and WI-1113 building.
+(WI-1116 to WI-1118). Sixteenth session: WI-1119, WI-1122, WI-1113 and
+WI-1120 landed; the thirty-second and thirty-third sittings run, SR-252
+accepted; WI-1124 and WI-1125 filed and critiqued.
 **Start at §0.**
 
-## 0. Resume here (2026-12-07, the sixteenth session, in progress)
+## 0. Resume here (2026-12-07, the sixteenth session)
 
-**State.** Trunk `refactor_again` at this hand-off's commit; the remote at
-`c1c09f8e3` (the operator pushed the fifteenth session's close). Two drill
-worktrees are open, each with a Claude builder (check `ListAgents` first: a
-sub-agent can outlive a `/clear`; then `git log --oneline -5` and
-`git status --short` in each):
-- `D:/ai-template-wt-wi1122`, `maint/wi-1122` from `14036d681`: WI-1122
-  (`planmode = "none"`), brief `D:/rt1122/brief-1122.md`.
-- `D:/ai-template-wt-wi1113`, `maint/wi-1113` from `c1c09f8e3`, plan
-  `a5854055c` with D1 to D8 answered at its end: WI-1113, brief
-  `D:/rt1113/brief-1113.md`.
+**State.** Trunk `refactor_again` clean at this hand-off's commit; the
+remote at `c1c09f8e3` (the operator pushed the fifteenth session's close;
+trunk is about 50 commits ahead). Drill worktrees: see "Open" below (check
+`ListAgents` first: a builder sub-agent can outlive a `/clear`; then
+`git log --oneline -5` and `git status --short` in each).
 
-**Done this session:**
-- **WI-1119 critiqued** (Sol and Neon low CHANGES-REQUESTED, the same two
-  findings: choices left to a plan under `planmode = "none"`, and the
-  line-ending gap with no Done-when entry). Adopted by settling the three
-  choices from the code (LLR-611's limits are the fixed twelve test files
-  and 150 test functions; the scaffold row goes under SR-252, which gains a
-  FIRST-RUN-ADOPTER clause; LLR-616's trigger is the lane's declared landing
-  suite, the merge slot refreshing an unrefreshed branch first and
-  exempting only an adjudication branch whose refresh ran no checks) and by
-  moving the gap out; `8b308aecb`
-  (`docs/reviews/2026-12-07-scope-critiques/WI-1119.md`).
-- **WI-1120 filed and critiqued** (the landing step's working-tree gap and
-  the landing module's eight boolean-literal call sites; `planmode =
-  "single"`, priority 7, needs WI-1119). Sol CHANGES-REQUESTED, Neon low
-  APPROVE; all six findings adopted (the byte-sensitive comparison runs
-  before and after the suite; the PROCESS.md §6 bound; untracked files not
-  refused; consumers by path), `e10b1fdef`.
-- **WI-1113 planned** by agy Neon high (18 minutes): 89 modules marked by
-  one rule, 3,140 smoke tests against 4,221; the unfiltered collection 9,572
-  to 9,485, every difference enumerated. Answers: the rule in forward terms
-  (the 33 heavy modules a Smoke case cites named in the Deliverable); D4-A
-  moves the shipped tier rule's token from "slow" to "full" with a RESYNC
-  entry (a recorded departure from S5); LLR-260, TC-255, TC-374 and twelve
-  Full cases amended for one sitting. The plan arrived CRLF (§9).
+**Landed this session** (each through the landing step, §7):
+- **WI-1119** (SR-252's chain answers the thirty-first sitting; LLR-619 and
+  TC-735 split from LLR-613), `4963b2056`, `9548 passed`.
+- **WI-1122** (SR-252 and TC-727 answer the thirty-second; SR-252 audited
+  both ways against its nine children), `1cfd32615`, `9549 passed`.
+- **WI-1113** (test-tiers B3: this repository's tiers onto the template's
+  opt-in smoke marks, 89 modules, 3,140 smoke tests; the smoke budget's
+  bookkeeping retired; the shipped tier rule's token "slow" to "full"; two
+  unused job helpers retired), `306fb1c7f`, `9461 passed`. WI-1032's and
+  WI-1030's stale lines corrected on trunk (its D7).
+- **WI-1120** (the landing step refuses a working tree whose bytes differ
+  from the staged tree, line endings included, before and after the run),
+  `0bc7a0934`, `9511 passed`. Its first run on trunk refused sixteen old
+  CRLF documents in trunk's tree (fixed, §9).
 
-- **WI-1119 built, reviewed and landed** (round 1 Neon low APPROVE, Sol
-  one MINOR on TC-732's evidence, fixed `f3722b183`; round 2 both APPROVE);
-  merged `4963b2056` through the landing step (`9548 passed, 31 skipped`,
-  42 minutes beside a running builder), regen `5ee26bfa3`. Worktree
-  removed. Left for a later row (its builder's finding): the merge slot
-  skips its pre-merge record check when no worktree holds the branch.
-- **The thirty-second sitting, WI-1121** (filed `16e5bd2d3`, 19 rows, 73K,
-  Neon high 7 minutes): LLR-611 to LLR-619 and TC-728 to TC-735 ACCEPT,
-  all waiting on SR-252; SR-252 (widening against LLR-611, the
-  skipped-step run, "neither", the fan-out token) and TC-727 returned. No
-  act derivable. Verdict `9a0ec5fb5`, recorded `26f8328e7`, closed
-  `7e93e4ef9` with **WI-1122** filed (both critics APPROVE, `14036d681`);
-  WI-1122 building in `D:/ai-template-wt-wi1122` (brief
-  `D:/rt1122/brief-1122.md`), with an audit of SR-252 against all nine
-  children so the next sitting finds nothing new.
+**Sittings this session:**
+- **Thirty-second, WI-1121** (19 rows): LLR-611 to LLR-619 and TC-728 to
+  TC-735 ACCEPT; SR-252 and TC-727 returned (WI-1122).
+- **Thirty-third, WI-1123** (SR-252, TC-727): the first session's row lines
+  lacked brackets, so its act read nothing (WI-1125); a second session at
+  `002-ADJUDICATE-ff09023.md` accepted both. **SR-252 is Accepted**
+  (`dd4f2e1b6`), restated under one `shall` after its flip armed a form
+  finding (`0e0cc9c2f`, a clarity amendment owed). TC-727 waits on LLR-611.
+  The thirty-second sitting's seventeen waiting flips were derived and
+  **not committed**: they arm LLR-611's "such as" and six orphan findings
+  (IF-329 to IF-332 have no contract home) (WI-1124).
+
+**Open** (filed, critiqued, not built):
+- **WI-1124** (`planmode = "none"`, priority 9): the four contract homes
+  (IF-329 in the iterate step; IF-330 to IF-332 in the landing module) and
+  LLR-611's rationale. Needs WI-1120 (met). Its LLR-611 change sends LLR-611
+  back to a sitting.
+- **WI-1125** (`planmode = "none"`, priority 6): the verdict check counts the
+  rows the act's reader reads against the machine line's counter. Brief
+  drafted, `D:/rt1125/brief-top.md` with `brief-tail.md` (fill `{BASE}`).
 
 **Next, in order:**
-1. **WI-1122:** review, land, then **one sitting** of SR-252 and TC-727
-   (first acceptances); its act then takes the seventeen flips WI-1121's
-   verdict accepted (LLR-611 to LLR-619, TC-728 to TC-735), provided their
-   text is unchanged since (§9: a flip only from the latest verdict that
-   judged the row's text). If the audit reports a mismatch in an accepted
-   child, rule on it before the sitting.
-2. **WI-1113:** review, land after WI-1122 (expect conflicts in
-   `tests/test_check_iterate.py` and the test-case registry), its sitting
-   (LLR-260, TC-255, TC-374 and the twelve). Then correct WI-1032's and
-   WI-1030's `[smoke-budget]` lines on trunk (its D7). WI-1119 moved
-   TC-729 to the `Smoke` tier after WI-1113's base: check at the merge
-   that WI-1113's marking rule marks TC-729's evidence modules.
-3. **WI-1120** (needs WI-1119): plan by agy Neon high (§6), build.
-4. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
+1. **WI-1124** and **WI-1125:** build (Claude builders in D: worktrees),
+   review, land, one after the other.
+2. **The thirty-fourth sitting, combined, after a dry run** (§9: flip the
+   owed rows in a scratch copy and run `trace.py --strict` first; fix what
+   it reports). First acceptances: LLR-611 (WI-1124), LLR-615 and TC-731
+   (WI-1120 changed them, so WI-1121's ACCEPT no longer covers them). Then
+   amendments (MEANING or CLARITY): SR-252 (`0e0cc9c2f`), WI-1113's sixteen
+   (LLR-260, TC-255, TC-374, TC-431, and TC-212, 230, 231, 234, 238, 239,
+   243, 249, 250, 252, 254, 257), WI-1125's LLR-310 and its case. Its act,
+   with WI-1121's verdict's flips (LLR-612 to LLR-614, LLR-616 to LLR-619,
+   TC-728 to TC-730, TC-732 to TC-735) and WI-1123's (TC-727), closes
+   SR-252's chain, parent first.
+3. **WI-1105** waits for the operator's SN-037 choice; then F-10 (WI-1030)
    and F-9 (WI-1029).
+
+**For the operator:** a push (remote `c1c09f8e3`). SN-037's choice (§0
+of the thirteenth session, below) still holds WI-1105.
+
+**Found, not yet rows:**
+- LLR-611 does not say whether an explicit wide request or a records-only
+  change wins on a stack with a change selector (the code lets the wide
+  request win), and on a stack with no selector a wide request over a
+  records-only change prints a widening line while running the lints alone
+  (WI-1122's audit, ruled for a later row: fixing LLR-611 now would have
+  voided its ACCEPT).
+- The merge slot skips its pre-merge record check when no worktree holds
+  the branch (WI-1119's builder).
+- "A change the selection cannot map" (the wording SR-252 dropped) survives
+  in CLAUDE.md, the glossary, the RESYNC pack and the session-protocol
+  skill (WI-1122's builder).
+- TC-205's method still names slow modules (WI-1113's record).
+- A verdict naming a row the sitting did not adjudicate, or omitting an
+  adjudicated row, is not refused (WI-1125's out-of-scope states).
 
 Scratch, this session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/s/282765924271/scratchpad`,
-which may be cleared): a copy of the fifteenth's tools, `crit1119/`,
-`crit1120/` and `crit1122/` (bundles, verdicts; `crit1119/extra_rows.py`
-appends rows a spec implies but does not name to a critique bundle),
-`rev1119/` and `rev1119r2/` (WI-1119's review), and under `sit/` the
-thirty-second sitting's spec, preface, brief, verdict (`neon-1121.md`),
-deliverable and close script (`close_1121.py` asserts its own Deliverable).
+which may be cleared): a copy of the fifteenth's tools; `crit1119/` to
+`crit1125/` (bundles, verdicts; `crit1119/extra_rows.py` appends rows a
+spec implies to a critique bundle); `rev1113/` (with `mksumm.py`, which
+replaces deleted files and long removed runs by summaries in a review
+brief), `rev1119/`, `rev1120/`, `rev1122/` and their round-2 folders; under
+`sit/` the thirty-second and thirty-third sittings' specs, prefaces
+(`preface-1123b-src.md` names the bracketed row form), briefs, verdicts,
+deliverables and close scripts, and `prepare_sit2.py` (a second attempt at
+a fresh verdict path). Builder and planner scratch under `D:/rt1113`,
+`D:/rt1119`, `D:/rt1120`, `D:/rt1122`, `D:/rt1125`.
 
 **The fifteenth session's close** (kept for the record):
 
@@ -1945,6 +1957,41 @@ stops and asks.
   see (WI-1120). Rewrite the bytes with LF before committing a plan, and
   check `git ls-files --eol` (`w/lf`).
 
+- **Write nothing into trunk's tree while a landing runs** (the sixteenth
+  session). The landing step's post-run check refuses unstaged tracked
+  edits, so even a spec edit made in trunk's tree during the run sinks a
+  35-minute landing. Write critique records and spec edits into the
+  scratchpad, and copy them in after the landing commit.
+- **`git ls-files --eol` puts a space inside its attribute column**
+  (`attr/text=auto eol=lf`), so an awk test on `$3` for `eol=lf` never
+  matches. List CRLF working copies with
+  `git ls-files --eol | grep "eol=lf" | grep "w/crlf\|w/mixed"`. Since
+  WI-1120 the landing step itself refuses them; it found sixteen old ones in
+  trunk's tree at its own first landing (fixed by rewriting the bytes LF,
+  checking each against its index blob with `git hash-object --no-filters`,
+  and re-adding the paths: `git checkout-index -f` left them as they were).
+- **A flip arms the findings `Drafted` exempts, the form findings and the
+  contract hand-over's orphan findings alike.** The thirty-third sitting's
+  SR-252 flip armed two form findings (eight `shall`s, a passive `shall`),
+  fixed by a coordinator text amendment (`0e0cc9c2f`, the `855b4388f`
+  precedent); the thirty-second sitting's seventeen waiting flips armed
+  eight more (a "such as"; six design rows constraining interfaces with no
+  contract home) and were not committed (WI-1124). Before filing a sitting,
+  flip its owed rows in a scratch copy and run `trace.py --strict`; fix
+  what it reports first. Never commit an act without gating on
+  `trace.py --strict` (one act here was committed red and fixed after).
+- **The adjudicator can drop the row tags' brackets.** The thirty-third
+  sitting's first session wrote `- ACCEPT SR-252`; the act reads only
+  `- [ACCEPT] SR-252`, so its act authorized nothing while the verdict check
+  passed it (WI-1125). The single-kind preface now carries a line naming the
+  bracketed form (`preface-1123b-src.md`); a second session at a fresh
+  verdict path (`002-ADJUDICATE-<head>.md`; `reserve_verdict` takes any
+  fresh path) re-sits it, and the first verdict stays as recorded.
+- **A flip needs the latest verdict that judged the row's own text** (this
+  section's earlier entry), not its parent's. WI-1121 judged accepted rows
+  again because their parent had changed; WI-1123 did not, and the act
+  derived their flips from the earlier verdict (WI-1123's Context).
+
 - **File a row with its `planmode` set.** Every row the ninth session filed
   without one (WI-1082 to WI-1085) drew the same critique finding from both
   critics; a row whose Done-when promises behaviour over an input space
@@ -2830,3 +2877,16 @@ Append one line per step taken: the item, what happened, the commit.
   (filed); closed `d8c2d1617`. WI-1115 to WI-1118's Deliverables corrected
   (`9003f6c46`). No drill worktree open. Resume at §0: WI-1119, then
   WI-1113.
+- 2026-12-07 (sixteenth session, from the projects root): WI-1119 critiqued
+  (its open choices settled from the code), built, reviewed in two rounds
+  and landed `4963b2056`; WI-1120 filed, critiqued, planned by agy, built,
+  reviewed in one round and landed `0bc7a0934` (its first run refused
+  sixteen old CRLF documents on trunk, fixed); WI-1113 planned by agy,
+  built, reviewed in two rounds and landed `306fb1c7f`; the thirty-second
+  sitting WI-1121 (17 accepted, SR-252 and TC-727 returned) and WI-1122
+  (both critics APPROVE, two review rounds, landed `1cfd32615`); the
+  thirty-third sitting WI-1123 in two sessions (the first's row lines
+  unreadable to the act) accepted SR-252 and TC-727, SR-252 flipped
+  `dd4f2e1b6` and restated under one `shall` `0e0cc9c2f`; the seventeen
+  waiting flips held by eight strict-trace findings (WI-1124); WI-1124 and
+  WI-1125 filed and critiqued `70eda9bbe`. Resume at §0.

@@ -24,7 +24,10 @@ sections: `[paths]` `[product]` `[tiers]` `[smoke-budget]` `[ci-tiers]`
 `[smoke-budget]` runs from line 82 to line 1036, almost all of it a history
 log of past budget stamps. One reader parses the file (`kitlib/config.py`'s
 `read_stack_ini`, from WI-915), and 38 scripts reach it through that reader.
-67 test files and 12 shipped kit docs name the file.
+67 test files and 12 shipped kit docs name the file. (Counts at filing.
+Since WI-1113, 2026-12-07, `[smoke-budget]` is retired, its keys, budget
+step and history gone from `docs/stack.ini`, kept in git at `c1c09f8e3`:
+re-count at claim.)
 
 Settled here, so the lane does not re-argue them:
 
@@ -36,9 +39,8 @@ Settled here, so the lane does not re-argue them:
 - **`[agent-loop]` moves unchanged.** It lands as `[agent-loop]` in
   `process.toml`, and WI-1033 retires it into the routes. That keeps this
   row landable on its own.
-- **The history log leaves configuration.** `[smoke-budget]`'s history
-  moves verbatim into this lane's `docs/log.d/` fragment, under a heading
-  naming where it came from. New stamps go to each lane's fragment.
+- **The history log is gone.** WI-1113 retired `[smoke-budget]` with its
+  history (in git at `c1c09f8e3`), so nothing moves and no stamp is kept.
 - **No dual read.** Readers use only the new home. A repository that still
   holds `docs/stack.ini` is refused by name, pointing at the RESYNC entry.
   An unmigrated file is never silently ignored.
@@ -71,7 +73,6 @@ Settled here, so the lane does not re-argue them:
       committed first, pins every reader's outcome before and after.
 - [ ] A repository holding `docs/stack.ini` is refused by name, with the
       RESYNC entry's pointer.
-- [ ] `[smoke-budget]`'s history is in this lane's log fragment, verbatim.
 - [ ] `stack.ini.template` and `docs/stack.ini` are deleted. `bootstrap`
       scaffolds the new tables, and `test_dogfood_sync` checks them.
 - [ ] `RESYNC_PACK.md` carries this row's own entry, saying what moves where.
