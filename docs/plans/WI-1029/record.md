@@ -547,3 +547,118 @@ graph acyclic).`), `iterate: passed in 22.2s wall`.
   is not changed. SR-254's criteria follow: "a context that cannot be derived
   is one line naming why, and that alone stops no brief from rendering".
   `trace.py --strict` exit 0 after both.
+
+## Review round 1
+
+**Reviewers.** Sol (`gpt-6.1-sol`, reasoning effort low, via `codex exec`,
+in two halves, code and docs) and Gemini Hydrogen (high effort, the prose
+part), over `ac1eed74a..bec903e77`, the range including the coordinator's
+rulings commit `bec903e77` (SR-254 crosses B-10 alone with `form =
+"interface"`; LLR-639's render-on-failure clause names the worker and
+single-plan briefs, the dual-plan planner's round unchanged; SR-254's criteria
+end "that alone stops no brief from rendering"). Five findings, each fixed as
+the coordinator ruled, in `de825b8ef` (code, tests, rows, RESYNC entry) and the
+commit after it (this record, the Deliverable, the log fragment).
+
+1. **[Sol docs, Hydrogen] The RESYNC entry's "the brief still renders".** It
+   said an unreadable registry, the contract bodies or the headers leave "the
+   brief" rendering. Fix: it now says the worker assignment and single-plan
+   briefs still render, and the dual-plan planner's round still refuses an
+   unreadable requirement or interface registry before composing its brief,
+   as it did (LLR-639 as the ruling reads). `component_context_block`'s
+   docstring says the same.
+2. **[Sol docs] The RESYNC entry's and the Deliverable's adopter claim.** They
+   said a project with no component rows sees its requirements unplaced, while
+   placement read an owner's component id without checking the component row.
+   Fix, after 3, checked against the code (a scratch derivation over rows with
+   no component row: `'WI-001 has no component context.\nUnplaced (no
+   placement interface): SR-001, SR-002, LLR-001, LLR-002\nUnknown (no live
+   row): CMP-001'`; with no interface rows either, the constrained interface
+   itself is unknown): such a project sees "WI-NNNN has no component
+   context.", every cited requirement and every design row below it unplaced,
+   and each component id an interface those rows reach names as its owner
+   unknown; an external party's interface reaches nothing and is not listed.
+3. **[Sol code, Hydrogen] `_unplaced` kept requirements placed at an unknown
+   owner.** A cited requirement, or a design row, whose reached interfaces were
+   all owned by a component id with no live row was not listed unplaced,
+   against LLR-636 ("reaches no interface a component owns"; "an interface
+   whose owner is unknown reaches no component"). The coordinator's ruling: the
+   code follows LLR-636 as written. Fix: the kernel's placement stays the base
+   and its placements at a component with no live row are dropped (`live =
+   {lid: [c for c in found if c in cmps] ...}`), and a requirement is placed
+   only through an interface whose owner is a live component (`seam_owner(...)
+   in cmps`, for `.startswith("CMP-")`); the unknown owner stays in the unknown
+   list. **This amends the plan's D4 and this record's "What the code showed"
+   7:** the brief's unplaced count and the strict check's (`llr_placement`,
+   `unplaced_llrs`) now differ, but only where an interface's owner names no
+   live component row, which the strict check reports on its own. TC-756's
+   method gains "a second work item citing two requirements, the first itself
+   and the second through its one design row constraining only an interface
+   whose owner names a component with no row", and its expected "In the second
+   work item both requirements and the second's design row are unplaced, and
+   the owner is unknown." New test
+   `test_a_requirement_reaching_only_an_unknown_owner_is_unplaced` (TC-756).
+   Red first, before the code: `AssertionError: assert [] == ['SR-7', 'SR-8',
+   'LLR-81']` (`1 failed, 25 deselected in 0.56s`).
+4. **[Sol code] TC-759 drove only an unreadable interface registry.** Fix: two
+   new tests (TC-759), `test_a_failing_contract_reader_renders_one_line_and_the_briefs`
+   and `test_a_failing_header_census_renders_one_line_and_the_briefs`: the
+   effective-contract reader, then the header census, raise (`OSError:
+   scripts/a.py: the read failed`, put in place on the module the block reads
+   them through), and each asserts the worker and single-plan briefs render
+   with the block the one line naming "the contract bodies could not be read"
+   or "the component headers could not be read"; the unreadable-registry test
+   shares their assertion helper. TC-759's method now ends "then make the
+   interface registry unparseable, then, the registries readable, the contract
+   reader fail, then the header census fail, rendering the worker and
+   single-plan briefs again each time", and its expected "With the interface
+   registry unparseable, the contract reader failing or the header census
+   failing, the worker and single-plan briefs each render, their block one line
+   naming what could not be read: the interface registry, the contract bodies
+   or the component headers." The two tests passed on first run (the gatherer
+   already wrapped both readers); each is proved by removing its wrapper.
+5. **[Hydrogen] The Deliverable's SR-254 paragraph and dry run** still read the
+   plan's text (B-10 and B-05, the two advisories left open). Fix: the
+   Deliverable states the post-ruling text (B-10 alone, `form =
+   "interface"`, the amended criteria, both advisories gone), the adopter
+   claim (2), the unplaced rule (3), the round, and the dry run repeated; the
+   log fragment likewise.
+
+**Breakage** (one-line replace, the one test, restored, `git status
+--porcelain` unchanged):
+
+| Test (case) | One-line breakage | What failed |
+|---|---|---|
+| `test_a_requirement_reaching_only_an_unknown_owner_is_unplaced` (TC-756) | `if _kitspine.seam_owner(ifs.get(iid) or {}) in cmps` -> `... .startswith("CMP-")` | `AssertionError: assert ['SR-8', 'LLR-81'] == ['SR-7', 'SR-8', 'LLR-81']` (the requirement reaching only the unknown owner is placed) |
+| same | `live = {lid: [c for c in found if c in cmps] for lid, found in placement.items()}` -> `live = placement` | `AssertionError: assert ['SR-7'] == ['SR-7', 'SR-8', 'LLR-81']` (the design row, and so its requirement, are placed at the unknown owner) |
+| `test_a_failing_contract_reader_renders_one_line_and_the_briefs` (TC-759) | `forms = _step(root, "the contract bodies", contract_home.effective_contracts, root)` -> `forms = contract_home.effective_contracts(root)` | `OSError: scripts/a.py: the read failed` (the worker render raises) |
+| `test_a_failing_header_census_renders_one_line_and_the_briefs` (TC-759) | `headers = _step(root, "the component headers", arch_inputs.component_headers, root)` -> `headers = arch_inputs.component_headers(root)` | `OSError: scripts/a.py: the read failed` (the worker render raises) |
+
+**Checks before `de825b8ef`.** Evidence regenerated (`trace: evidence
+regenerated for TC-756, TC-759`); `trunk_step.py --root . --regen`;
+`run_menu.py iterate` (8 changed paths against `bec903e775`):
+`check_resync: OK, 11 shipped path(s) changed`, `check_docs: OK - 3946
+doc(s), 3946 intra-repo link(s), 0 broken.`, `trace.py --strict ...
+orphans=0 integrity=0 ... drafts=30`, `check_trajectory: clean (1127 work
+item(s), 1007 done (89%), 37 cancelled, graph acyclic).`, `tests | 201 passed
+in 39.89s`, `iterate: passed in 40.6s wall`. `tests/test_component_context.py`
+whole, `28 passed in 0.91s`; then it with the importers of `agent_brief`,
+`review_brief` and `plan_runner` (the modules that import the changed script),
+`test_agent_loop_worker`, `test_plan_briefs` and the whole-tree tests, 29
+modules, `-n 6`: `1029 passed, 1 skipped in 621.14s (0:10:21)`.
+`component_context.py` SLOC 253 -> 254.
+
+**The dry run again** (the rows changed), at `de825b8ef` in a fresh
+throwaway clone under `D:/rt1029/` (deleted after), the same script: flips
+alone, `trace.py --root . --strict` exit 1, thirteen `FINDING (acceptance
+record)` lines, one per flipped row, and no other finding (`orphans=0
+integrity=13 ... acceptance-record=13`); with the act's record copy
+(`baseline_snapshot.copy_live`; its ledger accepts the thirteen and keeps
+LLR-071, LLR-313 and LLR-581 owed), exit 0, no FINDING line, `Traceability:
+SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 verified-mechanized=136
+verified-demonstrated=7 verified-vouched=0 drafts=17 budgets=4
+budget-findings=0 components=4 component-findings=0 interfaces=250
+interface-findings=0 ac-advisories=1 paraphrase-advisories=2
+domain-advisories=5`; `check_trajectory.py --strict` `clean (1127 work
+item(s), 1007 done (89%), 37 cancelled, graph acyclic).` No warning line names
+SR-254 or any new row: both advisories the first dry runs met are gone.

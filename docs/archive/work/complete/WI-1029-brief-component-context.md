@@ -35,14 +35,21 @@ decisions record (no call here falls outside a row or an answer).
 - `13cf00528`: `review_brief.py context`, IF-288's body; LLR-640, TC-760;
   `.claude/agents/kit-builder.md`.
 - `394ee4ce1` (added): TC-755 and TC-758 drive two clauses no test drove.
-- The close-out (this commit).
+- `796a8b09a`: the close-out.
+- `bec903e77` (the coordinator's): the rulings on SR-254's crossing and form
+  and on LLR-639's render-on-failure clause.
+- `de825b8ef`: review round 1's fixes; the commit after it, its record.
 
-**SR-254 (D1)**, `Drafted`, one `shall`, the plan's text word for word: the
-delivered loop content renders a work item's component context, derived from
-the rows, the component headers and the contract bodies, in each brief that
-starts its build or plan and on an attended launcher's request, within a
-declared size bound. Needs SN-025 and SN-041; boundaries B-10 and B-05; hats
-SECURITY, PERFORMANCE and MAINTAINER. The spec's `sr_refs` gained it.
+**SR-254 (D1)**, `Drafted`, one `shall`: the delivered loop content renders a
+work item's component context, derived from the rows, the component headers
+and the contract bodies, in each brief that starts its build or plan and on
+an attended launcher's request, within a declared size bound. Needs SN-025
+and SN-041; hats SECURITY, PERFORMANCE and MAINTAINER. The plan's text, with
+the coordinator's two rulings (`bec903e77`): it crosses B-10 alone (the
+block goes out to a model runner with the brief), with `form =
+"interface"`, and its criteria end "a context that cannot be derived is one
+line naming why, and that alone stops no brief from rendering". The spec's
+`sr_refs` gained it.
 
 **D2's home.** The derivation, its gatherer and its renderers are one new
 script, `project-trajectory/scripts/component_context.py` (`Component:
@@ -63,9 +70,12 @@ and the kit README carry the script.
   (`contract_home.effective_contracts`, now IF-337) and every row constraining
   or observed at it, how many of the work item's requirements the component
   holds, and its files by `Component:` header (`arch_inputs.component_headers`,
-  IF-316). "Unplaced": each design row the placement relation places nowhere
-  (`unplaced_llrs`, the strict check's own count) and each cited requirement
-  reaching no component itself or below; "unknown": each followed id naming no
+  IF-316). "Unplaced": each design row the placement relation places at no
+  live component (`llr_placement` the base, `unplaced_llrs` the count, a
+  placement at an owner naming no component row dropped: review round 1) and
+  each cited requirement reaching no interface a live component owns, itself
+  or below, so the count differs from the strict check's only where an owner
+  names no component row; "unknown": each followed id naming no
   live row (a cited requirement, a constrained interface, a reached
   interface's owner, a reached component's parent), each once in the order met,
   followed no further. Red first: `ERROR tests/test_component_context.py -
@@ -143,7 +153,7 @@ and the kit README carry the script.
   and the agent definition's command line deleted: each turns its test red.
 - **Done-when 5, the tests.** `tests/test_component_context.py` (new,
   `smoke`-marked: every case citing it is Smoke and no test takes a scaffold,
-  hooked-checkout or claimed-lane fixture), 23 tests (25 collected, the bound's
+  hooked-checkout or claimed-lane fixture), 26 tests (28 collected, the bound's
   parametrized three): a fixture work item's
   context, an unplaced design row and requirement, an unknown id, the bound
   at 11,999, 12,000 and 12,001 characters with the summary lines, a work item
@@ -163,8 +173,12 @@ and the kit README carry the script.
     with the whole-tree tests, 17 modules, `564 passed, 1 skipped in
     312.96s`;
   - commit 5: iterate `41 passed in 36.74s`; the new module with the
-    whole-tree tests, 10 modules, `218 passed, 1 skipped in 12.27s`.
-  <!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the importer modules the record lists> -q -n 6 -p no:cacheprovider" rev="db796864e..394ee4ce1, each at its own commit" -->
+    whole-tree tests, 10 modules, `218 passed, 1 skipped in 12.27s`;
+  - review round 1 (`de825b8ef`): iterate `201 passed in 39.89s`; the new
+    module whole `28 passed in 0.91s`; with the importers of `agent_brief`,
+    `review_brief` and `plan_runner` and the whole-tree tests, 29 modules,
+    `1029 passed, 1 skipped in 621.14s`.
+  <!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the importer modules the record lists> -q -n 6 -p no:cacheprovider" rev="db796864e..de825b8ef, each at its own commit" -->
   Each commit's `trace.py --root . --strict` and `check_trajectory.py --root .
   --strict` passed (`orphans=0 integrity=0 ... interface-findings=0`; `clean
   (1127 work item(s), 1006 done (89%), 37 cancelled, graph acyclic).`), the
@@ -178,11 +192,18 @@ and the kit README carry the script.
   template beside the new scripts refuses the render; an older worker template
   silently omits the block; an operator planner override composes without it
   until it adds `{{COMPONENT_CONTEXT}}`). No forced migration and no registry
-  row: a project with no component rows sees the no-context line and its
-  requirements unplaced.
+  row: a project with no component rows sees "WI-NNNN has no component
+  context.", every cited requirement and every design row below it unplaced,
+  and each component id an interface those rows reach names as its owner
+  unknown (an external party's interface reaches nothing). The entry says
+  the worker and single-plan briefs still render on an unreadable input, the
+  dual-plan planner's round still refusing an unreadable requirement or
+  interface registry (review round 1).
 
 **The dry run** (HANDOFF §9; record, "The dry run"). In a throwaway clone of
-the branch at `394ee4ce1` under `D:/rt1029/`, SR-254, LLR-635 to LLR-640 and
+the branch at `de825b8ef` (after review round 1's fixes; the earlier runs at
+`13cf00528` and `394ee4ce1` gave the same two results) under `D:/rt1029/`,
+SR-254, LLR-635 to LLR-640 and
 TC-755 to TC-760 set to `Accepted`:
 - flips alone, `trace.py --root . --strict`: exit 1, thirteen `FINDING
   (acceptance record)` lines, one per flipped row (`... is ABSENT from the
@@ -195,10 +216,10 @@ TC-755 to TC-760 set to `Accepted`:
   component-findings=0 interfaces=250 interface-findings=0 ac-advisories=1
   paraphrase-advisories=2 domain-advisories=5`; `check_trajectory.py --strict`
   `clean`.
-  <!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict (SR-254, LLR-635..640, TC-755..760 flipped, the record copy written)" rev=394ee4ce1 -->
-No form, orphan or contract-home finding was armed. Two warn-only advisories
-name SR-254 (it names crossings of both systems of interest, B-10 and B-05;
-it declares no Form cell), the same at `Drafted`, left for the coordinator.
+  <!-- fig: cmd="python project-trajectory/scripts/trace.py --root . --strict (SR-254, LLR-635..640, TC-755..760 flipped, the record copy written)" rev=de825b8ef -->
+No form, orphan or contract-home finding was armed, and no warning names
+SR-254 or a new row: the two advisories the earlier runs met (both systems of
+interest; no Form cell) went with the coordinator's ruling on SR-254.
 
 **Acts owed, to ONE combined sitting** (first acceptance and amendment):
 - First acceptances: SR-254; LLR-635, LLR-636, LLR-637, LLR-638, LLR-639,
@@ -227,6 +248,36 @@ a dual-plan round needs the id watermark (a test fixture); `plan_runner.py`'s
 two deferred `import plan_briefs` statements went with the module-level import
 (48 -> 47 deferred edges, inside the window); and TC-755 and TC-758 took two
 clauses of LLR-635 and LLR-638 no planned test drove, in an added commit.
+
+**Review round 1** (range `ac1eed74a..bec903e77`; record, "Review round
+1"). Reviewers: Sol (`gpt-6.1-sol`, reasoning effort low, via `codex exec`,
+in two halves, code and docs) and Gemini Hydrogen (high effort, the prose).
+Five findings, each fixed as the coordinator ruled, in `de825b8ef`:
+- [Sol docs, Hydrogen] the RESYNC entry said "the brief still renders" on
+  an unreadable input: it now names the worker and single-plan briefs, the
+  dual-plan planner's round still refusing an unreadable requirement or
+  interface registry (LLR-639 as ruled).
+- [Sol docs] the RESYNC entry's and this Deliverable's adopter claim: now
+  what a project with no component rows sees, checked against the code
+  after the next fix (Done-when 6).
+- [Sol code, Hydrogen] a requirement or design row reaching only an
+  interface whose owner names no live component was not unplaced, against
+  LLR-636: the code follows the row (the kernel's placement the base, its
+  placements at an unknown owner dropped; the owner stays unknown), which
+  amends D4's agreement with the strict check's count for that case. TC-756
+  gains the case; `test_a_requirement_reaching_only_an_unknown_owner_is_unplaced`,
+  red first (`assert [] == ['SR-7', 'SR-8', 'LLR-81']`); breakages: the
+  requirement's live-owner test made `startswith("CMP-")` (`assert ['SR-8',
+  'LLR-81'] == ['SR-7', 'SR-8', 'LLR-81']`), the placement's live filter
+  dropped (`assert ['SR-7'] == [...]`).
+- [Sol code] TC-759 drove only an unreadable interface registry: it gains a
+  failing contract reader and a failing header census, each rendering both
+  briefs with the one line naming what could not be read; breakages: each
+  reader's `_step` wrapper removed, the worker render raising `OSError:
+  scripts/a.py: the read failed`.
+- [Hydrogen] this Deliverable's SR-254 paragraph and dry run read the plan's
+  text: now the post-ruling text, both advisories gone, and the dry run
+  repeated at `de825b8ef`.
 
 ## Context
 

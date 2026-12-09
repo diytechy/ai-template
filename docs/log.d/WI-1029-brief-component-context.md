@@ -43,14 +43,31 @@ planned test drove.
 module with the whole-tree tests, `-n 6`; the lists are in the record):
 iterate `806 passed`, `437 passed`, `1014 passed`, `460 passed`, `41 passed`;
 importers `1690 passed, 1 skipped`, `352 passed, 1 skipped`, `2351 passed, 2
-skipped`, `564 passed, 1 skipped`, `218 passed, 1 skipped`.
-<!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the importer modules the record lists> -q -n 6 -p no:cacheprovider" rev="db796864e..394ee4ce1, each at its own commit" -->
+skipped`, `564 passed, 1 skipped`, `218 passed, 1 skipped`; review round 1,
+iterate `201 passed`, importers `1029 passed, 1 skipped`.
+<!-- fig: cmd="python project-trajectory/scripts/run_menu.py iterate; python -m pytest <the importer modules the record lists> -q -n 6 -p no:cacheprovider" rev="db796864e..de825b8ef, each at its own commit" -->
 
 **Acts owed, to one combined sitting:** first acceptances of SR-254, LLR-635
 to LLR-640 and TC-755 to TC-760; the text amendments of LLR-071 and LLR-313;
 the amendment of LLR-581's routed `constrains` pointer. IF-337, IF-316 and
 IF-288 are off-spine and not judged. A dry run with those flips and the act's
-record copy passed `trace.py --strict` at `394ee4ce1`.
+record copy passed `trace.py --strict` at `de825b8ef`, no warning naming a
+new row.
+
+**The coordinator's rulings** (`bec903e77`): SR-254 crosses B-10 alone with
+`form = "interface"`; LLR-639's render-on-failure clause names the worker
+and single-plan briefs, the dual-plan planner's round unchanged; SR-254's
+criteria end "that alone stops no brief from rendering".
+
+**Review round 1** (`ac1eed74a..bec903e77`): Sol (low, in two halves, code
+and docs) and Gemini Hydrogen (high, the prose); five findings, fixed in
+`de825b8ef` as the coordinator ruled: the RESYNC entry's "the brief still
+renders" now names the worker and single-plan briefs; the adopter line says
+what a project with no component rows sees; a requirement or design row
+reaching only an owner with no component row is now unplaced, as LLR-636
+reads (TC-756 gains the case); TC-759 gains a failing contract reader and a
+failing header census; the Deliverable's SR-254 paragraph and dry run follow
+the rulings.
 
 Deferred open items: none — every call this item met is a coordinator answer
 (D1 to D13) recorded in its plan, or an item listed for the coordinator in
