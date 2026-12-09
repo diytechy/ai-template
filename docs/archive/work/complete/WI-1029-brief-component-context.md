@@ -279,6 +279,10 @@ Five findings, each fixed as the coordinator ruled, in `de825b8ef`:
   text: now the post-ruling text, both advisories gone, and the dry run
   repeated at `de825b8ef`.
 
+**Review round 2**, narrow, over `bec903e77..3c4d0c1b5` (the round's
+findings and the coordinator's rulings prepended): Sol APPROVE, Gemini
+Hydrogen high APPROVE.
+
 ## Context
 
 Variant F's ninth row (F-9), filed on trunk on 2026-11-21 (queue-drill

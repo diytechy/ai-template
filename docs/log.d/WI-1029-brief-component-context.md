@@ -67,7 +67,7 @@ what a project with no component rows sees; a requirement or design row
 reaching only an owner with no component row is now unplaced, as LLR-636
 reads (TC-756 gains the case); TC-759 gains a failing contract reader and a
 failing header census; the Deliverable's SR-254 paragraph and dry run follow
-the rulings.
+the rulings. Round 2, narrow: both APPROVE.
 
 Deferred open items: none — every call this item met is a coordinator answer
 (D1 to D13) recorded in its plan, or an item listed for the coordinator in
