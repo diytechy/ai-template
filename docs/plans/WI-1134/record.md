@@ -142,27 +142,36 @@ the count.
 
 ### No behaviour change
 
-`.venv/Scripts/python.exe -I D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts`
-(run on the working tree before the commit; no script file differs):
-`same 0 differs 0`.
+Run A0 (the run table below): `.venv/Scripts/python.exe -I
+D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts`, run before
+the commit (HEAD still `122a91fe4`; no script file differs in the working
+tree either): `same 0 differs 0`. Run A1, the same command after the commit
+(HEAD `5e1230da1`): `same 0 differs 0`.
 
 ### Checks before the commit
 
 - `trunk_step.py --root . --regen`: every generator `ok`; it rewrote
   `PROJECT_STATE.html`, `docs/open-items.html`, `docs/ratify/CURRENT.md` and
   `docs/stage`, staged here.
-- `run_menu.py iterate` (all staged): `iterate: ok ... trace.py --strict |
-  Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 ...
-  drafts=23`; `check_trajectory.py --strict | check_trajectory: clean (1131
-  work item(s), 1010 done (89%), 37 cancelled, graph acyclic).`; `check_docs:
-  OK - 3960 doc(s), 3948 intra-repo link(s), 0 broken.`; `tests | 103 passed
-  in 87.38s`; `iterate: passed in 88.5s wall.` It left
+- Run R1, `run_menu.py iterate` (all staged, the record holding only its
+  first part): `iterate: ok ... trace.py --strict | Traceability: SN=31
+  SR=144 LLR=409 TC=489 orphans=0 integrity=0 ... drafts=23`;
+  `check_trajectory.py --strict | check_trajectory: clean (1131 work item(s),
+  1010 done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3960
+  doc(s), 3948 intra-repo link(s), 0 broken.`; `tests | 103 passed in
+  87.38s (0:01:27)`; `iterate: passed in 88.5s wall.` It left
   `docs/test/test-cases.toml` unmapped (`named by 46 test files: too broad to
   focus`).
-- Those 46 modules, the TC-755 module (`tests/test_component_context.py`) and
-  the whole-tree tests (`test_import_layers`, `test_module_size_ratchet`,
-  `test_complexity_ratchet`, `test_dogfood_sync`, `test_resync_pack`), 51
-  modules, `-n 6`: `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)`.
+- Run R3, those 46 modules, the TC-755 module (`tests/test_component_context.py`)
+  and the whole-tree tests (`test_import_layers`, `test_module_size_ratchet`,
+  `test_complexity_ratchet`, `test_resync_pack`; `test_dogfood_sync` is one of
+  the 46), 51 modules, `-n 6`: `2390 passed, 1 skipped, 7 warnings in
+  2731.98s (0:45:31)`.
+- Run R2, `run_menu.py iterate` again once this section and the dry-run
+  section were written, on the tree committed as `5e1230da1`: the same lint
+  lines, `tests | 103 passed in 45.19s`, `iterate: passed in 45.9s wall.` The
+  Deliverable and the log fragment quote R2, the run on the committed tree;
+  R1 differs from it only in the record and in the time taken.
 
 ### A preliminary dry run (not the Done-when's: LLR-071, TC-071, LLR-639 and TC-759 are not final)
 
@@ -479,9 +488,9 @@ interface registries has two guards; the carrier breakage above defeats both.
 
 ### No behaviour change
 
-`.venv/Scripts/python.exe -I D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts`
-(after commit 2): see the Deliverable for the quoted line; no script file
-changed on the branch.
+Run A2: `.venv/Scripts/python.exe -I D:/rt1134/ast_same.py . 122a91fe4 HEAD
+project-trajectory/scripts` after commit 2 (HEAD `910a6a37b`): `same 0
+differs 0`. No script file changed on the branch. The Deliverable quotes A2.
 
 ### The final dry run (Done-when 3)
 
@@ -514,18 +523,97 @@ needed a word. LLR-168 is unchanged and agrees with the amended LLR-071
 
 - `trunk_step.py --root . --regen`: every generator `ok`; the regenerated
   views staged.
-- `run_menu.py iterate` (all staged but this section): `focus
-  tests/test_component_context.py`, `tests/test_plan_briefs.py` (changed) and
-  `tests/test_trace_rules.py` (names the design-row registry); `UNMAPPED
-  docs/test/test-cases.toml (named by 48 test files: too broad to focus)`;
-  `trace.py --strict | Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0
-  integrity=0 ... drafts=23`; `check_trajectory: clean (1131 work item(s),
-  1010 done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3960
-  doc(s), 3948 intra-repo link(s), 0 broken.`; `tests | 149 passed in
+- Run R4, `run_menu.py iterate` (all staged, the record without its commit-2
+  part): `focus tests/test_component_context.py`, `tests/test_plan_briefs.py`
+  (changed) and `tests/test_trace_rules.py` (names the design-row registry);
+  `UNMAPPED docs/test/test-cases.toml (named by 48 test files: too broad to
+  focus)`; `trace.py --strict | Traceability: SN=31 SR=144 LLR=409 TC=489
+  orphans=0 integrity=0 ... drafts=23`; `check_trajectory: clean (1131 work
+  item(s), 1010 done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK -
+  3960 doc(s), 3948 intra-repo link(s), 0 broken.`; `tests | 149 passed in
   40.02s`; `iterate: passed in 40.7s wall.`
-- Those 48 modules (the TC-071 and TC-759 modules among them), the whole-tree
-  tests (`test_import_layers`, `test_module_size_ratchet`,
-  `test_complexity_ratchet`, `test_dogfood_sync` among the 48,
-  `test_resync_pack`) and `test_trace_rules`, 53 modules, `-n 6`: `2494
-  passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)` (the machine shared
-  with another builder's run).
+- Run R5, those 48 modules (the 46 of R3 with `tests/test_component_context.py`
+  and `tests/test_plan_briefs.py`, which now name the case registry), the
+  whole-tree tests (`test_import_layers`, `test_module_size_ratchet`,
+  `test_complexity_ratchet`, `test_resync_pack`; `test_dogfood_sync` among
+  the 48) and `test_trace_rules`, 53 modules, `-n 6`: `2494 passed, 1
+  skipped, 7 warnings in 6898.49s (1:54:58)` (the machine shared with
+  another builder's run).
+- Run R6, `run_menu.py iterate` again once this section was written, on the
+  tree committed as `910a6a37b`: the same lint lines, `tests | 149 passed in
+  44.06s`, `iterate: passed in 168.6s wall.` (its `check_docs` step took
+  168.6s). The Deliverable and the log fragment quote R6; R4 differs from it
+  only in the record and in the time taken.
+
+## The runs: commands, revisions and figures
+
+Every run whose figure the Deliverable or the log fragment quotes, and every
+other run of the same command, with the tree it ran on. `py` is
+`.venv/Scripts/python.exe` from the worktree root; `pytest` is `py -m pytest`.
+A "pre-" tree is the working tree on the named commit before the next commit
+was staged; a "committed" tree is the staged tree that became that commit
+(the record aside where said).
+
+The 46 modules naming `docs/test/test-cases.toml` (iterate's own whole-word
+match over `tests/test_*.py`, the list it left unmapped) at commit 1:
+`test_accepted_risk.py test_adjudicate_act.py test_adjudicate_brief.py
+test_assumption_gate.py test_assumption_observation_briefs.py
+test_assumption_rules.py test_audit.py test_baseline_snapshot.py
+test_bootstrap.py test_brief_egress_conventions.py test_cell_classes.py
+test_check_test_first.py test_checker_census.py test_consolidate.py
+test_constrains.py test_contract_home.py test_derive_stage.py
+test_dogfood_sync.py test_evidence_join.py test_gen_cases.py
+test_gen_components.py test_id_watermark.py test_integrate_admission.py
+test_llr_trace_cells.py test_mapping_purpose.py test_migrate_carrier.py
+test_migrate_vocabulary.py test_observation_writer.py test_parent_first.py
+test_plan_coverage.py test_plan_pass.py test_rejudge.py
+test_release_assumptions.py test_retire.py test_review_set.py
+test_role_home.py test_rule_sync.py test_snapshot_readers.py
+test_spine_carrier.py test_spine_rules.py test_stack_profile.py
+test_test_evidence.py test_trace_briefs.py test_traj_views.py
+test_trajectory_arch.py test_trunk_step.py` (each under `tests/`). At
+commit 2 the list is 48: these and `test_component_context.py` and
+`test_plan_briefs.py`.
+
+| Run | Command | Tree | Figures | Quoted in |
+|---|---|---|---|---|
+| P1 | `pytest tests/test_component_context.py -q -p no:cacheprovider --basetemp D:/rt1134/pt/cc` | pre-`5e1230da1` (on `122a91fe4`: LLR-635's and TC-755's text and the new TC-755 test, before `ruff format`, which changed layout only) | `29 passed in 1.57s` | Deliverable |
+| A0 | `py -I D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts` | HEAD `122a91fe4`, before commit 1 | `same 0 differs 0` | record |
+| R1 | `py project-trajectory/scripts/run_menu.py iterate` | committed `5e1230da1`, the record holding its first part only | `103 passed in 87.38s (0:01:27)`; `iterate: passed in 88.5s wall.` | record |
+| R3 | `pytest <the 46> tests/test_component_context.py tests/test_import_layers.py tests/test_module_size_ratchet.py tests/test_complexity_ratchet.py tests/test_resync_pack.py -q -n 6 -p no:cacheprovider --basetemp D:/rt1134/pt/mods` (51 modules) | as R1 | `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)` | Deliverable, fragment |
+| D1 | the preliminary dry run (its section above): `dryrun1134.py flip`, `copy`, `intake.py snapshot --reaccepts LLR-071,TC-071`, `trace.py --root . --strict` in `D:/rt1134/dry` | `122a91fe4` with R1's staged tree applied | exit 0, `orphans=0 integrity=0 ... drafts=17` | record |
+| R2 | `py project-trajectory/scripts/run_menu.py iterate` | committed `5e1230da1` | `103 passed in 45.19s`; `iterate: passed in 45.9s wall.` | Deliverable, fragment |
+| A1 | as A0 | HEAD `5e1230da1` | `same 0 differs 0` | record |
+| B1 | `py -I D:/rt1134/breakage.py . <1, 1b, 2, 3, 4>` | pre-`5e1230da1` (the rows and the test it commits), each with one line replaced, then restored | commit 1's breakage table | Deliverable |
+| P2 | `pytest tests/test_plan_briefs.py -q -p no:cacheprovider --basetemp D:/rt1134/pt/pb -k allowlist_alone` | pre-`910a6a37b` (on `5e1230da1`: the TC-071 round test only) | `1 passed, 34 deselected in 0.70s` | Deliverable |
+| P3 | `pytest tests/test_component_context.py tests/test_plan_briefs.py -q -p no:cacheprovider --basetemp D:/rt1134/pt/cc` | pre-`910a6a37b` (both test changes, formatted; the rows not yet edited) | `75 passed in 2.12s` | Deliverable |
+| B2 | `py -I D:/rt1134/breakage.py . <A, B, C, D, E, F, G1, G2, H1, H2, H3>` (output with `PYTHONIOENCODING=utf-8`) | pre-`910a6a37b` (the tests and the rows), each with one line replaced, then restored | commit 2's breakage table | Deliverable |
+| R4 | `py project-trajectory/scripts/run_menu.py iterate` | committed `910a6a37b`, the record without its commit-2 part | `149 passed in 40.02s`; `iterate: passed in 40.7s wall.` | record |
+| R5 | `pytest <the 48> tests/test_import_layers.py tests/test_module_size_ratchet.py tests/test_complexity_ratchet.py tests/test_resync_pack.py tests/test_trace_rules.py -q -n 6 -p no:cacheprovider --basetemp D:/rt1134/pt/mods` (53 modules) | as R4 (the record's commit-2 part was written while it ran; no test reads the record) | `2494 passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)` | Deliverable, fragment |
+| D2 | the final dry run (its section above), the same four commands in `D:/rt1134/dry` | `5e1230da1` with R4's staged tree applied | exit 0, `orphans=0 integrity=0 ... drafts=17 ... interface-findings=0` | Deliverable, fragment |
+| R6 | `py project-trajectory/scripts/run_menu.py iterate` | committed `910a6a37b` | `149 passed in 44.06s`; `iterate: passed in 168.6s wall.`; `check_trajectory: clean (1131 work item(s), 1010 done (89%), ...)`; `trace.py --strict` `orphans=0 integrity=0 ... drafts=23` | Deliverable, fragment |
+| A2 | as A0 | HEAD `910a6a37b` | `same 0 differs 0` | Deliverable, fragment |
+| R7 | `py project-trajectory/scripts/run_menu.py iterate` | committed `a1e2cbb10`, the Deliverable's two close-out figures not yet filled in | `iterate: no test - the change is records or lint-held state`; `iterate: passed in 21.2s wall.` | record |
+| R8 | `py project-trajectory/scripts/run_menu.py iterate` | committed `a1e2cbb10` | `iterate: no test ...`; the four lints `ok`; `check_trajectory: clean (1131 work item(s), 1011 done (89%), 37 cancelled, graph acyclic).`; `iterate: passed in 21.0s wall.` | Deliverable |
+| A3 | as A0 | HEAD `a1e2cbb10` | `same 0 differs 0` | record |
+
+Where a command ran twice on one commit (R1 and R2, R4 and R6, R7 and R8),
+the Deliverable and the fragment quote the later run, the one on the
+committed tree; the earlier differs only in the record or the Deliverable's
+figures, and in the time taken. At `a1e2cbb10` the Deliverable quoted R7's
+`21.2s`; review round 1 corrected it to R8's `21.0s`.
+
+## Review round 1 (the coordinator, 2026-12-08)
+
+Over `122a91fe4..a1e2cbb10`. OpenAI Sol (low, the whole diff): APPROVE.
+Gemini Hydrogen (high, the prose): one MINOR, adopted by the coordinator. The
+Deliverable's and the log fragment's test figures pointed here for their
+commands and revisions, but this record quoted the other iterate run of each
+commit (`87.38s` / `88.5s wall`, `40.02s` / `40.7s wall`). It also left out
+`29 passed in 1.57s`, `1 passed, 34 deselected in 0.70s`, `75 passed in
+2.12s` and the close-out's wall time, and gave no exact command or revision
+for the 51- and 53-module runs. The fix touches records only: this record
+labels every run and keeps both runs where a command ran twice; the run
+table above gives each run's command, tree and figures; the Deliverable and
+the fragment quote exactly those runs, naming them; and the close-out's
+figure is now R8's `21.0s`. No row, test or code changed.

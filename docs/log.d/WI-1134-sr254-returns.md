@@ -33,8 +33,9 @@ the breakage runs and the dry run.
   the round's stop for every registry and the planner's one line for headers
   and bodies only).
 - **Byte deltas on budgeted files:** none.
-- **Tests:** commit 1, `run_menu.py iterate` `103 passed in 45.19s` and 51 modules `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)`; commit 2, `run_menu.py iterate` `149 passed in 44.06s` and 53 modules `2494 passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)`; `trace.py --strict` and `check_trajectory.py --strict` exit 0; the docstring-stripped syntax trees of the kit scripts: `same 0 differs 0` (none changed); the dry run with the six chain rows flipped, the act's copy and LLR-071 and TC-071 re-accepted: exit 0, no finding.
-<!-- fig: derived="the build record (docs/plans/WI-1134/record.md) carries each figure's command and revision" -->
+- **Tests** (each a run of the build record's run table, by its id, with its command and tree there): commit 1, R2 `run_menu.py iterate` `103 passed in 45.19s` and R3, 51 modules, `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)`; commit 2, R6 `run_menu.py iterate` `149 passed in 44.06s` and R5, 53 modules, `2494 passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)`; `trace.py --strict` and `check_trajectory.py --strict` exit 0 (R6, R8); the docstring-stripped syntax trees of the kit scripts: `same 0 differs 0` (A2; none changed); the dry run with the six chain rows flipped, the act's copy and LLR-071 and TC-071 re-accepted: exit 0, no finding (D2).
+<!-- fig: derived="runs R2, R3, R5, R6, R8, A2 and D2 in the build record's run table (docs/plans/WI-1134/record.md, section 'The runs: commands, revisions and figures')" -->
+- **Review:** round 1, Sol (low, whole diff) APPROVE; Gemini Hydrogen (high, prose) one MINOR, adopted: the test figures pointed at a record that quoted other runs and gave no command or revision for the module runs; fixed in records only (the record's run table; the Deliverable and this fragment quote its runs by id).
 - **Found, not fixed:** the planner's round exits uncaught at its
   round-directory allocation when the design-row, test-case or component
   registry cannot be read, leaving an empty round directory; the coordinator

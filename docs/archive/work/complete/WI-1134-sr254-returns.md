@@ -114,7 +114,7 @@ after each:
   allocation not reading the registries: `3 failed, 2 passed` (the
   requirement and interface cases stop at the round's own read).
 
-**Done-when 3: the dry run.** In a throwaway clone under `D:/rt1134/`, at
+**Done-when 3: the dry run** (run D2 of the build record's run table). In a throwaway clone under `D:/rt1134/`, at
 `5e1230da1` with commit `910a6a37b`'s tree: LLR-635, LLR-638, LLR-639, TC-755,
 TC-758 and TC-759 flipped from `Drafted` to `Accepted`, the act's copy
 written (`left owed: LLR-071, TC-071`), then `intake.py snapshot --reaccepts
@@ -140,15 +140,16 @@ LLR-071 or TC-071. No finding, so no row text changed after it.
 SR-254, LLR-636, LLR-637, LLR-640, TC-756, TC-757, TC-760, LLR-313 and
 LLR-581 are unchanged, and none changed meaning by an answer here, so none is
 named again. `trace.py --root . --strict` and `check_trajectory.py --root .
---strict` exit 0 (at `910a6a37b`: `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 ... drafts=23`; `check_trajectory: clean (1131 work item(s), 1010 done (89%), 37 cancelled, graph acyclic).`; at the close-out: `check_trajectory: clean (1131 work item(s), 1011 done (89%), 37 cancelled, graph acyclic).` and `trace.py --strict` `orphans=0 integrity=0`).
+--strict` exit 0 (run R6, on `910a6a37b`: `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 ... drafts=23`; `check_trajectory: clean (1131 work item(s), 1010 done (89%), 37 cancelled, graph acyclic).`; run R8, on the close-out `a1e2cbb10`: `check_trajectory: clean (1131 work item(s), 1011 done (89%), 37 cancelled, graph acyclic).` and `trace.py --strict` `orphans=0 integrity=0`).
+<!-- fig: derived="runs R6 and R8 in the build record's run table (docs/plans/WI-1134/record.md, section 'The runs: commands, revisions and figures')" -->
 
 **No behaviour changed.** No kit script changed:
 `.venv/Scripts/python.exe -I D:/rt1134/ast_same.py . 122a91fe4 HEAD
-project-trajectory/scripts` printed `same 0 differs 0`.
+project-trajectory/scripts` printed `same 0 differs 0` (run A2, HEAD `910a6a37b`).
 <!-- fig: cmd="python -I D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts" rev=910a6a37b -->
 
-**The tests run.** Each new test on the code first, before any breakage: the TC-755 case with its module, `29 passed in 1.57s`; the TC-071 round case, `1 passed, 34 deselected in 0.70s`; both modules with the TC-759 cases, `75 passed in 2.12s`. Commit 1: `run_menu.py iterate` `103 passed in 45.19s`, `iterate: passed in 45.9s wall.`; `test-cases.toml`, left unmapped by iterate, covered by the 46 modules naming it with the TC-755 module and the whole-tree tests, 51 modules, `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)`. Commit 2: `run_menu.py iterate` `149 passed in 44.06s`, `iterate: passed in 168.6s wall.`; the 48 modules naming the case registry (the TC-071 and TC-759 modules among them), the whole-tree tests and `test_trace_rules`, 53 modules, `2494 passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)`; the hook `RESULT: PASS` (its readability index reported one worsening, boolean-literal call sites in `tests/test_component_context.py`, in no gating measure). The close-out: records only, `run_menu.py iterate`: `iterate: no test - the change is records or lint-held state`, the four lints `ok`, `iterate: passed in 21.2s wall.`
-<!-- fig: derived="each figure's command and revision are in the build record (docs/plans/WI-1134/record.md)" -->
+**The tests run.** Each figure is one run of the build record's run table ("The runs: commands, revisions and figures"), named by its id there, which gives its exact command and the tree it ran on; where a command ran twice on one commit, these quote the run on the committed tree and the record keeps the other. Each new test on the code first, before any breakage: P1, the TC-755 module with the new case, `29 passed in 1.57s`; P2, the TC-071 round case, `1 passed, 34 deselected in 0.70s`; P3, both modules with the TC-759 cases, `75 passed in 2.12s`. Commit 1 (`5e1230da1`): R2, `run_menu.py iterate`, `103 passed in 45.19s`, `iterate: passed in 45.9s wall.`; R3, the 46 modules naming the case registry (iterate left it unmapped), the TC-755 module and the whole-tree tests, 51 modules, `2390 passed, 1 skipped, 7 warnings in 2731.98s (0:45:31)`. Commit 2 (`910a6a37b`): R6, `run_menu.py iterate`, `149 passed in 44.06s`, `iterate: passed in 168.6s wall.`; R5, the 48 modules naming the case registry (the TC-071 and TC-759 modules among them), the whole-tree tests and `test_trace_rules`, 53 modules, `2494 passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)`; the hook `RESULT: PASS` (its readability index reported one worsening, boolean-literal call sites in `tests/test_component_context.py`, in no gating measure). The close-out (`a1e2cbb10`): R8, records only, `run_menu.py iterate`: `iterate: no test - the change is records or lint-held state`, the four lints `ok`, `iterate: passed in 21.0s wall.`
+<!-- fig: derived="runs P1 to P3, R2, R3, R5, R6 and R8 in the build record's run table (docs/plans/WI-1134/record.md, section 'The runs: commands, revisions and figures')" -->
 
 **Deviations from the spec:** two, each the coordinator's ruling. LLR-071's
 allowlist names the round's own texts and the perspective block beside the
@@ -165,6 +166,8 @@ registry cannot be read, leaving an empty round directory (the coordinator
 files it as its own work item). The round's stop on the requirement and
 interface registries has two guards, its own read of them and the
 allocation's (record, the breakage notes).
+
+**Review** (the coordinator, 2026-12-08). Round 1 over `122a91fe4..a1e2cbb10`: OpenAI Sol (low, the whole diff) APPROVE; Gemini Hydrogen (high, the prose) one MINOR, adopted: the test figures here and in the log fragment pointed at the build record, which quoted the other iterate run of each commit, left out the focused runs and the close-out's wall time, and gave no exact command or revision for the 51- and 53-module runs. Fixed in records only: the record's run table gives every run's command, tree and figures and keeps both runs where a command ran twice; this Deliverable and the fragment quote those runs by id; the close-out figure is R8's `21.0s` (R7's `21.2s` was quoted before). No row, test or code changed.
 
 ## Context
 
