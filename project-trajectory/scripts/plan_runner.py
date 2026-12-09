@@ -348,6 +348,16 @@ def _dp_attribution(root, wi, round_dir, step, registry, entry=""):
     }
 
 
+def _round_budget(default):
+    """The round's budget: the `AGENT_DUALPLAN_BUDGET` override when it reads
+    as a whole number, else `default`. Read here, not in the round, so the
+    round's allocation catch (WI-1136) leaves its complexity where it was."""
+    try:
+        return int(os.environ.get(DUALPLAN_BUDGET_ENV, "") or default)
+    except ValueError:
+        return default
+
+
 def run_dual_plan_round(root, wi, row, template, model, timeout, prompt_map=None):
     """Run one dual-plan decomposition round for `wi` unattended and return
     `(outcome, detail)` — outcome `SELECTED` (verdict recorded, the selected
@@ -408,13 +418,16 @@ def run_dual_plan_round(root, wi, row, template, model, timeout, prompt_map=None
     # anonymized labels are the mitigations, enforced below).
     critic_route_of = {"A": route_of["B"], "B": route_of["A"]}
 
-    budget = plan_round.DEFAULT_ROUND_BUDGET
-    try:
-        budget = int(os.environ.get(DUALPLAN_BUDGET_ENV, "") or budget)
-    except ValueError:
-        pass
+    budget = _round_budget(plan_round.DEFAULT_ROUND_BUDGET)
     slug = wi.lower()
-    round_dir = plan_artifacts.allocate_round_dir(root, slug)
+    try:
+        round_dir = plan_artifacts.allocate_round_dir(root, slug)
+    except SystemExit as exc:
+        # Raising the id watermark reads every registry: the design, test-case
+        # and component registries are first read whole here, so their
+        # carrier's refusal pages like the surface read's, the allocation
+        # having taken its directory back (WI-1136).
+        return "PAGE", "the planning context is unusable: {}".format(exc)
     plan_artifacts.write_stage(round_dir, "goal.md", goal_text)
     state = plan_round.new_round(slug, budget=budget)
 

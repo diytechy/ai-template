@@ -17,7 +17,14 @@ the kit's tests — this file closes that coverage gap.
 Implements: TC-076
 """
 
-from conftest import claimed_lane, fixture_git, hooked_checkout, load_script
+from conftest import (
+    claimed_lane,
+    fixture_git,
+    hooked_checkout,
+    load_script,
+    reserved_watermark,
+    write_lf,
+)
 import json
 import datetime
 from types import SimpleNamespace
@@ -358,3 +365,89 @@ def test_full_coverage_report_reaches_only_critic_and_arbiter_hats():
     assert "COVERAGE_REPORT" not in planner_slots
     assert "COVERAGE_REPORT" in critic_slots
     assert "COVERAGE_REPORT" in arbiter_slots
+
+
+# --- An unreadable registry at the round's allocation pages (WI-1136) ---------
+
+_ROUND_ROWS = {
+    "docs/requirements/system-requirements.toml": (
+        '[requirement.SR-001]\ntitle = "a need"\n'
+    ),
+    "docs/requirements/interfaces.toml": (
+        '[interface.IF-001]\nowner = "CMP-001"\nchannel = "call"\n'
+    ),
+    "docs/requirements/low-level-requirements.toml": (
+        '[design.LLR-001]\nsr_refs = ["SR-001"]\nconstrains = ["IF-001"]\n'
+    ),
+    "docs/test/test-cases.toml": '[test.TC-001]\nverifies = ["LLR-001"]\n',
+    "docs/requirements/components.toml": '[component.CMP-001]\nname = "the first"\n',
+}
+_ROUND_ROW = {
+    "WI-ID": "WI-9",
+    "Title": "A contested row",
+    "SR-Refs": "SR-001",
+    "Predecessors": "",
+    "SpecRef": "docs/goal.md",
+    "Workstream": "",
+    "SafetyClass": "",
+}
+
+
+def _round_repo(root, unreadable):
+    """A repository the round reads, its requirement and interface registries
+    readable, with the registry at `unreadable` written as malformed TOML."""
+    files = dict(
+        _ROUND_ROWS,
+        **{
+            "docs/goal.md": "C1: the widget parses.\n",
+            pr.PLAN_RUBRIC: "# Rubric\n",
+            "docs/id-watermark": reserved_watermark({}),
+            unreadable: "[broken\nowner =\n",
+        },
+    )
+    for rel, text in files.items():
+        write_lf(root, rel, text)
+    return root
+
+
+@pytest.mark.parametrize(
+    "unreadable",
+    [
+        "docs/requirements/low-level-requirements.toml",
+        "docs/test/test-cases.toml",
+        "docs/requirements/components.toml",
+    ],
+    ids=["design", "test-case", "component"],
+)
+def test_an_unreadable_registry_at_the_allocation_pages_and_leaves_no_round(
+    tmp_path, monkeypatch, unreadable
+):
+    """The design, test-case or component registry is first read whole when
+    the round allocates its directory and raises the identifier watermark: an
+    unreadable one pages with the planning-context reason naming it, before
+    any planner brief or session, leaving no round directory and the mark as
+    it was.
+
+    Implements: TC-076"""
+    root = _round_repo(tmp_path, unreadable)
+    mark = (root / "docs" / "id-watermark").read_bytes()
+    composed, launched = [], []
+    real_assemble = pr.plan_briefs.assemble
+
+    def assemble(hat, *args, **kwargs):
+        composed.append(hat)
+        return real_assemble(hat, *args, **kwargs)
+
+    monkeypatch.setattr(pr.plan_briefs, "assemble", assemble)
+    monkeypatch.setattr(
+        pr, "_dp_session", lambda *a, **k: launched.append(a) or (False, "")
+    )
+    outcome, detail = pr.run_dual_plan_round(
+        root, "WI-9", _ROUND_ROW, "unused", "unused", 1
+    )
+    assert outcome == "PAGE", detail
+    assert detail.startswith("the planning context is unusable: "), detail
+    assert unreadable in detail.replace("\\", "/"), detail
+    assert composed == [] and launched == []
+    assert list((root / "docs" / "plans").glob("*")) == []
+    assert (root / "docs" / "id-watermark").read_bytes() == mark
