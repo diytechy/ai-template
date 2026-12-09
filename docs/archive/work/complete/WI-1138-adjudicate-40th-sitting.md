@@ -2,7 +2,7 @@
 id = "WI-1138"
 title = "adjudicate: the fortieth sitting, the rows WI-1134 answered: LLR-635, 638, 639, TC-755, 759; LLR-071 and TC-071 amended"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1134-sr254-returns.md"
+specref = ""
 sr_refs = ["SR-254"]
 needs = ["WI-1134"]
 buildtier = "medium"
@@ -11,6 +11,45 @@ brief = "combined"
 adjudicates = ["amendment:LLR-071", "amendment:TC-071", "first-acceptance:LLR-635", "first-acceptance:LLR-638", "first-acceptance:LLR-639", "first-acceptance:TC-755", "first-acceptance:TC-759"]
 priority = 3
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-09. The fortieth
+adjudication sitting (a combined brief, amendment and first acceptance)
+judged the rows WI-1134 answered on an independent Claude Opus session (one
+fresh session of about 8 minutes, whose fifteen tool calls were all reads
+and one search of its bundle; a 293K-character bundle composed at
+`22d027fce`). Before filing, the six `Drafted` rows of SR-254's chain were
+flipped with the act's copy, LLR-071 and TC-071 re-accepted, in a
+throwaway clone of trunk at `67643aaea`: `trace.py --strict` exit 0;
+discarded. Its verdict
+(`docs/reviews/wi-1138-adjudicate-40th-sitting/001-ADJUDICATE-22d027f.md`,
+`163b26579`) passed the verdict check and was recorded (`c420d71a3`).
+
+**Amendment (VERDICT: MEANING rows=2).** LLR-071 MEANING+BLESS,
+re-accepted `4cc9c433e`. **TC-071 MEANING, not blessed**, left owed: its
+Level stays Unit while its Method runs a whole dual-plan round; it asserts
+the three briefs' override keys stable, which no row states; it asserts the
+goal brief in all three briefs and the title in the arbiter's, placements
+LLR-071 does not state (it lists them as allowed sources); and its Method
+does not keep each registry's sentinel out of the cells the planner's
+component context carries.
+
+**First acceptance (OUTCOME: RETURN rows=5).** Accepted and flipped
+`16cd93883` (gated on `trace.py --strict`, exit 0): LLR-635, LLR-639,
+TC-755, TC-759. Returned: **LLR-638**: SR-254's acceptance says a work item
+citing neither a requirement nor an interface has a context that says so in
+one line, while LLR-638's one line ("has no component context") is the same
+line a work item gets when its citations reach no component, and the row
+drops the derived-from naming exactly then; TC-758 (waiting on LLR-638)
+asserts only that line.
+
+SR-254's chain is accepted but for LLR-638 and TC-758; TC-071's amendment
+is owed.
+
+**Follow-up:** WI-1139 answers LLR-638's return (with a code change: the
+renderer gives the same line in both cases) and TC-071's unblessed
+amendment, filed in this commit.
 
 ## Context
 
@@ -54,11 +93,11 @@ derives. One session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1138-adjudicate-40th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The acts `compose_act` derives are taken, each gated on
+- [x] The acts `compose_act` derives are taken, each gated on
       `trace.py --strict`; a row an act leaves owed is listed. A refusal of
       any other kind goes to the operator.
-- [ ] Each MEANING amendment left unblessed, and each RETURN, is listed in
+- [x] Each MEANING amendment left unblessed, and each RETURN, is listed in
       the Deliverable with its finding, and its follow-up is filed or named.
