@@ -60,11 +60,16 @@ is accepted.
    copy, else the first readable agent copy in the fixed order of the
    Claude, generic agents and Gemini skill folders (in contract terms; no
    paths in the row).
-4. **TC-753** (accepted, LLR-633's case): gains the four outcomes. An
-   amendment for the next sitting. **TC-751** (accepted, waiting): gains
-   the copy-order case only if it does not already drive it (an agent copy
-   read when the kit's is absent); if its text changes, name it for the
-   sitting again.
+4. **TC-753** (accepted, LLR-633's case): gains the four outcomes, the
+   empty answer driven both as an empty string and as whitespace alone,
+   each exiting 1, the refusal naming that the session returned no answer
+   on standard error, the output written beside the brief, nothing filed.
+   An amendment for the next sitting. **TC-751** (accepted, waiting):
+   gains, unconditionally (the critique), the copy order with the kit's
+   copy absent and several agent copies present (the first in the fixed
+   order is carried) and the fallback when an earlier agent copy is
+   absent or unreadable; its text changes, so it is named for the sitting
+   again as a first acceptance.
 5. LLR-632 (accepted, the hats half) is covered by the shared guard and
    not touched.
 
@@ -72,8 +77,7 @@ is accepted.
 
 - **S1.** One deliverable: a critique session that does not complete is
   refused in both halves, stated once, so the next sitting can accept
-  LLR-631 and re-accept LLR-633 and TC-753, and TC-751's waiting flip
-  follows.
+  LLR-631 and TC-751 and re-accept LLR-633 and TC-753.
 - **S2.** No authority moves: the guard gains one refusal case.
 - **S3.** The four outcomes of a session that does not complete, at the
   audit's judgement halves; the edit surface: the critique's success test
@@ -93,12 +97,13 @@ is accepted.
       bundle; the empty answer red first, each case proved by a one-line
       breakage, quoted; an answer with text and no section unchanged.
 - [ ] LLR-633 states the refusal once; LLR-631 cites it and states the copy
-      order; TC-753 (and TC-751 if needed) drive it; under the three row
-      rules, accepted rows text only.
+      order; TC-753 drives the four outcomes and TC-751 the copy order and
+      its fallback; under the three row rules, accepted rows text only.
+- [ ] The RESYNC entry for the shipped script's change (an empty answer is
+      refused) is written and `check_resync` passes.
 - [ ] A dry run before the close-out (HANDOFF §9): LLR-631 and TC-751
       flipped with the act's copy, LLR-633 and TC-753 re-accepted, in a
       throwaway clone; `trace.py --strict` clean, quoted.
 - [ ] The Deliverable lists the rows owed to one combined sitting (LLR-633
-      and TC-753 as amendments; LLR-631 as a first acceptance; TC-751
-      waiting, or named if its text changed); `trace.py --strict` and
-      `check_trajectory.py --strict` pass.
+      and TC-753 as amendments; LLR-631 and TC-751 as first acceptances);
+      `trace.py --strict` and `check_trajectory.py --strict` pass.
