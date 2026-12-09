@@ -3533,7 +3533,7 @@ title = "The value-domain check reports three classes over interface forms and d
 detail = "Reads each live interface's effective form through the effective-contract reader and each live design row's dimensions cell through the permutation parser, and reports three classes of finding, each naming its class and its row. A duplicate label: a label repeated, case folded, within one enumeration, an enumeration being a braced list of two or more bare labels, a pipe-joined list of labels, a middle-dot list whose items are all bare labels or all open with an integer code, the code being the label, or a set in a dimensions cell. An undeclared catch-all: a label of an enumeration of bare labels or of a dimensions set that is, case folded, one of unknown, other, misc, else or default, where the form states no behaviour for it, the label followed elsewhere in the form by a colon, a dash or a parenthesis, and no live design row constraining the interface carries an out-of-domain cell, or, for a dimensions set, where its own row carries none. A boolean cluster: two or more boolean dimensions on one design row; two or more boolean declarations on one form, the word bool or boolean, or true or yes paired with false or no by a bar, a slash, a comma or the word or; or two or more uses of the word whether in one semicolon-separated clause of a form. Any other shape is not judged, and a dimensions cell the parser refuses is skipped. When live design rows exist and none carries a dimensions cell, a notice says so and the forms are still judged; when live interfaces exist and none has a form, a notice says so. Under the interfaces-check opt-out the forms are not judged and the dimensions still are. The traceability check prints each finding and notice as a warning line, counts the findings on its summary line and lists both in its report's value-domain section, and neither changes its exit code. The trajectory dashboard's software-architecture view renders the findings, counted by class, and the notices in its advisory suggestion section."
 rationale = "A domain with a repeated label, an unnamed catch-all or several booleans standing for one choice hides cases no test can enumerate, and reported at the boundary that declares it the defect is cheap to fix. The check reads prose with a heuristic, so it advises and never gates, and a half that read nothing says so, so an empty check is not mistaken for a clean one."
 test_refs = "TC-747"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-333"]
 
@@ -3553,7 +3553,7 @@ title = "The audit runs its three parts in order with no part name, one named pa
 detail = "Invoked through the run menu's audit capability, the audit takes no part name, running the ruled-cover, arch and hats parts in that order, or one part name from that closed set, running that part alone; any other part name, a retired one included, or more than one part name is refused on the error stream naming the set, exiting 2 before any part runs or any findings bundle is written. The ruled-cover part's one step runs the open-items report with its ruled-cover option alone, into the findings bundle. The shipped stack profile template's run section and this repository's each declare the audit capability with a description, and each declares the audit-tools key empty."
 rationale = "A closed part set keeps a typo or a retired part name from running something unintended, or nothing, while reporting success; shipping the capability in the template gives a new scaffold the audit with no migration."
 test_refs = "TC-749"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-336"]
 
@@ -3563,7 +3563,7 @@ title = "The audit's arch part runs its mechanical instruments and the declared 
 detail = "The arch part's mechanical half runs no model: the architecture rules, the value-domain check, the per-component dependency matrix, the complexity census in report mode, the readability report, the duplicates census and the architecture map, the map written into the bundle, then each line of the stack profile's audit-tools key, none by default, its interpreter, source-root and tests-root placeholders filled. Every step is recorded in one findings bundle, a machine-readable record and its human-readable reading, written under the audit's output directory in a directory named for the run, or in the directory the run names, with its name, command, status, exit code and output. A declared tool whose program is not on the search path, or, written as the interpreter running a module, whose module the interpreter cannot find or whose module probe fails, a dotted module whose package is absent among them, is recorded as not installed with no exit code and the reason, and the audit does not fail; an installed tool's nonzero exit code is recorded and the next step runs. No tracked file of the repository changes."
 rationale = "One bundle of every built-in and declared instrument's output gives an independent critic evidence it can reread, while the tools a stack adds stay the adopter's to install: a missing one is evidence that did not run, not a failed audit."
 test_refs = "TC-750"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-336", "IF-022"]
 
@@ -3583,7 +3583,7 @@ title = "The audit's hats part puts each scoped need's applicable perspectives t
 detail = "The hats part's mechanical half runs the perspectives worksheet into the findings bundle. Unless the run asks for the mechanical halves alone, its judgement half reads the roster and the live stakeholder needs: with no roster, or no live need, it launches nothing and exits 0, and a roster that does not load is refused with exit 2. The scope named at launch is all live needs in registry order by default, one need, or needs joined by commas in the order named; a name that is no live need, an example need's included, is refused with exit 2 before any session. The scoped needs are cut, in order, into batches of at most the batch size, four by default; a size below one is refused with exit 2 before any session. Each batch is one brief to one independent critique session, naming its batch and carrying the audit-critique skill's text, read as for the architecture part, for its shared rules and its perspectives procedure, then per need, its text, each live system requirement citing it with the perspectives it records, and each perspective the roster's evaluator finds applicable to the need, with its question and the failure it listens for. The brief restates no rule of the skill's, and with no readable copy of the skill the half refuses with exit 2 before any session."
 rationale = "A perspective is put to a need once, when the need is decomposed, so a perspective added or widened later reaches the needs already decomposed only through this recheck; small batches keep each brief bounded, and the scope lets one need be rechecked alone."
 test_refs = "TC-752"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-334", "IF-336"]
 
