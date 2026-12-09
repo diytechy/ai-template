@@ -195,6 +195,25 @@ def test_unreached_requirements_are_unplaced():
     assert "SR-1" not in ctx.unplaced and "SR-4" not in ctx.unplaced
 
 
+# SR-7 itself, and SR-8 through its one design row LLR-81, constrain only IF-7,
+# whose owner CMP-77 has no row: neither reaches an interface a live component
+# owns.
+UNKNOWN_OWNER_ROWS = _rows(
+    srs=[_sr("SR-7", "IF-7"), _sr("SR-8")],
+    llrs=[_llr("LLR-81", srs="SR-8", constrains="IF-7")],
+    ifs=[_if("IF-7", "CMP-77")],
+    cmps=[_cmp("CMP-1", "first")],
+)
+
+
+def test_a_requirement_reaching_only_an_unknown_owner_is_unplaced():
+    """Implements: TC-756"""
+    ctx = cc.component_context(UNKNOWN_OWNER_ROWS, srs=["SR-7", "SR-8"])
+    assert ctx.components == []
+    assert ctx.unplaced == ["SR-7", "SR-8", "LLR-81"]
+    assert ctx.unknown == ["CMP-77"]
+
+
 def test_dangling_identifiers_are_unknown_and_followed_no_further():
     """Implements: TC-756"""
     ctx = cc.component_context(LOOSE_ROWS, srs=LOOSE_SRS)
@@ -659,6 +678,12 @@ def test_an_unreadable_registry_renders_one_line_and_the_brief(tmp_path, monkeyp
     """Implements: TC-759"""
     root = _brief_repo(tmp_path)
     _write(root, "docs/requirements/interfaces.toml", "[interface.IF-001\nowner =\n")
+    _both_render_one_line(root, monkeypatch, "docs/requirements/interfaces.toml")
+
+
+def _both_render_one_line(root, monkeypatch, naming):
+    """The worker and single-plan briefs both render, each carrying the block
+    as the one line naming `naming`."""
     worker = _worker(root, monkeypatch)
     plan = review_brief.render_plan(root, WI, "p.md")
     assert "Rules (the branch discipline):" in worker
@@ -670,8 +695,32 @@ def test_an_unreadable_registry_renders_one_line_and_the_brief(tmp_path, monkeyp
             if line.startswith("The component context of WI-950 could not be derived:")
         ]
         assert len(found) == 1, brief
-        assert "docs/requirements/interfaces.toml" in found[0]
+        assert naming in found[0]
         assert "Component context of WI-950, derived" not in brief
+
+
+def _refuse(*_args):
+    raise OSError("scripts/a.py: the read failed")
+
+
+def test_a_failing_contract_reader_renders_one_line_and_the_briefs(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    monkeypatch.setattr(
+        agent_brief.component_context.contract_home, "effective_contracts", _refuse
+    )
+    _both_render_one_line(root, monkeypatch, "the contract bodies could not be read")
+
+
+def test_a_failing_header_census_renders_one_line_and_the_briefs(tmp_path, monkeypatch):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    monkeypatch.setattr(
+        agent_brief.component_context.arch_inputs, "component_headers", _refuse
+    )
+    _both_render_one_line(root, monkeypatch, "the component headers could not be read")
 
 
 def test_the_rest_of_the_brief_is_never_cut(tmp_path, monkeypatch):

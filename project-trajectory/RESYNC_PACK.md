@@ -14308,8 +14308,10 @@ requirements, and the design rows below them in the requirement tree, reach
 through the interfaces they constrain or are observed at, each with its
 ancestry through `part_of`, its reached interfaces with their forms (read
 through the effective-contract reader) and every row constraining them, and
-its files by `Component:` header; the requirements reaching no component are
-listed as unplaced and the ids naming no live row as unknown. A work item with
+its files by `Component:` header; the requirements reaching no interface a
+live component owns are listed as unplaced, and the ids naming no live row
+(a component an interface names as its owner included) as unknown. A work
+item with
 no `sr_refs` takes the `IF-NNN` tokens of its spec's `## Context` and
 Done-when sections instead. The block a brief carries
 (`component_context_block`) opens with what it was derived from, or with
@@ -14318,7 +14320,10 @@ components by the requirements they hold, and stays within 12,000
 characters: past the bound each remaining component renders one line, and
 the unplaced and unknown lists run ten ids a line. A registry, the contract
 bodies or the component headers that cannot be read make the block one
-line naming what could not be read, and the brief still renders. The worker
+line naming what could not be read, and the worker assignment and
+single-plan briefs still render; the dual-plan planner's round still refuses
+an unreadable requirement or interface registry before composing its brief,
+as it did. The worker
 assignment brief carries the block after its registry joins and before its
 branch diff (`prompts/worker.template.md`, slot `{component_context}`); the
 single-plan brief carries it after the inputs its plan must cite
@@ -14344,9 +14349,11 @@ single-plan render (unknown slot `component_context`), and an older
 `prompts/worker.template.md` silently omits the block. An operator
 `--prompt-map` override of the dual-plan planner keeps composing without the
 block; add `{{COMPONENT_CONTEXT}}` under its inputs to receive it. No
-registry row and no migration is needed: a project with no component rows
-sees "WI-NNNN has no component context." and its requirements listed as
-unplaced.
+registry row and no migration is needed. A project with no component rows
+sees "WI-NNNN has no component context.", every cited requirement and every
+design row below it listed as unplaced, and each component id that an
+interface those rows reach names as its owner listed as unknown (an
+interface an external party owns reaches nothing and is not listed).
 
 **Kit-owned files — overwrite:** `scripts/component_context.py` (new),
 `scripts/kitlib/registry.py`, `scripts/adjudicate_brief.py`,

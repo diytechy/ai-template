@@ -29,7 +29,7 @@ drift from the architecture it reads:
                       declarations (the header census), derives, and renders
                       through `render_block`, within `COMPONENT_CONTEXT_BOUND`
                       characters; an input it cannot read makes the block one
-                      line naming it, never a refusal of the brief
+                      line naming it, which alone refuses no brief
 
 It reads the requirement tree, the interface reach and the placement relation
 through the kernel's one home of each (`kitlib.spine.llrs_under`,
@@ -172,17 +172,21 @@ def _entry(cid, iids, cmps, ctx):
     )
 
 
-def _unplaced(rows, cited, below, reach, ifs):
-    """The cited requirements reaching no interface a component owns, neither
-    themselves nor through a design row below them, in cited order; then the
-    design rows below them the placement relation places nowhere."""
+def _unplaced(rows, cited, below, reach, ifs, cmps):
+    """The cited requirements reaching no interface a live component owns,
+    neither themselves nor through a design row below them, in cited order;
+    then the design rows below them the placement relation places at no live
+    component. The kernel's placement is the base, its placements at an owner
+    naming no component row dropped (that owner is listed unknown), so the
+    count differs from the strict check's only where an owner has no row."""
     placement = _kitspine.llr_placement(rows.tcs, rows.ifs, rows.llrs)
-    loose = set(_kitspine.unplaced_llrs(below, placement))
+    live = {lid: [c for c in found if c in cmps] for lid, found in placement.items()}
+    loose = set(_kitspine.unplaced_llrs(below, {k: v for k, v in live.items() if v}))
     tree = _kitspine.llr_tree(rows.llrs).below
     placed = {
         rid
         for iid, (found, _cases) in reach.items()
-        if _kitspine.seam_owner(ifs.get(iid) or {}).startswith("CMP-")
+        if _kitspine.seam_owner(ifs.get(iid) or {}) in cmps
         for rid in found
     }
     srs = [
@@ -242,7 +246,7 @@ def component_context(rows, srs=(), tokens=(), forms=None, declared=None):
     return ComponentContext(
         cited,
         entries,
-        _unplaced(rows, reqs, below, reach, ifs),
+        _unplaced(rows, reqs, below, reach, ifs, cmps),
         list(dict.fromkeys(unknown)),
     )
 
@@ -432,7 +436,9 @@ def component_context_block(root, wi, srs=(), spec_text=None):
     cites, rendered within `COMPONENT_CONTEXT_BOUND` characters. When a
     registry, the contract bodies or the component headers cannot be read,
     the block is one line naming what could not be read: it informs and
-    authorizes nothing, so the brief carrying it still renders.
+    authorizes nothing, so it alone stops no brief from rendering (the
+    worker and single-plan briefs render; the dual-plan planner's round
+    refuses an unreadable requirement or interface registry on its own).
 
     Implements: SR-254, LLR-638, LLR-639
 
