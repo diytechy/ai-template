@@ -14428,8 +14428,8 @@ specification cites no interface, or because every identifier it cites
 names no live row, opens with "WI-NNNN cites no live requirement and no
 live interface, so it has no component context." One whose cited
 requirements, or whose cited interfaces, reach no component opens with the
-derived-from line that names them, ending "they reach no component."
-instead of a colon, for example "Component context of WI-NNNN, derived from
+derived-from line that names them, with "they reach no component." after
+its colon, for example "Component context of WI-NNNN, derived from
 its requirements SR-001: they reach no component." The unplaced and unknown
 lists after the opening line, the components' order and the 12,000-character
 bound are unchanged.

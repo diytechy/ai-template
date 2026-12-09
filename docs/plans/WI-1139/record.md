@@ -457,3 +457,13 @@ under `tests/`.
 R0 and R1 are two iterate runs over commit 1's content; R1 is on the exact
 committed tree, and the Deliverable and fragment quote R1. M1 is not repeated:
 the content it ran on is the content committed.
+
+## 11. Review round 1
+
+Sol (whole diff) approved with no findings. Hydrogen high (prose) raised
+one MINOR: the RESYNC entry said the reached-none line ends "they reach no
+component." "instead of a colon", while its own example, the spec and this
+record keep the colon and put the phrase after it, as the code does. The
+coordinator fixed the entry's wording ("with "they reach no component."
+after its colon") and named each commit in the Deliverable's list; no code,
+test or row changed.
