@@ -23,7 +23,10 @@ after text, the check of the rows not named, the dry run and the tests run.
 - `6b0ab02e5`: the tests (one new, two strengthened), TC-751's `method` and
   `expected` (text only, `Drafted`), its `evidence` regenerated from the
   tags, and the regenerated views.
-- The commit after it: the build record and this close-out.
+- `79f5c5058`: the build record and this close-out.
+- `47b5c527c`: review round 1's fix (the kit-copy precedence test
+  patches its own kit copy).
+- The commit after it: review round 2's one NIT (this list).
 
 **Done-when 1: the four points, the tests, the evidence.** TC-751's Method
 composes the brief "with a distinct copy in each of the Claude, generic

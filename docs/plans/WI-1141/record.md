@@ -279,3 +279,12 @@ is (run 12) and point 1's breakage, the tried copies reordered so the agent
 folders come first, still fails it (run 13, section 3's case (a)). The
 54-module run was not repeated for the one-test change, as the coordinator
 directed; runs 14 to 16 and the checks in run 17 are the round's.
+
+## 11. Review round 2
+
+A narrow round over `79f5c5058..47b5c527c`: Sol approved with no findings;
+Hydrogen high raised one NIT, that the Deliverable's commit list ended with
+"the commit after it" and named neither the close-out commit nor the round 1
+fix. The coordinator fixed the list in the closed spec (the Deliverable now
+names `79f5c5058`, `47b5c527c` and this commit); no test, row or code
+changed.
