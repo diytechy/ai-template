@@ -161,6 +161,38 @@ def test_ancestors_run_nearest_first_each_once_through_a_cycle():
     assert _entry(ctx, "CMP-1").ancestors == ["CMP-5"]
 
 
+# One cited requirement, SR-1, constrains IF-1, the first component's, as does
+# its design row LLR-1, which also constrains IF-2, the same component's; LLR-1's
+# child LLR-2 is verified by TC-2, which names IF-2; SR-1's second design row
+# LLR-3 constrains IF-3, the second component's; LLR-9, of another requirement,
+# constrains IF-1 too.
+HOLD_ROWS = _rows(
+    srs=[_sr("SR-1", "IF-1"), _sr("SR-2")],
+    llrs=[
+        _llr("LLR-1", srs="SR-1", constrains="IF-1; IF-2"),
+        _llr("LLR-2", parent="LLR-1"),
+        _llr("LLR-3", srs="SR-1", constrains="IF-3"),
+        _llr("LLR-9", srs="SR-2", constrains="IF-1"),
+    ],
+    tcs=[_tc("TC-2", "LLR-2; IF-2")],
+    ifs=[_if("IF-1", "CMP-1"), _if("IF-2", "CMP-1"), _if("IF-3", "CMP-2")],
+    cmps=[_cmp("CMP-1", "first"), _cmp("CMP-2", "second")],
+)
+
+
+def test_a_component_holds_each_requirement_at_its_interfaces_once_in_its_own_right():
+    """Implements: TC-755"""
+    ctx = cc.component_context(HOLD_ROWS, srs=["SR-1"])
+    first, second = _entry(ctx, "CMP-1"), _entry(ctx, "CMP-2")
+    assert [(i.id, i.rows) for i in first.interfaces] == [
+        ("IF-1", ["LLR-1", "LLR-9", "SR-1"]),
+        ("IF-2", ["LLR-1", "LLR-2"]),
+    ]
+    # SR-1, LLR-1 (once, though it constrains both) and LLR-2, each counted as
+    # the row it is; LLR-9 is another requirement's.
+    assert (first.held, second.held) == (3, 1)
+
+
 # --- TC-756: unplaced and unknown (LLR-636) -----------------------------------
 
 # Four cited requirements and SR-999, which names no row. SR-1's design row
@@ -674,11 +706,25 @@ def test_no_judge_brief_declares_the_slot():
         assert "component_context" not in prompts.slots(prompts.load(key)), key
 
 
-def test_an_unreadable_registry_renders_one_line_and_the_brief(tmp_path, monkeypatch):
+# The five registries the block reads, each made unparseable in turn.
+REGISTRIES = [
+    "docs/requirements/system-requirements.toml",
+    "docs/requirements/low-level-requirements.toml",
+    "docs/test/test-cases.toml",
+    "docs/requirements/interfaces.toml",
+    "docs/requirements/components.toml",
+]
+UNPARSEABLE = "[broken\nkey =\n"
+
+
+@pytest.mark.parametrize("rel", REGISTRIES)
+def test_an_unreadable_registry_renders_one_line_and_the_brief(
+    tmp_path, monkeypatch, rel
+):
     """Implements: TC-759"""
     root = _brief_repo(tmp_path)
-    _write(root, "docs/requirements/interfaces.toml", "[interface.IF-001\nowner =\n")
-    _both_render_one_line(root, monkeypatch, "docs/requirements/interfaces.toml")
+    _write(root, rel, UNPARSEABLE)
+    _both_render_one_line(root, monkeypatch, rel)
 
 
 def _both_render_one_line(root, monkeypatch, naming):
@@ -721,6 +767,60 @@ def test_a_failing_header_census_renders_one_line_and_the_briefs(tmp_path, monke
         agent_brief.component_context.arch_inputs, "component_headers", _refuse
     )
     _both_render_one_line(root, monkeypatch, "the component headers could not be read")
+
+
+@pytest.mark.parametrize(
+    "module, name, naming",
+    [
+        (
+            "contract_home",
+            "effective_contracts",
+            "the contract bodies could not be read",
+        ),
+        ("arch_inputs", "component_headers", "the component headers could not be read"),
+    ],
+    ids=["bodies", "headers"],
+)
+def test_the_planner_brief_composes_with_one_line_when_bodies_or_headers_fail(
+    tmp_path, monkeypatch, module, name, naming
+):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    monkeypatch.setattr(getattr(agent_brief.component_context, module), name, _refuse)
+    prompt = _round(root, monkeypatch)
+    found = [
+        line
+        for line in prompt.splitlines()
+        if line.startswith("The component context of WI-950 could not be derived:")
+    ]
+    assert len(found) == 1, prompt
+    assert naming in found[0]
+    assert "Component context of WI-950, derived" not in prompt
+    at = prompt.index("### The work item's component context\n\n" + found[0] + "\n")
+    assert prompt.index("### Declared interface seams") < at
+
+
+@pytest.mark.parametrize("rel", REGISTRIES)
+def test_an_unreadable_registry_stops_the_planner_round_before_its_brief(
+    tmp_path, monkeypatch, rel
+):
+    """Implements: TC-759"""
+    root = _brief_repo(tmp_path)
+    _write(root, rel, UNPARSEABLE)
+    seen = []
+
+    def session(_template, _model, prompt, *_a, **_k):
+        seen.append(prompt)
+        return False, ""
+
+    monkeypatch.setattr(plan_runner, "_dp_session", session)
+    try:
+        plan_runner.run_dual_plan_round(root, WI, ROW, "unused", "unused", 1)
+    except SystemExit:
+        # How the round stops is its own rows' to state, not this case's: the
+        # exit some registries raise here is a filed defect, not an obligation.
+        pass
+    assert seen == []
 
 
 def test_the_rest_of_the_brief_is_never_cut(tmp_path, monkeypatch):

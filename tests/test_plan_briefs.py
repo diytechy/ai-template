@@ -15,7 +15,7 @@ import inspect
 import re
 
 import pytest
-from conftest import SCRIPTS, load_script, run_py
+from conftest import SCRIPTS, load_script, reserved_watermark, run_py
 
 pytestmark = pytest.mark.smoke
 
@@ -275,6 +275,132 @@ def test_planner_and_critic_embed_the_if_registry(tmp_path):
         brief = pb.assemble(hat, _slots_for(hat, surface), template)
         assert "IF-059" in brief
         assert SR_TITLE in brief
+
+
+# --- the allowlist through a whole round (LLR-071) -----------------------------
+# A round composes each brief from the allowlisted registry cells and its own
+# texts (the goal brief, the rubric, the coverage report, the plans, the
+# critiques, the work item's title); the planner's brief alone also carries the
+# perspective block (LLR-168) and the work item's component context (LLR-639).
+# Every other source, a registry cell outside the allowlist among them, stays
+# out of all three.
+
+plan_runner = load_script("plan_runner")
+
+CELL_SENTINEL = "CELL-OUTSIDE-THE-ALLOWLIST-77"
+HAT_ASKS = "PERSPECTIVE-QUESTION-MARK?"
+ROUND_WI = "WI-9"
+ROUND_TITLE = "ROUND-TITLE-MARK"
+ROUND_ROW = {
+    "WI-ID": ROUND_WI,
+    "Title": ROUND_TITLE,
+    "SR-Refs": "SR-001",
+    "Predecessors": "",
+    "SpecRef": "docs/goal.md",
+    "Workstream": "",
+    "SafetyClass": "",
+}
+ROUND_PLAN = (
+    "| Plan-WI | Title | Covers | Interfaces | Predecessors |\n"
+    "|---|---|---|---|---|\n"
+    "| P1 | parse unit | C1 | intra-module | |\n"
+    "| P2 | render unit | C2 | intra-module | P1 |\n\n"
+    "## Notes\n- no exclusions.\n"
+)
+ROUND_CONTEXT = "Component context of WI-9, derived from its requirements SR-001:"
+
+
+def _allowlist_repo(root):
+    """A repository whose work item cites SR-001, whose design row LLR-001
+    reaches the first component through IF-001, with a hats roster, the goal
+    brief, the plan rubric and the id watermark; SENTINEL in the status
+    surface, the log and a self-assessment, and CELL_SENTINEL in a cell outside
+    the allowlist on every registry the round reads."""
+    files = {
+        "docs/status.md": "# status\n" + SENTINEL + "\n",
+        "docs/log.md": "# log\n" + SENTINEL + "\n",
+        "docs/reviews/self-assessment.md": SENTINEL + "\n",
+        "docs/goal.md": "# Goal\n\n- C1: the widget parses.\n- C2: it renders.\n",
+        plan_runner.PLAN_RUBRIC: "# Rubric\n",
+        "docs/id-watermark": reserved_watermark({}),
+        "docs/stack.ini": "[paths]\nsrc = scripts\n",
+        "scripts/a.py": '"""A module.\n\nComponent: CMP-001\n"""\nX = 1\n',
+        "docs/requirements/hats.toml": (
+            '[hat.ALWAYS]\napplies_when = "always"\nasks = "{}"\n'
+            'listens_for = "a failure"\n'.format(HAT_ASKS)
+        ),
+        "docs/requirements/system-requirements.toml": (
+            '[requirement.SR-001]\ntitle = "{}"\nrequirement = "{}"\n'
+            'rationale = "{}"\n'.format(SR_TITLE, SR_REQ, CELL_SENTINEL)
+        ),
+        "docs/requirements/low-level-requirements.toml": (
+            '[design.LLR-001]\nsr_refs = ["SR-001"]\nconstrains = ["IF-001"]\n'
+            'detail = "{}"\n'.format(CELL_SENTINEL)
+        ),
+        "docs/test/test-cases.toml": (
+            '[test.TC-001]\nverifies = ["LLR-001"]\nexpected = "{}"\n'.format(
+                CELL_SENTINEL
+            )
+        ),
+        "docs/requirements/interfaces.toml": (
+            '[interface.IF-001]\nowner = "CMP-001"\nrequestors = ["CMP-002"]\n'
+            'channel = "call"\ndata = "the cell form"\nnotes = "{}"\n'.format(
+                CELL_SENTINEL
+            )
+        ),
+        "docs/requirements/components.toml": "".join(
+            '[component.{}]\nname = "{}"\ncategory = "software"\n'
+            'status = "Accepted"\nrationale = "{}"\n\n'.format(cid, name, CELL_SENTINEL)
+            for cid, name in (("CMP-001", "the first"), ("CMP-002", "the second"))
+        ),
+    }
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+    return root
+
+
+def _round_briefs(root, monkeypatch):
+    """Every brief a dual-plan round composes, by role: each planner session
+    answers one plan, each critic approves, each arbiter selects plan A."""
+    briefs = {"planner": [], "critic": [], "arbiter": []}
+
+    def session(_template, _model, prompt, *_a, **_k):
+        if "You are the arbiter" in prompt:
+            briefs["arbiter"].append(prompt)
+            return True, "VERDICT: SELECT A ports=0"
+        if "You are a plan critic" in prompt:
+            briefs["critic"].append(prompt)
+            return True, "VERDICT: APPROVE findings=0"
+        briefs["planner"].append(prompt)
+        return True, ROUND_PLAN
+
+    monkeypatch.setattr(plan_runner, "_dp_session", session)
+    plan_runner.run_dual_plan_round(root, ROUND_WI, ROUND_ROW, "u", "u", 1)
+    return briefs
+
+
+def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypatch):
+    briefs = _round_briefs(_allowlist_repo(tmp_path), monkeypatch)
+    assert {role: len(b) for role, b in briefs.items()} == {
+        "planner": 2,
+        "critic": 2,
+        "arbiter": 2,
+    }
+    for brief in briefs["planner"] + briefs["critic"] + briefs["arbiter"]:
+        assert SENTINEL not in brief
+        assert CELL_SENTINEL not in brief
+        assert "C1: the widget parses." in brief
+    for brief in briefs["planner"]:
+        assert SR_REQ in brief and "| IF-001 | CMP-001 |" in brief
+        assert HAT_ASKS in brief
+        assert ROUND_CONTEXT in brief
+    for brief in briefs["critic"] + briefs["arbiter"]:
+        assert HAT_ASKS not in brief
+        assert ROUND_CONTEXT not in brief
+    for brief in briefs["arbiter"]:
+        assert ROUND_TITLE in brief
 
 
 # --- strict slot fill ---------------------------------------------------------
