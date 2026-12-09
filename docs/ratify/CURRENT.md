@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-08 (c91bb1bed)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-09 (16cd93883)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-09 (16cd93883)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-09 (0cf4e02a3)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-09 (0cf4e02a3)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 248, dated 2026-12-09; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 249, dated 2026-12-09; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -53,18 +53,6 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 
 > **Rationale.** Realizes SN-040 (a repeatable account of why the system was divided into its components, argued from its declared inputs and outputs instead of an unrecorded judgement), SN-041 (a part changed without reworking unrelated parts, which an under-decomposed component prevents) and SN-036 (each need examined from every relevant perspective, put again when the perspectives change after the need was decomposed). The mechanical reports are evidence, not verdicts: a value-domain heuristic over prose and a dependency matrix built from an import graph that misses file and process hand-offs are noisy, so they advise and name what they could not see instead of gating. The judgement is an independent session's so the author of the architecture does not judge it; it is drawn only from the routes the operator enabled so no model runs without consent; and the audit files its findings through intake but refuses a session that changed any of the requirement, architecture, open-items and test-case registries, or the authored runtime flows, filing nothing that session answered, so an advisory audit cannot bypass acceptance. It records the security perspective because those two guards hold an authority none of its needs asks for: the operator's consent over which model runs, and the refusal of a critic's whole answer once the critic has changed what it judges. Fan-out re-stamp: the audit and its checks are one delivered capability whose eight design rows are its independently observable decisions,… [254 more chars — read the registry row]
 
-
-### LLR LLR-631 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-631
-- **SR-Refs**: SR-253
-- **Title**: The audit's arch part judges the architecture in one independent session against the decomposition rubric
-- **Detail**: Unless the run asks for the mechanical halves alone, the arch part's judgement half composes one brief and launches one independent critique session on it. The brief carries the audit-critique skill's text whole, read from the skill file at launch, the kit's copy beside the scripts or else the first readable agent copy in the repository, taking the Claude, the generic agents' and the Gemini skill folders in that order, and asks the session to follow its shared rules and its architecture procedure, then only the session's evidence: the findings bundle's and the architecture map's paths and the bundle's reading, whole when it is at most 20,000 characters long and otherwise its first 20,000 characters followed by a cut marker, the whole file named either way; it restates no rule of the skill's. With no readable copy of the skill the brief is refused, naming every copy tried, the kit's and each agent's, and the half refuses with exit 2 before any session. The brief and the session's answer are written into the bundle, and the guard every judgement shares states what follows a session that does not complete and how a clean session's dispositions are filed.
-- **Rationale**: Measuring the architecture and judging it are kept apart: the instruments inform the ranking without becoming a gate, and the judgement is a session that did not write the architecture, held to the written rubric, whose whole answer is refused once it has changed what it judges; and the skill's copies are read in one fixed order, so a repository holding several always yields the same skill text.
-- **TestRefs**: TC-751
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-334
 
 ### TC TC-751 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._

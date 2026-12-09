@@ -3573,7 +3573,7 @@ title = "The audit's arch part judges the architecture in one independent sessio
 detail = "Unless the run asks for the mechanical halves alone, the arch part's judgement half composes one brief and launches one independent critique session on it. The brief carries the audit-critique skill's text whole, read from the skill file at launch, the kit's copy beside the scripts or else the first readable agent copy in the repository, taking the Claude, the generic agents' and the Gemini skill folders in that order, and asks the session to follow its shared rules and its architecture procedure, then only the session's evidence: the findings bundle's and the architecture map's paths and the bundle's reading, whole when it is at most 20,000 characters long and otherwise its first 20,000 characters followed by a cut marker, the whole file named either way; it restates no rule of the skill's. With no readable copy of the skill the brief is refused, naming every copy tried, the kit's and each agent's, and the half refuses with exit 2 before any session. The brief and the session's answer are written into the bundle, and the guard every judgement shares states what follows a session that does not complete and how a clean session's dispositions are filed."
 rationale = "Measuring the architecture and judging it are kept apart: the instruments inform the ranking without becoming a gate, and the judgement is a session that did not write the architecture, held to the written rubric, whose whole answer is refused once it has changed what it judges; and the skill's copies are read in one fixed order, so a repository holding several always yields the same skill text."
 test_refs = "TC-751"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-334"]
 
