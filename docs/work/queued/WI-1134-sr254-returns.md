@@ -32,11 +32,15 @@ drafts list the same points).
   critic and arbiter briefs to system-requirement and interface content,
   keeping its sentinel case. An amendment for the next sitting.
 - **LLR-635:** state which reach makes a component hold one of the work
-  item's requirements (as the code counts it: read it, and say whether a
-  requirement holds a component it reaches only through a design row below
-  it), in words no sibling uses in another sense (LLR-636 says "reaches ...
-  itself" for direct reach); state that a component's reached interfaces
-  are listed in numeric order of their id numbers.
+  item's requirements, in words no sibling uses in another sense (LLR-636
+  says "reaches ... itself" for direct reach). Settled from the code at
+  critique: the work item's requirements are the cited requirements and the
+  design rows below them; a component holds each of those rows that
+  constrains, or is observed at, one of the component's reached interfaces,
+  each counted for itself (a design row counts as the one it is, not for
+  the cited requirement above it). State that a component's reached
+  interfaces are listed in numeric order of their id numbers (the code
+  sorts by the number).
 - **TC-755:** its Expected asserts each reached interface's channel, and its
   holding expectations follow LLR-635. **TC-758** (accepted, waiting on
   LLR-638): if its holding expectations must change to follow LLR-635,
@@ -46,17 +50,22 @@ drafts list the same points).
 - **LLR-639:** drop `SECURITY` from `hat_refs` (SR-254's, for the same
   inclusion rule; `INTEGRITY-RECOVERABILITY` stays, the sitting held it);
   replace "the dual-plan planner's round ... is not changed" with standing
-  obligations: what the planner's brief does when design or component rows,
-  the component headers or the contract bodies cannot be read (read the
-  code: the planner's slot fill and the gatherer), and that the round
-  refuses an unreadable requirement or interface registry before its brief
-  is composed if that is what the code does (say which row owns that
-  refusal); name in its `constrains` cell the interface rows each brief it
-  states rides (the planner's as LLR-071 constrains IF-059, the
-  single-plan brief's as LLR-313 constrains IF-288 and IF-289, the worker
-  brief's as the row that states the worker brief constrains it), or, where
-  no interface row carries a brief, say so in its Rationale naming the row
-  that constrains it.
+  obligations, settled from the code at critique: when the design or
+  component rows, the component headers or the contract bodies cannot be
+  read, the planner's brief, like the worker and single-plan briefs, carries
+  the one line naming what could not be read and still composes; an
+  unreadable requirement or interface registry stops the planner's round
+  before its brief is composed (the round's surface read refuses first, so
+  the block is never reached there; name the row that owns that refusal,
+  LLR-071 or the one the code's docstring cites). The briefs' interface
+  attribution, settled from the registry at critique: no interface row
+  carries a brief's content (each crosses to the model runner at B-10;
+  IF-059, which LLR-071 constrains, is the registries the planner brief
+  reads, and IF-288 and IF-289, which LLR-313 constrains, the attended
+  command's input and exit codes), so LLR-639's `constrains` cell stays
+  empty and its Rationale names the row stating each brief it places the
+  block in: LLR-061 (the worker assignment), LLR-313 (the single-plan
+  brief) and LLR-071 (the dual-plan briefs).
 - **TC-759:** renders the planner's brief under each unreadable input
   LLR-639 now states, asserting that outcome; keeps its LLR-313
   single-plan arm and its LLR-071 planner arm.
@@ -75,9 +84,12 @@ drafts list the same points).
   name. No code is expected: if the code does not do what a return line
   asks the row to state (the allowlist, the planner brief's failure), stop
   and report rather than change it.
-- **S4.** `planmode = "none"`: each return names its change, and the open
-  readings (the held count, the planner's failure behaviour, the brief
-  interfaces) are read from the code and the registries, not designed.
+- **S4.** `planmode = "none"`, kept at critique against Sol's S4 finding
+  (WI-1119's and WI-1130's route): the three open readings (the held count,
+  the planner brief's failures, the briefs' interface attribution) are
+  settled above from the code and the registry, so the row adds no code
+  path and its diff is row text and tests that drive behaviour the code
+  already has, each specified by its return line.
 - **S5.** No new component, interface or row.
 - **S6.** Needs WI-1133 (the verdict).
 
