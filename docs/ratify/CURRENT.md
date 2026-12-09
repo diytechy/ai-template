@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-08 (c91bb1bed)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-08 (b6e4d98c7)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-08 (b6e4d98c7)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-08 (48d2d47ff)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-08 (48d2d47ff)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 244, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 245, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -153,19 +153,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_the_arch_judgement_launches_one_session_and_files_its_findings; tests/test_audit.py::test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill; tests/test_audit.py::test_each_brief_carries_the_skill_verbatim_and_no_second_copy; tests/test_audit.py::test_a_bundle_past_twenty_thousand_characters_is_cut_and_named_whole
-
-### TC TC-753 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-753
-- **Verifies**: SR-253;LLR-633
-- **Level**: Integration
-- **Method**: Over repositories whose stack profile declares the loop's single-model settings, select a route and run the arch part with no enabled-route file, an empty one and one holding a comment alone. Run the hats part on one need, and select a route, with an enabled-route file that cannot be read; with one holding a malformed line; with one naming an unknown route; with only a medium-tier route enabled and none named; and with a route the registry lacks named; and run the hats part on one need with one of two registry routes enabled and the other named. Select with the medium-tier route enabled and named, and run the hats part with it named. Launch sessions on a stand-in agent that changes the test-case registry, adds a requirement registry file, removes the open-items registry and adds the runtime flows, and run the hats part on one. Run the arch part twice on a stand-in agent answering with two draft blocks, one carrying an open-item brief, its session changing the component registry, then the interface registry. File an answer with two draft blocks, one carrying an open-item brief, twice, reading the commit; file it with a malformed block beside them, and an answer with no dispositions section; and run the hats part on the malformed answer.
-- **Tier**: Full
-- **Expected**: Each absent, empty or comment-only pool refuses with exit 2 naming the enabled-route file and the registry a route is enabled from, launching no session; the unreadable file, the malformed line, the unknown route, the medium-only pool with none named, the registry route the file does not enable named and the route the registry lacks named each refuse, the hats run on each exiting 2 before any session, launching none, its error naming the cause: the file as unreadable, the malformed line, the unknown route as no registry row, no enabled route at the strong tier or above, the named route as not on the enabled-route file, and the named route as no registry row; while the named medium route is selected and its hats run launches; each spine change refuses the session naming the file, and the hats run exits 1 filing nothing; each arch run whose session changed the component or the interface registry exits 1 naming that file, queuing no work item, minting no open item and leaving the head where it was; the two blocks mint two queued work items and a pending open item the second waits on, in one commit that raises the watermark, and the second filing mints nothing; the malformed block mints nothing and leaves the head where it was, the answer with no section mints nothing, and the hats run on the malformed answer exits 1 after one session, queuing nothing.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_block_files_nothing; tests/test_audit.py::test_a_malformed_or_unreadable_enable_list_refuses; tests/test_audit.py::test_a_session_that_changes_the_spine_is_refused_and_files_nothing; tests/test_audit.py::test_an_absent_or_empty_pool_refuses_with_no_session; tests/test_audit.py::test_an_unknown_or_ineligible_route_refuses; tests/test_audit.py::test_the_mint_raises_the_watermark_in_its_own_commit; tests/test_audit.py::test_valid_findings_mint_work_items_and_an_open_item; tests/test_audit.py::test_a_session_that_changes_an_architecture_registry_is_refused; tests/test_audit.py::test_each_pool_refusal_stops_a_part_run_before_any_session
 
 ## SR-254 — Each brief that starts a build or a plan carries its work item's component context, derived from the rows
 
