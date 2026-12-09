@@ -128,19 +128,23 @@ round's rows, which is LLR-076.
 
 ## Scope answers
 
-- **S1.** One deliverable: the round pages cleanly when the design,
-  test-case or component registry cannot be read. The requirement and
-  interface registries keep their existing page at the round's surface
-  read, unchanged.
+- **S1.** One deliverable: the round pages cleanly when any registry it
+  reads cannot be read. (Amended on the branch by the coordinator's ruling
+  on review round 1's finding; it read "when the design, test-case or
+  component registry cannot be read", the requirement and interface
+  registries keeping their existing page at the round's surface read.)
 - **S2.** No authority moves.
-- **S3.** Coverage, closed: the carrier's refusal on reading the design,
-  test-case or component registry while the round's directory allocation
-  raises the identifier watermark, for each of the three; the requirement
-  and interface registries' refusal is already caught at the surface read.
-  Bounded to supported workflows and kit routes (PROCESS.md §6): a
-  hand-edited watermark or round directory, and two allocations at once,
-  are outside it. The edit surface: the allocation, the round's catch,
-  LLR-076, TC-076 and their tests.
+- **S3.** Coverage, closed: the carrier's refusal on any registry the round
+  reads before its brief: the requirement and interface registries at its
+  surface read, and the design, test-case, component, needs, open-items,
+  frame and assumptions registries when its directory allocation raises the
+  identifier watermark, each in turn. The watermark reader's own refusal (an
+  absent or malformed mark) stays outside, as ruled. Bounded to supported
+  workflows and kit routes (PROCESS.md §6): a hand-edited watermark or round
+  directory, and two allocations at once, are outside it. The edit surface:
+  the allocation, the round's catch, LLR-076, TC-076 and their tests.
+  (Amended on the branch by the same ruling; it covered the design,
+  test-case and component registries alone.)
 - **S4.** `planmode = "none"`: the fix and its two parts are settled above
   from the code; one cheap test per registry specifies it.
 - **S5.** No new component or interface. The round's page output gains an

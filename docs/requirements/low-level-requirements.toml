@@ -562,7 +562,7 @@ constrains = ["IF-163"]
 [design.LLR-076]
 sr_refs = ["SR-155"]
 title = "Fresh-session dual-plan runner"
-detail = "Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting. An unreadable design, test-case or component registry pages with a reason naming that registry before any planner brief is composed, leaving no round directory and the identifier watermark unchanged."
+detail = "Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting. When the requirement, design, test-case, interface, component, needs, open-items, frame or assumptions registry cannot be read, the round pages with a reason naming that registry before any planner brief is composed, leaving no round directory and the identifier watermark unchanged."
 test_refs = "(see TC-076)"
 status = "Accepted"
 phase = 4

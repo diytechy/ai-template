@@ -14389,20 +14389,22 @@ interface an external party owns reaches nothing and is not listed).
 
 **Project-owned files — edit:** none (an operator's planner override, as above).
 
-### The dual-plan round pages on an unreadable design, test-case or component registry and leaves no empty round directory [since 94db2e10b]
+### The dual-plan round pages on an unreadable registry it reads and leaves no empty round directory [since 94db2e10b]
 
 *(Anchored at the branch's base: the change lands in the commits after it.)*
 
-**What changed.** The design, test-case and component registries are first
-read whole when the dual-plan round allocates its `docs/plans/DP-NNN-<wi>/`
-directory and raises the id watermark. When one of them cannot be read, the
-round now pages with "the planning context is unusable: " and the carrier's
-refusal naming that registry, before any planner brief is composed, as an
-unreadable requirement or interface registry already did. Before, the refusal
-escaped the round and left an empty round directory behind, a round number
-handed out with no record of it. The allocation now removes the directory it
-just created when raising the watermark fails, so the mark does not move. An
-absent or malformed `docs/id-watermark` is refused by the allocation as before.
+**What changed.** The design, test-case, component, needs, open-items, frame
+(`external.toml`) and assumptions registries are first read whole when the
+dual-plan round allocates its `docs/plans/DP-NNN-<wi>/` directory and raises
+the id watermark. When one of them cannot be read, the round now pages with
+"the planning context is unusable: " and the carrier's refusal naming that
+registry, before any planner brief is composed, as an unreadable requirement
+or interface registry already did at the round's surface read. Before, the
+refusal escaped the round and left an empty round directory behind, a round
+number handed out with no record of it. The allocation now removes the
+directory it just created when raising the watermark fails, so the mark does
+not move. An absent or malformed `docs/id-watermark` is refused by the
+allocation as before, and that refusal still stops the round.
 
 **Forced migrations: none.**
 

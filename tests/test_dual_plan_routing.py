@@ -367,7 +367,7 @@ def test_full_coverage_report_reaches_only_critic_and_arbiter_hats():
     assert "COVERAGE_REPORT" in arbiter_slots
 
 
-# --- An unreadable registry at the round's allocation pages (WI-1136) ---------
+# --- An unreadable registry the round reads pages (WI-1136) -------------------
 
 _ROUND_ROWS = {
     "docs/requirements/system-requirements.toml": (
@@ -394,8 +394,8 @@ _ROUND_ROW = {
 
 
 def _round_repo(root, unreadable):
-    """A repository the round reads, its requirement and interface registries
-    readable, with the registry at `unreadable` written as malformed TOML."""
+    """A repository the round reads, its registries readable but the one at
+    `unreadable`, written as malformed TOML."""
     files = dict(
         _ROUND_ROWS,
         **{
@@ -410,23 +410,34 @@ def _round_repo(root, unreadable):
     return root
 
 
+# Every registry the round reads through the carrier before its brief: the
+# requirement and interface registries at its surface read, the rest first when
+# its directory allocation raises the id watermark (the live id sweep).
+_ROUND_REGISTRIES = {
+    "requirement": "docs/requirements/system-requirements.toml",
+    "interface": "docs/requirements/interfaces.toml",
+    "design": "docs/requirements/low-level-requirements.toml",
+    "test-case": "docs/test/test-cases.toml",
+    "component": "docs/requirements/components.toml",
+    "needs": "docs/requirements/stakeholder-needs.toml",
+    "open-items": "docs/requirements/open-items.toml",
+    "frame": "docs/requirements/external.toml",
+    "assumptions": "docs/requirements/assumptions.toml",
+}
+
+
 @pytest.mark.parametrize(
-    "unreadable",
-    [
-        "docs/requirements/low-level-requirements.toml",
-        "docs/test/test-cases.toml",
-        "docs/requirements/components.toml",
-    ],
-    ids=["design", "test-case", "component"],
+    "unreadable", list(_ROUND_REGISTRIES.values()), ids=list(_ROUND_REGISTRIES)
 )
-def test_an_unreadable_registry_at_the_allocation_pages_and_leaves_no_round(
+def test_an_unreadable_registry_the_round_reads_pages_and_leaves_no_round(
     tmp_path, monkeypatch, unreadable
 ):
-    """The design, test-case or component registry is first read whole when
-    the round allocates its directory and raises the identifier watermark: an
-    unreadable one pages with the planning-context reason naming it, before
-    any planner brief or session, leaving no round directory and the mark as
-    it was.
+    """Each registry the round reads before its brief, made unreadable in turn
+    while the others read, pages with the planning-context reason naming it,
+    before any planner brief or session, leaving no round directory and the
+    identifier watermark as it was: at the surface read for the requirement and
+    interface registries, and when the round allocates its directory and
+    raises the watermark for the rest.
 
     Implements: TC-076"""
     root = _round_repo(tmp_path, unreadable)

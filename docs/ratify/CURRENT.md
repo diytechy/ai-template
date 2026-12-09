@@ -92,20 +92,20 @@ _other trace cell — owes no act_
 ### LLR LLR-076
 - **Detail**
   - before: Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting.
-  - after: Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting. An unreadable design, test-case or component registry pages with a reason naming that registry before any planner brief is composed, leaving no round directory and the identifier watermark unchanged.
+  - after: Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting. When the requirement, design, test-case, interface, component, needs, open-items, frame or assumptions registry cannot be read, the round pages with a reason naming that registry before any planner brief is composed, leaving no round directory and the identifier watermark unchanged.
 
 ### TC TC-076
 _accepted — re-acceptance owed_
 - **Expected**
   - before: True-plan agreement selects and files; runtime nonresponse falls back once; position bias, missing rubric, or no route pages.
-  - after: True-plan agreement selects and files; runtime nonresponse falls back once; position bias, missing rubric, or no route pages; each unreadable design, test-case or component registry pages with a reason naming that registry, composing no planner brief and leaving no round directory and the identifier watermark unchanged.
+  - after: True-plan agreement selects and files; runtime nonresponse falls back once; position bias, missing rubric, or no route pages; with each of those registries unreadable in turn, the round pages with a reason naming it, composing no planner brief and leaving no round directory and the identifier watermark unchanged.
 - **Method**
   - before: Run the full fresh-session dual-plan round including fallback and position-swapped arbitration.
-  - after: Run the full fresh-session dual-plan round including fallback and position-swapped arbitration, and run the round once with each of the design, test-case and component registries unreadable while the requirement and interface registries read.
+  - after: Run the full fresh-session dual-plan round including fallback and position-swapped arbitration, and run the round once with each of the requirement, design, test-case, interface, component, needs, open-items, frame and assumptions registries unreadable in turn while the others read.
 _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files; tests/test_dual_plan_round.py::test_arbiter_disagreement_pages; tests/test_dual_plan_round.py::test_missing_rubric_pages_honestly; tests/test_dual_plan_routing.py
-  - after: tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files; tests/test_dual_plan_round.py::test_arbiter_disagreement_pages; tests/test_dual_plan_round.py::test_missing_rubric_pages_honestly; tests/test_dual_plan_routing.py; tests/test_dual_plan_routing.py::test_an_unreadable_registry_at_the_allocation_pages_and_leaves_no_round
+  - after: tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files; tests/test_dual_plan_round.py::test_arbiter_disagreement_pages; tests/test_dual_plan_round.py::test_missing_rubric_pages_honestly; tests/test_dual_plan_routing.py; tests/test_dual_plan_routing.py::test_an_unreadable_registry_the_round_reads_pages_and_leaves_no_round
 
 ### TC TC-759 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._

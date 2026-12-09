@@ -423,10 +423,11 @@ def run_dual_plan_round(root, wi, row, template, model, timeout, prompt_map=None
     try:
         round_dir = plan_artifacts.allocate_round_dir(root, slug)
     except SystemExit as exc:
-        # Raising the id watermark reads every registry: the design, test-case
-        # and component registries are first read whole here, so their
-        # carrier's refusal pages like the surface read's, the allocation
-        # having taken its directory back (WI-1136).
+        # Raising the id watermark reads every registry: the design,
+        # test-case, component, needs, open-items, frame and assumptions
+        # registries are first read whole here, so their carrier's refusal
+        # pages like the surface read's, the allocation having taken its
+        # directory back (WI-1136).
         return "PAGE", "the planning context is unusable: {}".format(exc)
     plan_artifacts.write_stage(round_dir, "goal.md", goal_text)
     state = plan_round.new_round(slug, budget=budget)
