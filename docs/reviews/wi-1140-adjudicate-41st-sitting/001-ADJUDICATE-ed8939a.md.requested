@@ -1,0 +1,4 @@
+brief = combined
+kinds = amendment;first-acceptance
+outcome = pending
+rows = LLR-076=sha256:03979f08c98f013e;LLR-633=sha256:7251cd65c96f692b;TC-076=sha256:1431b1116979ef59;TC-753=sha256:94f8d8de89b14a07
