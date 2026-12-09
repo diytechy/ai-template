@@ -531,6 +531,45 @@ def test_every_missing_endpoint_is_named(tmp_path):
     assert "untaken endpoint: IF-003 consumers CMP-001, the owner's own" in text
 
 
+def test_only_in_tree_imports_are_read_and_the_unresolved_ones_named(tmp_path):
+    """Implements: TC-748"""
+    root = _repo(
+        tmp_path,
+        modules=[
+            _mod(
+                "a1",
+                "CMP-001",
+                ["a2", "pkg.absent", "twin", "json", "os.path", "requests"],
+            ),
+            _mod("a2", "CMP-001"),
+        ],
+    )
+    head = '"""{}.\n\nComponent: CMP-001\n"""\n'
+    # `pkg` is a scanned package with no module `absent`; two modules share
+    # the stem `twin`; `from .. import a1` climbs past the top of the tree.
+    _write(root, "src/pkg/b1.py", head.format("B1"))
+    _write(root, "src/one/twin.py", head.format("Twin"))
+    _write(root, "src/two/twin.py", head.format("Twin"))
+    _write(
+        root,
+        "src/a3.py",
+        head.format("A3")
+        + "\nfrom collections import OrderedDict\nfrom .. import a1\n",
+    )
+    report = checks.dependency_matrices(root)
+    m = _matrix(report, "CMP-001")
+    assert m.edges == (("src/a1", "src/a2"),)
+    assert m.missing == (
+        "unresolved import: src/a1 imports pkg.absent",
+        "unresolved import: src/a1 imports twin",
+        "unresolved import: src/a3 imports ..a1",
+    )
+    assert report.edges == {} and report.missing == ()
+    block = _suggest().arch_suggestions_block(root)
+    for line in m.missing:
+        assert line in block, line
+
+
 def test_the_matrices_never_change_the_strict_checks(tmp_path):
     """Implements: TC-748"""
     root = _repo(tmp_path, modules=_glued(3))
@@ -579,6 +618,68 @@ def test_the_suggestion_section_shows_both_checks_as_advice(tmp_path):
     assert "1 .x...\n2 ....x\n3 ...x.\n4 ....x\n5 ..x..\n\n1 src/a1" in block
     assert "untaken endpoint: IF-001 consumers CMP-002" in block
     assert "CMP-002: 1 module(s), vacuous" in block
+
+
+def test_the_section_renders_a_row_per_component_then_the_edges_and_cycles(
+    tmp_path,
+):
+    """Implements: TC-748"""
+    root = _repo(
+        tmp_path,
+        modules=[
+            _mod("a1", "CMP-001", ["a2", "b1"]),
+            _mod("a2", "CMP-001"),
+            _mod("b1", "CMP-002", ["a2"]),
+            _mod("c1", "CMP-003", ["a1"]),
+            _mod("loose", None),
+        ],
+        components=("CMP-001", "CMP-002", "CMP-003"),
+    )
+    block = _suggest().arch_suggestions_block(root)
+    table = (
+        "<table><tr><th>Component</th><th>Modules</th><th>Import edges</th>"
+        "<th>Propagation cost</th><th>Clusters</th><th>Candidate</th>"
+        "<th>Endpoints not placed</th></tr>"
+    )
+    rows = (
+        "<tr><td>CMP-001</td><td>2</td><td>1</td><td>0.50</td><td>1</td>"
+        "<td></td><td>0</td></tr>"
+        "<tr><td>CMP-002</td><td>1</td><td>0</td><td></td><td>0</td>"
+        "<td></td><td>0</td></tr>"
+        "<tr><td>CMP-003</td><td>1</td><td>0</td><td></td><td>0</td>"
+        "<td></td><td>0</td></tr>"
+    )
+    assert table + rows + "</table>" in block
+    # The summary rows, then each component, then the component-level edges,
+    # the cycle and the module in no component, in that order.
+    marks = [
+        table,
+        "CMP-001 — 2 modules, propagation cost 0.50",
+        "edge CMP-001 -&gt; CMP-002: import 1",
+        "edge CMP-002 -&gt; CMP-001: import 1",
+        "edge CMP-003 -&gt; CMP-001: import 1",
+        "cycle: CMP-001 &lt;-&gt; CMP-002",
+        "unclassified module: src/loose",
+    ]
+    for mark in marks:
+        assert mark in block, mark
+    at = [block.index(mark) for mark in marks]
+    assert at == sorted(at)
+
+
+def test_an_unresolved_import_alone_keeps_the_section(tmp_path):
+    """Implements: TC-748"""
+    root = _repo(
+        tmp_path,
+        modules=[_mod("a1", "CMP-001", ["pkg.absent"])],
+        components=("CMP-001", "CMP-002"),
+    )
+    _write(root, "src/pkg/b1.py", '"""B1.\n\nComponent: CMP-002\n"""\n')
+    report = checks.dependency_matrices(root)
+    assert all(m.vacuous for m in report.components) and report.missing == ()
+    block = _suggest().arch_suggestions_block(root)
+    assert "CMP-001: 1 module(s), vacuous" in block
+    assert "unresolved import: src/a1 imports pkg.absent" in block
 
 
 def test_nothing_to_suggest_renders_nothing(tmp_path):

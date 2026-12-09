@@ -523,7 +523,9 @@ def test_an_absent_or_empty_pool_refuses_with_no_session(tmp_path, capsys):
         assert route is None and "docs/agents-enabled names no route" in why
         assert "docs/agents.toml to docs/agents-enabled" in why
         assert _run(root, "arch", bundle=root.parent / "bundle") == 2
-        assert "enabled route pool is empty" in capsys.readouterr().err
+        err = capsys.readouterr().err
+        assert "enabled route pool is empty" in err
+        assert "docs/agents-enabled names no route" in err, err
         assert _prompts(ctl) == []
 
 
@@ -680,6 +682,58 @@ def test_a_malformed_or_unreadable_enable_list_refuses(tmp_path):
     assert route is None and "cannot be read" in why
 
 
+def test_each_pool_refusal_stops_a_part_run_before_any_session(tmp_path, capsys):
+    """Implements: TC-753"""
+    root, ctl = _hats_repo(tmp_path)
+    enabled = root / "docs" / "agents-enabled"
+    agents = root / "docs" / "agents.toml"
+    strong = agents.read_text(encoding="utf-8")
+    other = strong.replace("[agent.TEST-STRONG]", "[agent.TEST-OTHER]")
+
+    def unreadable():
+        enabled.unlink()
+        enabled.mkdir()
+
+    cases = [
+        (unreadable, [], "agents-enabled exists but cannot be read"),
+        (
+            lambda: _write(root, "docs/agents-enabled", "TEST-STRONG BUILD=many\n"),
+            [],
+            "docs/agents-enabled: 'TEST-STRONG BUILD=many'",
+        ),
+        (
+            lambda: _write(root, "docs/agents-enabled", "NO-SUCH-ROUTE\nTEST-STRONG\n"),
+            [],
+            "'NO-SUCH-ROUTE' is not a row in docs/agents.toml",
+        ),
+        (
+            lambda: _agent(root, tmp_path, tier="medium"),
+            [],
+            "no enabled model available at tier strong or stronger",
+        ),
+        (
+            lambda: _write(root, "docs/agents.toml", strong + "\n" + other),
+            ["--route", "TEST-OTHER"],
+            "TEST-OTHER is not named on docs/agents-enabled",
+        ),
+        (
+            lambda: None,
+            ["--route", "OTHER-ROUTE"],
+            "'OTHER-ROUTE' is not a row in docs/agents.toml",
+        ),
+    ]
+    for arrange, route, cause in cases:
+        if enabled.is_dir():
+            enabled.rmdir()
+        _write(root, "docs/agents.toml", strong)
+        _write(root, "docs/agents-enabled", "TEST-STRONG\n")
+        arrange()
+        capsys.readouterr()
+        assert _hats(root, ctl, "--needs", "SN-001", *route) == (2, []), cause
+        err = capsys.readouterr().err
+        assert "audit: refused: hats judgement: " in err and cause in err, err
+
+
 def test_the_mint_raises_the_watermark_in_its_own_commit(tmp_path):
     """Implements: TC-753"""
     root = _repo(tmp_path, git=True)
@@ -808,6 +862,11 @@ def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(
     _write(bundle, "findings-bundle.md", "# The bundle\n")
     brief, why = session.arch_brief(root, bundle)
     assert brief is None and "audit-critique" in why and ".claude/skills" in why
+    tried = [session.KIT_SKILL] + [
+        root / d / "audit-critique" / "SKILL.md" for d in session.AGENT_SKILL_DIRS
+    ]
+    for copy in tried:
+        assert copy.as_posix() in why, copy
     assert _hats(root, ctl, "--needs", "SN-001") == (2, [])
     capsys.readouterr()
     assert _run(root, "arch", bundle=tmp_path / "arch-bundle") == 2
