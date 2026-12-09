@@ -39,6 +39,11 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Realizes SN-024 (a decomposition judged by a competing plan and an independent arbiter rather than its author), with SN-026 (the planner pair prefers distinct families), SN-002 (the selected outcome lands as registry-valid rows, not prose) and SN-006. One row because the dual-plan round is one delivered capability with one observable outcome class (SELECT or PAGE); its state machine, briefs, adapters and isolation rules are the component tier's. Fan-out re-stamp: the round is one delivered capability with one observable outcome class, and its children are the successive phases of that single round — planner pair, briefs, coverage comparison, arbitration, isolation, disposition — none of which an adopter can obtain, refuse, or observe independently of the round, so the child count measures the round's step count rather than a merge of contracts.
 
 
+### LLR LLR-076
+- **Detail**
+  - before: Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting.
+  - after: Runs planners, cross-critiques, bounded revisions and position-swapped arbiters as fresh sessions; selects only true-plan agreement. The complete round runs unattended with fresh session identities; position bias, a missing rubric or no available route pages honestly rather than selecting. When the requirement, design, test-case, interface, component, needs, open-items, frame or assumptions registry cannot be read, the round pages with a reason naming that registry before any planner brief is composed, leaving no round directory and the identifier watermark unchanged.
+
 ### TC TC-071
 - **Expected**
   - before: Only SR/IF content appears; sentinels do not; invalid slots fail; override/fallback and hat vocabulary hold.
@@ -46,6 +51,19 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Method**
   - before: Assemble every hat brief with sentinel data outside the allowlist and strict template variants.
   - after: Assemble the planner, critic and arbiter briefs over registries holding sentinel data outside the allowlist, through strict template variants, an operator override and the shipped templates; then run a whole dual-plan round over a repository whose status surface, activity log and a self-assessment hold one sentinel and whose five spine registries each hold another in a cell outside the allowlist, with a hats roster declared and the work item's requirement reaching a component, recording every planner, critic and arbiter brief.
+
+### TC TC-076
+_accepted — re-acceptance owed_
+- **Expected**
+  - before: True-plan agreement selects and files; runtime nonresponse falls back once; position bias, missing rubric, or no route pages.
+  - after: True-plan agreement selects and files; runtime nonresponse falls back once; position bias, missing rubric, or no route pages; with each of those registries unreadable in turn, the round pages with a reason naming it, composing no planner brief and leaving no round directory and the identifier watermark unchanged.
+- **Method**
+  - before: Run the full fresh-session dual-plan round including fallback and position-swapped arbitration.
+  - after: Run the full fresh-session dual-plan round including fallback and position-swapped arbitration, and run the round once with each of the requirement, design, test-case, interface, component, needs, open-items, frame and assumptions registries unreadable in turn while the others read.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files; tests/test_dual_plan_round.py::test_arbiter_disagreement_pages; tests/test_dual_plan_round.py::test_missing_rubric_pages_honestly; tests/test_dual_plan_routing.py
+  - after: tests/test_dual_plan_round.py::test_full_round_unattended_selects_and_files; tests/test_dual_plan_round.py::test_arbiter_disagreement_pages; tests/test_dual_plan_round.py::test_missing_rubric_pages_honestly; tests/test_dual_plan_routing.py; tests/test_dual_plan_routing.py::test_an_unreadable_registry_the_round_reads_pages_and_leaves_no_round
 
 ## SR-253 — The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 

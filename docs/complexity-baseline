@@ -104,7 +104,7 @@ project-trajectory/scripts/plan_coverage.py	find_cycle	17	28
 project-trajectory/scripts/plan_round.py	_advance	18	18
 project-trajectory/scripts/plan_round.py	ready_steps	22	35
 project-trajectory/scripts/plan_round.py	record	61	90
-project-trajectory/scripts/plan_runner.py	run_dual_plan_round	90	292
+project-trajectory/scripts/plan_runner.py	run_dual_plan_round	89	293	RE-STAMPED DOWN 90 -> 89 (WI-1136): the budget read left for `_round_budget` as the allocation's catch arrived.
 project-trajectory/scripts/rejudge.py	due_cases	16	32	ABSORBED FROM TRUNK at the WI-657 integration (2026-09-27), not introduced by it: this new row came with WI-638 (f7885a49), which landed while the ratchet was red. SR-215's checkpoint decides each observation case's due-ness from four independent conditions (no result, expired, inputs moved, link exclusion) over one snapshot. Repair is owed on trunk: the conditions are a table of predicates.
 project-trajectory/scripts/rendering/traj_graph.py	_dag_ranks	22	22	RE-KEYED 2026-09-27 (WI-657): the module moved unchanged under rendering/ at cde260dd and the row stayed at its old path; the same score, not a bump.
 project-trajectory/scripts/rendering/traj_graph.py	_detour_d	23	44	-10 (33 -> 23) 2026-10-03, WI-758: the lane-separation router's helpers take the detour's obstacle and gap logic; re-stamped downward.

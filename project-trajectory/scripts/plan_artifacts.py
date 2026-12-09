@@ -229,7 +229,12 @@ def allocate_round_dir(root, slug):
     `trace.py`'s integrity pass reads that as "an id was allocated past the
     mark" — correctly, because it was. `trace.read_watermark` RAISES on an
     absent or malformed mark and that refusal is deliberately not caught: a mint
-    with no record of what has been allocated must not proceed on a guess."""
+    with no record of what has been allocated must not proceed on a guess.
+
+    A raise that FAILS (the live sweep it reads refuses an unreadable registry)
+    removes the directory just created before the refusal propagates: the mark
+    has not moved, and an empty round left behind would be a number handed out
+    with no record of it, which the next allocation skips (WI-1136)."""
     plans = Path(root) / "docs" / "plans"
     plans.mkdir(parents=True, exist_ok=True)
     nums = [
@@ -244,7 +249,11 @@ def allocate_round_dir(root, slug):
     round_dir.mkdir(parents=True, exist_ok=False)
     # After the mkdir: `bump_watermark` reads the LIVE tree, so the directory has
     # to exist for the bump to see the number it just handed out.
-    trace.bump_watermark(root)
+    try:
+        trace.bump_watermark(root)
+    except BaseException:
+        round_dir.rmdir()
+        raise
     return round_dir
 
 
