@@ -5326,7 +5326,7 @@ method = "Run the audit over a repository with its mechanical halves alone: with
 tier = "Full"
 expected = "No part name runs ruled-cover, arch and hats in that order; each name runs that part alone and exits 0, the ruled-cover part as one step running the report with its ruled-cover option; the ruled-cover part run with no enabled route pool and its judgement halves on exits 0 with that one step, selecting no route and launching no session; each other argument exits 2 with an error naming the parts ruled-cover, arch and hats and leaves no bundle, through the run menu as when run directly; and the template and this repository each declare the audit capability with its description and an empty audit-tools key."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_audit.py::test_any_other_argument_is_refused_naming_the_set; tests/test_audit.py::test_no_part_runs_every_part_in_order; tests/test_audit.py::test_one_part_name_runs_that_part_alone; tests/test_audit.py::test_the_run_menu_forwards_a_part_to_the_audit; tests/test_audit.py::test_the_template_and_this_repository_declare_the_audit; tests/test_audit.py::test_ruled_cover_launches_no_session_with_its_judgement_halves_on"
 
@@ -5381,7 +5381,7 @@ method = "Read the shipped audit-critique skill, its row in the skills index, th
 tier = "Full"
 expected = "The skill states the shared rules, the bundle as evidence, a step's nonzero exit code as evidence, a tool not installed as unrun, the checks' findings as questions, nothing written to the requirement, architecture, open-items and test-case registries, and the authored runtime flows, in a rule naming every location the spine guard reads, and every finding filed as a dispositions block with an open-item brief where the operator must decide; its architecture procedure cites the rubric's path and anchor identifiers and none of their statements, asks for a candidate cut before calling a component under-decomposed, and ranks by what a refactor would gain; its perspectives procedure puts each applicable perspective's question to the need's requirements and names the perspective in what it files; the index lists the skill; the copies are byte for byte the kit's; and both checks pass."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_audit.py::test_the_skill_is_indexed_and_its_copies_are_the_kits; tests/test_audit.py::test_the_skill_states_both_procedures_and_cites_the_rubric"
 

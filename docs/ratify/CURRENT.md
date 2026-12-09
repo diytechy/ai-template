@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-08 (c91bb1bed)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-08 (c91bb1bed)._
-_Baseline: `docs/test/test-cases.toml` copied 2026-12-08 (c91bb1bed)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-08 (b6e4d98c7)._
+_Baseline: `docs/test/test-cases.toml` copied 2026-12-08 (b6e4d98c7)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 243, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 244, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -141,43 +141,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Phase**: 6
 - **Constrains**: IF-334
 
-### LLR LLR-633 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-633
-- **SR-Refs**: SR-253
-- **Hat-Refs**: INTEGRITY-RECOVERABILITY
-- **Title**: Audit critiques run only on an enabled route, are refused when they change the spine, and file their findings through intake
-- **Detail**: A judgement half takes its session's route only from the enabled route pool over the model registry: the entry the run names when the pool holds it, else the router's selection at the strong tier or above. Before any session it refuses with exit 2, naming the enabled-route file and how to enable a route, when that file is absent, empty or comments alone, with no fallback to the loop's single-model settings; and with exit 2 naming the cause when the file cannot be read, carries a malformed line or names a route the registry lacks, when the named entry is not in the pool, or, when the run names none, when no enabled route is at the strong tier or above. Before and after each session it reads the requirement, architecture, open-items and test-case registries, the authored runtime flows and every other file kept beside those registries, each that version control tracks or would track; a session that added, changed or removed one is refused, naming the files, with exit 1, and nothing it answered is filed. A clean session's dispositions section is filed through intake's one mint: one queued work item per draft block, a block carrying an open-item brief also minting a pending open item its work item waits on, with the identifier watermark raised in the mint's one commit; an answer with no such section files nothing, a title already queued is not filed again, and a malformed block files nothing at all, exiting 1.
-- **Rationale**: No model runs without the operator's consent, so an empty pool refuses instead of degrading to another setting; the critic may not edit what it judges, or an advisory audit would bypass acceptance; and an identifier is allocated only by the one mint, all or nothing, so a malformed answer leaves no work item, open item or raised watermark behind, which is why the row records the integrity perspective.
-- **TestRefs**: TC-753
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-334;IF-335
-
-### LLR LLR-634 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **LLR-ID**: LLR-634
-- **SR-Refs**: SR-253
-- **Title**: One audit-critique skill states both judgement procedures, citing the decomposition rubric without restating it
-- **Detail**: The kit ships one audit-critique skill, the one home of the critique rules, whose text each audit brief carries whole. It states the shared rules: the findings bundle read as evidence, a step's nonzero exit code as evidence and a tool not installed as evidence that did not run, the value-domain findings and decomposition candidates as questions and not verdicts; nothing written to the requirement, architecture, open-items and test-case registries, and the authored runtime flows, the rule naming every location the audit reads before and after a session, a change refusing the whole answer; and every finding filed as one block of a closing dispositions section, a candidate work item, or one carrying an open-item brief for a call only the operator can make. Its architecture procedure judges the components against the architecture-decomposition rubric, cited by its path and its anchor identifiers, not by restating them, calls a component under-decomposed only with a candidate cut argued, and ranks the components by what a refactor would gain. Its perspectives procedure puts each applicable perspective's question to the need's system requirements and files a missing obligation as a candidate work item naming the perspective. The skills index carries the skill, and this repository's agent copies of it are byte for byte the kit's.
-- **Rationale**: Both judgement halves follow one written procedure, so each brief carries the skill's own text, read from its file at launch, instead of rules of its own, and citing the rubric's anchors keeps the procedure from drifting from the standard it applies.
-- **TestRefs**: TC-754
-- **Status**: Drafted
-- **Phase**: 6
-
-### TC TC-749 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-749
-- **Verifies**: SR-253;LLR-629
-- **Level**: Integration
-- **Method**: Run the audit over a repository with its mechanical halves alone: with no part name; with each of ruled-cover, arch and hats; and with an unknown name, the retired smoke name, two names and one name twice. Run the ruled-cover part over a repository with no enabled route pool, its judgement halves not turned off, recording each route selection and session launch. Run it through the run menu with an unknown name and with hats. Read each findings bundle, the ruled-cover part's step, and the run section and audit-tools key of the shipped stack profile template and of this repository's stack profile.
-- **Tier**: Full
-- **Expected**: No part name runs ruled-cover, arch and hats in that order; each name runs that part alone and exits 0, the ruled-cover part as one step running the report with its ruled-cover option; the ruled-cover part run with no enabled route pool and its judgement halves on exits 0 with that one step, selecting no route and launching no session; each other argument exits 2 with an error naming the parts ruled-cover, arch and hats and leaves no bundle, through the run menu as when run directly; and the template and this repository each declare the audit capability with its description and an empty audit-tools key.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_audit.py::test_any_other_argument_is_refused_naming_the_set; tests/test_audit.py::test_no_part_runs_every_part_in_order; tests/test_audit.py::test_one_part_name_runs_that_part_alone; tests/test_audit.py::test_the_run_menu_forwards_a_part_to_the_audit; tests/test_audit.py::test_the_template_and_this_repository_declare_the_audit; tests/test_audit.py::test_ruled_cover_launches_no_session_with_its_judgement_halves_on
-
 ### TC TC-751 — Drafted, never accepted
 _No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-751
@@ -203,19 +166,6 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_block_files_nothing; tests/test_audit.py::test_a_malformed_or_unreadable_enable_list_refuses; tests/test_audit.py::test_a_session_that_changes_the_spine_is_refused_and_files_nothing; tests/test_audit.py::test_an_absent_or_empty_pool_refuses_with_no_session; tests/test_audit.py::test_an_unknown_or_ineligible_route_refuses; tests/test_audit.py::test_the_mint_raises_the_watermark_in_its_own_commit; tests/test_audit.py::test_valid_findings_mint_work_items_and_an_open_item; tests/test_audit.py::test_a_session_that_changes_an_architecture_registry_is_refused; tests/test_audit.py::test_each_pool_refusal_stops_a_part_run_before_any_session
-
-### TC TC-754 — Drafted, never accepted
-_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
-- **TC-ID**: TC-754
-- **Verifies**: SR-253;LLR-634
-- **Level**: Unit
-- **Method**: Read the shipped audit-critique skill, its row in the skills index, this repository's two agent copies of it and the locations the audit's spine guard reads, and run the skills index's freshness check and the agent-copy drift check.
-- **Tier**: Full
-- **Expected**: The skill states the shared rules, the bundle as evidence, a step's nonzero exit code as evidence, a tool not installed as unrun, the checks' findings as questions, nothing written to the requirement, architecture, open-items and test-case registries, and the authored runtime flows, in a rule naming every location the spine guard reads, and every finding filed as a dispositions block with an open-item brief where the operator must decide; its architecture procedure cites the rubric's path and anchor identifiers and none of their statements, asks for a candidate cut before calling a component under-decomposed, and ranks by what a refactor would gain; its perspectives procedure puts each applicable perspective's question to the need's requirements and names the perspective in what it files; the index lists the skill; the copies are byte for byte the kit's; and both checks pass.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_audit.py::test_the_skill_is_indexed_and_its_copies_are_the_kits; tests/test_audit.py::test_the_skill_states_both_procedures_and_cites_the_rubric
 
 ## SR-254 — Each brief that starts a build or a plan carries its work item's component context, derived from the rows
 
