@@ -14,7 +14,7 @@ the brief's, or stated in a row.
 
 | # | Commit | What changed |
 |---|---|---|
-| 1 | `f969a66fd` | The code change (`audit_session.critique` refuses an empty or whitespace answer), five new tests and the stand-in's exit code and stall in `tests/test_audit.py`, the rows (LLR-631, LLR-633, TC-751, TC-753, text only), TC-751's and TC-753's evidence regenerated from the tags (`trace.py --root . --regen-evidence`), the regenerated views (`trunk_step.py --root . --regen`) and the RESYNC entry. |
+| 1 | `f969a66fd` | The code change (`audit_session.critique` refuses an empty or whitespace answer), six new tests and the stand-in's exit code and stall in `tests/test_audit.py`, the rows (LLR-631, LLR-633, TC-751, TC-753, text only), TC-751's and TC-753's evidence regenerated from the tags (`trace.py --root . --regen-evidence`), the regenerated views (`trunk_step.py --root . --regen`) and the RESYNC entry. |
 | 2 | the commit after it | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
 
 ## 2. Red first
@@ -353,3 +353,7 @@ no:cacheprovider`, `--basetemp` under `D:/rt1137/pt/`.
   audit session's module constant, set to 5 seconds for the test, the
   stand-in silent for 120): `audit._judge` launches the critique with no
   wall timeout, so the idle timeout is the only one a part run can reach.
+
+## 11. Review round 1
+
+Review round 1 (over `af7bd4c8a..52338b442`): OpenAI Sol (low, whole diff) one NIT and Gemini Hydrogen (high, prose) one MINOR, the same finding: the record's commit table said "five new tests" where the commit adds six; corrected by the coordinator (records only, so no further round).

@@ -124,6 +124,8 @@ base `af7bd4c8a` carries alike: `R-E WI-1136: open WI has no SpecRef`
 WI-1136's spec is not touched here, so this box stays unticked (record
 section 10).
 
+**Review.** Review round 1 (over `af7bd4c8a..52338b442`): OpenAI Sol (low, whole diff) one NIT and Gemini Hydrogen (high, prose) one MINOR, the same finding: the record's commit table said "five new tests" where the commit adds six; corrected by the coordinator (records only, so no further round).
+
 ## Context
 
 Filed on trunk on 2026-12-08 by the queue drill's coordinator at the close

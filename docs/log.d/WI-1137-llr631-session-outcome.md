@@ -42,6 +42,8 @@ check of the accepted rows not named and the dry run.
   test-case registry with the audit's importers and the whole-tree modules
   `2478 passed, 1 skipped, 7 warnings in 3635.09s (1:00:35)`.
 <!-- fig: derived="the build record's section 9 (docs/plans/WI-1137/record.md) carries each figure's command and revision" -->
+- **Review:** round 1, Sol one NIT and Hydrogen high one MINOR, the same
+  record miscount (five new tests for six), corrected.
 - Deferred open items: none — the spec's Context settled the code change
   and every row; the findings (the reported-error refusal naming exit 0,
   IF-334's contract wording, LLR-633's perspective record, WI-1136's empty
