@@ -2,7 +2,7 @@
 id = "WI-1135"
 title = "adjudicate: the thirty-ninth sitting, SR-253 and the rows WI-1132 answered, closing F-10's chain"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1132-sr253-second-returns.md"
+specref = ""
 sr_refs = ["SR-253"]
 needs = ["WI-1132"]
 buildtier = "medium"
@@ -11,6 +11,46 @@ brief = "first-acceptance"
 adjudicates = ["SR-253", "LLR-628", "LLR-631", "TC-748", "TC-753"]
 priority = 8
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-08. The
+thirty-ninth adjudication sitting (a first-acceptance brief, single kind)
+judged the rows WI-1132 answered on an independent Claude Opus session (one
+fresh session of about 10 minutes, its only tool calls two reads of the
+bundle; a 75K-character bundle composed at `9e2744b05`). Before filing, all
+seventeen rows of SR-253's chain were flipped with the act's copy in a
+throwaway clone of trunk at `f4c789658`: `trace.py --strict` exit 0;
+discarded. Its verdict
+(`docs/reviews/wi-1135-adjudicate-39th-sitting/001-ADJUDICATE-9e2744b.md`,
+`be35e6665`) passed the verdict check and was recorded (`59cd9b1e4`).
+
+**Outcome: RETURN rows=5.** Accepted: SR-253, LLR-628, TC-748 and TC-753.
+Returned: **LLR-631**: neither it nor the guard it cites states what happens
+when the launched session does not complete (exits nonzero, times out or
+returns no answer), so an empty judgement reads as a clean one; and with
+the kit's copy absent and several agents' copies present, it does not say
+which copy is read.
+
+**The acts**, each gated on `trace.py --strict` (exit 0 each), parent
+first, each row's text checked unchanged since the verdict that accepted it
+(evidence included):
+- `c91bb1bed` (this verdict): SR-253, LLR-628, TC-748; TC-753 waiting on
+  LLR-633.
+- `b6e4d98c7` (WI-1129's verdict, its waiting flips): LLR-627, LLR-629,
+  LLR-630, LLR-632, TC-747, TC-750, TC-752.
+- `48d2d47ff` (WI-1131's verdict, its waiting flips): LLR-633, LLR-634,
+  TC-749, TC-754; TC-751 waiting on LLR-631.
+- `eb2e3faeb` (this verdict's last): TC-753.
+
+SR-253's chain is accepted but for LLR-631 and TC-751 (accepted by WI-1131,
+waiting on LLR-631).
+
+**Follow-up:** WI-1137 answers LLR-631's return, filed in this commit, with
+the readings settled from the code: a session that exits nonzero, times out
+or reports an error is already refused (the part exits 1, nothing filed);
+an answer with no text is not, and reads as a clean one, which WI-1137
+closes in code.
 
 ## Context
 
@@ -56,10 +96,10 @@ One session, never fanned out (PROCESS.md §6).
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1135-adjudicate-39th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, with the waiting flips,
+- [x] The act `compose_act` derives is taken, with the waiting flips,
       gated on `trace.py --strict`.
-- [ ] Each RETURN is listed in the Deliverable with its finding, and its
+- [x] Each RETURN is listed in the Deliverable with its finding, and its
       follow-up is filed or named.
