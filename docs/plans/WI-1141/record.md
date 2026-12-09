@@ -15,7 +15,8 @@ is the spec's or the brief's, or stated in the row.
 | # | Commit | What changed |
 |---|---|---|
 | 1 | `6b0ab02e5` | The tests (one new, two strengthened, `tests/test_audit.py`), TC-751's `method` and `expected` (text only, `Drafted`), its `evidence` regenerated from the tags (`trace.py --root . --regen-evidence`), and the regenerated views (`trunk_step.py --root . --regen`: `PROJECT_STATE.html`, `docs/open-items.html`, `docs/ratify/CURRENT.md`, `docs/stage`). |
-| 2 | the commit after it | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 2 | `79f5c5058` | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 3 | the commit after it | Review round 1's fix (section 10): the new test writes its own kit copy, distinct from the three agent copies, and patches the composer to it; this record, the Deliverable and the log fragment updated to match. |
 
 No shipped path changed, so there is no RESYNC entry, and `check_resync`
 asks for none (`check_resync: OK, no shipped path changed (base
@@ -26,11 +27,12 @@ asks for none (`check_resync: OK, no shipped path changed (base
 The four points, as the spec's Context states them, each driven in
 `tests/test_audit.py`; each passed on the code as it is before any
 breakage (`3 passed, 35 deselected in 9.37s`, the three tests touched,
-section 8).
+section 8; after review round 1's fix to the first, `3 passed, 35
+deselected in 10.44s`).
 
 | Point | Test | What it asserts |
 |---|---|---|
-| 1. The kit copy's precedence | `test_with_the_kit_copy_present_no_agent_copy_is_carried` (new, `Implements: TC-751`) | With the kit's copy present beside the scripts (the composer's copy is byte for byte the shipped skill) and a distinct copy in each of the Claude, generic agents' and Gemini folders (`_copies(root, AGENT_ORDER)`, each copy the skill plus a line naming its folder), the brief carries no agent copy (`_carried(root, bundle) == []`) and the skill's text exactly once. |
+| 1. The kit copy's precedence | `test_with_the_kit_copy_present_no_agent_copy_is_carried` (new, `Implements: TC-751`) | With the kit's copy present (the test writes it into a temporary kit tree, the skill plus the line `This copy is the kit's.`, and patches the composer's kit copy to it; review round 1) and a distinct copy in each of the Claude, generic agents' and Gemini folders (`_copies(root, AGENT_ORDER)`, each copy the skill plus a line naming its folder), the brief carries no agent copy (`_carried(root, bundle) == []`) and the kit's copy's own line exactly once. |
 | 2. The brief's content as a closed condition | `test_the_arch_judgement_launches_one_session_and_files_its_findings` (one assertion added) | The brief carries the skill's text verbatim (existing), and in it the rubric's path (existing), the anchor ids, `A1 to A8` and `B1 to B4` (added, beside the existing `citing its anchors by id`), the ranking instruction and the spine rule (existing). No run outcome is asserted. |
 | 3. The shared rules | the same test | `its shared rules and its architecture procedure` in the brief (existing; the row now states it). |
 | 4. The refusal's copies | `test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill` (strengthened) | The refusal names the kit's copy and each of the three agent copies, the folders now taken from the test's own fixed order (`AGENT_ORDER`) instead of the module's tuple, so a composer that tries fewer folders fails it. |
@@ -43,9 +45,10 @@ the test reads it at call time, as a module global.
 Each by `D:/rt1141/breakage.py` (a byte-exact replace of one line, the one
 test run, the bytes restored, `git status --porcelain
 --untracked-files=all` compared with the status before), over the base
-code with the first commit's test file.
+code with the first commit's test file; case (a) again after review round
+1's fix to its test (section 10), the line below that run's.
 
-<!-- fig: cmd="python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141" rev="4f4c45e5c + the first commit's tests/test_audit.py, 2026-12-09" -->
+<!-- fig: cmd="python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141" rev="4f4c45e5c + the first commit's tests/test_audit.py, 2026-12-09; case (a): python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141 a, rev 79f5c5058 + round 1's tests/test_audit.py" -->
 
 ```text
 == (a) point 1: the agent folders are tried before the kit's copy (project-trajectory/scripts/audit_session.py)
@@ -53,7 +56,7 @@ code with the first commit's test file.
    E       AssertionError: assert ['.claude/skills'] == []
    E         
    E         Left contains one more item: '.claude/skills'
-   1 failed in 0.53s
+   1 failed in 0.54s
    exit 1; git status unchanged: True
 == (b) point 2: the carried skill stops before its architecture procedure (project-trajectory/scripts/audit_session.py)
    replace: 'return _body(path.read_text(encoding="utf-8")), None' -> 'return _body(path.read_text(encoding="utf-8")).split("**The architecture procedure")[0], None'
@@ -227,6 +230,12 @@ no:cacheprovider`, `--basetemp` under `D:/rt1141/pt/`.
 | 9 | `trace.py --root . --strict` | `6b0ab02e5` | exit 0, no `FINDING`, `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 verified-mechanized=137 verified-demonstrated=7 verified-vouched=0 drafts=3 budgets=4 budget-findings=0 components=4 component-findings=0 interfaces=250 interface-findings=0 ac-advisories=1 paraphrase-advisories=2 domain-advisories=5` |
 | 10 | `check_trajectory.py --root . --strict` | `6b0ab02e5` | exit 0, `check_trajectory: clean (1138 work item(s), 1017 done (89%), 37 cancelled, graph acyclic).` |
 | 11 | `run_menu.py iterate` (`7 changed path(s) against 6b0ab02e5e`), `check_figures.py --root . --strict`, `gen_open_items.py --root . --check` | the close-out commit's staged tree | `iterate: no test - the change is records or lint-held state`; `check_resync: OK, no shipped path changed`; `check_docs: OK - 3986 doc(s), 3958 intra-repo link(s), 0 broken.`; `trace.py --strict` `ok`; `check_trajectory: clean (1138 work item(s), 1018 done (89%), 37 cancelled, graph acyclic).`; `iterate: passed in 19.1s wall.`; no figure of this row's among `41 declared figure(s) missing provenance of 997 declared.` (the same 41 at the first commit's tree); `open-items view up to date.` |
+| 12 | `pytest tests/test_audit.py -q -k <the three tests touched>` | `79f5c5058` + review round 1's `tests/test_audit.py` (the code as it is) | `3 passed, 35 deselected in 10.44s` |
+| 13 | `python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141 a` (point 1's breakage on round 1's test) | the same | `AssertionError: assert ['.claude/skills'] == []`, `1 failed in 0.54s`, exit 1, `git status unchanged: True` |
+| 14 | `pytest tests/test_audit.py -q -k <TC-751's seven evidence tests>` | the same | `7 passed, 31 deselected in 13.04s` |
+| 15 | `pytest tests/test_audit.py -q -n 6` (whole) | the same | `38 passed in 40.67s` |
+| 16 | `pytest tests/test_import_layers.py tests/test_module_size_ratchet.py tests/test_complexity_ratchet.py tests/test_dogfood_sync.py tests/test_resync_pack.py -q -n 6` (the whole-tree modules) | the same | `68 passed, 1 skipped in 5.81s` |
+| 17 | `run_menu.py iterate` (`6 changed path(s) against 79f5c50580`: `tests/test_audit.py` in focus, the canary set's 16 nodes), `trace.py --root . --strict`, `check_trajectory.py --root . --strict` | review round 1's staged tree | `check_resync: OK, no shipped path changed`; `check_docs: OK - 3986 doc(s), 3958 intra-repo link(s), 0 broken.`; tests `54 passed in 41.08s`; `iterate: passed in 41.8s wall.`; `trace.py --strict` exit 0, no `FINDING`, `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 verified-mechanized=137 verified-demonstrated=7 verified-vouched=0 drafts=3 budgets=4 budget-findings=0 components=4 component-findings=0 interfaces=250 interface-findings=0 ac-advisories=1 paraphrase-advisories=2 domain-advisories=5`; `check_trajectory.py --strict` exit 0, `check_trajectory: clean (1138 work item(s), 1018 done (89%), 37 cancelled, graph acyclic).` |
 <!-- fig: derived="each row of the table names its own command and revision" -->
 
 ## 9. Found, not fixed, or worth the coordinator's eye
@@ -253,3 +262,20 @@ no:cacheprovider`, `--basetemp` under `D:/rt1141/pt/`.
   7): its live `method` and `expected` differ from its record copy at
   `4f4c45e5c`. Not this row's; the sitting that takes TC-751 will see the
   copy step name it as kept.
+
+## 10. Review round 1
+
+Sol (whole diff) raised one MINOR, adopted by the coordinator; Hydrogen high
+(prose) approved with no findings. The finding: the new test read the
+checkout's own kit copy without patching it, which breaks the isolation the
+review's check 10 asks for ("the kit copy patched per test"). The fix: the
+test writes a kit copy into a temporary kit tree, the skill's text plus the
+line `This copy is the kit's.`, distinct from each of the three agent copies
+(each the skill plus a line naming its folder), patches the composer's kit
+copy to it, and asserts no agent copy's line and the kit copy's line once in
+the brief, so the kit's copy and no other is carried. TC-751's text and
+evidence are unchanged (the test kept its name). It passes on the code as it
+is (run 12) and point 1's breakage, the tried copies reordered so the agent
+folders come first, still fails it (run 13, section 3's case (a)). The
+54-module run was not repeated for the one-test change, as the coordinator
+directed; runs 14 to 16 and the checks in run 17 are the round's.

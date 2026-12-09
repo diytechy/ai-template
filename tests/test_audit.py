@@ -1001,15 +1001,20 @@ def _carried(root, bundle):
     return [f for f in AGENT_ORDER if "This copy is the one in {}.".format(f) in brief]
 
 
-def test_with_the_kit_copy_present_no_agent_copy_is_carried(tmp_path):
+def test_with_the_kit_copy_present_no_agent_copy_is_carried(tmp_path, monkeypatch):
     """Implements: TC-751"""
-    assert session.KIT_SKILL.read_bytes() == SKILL.read_bytes()
+    kit = _write(
+        tmp_path,
+        "kit/skills/audit-critique/SKILL.md",
+        SKILL.read_text("utf-8") + "\nThis copy is the kit's.\n",
+    )
+    monkeypatch.setattr(session, "KIT_SKILL", kit)
     root, bundle = tmp_path / "repo", tmp_path / "bundle"
     _write(bundle, "findings-bundle.md", "# The bundle\n")
     _copies(root, AGENT_ORDER)
     assert _carried(root, bundle) == []
     brief, _why = session.arch_brief(root, bundle)
-    assert brief.count(_skill_body()) == 1
+    assert brief.count("This copy is the kit's.") == 1
 
 
 def test_with_no_kit_copy_the_first_agent_copy_in_the_fixed_order_is_carried(

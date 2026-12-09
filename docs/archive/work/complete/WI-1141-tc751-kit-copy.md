@@ -42,13 +42,15 @@ a new test, `test_with_the_kit_copy_present_no_agent_copy_is_carried`
 beside its existing assertions on the rubric's path, the ranking
 instruction, the spine rule and the shared rules (points 2 and 3); and the
 refusal test names the three agent folders from the test's own fixed order
-rather than the module's tuple (point 4). Each passed on the code as it is
-(`3 passed, 35 deselected in 9.37s`), and each clause is proved by a
+rather than the module's tuple (point 4). The new test writes its own kit
+copy, distinct from the three agent copies, and patches the composer to it
+(review round 1). Each passed on the code as it is (`3 passed, 35
+deselected in 10.44s`, after the round's fix), and each clause is proved by a
 one-line breakage, each red, the file restored and `git status` unchanged
 (record section 3):
 
-<!-- fig: cmd="python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141" rev="4f4c45e5c + the first commit's tests/test_audit.py, 2026-12-09" -->
-- (a) point 1, the agent folders tried before the kit's copy: `for path in tried:` -> `for path in tried[1:] + tried[:1]:`, `AssertionError: assert ['.claude/skills'] == []`, `1 failed in 0.53s`;
+<!-- fig: cmd="python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141" rev="4f4c45e5c + the first commit's tests/test_audit.py, 2026-12-09; case (a): python -I D:/rt1141/breakage.py D:/ai-template-wt-wi1141 a, rev 79f5c5058 + round 1's tests/test_audit.py" -->
+- (a) point 1, the agent folders tried before the kit's copy (re-run on review round 1's test): `for path in tried:` -> `for path in tried[1:] + tried[:1]:`, `AssertionError: assert ['.claude/skills'] == []`, `1 failed in 0.54s`;
 - (b) point 2, the carried skill cut before its architecture procedure (the composing code): `return _body(path.read_text(encoding="utf-8")), None` -> `return _body(path.read_text(encoding="utf-8")).split("**The architecture procedure")[0], None`, failing at the rubric's path, `1 failed in 5.49s`;
 - (c) to (f) point 2, one line of the shipped skill each, the brief still verbatim: the rubric's path dropped (`1 failed in 5.44s`), the anchor ids dropped (`assert ('A1 to A8' in ...`, `1 failed in 5.30s`), "Rank" reworded to "Order" (`1 failed in 5.45s`), the spine rule's heading reworded (`1 failed in 5.39s`);
 - (g) point 3, the brief asks for the architecture procedure alone: `"architecture part. Follow the skill below, its shared rules and its "` -> `"architecture part. Follow the skill below and its "`, `1 failed in 5.43s`;
@@ -87,6 +89,16 @@ owes one row:
 It is the last `Drafted` row of SR-253's chain; once it is accepted, the
 chain has none left. `trace.py --root . --strict` exits 0 at `6b0ab02e5` (no `FINDING`, `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0 integrity=0 ... drafts=3 ... interface-findings=0`), and `check_trajectory.py --root . --strict` exits 0 there (`check_trajectory: clean (1138 work item(s), 1017 done (89%), 37 cancelled, graph acyclic).`). The tests: `run_menu.py iterate` on the first commit's staged tree, `54 passed in 49.95s` (`iterate: passed in 50.7s wall.`); the 54 modules (the 49 naming the test-case registry, which the iterate run left unmapped, with the audit's other importer and the whole-tree modules), `-n 6`, `2500 passed, 1 skipped, 7 warnings in 3974.66s (1:06:14)`, the warnings tier advisories on other rows (record section 8).
 <!-- fig: derived="the build record's section 8 (docs/plans/WI-1141/record.md) carries each figure's command and revision" -->
+
+**Review.** Round 1: Hydrogen high (prose) approved with no findings; Sol
+(whole diff) raised one MINOR, adopted by the coordinator: the new test read
+the checkout's own kit copy unpatched. Fixed: the test writes a kit copy
+distinct from the three agent copies into a temporary kit tree and patches
+the composer to it; point 1's breakage still fails it (`1 failed in
+0.54s`). After the fix: TC-751's seven tests `7 passed, 31 deselected in
+13.04s`; `tests/test_audit.py` whole `38 passed in 40.67s`; the whole-tree
+modules `68 passed, 1 skipped in 5.81s`; `run_menu.py iterate` `54 passed in 41.08s` (`iterate: passed in 41.8s wall.`); `trace.py --root . --strict` exit 0, no `FINDING`; `check_trajectory.py --root . --strict` exit 0, `clean (1138 work item(s), 1018 done (89%), 37 cancelled, graph acyclic)` (record sections 8 and 10).
+<!-- fig: derived="the build record's section 8, runs 12 to 17 (docs/plans/WI-1141/record.md), carries each figure's command and revision" -->
 
 ## Context
 

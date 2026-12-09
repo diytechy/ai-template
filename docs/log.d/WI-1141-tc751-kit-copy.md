@@ -22,7 +22,8 @@ check of the rows not named and the dry run.
 - **Rows.** Owed to the next sitting: TC-751 as a first acceptance, the
   last `Drafted` row of SR-253's chain. No other row changed.
 - **Tests and breakages.** Each new test or assertion passed on the code as
-  it is (`3 passed, 35 deselected in 9.37s`); nine one-line breakages, each
+  it is (`3 passed, 35 deselected in 10.44s`, after review round 1's fix);
+  nine one-line breakages, each
   red, the file restored, among them the reorder that tries the agent
   folders before the kit's copy (`assert ['.claude/skills'] == []`).
 - **RESYNC.** None: no shipped path changed (`check_resync: OK, no shipped
@@ -36,6 +37,11 @@ check of the rows not named and the dry run.
   importer and the whole-tree modules) `2500 passed, 1 skipped, 7 warnings in
   3974.66s (1:06:14)`.
 <!-- fig: derived="the build record's section 8 (docs/plans/WI-1141/record.md) carries each figure's command and revision" -->
+- **Review:** round 1, Hydrogen high no findings; Sol one MINOR (the new
+  test read the checkout's kit copy unpatched), fixed: the test writes a
+  distinct kit copy into a temporary kit tree and patches the composer to
+  it, point 1's breakage still red (`1 failed in 0.54s`); `tests/test_audit.py`
+  `38 passed in 40.67s`.
 - Deferred open items: none — the spec's Context settled each of the four
   points; the findings (point 2's clause proofs breaking the shipped skill,
   the duplicates census warning the base carries alike, TC-071 owed at the
