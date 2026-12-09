@@ -268,6 +268,12 @@ _CLOSING_ROOM = 160
 _IDS_A_LINE = 10
 UNPLACED_LABEL = "Unplaced (no placement interface)"
 UNKNOWN_LABEL = "Unknown (no live row)"
+# The opening line of a work item whose context was derived from nothing: no
+# identifier it cites names a live requirement or interface row.
+_CITES_NEITHER = (
+    "{} cites no live requirement and no live interface, so it has no "
+    "component context."
+)
 # The five tiers the derivation reads, in `SpineRows` order.
 _REGISTRIES = (
     ("docs/requirements/system-requirements.toml", "SR-ID"),
@@ -279,18 +285,20 @@ _REGISTRIES = (
 
 
 def _opening(wi, ctx, by_requirements):
-    """The block's first line: what it was derived from, or, with no
-    component reached, that the work item has none."""
-    if not ctx.components:
-        return "{} has no component context.".format(wi)
+    """The block's first line: what it was derived from, saying, with no
+    component reached, that they reach none; or, derived from nothing, that
+    the work item cites no live requirement and no live interface."""
+    if not ctx.components and not ctx.cited:
+        return _CITES_NEITHER.format(wi)
     source = (
         "its requirements"
         if by_requirements
         else "the interfaces its specification cites"
     )
-    return "Component context of {}, derived from {} {}:".format(
+    head = "Component context of {}, derived from {} {}:".format(
         wi, source, ", ".join(ctx.cited)
     )
+    return head if ctx.components else head + " they reach no component."
 
 
 def _interface_lines(i):

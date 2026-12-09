@@ -14415,6 +14415,38 @@ the bundle holds what the agent returned.
 
 **Project-owned files — edit:** none.
 
+### The component-context block opens differently for a work item citing nothing and for one whose citations reach no component [since 856368c20]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** The component-context block (the one the worker
+assignment, single-plan and dual-plan planner's briefs carry and
+`review_brief.py context` writes) no longer opens with "WI-NNNN has no
+component context." whenever no component is reached. A work item whose
+context was derived from nothing, because it cites no requirement and its
+specification cites no interface, or because every identifier it cites
+names no live row, opens with "WI-NNNN cites no live requirement and no
+live interface, so it has no component context." One whose cited
+requirements, or whose cited interfaces, reach no component opens with the
+derived-from line that names them, ending "they reach no component."
+instead of a colon, for example "Component context of WI-NNNN, derived from
+its requirements SR-001: they reach no component." The unplaced and unknown
+lists after the opening line, the components' order and the 12,000-character
+bound are unchanged.
+
+**Forced migrations: none.**
+
+**What to do.** Overwrite the script. A tool or test of yours that matched
+"has no component context." still matches the citing-nothing line, which
+ends with those words; a work item whose citations reach no component now
+opens with the derived-from line instead. A project with no component rows
+sees that line for a work item citing requirements, then every cited
+requirement and every design row below it listed as unplaced, as before.
+
+**Kit-owned files — overwrite:** `scripts/component_context.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
