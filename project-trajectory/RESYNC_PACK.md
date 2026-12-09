@@ -14389,6 +14389,32 @@ interface an external party owns reaches nothing and is not listed).
 
 **Project-owned files — edit:** none (an operator's planner override, as above).
 
+### An audit critique session that returns no answer is refused like a failed session [since af7bd4c8a]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** The audit's judgement halves (the arch part's critique
+session and the hats part's session per batch of needs) refuse a session
+that exits 0 with an empty answer, or one of whitespace alone, as they
+already refused one that exited nonzero, timed out or reported an error:
+the part exits 1, standard error reads `audit: <part> judgement refused:
+the session returned no answer`, the session's output is still written
+beside its brief in the findings bundle, and nothing is filed. Before, such
+a session read as a clean critique that found nothing: the part printed
+that it filed nothing and exited 0. An answer with text and no dispositions
+section is unchanged, a clean judgement that found nothing, exit 0.
+
+**Forced migrations: none.**
+
+**What to do.** Overwrite the script. A wrapper or scheduled job that runs
+the audit and took exit 0 with nothing filed as a clean audit now sees exit
+1 when the session answered nothing; the critique file beside the brief in
+the bundle holds what the agent returned.
+
+**Kit-owned files — overwrite:** `scripts/audit_session.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

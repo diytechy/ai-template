@@ -189,7 +189,8 @@ def spine_digest(root):
 def critique(root, route, prompt, event, timeout=None):
     """One critique session: a `Critique(text, refusal, code)`, the code
     `REFUSED` for a launch refused before it ran, `FAILED` for a failed
-    session or one that changed a registry, else 0.
+    session, one that returned no answer (nothing but whitespace) or one
+    that changed a registry, else 0.
 
     Implements: SR-253, LLR-633
     """
@@ -239,6 +240,8 @@ def critique(root, route, prompt, event, timeout=None):
             ),
             FAILED,
         )
+    if not (outcome.text or "").strip():
+        return Critique(outcome.text, "the session returned no answer", FAILED)
     return Critique(outcome.text, None, 0)
 
 
