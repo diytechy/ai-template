@@ -13,7 +13,7 @@ _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 245, dated 2026-12-08, added by commit eb2e3faeb764._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 246, dated 2026-12-09; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -74,16 +74,6 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 
 > **Rationale.** Realizes SN-024 (a decomposition judged by a competing plan and an independent arbiter rather than its author), with SN-026 (the planner pair prefers distinct families), SN-002 (the selected outcome lands as registry-valid rows, not prose) and SN-006. One row because the dual-plan round is one delivered capability with one observable outcome class (SELECT or PAGE); its state machine, briefs, adapters and isolation rules are the component tier's. Fan-out re-stamp: the round is one delivered capability with one observable outcome class, and its children are the successive phases of that single round — planner pair, briefs, coverage comparison, arbitration, isolation, disposition — none of which an adopter can obtain, refuse, or observe independently of the round, so the child count measures the round's step count rather than a merge of contracts.
 
-
-### LLR LLR-071
-_accepted — re-acceptance owed_
-- **Detail**
-  - before: Builds planner, critic and arbiter briefs only from the system-requirement and interface registries, with strict template slots, loading an operator's override template or, without one, the shipped template. The system-requirement surface gives each real row's id, title and requirement text, and the interface surface gives each real row's id, owner, requestors, consumers, channel and data and no other cell; example rows contribute nothing. Status, log and self-assessment data are excluded by construction; an unknown or unfilled template slot is rejected.
-  - after: Builds the planner, critic and arbiter briefs only from the allowlisted cells of the system-requirement and interface registries and the round's own texts: the goal brief the work item's specification reference names, the plan rubric, the round's coverage report and its failure lines naming a plan, the plans under judgement, the critiques of them and the work item's title. The planner brief alone is also built from the perspective block LLR-168 states and the work item's component context LLR-639 places in it. Nothing else reaches the three briefs: the status surface, the activity log, a self-assessment and every other registry cell are excluded by construction. The system-requirement surface gives each real row's id, title and requirement text, and the interface surface gives each real row's id, owner, requestors, consumers, channel and data and no other cell; example rows contribute nothing. Each brief strictly fills its template's slots, loading an operator's override template or, without one, the shipped template, and an unknown or unfilled template slot is rejected.
-_other trace cell — owes no act_
-- **TestRefs**
-  - before: (see TC-071)
-  - after: (see TC-071); TC-759
 
 ### TC TC-071
 - **Expected**
@@ -161,26 +151,39 @@ _No cell differs from the accepted snapshot; this row owes because its own `Stat
 > **Rationale.** Realizes SN-025 (an agent building toward the vision with no human curating its next work needs the parts its work touches in front of it) and SN-041 (a part changed without understanding or reworking unrelated parts: the brief names which parts are related). Derived, never authored: the rows already hold which interfaces a requirement constrains or is verified at, which component owns each and which files belong to which component, so a work item carries no interface cell and its context cannot drift from the architecture. Bounded, because a brief is read within a session's budget; unplaced and unknown are named rather than dropped, so a gap in the decomposition reads as a gap. The block crosses to a model runner with the rest of the brief and carries only rows, component headers and contract bodies already in the repository, nothing from the status surface, the activity log or a session's notes.
 
 
-### LLR LLR-635, Drafted — never accepted
-- **Detail**
-  - before: From the system requirements a work item cites that name live rows, and every design row below them in the requirement tree, the context reaches each live interface one of those requirements constrains or is observed at, a requirement being observed at an interface when a test case verifying it names that interface, and, through each reached interface a component owns, that component; an interface an external party owns reaches no component. For each component reached it gives the component's name; its ancestors through its parent cells, nearest first, each once, the component itself never among them; each reached interface it owns, in id order, with its channel, its form and where the form was read from, the one file stating its body or its row, as the effective-contract reader answers, and every requirement and design row that constrains the interface or is observed at it, whichever work item cites them; how many of the work item's requirements it holds, a component holding each of them that itself reaches an interface the component owns; and the files whose component header names it. Example rows are not read.
-  - after: The work item's requirements are the system requirements it cites that name live rows and every design row below them in the requirement tree. The context reaches each live interface one of them constrains or is observed at, a row being observed at an interface when a test case verifying it names that interface, and, through each reached interface a component owns, that component; an interface an external party owns reaches no component. For each component reached it gives the component's name; its ancestors through its parent cells, nearest first, each once, never the component; the reached interfaces it owns, in numeric order of their id numbers, each with its channel, its form and where that form was read from, the one file stating its body or its row, each read as LLR-581 states, and every system requirement and design row that constrains the interface or is observed at it, whichever work item cites them; how many of the work item's requirements it holds, a component holding each of them that constrains or is observed at one of its reached interfaces, each counted once and as the row it is, so a design row is never counted for the cited requirement above it; and the files whose component header names it. Example rows are not read.
+### LLR LLR-635 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
+- **LLR-ID**: LLR-635
+- **SR-Refs**: SR-254
+- **Title**: A work item's component context lists each component its requirements reach, with its ancestry, its reached interfaces, their forms and constraining rows, and its files
+- **Detail**: The work item's requirements are the system requirements it cites that name live rows and every design row below them in the requirement tree. The context reaches each live interface one of them constrains or is observed at, a row being observed at an interface when a test case verifying it names that interface, and, through each reached interface a component owns, that component; an interface an external party owns reaches no component. For each component reached it gives the component's name; its ancestors through its parent cells, nearest first, each once, never the component; the reached interfaces it owns, in numeric order of their id numbers, each with its channel, its form and where that form was read from, the one file stating its body or its row, each read as LLR-581 states, and every system requirement and design row that constrains the interface or is observed at it, whichever work item cites them; how many of the work item's requirements it holds, a component holding each of them that constrains or is observed at one of its reached interfaces, each counted once and as the row it is, so a design row is never counted for the cited requirement above it; and the files whose component header names it. Example rows are not read.
+- **Rationale**: Each fact is already held by the rows, the code's component headers and its contract bodies, so the context is derived at each render and cannot drift from them; it is read through the one requirement-tree walk, the one interface-reach derivation and the one form reader the checks use, so the brief and the checks agree. Every row constraining a reached interface is listed, not only the work item's, so the builder sees what else depends on that contract.
+- **TestRefs**: TC-755
+- **Status**: Drafted
+- **Phase**: 6
 
-### LLR LLR-638, Drafted — never accepted
-- **Hat-Refs**
-  - before: PERFORMANCE
-  - after: (empty)
+### LLR LLR-638 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
+- **LLR-ID**: LLR-638
+- **SR-Refs**: SR-254
+- **Title**: The component-context block opens with what it was derived from, orders its components by the requirements they hold and stays within 12,000 characters
+- **Detail**: The block opens with one line naming the work item and the requirements, or the cited interfaces, its context was derived from; when no component is reached it opens instead with one line saying the work item has no component context. The components follow, the one holding the most of the work item's requirements first, a tie going to the one owning more of the reached interfaces and then to the lower component number. Each renders whole while the block, with every later component on one line and the unplaced and unknown lists after them, stays within 12,000 characters; from the first component that would pass that bound, it and every later one render one line each, giving the component's id, its name and its counts of reached interfaces and files. The unplaced and unknown lists follow, ten identifiers to a line. When the block would still pass 12,000 characters, it keeps its lines in order while they fit and ends with one line saying how many lines were left out, that line included in the bound. The bound applies to the block alone: no other part of a brief carrying it is cut.
+- **Rationale**: A brief has a reading budget, so the block is bounded, and the components holding most of the work item's requirements are the ones a builder needs whole first; a summarized component still names itself and its size, so nothing reached is silent. A line of its own for a context that reaches no component keeps an empty context from reading as a lost one.
+- **TestRefs**: TC-758
+- **Status**: Drafted
+- **Phase**: 6
 
-### LLR LLR-639, Drafted — never accepted
-- **Detail**
-  - before: The worker assignment brief carries the block after its registry joins and before its branch diff; the single-plan brief carries it after the inputs its plan must cite; and the dual-plan planner's brief carries it among its inputs when its template declares the block's slot, an operator's template without the slot composing without the block. Each carries the block as rendered. The critic's, the arbiter's, the critique's and the reviewer's briefs carry none. When the rows, the component headers or the contract bodies cannot be read, the block is one line naming what could not be read, and the worker assignment brief and the single-plan brief still render; the dual-plan planner's round, which refuses an unreadable requirement or interface registry before its brief is composed, is not changed.
-  - after: The worker assignment brief carries the block after its registry joins and before its branch diff; the single-plan brief carries it after the inputs its plan must cite; and the dual-plan planner's brief carries it among its inputs when its template declares the block's slot, an operator's template without the slot composing without the block. Each carries the block as rendered. The critic's, the arbiter's, the critique's and the reviewer's briefs carry none. When the requirement, design-row, test-case, interface or component registry, the component headers or the contract bodies cannot be read, the block is one line naming what could not be read, and the worker assignment brief and the single-plan brief each still render, carrying it. The dual-plan planner's brief carries that one line and still composes when the component headers or the contract bodies cannot be read; when any of those five registries cannot be read, the planner's round stops before its brief is composed.
-- **Rationale**
-  - before: The briefs that start a build or a plan are where a builder or planner first needs the parts its work touches; a judge's brief is left without it so the judge reads the work against the specification and the diff, not a derived summary. The block informs and authorizes nothing, so a context that cannot be derived says why in the brief rather than stopping the build, and nothing beyond the rows, headers and bodies reaches the runner through it.
-  - after: The briefs that start a build or a plan are where a builder or planner first needs the parts its work touches; a judge's brief is left without it so the judge reads the work against the specification and the diff, not a derived summary. The block informs and authorizes nothing, so a context that cannot be derived says why in the brief rather than stopping it; the planner's round stopping on an unreadable registry is the round's own, not the block's. No interface row carries a brief's content, so this row constrains none; the rows stating the briefs it places the block in are LLR-061 (the worker assignment brief), LLR-313 (the single-plan, critique and reviewer briefs) and LLR-071 (the dual-plan planner's, critic's and arbiter's briefs).
-- **Hat-Refs**
-  - before: INTEGRITY-RECOVERABILITY;SECURITY
-  - after: INTEGRITY-RECOVERABILITY
+### LLR LLR-639 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
+- **LLR-ID**: LLR-639
+- **SR-Refs**: SR-254
+- **Hat-Refs**: INTEGRITY-RECOVERABILITY
+- **Title**: The build brief, the single-plan brief and the dual-plan planner's brief each carry the work item's component-context block
+- **Detail**: The worker assignment brief carries the block after its registry joins and before its branch diff; the single-plan brief carries it after the inputs its plan must cite; and the dual-plan planner's brief carries it among its inputs when its template declares the block's slot, an operator's template without the slot composing without the block. Each carries the block as rendered. The critic's, the arbiter's, the critique's and the reviewer's briefs carry none. When the requirement, design-row, test-case, interface or component registry, the component headers or the contract bodies cannot be read, the block is one line naming what could not be read, and the worker assignment brief and the single-plan brief each still render, carrying it. The dual-plan planner's brief carries that one line and still composes when the component headers or the contract bodies cannot be read; when any of those five registries cannot be read, the planner's round stops before its brief is composed.
+- **Rationale**: The briefs that start a build or a plan are where a builder or planner first needs the parts its work touches; a judge's brief is left without it so the judge reads the work against the specification and the diff, not a derived summary. The block informs and authorizes nothing, so a context that cannot be derived says why in the brief rather than stopping it; the planner's round stopping on an unreadable registry is the round's own, not the block's. No interface row carries a brief's content, so this row constrains none; the rows stating the briefs it places the block in are LLR-061 (the worker assignment brief), LLR-313 (the single-plan, critique and reviewer briefs) and LLR-071 (the dual-plan planner's, critic's and arbiter's briefs).
+- **TestRefs**: TC-759
+- **Status**: Drafted
+- **Phase**: 6
 
 ### TC TC-755, Drafted — never accepted
 - **Expected**
