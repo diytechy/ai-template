@@ -78,6 +78,12 @@ Opus planner sub-agent; code reviews stay Sol.
   round 1 (Sol in two halves, Hydrogen high): five MINORs, being fixed by
   its builder; then a narrow round 2, the landing after WI-1132's or before
   it (different files), and one combined sitting of 16 rows.
+- **WI-1136** (filed `c812a3e35`, its specref this hand-off): WI-1134's
+  builder found that the dual-plan round, on an unreadable design,
+  test-case or component registry, lets the carrier's refusal escape its
+  directory allocation (no page) and leaves an empty round directory.
+  When it merges, its closed spec keeps `specref = ""` (the queued copy's
+  specref was set on trunk after its branch was cut).
 Check each worktree's `git status` and `ListAgents` before re-launching a
 builder.
 
