@@ -58,3 +58,5 @@ registries the round reads (listed from the code) and the tests run.
   1's record commit, `iterate: passed in 25.0s wall.`, `trace.py --strict`
   and `check_trajectory.py --strict` exit 0, and `474 passed, 1 skipped in
   70.59s (0:01:10)`.
+
+Review round 2, narrow, over `297796d85..a273c9c9f`: Sol APPROVE, Gemini Hydrogen high APPROVE.

@@ -435,3 +435,7 @@ Before commit 4 (records only):
   cancelled, graph acyclic).`
 - The modules importing `plan_runner` or `plan_artifacts`, TC-076's modules
   and the whole-tree modules: `474 passed, 1 skipped in 70.59s (0:01:10)`.
+
+## Review round 2
+
+Review round 2, narrow, over `297796d85..a273c9c9f`: Sol APPROVE, Gemini Hydrogen high APPROVE.

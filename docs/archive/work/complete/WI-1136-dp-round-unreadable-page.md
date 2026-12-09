@@ -140,6 +140,8 @@ C901 ratchet holds (behaviour unchanged); S1 and S3 widened on the branch by
 the coordinator's ruling on review round 1. **RESYNC:** one entry, the two
 scripts to overwrite, widened in round 1 to every registry the round reads.
 
+**Review round 2**, narrow, over `297796d85..a273c9c9f`: Sol APPROVE, Gemini Hydrogen high APPROVE.
+
 ## Context
 
 Found by WI-1134's builder on 2026-12-08 (its build record), confirmed by
