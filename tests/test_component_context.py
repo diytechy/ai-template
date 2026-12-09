@@ -161,6 +161,38 @@ def test_ancestors_run_nearest_first_each_once_through_a_cycle():
     assert _entry(ctx, "CMP-1").ancestors == ["CMP-5"]
 
 
+# One cited requirement, SR-1, constrains IF-1, the first component's, as does
+# its design row LLR-1, which also constrains IF-2, the same component's; LLR-1's
+# child LLR-2 is verified by TC-2, which names IF-2; SR-1's second design row
+# LLR-3 constrains IF-3, the second component's; LLR-9, of another requirement,
+# constrains IF-1 too.
+HOLD_ROWS = _rows(
+    srs=[_sr("SR-1", "IF-1"), _sr("SR-2")],
+    llrs=[
+        _llr("LLR-1", srs="SR-1", constrains="IF-1; IF-2"),
+        _llr("LLR-2", parent="LLR-1"),
+        _llr("LLR-3", srs="SR-1", constrains="IF-3"),
+        _llr("LLR-9", srs="SR-2", constrains="IF-1"),
+    ],
+    tcs=[_tc("TC-2", "LLR-2; IF-2")],
+    ifs=[_if("IF-1", "CMP-1"), _if("IF-2", "CMP-1"), _if("IF-3", "CMP-2")],
+    cmps=[_cmp("CMP-1", "first"), _cmp("CMP-2", "second")],
+)
+
+
+def test_a_component_holds_each_requirement_at_its_interfaces_once_in_its_own_right():
+    """Implements: TC-755"""
+    ctx = cc.component_context(HOLD_ROWS, srs=["SR-1"])
+    first, second = _entry(ctx, "CMP-1"), _entry(ctx, "CMP-2")
+    assert [(i.id, i.rows) for i in first.interfaces] == [
+        ("IF-1", ["LLR-1", "LLR-9", "SR-1"]),
+        ("IF-2", ["LLR-1", "LLR-2"]),
+    ]
+    # SR-1, LLR-1 (once, though it constrains both) and LLR-2, each counted as
+    # the row it is; LLR-9 is another requirement's.
+    assert (first.held, second.held) == (3, 1)
+
+
 # --- TC-756: unplaced and unknown (LLR-636) -----------------------------------
 
 # Four cited requirements and SR-999, which names no row. SR-1's design row
