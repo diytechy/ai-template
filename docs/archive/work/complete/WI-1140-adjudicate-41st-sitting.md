@@ -2,7 +2,7 @@
 id = "WI-1140"
 title = "adjudicate: the forty-first sitting: LLR-631 and TC-751; LLR-633, TC-753, LLR-076 and TC-076 amended"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1137-llr631-session-outcome.md"
+specref = ""
 sr_refs = ["SR-253", "SR-155"]
 needs = ["WI-1137", "WI-1136"]
 buildtier = "medium"
@@ -11,6 +11,37 @@ brief = "combined"
 adjudicates = ["amendment:LLR-633", "amendment:TC-753", "amendment:LLR-076", "amendment:TC-076", "first-acceptance:LLR-631", "first-acceptance:TC-751"]
 priority = 6
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-09. The
+forty-first adjudication sitting (a combined brief, amendment and first
+acceptance) judged WI-1137's and WI-1136's rows on an independent Claude
+Opus session (one fresh session of about 4 minutes, its only tool calls two
+reads of the bundle; a 92K-character bundle composed at `ed8939ac9`).
+Before filing, LLR-631 and TC-751 were flipped with the act's copy and the
+four amended rows re-accepted in a throwaway clone of trunk at
+`a37db7455`: `trace.py --strict` exit 0; discarded. Its verdict
+(`docs/reviews/wi-1140-adjudicate-41st-sitting/001-ADJUDICATE-ed8939a.md`,
+`6f220c6ed`) passed the verdict check and was recorded (`4b314408a`).
+
+**Amendment (VERDICT: MEANING rows=4).** LLR-633, TC-753, LLR-076 and
+TC-076 all MEANING+BLESS, re-accepted `0cf4e02a3`.
+
+**First acceptance (OUTCOME: RETURN rows=2).** LLR-631 accepted and
+flipped `6d583f104` (gated on `trace.py --strict`, exit 0). Returned:
+**TC-751**: no case shows the kit's copy carried ahead of a distinct agent
+copy (every distinct-copy case has the kit's copy absent, so an
+implementation reading the agent folders first passes); its Expected phrase
+"and with it the rubric, the anchors cited by id, the components ranked ...
+and the spine left unchanged" is not a closed condition on the brief's
+text; nothing checks the brief asks for the skill's shared rules; and the
+no-skill refusal's "naming the copies tried" does not pin LLR-631's every
+copy, the kit's and each agent's. LLR-631's text needs no change.
+
+SR-253's chain is accepted but for TC-751.
+
+**Follow-up:** WI-1141 answers TC-751's return, filed in this commit.
 
 ## Context
 
@@ -54,11 +85,11 @@ and the acts `compose_act` derives. One session, never fanned out
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1140-adjudicate-41st-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The acts `compose_act` derives are taken, each gated on
+- [x] The acts `compose_act` derives are taken, each gated on
       `trace.py --strict`; a row an act leaves owed is listed. A refusal of
       any other kind goes to the operator.
-- [ ] Each MEANING amendment left unblessed, and each RETURN, is listed in
+- [x] Each MEANING amendment left unblessed, and each RETURN, is listed in
       the Deliverable with its finding, and its follow-up is filed or named.
