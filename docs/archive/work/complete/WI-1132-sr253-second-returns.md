@@ -198,6 +198,10 @@ round: `tests/test_arch_checks.py` whole, `-n 6`, `31 passed in 2.91s`;
 `run_menu.py iterate`: the four lints `ok` (`check_resync: OK, no shipped path changed`; `check_docs: OK - 3953 doc(s), 3950 intra-repo link(s), 0 broken.`; `trace.py --strict` `Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`; `check_trajectory: clean (1129 work item(s), 1009 done (89%), 37 cancelled, graph acyclic).`), tests `47 passed in 45.89s` (`tests/test_arch_checks.py` and the canary set), `iterate: passed in 46.9s wall.`
 <!-- fig: derived="record section 11 (docs/plans/WI-1132/record.md) carries each figure's command and revision" -->
 
+**Review round 2**, narrow, over `009109ba5..35da6d573` (the round's
+finding and the coordinator's ruling prepended): Sol APPROVE (a test change
+alone, so no prose reviewer).
+
 ## Context
 
 Filed on trunk on 2026-12-08 by the queue drill's coordinator at the close

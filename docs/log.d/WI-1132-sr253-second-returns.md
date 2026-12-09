@@ -47,7 +47,8 @@ breakage runs, the check of the twelve accepted rows and the dry run.
   once); TC-748's text unchanged. Two one-line breakages (CMP-003's body
   omitted; the vacuous bodies placed after the edges) passed the old test and
   fail the new one (`1 failed in 0.47s`, `1 failed in 0.51s`);
-  `tests/test_arch_checks.py` `31 passed in 2.91s`.
+  `tests/test_arch_checks.py` `31 passed in 2.91s`. Round 2, narrow, over
+  the fix (`009109ba5..35da6d573`): Sol APPROVE.
 <!-- fig: derived="the build record's section 11 (docs/plans/WI-1132/record.md) carries each figure's command and revision" -->
 - Deferred open items: none — the spec's Context settled both open values,
   and the findings (an import through the source root's own name read as
