@@ -105,9 +105,10 @@ def _run(root, *args, bundle=None):
 # The stand-in agent: it appends the prompt it reads on standard input to the
 # control directory, adds to, changes or removes a registry file when asked to
 # (`touch-spine` holding `change <path>` or `remove <path>`), and prints the
-# prepared answer, or "no findings".
+# prepared answer, or "no findings"; then it stays silent for the seconds
+# `stall` holds, and exits with the code `exit-code` holds, else 0.
 FAKE_AGENT = r"""
-import pathlib, sys
+import pathlib, sys, time
 ctl = pathlib.Path(sys.argv[sys.argv.index("--control") + 1])
 prompt = sys.stdin.buffer.read().decode("utf-8").replace("\r\n", "\n")
 count = len(list(ctl.glob("prompt-*.txt"))) + 1
@@ -125,6 +126,12 @@ if touch.exists():
 answer = ctl / "answer.md"
 out = answer.read_text(encoding="utf-8") if answer.exists() else "no findings\n"
 sys.stdout.buffer.write(out.encode("utf-8"))
+sys.stdout.buffer.flush()
+stall = ctl / "stall"
+if stall.exists():
+    time.sleep(float(stall.read_text(encoding="utf-8")))
+code = ctl / "exit-code"
+sys.exit(int(code.read_text(encoding="utf-8")) if code.exists() else 0)
 """
 
 
@@ -747,6 +754,95 @@ def test_the_mint_raises_the_watermark_in_its_own_commit(tmp_path):
     assert all(rel in changed for _wi, rel in minted)
 
 
+# --- TC-753: a session that does not complete ------------------------------------
+
+# An error the agent reports: the closing result line its CLI prints.
+ERROR_RESULT = '{"type": "result", "is_error": true, "result": "the model failed"}\n'
+
+
+def _guarded(tmp_path):
+    """A committed repository with an empty open-items registry, one need and
+    a roster, its critiques routed to the stand-in, so either half can run."""
+    root, ctl = _hats_repo(tmp_path, needs=1)
+    _write(root, "docs/requirements/open-items.toml", "")
+    _commit(root, "an open-items registry")
+    return root, ctl
+
+
+def _not_completed(root, ctl, capsys, part, cause, bundle):
+    """Run `part` on the stand-in and assert its one session is refused: exit
+    1, the refusal naming `cause` on standard error, the brief in the bundle
+    and nothing filed. Returns the output written beside the brief."""
+    head = _git(root, "rev-parse", "HEAD")
+    for p in ctl.glob("prompt-*.txt"):
+        p.unlink()
+    capsys.readouterr()
+    assert _run(root, part, bundle=bundle) == 1, cause
+    err = capsys.readouterr().err
+    assert "audit: {} judgement refused: {}".format(part, cause) in err, err
+    stem = "arch" if part == "arch" else "hats-batch-1"
+    (prompt,) = _prompts(ctl)
+    assert (bundle / (stem + "-brief.md")).read_text(encoding="utf-8") == prompt
+    assert _queued(root) == {} and _git(root, "rev-parse", "HEAD") == head
+    items = (root / "docs/requirements/open-items.toml").read_text(encoding="utf-8")
+    assert items == ""
+    return (bundle / (stem + "-critique.md")).read_text(encoding="utf-8")
+
+
+def test_a_session_that_exits_nonzero_is_refused_and_files_nothing(tmp_path, capsys):
+    """Implements: TC-753"""
+    root, ctl = _guarded(tmp_path)
+    _write(ctl, "answer.md", DRAFT_AND_ITEM)
+    _write(ctl, "exit-code", "3")
+    cause = "the session failed (exit 3)"
+    out = _not_completed(root, ctl, capsys, "arch", cause, tmp_path / "bundle")
+    assert out == DRAFT_AND_ITEM
+
+
+def test_a_session_that_times_out_is_refused_and_files_nothing(
+    tmp_path, capsys, monkeypatch
+):
+    """Implements: TC-753"""
+    monkeypatch.setattr(session, "IDLE_TIMEOUT", 5)
+    root, ctl = _guarded(tmp_path)
+    _write(ctl, "answer.md", DRAFT_AND_ITEM)
+    _write(ctl, "stall", "120")
+    cause = "the session failed (exit -1, timed out)"
+    out = _not_completed(root, ctl, capsys, "hats", cause, tmp_path / "bundle")
+    assert out.startswith(DRAFT_AND_ITEM) and "idle-timed out" in out
+
+
+def test_a_session_that_reports_an_error_is_refused_and_files_nothing(tmp_path, capsys):
+    """Implements: TC-753"""
+    root, ctl = _guarded(tmp_path)
+    _write(ctl, "answer.md", DRAFT_AND_ITEM + ERROR_RESULT)
+    cause = "the session failed (exit 0)"
+    out = _not_completed(root, ctl, capsys, "arch", cause, tmp_path / "bundle")
+    assert out == DRAFT_AND_ITEM + ERROR_RESULT
+
+
+def test_a_session_that_returns_no_answer_is_refused_and_files_nothing(
+    tmp_path, capsys
+):
+    """Implements: TC-753"""
+    root, ctl = _guarded(tmp_path)
+    for part in ("arch", "hats"):
+        for answer in ("", " \n\t \n"):
+            _write(ctl, "answer.md", answer)
+            bundle = tmp_path / "bundle-{}-{}".format(part, len(answer))
+            cause = "the session returned no answer"
+            out = _not_completed(root, ctl, capsys, part, cause, bundle)
+            assert out == answer, (part, answer)
+    text = "The components hold together; nothing to file.\n"
+    _write(ctl, "answer.md", text)
+    bundle = tmp_path / "bundle-text"
+    capsys.readouterr()
+    assert _run(root, "arch", bundle=bundle) == 0
+    assert "audit: arch arch filed nothing" in capsys.readouterr().out
+    assert (bundle / "arch-critique.md").read_text(encoding="utf-8") == text
+    assert _queued(root) == {}
+
+
 # --- TC-754: the critique skill ----------------------------------------------------
 
 SKILL = KIT / "skills" / "audit-critique" / "SKILL.md"
@@ -879,3 +975,57 @@ def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(
     assert why is None and _skill_body() in brief
     code, prompts = _hats(root, ctl, "--needs", "SN-001")
     assert code == 0 and len(prompts) == 1 and _skill_body() in prompts[0]
+
+
+# --- TC-751: the order the skill's copies are read in ------------------------------
+
+# The agent skill folders, in the order their copies are read after the kit's.
+AGENT_ORDER = (".claude/skills", ".agents/skills", ".gemini/skills")
+
+
+def _copies(root, folders):
+    """A copy of the skill in each of `folders`, each naming its folder."""
+    for folder in folders:
+        _write(
+            root,
+            folder + "/audit-critique/SKILL.md",
+            SKILL.read_text("utf-8") + "\nThis copy is the one in {}.\n".format(folder),
+        )
+
+
+def _carried(root, bundle):
+    """The folders whose copy the architecture brief carries."""
+    brief, why = session.arch_brief(root, bundle)
+    assert why is None, why
+    return [f for f in AGENT_ORDER if "This copy is the one in {}.".format(f) in brief]
+
+
+def test_with_no_kit_copy_the_first_agent_copy_in_the_fixed_order_is_carried(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-751"""
+    monkeypatch.setattr(session, "KIT_SKILL", tmp_path / "absent" / "SKILL.md")
+    root, bundle = tmp_path / "repo", tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n")
+    _copies(root, AGENT_ORDER)
+    assert _carried(root, bundle) == [".claude/skills"]
+
+
+def test_past_an_absent_or_unreadable_agent_copy_the_next_is_carried(
+    tmp_path, monkeypatch
+):
+    """Implements: TC-751"""
+    monkeypatch.setattr(session, "KIT_SKILL", tmp_path / "absent" / "SKILL.md")
+    root, bundle = tmp_path / "repo", tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n")
+    _copies(root, AGENT_ORDER[1:])
+    assert _carried(root, bundle) == [".agents/skills"]
+    claude = root / AGENT_ORDER[0] / "audit-critique" / "SKILL.md"
+    claude.parent.mkdir(parents=True)
+    claude.write_bytes(b"\xff\xfe not UTF-8 \xff\n")
+    assert _carried(root, bundle) == [".agents/skills"]
+    claude.unlink()
+    claude.mkdir()
+    assert _carried(root, bundle) == [".agents/skills"]
+    (root / AGENT_ORDER[1] / "audit-critique" / "SKILL.md").unlink()
+    assert _carried(root, bundle) == [".gemini/skills"]
