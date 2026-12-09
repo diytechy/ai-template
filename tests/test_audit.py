@@ -369,6 +369,7 @@ def test_the_arch_judgement_launches_one_session_and_files_its_findings(tmp_path
     assert str(bundle / "findings-bundle.md") in prompt
     assert "the architecture map {}".format(bundle / "arch-map.md") in prompt
     assert "docs/rubrics/architecture-decomposition.md" in prompt
+    assert "A1 to A8" in prompt and "B1 to B4" in prompt
     assert "its shared rules and its architecture procedure" in prompt
     assert _skill_body() in prompt
     assert "Rank the components by what a refactor would gain" in prompt
@@ -959,7 +960,7 @@ def test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill(
     brief, why = session.arch_brief(root, bundle)
     assert brief is None and "audit-critique" in why and ".claude/skills" in why
     tried = [session.KIT_SKILL] + [
-        root / d / "audit-critique" / "SKILL.md" for d in session.AGENT_SKILL_DIRS
+        root / d / "audit-critique" / "SKILL.md" for d in AGENT_ORDER
     ]
     for copy in tried:
         assert copy.as_posix() in why, copy
@@ -998,6 +999,22 @@ def _carried(root, bundle):
     brief, why = session.arch_brief(root, bundle)
     assert why is None, why
     return [f for f in AGENT_ORDER if "This copy is the one in {}.".format(f) in brief]
+
+
+def test_with_the_kit_copy_present_no_agent_copy_is_carried(tmp_path, monkeypatch):
+    """Implements: TC-751"""
+    kit = _write(
+        tmp_path,
+        "kit/skills/audit-critique/SKILL.md",
+        SKILL.read_text("utf-8") + "\nThis copy is the kit's.\n",
+    )
+    monkeypatch.setattr(session, "KIT_SKILL", kit)
+    root, bundle = tmp_path / "repo", tmp_path / "bundle"
+    _write(bundle, "findings-bundle.md", "# The bundle\n")
+    _copies(root, AGENT_ORDER)
+    assert _carried(root, bundle) == []
+    brief, _why = session.arch_brief(root, bundle)
+    assert brief.count("This copy is the kit's.") == 1
 
 
 def test_with_no_kit_copy_the_first_agent_copy_in_the_fixed_order_is_carried(
