@@ -3622,7 +3622,7 @@ title = "A requirement of the work item that reaches no component is unplaced, a
 detail = "The context lists as unplaced each design row below the work item's cited requirements that reaches no interface a component owns, and each cited requirement that reaches no such interface itself and has no design row below it that does. It lists as unknown, each once in the order met, each identifier it follows that names no live row: a requirement the work item cites, an interface named by the constrains cell of a cited requirement or of a design row below one, a component named as a reached interface's owner and a component named in a reached component's parent cell. An unknown identifier is followed no further, so an interface whose owner is unknown reaches no component."
 rationale = "A requirement with no placement interface is a legal decomposition and a gap worth seeing, and a dangling identifier is a defect worth seeing, so the context names both instead of dropping them; the two are kept apart because one is a row not yet placed and the other a link to nothing."
 test_refs = "TC-756"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-637]
@@ -3631,7 +3631,7 @@ title = "A work item citing no requirement takes its context from the interfaces
 detail = "When a work item cites no system requirement, its context is derived from each interface identifier written as a whole word in its specification's context section or its done-when section, in order of first appearance and each once: an identifier naming a live interface row reaches that interface, its owner, its form and the rows constraining it as a requirement's reached interface does, and one naming no live row is unknown. An identifier anywhere else in the specification is not read, and when the work item cites any system requirement no identifier in its specification is read."
 rationale = "A work item with no requirement still acts on named interfaces, and its context and done-when sections are where its specification says what it acts on and what done means; reading only those keeps a passing mention in a history note or a scope answer out of the context. A work item that cites requirements is placed through them, so its prose is not a second source."
 test_refs = "TC-757"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 
 [design.LLR-638]
@@ -3660,6 +3660,6 @@ title = "The attended launcher's context command writes a work item's component-
 detail = "The attended launcher's brief tool has a context command taking a work item and an output file. It finds the work item's specification across the repository's work folders as the review and plan renders do, derives the block from it as the briefs do, writes the block to the output file and exits 0; with no specification of the work item in the tree it refuses with exit 2, naming the work item, and writes nothing."
 rationale = "An attended builder starts from a hand-written prompt, not a rendered template, so the kit gives the coordinator and the builder one command that writes the same block the briefs carry, rather than a second derivation or a copy pasted by hand."
 test_refs = "TC-760"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 constrains = ["IF-288"]

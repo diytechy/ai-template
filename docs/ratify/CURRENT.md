@@ -6,14 +6,14 @@ _Baseline: `docs/archive/last_accepted` — each registry's copy, named by the c
 
 _Baseline: `docs/requirements/stakeholder-needs.toml` copied 2026-12-01 (55fd66247)._
 _Baseline: `docs/requirements/system-requirements.toml` copied 2026-12-07 (32179a9ca)._
-_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-07 (4ffc4da31)._
+_Baseline: `docs/requirements/low-level-requirements.toml` copied 2026-12-08 (dc494362c)._
 _Baseline: `docs/test/test-cases.toml` copied 2026-12-08 (3463e46ad)._
 _Baseline: `docs/requirements/interfaces.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 240, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 241, dated 2026-12-08; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -39,7 +39,8 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Prose steers the sessions this loop launches and had been reviewable only by reading Python source, which makes the process trusted rather than inspectable. The audit trail is the part that makes the move useful rather than cosmetic: without a per-session digest, "which instruction did this session see" stays an inference. (The argv-vs-shell-string transport decision is design, and lives one tier down in LLR-163.) C-SEC-5 requires that content composed for dispatch to an external model runner carry a DECLARED inclusion rule rather than an implicit one — a prompt assembled inside source is an unreviewed egress path no write-side gate covers, and shipping it as a reviewable file with a digest is what makes that rule readable.
 
 
-### TC TC-759 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-759 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-759
 - **Verifies**: LLR-639;LLR-313;LLR-071
 - **Level**: Integration
@@ -58,7 +59,8 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** Realizes SN-026 (cross-family second opinions — every prior carrier of this contract demoted as routing machinery, so the sn_refs join forced the mint; SR-155 cites SN-026 too, for the planner pair, but only this row states the second opinion itself), SN-024 (an author cannot judge its own output) and SN-006. One row because routing, scheduling, scoring and escalation are one delivered contract — that the second opinion happens, independently, or its absence is documented — whose mechanics are the component details below it. The row also carries SN-026's DECLARATION and CONSENT half — the delivered agent registry's pair-rows and the declared consent surface that turns managed selection on when it is present and holds at least one entry. That half had ZERO textual occurrence anywhere in the SR layer while `orphans=0` still held, because an orphan count proves a need has a citing row and never that the row carries the whole need. Managed selection is opt-in by consent rather than by configuration alone: a repository that declares families without dropping the surface has declared a capability, not turned one on, and the row now says so where a check can read it. fan-out re-stamp: the single plan's independent critique is one obligation carried by its briefs and filing and by its gate; the routing children remain separate.
 
 
-### TC TC-759 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-759 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-759
 - **Verifies**: LLR-639;LLR-313;LLR-071
 - **Level**: Integration
@@ -87,7 +89,8 @@ _other trace cell — owes no act_
   - before: (see TC-071)
   - after: (see TC-071); TC-759
 
-### TC TC-759 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-759 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-759
 - **Verifies**: LLR-639;LLR-313;LLR-071
 - **Level**: Integration
@@ -106,7 +109,8 @@ _other trace cell — owes no act_
 > **Rationale.** A DERIVED requirement, and labelled so. SN-024 requires an independent critical eye and assigns the attended reviewer to the operator, but does not require that verdict to survive as review history. The integrity-and-recoverability lens listens for a durable artifact updated without an all-or-nothing guarantee: accepting an unbound or malformed verdict can associate the wrong judgement with a lane, while dropping a recorded verdict leaves the next reader with no record of the independent review. A validated record-or-refusal boundary was chosen over treating submitted text as history because the latter cannot distinguish a verdict for the reviewed commit from unrelated text. Fed back to the need: SN-024's acceptance could name a durable attended-review record; until it does, this row is derived and says so.
 
 
-### TC TC-759 — ADDED since the snapshot, Drafted — never accepted
+### TC TC-759 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-759
 - **Verifies**: LLR-639;LLR-313;LLR-071
 - **Level**: Integration
@@ -124,9 +128,9 @@ _other trace cell — owes no act_
 
 > **Rationale.** Realizes SN-040 (a repeatable account of why the system was divided into its components, argued from its declared inputs and outputs instead of an unrecorded judgement), SN-041 (a part changed without reworking unrelated parts, which an under-decomposed component prevents) and SN-036 (each need examined from every relevant perspective, put again when the perspectives change after the need was decomposed). The mechanical reports are evidence, not verdicts: a value-domain heuristic over prose and a dependency matrix built from an import graph that misses file and process hand-offs are noisy, so they advise and name what they could not see instead of gating. The judgement is an independent session's so the author of the architecture does not judge it; it is drawn only from the routes the operator enabled so no model runs without consent; and it files through intake and writes nothing to the requirement, architecture, open-items and test-case registries, and the authored runtime flows, so an advisory audit cannot bypass acceptance. It records the security perspective because those two guards hold an authority none of its needs asks for: the operator's consent over which model runs, and a critic unable to edit what it judges. Fan-out re-stamp: the audit and its checks are one delivered capability whose eight design rows are its independently observable decisions, the two advisory checks, the closed part set, the architecture part's instruments and its judgement, the perspectives p… [134 more chars — read the registry row]
 
-_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
 
-### SR SR-253 (current)
+### SR SR-253 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **SR-ID**: SR-253
 - **Title**: The architecture's value domains and component dependencies are reported as advice, and an on-demand audit critiques the architecture and its perspectives independently
 - **SN-Refs**: SN-040;SN-041;SN-036
@@ -142,7 +146,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Form**: interface
 - **Coincident**: The needs ask for a repeatable account of the components' division, parts that change alone and every relevant perspective put to each need; the advisory reports and the independent audit that files what it finds are that outcome, and whether a reported candidate is cut stays a reviewer's call.
 
-### LLR LLR-627 (current)
+### LLR LLR-627 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-627
 - **SR-Refs**: SR-253
 - **Title**: The value-domain check reports three classes over interface forms and design-row dimensions, warn-only
@@ -153,7 +158,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-333
 
-### LLR LLR-628 (current)
+### LLR LLR-628 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-628
 - **SR-Refs**: SR-253
 - **Title**: The per-component dependency matrix suggests under-decomposed components and names the endpoints it cannot place
@@ -164,7 +170,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-333
 
-### LLR LLR-629 (current)
+### LLR LLR-629 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-629
 - **SR-Refs**: SR-253
 - **Title**: The audit runs its three parts in order with no part name, one named part alone, and refuses any other
@@ -175,7 +182,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-336
 
-### LLR LLR-630 (current)
+### LLR LLR-630 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-630
 - **SR-Refs**: SR-253
 - **Title**: The audit's arch part runs its mechanical instruments and the declared tools into one findings bundle
@@ -186,7 +194,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-336;IF-022
 
-### LLR LLR-631 (current)
+### LLR LLR-631 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-631
 - **SR-Refs**: SR-253
 - **Title**: The audit's arch part judges the architecture in one independent session against the decomposition rubric
@@ -197,7 +206,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-334
 
-### LLR LLR-632 (current)
+### LLR LLR-632 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-632
 - **SR-Refs**: SR-253
 - **Title**: The audit's hats part puts each scoped need's applicable perspectives to its requirements, a batch of needs per session
@@ -208,7 +218,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-334;IF-336
 
-### LLR LLR-633 (current)
+### LLR LLR-633 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-633
 - **SR-Refs**: SR-253
 - **Hat-Refs**: INTEGRITY-RECOVERABILITY
@@ -220,7 +231,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Constrains**: IF-334;IF-335
 
-### LLR LLR-634 (current)
+### LLR LLR-634 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-634
 - **SR-Refs**: SR-253
 - **Title**: One audit-critique skill states both judgement procedures, citing the decomposition rubric without restating it
@@ -230,7 +242,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 
-### TC TC-747 (current)
+### TC TC-747 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-747
 - **Verifies**: SR-253;LLR-627
 - **Level**: Unit
@@ -242,7 +255,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_arch_checks.py::test_a_catch_all_with_a_declared_behaviour_is_not_reported; tests/test_arch_checks.py::test_a_duplicate_label_in_a_dimensions_set_is_reported; tests/test_arch_checks.py::test_a_duplicate_label_is_reported_in_each_enumeration_shape; tests/test_arch_checks.py::test_a_form_is_read_from_its_contract_home_not_the_stale_cell; tests/test_arch_checks.py::test_a_shape_outside_the_three_classes_is_not_judged; tests/test_arch_checks.py::test_each_catch_all_label_with_no_declared_behaviour_is_reported; tests/test_arch_checks.py::test_interfaces_with_no_form_are_a_notice; tests/test_arch_checks.py::test_nothing_to_suggest_renders_nothing; tests/test_arch_checks.py::test_the_dashboard_carries_the_section_on_its_architecture_tab; tests/test_arch_checks.py::test_the_interfaces_check_opt_out_leaves_the_dimensions_half; tests/test_arch_checks.py::test_the_suggestion_section_shows_both_checks_as_advice; tests/test_arch_checks.py::test_the_traceability_check_prints_the_advisories_and_still_passes; tests/test_arch_checks.py::test_two_booleans_are_a_cluster_and_one_is_not; tests/test_arch_checks.py::test_two_whether_predicates_in_one_clause_are_a_cluster; tests/test_arch_checks.py::test_zero_dimensions_input_is_a_notice_and_the_forms_are_still_judged
 
-### TC TC-748 (current)
+### TC TC-748 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-748
 - **Verifies**: SR-253;LLR-628
 - **Level**: Unit
@@ -254,7 +268,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_arch_checks.py::test_a_component_matrix_holds_its_internal_imports; tests/test_arch_checks.py::test_a_coupling_of_one_fifth_is_the_boundary; tests/test_arch_checks.py::test_a_cross_component_cycle_is_reported; tests/test_arch_checks.py::test_a_hub_at_the_threshold_is_excluded_and_its_clusters_separate; tests/test_arch_checks.py::test_a_module_one_degree_below_the_threshold_is_kept; tests/test_arch_checks.py::test_a_one_module_component_is_vacuous; tests/test_arch_checks.py::test_an_oversized_coupled_core_is_a_candidate_and_ten_modules_are_not; tests/test_arch_checks.py::test_candidates_rank_first_by_coupling_times_size; tests/test_arch_checks.py::test_every_missing_endpoint_is_named; tests/test_arch_checks.py::test_interface_file_and_requestor_edges_join_the_component_matrix; tests/test_arch_checks.py::test_nothing_to_suggest_renders_nothing; tests/test_arch_checks.py::test_the_dashboard_carries_the_section_on_its_architecture_tab; tests/test_arch_checks.py::test_the_hub_threshold_is_three_or_a_fifth_rounded_up; tests/test_arch_checks.py::test_the_matrices_never_change_the_strict_checks; tests/test_arch_checks.py::test_the_suggestion_section_shows_both_checks_as_advice; tests/test_arch_checks.py::test_a_vacuous_owner_still_names_its_unplaced_endpoints
 
-### TC TC-749 (current)
+### TC TC-749 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-749
 - **Verifies**: SR-253;LLR-629
 - **Level**: Integration
@@ -266,7 +281,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_any_other_argument_is_refused_naming_the_set; tests/test_audit.py::test_no_part_runs_every_part_in_order; tests/test_audit.py::test_one_part_name_runs_that_part_alone; tests/test_audit.py::test_the_run_menu_forwards_a_part_to_the_audit; tests/test_audit.py::test_the_template_and_this_repository_declare_the_audit; tests/test_audit.py::test_ruled_cover_launches_no_session_with_its_judgement_halves_on
 
-### TC TC-750 (current)
+### TC TC-750 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-750
 - **Verifies**: SR-253;LLR-630
 - **Level**: Integration
@@ -278,7 +294,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_the_arch_mechanical_half_bundles_every_instrument_and_tool; tests/test_audit.py::test_with_no_declared_tool_the_built_in_instruments_run_alone; tests/test_audit.py::test_a_tool_whose_probe_fails_is_not_installed_with_its_reason
 
-### TC TC-751 (current)
+### TC TC-751 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-751
 - **Verifies**: SR-253;LLR-631
 - **Level**: Integration
@@ -290,7 +307,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_the_arch_judgement_launches_one_session_and_files_its_findings; tests/test_audit.py::test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill; tests/test_audit.py::test_each_brief_carries_the_skill_verbatim_and_no_second_copy; tests/test_audit.py::test_a_bundle_past_twenty_thousand_characters_is_cut_and_named_whole
 
-### TC TC-752 (current)
+### TC TC-752 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-752
 - **Verifies**: SR-253;LLR-632
 - **Level**: Integration
@@ -302,7 +320,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_roster_is_refused; tests/test_audit.py::test_an_unknown_need_or_a_batch_below_one_is_refused_before_any_session; tests/test_audit.py::test_no_roster_or_no_live_need_launches_nothing; tests/test_audit.py::test_the_hats_judgement_batches_the_scoped_needs; tests/test_audit.py::test_the_hats_mechanical_half_writes_the_worksheet; tests/test_audit.py::test_the_hats_scope_is_one_need_or_a_set; tests/test_audit.py::test_a_brief_reads_an_agent_copy_and_refuses_with_no_skill; tests/test_audit.py::test_each_brief_carries_the_skill_verbatim_and_no_second_copy
 
-### TC TC-753 (current)
+### TC TC-753 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-753
 - **Verifies**: SR-253;LLR-633
 - **Level**: Integration
@@ -314,7 +333,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_audit.py::test_a_batch_of_one_and_a_named_route; tests/test_audit.py::test_a_malformed_block_files_nothing; tests/test_audit.py::test_a_malformed_or_unreadable_enable_list_refuses; tests/test_audit.py::test_a_session_that_changes_the_spine_is_refused_and_files_nothing; tests/test_audit.py::test_an_absent_or_empty_pool_refuses_with_no_session; tests/test_audit.py::test_an_unknown_or_ineligible_route_refuses; tests/test_audit.py::test_the_mint_raises_the_watermark_in_its_own_commit; tests/test_audit.py::test_valid_findings_mint_work_items_and_an_open_item; tests/test_audit.py::test_a_session_that_changes_an_architecture_registry_is_refused
 
-### TC TC-754 (current)
+### TC TC-754 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-754
 - **Verifies**: SR-253;LLR-634
 - **Level**: Unit
@@ -332,26 +352,9 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 
 > **Rationale.** Realizes SN-025 (an agent building toward the vision with no human curating its next work needs the parts its work touches in front of it) and SN-041 (a part changed without understanding or reworking unrelated parts: the brief names which parts are related). Derived, never authored: the rows already hold which interfaces a requirement constrains or is verified at, which component owns each and which files belong to which component, so a work item carries no interface cell and its context cannot drift from the architecture. Bounded, because a brief is read within a session's budget; unplaced and unknown are named rather than dropped, so a gap in the decomposition reads as a gap. The block crosses to a model runner with the rest of the brief and carries only rows, component headers and contract bodies already in the repository, nothing from the status surface, the activity log or a session's notes.
 
-_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
 
-### SR SR-254 (current)
-- **SR-ID**: SR-254
-- **Title**: Each brief that starts a build or a plan carries its work item's component context, derived from the rows
-- **SN-Refs**: SN-025;SN-041
-- **Boundary-Refs**: B-10
-- **Hat-Refs**: SECURITY;PERFORMANCE;MAINTAINER
-- **Requirement**: The delivered loop content shall render the component context of a work item, derived from the requirement and architecture rows and the code's component headers and contract bodies, in each brief that starts the build or the plan of that work item and on an attended launcher's request: for the requirements the work item cites, or, when it cites none, for the interfaces its specification cites, each component they reach with the interfaces and files that tie it to the work, each requirement reaching no component named as unplaced and each cited identifier naming no row named as unknown, within a declared size bound.
-- **Rationale**: Realizes SN-025 (an agent building toward the vision with no human curating its next work needs the parts its work touches in front of it) and SN-041 (a part changed without understanding or reworking unrelated parts: the brief names which parts are related). Derived, never authored: the rows already hold which interfaces a requirement constrains or is verified at, which component owns each and which files belong to which component, so a work item carries no interface cell and its context cannot drift from the architecture. Bounded, because a brief is read within a session's budget; unplaced and unknown are named rather than dropped, so a gap in the decomposition reads as a gap. The block crosses to a model runner with the rest of the brief and carries only rows, component headers and contract bodies already in the repository, nothing from the status surface, the activity log or a session's notes.
-- **AcceptanceCriteria**: A work item's context names each component its cited requirements and the design rows below them reach through the interfaces they constrain or are observed at, with the component's ancestry, each reached interface's form and the rows constraining it, and the component's files; a requirement reaching no component is listed as unplaced, and an identifier naming no row as unknown. A work item citing no requirement takes the interfaces its specification cites in its context and done-when sections in its context, and one citing neither has a context that says so in one line. The block is at most 12,000 characters, each component past the bound summarized on one line. The worker assignment brief, the single-plan brief and the dual-plan planner's brief carry it, and the attended launcher writes it on request; a context that cannot be derived is one line naming why, and that alone stops no brief from rendering.
-- **Priority**: S
-- **VerificationMethod**: Test
-- **Status**: Drafted
-- **Phase**: 6
-- **Form**: interface
-- **Coincident**: The needs ask for an agent that builds toward the vision from tracked state and for a part changed without reworking unrelated ones; a build or plan brief that puts in front of the builder the components, interfaces and files its work item reaches is that outcome, and what the builder makes of it stays its own work.
-- **Aspect**: process
-
-### LLR LLR-635 (current)
+### LLR LLR-635 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-635
 - **SR-Refs**: SR-254
 - **Title**: A work item's component context lists each component its requirements reach, with its ancestry, its reached interfaces, their forms and constraining rows, and its files
@@ -361,27 +364,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 
-### LLR LLR-636 (current)
-- **LLR-ID**: LLR-636
-- **SR-Refs**: SR-254
-- **Title**: A requirement of the work item that reaches no component is unplaced, and an identifier the context follows that names no live row is unknown
-- **Detail**: The context lists as unplaced each design row below the work item's cited requirements that reaches no interface a component owns, and each cited requirement that reaches no such interface itself and has no design row below it that does. It lists as unknown, each once in the order met, each identifier it follows that names no live row: a requirement the work item cites, an interface named by the constrains cell of a cited requirement or of a design row below one, a component named as a reached interface's owner and a component named in a reached component's parent cell. An unknown identifier is followed no further, so an interface whose owner is unknown reaches no component.
-- **Rationale**: A requirement with no placement interface is a legal decomposition and a gap worth seeing, and a dangling identifier is a defect worth seeing, so the context names both instead of dropping them; the two are kept apart because one is a row not yet placed and the other a link to nothing.
-- **TestRefs**: TC-756
-- **Status**: Drafted
-- **Phase**: 6
-
-### LLR LLR-637 (current)
-- **LLR-ID**: LLR-637
-- **SR-Refs**: SR-254
-- **Title**: A work item citing no requirement takes its context from the interfaces its specification's context and done-when sections cite
-- **Detail**: When a work item cites no system requirement, its context is derived from each interface identifier written as a whole word in its specification's context section or its done-when section, in order of first appearance and each once: an identifier naming a live interface row reaches that interface, its owner, its form and the rows constraining it as a requirement's reached interface does, and one naming no live row is unknown. An identifier anywhere else in the specification is not read, and when the work item cites any system requirement no identifier in its specification is read.
-- **Rationale**: A work item with no requirement still acts on named interfaces, and its context and done-when sections are where its specification says what it acts on and what done means; reading only those keeps a passing mention in a history note or a scope answer out of the context. A work item that cites requirements is placed through them, so its prose is not a second source.
-- **TestRefs**: TC-757
-- **Status**: Drafted
-- **Phase**: 6
-
-### LLR LLR-638 (current)
+### LLR LLR-638 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-638
 - **SR-Refs**: SR-254
 - **Hat-Refs**: PERFORMANCE
@@ -392,7 +376,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 
-### LLR LLR-639 (current)
+### LLR LLR-639 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **LLR-ID**: LLR-639
 - **SR-Refs**: SR-254
 - **Hat-Refs**: INTEGRITY-RECOVERABILITY;SECURITY
@@ -403,18 +388,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 
-### LLR LLR-640 (current)
-- **LLR-ID**: LLR-640
-- **SR-Refs**: SR-254
-- **Title**: The attended launcher's context command writes a work item's component-context block to a named file
-- **Detail**: The attended launcher's brief tool has a context command taking a work item and an output file. It finds the work item's specification across the repository's work folders as the review and plan renders do, derives the block from it as the briefs do, writes the block to the output file and exits 0; with no specification of the work item in the tree it refuses with exit 2, naming the work item, and writes nothing.
-- **Rationale**: An attended builder starts from a hand-written prompt, not a rendered template, so the kit gives the coordinator and the builder one command that writes the same block the briefs carry, rather than a second derivation or a copy pasted by hand.
-- **TestRefs**: TC-760
-- **Status**: Drafted
-- **Phase**: 6
-- **Constrains**: IF-288
-
-### TC TC-755 (current)
+### TC TC-755 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-755
 - **Verifies**: SR-254;LLR-635
 - **Level**: Unit
@@ -426,31 +401,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_component_context.py::test_an_external_owner_reaches_no_component; tests/test_component_context.py::test_ancestors_run_nearest_first_each_once_through_a_cycle; tests/test_component_context.py::test_the_requirements_reach_their_components_interfaces_rows_and_files; tests/test_component_context.py::test_each_form_is_read_through_the_effective_contract_reader
 
-### TC TC-756 (current)
-- **TC-ID**: TC-756
-- **Verifies**: SR-254;LLR-636
-- **Level**: Unit
-- **Method**: Derive the context of a work item citing four requirements and one identifier naming no requirement row: the first requirement's design row reaches a component and a second design row below it constrains nothing; the second requirement has no design row and constrains nothing; the third's only design row constrains an interface an external party owns; the fourth itself constrains an interface a component owns. The first requirement's design row and the fourth requirement each also name, in their constrains cells, the same interface with no row; one reached interface's owner names a component with no row; and one reached component's parent cell names a component with no row. Then derive the context of a second work item citing two requirements, the first itself and the second through its one design row constraining only an interface whose owner names a component with no row.
-- **Tier**: Smoke
-- **Expected**: Unplaced: the design row that constrains nothing, the second requirement, the third requirement and its design row; the first and fourth requirements are not unplaced. Unknown, each once in the order met: the cited identifier, the interface with no row (named twice, listed once), the owner with no row and the parent with no row; the interface whose owner is unknown reaches no component, and nothing is followed past an unknown identifier. In the second work item both requirements and the second's design row are unplaced, and the owner is unknown.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_component_context.py::test_dangling_identifiers_are_unknown_and_followed_no_further; tests/test_component_context.py::test_unreached_requirements_are_unplaced; tests/test_component_context.py::test_a_requirement_reaching_only_an_unknown_owner_is_unplaced
-
-### TC TC-757 (current)
-- **TC-ID**: TC-757
-- **Verifies**: SR-254;LLR-637
-- **Level**: Unit
-- **Method**: Derive the context of a work item citing no requirement whose specification cites one interface twice in its context section, a second in its done-when section, an identifier naming no interface row in its done-when section, a third interface in its scope answers, a fourth in its title and a fifth joined to a longer word; then of the same specification with one requirement cited that reaches none of those interfaces.
-- **Tier**: Smoke
-- **Expected**: With no requirement cited, the first and second interfaces are reached, in that order and once each, with their owners, forms and constraining rows; the identifier naming no row is unknown; the third, fourth and fifth are not read. With the requirement cited, no identifier of the specification is read and none of them is unknown.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_component_context.py::test_with_no_requirements_the_context_and_done_when_tokens_are_read; tests/test_component_context.py::test_with_requirements_no_spec_token_is_read
-
-### TC TC-758 (current)
+### TC TC-758 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-758
 - **Verifies**: SR-254;LLR-638
 - **Level**: Unit
@@ -462,7 +414,8 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Phase**: 6
 - **Evidence**: tests/test_component_context.py::test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line; tests/test_component_context.py::test_components_order_by_held_then_interfaces_then_number; tests/test_component_context.py::test_no_component_reached_says_so_in_one_line; tests/test_component_context.py::test_past_the_bound_every_later_component_is_one_line; tests/test_component_context.py::test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over; tests/test_component_context.py::test_the_rest_of_the_brief_is_never_cut; tests/test_component_context.py::test_the_opening_line_names_what_the_context_was_derived_from
 
-### TC TC-759 (current)
+### TC TC-759 — Drafted, never accepted
+_No cell differs from the accepted snapshot; this row owes because its own `Status` has never been `Accepted`._
 - **TC-ID**: TC-759
 - **Verifies**: LLR-639;LLR-313;LLR-071
 - **Level**: Integration
@@ -473,17 +426,5 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_component_context.py::test_an_unreadable_registry_renders_one_line_and_the_brief; tests/test_component_context.py::test_no_judge_brief_declares_the_slot; tests/test_component_context.py::test_the_planner_brief_carries_the_block_and_an_older_override_composes; tests/test_component_context.py::test_the_single_plan_brief_carries_the_block_after_its_inputs; tests/test_component_context.py::test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff; tests/test_component_context.py::test_a_failing_contract_reader_renders_one_line_and_the_briefs; tests/test_component_context.py::test_a_failing_header_census_renders_one_line_and_the_briefs
-
-### TC TC-760 (current)
-- **TC-ID**: TC-760
-- **Verifies**: SR-254;LLR-640
-- **Level**: Integration
-- **Method**: Run the attended launcher's context command for a work item whose specification is in the tree, then for an identifier with no specification.
-- **Tier**: Smoke
-- **Expected**: The first exits 0 and writes to the named file the block the single-plan brief carries for that work item; the second exits 2, names the work item, and writes no file.
-- **Automated**: Yes
-- **Status**: Drafted
-- **Phase**: 6
-- **Evidence**: tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0
 
 </details>

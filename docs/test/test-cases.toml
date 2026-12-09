@@ -5403,7 +5403,7 @@ method = "Derive the context of a work item citing four requirements and one ide
 tier = "Smoke"
 expected = "Unplaced: the design row that constrains nothing, the second requirement, the third requirement and its design row; the first and fourth requirements are not unplaced. Unknown, each once in the order met: the cited identifier, the interface with no row (named twice, listed once), the owner with no row and the parent with no row; the interface whose owner is unknown reaches no component, and nothing is followed past an unknown identifier. In the second work item both requirements and the second's design row are unplaced, and the owner is unknown."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_dangling_identifiers_are_unknown_and_followed_no_further; tests/test_component_context.py::test_unreached_requirements_are_unplaced; tests/test_component_context.py::test_a_requirement_reaching_only_an_unknown_owner_is_unplaced"
 
@@ -5414,7 +5414,7 @@ method = "Derive the context of a work item citing no requirement whose specific
 tier = "Smoke"
 expected = "With no requirement cited, the first and second interfaces are reached, in that order and once each, with their owners, forms and constraining rows; the identifier naming no row is unknown; the third, fourth and fifth are not read. With the requirement cited, no identifier of the specification is read and none of them is unknown."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_with_no_requirements_the_context_and_done_when_tokens_are_read; tests/test_component_context.py::test_with_requirements_no_spec_token_is_read"
 
@@ -5447,6 +5447,6 @@ method = "Run the attended launcher's context command for a work item whose spec
 tier = "Smoke"
 expected = "The first exits 0 and writes to the named file the block the single-plan brief carries for that work item; the second exits 2, names the work item, and writes no file."
 automated = "Yes"
-status = "Drafted"
+status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"
