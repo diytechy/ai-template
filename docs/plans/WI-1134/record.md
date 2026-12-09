@@ -5,9 +5,10 @@
 - **Specref:** the thirty-eighth sitting's verdict,
   `docs/reviews/wi-1133-adjudicate-38th-sitting/001-ADJUDICATE-3118848.md`.
 - **Ids:** none minted (S5).
-- **State:** STOPPED after commit 1, on two findings the brief says to stop
-  and report (below, "Stopped"). LLR-071, TC-071, LLR-639's Detail and
-  Rationale, TC-759, the dry run and the close-out wait on the coordinator.
+- **State:** commit 1 built the settled rows; the build then stopped on two
+  findings (below, "Stopped"). The coordinator ruled both on 2026-12-08
+  ("The coordinator's rulings"); commit 2 built LLR-071, TC-071, LLR-639 and
+  TC-759 under them, and the close-out followed the final dry run.
 
 ## Commit 1: LLR-635, TC-755, LLR-638's and LLR-639's hats
 
@@ -234,3 +235,297 @@ on the code at `122a91fe4` (the cases kept in `D:/rt1134/tc759_tests.py`):
 
 A test the code cannot pass is a finding (item 9): LLR-639's planner clause
 and TC-759's design-row and component-row arms are not written.
+
+## The coordinator's rulings (2026-12-08)
+
+The coordinator's, recorded here as given, and built under on this branch:
+
+- **Finding 1 (LLR-071's allowlist): the builder's option, adopted.** LLR-071
+  names the whole allowlist as the code has it: the planner, critic and
+  arbiter briefs are built only from the allowlisted system-requirement and
+  interface cells and the round's own texts (the goal brief, the rubric, the
+  coverage report, the plans under judgement, the work item's title where it
+  is carried, named as the code has them in contract terms); the planner
+  brief alone also from the perspective block (LLR-168) and the work item's
+  component context (LLR-639); any other source (status, log,
+  self-assessment, any other registry cell) fails the row. Title and Detail
+  describe the same allowlist. TC-071's Method and Expected follow, the
+  sentinel case kept. A MEANING amendment of an accepted row: text only, its
+  status stays `Accepted`. Check that LLR-071 and LLR-168 agree.
+- **Finding 2 (the planner round on an unreadable design, test-case or
+  component registry): a code defect, which the coordinator files as its own
+  work item on trunk** (the round to page cleanly before allocating its
+  directory). No code changes here, and the defect is not stated as an
+  obligation. LLR-639 states only what holds: the worker assignment and
+  single-plan briefs carry the one line for any of the five registries (and
+  the headers and bodies) and still render; the planner's brief carries it
+  and still composes when the headers or bodies cannot be read; when any
+  registry the round reads cannot be read, the planner's round stops before
+  its brief is composed (how it stops is the round's own rows' to state).
+  TC-759 drives the planner's brief under unreadable headers and bodies and
+  the round under each unreadable registry, asserting only that no planner
+  brief is composed; the LLR-313 and LLR-071 arms are kept; LLR-639's
+  constrains cell stays empty and its Rationale names LLR-061, LLR-313 and
+  LLR-071.
+
+## Commit 2: LLR-071, TC-071, LLR-639 and TC-759
+
+### LLR-071 (Accepted; MEANING amendment, text only)
+
+What the code has, read at `122a91fe4`: the planner brief fills the goal
+brief, the requirement surface, the interface excerpt, its own plan and the
+critique of it (on a revision) or the coverage failure lines naming its plan
+(on a repair), the perspective block and the component context; the critic
+brief the goal brief, the two surfaces, the rubric, the coverage report and
+the plan under judgement; the arbiter brief the work item's title (its id
+when it has none), the goal brief, the rubric, the coverage report and both
+plans.
+
+- **title:** unchanged, "Allowlist-only dual-plan briefs": the Detail now
+  states the allowlist it names.
+- **detail, before:** "Builds planner, critic and arbiter briefs from the
+  system-requirement and interface registries, and the planner brief also
+  from the work item's component context, with strict template slots,
+  loading an operator's override template or, without one, the shipped
+  template. The system-requirement surface gives each real row's id, title
+  and requirement text, and the interface surface gives each real row's id,
+  owner, requestors, consumers, channel and data and no other cell; example
+  rows contribute nothing. Status, log and self-assessment data are excluded
+  by construction; an unknown or unfilled template slot is rejected."
+- **detail, after:** "Builds the planner, critic and arbiter briefs only from
+  the allowlisted cells of the system-requirement and interface registries
+  and the round's own texts: the goal brief the work item's specification
+  reference names, the plan rubric, the round's coverage report and its
+  failure lines naming a plan, the plans under judgement, the critiques of
+  them and the work item's title. The planner brief alone is also built from
+  the perspective block LLR-168 states and the work item's component context
+  LLR-639 places in it. Nothing else reaches the three briefs: the status
+  surface, the activity log, a self-assessment and every other registry cell
+  are excluded by construction. The system-requirement surface gives each
+  real row's id, title and requirement text, and the interface surface gives
+  each real row's id, owner, requestors, consumers, channel and data and no
+  other cell; example rows contribute nothing. Each brief strictly fills its
+  template's slots, loading an operator's override template or, without one,
+  the shipped template, and an unknown or unfilled template slot is
+  rejected."
+- **Against LLR-168 (Accepted, the same SR-155):** they agree. LLR-168 states
+  the reader of the perspective roster and "the one-line-per-hat markdown
+  block the dual-plan planner brief embeds"; LLR-071 admits that block to the
+  planner brief alone and names LLR-168 as the row stating it. LLR-168 says
+  nothing of the critic or arbiter briefs, and its refusal of a malformed
+  roster (the round pages) is untouched. Neither row states the other's
+  decision.
+- **Against SR-155:** the allowlist is one rule of the briefs of the round
+  SR-155 states; it adds no outcome and narrows none.
+- `status`, `test_refs`, `constrains` unchanged.
+
+### TC-071 (Accepted; amendment, text and one new test)
+
+- **method, before:** "Assemble every hat brief with sentinel data outside
+  the allowlist and strict template variants."
+- **method, after:** "Assemble the planner, critic and arbiter briefs over
+  registries holding sentinel data outside the allowlist, through strict
+  template variants, an operator override and the shipped templates; then
+  run a whole dual-plan round over a repository whose status surface,
+  activity log and a self-assessment hold one sentinel and whose five spine
+  registries each hold another in a cell outside the allowlist, with a hats
+  roster declared and the work item's requirement reaching a component,
+  recording every planner, critic and arbiter brief."
+- **expected, before:** "Only SR/IF content appears; sentinels do not;
+  invalid slots fail; override/fallback and hat vocabulary hold."
+- **expected, after:** "No brief carries a sentinel: each holds only
+  allowlisted cells, the requirement surface giving each real row's id,
+  title and requirement text and the interface surface its id, owner,
+  requestors, consumers, channel and data, example rows dropped, and the
+  round's own texts, the goal brief in all three and the work item's title in
+  the arbiter's. The planner's briefs alone also carry the perspective block
+  and the work item's component context; the critic's and the arbiter's
+  carry neither. An unknown or unfilled slot fails, an operator override wins
+  over the shipped template, and the three briefs' override keys are
+  stable."
+- **The test:** `tests/test_plan_briefs.py` (module-tagged `Implements:
+  TC-071`, so `evidence` stays the module; regenerated, unchanged) gains
+  `test_a_round_composes_each_brief_from_the_allowlist_alone`: a whole round
+  in process, its sessions stood in (each planner answers a plan, each critic
+  approves, each arbiter selects plan A), the real coverage step between,
+  every brief recorded. The sentinel case
+  (`test_assembled_brief_has_registry_material_never_sentinel`) is kept; the
+  planner slot set already fills the perspective and component-context slots.
+
+Clause-to-test table (TC-071 against LLR-071):
+
+| LLR-071 clause | Test (`tests/test_plan_briefs.py`) |
+|---|---|
+| only allowlisted cells and the round's own texts; nothing else reaches the briefs (status, log, self-assessment, any other registry cell) | `test_a_round_composes_each_brief_from_the_allowlist_alone` (no sentinel in any of the six briefs; the goal brief in all; the title in the arbiter's); `test_assembled_brief_has_registry_material_never_sentinel` |
+| the planner brief alone also from the perspective block and the component context | `test_a_round_composes_...` (both in the planner's briefs, neither in the critic's or arbiter's) |
+| the requirement surface: id, title, requirement text | `test_build_surface_reads_only_the_two_registries` |
+| the interface surface: its six cells and no other | `test_if_surface_no_longer_hands_a_planner_the_retired_status_column`, `test_if_surface_carries_no_rationale_notes_or_component_cell` |
+| example rows contribute nothing | `test_build_surface_reads_only_the_two_registries` |
+| strict slots; an unknown or unfilled slot rejected | `test_unfilled_placeholder_raises_and_names_it`, `test_unknown_slot_key_raises_and_names_it`, `test_assemble_fills_every_placeholder` |
+| an override template, else the shipped one | `test_prompt_map_override_wins_over_kit_template` |
+
+### LLR-639 (Drafted)
+
+- **detail, before** (the last two sentences): "When the rows, the component
+  headers or the contract bodies cannot be read, the block is one line naming
+  what could not be read, and the worker assignment brief and the single-plan
+  brief still render; the dual-plan planner's round, which refuses an
+  unreadable requirement or interface registry before its brief is composed,
+  is not changed."
+- **detail, after** (the same two sentences' place; the rest word for word):
+  "When the requirement, design-row, test-case, interface or component
+  registry, the component headers or the contract bodies cannot be read, the
+  block is one line naming what could not be read, and the worker assignment
+  brief and the single-plan brief each still render, carrying it. The
+  dual-plan planner's brief carries that one line and still composes when
+  the component headers or the contract bodies cannot be read; when any of
+  those five registries cannot be read, the planner's round stops before its
+  brief is composed."
+- **rationale, before:** "... The block informs and authorizes nothing, so a
+  context that cannot be derived says why in the brief rather than stopping
+  the build, and nothing beyond the rows, headers and bodies reaches the
+  runner through it."
+- **rationale, after:** "... The block informs and authorizes nothing, so a
+  context that cannot be derived says why in the brief rather than stopping
+  it; the planner's round stopping on an unreadable registry is the round's
+  own, not the block's. No interface row carries a brief's content, so this
+  row constrains none; the rows stating the briefs it places the block in
+  are LLR-061 (the worker assignment brief), LLR-313 (the single-plan,
+  critique and reviewer briefs) and LLR-071 (the dual-plan planner's,
+  critic's and arbiter's briefs)." The dropped clause restated SR-254's
+  inclusion rule, the reason the sitting returned SECURITY for.
+- `hat_refs` `["INTEGRITY-RECOVERABILITY"]` (commit 1); `constrains` stays
+  absent. Against SR-254: its "that alone stops no brief from rendering"
+  holds, since the round's stop is its own registry reads, not the block.
+
+### TC-759 (Drafted)
+
+- **method, before** (the tail): "... then make the interface registry
+  unparseable, then, the registries readable, the contract reader fail, then
+  the header census fail, rendering the worker and single-plan briefs again
+  each time."
+- **method, after** (the tail): "... then make the requirement, design-row,
+  test-case, interface and component registries unparseable in turn, then,
+  the registries readable, the contract bodies and then the component headers
+  unreadable, rendering the worker and single-plan briefs again each time;
+  then make the contract bodies and then the component headers unreadable,
+  composing the planner's brief each time; then make each of the five
+  registries unparseable in turn and run the planner's round."
+- **expected, before** (the last sentence): "With the interface registry
+  unparseable, the contract reader failing or the header census failing, the
+  worker and single-plan briefs each render, their block one line naming what
+  could not be read: the interface registry, the contract bodies or the
+  component headers."
+- **expected, after** (from that sentence on): "With any of the five
+  registries unparseable, the contract bodies unreadable or the component
+  headers unreadable, the worker and single-plan briefs each render, their
+  block one line naming what could not be read: the registry's file, the
+  contract bodies or the component headers. With the contract bodies or the
+  component headers unreadable, the planner's brief composes, its block the
+  one line naming them. With any of the five registries unparseable, the
+  planner's round composes no brief."
+- `verifies` stays LLR-639, LLR-313, LLR-071; the LLR-313 single-plan arm and
+  the LLR-071 planner arm are kept word for word.
+- **The tests** (`tests/test_component_context.py`):
+  `test_an_unreadable_registry_renders_one_line_and_the_brief` is
+  parametrized over the five registries (it read the interface registry
+  alone); new `test_the_planner_brief_composes_with_one_line_when_bodies_or_headers_fail`
+  (bodies, headers) and
+  `test_an_unreadable_registry_stops_the_planner_round_before_its_brief`
+  (the five registries). The last asserts only that no planner brief is
+  composed: the round pages on the requirement and interface registries, and
+  on the design-row, test-case and component registries it exits uncaught at
+  its round-directory allocation, leaving an empty round directory. That
+  exit is the filed defect's (the coordinator's ruling), so the case catches
+  it and asserts nothing of it. `evidence` regenerated: "evidence regenerated
+  for TC-759".
+
+Clause-to-test table (TC-759 against LLR-639; the LLR-313 and LLR-071 arms
+unchanged):
+
+| LLR-639 clause | Test (`tests/test_component_context.py`) |
+|---|---|
+| the worker brief: after the joins, before the diff | `test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff` |
+| the single-plan brief: after its cited inputs | `test_the_single_plan_brief_carries_the_block_after_its_inputs` |
+| the planner's brief among its inputs; an operator template without the slot composes without it | `test_the_planner_brief_carries_the_block_and_an_older_override_composes` |
+| each carries the block as rendered | the three above (byte for byte) |
+| the critic's, arbiter's, critique's and reviewer's briefs carry none | `test_no_judge_brief_declares_the_slot` |
+| any of the five registries unreadable: one line, worker and single-plan render | `test_an_unreadable_registry_renders_one_line_and_the_brief` (five cases) |
+| headers or bodies unreadable: one line, worker and single-plan render | `test_a_failing_contract_reader_renders_one_line_and_the_briefs`, `test_a_failing_header_census_renders_one_line_and_the_briefs` |
+| headers or bodies unreadable: the planner's brief carries the one line and composes | `test_the_planner_brief_composes_with_one_line_when_bodies_or_headers_fail` (two cases) |
+| any of the five registries unreadable: the planner's round stops before its brief | `test_an_unreadable_registry_stops_the_planner_round_before_its_brief` (five cases) |
+
+### Breakage proofs (the same driver; one line replaced byte for byte, the file restored, `git status --porcelain` unchanged after each)
+
+| Test | One-line breakage | What failed |
+|---|---|---|
+| `test_a_round_composes_each_brief_from_the_allowlist_alone` (TC-071) | `plan_briefs.py`: `"SR_SURFACE": _sr_surface(spine_carrier.load(root / SR_CSV, "SR-ID")),` -> `... + (root / "docs/status.md").read_text(),` | `assert 'TOPSECRET-S...MENT-LEAK-42' not in 'You are an ...'` (the status surface in the planner's brief) |
+| same | `plan_briefs.py`: `for c in IF_SURFACE_COLUMNS` -> `for c in IF_SURFACE_COLUMNS + ("Notes",)` | `assert 'CELL-OUTSID...ALLOWLIST-77' not in ...`, `... ll form \| CELL-OUTSIDE-THE-ALLOWLIST-77 \|` (a cell outside the allowlist) |
+| same | `plan_runner.py`, the critic's fill: `"GOAL_BRIEF": goal_text,` -> `"GOAL_BRIEF": goal_text + hat_slots.get("HAT_QUESTIONS", ""),` | `assert 'PERSPECTIVE-QUESTION-MARK?' not in 'You are a p...'` (the perspective block in the critic's brief) |
+| same | `plan_runner.py`, the arbiter's fill: `"GOAL_BRIEF": goal_text,` -> `"GOAL_BRIEF": goal_text + hat_slots.get("COMPONENT_CONTEXT", ""),` | `assert 'Component c...ents SR-001:' not in 'You are the...'` (the component context in the arbiter's brief) |
+| same | `plan_runner.py`: `"OPERATOR_PROMPT": (row.get("Title") or wi).strip(),` -> `"OPERATOR_PROMPT": wi,` | `assert 'ROUND-TITLE-MARK' in 'You are the arbiter ...'` |
+| `test_an_unreadable_registry_renders_one_line_and_the_brief` (TC-759, five cases) | `component_context.py`: `except (Exception, SystemExit) as exc:` -> `except Exception as exc:` | `5 failed`, each `SystemExit: spine_carrier: ...<the registry> does not parse as TOML ...` |
+| `test_the_planner_brief_composes_with_one_line_when_bodies_or_headers_fail[bodies]` | `component_context.py`: `forms = _step(root, "the contract bodies", contract_home.effective_contracts, root)` -> `forms = contract_home.effective_contracts(root)` | `AssertionError: dual-plan hat template unreadable: scripts/a.py: the read failed` (the round pages instead of composing; `1 failed, 1 passed`) |
+| same `[headers]` | `component_context.py`: `headers = _step(root, "the component headers", arch_inputs.component_headers, root)` -> `headers = arch_inputs.component_headers(root)` | the same, on the headers case (`1 failed, 1 passed`) |
+| `test_an_unreadable_registry_stops_the_planner_round_before_its_brief` (five cases) | `spine_carrier.py`: `if rows is None:` (in `load`) -> `if (rows := rows or []) is None:` (an unparseable registry reads as no rows) | `5 failed`, each `assert ['You are an ... contract.\n'] == []` (a planner brief composed) |
+| same | `plan_artifacts.py`: `trace.bump_watermark(root)` (in the round-directory allocation) -> `pass` | `3 failed, 2 passed`: the design-row, test-case and component cases compose a brief; the requirement and interface cases still stop at the round's own read of them |
+
+One breakage did not fail and is recorded as what it shows: replacing the
+round's surface read (`surface = plan_briefs.build_surface(root)` -> `surface
+= {"SR_SURFACE": "", "IF_REGISTRY": ""}`) leaves all five round cases passing
+(`5 passed`), because the round-directory allocation reads every registry
+again before any brief is composed. The stop on the requirement and
+interface registries has two guards; the carrier breakage above defeats both.
+
+### No behaviour change
+
+`.venv/Scripts/python.exe -I D:/rt1134/ast_same.py . 122a91fe4 HEAD project-trajectory/scripts`
+(after commit 2): see the Deliverable for the quoted line; no script file
+changed on the branch.
+
+### The final dry run (Done-when 3)
+
+In the throwaway clone `D:/rt1134/dry`, reset to commit 1 with commit 2's
+staged tree applied: `dryrun1134.py flip` (`flipped 3 row(s) in
+docs/requirements/low-level-requirements.toml: LLR-635, LLR-638, LLR-639`;
+`flipped 3 row(s) in docs/test/test-cases.toml: TC-755, TC-758, TC-759`, each
+asserted `Drafted` first); `dryrun1134.py copy` (`record copy written:
+docs/archive/last_accepted/docs/requirements/low-level-requirements.toml,
+docs/archive/last_accepted/docs/test/test-cases.toml`; `left owed: LLR-071,
+TC-071`); `intake.py snapshot --reaccepts LLR-071,TC-071` (`intake: snapshot:
+2 registry file(s) copied to docs/archive/last_accepted (RE-ACCEPTED:
+LLR-071, TC-071 — recorded in the snapshot's stamp)`); `trace.py --root .
+--strict`: exit 0, `Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0
+integrity=0 verified-mechanized=136 verified-demonstrated=7
+verified-vouched=0 drafts=17 budgets=4 budget-findings=0 components=4
+component-findings=0 interfaces=250 interface-findings=0 ac-advisories=1
+paraphrase-advisories=2 domain-advisories=5.` No line of its output names a
+row of the chain, LLR-071 or TC-071. No finding, so nothing to repeat.
+
+### The accepted rows, again
+
+SR-254, LLR-636, LLR-637, LLR-640, TC-756, TC-757, TC-760, LLR-313 and
+LLR-581 are unchanged, and TC-758 too. LLR-313's single-plan brief is the one
+LLR-639 names it for, and LLR-061's worker assignment brief likewise; neither
+needed a word. LLR-168 is unchanged and agrees with the amended LLR-071
+(above).
+
+### Checks before commit 2
+
+- `trunk_step.py --root . --regen`: every generator `ok`; the regenerated
+  views staged.
+- `run_menu.py iterate` (all staged but this section): `focus
+  tests/test_component_context.py`, `tests/test_plan_briefs.py` (changed) and
+  `tests/test_trace_rules.py` (names the design-row registry); `UNMAPPED
+  docs/test/test-cases.toml (named by 48 test files: too broad to focus)`;
+  `trace.py --strict | Traceability: SN=31 SR=144 LLR=409 TC=489 orphans=0
+  integrity=0 ... drafts=23`; `check_trajectory: clean (1131 work item(s),
+  1010 done (89%), 37 cancelled, graph acyclic).`; `check_docs: OK - 3960
+  doc(s), 3948 intra-repo link(s), 0 broken.`; `tests | 149 passed in
+  40.02s`; `iterate: passed in 40.7s wall.`
+- Those 48 modules (the TC-071 and TC-759 modules among them), the whole-tree
+  tests (`test_import_layers`, `test_module_size_ratchet`,
+  `test_complexity_ratchet`, `test_dogfood_sync` among the 48,
+  `test_resync_pack`) and `test_trace_rules`, 53 modules, `-n 6`: `2494
+  passed, 1 skipped, 7 warnings in 6898.49s (1:54:58)` (the machine shared
+  with another builder's run).
