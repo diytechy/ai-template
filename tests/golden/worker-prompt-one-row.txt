@@ -4,6 +4,8 @@ Assignment:
 - WI: WI-005 — the assignment
 - SR-Refs: SR-001 | SpecRef: seed.txt
 - Branch: wi-005 (its claim is docs/work/active/wi-005/; integration base <BASE>)
+WI-005 has no component context.
+Unknown (no live row): SR-001
 
 Rules (the branch discipline):
 - Work ONLY the Assignment above — this session's focus row first, and no row that is not listed there. Do not resume from docs/status.md and do not look for docs/next-wi (retired) — the assignment above is authoritative.

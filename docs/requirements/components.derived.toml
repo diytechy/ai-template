@@ -22,10 +22,10 @@
 
 [derived]
 components = 4
-design_rows = 234
-design_rows_unplaced = 207
-seam_rows = 249
-requirements_placed = 97
+design_rows = 236
+design_rows_unplaced = 211
+seam_rows = 250
+requirements_placed = 98
 requirements_unplaced = 46
 seams_unplaced = 0
 
@@ -197,6 +197,7 @@ llr_refs = [
   "LLR-531",
   "LLR-534",
   "LLR-565",
+  "LLR-581",
   "LLR-615",
   "LLR-617",
   "LLR-627",
@@ -386,6 +387,7 @@ seam_boundary_refs = [
   "IF-326",
   "IF-328",
   "IF-333",
+  "IF-337",
 ]
 
 [component_view.CMP-007]
@@ -659,6 +661,7 @@ sr_refs = [
   "SR-246",
   "SR-252",
   "SR-253",
+  "SR-254",
 ]
 sr_shared_refs = [
   "SR-031",
@@ -766,6 +769,7 @@ llr_refs = [
   "LLR-631",
   "LLR-632",
   "LLR-633",
+  "LLR-640",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -797,6 +801,7 @@ modules = [
   "project-trajectory/scripts/audit_session.py",
   "project-trajectory/scripts/bookkeeping.py",
   "project-trajectory/scripts/census.py",
+  "project-trajectory/scripts/component_context.py",
   "project-trajectory/scripts/consolidate.py",
   "project-trajectory/scripts/coordinator_adjudicate.py",
   "project-trajectory/scripts/coordinator_guard.py",
@@ -968,6 +973,7 @@ seam_boundary_refs = [
   "IF-311",
   "IF-314",
   "IF-315",
+  "IF-316",
   "IF-321",
   "IF-322",
   "IF-326",
@@ -977,6 +983,7 @@ seam_boundary_refs = [
   "IF-332",
   "IF-334",
   "IF-335",
+  "IF-337",
 ]
 
 [component_view.CMP-009]
@@ -1422,7 +1429,6 @@ llr_refs = [
   "LLR-482",
   "LLR-483",
   "LLR-484",
-  "LLR-581",
   "LLR-582",
   "LLR-583",
   "LLR-584",
@@ -1434,5 +1440,10 @@ llr_refs = [
   "LLR-602",
   "LLR-603",
   "LLR-634",
+  "LLR-635",
+  "LLR-636",
+  "LLR-637",
+  "LLR-638",
+  "LLR-639",
 ]
 seam_refs = []

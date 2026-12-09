@@ -20,6 +20,9 @@ Standing rules, in addition to the prompt:
     block, or other generated artifacts.
 - **Read first:** `CLAUDE.md` and the spec in full, including any operator ruling or
   adjudicator draft it quotes. A quoted draft is byte-exact: apply it as written.
+  Then write your work item's component context in your lane,
+  `python project-trajectory/scripts/review_brief.py context --wi <its work item>
+  --out <your scratch>/component-context.md`, and read that file before the code.
 - **Rows.**
   - Never edit an accepted row's cells beyond the grant, and never flip a Status.
     If an accepted row is wrong, impossible as written, or no longer fits the
@@ -31,8 +34,7 @@ Standing rules, in addition to the prompt:
   - Operator ruling R2: a requirement (SR) cell never names a concrete script,
     command, file or function.
   - Tag each new function `Implements: <SR>, <LLR>` with the LLR whose stated
-    behavior it implements (that LLR's `module` names the file), and list the
-    function in its `code_symbol`.
+    behaviour it implements; a design row names no file or symbol.
 - **Tests.**
   - Record a failing result before the change and a passing one after, with one fixed
     `--basetemp "$TEMP/pt-<wi>"`, `-p no:cacheprovider` and

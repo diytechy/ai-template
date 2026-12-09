@@ -339,6 +339,8 @@ def test_repair_prompt_for_a_contains_no_plan_b_content():
             # WI-446: the planner template gained the hats slot (SN-036). Empty
             # here — this test is about what must NOT reach a repair prompt.
             pb.HAT_QUESTIONS_SLOT: "",
+            # WI-1029: the planner template declares the component-context slot.
+            "COMPONENT_CONTEXT": "",
         },
         planner_tmpl,
     )

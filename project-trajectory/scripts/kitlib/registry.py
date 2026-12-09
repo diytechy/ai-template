@@ -297,6 +297,51 @@ def done_when_section(text):
     return out
 
 
+# --- the Context SECTION and the interface identifiers a spec cites -----------
+#
+# `## Context` is read exactly at level 2, and a heading of level 1 or 2 ends
+# it, so a `###` subsection stays inside. ONE READER: the adjudication brief's
+# purpose line and the component context's identifier scan both read the
+# section here (WI-1029, D10).
+CONTEXT_HEADING_RE = re.compile(r"^##\s+Context\s*$")
+_SECTION_END_RE = re.compile(r"^#{1,2}\s")
+# An interface identifier written as a whole word: no letter, digit, underscore
+# or hyphen before it, and no letter, digit or underscore after it, so
+# `SUBIF-5` and `IF-5x` name nothing.
+INTERFACE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_-])IF-\d+(?![A-Za-z0-9_])")
+
+
+def context_section(text):
+    """The lines inside a spec body's first `## Context` section, or `[]` when
+    it has none; the heading line itself is not included. A heading of level 1
+    or 2 ends the section.
+
+    Implements: SR-254, LLR-637, SR-156, LLR-308
+    """
+    out, inside = [], False
+    for line in (text or "").splitlines():
+        if _SECTION_END_RE.match(line):
+            if inside:
+                break
+            inside = bool(CONTEXT_HEADING_RE.match(line))
+        elif inside:
+            out.append(line)
+    return out
+
+
+def spec_interface_tokens(text):
+    """The interface identifiers a spec cites as whole words in its `##
+    Context` section and then its Done-when section, in order of first
+    appearance, each once. Nothing else in the spec is read: not the
+    frontmatter, the title, the Deliverable or any other section.
+
+    Implements: SR-254, LLR-637
+    """
+    lines = context_section(text) + done_when_section(text)
+    found = [tok for line in lines for tok in INTERFACE_TOKEN_RE.findall(line)]
+    return list(dict.fromkeys(found))
+
+
 def spec_work_dir(csv_path):
     """The `docs/work` folder that replaces the registry CSV at `csv_path` — its
     `docs/` directory plus `work`, derived from the one path each caller already

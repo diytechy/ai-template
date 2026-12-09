@@ -12,7 +12,11 @@ Slots: {{GOAL_BRIEF}} = the goal brief with numbered clauses (C1:, C2:, ...);
 interfaces.toml rows (id, endpoints, contract); {{HAT_QUESTIONS}} = the
 declared expert perspectives that apply to this decomposition
 (docs/requirements/hats.toml, SN-036), filled by plan_briefs.hat_surface — an
-absent roster fills a stated no-hats line rather than failing.
+absent roster fills a stated no-hats line rather than failing;
+{{COMPONENT_CONTEXT}} = the work item's component-context block (the
+components its requirements reach, derived from the rows, at most 12,000
+characters), filled by plan_runner only when this template declares the
+slot, so an override written before it composes without the block.
 
 REVISION ROUND (one only, after the cross-critique): resend this same prompt
 with the two optional slots at the bottom filled ({{OWN_PLAN}},
@@ -37,6 +41,10 @@ toward what another planner might produce.
 ### Declared interface seams (the IF registry)
 
 {{IF_REGISTRY}}
+
+### The work item's component context
+
+{{COMPONENT_CONTEXT}}
 
 ### Declared perspectives you must decompose from (the hats roster)
 

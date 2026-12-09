@@ -728,6 +728,8 @@ Contracts (interfaces): IF-288, IF-289
 | `--dispute` | with --pass at the cap: the dispute verdict |
 | `--dispute-findings` | at the cap: write the dispute findings file here (repo-relative) |
 | `--positions` | with --dispute-findings: one `F#: <position>` per line |
+| `--wi` | the work item whose context it is |
+| `--out` | where to write the block |
 | `--review` | the reviewer's verdict file |
 | `--sha` | the reviewed commit |
 | `--scope` |  |

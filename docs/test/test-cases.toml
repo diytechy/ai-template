@@ -5384,3 +5384,69 @@ automated = "Yes"
 status = "Drafted"
 phase = 6
 evidence = "tests/test_audit.py::test_the_skill_is_indexed_and_its_copies_are_the_kits; tests/test_audit.py::test_the_skill_states_both_procedures_and_cites_the_rubric"
+
+[test.TC-755]
+verifies = ["SR-254", "LLR-635"]
+level = "Unit"
+method = "Derive the context of a work item citing one requirement, over rows held in memory: a top-level design row constraining an interface a first component owns; a child design row below it, verified by a test case naming an interface a second component owns; a design row constraining an interface an external party owns; a design row of another requirement constraining the first interface; example rows of every tier; the second component's parent cell naming a third, the third's a fourth and the fourth's the third again; the first component's parent cell naming a fifth whose parent cell names the first; and component headers declaring files of each component. Then render the context of a repository where one component owns two reached interfaces numbered 999 and 1000, the first's body stated in a file of that component beside a stale data cell and the second's form its data cell."
+tier = "Smoke"
+expected = "The first and second components are reached and no other; the first interface lists the work item's design row and the other requirement's design row, the second lists the child design row; the external party's interface reaches nothing; the second component's ancestors are the third, then the fourth, each once; the first component's only ancestor is the fifth, never itself; each component lists the files whose headers name it and holds one of the work item's requirements; no example row appears. The first interface's form is its body's text, read from the stating file's path, and the second's is its data cell, read from its row; 999 is listed before 1000."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_an_external_owner_reaches_no_component; tests/test_component_context.py::test_ancestors_run_nearest_first_each_once_through_a_cycle; tests/test_component_context.py::test_the_requirements_reach_their_components_interfaces_rows_and_files; tests/test_component_context.py::test_each_form_is_read_through_the_effective_contract_reader"
+
+[test.TC-756]
+verifies = ["SR-254", "LLR-636"]
+level = "Unit"
+method = "Derive the context of a work item citing four requirements and one identifier naming no requirement row: the first requirement's design row reaches a component and a second design row below it constrains nothing; the second requirement has no design row and constrains nothing; the third's only design row constrains an interface an external party owns; the fourth itself constrains an interface a component owns. The first requirement's design row and the fourth requirement each also name, in their constrains cells, the same interface with no row; one reached interface's owner names a component with no row; and one reached component's parent cell names a component with no row. Then derive the context of a second work item citing two requirements, the first itself and the second through its one design row constraining only an interface whose owner names a component with no row."
+tier = "Smoke"
+expected = "Unplaced: the design row that constrains nothing, the second requirement, the third requirement and its design row; the first and fourth requirements are not unplaced. Unknown, each once in the order met: the cited identifier, the interface with no row (named twice, listed once), the owner with no row and the parent with no row; the interface whose owner is unknown reaches no component, and nothing is followed past an unknown identifier. In the second work item both requirements and the second's design row are unplaced, and the owner is unknown."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_dangling_identifiers_are_unknown_and_followed_no_further; tests/test_component_context.py::test_unreached_requirements_are_unplaced; tests/test_component_context.py::test_a_requirement_reaching_only_an_unknown_owner_is_unplaced"
+
+[test.TC-757]
+verifies = ["SR-254", "LLR-637"]
+level = "Unit"
+method = "Derive the context of a work item citing no requirement whose specification cites one interface twice in its context section, a second in its done-when section, an identifier naming no interface row in its done-when section, a third interface in its scope answers, a fourth in its title and a fifth joined to a longer word; then of the same specification with one requirement cited that reaches none of those interfaces."
+tier = "Smoke"
+expected = "With no requirement cited, the first and second interfaces are reached, in that order and once each, with their owners, forms and constraining rows; the identifier naming no row is unknown; the third, fourth and fifth are not read. With the requirement cited, no identifier of the specification is read and none of them is unknown."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_with_no_requirements_the_context_and_done_when_tokens_are_read; tests/test_component_context.py::test_with_requirements_no_spec_token_is_read"
+
+[test.TC-758]
+verifies = ["SR-254", "LLR-638"]
+level = "Unit"
+method = "Render blocks over derived contexts: a work item citing no requirement whose specification cites two interfaces components own; four components holding three, one, one and one of the work item's requirements, the second owning two reached interfaces and the third and fourth one each, the third and fourth numbered nine and ten; a context whose whole block measures exactly 12,000 characters, then 11,999, then 12,001, its last component padded through an interface's form; a context whose first component alone passes the bound and whose second is small; a context with 3,000 unknown identifiers; a work item citing no requirement and no interface; a work item whose requirements reach no component; and the dual-plan planner's brief over a goal of 13,000 characters beside a block at the bound."
+tier = "Smoke"
+expected = "A block reaching a component opens with one line naming the work item and the requirements, or the cited interfaces, it was derived from. The components come in the order three held, then the one owning two interfaces, then number nine before number ten. At 12,000 and at 11,999 characters every component renders whole; at 12,001 the last renders one line giving its id, its name and its interface and file counts, and the block is at most 12,000 characters. Past the bound the first and the small second both render one line. The 3,000 unknown identifiers fill lines of ten and the block ends, at most 12,000 characters long, with one line counting the lines left out. Each work item reaching no component opens with the one line saying it has no component context, the second followed by its unplaced list. The planner's brief carries the goal whole."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line; tests/test_component_context.py::test_components_order_by_held_then_interfaces_then_number; tests/test_component_context.py::test_no_component_reached_says_so_in_one_line; tests/test_component_context.py::test_past_the_bound_every_later_component_is_one_line; tests/test_component_context.py::test_the_bound_keeps_the_block_whole_at_and_under_12000_and_summarizes_over; tests/test_component_context.py::test_the_rest_of_the_brief_is_never_cut; tests/test_component_context.py::test_the_opening_line_names_what_the_context_was_derived_from"
+
+[test.TC-759]
+verifies = ["LLR-639", "LLR-313", "LLR-071"]
+level = "Integration"
+method = "In a repository whose work item's requirement reaches one component and which holds a cancelled precedent on the same requirement: render the worker assignment brief, the single-plan brief and the dual-plan planner's brief through the shipped templates; compose the planner's brief through an operator template without the block's slot; read the critic's, the arbiter's, the critique's and the reviewer's shipped templates for the slot; then make the interface registry unparseable, then, the registries readable, the contract reader fail, then the header census fail, rendering the worker and single-plan briefs again each time."
+tier = "Smoke"
+expected = "The worker brief carries the block after its registry joins and before its branch diff; the single-plan brief carries it after its inputs; the planner's brief carries it among its inputs; each block is byte for byte the rendered block. The operator template composes with no block and no refusal; no judge's template declares the slot. With the interface registry unparseable, the contract reader failing or the header census failing, the worker and single-plan briefs each render, their block one line naming what could not be read: the interface registry, the contract bodies or the component headers."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_an_unreadable_registry_renders_one_line_and_the_brief; tests/test_component_context.py::test_no_judge_brief_declares_the_slot; tests/test_component_context.py::test_the_planner_brief_carries_the_block_and_an_older_override_composes; tests/test_component_context.py::test_the_single_plan_brief_carries_the_block_after_its_inputs; tests/test_component_context.py::test_the_worker_brief_carries_the_block_between_the_joins_and_the_diff; tests/test_component_context.py::test_a_failing_contract_reader_renders_one_line_and_the_briefs; tests/test_component_context.py::test_a_failing_header_census_renders_one_line_and_the_briefs"
+
+[test.TC-760]
+verifies = ["SR-254", "LLR-640"]
+level = "Integration"
+method = "Run the attended launcher's context command for a work item whose specification is in the tree, then for an identifier with no specification."
+tier = "Smoke"
+expected = "The first exits 0 and writes to the named file the block the single-plan brief carries for that work item; the second exits 2, names the work item, and writes no file."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"

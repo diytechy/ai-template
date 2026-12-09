@@ -3,11 +3,14 @@
      THE SINGLE-PLAN BRIEF (process.md's per-item implementation
      plan). Rendered by `scripts/review_brief.py plan` for a claimed row whose
      claim copy declares `planmode = "single"`, after the claim and before the
-     first build. Seven single-brace slots, filled strictly by `prompts.fill`:
+     first build. Eight single-brace slots, filled strictly by `prompts.fill`:
      `{wi}` and `{title}` (the row), `{spec}` (its spec path), `{clauses}`
      (its Done-when items as the `D1…Dn` clauses the coverage gate reads,
      each in full, never clipped), `{inputs}` (what the plan must cite and
-     where it lives), `{plan}` (the one path the planner writes), and
+     where it lives), `{component_context}` (the work item's
+     component-context block, derived from its requirements and the
+     architecture rows, at most 12,000 characters), `{plan}` (the one path
+     the planner writes), and
      `{revision}` (empty for the first plan; in revision mode the planner's
      own plan and the critique's findings, each labelled a claim under
      judgement).
@@ -32,6 +35,10 @@ THE CLAUSES your plan must cover are the item's Done-when items, numbered as the
 WHAT THE PLAN MUST CITE, and where it lives:
 
 {inputs}
+
+THE WORK ITEM'S COMPONENT CONTEXT, derived from its requirements and the architecture rows:
+
+{component_context}
 
 THE PLAN CONTRACT (`plan_coverage.py --item` checks it; a plan outside it is refused before any critique):
 

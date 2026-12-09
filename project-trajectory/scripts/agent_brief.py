@@ -26,6 +26,7 @@ try:
     import agent_common
     import agent_route
     import agent_session
+    import component_context
     import prompts
     import schedule
     import score_reviews
@@ -35,6 +36,7 @@ except ImportError:  # pragma: no cover - in-process fallback
     import agent_common
     import agent_route
     import agent_session
+    import component_context
     import prompts
     import schedule
     import score_reviews
@@ -242,7 +244,9 @@ def worker_prompt(root, wi_rows, wi, train, base, rework_text=""):
         # rows=None: the block re-reads the registry from disk, so the joins
         # are as-of the CLAIM, not as-of whenever wi_rows was loaded.
         joins = intake.context_block(root, row)
-    except Exception:  # advisory: a missing/broken join is no join
+    except (Exception, SystemExit):  # advisory: a broken join is no join
+        # A registry the carrier refuses exits rather than raises, and a
+        # join that cannot be read must not stop the brief (LLR-639).
         joins = ""
     context_block = (
         "- Context (advisory registry joins; read the Context refs below "
@@ -282,9 +286,23 @@ def worker_prompt(root, wi_rows, wi, train, base, rework_text=""):
         scripts=scripts_dir(root),
         pred_block=pred_block,
         context_block=context_block,
+        component_context=work_item_context(root, wi, row) + "\n",
         diff_block=diff_block,
         rework_block=rework_block,
     )
+
+
+def work_item_context(root, wi, row):
+    """The component-context block of the work item `wi` whose registry row
+    is `row`, as the worker's and the dual-plan planner's briefs carry it:
+    derived from the row's `SR-Refs`, or, when it cites none, from the
+    identifiers its spec, as this tree holds it, cites.
+
+    Implements: SR-254, LLR-639
+    """
+    srs = _refs(row.get("SR-Refs"))
+    spec = None if srs else lane_spec_text(root, wi)
+    return component_context.component_context_block(root, wi, srs, spec)
 
 
 # The always-on guardrails core is vendored verbatim as docs/guardrails/core.md

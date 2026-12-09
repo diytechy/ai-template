@@ -29,6 +29,7 @@ PROMPTS = REPO / "project-trajectory" / "prompts"
 # (LLR-176's enumerated composing path).
 COMPOSING_MODULES = (
     "agent_brief.py",  # worker_prompt / critique_brief
+    "component_context.py",  # the component-context block the briefs carry
     "plan_briefs.py",  # the dual-plan round's allowlist surface
     "adjudicate_brief.py",  # compose: spec + report + oneline/name-status logs
     "amendment_brief.py",  # the amendment arm: registry rows and snapshot copies

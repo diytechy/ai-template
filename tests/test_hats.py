@@ -429,6 +429,8 @@ def _compose(root, context):
         IF_REGISTRY="| IF-ID |\n|---|",
         OWN_PLAN="(none)",
         CRITIQUE="(none)",
+        # WI-1029: the planner template declares the component-context slot.
+        COMPONENT_CONTEXT="",
     )
     return plan_briefs.assemble(plan_briefs.HAT_PLANNER, slots, template)
 

@@ -3,7 +3,7 @@
      THE WORKER ASSIGNMENT (SR-060, WI-181). Sent to the BUILD session of a
      claimed work item. Slots are SINGLE-BRACE `{name}` and the fill is
      `str.format`, NOT the `{{NAME}}` strict fill the dual-plan hats use — this
-     prompt is filled from eleven computed values, several of which are whole
+     prompt is filled from twelve computed values, several of which are whole
      blocks, and the two idioms are kept apart deliberately (see
      prompts/README.md, "Two slot syntaxes, and why").
 
@@ -11,9 +11,12 @@
      at session-composition time, not at preflight. Double them (`{{`/`}}`) if
      you ever need one.
 
-     Slots: {wi} {title} {srs} {specref} {train} {base} {scripts} and the four computed
-     blocks {pred_block} {context_block} {diff_block} {rework_block}, each of
-     which is either empty or already carries its own trailing newline.
+     Slots: {wi} {title} {srs} {specref} {train} {base} {scripts} and the five computed
+     blocks {pred_block} {context_block} {component_context} {diff_block}
+     {rework_block}, each of which is either empty or already carries its own
+     trailing newline. {component_context} is never empty: it is the work
+     item's component-context block (scripts/component_context.py), at most
+     12,000 characters and at least its one opening line, and its newline.
 
      THE SENT BODY CITES NO RECORD OF THIS REPOSITORY (WI-668). An adopter's
      session reads only what survives the comment strip, and an id of the
@@ -48,7 +51,7 @@ Assignment:
 - WI: {wi} — {title}
 - SR-Refs: {srs} | SpecRef: {specref}
 - Branch: {train} (its claim is docs/work/active/{train}/; integration base {base})
-{pred_block}{context_block}{diff_block}{rework_block}
+{pred_block}{context_block}{component_context}{diff_block}{rework_block}
 Rules (the branch discipline):
 - Work ONLY the Assignment above — this session's focus row first, and no row that is not listed there. Do not resume from docs/status.md and do not look for docs/next-wi (retired) — the assignment above is authoritative.
 - Where an LLR no longer suits the design, follow the process's §5 change intake (design replacement) and the spine-authoring skill; any change to the rows stays within this assignment.

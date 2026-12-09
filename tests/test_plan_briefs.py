@@ -154,6 +154,8 @@ def _slots_for(hat, surface):
             # contract is unchanged — so it is filled from its own producer
             # (`pb.hat_surface`) and named here as its own slot.
             pb.HAT_QUESTIONS_SLOT: "",
+            # WI-1029: the planner template declares the component-context slot.
+            "COMPONENT_CONTEXT": "",
         }
     if hat == pb.HAT_CRITIC:
         return {

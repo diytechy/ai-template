@@ -916,6 +916,9 @@ MAPPING = [
     # WI-545's behavior seams keep the session briefs and declared-policy
     # decisions behind the small coordinator facades that consume them.
     ("scripts/agent_brief.py", "scripts/agent_brief.py"),
+    # A work item's component context, derived from the rows (WI-1029): the
+    # brief renderers import it unguarded.
+    ("scripts/component_context.py", "scripts/component_context.py"),
     ("scripts/agent_common.py", "scripts/agent_common.py"),
     ("scripts/agent_policy.py", "scripts/agent_policy.py"),
     ("scripts/plan_runner.py", "scripts/plan_runner.py"),

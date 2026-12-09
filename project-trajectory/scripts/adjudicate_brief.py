@@ -134,6 +134,7 @@ import spine_carrier
 from kitlib import dispute as kdispute
 from kitlib import spine as _kitspine
 from kitlib import done_when as kdone
+from kitlib import registry as _kitregistry
 from kitlib import sitting as ksitting
 
 # The Done-when brief and the combined lane-checkpoint sitting (WI-841).
@@ -1529,27 +1530,16 @@ def done_when_values(root, row):
     }, None
 
 
-_HEADING_RE = re.compile(r"^#{1,2}\s")
-_CONTEXT_RE = re.compile(r"^##\s+Context\s*$")
-
-
 def _spec_context(text):
     """The spec's `## Context` section, clipped at `CANDIDATE_CLIP` lines with
     the cut stated, or None when it has none: the purpose a Done-when change
     is judged against (round 2: a brief without it cannot tell a change that
-    keeps the purpose from one that drops part of it).
+    keeps the purpose from one that drops part of it). The section is read by
+    `kitlib.registry.context_section`, its one reader.
 
     Implements: SR-156, LLR-308
     """
-    lines, inside = [], False
-    for line in (text or "").splitlines():
-        if _HEADING_RE.match(line):
-            if inside:
-                break
-            inside = bool(_CONTEXT_RE.match(line))
-        elif inside:
-            lines.append(line)
-    body = "\n".join(lines).strip()
+    body = "\n".join(_kitregistry.context_section(text)).strip()
     return _clip(body, CANDIDATE_CLIP) if body else None
 
 
