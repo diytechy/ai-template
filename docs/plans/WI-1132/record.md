@@ -14,7 +14,8 @@ argued in section 3. No kit script changed.
 | # | Commit | What changed |
 |---|---|---|
 | 1 | `88b43ea79` | The rows (SR-253, LLR-628, LLR-631, TC-748 and TC-753 reworded in place), three new tests in `tests/test_arch_checks.py`, one new test and two strengthened ones in `tests/test_audit.py`, each case's evidence regenerated (`trace.py --root . --regen-evidence`) and the regenerated views (`trunk_step.py --root . --regen`). |
-| 2 | the commit after it | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 2 | `009109ba5` | This record, the spec's Deliverable, the spec moved to `docs/archive/work/complete/` with its specref cleared, and the log fragment. |
+| 3 | the commit after it | Review round 1's one finding fixed: TC-748's render test asserts each vacuous component's body and its place (section 11); this record, the Deliverable and the log fragment record the round. |
 
 ## 2. The rows: the before and after text of each changed cell
 
@@ -204,7 +205,7 @@ TC-749, TC-750, TC-751, TC-752 and TC-754 prints no changed cell.
 | The unresolved import alone keeps the section, shown under its vacuous component (new) | `test_an_unresolved_import_alone_keeps_the_section` |
 | The matrices change no exit code | `test_the_matrices_never_change_the_strict_checks` |
 | Under the banner: the candidate's grid, its excluded hub, its clusters, its unplaced endpoint and the vacuous component | `test_the_suggestion_section_shows_both_checks_as_advice` |
-| A summary row per component, then each component, then the component-level import edges, the cycle and the module in no component, in that order (new) | `test_the_section_renders_a_row_per_component_then_the_edges_and_cycles` |
+| A summary row per component, then each component (each vacuous component's body and its place: review round 1, section 11), then the component-level import edges, the cycle and the module in no component, in that order, each once (new) | `test_the_section_renders_a_row_per_component_then_the_edges_and_cycles` |
 | Each unresolved import shown over the component with each kind of import (new) | `test_only_in_tree_imports_are_read_and_the_unresolved_ones_named` |
 | Nothing to suggest renders no section | `test_nothing_to_suggest_renders_nothing` |
 | The generated dashboard carries the section | `test_the_dashboard_carries_the_section_on_its_architecture_tab` |
@@ -568,3 +569,85 @@ no:cacheprovider`, `--basetemp` under `D:/rt1132/pt/`.
 - **LLR-633's rationale, "the critic may not edit what it judges".** An
   accepted row, read as the rule the refusal enforces (section 6) and left
   alone; noted in case the next sitting reads it as the returned claim.
+
+## 11. Review round 1
+
+Over `256aa1d58..009109ba5`, run by the coordinator (2026-12-08): OpenAI Sol
+(low) and Gemini Hydrogen (high). Hydrogen APPROVE. Sol one MINOR, adopted by
+the coordinator:
+
+> `tests/test_arch_checks.py:test_the_section_renders_a_row_per_component_then_the_edges_and_cycles`
+> -> the assertions check all three summary rows but only CMP-001's component
+> body and position; omitting CMP-003's body or placing the vacuous components
+> after the edges would pass despite TC-748's "then each component"
+> expectation -> assert CMP-002's and CMP-003's vacuous body text and include
+> both in the ordering checks; demonstrate failure when either body is omitted
+> or misplaced.
+
+**Confirmed first.** Two one-line breakages of the renderer, run against the
+test as it stood at `009109ba5`, both passed it (`1 passed in 0.39s`, `1
+passed in 0.31s`): the finding was real.
+
+**The fix.** The test's ordered marks now hold, after CMP-001's body, each
+vacuous component's body (`<li>CMP-002: 1 module(s), vacuous</li>` and
+`<li>CMP-003: 1 module(s), vacuous</li>`), and every mark must appear exactly
+once (`block.count(mark) == 1`) before the order is read, so a body moved or
+repeated past the edges cannot pass on its first occurrence. No code changed;
+`ruff format` left the file unchanged. TC-748's text needs no change: its
+Expected already reads "over the three components it shows a summary row per
+component, then each component, then the three component-level import edges,
+the cycle and the module in no component, in that order", which the test now
+holds for every component.
+
+**The breakages,** on the fixed test (the same `D:/rt1132/breakage.py`, byte
+replace, one test, restore, `git status` compared), with the test's four
+earlier breakages re-run against the new assertions:
+<!-- fig: cmd="python -I D:/rt1132/breakage.py . 'review round 1' '(f)' '(g)' '(h)' '(i)'" rev="009109ba5 + the fixed test, 2026-12-08" -->
+
+```text
+== TC-748 (f) the summary table shows the first component's row alone (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: 'for m in report.components' -> 'for m in report.components[:1]'
+   E       assert (('<table><tr><th>Component</th><th>Modules</th><th>Import edges</th><th>Propagation cost</th><th>Clusters</th><th>Candidate</th><th>Endpoints not placed</th></tr>' + '<tr><td>CMP-001</td><td>2</td><td>1</td><td>0.50</td><td>1</td><td></td><td>0</td></tr><tr><td>CMP-002</td><td>1</td>
+   1 failed in 0.47s
+   git status unchanged: True
+== TC-748 (g) the section drops the component-level edges (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: 'for (a, b), kinds in sorted(report.edges.items())' -> 'for (a, b), kinds in sorted(report.edges.items())[:0]'
+   E           AssertionError: edge CMP-001 -&gt; CMP-002: import 1
+   E           assert 0 == 1
+   1 failed in 0.47s
+   git status unchanged: True
+== TC-748 (h) the section drops the cycles (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: 'rest += ["cycle: " + " <-> ".join(c) for c in report.cycles]' -> 'rest += []'
+   E           AssertionError: cycle: CMP-001 &lt;-&gt; CMP-002
+   E           assert 0 == 1
+   1 failed in 0.47s
+   git status unchanged: True
+== TC-748 (i) the edges, cycles and stray modules come before the components (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: '\'<details class="arch-suggest"><summary>{}</summary>{}<ul>{}</ul>{}</details>\'' -> '\'<details class="arch-suggest"><summary>{0}</summary>{1}{3}<ul>{2}</ul></details>\''
+   E       assert [1087, 1779, ...16, 1561, ...] == [1087, 1516, ...51, 1692, ...]
+   E         
+   1 failed in 0.47s
+   git status unchanged: True
+== TC-748 (s) review round 1: the last vacuous component's body omitted (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: '"".join(_component(m) for m in report.components),' -> '"".join(_component(m) for m in report.components[:-1]),'
+   E           AssertionError: <li>CMP-003: 1 module(s), vacuous</li>
+   E           assert 0 == 1
+   1 failed in 0.47s
+   git status unchanged: True
+== TC-748 (t) review round 1: the vacuous components' bodies placed after the edges (project-trajectory/scripts/rendering/traj_arch_suggest.py)
+   replace: '"".join(_component(m) for m in report.components),' -> '"".join(_component(m) for m in report.components if not m.vacuous) + "</ul>" + tail + (rest.clear() or "") + "<ul>" + "".join(_component(m) for m in report.components if m.vacuous),'
+   E       assert [1087, 1555, ...32, 1777, ...] == [1087, 1555, ...22, 1867, ...]
+   E         
+   1 failed in 0.51s
+   git status unchanged: True
+```
+
+Breakage (t) is one line that renders the non-vacuous components, closes
+their list, renders the edges, cycles and stray modules there (emptying the
+list that would have rendered them again in their place), then the vacuous
+components: the vacuous bodies after the edges, each once.
+
+**The tests run for the round.** The fixed test on the code: `1 passed in
+0.40s`; `tests/test_arch_checks.py` whole, `-n 6`: `31 passed in 2.91s`;
+`run_menu.py iterate`: the four lints `ok` (`check_resync: OK, no shipped path changed`; `check_docs: OK - 3953 doc(s), 3950 intra-repo link(s), 0 broken.`; `trace.py --strict` `Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`; `check_trajectory: clean (1129 work item(s), 1009 done (89%), 37 cancelled, graph acyclic).`), tests `47 passed in 45.89s` (`tests/test_arch_checks.py` and the canary set), `iterate: passed in 46.9s wall.`
+<!-- fig: cmd="python -m pytest tests/test_arch_checks.py -q -n 6 -p no:cacheprovider; python project-trajectory/scripts/run_menu.py iterate" rev="009109ba5 + the fixed test, 2026-12-08" -->

@@ -650,11 +650,14 @@ def test_the_section_renders_a_row_per_component_then_the_edges_and_cycles(
         "<td></td><td>0</td></tr>"
     )
     assert table + rows + "</table>" in block
-    # The summary rows, then each component, then the component-level edges,
-    # the cycle and the module in no component, in that order.
+    # The summary rows, then each component's body, the two vacuous ones
+    # included, then the component-level edges, the cycle and the module in no
+    # component, in that order, each rendered once.
     marks = [
         table,
         "CMP-001 — 2 modules, propagation cost 0.50",
+        "<li>CMP-002: 1 module(s), vacuous</li>",
+        "<li>CMP-003: 1 module(s), vacuous</li>",
         "edge CMP-001 -&gt; CMP-002: import 1",
         "edge CMP-002 -&gt; CMP-001: import 1",
         "edge CMP-003 -&gt; CMP-001: import 1",
@@ -662,7 +665,7 @@ def test_the_section_renders_a_row_per_component_then_the_edges_and_cycles(
         "unclassified module: src/loose",
     ]
     for mark in marks:
-        assert mark in block, mark
+        assert block.count(mark) == 1, mark
     at = [block.index(mark) for mark in marks]
     assert at == sorted(at)
 

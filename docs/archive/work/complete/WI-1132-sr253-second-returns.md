@@ -24,7 +24,9 @@ rows, the dry run and the tests run.
 
 - `88b43ea79`: the rows, the new and strengthened tests, each case's evidence
   regenerated and the regenerated views.
-- The commit after it: the build record and this close-out.
+- `009109ba5`: the build record and this close-out.
+- The commit after it: review round 1's one finding fixed (TC-748's render
+  test) and the round recorded.
 
 **Done-when 1: SR-253, LLR-628 and LLR-631.** SR-253's `requirement` keeps
 one `shall`, active voice, and states the guard as the refusal it delivers:
@@ -171,6 +173,30 @@ under "Endpoints not placed"; the refusal text still says "writes nothing"
 over the old two-registry set (WI-1130's finding, still open); and LLR-633's
 accepted rationale says "the critic may not edit what it judges", read as the
 rule the refusal enforces and left alone.
+
+**Review round 1** (the coordinator, 2026-12-08; record section 11), over
+`256aa1d58..009109ba5`: OpenAI Sol (low) and Gemini Hydrogen (high).
+Hydrogen APPROVE. Sol one MINOR, adopted: TC-748's render test checked all
+three summary rows but only CMP-001's component body and its place, so
+omitting CMP-003's body, or rendering the vacuous components after the edges,
+would pass despite TC-748's "then each component". Confirmed first: two
+one-line breakages doing exactly that both passed the test as it stood (`1
+passed in 0.39s`, `1 passed in 0.31s`). Fixed: the test's ordered marks now
+hold each vacuous component's body (`<li>CMP-002: 1 module(s),
+vacuous</li>`, `<li>CMP-003: 1 module(s), vacuous</li>`) after CMP-001's,
+each mark rendered exactly once before the order is read. No code changed,
+and TC-748's text needs no change (its Expected already reads "then each
+component"). The fixed test passed on the code (`1 passed in 0.40s`), then
+failed under each breakage, the file restored and `git status` unchanged:
+
+<!-- fig: cmd="python -I D:/rt1132/breakage.py . 'review round 1'" rev="009109ba5 + the fixed test, 2026-12-08" -->
+- TC-748 (s) the last vacuous component's body omitted: `"".join(_component(m) for m in report.components),` -> `"".join(_component(m) for m in report.components[:-1]),`, `AssertionError: <li>CMP-003: 1 module(s), vacuous</li>`, `1 failed in 0.47s`;
+- TC-748 (t) the vacuous components' bodies placed after the edges: the same line -> `"".join(_component(m) for m in report.components if not m.vacuous) + "</ul>" + tail + (rest.clear() or "") + "<ul>" + "".join(_component(m) for m in report.components if m.vacuous),`, the order assertion failing, `1 failed in 0.51s`.
+
+The test's four earlier breakages ((f) to (i)) still fail it. Tests for the
+round: `tests/test_arch_checks.py` whole, `-n 6`, `31 passed in 2.91s`;
+`run_menu.py iterate`: the four lints `ok` (`check_resync: OK, no shipped path changed`; `check_docs: OK - 3953 doc(s), 3950 intra-repo link(s), 0 broken.`; `trace.py --strict` `Traceability: SN=31 SR=143 LLR=403 TC=483 orphans=0 integrity=0 ...`; `check_trajectory: clean (1129 work item(s), 1009 done (89%), 37 cancelled, graph acyclic).`), tests `47 passed in 45.89s` (`tests/test_arch_checks.py` and the canary set), `iterate: passed in 46.9s wall.`
+<!-- fig: derived="record section 11 (docs/plans/WI-1132/record.md) carries each figure's command and revision" -->
 
 ## Context
 
