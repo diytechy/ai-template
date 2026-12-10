@@ -78,8 +78,12 @@ and state any fact here found false before building on it.
 - **S3.** One test case's text, and its tests only where a changed
   assertion needs one; no code. Bounded to supported workflows and kit
   routes (PROCESS.md §6).
-- **S4.** `planmode = "none"`: each change is named above; no code path is
-  added.
+- **S4.** `planmode = "none"`, S4's cheap-test case: the row restates one
+  test case's text over behaviour the code already has and its present
+  tests already drive (the three briefs, their templates and slot states,
+  the round); it adds no code path and constructs nothing a plan step
+  would check, and any changed assertion is specified whole by one test
+  and its one-line breakage.
 - **S5.** No new component, interface or row; no row but TC-071 changes.
 - **S6.** Needs WI-1144 (the verdict).
 
