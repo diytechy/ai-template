@@ -38,54 +38,89 @@ whole; F-10's SR-253 chain returned in part to WI-1130. Planning moves to
 an Opus planner (agy usage near its limit).
 **Start at §0.**
 
-## 0. Resume here (2026-12-08, the sixteenth session's close)
+## 0. Resume here (2026-12-09, the eighteenth session's close)
 
-**The seventeenth session (2026-12-08, in progress).** The operator pushed
-through `ac1eed74a`. **Routes ruled at resume (operator, 2026-12-08):**
-"agy is signed in, but prose should run on hydrogen high, and adjudication
-should run on an independent opus session." So prose reviews and a scope
-critique's second critic run on `agy --model gemini-4-hydrogen-high` (the
-§6 bundle recipe, `--mode plan`); sittings run on a fresh Claude Opus
-session that wrote none of the rows, not agy Neon high; planning stays an
-Opus planner sub-agent; code reviews stay Sol.
-- **WI-1130 landed** `90fa18661` (regen `d4f1b59c7`; landing `9582 passed,
-  31 skipped` in 55 min): critiqued `3ffdf3f22` (Sol S4, answered by
-  settling the open values from the code, `planmode = "none"` kept);
-  review round 1 Sol one MINOR (LLR-633's tier refusal only when the run
-  names no entry), Hydrogen one NIT; round 2 both APPROVE.
-- **The thirty-seventh sitting, WI-1131** (filed `bc3472846`, 72K bundle,
-  the first on an independent Opus sub-agent, about 9 minutes, two reads of
-  the bundle and nothing else): LLR-633, LLR-634, TC-749, TC-751, TC-754
-  ACCEPT, waiting on SR-253 with WI-1129's eight (no act at HEAD); SR-253
-  ("writes nothing" where the chain refuses after the fact), LLR-628 (the
-  import domain open, the rendering unchecked), LLR-631 (an unconditional
-  filing clause) and TC-753 (four refusals with no exit code or cause)
-  returned. Verdict `696fbd2a7`, recorded `0d6cae712`, closed with
-  **WI-1132** filed `e69b033e7`; WI-1132 critiqued `256aa1d58` (Sol
-  APPROVE; Hydrogen two findings adopted) and building in
-  `D:/ai-template-wt-wi1132` (brief `D:/rt1132/brief-1132.md`). The Opus
-  adjudicator's verdict arrives HTML-escaped in the task notification
-  (`-&gt;`): take it from the sub-agent's transcript
-  (`~/.claude/projects/c--Projects/<session>/subagents/agent-<id>.jsonl`, the
-  last assistant text), never from the notification.
-- **F-9 (WI-1029)** planned by an Opus planner (`215603f56`; D1 to D13
-  answered `a75d14a73`: SR-254 minted; D2 the derivation in a new CMP-008
-  script `component_context.py`, not the kernel, since the kernel list
-  admits only modules whose consumers span components), built (six
-  commits to `796a8b09a`), the coordinator's rulings before review
-  `bec903e77` (SR-254 crosses B-10 alone, `form = "interface"`; LLR-639's
-  render-on-failure clause names the worker and single-plan briefs). Review
-  round 1 (Sol in two halves, Hydrogen high): five MINORs, being fixed by
-  its builder; then a narrow round 2, the landing after WI-1132's or before
-  it (different files), and one combined sitting of 16 rows.
-- **WI-1136** (filed `c812a3e35`, its specref this hand-off): WI-1134's
-  builder found that the dual-plan round, on an unreadable design,
-  test-case or component registry, lets the carrier's refusal escape its
-  directory allocation (no page) and leaves an empty round directory.
-  When it merges, its closed spec keeps `specref = ""` (the queued copy's
-  specref was set on trunk after its branch was cut).
-Check each worktree's `git status` and `ListAgents` before re-launching a
-builder.
+**The seventeenth and eighteenth sessions (2026-12-08 to 2026-12-09).** The
+operator pushed through `ac1eed74a`. **Routes ruled at the seventeenth's
+resume (operator, 2026-12-08):** "agy is signed in, but prose should run on
+hydrogen high, and adjudication should run on an independent opus session."
+So prose reviews and a scope critique's second critic run on `agy --model
+gemini-4-hydrogen-high` (§6's bundle recipe, `--mode plan`); sittings run on
+a fresh Claude Opus sub-agent that wrote none of the rows, handed only the
+bundle; planning is an Opus planner sub-agent; code reviews stay Sol. The
+adjudicator's verdict arrives HTML-escaped in the task notification
+(`-&gt;`): take it from the sub-agent's transcript
+(`~/.claude/projects/c--Projects/<session>/subagents/agent-<id>.jsonl`, the
+last assistant text), and count its tool calls there (it should touch the
+bundle alone: the fortieth's also searched it once, the forty-first's and
+forty-second's only read it). The seventeenth session
+ended mid-close-out of WI-1140 with WI-1139's builder holding staged,
+uncommitted work; the eighteenth resumed from an export of it, finished the
+close-out (`c7fe56a5e`) and handed the staged work to a fresh builder.
+- **Landed** (each through the landing step, §7): WI-1130 `90fa18661`; F-9
+  (WI-1029: the component-context block, SR-254) `344d4a316`; WI-1132
+  `7dade3c7d`; WI-1134 `96fb515d5`; WI-1137 `067c967c3`; WI-1136
+  `48dca4dea`; WI-1141 `c0ff644ae` (`9643 passed, 31 skipped`); WI-1139
+  `ab31c1958` (`9644 passed, 31 skipped`).
+- **Sittings,** each on an independent Opus sub-agent, dry-run first: the
+  thirty-seventh to forty-second (WI-1131, WI-1133, WI-1135, WI-1138,
+  WI-1140, WI-1142). **SR-253's chain is accepted whole** (`83b81f1d1`).
+  SR-254's is accepted but for TC-758 (returned by the forty-second), and
+  TC-071's amendment is owed (MEANING, not blessed, at the fortieth and the
+  forty-second).
+
+**State at the close.** Trunk `refactor_again` is clean at this hand-off's
+commit; **no drill worktree is open**; no builder, planner or sitting is
+running (check `ListAgents` and each `D:` worktree's `git status` all the
+same: a builder can outlive its session, or die with staged work, §9). The
+remote is at `ac1eed74a`; trunk is about 103 commits ahead. One spine row
+is `Drafted` (TC-758) and one accepted row drifts (TC-071).
+
+**Next, in order:**
+1. **WI-1143** (`planmode = "none"`, priority 6, filed `70c601560`, not
+   critiqued): TC-758's ordering fixture forced apart key by key and an
+   unplaced list past ten (SR-254); TC-071's hat-vocabulary condition given
+   its closed successor in LLR-071's own text (three briefs, each strictly
+   filling its own template) and its planner-brief condition closed (SR-155).
+   Two deliverables kept in one row by decision (its S1). Critique (Sol and
+   Hydrogen high), a Claude builder in a D: worktree, review, land, then
+   **one sitting** (TC-758 a first acceptance, TC-071 an amendment),
+   dry-run first; it closes SR-254's chain and leaves no spine row `Drafted`
+   or drifting.
+2. **WI-1105** waits for the operator's SN-037 choice.
+3. Then the ready frontier by priority (`docs/status.md`).
+
+**For the operator:** a push (remote `ac1eed74a`); SN-037's choice
+(WI-1105).
+
+**Found, not yet rows** (beside the sixteenth session's list below):
+- The planner-brief template loader's refusal of an unknown hat is stated by
+  no row and, since WI-1139, has no test of its own (it guards a caller's
+  programming error).
+- A work item citing only requirement ids that name no live row, whose
+  specification cites a live interface, opens with the cites-nothing line:
+  LLR-638 states that case, and LLR-637 reads the specification only when no
+  requirement is cited. A dangling requirement id is only a warning on the
+  work-item registry.
+- The commit hook's duplicates census warns (`4 / 4 / 41` against a
+  baseline of `2 / 2 / 32`) from `4f4c45e5c` on; not re-stamped (WI-1141's
+  builder).
+
+Scratch, the eighteenth session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/s/448697016596/scratchpad`, which
+may be cleared): `crit1141/`; `rev1139/` and `rev1141/` with their narrow
+rounds; `checks-1139.md` and `checks-1141.md` (the row-specific review
+checks); `join_resync_any.py` (the keep-both RESYNC join, finding the
+closing line by paragraph, §9); under `sit/` the forty-second sitting's
+spec, preface, brief, verdict, Deliverable and close script, with
+`prepare_sit.py`, `record_sit.py`, `flip.py` and `dryrun1142.py`. The
+seventeenth's tools (`build_review.py`, `mkbundle.py`, the thirty-seventh
+to forty-first sittings) are in
+`C:/Users/Peter/AppData/Local/Temp/claude/s/420471875229/scratchpad`.
+Builder scratch under `D:/rt1130` to `D:/rt1142` (the operator may delete
+them).
+
+**The sixteenth session's close** (kept for the record):
 
 **State at the close.** Trunk `refactor_again` is clean at this hand-off's
 commit; **no drill worktree is open**; no builder, planner or sitting is
@@ -2080,6 +2115,32 @@ stops and asks.
   critics; a row whose Done-when promises behaviour over an input space
   takes `planmode = "single"` at filing.
 
+- **A builder can die with its work staged.** The seventeenth session ended
+  while WI-1139's builder held its first commit staged, its checks passed
+  and logged in its scratch, nothing committed. Before re-launching, read
+  the worktree's `git diff --cached`, compare the staged files' times with
+  the checks' logs, and hand the next builder the staged work to review and
+  commit rather than rebuild it.
+- **File every row with its `specref`.** `check_trajectory.py --strict`
+  refuses an open row whose `specref` is empty, and every branch's iterate
+  run went red while WI-1136's was. A sitting's row may cite the work it
+  judges; a follow-up row cites the verdict.
+- **`check_resync` is a branch-time check.** On trunk after a merge its
+  base is the head and the merged entries are anchored older, so it
+  refuses there; judge it on the branch, and ignore it at the merge.
+- **The keep-both RESYNC join finds the closing line by paragraph.** An
+  entry's `**Kit-owned files — overwrite:**` line wraps when it names two
+  scripts, so a join that looked for it on the hunk's last line refused
+  (WI-1139 onto WI-1136's entry); the eighteenth session's
+  `join_resync_any.py` checks the last paragraph.
+- **An act's copy beside an unblessed amendment.** A first-acceptance act
+  copying a registry that also holds an amended, unblessed row leaves that
+  row at its recorded text (the snapshot prints `LEFT OWED`); check the
+  anchor's row is unchanged before committing (WI-1142: TC-071 beside
+  TC-751).
+- **VS Code's git can hold `.git/index.lock` for a moment.** A commit or
+  `git add` refused on the lock: retry once it is gone, never delete it.
+
 ## 10. Progress log
 
 Append one line per step taken: the item, what happened, the commit.
@@ -2991,3 +3052,23 @@ Append one line per step taken: the item, what happened, the commit.
   re-accepted TC-431, accepted eight of F-10's rows waiting on SR-253 and
   returned nine to WI-1130 (filed); closed `215e7d1b7`. Planning moves to an
   Opus planner. Resume at §0.
+- 2026-12-08/09 (seventeenth session): WI-1130 critiqued, built and
+  landed `90fa18661`; the thirty-seventh sitting WI-1131 (the first on an
+  Opus sub-agent) returned SR-253's four to WI-1132, landed `7dade3c7d`;
+  F-9 (WI-1029) planned by an Opus planner, built and landed `344d4a316`;
+  the thirty-eighth sitting WI-1133 accepted SR-254 and six and returned
+  five to WI-1134 (landed `96fb515d5`), with WI-1136 filed from its build
+  (landed `48dca4dea`); the thirty-ninth WI-1135 accepted SR-253, its chain
+  flipped but for LLR-631 and TC-751, LLR-631 returned to WI-1137 (landed
+  `067c967c3`); the fortieth WI-1138 and the forty-first WI-1140 (acts
+  `0cf4e02a3`, `6d583f104`) left TC-071, LLR-638 and TC-751 to WI-1139 and
+  WI-1141. The session ended mid-close-out of WI-1140.
+- 2026-12-09 (eighteenth session, resumed from the seventeenth's export):
+  WI-1140 closed `c7fe56a5e` with WI-1141 filed; WI-1141 critiqued (both
+  APPROVE), built, reviewed in two rounds and landed `c0ff644ae`; WI-1139
+  finished by a fresh builder from its predecessor's staged work, reviewed
+  in two rounds and landed `ab31c1958`; the forty-second sitting WI-1142
+  (filed `ed46440db`, dry-run first) accepted LLR-638 and TC-751
+  (`83b81f1d1`: SR-253's chain whole), returned TC-758 and left TC-071's
+  amendment unblessed, both to WI-1143 (filed, closed `70c601560`). Resume
+  at §0.
