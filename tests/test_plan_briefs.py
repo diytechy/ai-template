@@ -35,6 +35,17 @@ IF_CONTRACT = "plan_briefs Consumes system-requirements.toml and interfaces.toml
 # WI-443: the why has its own column now, and it must NOT reach a brief — the
 # surface is the seam and its contract, not the row.
 IF_RATIONALE = "RATIONALE-THAT-MUST-NOT-REACH-A-BRIEF"
+# The example rows' markers, each in a cell the allowlist carries for a real
+# row: the example requirement's text and the example interface's data. An
+# example row contributes nothing, so neither marker, nor either example id,
+# reaches a brief.
+SR_EXAMPLE_MARK = "ignored stub"
+IF_EXAMPLE_MARK = "example stub"
+
+
+def _assert_no_example_row(brief):
+    assert SR_EXAMPLE_MARK not in brief and "SR-000" not in brief
+    assert IF_EXAMPLE_MARK not in brief and "IF-000" not in brief
 
 
 def _write_csv(path, header, rows):
@@ -47,8 +58,8 @@ def _write_csv(path, header, rows):
 
 def _fixture_repo(root):
     """A repo whose status.md/log.md hold the SENTINEL and whose registries hold
-    known SR-061 / IF-059 rows (plus inert `-000` example rows that must be
-    dropped from the surface)."""
+    known SR-061 / IF-059 rows (plus inert `-000` example rows, each holding
+    its marker, that must be dropped from the surface and from every brief)."""
     docs = root / "docs"
     req = docs / "requirements"
     req.mkdir(parents=True)
@@ -93,7 +104,7 @@ def _fixture_repo(root):
                 "SR-000",
                 "example placeholder",
                 "SN-000",
-                "ignored stub",
+                SR_EXAMPLE_MARK,
                 "",
                 "",
                 "",
@@ -122,9 +133,9 @@ def _fixture_repo(root):
         'owner = "scripts/example"\n'
         'consumers = ["scripts/other"]\n'
         'channel = "call"\n'
-        'data = "example stub"\n'
+        'data = "{}"\n'
         'version = "v1"\n'
-        'status = "Drafted"\n'.format(IF_CONTRACT, IF_RATIONALE),
+        'status = "Drafted"\n'.format(IF_CONTRACT, IF_RATIONALE, IF_EXAMPLE_MARK),
         encoding="utf-8",
     )
     return root
@@ -266,6 +277,9 @@ def test_an_assembled_brief_carries_no_sentinel(tmp_path, hat):
     # carries.
     assert SENTINEL not in brief
     assert IF_RATIONALE not in brief
+    # Neither example row reaches it, though each holds its marker in a cell
+    # the allowlist carries for a real row.
+    _assert_no_example_row(brief)
     # No placeholder survives a strict fill.
     assert "{{" not in brief
 
@@ -321,13 +335,16 @@ ROUND_REACHED = "\nCMP-001 the first: holds 1 of the work item's requirements"
 
 def _allowlist_repo(root):
     """A repository whose work item cites SR-001, whose design row LLR-001
-    reaches the first component through IF-001, with a hats roster, the goal
-    brief, the plan rubric and the id watermark; SENTINEL in the status
-    surface, the log and a self-assessment, and CELL_SENTINEL on every registry
-    the round reads, in a cell neither the allowlist nor the planner's
-    component context carries: the requirement's and the components'
-    rationale, the design row's detail, the test case's expected outcome and
-    the interface's notes."""
+    reaches the first component through IF-001, with a hats roster whose one
+    hat applies to every work item, the goal brief, the plan rubric and the id
+    watermark; SENTINEL in the status surface, the log and a self-assessment,
+    and CELL_SENTINEL on every registry the round reads, in a cell neither the
+    allowlist nor the planner's component context carries: the requirement's
+    and the components' rationale, the design row's detail, the test case's
+    expected outcome and the interface's notes. The requirement and interface
+    registries also hold an example row each, SR-000 and IF-000, with its
+    marker in the cell the allowlist carries for a real row: the requirement
+    text and the interface's data."""
     files = {
         "docs/status.md": "# status\n" + SENTINEL + "\n",
         "docs/log.md": "# log\n" + SENTINEL + "\n",
@@ -343,7 +360,11 @@ def _allowlist_repo(root):
         ),
         "docs/requirements/system-requirements.toml": (
             '[requirement.SR-001]\ntitle = "{}"\nrequirement = "{}"\n'
-            'rationale = "{}"\n'.format(SR_TITLE, SR_REQ, CELL_SENTINEL)
+            'rationale = "{}"\n\n'
+            '[requirement.SR-000]\ntitle = "example placeholder"\n'
+            'requirement = "{}"\n'.format(
+                SR_TITLE, SR_REQ, CELL_SENTINEL, SR_EXAMPLE_MARK
+            )
         ),
         "docs/requirements/low-level-requirements.toml": (
             '[design.LLR-001]\nsr_refs = ["SR-001"]\nconstrains = ["IF-001"]\n'
@@ -356,9 +377,9 @@ def _allowlist_repo(root):
         ),
         "docs/requirements/interfaces.toml": (
             '[interface.IF-001]\nowner = "CMP-001"\nrequestors = ["CMP-002"]\n'
-            'channel = "call"\ndata = "the cell form"\nnotes = "{}"\n'.format(
-                CELL_SENTINEL
-            )
+            'channel = "call"\ndata = "the cell form"\nnotes = "{}"\n\n'
+            '[interface.IF-000]\nowner = "CMP-001"\nrequestors = ["CMP-002"]\n'
+            'channel = "call"\ndata = "{}"\n'.format(CELL_SENTINEL, IF_EXAMPLE_MARK)
         ),
         "docs/requirements/components.toml": "".join(
             '[component.{}]\nname = "{}"\ncategory = "software"\n'
@@ -395,10 +416,11 @@ def _round_briefs(root, monkeypatch):
 
 def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypatch):
     """The round loads no override: each brief fills the shipped template, the
-    hats roster is declared and the work item's requirement reaches a
-    component. The planner's briefs carry the perspective block and the
-    component context, reaching that component; the critic's and the
-    arbiter's carry neither."""
+    hats roster is declared, its one hat applying to the work item, and the
+    work item's requirement reaches a component. No brief carries a sentinel
+    or either example row. The planner's briefs carry the perspective block,
+    holding that hat's question, and the component context, reaching that
+    component; the critic's and the arbiter's carry neither."""
     briefs = _round_briefs(_allowlist_repo(tmp_path), monkeypatch)
     assert {role: len(b) for role, b in briefs.items()} == {
         "planner": 2,
@@ -408,6 +430,7 @@ def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypa
     for brief in briefs["planner"] + briefs["critic"] + briefs["arbiter"]:
         assert SENTINEL not in brief
         assert CELL_SENTINEL not in brief
+        _assert_no_example_row(brief)
     for brief in briefs["planner"]:
         assert SR_REQ in brief and "| IF-001 | CMP-001 |" in brief
         assert HAT_ASKS in brief
@@ -490,6 +513,7 @@ def test_each_brief_strictly_fills_its_own_override_or_the_shipped_template(
     brief = pb.assemble(hat, slots, overridden)
     assert brief == head + "".join(str(slots[n]) + "\n" for n in sorted(slots))
     assert SENTINEL not in brief and IF_RATIONALE not in brief
+    _assert_no_example_row(brief)
     shipped = pb.strip_dispatcher_block(pb.load_template(hat))
     assert pb.assemble(hat, slots, shipped).startswith(SHIPPED_OPENING[hat])
     for template in (overridden, shipped):
