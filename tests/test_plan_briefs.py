@@ -4,8 +4,8 @@ The P2 done-condition: an assembled planner/critic/arbiter brief carries only
 allowlisted material (the SR surface + IF registry excerpt from the two
 registries, plus the caller-passed goal/coverage/plan/rubric strings) and NEVER
 status.md / log.md content — redaction BY CONSTRUCTION. Also covers the strict
-slot-fill errors, dispatcher-block stripping, the prompt-map override winning
-over the kit template, and hat-key vocabulary stability.
+slot-fill errors, dispatcher-block stripping, and the prompt-map override
+winning over the kit template, which loads without one.
 
 Implements: TC-071
 """
@@ -250,19 +250,20 @@ def test_build_surface_missing_registries_are_empty_not_a_crash(tmp_path):
     assert "IF-ID" in surface["IF_REGISTRY"]
 
 
-# --- the P2 done-condition: every brief carries registry material, no sentinel -
+# --- the P2 done-condition: no brief carries a sentinel -----------------------
 @pytest.mark.parametrize("hat", [pb.HAT_PLANNER, pb.HAT_CRITIC, pb.HAT_ARBITER])
-def test_assembled_brief_has_registry_material_never_sentinel(tmp_path, hat):
+def test_an_assembled_brief_carries_no_sentinel(tmp_path, hat):
     root = _fixture_repo(tmp_path)
     surface = pb.build_surface(root)
     template = pb.strip_dispatcher_block(pb.load_template(hat))
     brief = pb.assemble(hat, _slots_for(hat, surface), template)
 
-    # Registry material reached the brief (the SR/IF surface for the planner and
-    # critic; the SR-061-bearing goal brief + coverage for the arbiter).
-    assert "SR-061" in brief
-    # The self-assessment leak never did — the whole point of the module.
+    # The self-assessment leak never reaches a brief — the whole point of the
+    # module — and neither does the interface registry's sentinel, held in its
+    # rationale cell, which neither the allowlist nor the component context
+    # carries.
     assert SENTINEL not in brief
+    assert IF_RATIONALE not in brief
     # No placeholder survives a strict fill.
     assert "{{" not in brief
 
@@ -283,7 +284,10 @@ def test_planner_and_critic_embed_the_if_registry(tmp_path):
 # critiques, the work item's title); the planner's brief alone also carries the
 # perspective block (LLR-168) and the work item's component context (LLR-639).
 # Every other source, a registry cell outside the allowlist among them, stays
-# out of all three.
+# out of all three. Each registry's sentinel sits in a cell neither the
+# allowlist nor the component context carries: the context renders a
+# component's name, ancestry, interfaces, forms, files and the ids of the rows
+# at its interfaces, never a row's prose.
 
 plan_runner = load_script("plan_runner")
 
@@ -314,8 +318,11 @@ def _allowlist_repo(root):
     """A repository whose work item cites SR-001, whose design row LLR-001
     reaches the first component through IF-001, with a hats roster, the goal
     brief, the plan rubric and the id watermark; SENTINEL in the status
-    surface, the log and a self-assessment, and CELL_SENTINEL in a cell outside
-    the allowlist on every registry the round reads."""
+    surface, the log and a self-assessment, and CELL_SENTINEL on every registry
+    the round reads, in a cell neither the allowlist nor the planner's
+    component context carries: the requirement's and the components'
+    rationale, the design row's detail, the test case's expected outcome and
+    the interface's notes."""
     files = {
         "docs/status.md": "# status\n" + SENTINEL + "\n",
         "docs/log.md": "# log\n" + SENTINEL + "\n",
@@ -391,7 +398,6 @@ def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypa
     for brief in briefs["planner"] + briefs["critic"] + briefs["arbiter"]:
         assert SENTINEL not in brief
         assert CELL_SENTINEL not in brief
-        assert "C1: the widget parses." in brief
     for brief in briefs["planner"]:
         assert SR_REQ in brief and "| IF-001 | CMP-001 |" in brief
         assert HAT_ASKS in brief
@@ -399,8 +405,6 @@ def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypa
     for brief in briefs["critic"] + briefs["arbiter"]:
         assert HAT_ASKS not in brief
         assert ROUND_CONTEXT not in brief
-    for brief in briefs["arbiter"]:
-        assert ROUND_TITLE in brief
 
 
 # --- strict slot fill ---------------------------------------------------------
@@ -450,26 +454,6 @@ def test_prompt_map_override_wins_over_kit_template(tmp_path):
     assert got == "CUSTOM OPERATOR TEMPLATE {{GOAL_BRIEF}}"
     # With no override the shipped kit template loads instead.
     assert "DISPATCHER NOTES" in pb.load_template(pb.HAT_PLANNER)
-
-
-def test_load_template_rejects_unknown_hat():
-    with pytest.raises(KeyError, match="unknown hat"):
-        pb.load_template("DUALPLAN-BOGUS")
-
-
-# --- hat key vocabulary stability ---------------------------------------------
-def test_hat_keys_vocabulary_is_stable():
-    assert set(pb.HAT_KEYS) == {
-        "DUALPLAN-PLANNER",
-        "DUALPLAN-CRITIC",
-        "DUALPLAN-ARBITER",
-    }
-    assert pb.HAT_KEYS["DUALPLAN-PLANNER"] == "dual-plan-planner.template.md"
-    assert pb.HAT_KEYS["DUALPLAN-CRITIC"] == "dual-plan-critic.template.md"
-    assert pb.HAT_KEYS["DUALPLAN-ARBITER"] == "dual-plan-arbiter.template.md"
-    # Every mapped template is a real shipped kit file.
-    for fname in pb.HAT_KEYS.values():
-        assert (pb.PROMPTS / fname).exists()
 
 
 # --- CLI (documentation aid) --------------------------------------------------

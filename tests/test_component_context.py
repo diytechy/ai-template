@@ -492,6 +492,11 @@ def _padded(target):
 SUMMARY_THREE = (
     "CMP-3 three: summarized past the bound; reached interfaces: 1; files: 1"
 )
+# The opening line's tail for a work item whose context was derived from no
+# live requirement and no live interface.
+CITES_NEITHER = (
+    "cites no live requirement and no live interface, so it has no component context."
+)
 
 
 @pytest.mark.parametrize("target", [11999, 12000, 12001])
@@ -532,7 +537,7 @@ def test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line():
     block = cc.render_block("WI-1", cc.ComponentContext([], [], [], unknown), True)
     assert len(block) <= 12000
     lines = block.splitlines()
-    assert lines[0] == "WI-1 has no component context."
+    assert lines[0] == "WI-1 " + CITES_NEITHER
     listed = lines[1:-1]
     assert listed and all(ln.startswith("Unknown (no live row): ") for ln in listed)
     assert all(len(ln.split(": ", 1)[1].split(", ")) == 10 for ln in listed)
@@ -544,17 +549,74 @@ def test_a_block_whose_lists_pass_the_bound_ends_with_a_left_out_line():
     )
 
 
-def test_no_component_reached_says_so_in_one_line():
+# A work item citing no requirement whose specification cites only IF-3, which
+# an external party owns (REACH_ROWS).
+EXTERNAL_SPEC = """+++
+id = "WI-3"
+sr_refs = []
++++
+
+## Context
+
+Acts on IF-3 alone.
+
+## Done-when
+
+- [ ] IF-3 holds.
+"""
+
+
+def test_a_work_item_citing_neither_says_so_in_one_line():
     """Implements: TC-758"""
     nothing = cc.component_context(_rows(), tokens=[])
-    assert cc.render_block("WI-1", nothing, False) == "WI-1 has no component context."
+    assert cc.render_block("WI-1", nothing, False) == "WI-1 " + CITES_NEITHER
+    # Identifiers naming no live row give the context nothing to derive from:
+    # the same line, then the unknown list.
+    dead_srs = cc.component_context(_rows(), srs=["SR-9"])
+    assert cc.render_block("WI-1", dead_srs, True).splitlines() == [
+        "WI-1 " + CITES_NEITHER,
+        "Unknown (no live row): SR-9",
+    ]
+    dead_ifs = cc.component_context(_rows(), tokens=["IF-404"])
+    assert cc.render_block("WI-1", dead_ifs, False).splitlines() == [
+        "WI-1 " + CITES_NEITHER,
+        "Unknown (no live row): IF-404",
+    ]
+
+
+def test_cited_requirements_reaching_no_component_are_named_in_one_line():
+    """Implements: TC-758"""
     loose = cc.component_context(
         _rows(srs=[_sr("SR-1")], llrs=[_llr("LLR-1", srs="SR-1")]), srs=["SR-1"]
     )
     assert cc.render_block("WI-2", loose, True).splitlines() == [
-        "WI-2 has no component context.",
+        "Component context of WI-2, derived from its requirements SR-1: "
+        "they reach no component.",
         "Unplaced (no placement interface): SR-1, LLR-1",
     ]
+
+
+def test_cited_interfaces_reaching_no_component_are_named_in_one_line():
+    """Implements: TC-758"""
+    tokens = kregistry.spec_interface_tokens(EXTERNAL_SPEC)
+    assert tokens == ["IF-3"]
+    external = cc.component_context(REACH_ROWS, tokens=tokens)
+    assert (external.components, external.unplaced, external.unknown) == ([], [], [])
+    assert cc.render_block("WI-3", external, False) == (
+        "Component context of WI-3, derived from the interfaces its specification "
+        "cites IF-3: they reach no component."
+    )
+
+
+def test_the_citing_neither_line_differs_from_each_reached_none_line():
+    """Implements: TC-758"""
+    neither = cc.render_block("WI-1", cc.component_context(_rows(), tokens=[]), False)
+    by_srs = cc.component_context(_rows(srs=[_sr("SR-1")]), srs=["SR-1"])
+    by_ifs = cc.component_context(REACH_ROWS, tokens=["IF-3"])
+    for ctx, by_requirements in ((by_srs, True), (by_ifs, False)):
+        assert ctx.components == []
+        opening = cc.render_block("WI-1", ctx, by_requirements).splitlines()[0]
+        assert opening != neither
 
 
 # --- TC-759: the build and plan briefs carry the block (LLR-639) --------------
