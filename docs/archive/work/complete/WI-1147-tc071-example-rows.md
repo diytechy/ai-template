@@ -144,6 +144,10 @@ path changed (base ecddb8e0934a7192733bec44a44f4d25e6d48b13)`.
 
 **Found, not fixed:** nothing.
 
+**Review.** Round 1, over `ecddb8e09..195b1514c`: Sol (the whole diff)
+and Hydrogen high (the prose and registry text) each approved with no
+findings. Nothing changed after the review but this record.
+
 ## Context
 
 Filed on trunk on 2026-12-10 by the queue drill's coordinator at the close
