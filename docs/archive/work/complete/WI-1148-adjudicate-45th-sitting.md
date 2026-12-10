@@ -2,7 +2,7 @@
 id = "WI-1148"
 title = "adjudicate: the forty-fifth sitting: TC-071 amended, judged with SR-155's chain shown"
 workstream = "process"
-specref = "docs/archive/work/complete/WI-1147-tc071-example-rows.md"
+specref = ""
 sr_refs = ["SR-155"]
 needs = ["WI-1147"]
 buildtier = "medium"
@@ -11,6 +11,38 @@ brief = "combined"
 adjudicates = ["amendment:TC-071"]
 priority = 6
 +++
+
+## Deliverable
+
+Run on trunk by the queue drill's coordinator on 2026-12-10. The
+forty-fifth adjudication sitting (a combined brief, its amendment part
+alone) judged WI-1147's row on an independent Claude Opus session (one
+fresh session of about 2 minutes, its only tool calls two reads of the
+bundle; a 50K-character bundle composed at `3ba630ad9`: the preface, the
+20K brief, and SR-155's chain appended as accepted context, 22 rows
+rendered by the kit's chain renderer, TC-071 left out, as at the
+forty-fourth sitting). Before filing, TC-071 was re-accepted with the
+act's copy in a throwaway clone of trunk at `cdf102214` (after WI-1147's
+landing): `trace.py --strict` exit 0, no finding; the brief was
+dry-composed there too; discarded. Its verdict
+(`docs/reviews/wi-1148-adjudicate-45th-sitting/001-ADJUDICATE-3ba630a.md`,
+`2712769a4`) passed the verdict check and was recorded (`bce6fd78f`).
+
+**Amendment (VERDICT: MEANING rows=1).** TC-071 MEANING+BLESS: its Level,
+Method and Expected move the obligation (a whole recorded round, the
+six-template slot cases, the example rows' markers, the applying hat's
+question in the planner's briefs alone), and each new condition maps
+clause for clause to the accepted LLR-071, is observable in a recorded
+brief, names no implementation carrier, and keeps the id within
+keep-or-mint. Re-accepted `a5415c1e0` (act seq 252, gated on `trace.py
+--strict`, exit 0; its record copy now equals the live row).
+
+**After the act:** no spine row is `Drafted` and none drifts (the
+re-acceptance model reads empty). TC-071's amendment, owed since WI-1139,
+is closed after five sittings (the fortieth, forty-second, forty-third,
+forty-fourth and forty-fifth).
+
+**Follow-up:** none.
 
 ## Context
 
@@ -57,10 +89,10 @@ recorded, and the act `compose_act` derives. One session, never fanned out
 
 ## Done-when
 
-- [ ] The verdict is recorded beside its binding under
+- [x] The verdict is recorded beside its binding under
       `docs/reviews/wi-1148-adjudicate-45th-sitting/`, as the adjudicator returned it,
       and `record_outcome` reads it recorded.
-- [ ] The act `compose_act` derives is taken, gated on `trace.py --strict`.
+- [x] The act `compose_act` derives is taken, gated on `trace.py --strict`.
       A refusal of any other kind goes to the operator.
-- [ ] A MEANING amendment left unblessed is listed in the Deliverable with
+- [x] A MEANING amendment left unblessed is listed in the Deliverable with
       its finding, and its follow-up is filed or named.
