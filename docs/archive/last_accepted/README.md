@@ -271,3 +271,4 @@ Each line below is a human's citation of the act that authorised a refresh absor
 - 2026-12-09 — refresh under acceptance. Copied: low-level-requirements.toml (ref: WI-1138); test-cases.toml (ref: WI-1138). Registries and rows not named by this act keep their recorded text; left owed: TC-071.
 - 2026-12-09 — refresh under acceptance. Copied: low-level-requirements.toml (re-accepted: LLR-076, LLR-633); test-cases.toml (re-accepted: TC-076, TC-753). Registries and rows not named by this act keep their recorded text; left owed: TC-071.
 - 2026-12-09 — refresh under acceptance. Copied: low-level-requirements.toml (ref: WI-1140). Registries and rows not named by this act keep their recorded text.
+- 2026-12-09 — refresh under acceptance. Copied: low-level-requirements.toml (ref: WI-1142); test-cases.toml (ref: WI-1142). Registries and rows not named by this act keep their recorded text; left owed: TC-071.
