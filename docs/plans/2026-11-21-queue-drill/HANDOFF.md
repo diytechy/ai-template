@@ -38,7 +38,39 @@ whole; F-10's SR-253 chain returned in part to WI-1130. Planning moves to
 an Opus planner (agy usage near its limit).
 **Start at §0.**
 
-## 0. Resume here (2026-12-09, the eighteenth session's close)
+## 0. Resume here (2026-12-10, the nineteenth session, in progress)
+
+**The nineteenth session (2026-12-10), checkpoint.** Resumed at the
+eighteenth's close (`8e78eef03`). Routes as ruled 2026-12-08 (below).
+- **WI-1143** critiqued (Sol and Hydrogen high APPROVE, `2e352fa3e`),
+  built (no code change), reviewed in one round (both APPROVE), landed
+  `96271043c` (`9646 passed, 31 skipped` in 31 minutes).
+- **The forty-third sitting, WI-1144** (filed `988f18160`, dry-run first,
+  an independent Opus session of about 3.5 minutes reading only the
+  bundle): **TC-758 accepted** (`0b1313494`): **SR-254's chain is accepted
+  whole.** TC-071's amendment MEANING, not blessed, the third time: its
+  Expected's "only allowlisted cells" excludes the perspective block and
+  component context the planner's briefs must carry; the dropped
+  hat-vocabulary clause has no stated successor; the brief showed none of
+  SR-155's chain. Closed `19b0c4b5b`, **WI-1145** filed to answer it.
+- **State:** no spine row `Drafted`; one accepted row drifts (TC-071).
+  No drill worktree open.
+
+**Next:** WI-1145 (critique, a Claude builder, review, land), then one
+amendment sitting for TC-071 whose preface appends SR-155's chain (SR-155,
+its eleven design rows, the test cases verifying them) verbatim as
+accepted context: the coordinator's call, overrule here. Then WI-1105
+(SN-037's choice) and the ready frontier.
+
+**Found, not yet a row (nineteenth session):** the combined brief's
+amendment section shows an amended row's moved cells and none of its
+chain, while its "read the chain" instructions ask the adjudicator to read
+upward; TC-071 was judged three times without its parents in view (the
+forty-third sitting's third reason). A kit row would have the amendment
+section show each amended row's chain, as the first-acceptance section
+does.
+
+## 0a. The eighteenth session's close (2026-12-09), kept for the record
 
 **The seventeenth and eighteenth sessions (2026-12-08 to 2026-12-09).** The
 operator pushed through `ac1eed74a`. **Routes ruled at the seventeenth's
@@ -3072,3 +3104,9 @@ Append one line per step taken: the item, what happened, the commit.
   (`83b81f1d1`: SR-253's chain whole), returned TC-758 and left TC-071's
   amendment unblessed, both to WI-1143 (filed, closed `70c601560`). Resume
   at §0.
+- 2026-12-10 (nineteenth session, from the projects root): WI-1143
+  critiqued (both APPROVE, `2e352fa3e`), built, reviewed in one round
+  (both APPROVE) and landed `96271043c`; the forty-third sitting WI-1144
+  (filed `988f18160`, dry-run first) accepted TC-758 (`0b1313494`:
+  SR-254's chain whole) and left TC-071's amendment unblessed a third
+  time; closed `19b0c4b5b`, WI-1145 filed. Resume at §0.
