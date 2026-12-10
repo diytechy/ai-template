@@ -38,50 +38,88 @@ whole; F-10's SR-253 chain returned in part to WI-1130. Planning moves to
 an Opus planner (agy usage near its limit).
 **Start at §0.**
 
-## 0. Resume here (2026-12-10, the nineteenth session, in progress)
+## 0. Resume here (2026-12-10, the nineteenth session's close)
 
-**The nineteenth session (2026-12-10), checkpoint.** Resumed at the
-eighteenth's close (`8e78eef03`). Routes as ruled 2026-12-08 (below).
-- **WI-1143** critiqued (Sol and Hydrogen high APPROVE, `2e352fa3e`),
-  built (no code change), reviewed in one round (both APPROVE), landed
-  `96271043c` (`9646 passed, 31 skipped` in 31 minutes).
-- **The forty-third sitting, WI-1144** (filed `988f18160`, dry-run first,
-  an independent Opus session of about 3.5 minutes reading only the
-  bundle): **TC-758 accepted** (`0b1313494`): **SR-254's chain is accepted
-  whole.** TC-071's amendment MEANING, not blessed, the third time: its
-  Expected's "only allowlisted cells" excludes the perspective block and
-  component context the planner's briefs must carry; the dropped
-  hat-vocabulary clause has no stated successor; the brief showed none of
-  SR-155's chain. Closed `19b0c4b5b`, **WI-1145** filed to answer it.
-- **WI-1145** critiqued (`da44ae645`: Hydrogen high APPROVE; Sol one MAJOR,
-  `planmode` should be `single`, adopted in part: S4 restated as the
-  cheap-test case, `none` kept), built (TC-071's Expected alone, no test
-  change), reviewed in one round (both APPROVE), landed `bb829e76b`
-  (`9646 passed, 31 skipped`). The dropped "hat vocabulary" traced to the
-  three template override keys LLR-071 named until WI-229 rewrote it.
-- **The forty-fourth sitting, WI-1146** (filed `865d64d0c`): the bundle
-  was the preface, the brief and **SR-155's chain appended as accepted
-  context** (22 rows, rendered by the kit's chain renderer; scratch
-  `sit/mkchain.py`; the coordinator's call, overrule here). TC-071 MEANING,
-  not blessed, the fourth time, for two Method gaps only (D1: no example
-  row planted, so "example rows dropped" goes unobserved; D2: a declared
-  roster need not hold a hat that applies); the verdict states the rest
-  matches LLR-071. No act owed. Closed `360eefd25`, **WI-1147** filed.
-- **WI-1147** critiqued (both APPROVE, `ecddb8e09`); its builder is running
-  in `D:/ai-template-wt-wi1147` (brief `D:/rt1147/brief-1147.md`).
-- **State:** no spine row `Drafted`; one accepted row drifts (TC-071).
+**The nineteenth session (2026-12-10).** Resumed at the eighteenth's close
+(`8e78eef03`); closed at the operator's word ("please close out to the
+handoff when a good opportunity arises"). Routes unchanged from the
+seventeenth's resume (operator, 2026-12-08, §0a): prose reviews and a
+scope critique's second critic on `agy --model gemini-4-hydrogen-high`
+(`--mode plan`); sittings on a fresh Claude Opus sub-agent handed only the
+bundle (its verdict taken from the sub-agent's transcript, §0a); planning
+on an Opus planner sub-agent; code reviews on Sol. Every agy run this
+session answered.
+- **Landed** (each through the landing step, §7, `9646 passed, 31
+  skipped` each time): WI-1143 `96271043c` (TC-758's ordering fixture and
+  unplaced list; TC-071's template and planner-brief conditions); WI-1145
+  `bb829e76b` (TC-071's content condition as one closed set); WI-1147
+  `76c2d641a` (TC-071's example rows and an applying hat). Each critiqued
+  and reviewed by Sol and Hydrogen high; every review round 1 APPROVE.
+- **Sittings,** each on an independent Opus sub-agent, dry-run first: the
+  forty-third (WI-1144: **TC-758 accepted** `0b1313494`, **SR-254's chain
+  whole**; TC-071 not blessed), the forty-fourth (WI-1146: TC-071 not
+  blessed, two Method gaps) and the forty-fifth (WI-1148: **TC-071
+  MEANING+BLESS, re-accepted** `a5415c1e0`, act seq 252). TC-071's
+  amendment, owed since WI-1139, took five sittings in all.
+- **New coordinator practice (overrule here):** the combined brief's
+  amendment section shows an amended row's moved cells and none of its
+  chain, though it tells the adjudicator to read the chain upward. From the
+  forty-fourth sitting the coordinator appends the amended row's SR chain
+  after the brief as accepted context, rendered by the kit's own chain
+  renderer (scratch `sit/mkchain.py`, calling `trace.spine_chain` and
+  `adjudicate_brief._render_acceptance_rows` with an empty scope), and the
+  preface says so. `sit/prepare_sit.py` appends `appendix-NNNN.md` when one
+  exists. The forty-third sitting, without the chain, returned TC-071 partly
+  for that reason; the forty-fourth and forty-fifth, with it, did not.
 
-**Next:** WI-1147 (review, land), then one amendment sitting for TC-071
-with SR-155's chain appended as at the forty-fourth. Then WI-1105 (SN-037's
-choice) and the ready frontier.
+**State at the close.** Trunk `refactor_again` is clean at this hand-off's
+commit; **no drill worktree is open**; no builder, planner or sitting is
+running (check `ListAgents` and each `D:` worktree's `git status` all the
+same, §9). The remote is at `ac1eed74a`; trunk is about 140 commits ahead.
+**No spine row is `Drafted` and none drifts** (the re-acceptance model
+reads empty; `trace.py --strict` clean).
 
-**Found, not yet a row (nineteenth session):** the combined brief's
-amendment section shows an amended row's moved cells and none of its
-chain, while its "read the chain" instructions ask the adjudicator to read
-upward; TC-071 was judged three times without its parents in view (the
-forty-third sitting's third reason). A kit row would have the amendment
-section show each amended row's chain, as the first-acceptance section
-does (the forty-fourth sitting's appended chain is the hand-run stand-in).
+**Next, in order:**
+1. **WI-1105** waits for the operator's SN-037 choice (§0a's earlier
+   sessions: (a) retire the signal-typing clause from SN-037 too, the
+   sitting judging it with SR-162 and the operator signing, or (b) keep it
+   and have WI-1105 restore a carrier).
+2. **The amendment brief's missing chain** (found this session, below):
+   file it as a kit row if the operator agrees (the coordinator's
+   recommendation: the amendment section shows each amended row's chain,
+   as the first-acceptance section does, shipped in the kit; until then
+   the appended chain stands in).
+3. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
+   settings schema), WI-998 (P5, TC-211 re-inspected), WI-1018 (P3, stale
+   row text filed as work), WI-827 (the operator's signature), WI-1012 and
+   WI-1016 (P2, the light-spine variants). Read each spec against today's
+   code, critique it (Sol and Hydrogen high), then build.
+
+**For the operator:** a push (remote `ac1eed74a`); SN-037's choice
+(WI-1105); whether to file the amendment brief's chain gap as a kit row;
+and whether the appended-chain practice stands.
+
+**Found, not yet rows** (beside §0a's lists):
+- **The amendment brief shows no chain.** The combined brief's amendment
+  section renders an amended row's moved cells only, while its "read the
+  chain" instructions ask for the parents; TC-071 was judged three times
+  without them (the forty-third sitting's third reason).
+- **TC-171 tags a TC-071-shaped test.** `test_build_surface_reads_only_the_two_registries`
+  in `tests/test_plan_briefs.py` (a module tagged TC-071) carries its own
+  `Implements: TC-171` tag (WI-1147's builder); harmless, noted.
+
+Scratch, this session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/s/948749261957/scratchpad`,
+which may be cleared): the earlier sessions' tools copied in
+(`build_review.py`, `mkbundle.py`, `row.py`, `join_resync_any.py`);
+`crit1143/`, `crit1145/`, `crit1147/` (bundles, each with its `mkcode.py`
+excerpt list and `brief-NNNN.md` builder brief); `rev1143/`, `rev1145/`,
+`rev1147/`; `checks-1143.md` to `checks-1147.md`; under `sit/` the
+forty-third to forty-fifth sittings' specs, prefaces, appendices,
+bundles, verdicts, Deliverables and close scripts, with `prepare_sit.py`
+(appendix-aware), `record_sit.py`, `flip.py`, `mkchain.py` and
+`dryrun1144.py`. Builder scratch and the dry clones under `D:/rt1143`,
+`D:/rt1145`, `D:/rt1147` (the operator may delete them).
 
 ## 0a. The eighteenth session's close (2026-12-09), kept for the record
 
@@ -2186,6 +2224,28 @@ stops and asks.
 - **VS Code's git can hold `.git/index.lock` for a moment.** A commit or
   `git add` refused on the lock: retry once it is gone, never delete it.
 
+- **An amended test case is read literally, sentence by sentence.** TC-071
+  took five sittings: each found a sentence a correct implementation could
+  fail as written ("only allowlisted cells" beside content the planner's
+  brief must carry), a condition no Method step made observable (example
+  rows never planted; a roster whose hat need not apply), or a dropped
+  clause with no stated successor. State the content as one closed set in
+  the parent LLR's own words, give every Expected condition a Method step
+  that makes it observable, and account for a dropped clause in the
+  Deliverable (a row narrates no change).
+- **An amendment sitting needs the chain beside the brief.** The combined
+  brief's amendment section shows moved cells only; append the amended
+  row's SR chain (§0, scratch `sit/mkchain.py`).
+- **`python -I` ignores `PYTHONIOENCODING`.** A script run with `-I` that
+  prints registry text to a file writes the console's code page (an em
+  dash as byte 0x97); run it with `-X utf8`.
+- **A merge chained with `;` runs on past a conflict.** At WI-1147's merge
+  the regeneration and `git add -A` ran after "Automatic merge failed",
+  staging the regenerated views over the conflict. It was harmless (only
+  the generated views overlapped, which §7.2 regenerates anyway), but read
+  the merge's own output first, and scan the staged blobs for conflict
+  markers before the landing.
+
 ## 10. Progress log
 
 Append one line per step taken: the item, what happened, the commit.
@@ -3129,3 +3189,9 @@ Append one line per step taken: the item, what happened, the commit.
   unblessed a fourth time for two Method gaps, the rest ruled matching
   LLR-071; closed `360eefd25`, WI-1147 filed and critiqued (`ecddb8e09`),
   building. Resume at §0.
+- 2026-12-10 (nineteenth session, close-out at the operator's word:
+  "please close out to the handoff when a good opportunity arises"):
+  WI-1147 reviewed (both APPROVE) and landed `76c2d641a`; the
+  forty-fifth sitting WI-1148 (SR-155's chain appended) blessed TC-071,
+  re-accepted `a5415c1e0`; closed `423622b2f`. No spine row `Drafted` or
+  drifting; no drill worktree open. Resume at §0.
