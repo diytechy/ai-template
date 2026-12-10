@@ -53,14 +53,27 @@ eighteenth's close (`8e78eef03`). Routes as ruled 2026-12-08 (below).
   component context the planner's briefs must carry; the dropped
   hat-vocabulary clause has no stated successor; the brief showed none of
   SR-155's chain. Closed `19b0c4b5b`, **WI-1145** filed to answer it.
+- **WI-1145** critiqued (`da44ae645`: Hydrogen high APPROVE; Sol one MAJOR,
+  `planmode` should be `single`, adopted in part: S4 restated as the
+  cheap-test case, `none` kept), built (TC-071's Expected alone, no test
+  change), reviewed in one round (both APPROVE), landed `bb829e76b`
+  (`9646 passed, 31 skipped`). The dropped "hat vocabulary" traced to the
+  three template override keys LLR-071 named until WI-229 rewrote it.
+- **The forty-fourth sitting, WI-1146** (filed `865d64d0c`): the bundle
+  was the preface, the brief and **SR-155's chain appended as accepted
+  context** (22 rows, rendered by the kit's chain renderer; scratch
+  `sit/mkchain.py`; the coordinator's call, overrule here). TC-071 MEANING,
+  not blessed, the fourth time, for two Method gaps only (D1: no example
+  row planted, so "example rows dropped" goes unobserved; D2: a declared
+  roster need not hold a hat that applies); the verdict states the rest
+  matches LLR-071. No act owed. Closed `360eefd25`, **WI-1147** filed.
+- **WI-1147** critiqued (both APPROVE, `ecddb8e09`); its builder is running
+  in `D:/ai-template-wt-wi1147` (brief `D:/rt1147/brief-1147.md`).
 - **State:** no spine row `Drafted`; one accepted row drifts (TC-071).
-  No drill worktree open.
 
-**Next:** WI-1145 (critique, a Claude builder, review, land), then one
-amendment sitting for TC-071 whose preface appends SR-155's chain (SR-155,
-its eleven design rows, the test cases verifying them) verbatim as
-accepted context: the coordinator's call, overrule here. Then WI-1105
-(SN-037's choice) and the ready frontier.
+**Next:** WI-1147 (review, land), then one amendment sitting for TC-071
+with SR-155's chain appended as at the forty-fourth. Then WI-1105 (SN-037's
+choice) and the ready frontier.
 
 **Found, not yet a row (nineteenth session):** the combined brief's
 amendment section shows an amended row's moved cells and none of its
@@ -68,7 +81,7 @@ chain, while its "read the chain" instructions ask the adjudicator to read
 upward; TC-071 was judged three times without its parents in view (the
 forty-third sitting's third reason). A kit row would have the amendment
 section show each amended row's chain, as the first-acceptance section
-does.
+does (the forty-fourth sitting's appended chain is the hand-run stand-in).
 
 ## 0a. The eighteenth session's close (2026-12-09), kept for the record
 
@@ -3110,3 +3123,9 @@ Append one line per step taken: the item, what happened, the commit.
   (filed `988f18160`, dry-run first) accepted TC-758 (`0b1313494`:
   SR-254's chain whole) and left TC-071's amendment unblessed a third
   time; closed `19b0c4b5b`, WI-1145 filed. Resume at §0.
+- 2026-12-10 (nineteenth session, later): WI-1145 critiqued, built,
+  reviewed (both APPROVE) and landed `bb829e76b`; the forty-fourth
+  sitting WI-1146 (SR-155's chain appended to the brief) left TC-071
+  unblessed a fourth time for two Method gaps, the rest ruled matching
+  LLR-071; closed `360eefd25`, WI-1147 filed and critiqued (`ecddb8e09`),
+  building. Resume at §0.
