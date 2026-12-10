@@ -4,8 +4,8 @@ The P2 done-condition: an assembled planner/critic/arbiter brief carries only
 allowlisted material (the SR surface + IF registry excerpt from the two
 registries, plus the caller-passed goal/coverage/plan/rubric strings) and NEVER
 status.md / log.md content — redaction BY CONSTRUCTION. Also covers the strict
-slot-fill errors, dispatcher-block stripping, and the prompt-map override
-winning over the kit template, which loads without one.
+slot-fill errors, dispatcher-block stripping, and each hat's brief strictly
+filling the operator's override template, or the shipped template without one.
 
 Implements: TC-071
 """
@@ -141,7 +141,9 @@ PLAN_B = "| Plan-WI | Title |\n|---|---|\n| P2 | assembler covering SR-061 |"
 
 def _slots_for(hat, surface):
     """The exact slot set each stripped kit template needs (strict fill: an
-    unknown or missing key would raise)."""
+    unknown or missing key would raise). No hats roster is declared here: the
+    planner's perspective and component-context slots are filled empty (the
+    whole round below declares a roster and fills them)."""
     if hat == pb.HAT_PLANNER:
         return {
             "GOAL_BRIEF": GOAL,
@@ -312,6 +314,9 @@ ROUND_PLAN = (
     "## Notes\n- no exclusions.\n"
 )
 ROUND_CONTEXT = "Component context of WI-9, derived from its requirements SR-001:"
+# The component the work item's requirement reaches: the context's line after
+# its opening, which a context reaching no component does not have.
+ROUND_REACHED = "\nCMP-001 the first: holds 1 of the work item's requirements"
 
 
 def _allowlist_repo(root):
@@ -389,6 +394,11 @@ def _round_briefs(root, monkeypatch):
 
 
 def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypatch):
+    """The round loads no override: each brief fills the shipped template, the
+    hats roster is declared and the work item's requirement reaches a
+    component. The planner's briefs carry the perspective block and the
+    component context, reaching that component; the critic's and the
+    arbiter's carry neither."""
     briefs = _round_briefs(_allowlist_repo(tmp_path), monkeypatch)
     assert {role: len(b) for role, b in briefs.items()} == {
         "planner": 2,
@@ -401,10 +411,11 @@ def test_a_round_composes_each_brief_from_the_allowlist_alone(tmp_path, monkeypa
     for brief in briefs["planner"]:
         assert SR_REQ in brief and "| IF-001 | CMP-001 |" in brief
         assert HAT_ASKS in brief
-        assert ROUND_CONTEXT in brief
+        assert ROUND_CONTEXT + ROUND_REACHED in brief
     for brief in briefs["critic"] + briefs["arbiter"]:
         assert HAT_ASKS not in brief
         assert ROUND_CONTEXT not in brief
+        assert ROUND_REACHED.strip() not in brief
 
 
 # --- strict slot fill ---------------------------------------------------------
@@ -446,14 +457,47 @@ def test_strip_dispatcher_block_noop_without_leading_comment():
     )
 
 
-# --- prompt-map override vs kit template --------------------------------------
-def test_prompt_map_override_wins_over_kit_template(tmp_path):
-    override = tmp_path / "my-planner.md"
-    override.write_text("CUSTOM OPERATOR TEMPLATE {{GOAL_BRIEF}}", encoding="utf-8")
-    got = pb.load_template(pb.HAT_PLANNER, override=str(override))
-    assert got == "CUSTOM OPERATOR TEMPLATE {{GOAL_BRIEF}}"
-    # With no override the shipped kit template loads instead.
-    assert "DISPATCHER NOTES" in pb.load_template(pb.HAT_PLANNER)
+# --- each brief strictly fills its own template: an override or the shipped ----
+# The opening line of each hat's shipped template.
+SHIPPED_OPENING = {
+    pb.HAT_PLANNER: "You are an independent planner",
+    pb.HAT_CRITIC: "You are a plan critic",
+    pb.HAT_ARBITER: "You are the arbiter",
+}
+
+
+@pytest.mark.parametrize("hat", [pb.HAT_PLANNER, pb.HAT_CRITIC, pb.HAT_ARBITER])
+def test_each_brief_strictly_fills_its_own_override_or_the_shipped_template(
+    tmp_path, hat
+):
+    """The operator's override template for the hat declares exactly the
+    slots the hat's shipped template declares, the planner's perspective and
+    component-context slots among them, filled empty: no hats roster is
+    declared. The brief fills that override; with no override, it fills the
+    hat's shipped template. Through either, a slot left unfilled and an
+    unknown slot each fail, naming the slot."""
+    surface = pb.build_surface(_fixture_repo(tmp_path))
+    slots = _slots_for(hat, surface)
+    head = "OPERATOR OVERRIDE FOR {}\n".format(hat)
+    override = tmp_path / "override-{}.md".format(hat)
+    override.write_text(
+        head + "".join("{{" + name + "}}\n" for name in sorted(slots)),
+        encoding="utf-8",
+    )
+    overridden = pb.strip_dispatcher_block(
+        pb.load_template(hat, override=str(override))
+    )
+    brief = pb.assemble(hat, slots, overridden)
+    assert brief == head + "".join(str(slots[n]) + "\n" for n in sorted(slots))
+    assert SENTINEL not in brief and IF_RATIONALE not in brief
+    shipped = pb.strip_dispatcher_block(pb.load_template(hat))
+    assert pb.assemble(hat, slots, shipped).startswith(SHIPPED_OPENING[hat])
+    for template in (overridden, shipped):
+        unfilled = {k: v for k, v in slots.items() if k != "GOAL_BRIEF"}
+        with pytest.raises(ValueError, match="GOAL_BRIEF"):
+            pb.assemble(hat, unfilled, template)
+        with pytest.raises(ValueError, match="GHOST"):
+            pb.assemble(hat, dict(slots, GHOST="x"), template)
 
 
 # --- CLI (documentation aid) --------------------------------------------------

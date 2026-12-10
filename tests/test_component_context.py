@@ -419,24 +419,29 @@ def test_each_form_is_read_through_the_effective_contract_reader(tmp_path):
 
 # --- TC-758: the block's order, bound and opening (LLR-638) -------------------
 
+# Each ordering key decides against the keys after it: CMP-40 holds three of
+# the work item's requirements, is numbered above every other component and
+# owns one reached interface, fewer than CMP-30's two; CMP-30 is numbered above
+# nine and ten. Ordering by number alone puts CMP-40 last, and ordering by
+# reached interfaces before requirements held puts CMP-30 first.
 ORDER_ROWS = _rows(
     srs=[_sr("SR-1")],
     llrs=[
-        _llr("LLR-1", srs="SR-1", constrains="IF-20"),
-        _llr("LLR-2", srs="SR-1", constrains="IF-20"),
-        _llr("LLR-3", srs="SR-1", constrains="IF-20"),
+        _llr("LLR-1", srs="SR-1", constrains="IF-40"),
+        _llr("LLR-2", srs="SR-1", constrains="IF-40"),
+        _llr("LLR-3", srs="SR-1", constrains="IF-40"),
         _llr("LLR-4", srs="SR-1", constrains="IF-31; IF-32"),
         _llr("LLR-5", srs="SR-1", constrains="IF-9"),
         _llr("LLR-6", srs="SR-1", constrains="IF-10"),
     ],
     ifs=[
-        _if("IF-20", "CMP-20"),
+        _if("IF-40", "CMP-40"),
         _if("IF-31", "CMP-30"),
         _if("IF-32", "CMP-30"),
         _if("IF-9", "CMP-9"),
         _if("IF-10", "CMP-10"),
     ],
-    cmps=[_cmp(c, c.lower()) for c in ("CMP-9", "CMP-10", "CMP-20", "CMP-30")],
+    cmps=[_cmp(c, c.lower()) for c in ("CMP-9", "CMP-10", "CMP-30", "CMP-40")],
 )
 
 
@@ -444,14 +449,14 @@ def test_components_order_by_held_then_interfaces_then_number():
     """Implements: TC-758"""
     ctx = cc.component_context(ORDER_ROWS, srs=["SR-1"])
     assert [(c.id, c.held, len(c.interfaces)) for c in ctx.components] == [
-        ("CMP-20", 3, 1),
+        ("CMP-40", 3, 1),
         ("CMP-30", 1, 2),
         ("CMP-9", 1, 1),
         ("CMP-10", 1, 1),
     ]
     block = cc.render_block("WI-1", ctx, True)
     heads = [ln.split(" ")[0] for ln in block.splitlines() if ln.startswith("CMP-")]
-    assert heads == ["CMP-20", "CMP-30", "CMP-9", "CMP-10"]
+    assert heads == ["CMP-40", "CMP-30", "CMP-9", "CMP-10"]
 
 
 def test_the_opening_line_names_what_the_context_was_derived_from():
@@ -585,15 +590,23 @@ def test_a_work_item_citing_neither_says_so_in_one_line():
 
 
 def test_cited_requirements_reaching_no_component_are_named_in_one_line():
-    """Implements: TC-758"""
+    """The requirement and the twenty-two design rows below it reach no
+    component: the opening line names the requirement, and the twenty-three
+    unplaced identifiers follow ten to a line, each line naming them unplaced.
+
+    Implements: TC-758"""
+    below = ["LLR-{}".format(n) for n in range(1, 23)]
     loose = cc.component_context(
-        _rows(srs=[_sr("SR-1")], llrs=[_llr("LLR-1", srs="SR-1")]), srs=["SR-1"]
+        _rows(srs=[_sr("SR-1")], llrs=[_llr(lid, srs="SR-1") for lid in below]),
+        srs=["SR-1"],
     )
+    unplaced = ["SR-1"] + below
+    lines = [unplaced[:10], unplaced[10:20], unplaced[20:]]
+    assert [len(ids) for ids in lines] == [10, 10, 3]
     assert cc.render_block("WI-2", loose, True).splitlines() == [
         "Component context of WI-2, derived from its requirements SR-1: "
         "they reach no component.",
-        "Unplaced (no placement interface): SR-1, LLR-1",
-    ]
+    ] + ["Unplaced (no placement interface): " + ", ".join(ids) for ids in lines]
 
 
 def test_cited_interfaces_reaching_no_component_are_named_in_one_line():
