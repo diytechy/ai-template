@@ -13,7 +13,7 @@ _Baseline: `docs/requirements/external.toml` copied 2026-11-16 (675f5b7a4)._
 _Baseline: `docs/requirements/components.toml` copied 2026-11-20 (0e67ffffb)._
 _Baseline: `docs/requirements/assumptions.toml` copied 2026-11-20 (46d518b56)._
 
-_Acceptance provenance: the last acceptance act is the act ledger's seq 251, dated 2026-12-10, added by commit 0b13134949dd._
+_Acceptance provenance: the last acceptance act is the act ledger's seq 252, dated 2026-12-10; its commit is not in the available history: no commit adds it yet, so the act is not committed._
 
 ## Off-spine census
 
@@ -22,32 +22,4 @@ _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies
 - `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
-
-_No chain on a rung the operator-acceptance dial holds owes an act; every chain in this brief waits for automated adjudication._
-
-## Waiting for automated adjudication
-
-_Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
-
-<details>
-<summary>Waiting for automated adjudication — 1 chain(s): SR-155</summary>
-
-## SR-155 — Contested planning rounds for marked work
-
-> **Requirement.** Where work is declared as contested planning, the delivered loop content shall produce the selected decomposition through a bounded round of two independently authored rival plans — cross-critiqued, mechanically coverage-compared and arbitrated by fresh sessions — committing the selected outcome atomically as registry-valid queued rows and surfacing a non-converging round through the declared acceptance level, never falling back to a single uncontested plan silently.
-
-> **Rationale.** Realizes SN-024 (a decomposition judged by a competing plan and an independent arbiter rather than its author), with SN-026 (the planner pair prefers distinct families), SN-002 (the selected outcome lands as registry-valid rows, not prose) and SN-006. One row because the dual-plan round is one delivered capability with one observable outcome class (SELECT or PAGE); its state machine, briefs, adapters and isolation rules are the component tier's. Fan-out re-stamp: the round is one delivered capability with one observable outcome class, and its children are the successive phases of that single round — planner pair, briefs, coverage comparison, arbitration, isolation, disposition — none of which an adopter can obtain, refuse, or observe independently of the round, so the child count measures the round's step count rather than a merge of contracts.
-
-
-### TC TC-071
-- **Expected**
-  - before: Only SR/IF content appears; sentinels do not; invalid slots fail; override/fallback and hat vocabulary hold.
-  - after: Each of the three briefs, the planner's, the critic's and the arbiter's, strictly fills its own template: an operator's override template or, without one, the shipped template; an unknown or unfilled slot fails. Each brief fills its slots only from the allowlisted cells, the requirement surface giving each real row's id, title and requirement text and the interface surface its id, owner, requestors, consumers, channel and data, example rows dropped, and from the round's own texts; the planner's brief alone also fills them from the perspective block and the work item's component context. Nothing else reaches a brief, so no sentinel appears in any. Neither example row's marker appears in any planner, critic or arbiter brief. In the round, the planner's briefs, composed through the shipped template with a hats roster declared and the work item's requirement reaching a component, carry the perspective block and the work item's component context; the critic's and the arbiter's carry neither. The question of the hat applying to the work item appears in every planner brief of the round and in no critic or arbiter brief.
-- **Level**
-  - before: Unit
-  - after: Integration
-- **Method**
-  - before: Assemble every hat brief with sentinel data outside the allowlist and strict template variants.
-  - after: Assemble the planner, critic and arbiter briefs over a repository whose status surface and activity log hold one sentinel and whose interface registry holds another, with no hats roster declared: through the shipped templates, the planner's perspective and component-context slots filled empty; through an operator's override template for each brief that declares exactly the slots its shipped template declares, the planner's override thus declaring its perspective and component-context slots, again filled empty; and through each of those six templates once with a slot left unfilled and once with an unknown slot. Then run a whole dual-plan round, with no override, through the shipped templates, over a repository whose status surface, activity log and a self-assessment hold one sentinel and whose five spine registries each hold another, with a hats roster declared that holds a hat applying to the work item, and the work item's requirement reaching a component, recording every planner, critic and arbiter brief. Each registry's sentinel sits in a cell that neither the allowlist nor the planner's component context carries: an interface's rationale in the assembled briefs; in the round, a requirement's and a component's rationale, a design row's detail, a test case's expected outcome and an interface's notes. Both repositories also hold an example row in the requirement registry and one in the interface registry, each with a marker in a cell the allowlist carries for a real row: the requirement text and the interface's data.
-
-</details>
+_No spine row differs from its `docs/archive/last_accepted` copy, and no row awaits a first acceptance._
