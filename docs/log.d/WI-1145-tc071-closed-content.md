@@ -44,5 +44,7 @@ every run's command and tree.
   two modules `78 passed in 2.56s` and the 53 modules (the unmapped
   test-case registry's and the whole-tree tests) `2471 passed, 1 skipped, 7 warnings in 2112.91s (0:35:12)`.
 <!-- fig: derived="runs R1, P1 and M1 in the build record's run table (docs/plans/WI-1145/record.md, section 8) carry each figure's command and revision" -->
+- **Review:** round 1, Sol (the whole diff) and Hydrogen high (the
+  prose) each approved with no findings.
 - Deferred open items: none — the spec's Context settled each point and
   no code fact it relied on was found false.

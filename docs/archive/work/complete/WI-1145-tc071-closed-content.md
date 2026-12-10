@@ -143,6 +143,10 @@ own words. The template sentence moved ahead of it, its text unchanged.
 
 **Found, not fixed:** nothing.
 
+**Review.** Round 1, over `da44ae645..8231a4a58`: Sol (the whole diff)
+and Hydrogen high (the prose and registry text) each approved with no
+findings. Nothing changed after the review but this record.
+
 ## Context
 
 Filed on trunk on 2026-12-10 by the queue drill's coordinator at the close
