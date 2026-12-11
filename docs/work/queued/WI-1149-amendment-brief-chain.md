@@ -131,12 +131,16 @@ steps retire.
   The whole rows are not a design choice: they widen a rule WI-1070
   already ships.
 - **S5.** The delta has four parts:
-  - **The whole rows.** No new input. `_unmoved_cells` already renders a
-    row's unmoved accepted cells from its live row. The change widens the
-    condition in `_judged_cells` from a row with a moved link to every
-    shown row that is not removed. The plan confirms that every tier's
-    model row carries its live cells (needs and the other unchained tiers
-    included), and names any tier where it does not.
+  - **The whole rows.** No new input: every shown row that is not
+    removed is already rendered beside its live row. There are two paths
+    today. A requirement, design row or case goes through `_judged_cells`,
+    whose `_unmoved_cells` lists the unmoved accepted cells only when a
+    link moved; the change drops that condition. A need, assumption or
+    surrogate goes through `_unchained_amended_rows`, which holds the live
+    row (`baseline_snapshot.tier_owing`) but passes no unmoved cells to
+    `_cell_block`; the change lists them there too, classed as the
+    identity classes them. The plan says whether the two paths share one
+    helper.
   - **A new input.** The amendment brief's output now depends on unamended
     live rows (requirements, design rows, cases and needs) and on the
     compaction threshold. CMP-008 owns all of it: the amendment arm and the
