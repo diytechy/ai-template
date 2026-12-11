@@ -122,6 +122,9 @@ fact found false here before building on it.
   TC-182.
 - **S6.** Needs WI-1150 (the verdict).
 
+Critiqued 2026-12-10 (Sol and Hydrogen high both APPROVE, no findings;
+`docs/reviews/2026-12-10-scope-critiques/WI-1151.md`).
+
 ## Done-when
 
 - [ ] Each of S3's four frame states is driven by a test. A project
