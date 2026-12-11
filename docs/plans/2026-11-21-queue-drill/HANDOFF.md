@@ -40,6 +40,39 @@ an Opus planner (agy usage near its limit).
 
 ## 0. Resume here (2026-12-11, the twentieth session's close)
 
+**The twenty-second session (2026-12-11, in progress; rewrite this block
+at its close).** Resumed at `a8c6e378c`, run from the repository root.
+- **The forty-seventh sitting, WI-1158:** filed `9b95c87b0` after a clean
+  dry run on a clone at `a8c6e378c`, bound, and run on an independent
+  Opus session. The first launch died on a network error before any
+  verdict. The second ran on the same bundle (about 8 minutes, two reads
+  of the bundle, no other tool call). Verdict `105b31891`, recorded
+  `a0a0d8e6c`.
+  - **SR-159 and LLR-187:** MEANING+BLESS, re-accepted `7b94d78b0`.
+  - **TC-182:** MEANING, not blessed. Its Method never states what the
+    requirement join's finding names, and it drives the no-entity guard
+    only over a frame declaring both crossings and relationships.
+
+  Closed `080641cb8`, with **WI-1159** filed. It is TC-182's text plus two
+  fixture frames, with no code: both requirement-join tests already
+  assert the line naming the requirement and the crossing, and the code's
+  guard fires on either arm (`if bifs or rels`).
+- **WI-1149 amended** for the operator's ruling (`d6f568763`,
+  `36334e769`): two gaps (the hidden unmoved cells, the missing chain),
+  two deliverables and a whole-rows Done-when item, with the Context
+  corrected. It names both render paths: `_judged_cells` for a
+  requirement, design row or case, and `_unchained_amended_rows` for a
+  need, assumption or surrogate.
+- **Critiques running:** WI-1149 round 2 and WI-1159 round 1, each on Sol
+  and Hydrogen high. Bundles and verdicts are in `D:/rt1158/crit1149b/`
+  and `D:/rt1158/crit1159/` (code excerpts from `D:/rt1158/mkcode2.py`).
+- **Drifting now:** SN-037 (the operator's signature) and TC-182 (owed
+  WI-1159, then the forty-eighth sitting).
+
+Next: record the critiques under `docs/reviews/2026-12-11-scope-critiques/`
+and apply their dispositions. Then WI-1159's builder (`planmode = "none"`)
+and WI-1149's Opus planner.
+
 **The twentieth session (2026-12-10 to 2026-12-11).** Resumed at the
 nineteenth's close (`f0d851df8`), run from the repository root. It ended
 during WI-1151's third landing run, which died with it (§9: exit
