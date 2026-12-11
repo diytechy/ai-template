@@ -22,6 +22,13 @@ and `check_trajectory.py` fails a gate when an open WI names no reachable spec.
   boxes as work lands, so a half-complete WI's frontier is its **first unticked
   box** — not prose discipline. Ticks are *transient working state*.
 
+## Live effort docs
+
+A shared effort doc is reached by name through its WIs' `SpecRef`, not by a
+doc link, so each live one is linked here until it archives:
+
+- [`modularity-port.md`](modularity-port.md): WI-1152 to WI-1157.
+
 ## Interface boundaries (§8 seams)
 
 A spec whose WIs act **across a module boundary** carries an `Interfaces`
