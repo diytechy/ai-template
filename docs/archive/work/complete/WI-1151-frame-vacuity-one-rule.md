@@ -167,6 +167,18 @@ LLR-187 are read naming the far-side rule the same way; LLR-187 → SR-162 →
 SN-037; TC-182 → SR-162, LLR-187; and SR-162 itself, unchanged since its
 re-acceptance at `04f9b116f`.
 
+**Review.** Round 1, over `0d404e86a..c8f53d868`: Sol (the whole diff)
+found one MINOR, and Hydrogen high (the prose and registry text) found
+two, all three on prose:
+- **Both reviewers:** the RESYNC entry's no-frame sentence over-claimed,
+  as LLR-187's had before the coordinator's correction.
+- **Hydrogen high:** the log fragment's deviation clause stated an
+  advisory's presence where the tests assert its absence.
+
+All three were adopted, in `03e9d4e80` and `beab40cf1`. Round 2, narrow,
+over `c8f53d868..beab40cf1`: Sol and Hydrogen high each approved with no
+findings. Nothing changed after the review but this record.
+
 ## Context
 
 Filed on trunk on 2026-12-10 by the queue drill's coordinator at the close

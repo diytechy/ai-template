@@ -65,6 +65,9 @@ run's command and tree.
   `145 passed, 1 skipped in 90.17s (0:01:30)` and iterate `74 passed in
   39.70s`; the close-out iterate `iterate: passed in 22.9s wall.` (records only, the four lints `ok`) and the focused set `145 passed, 1 skipped in 117.41s (0:01:57)`.
 <!-- fig: derived="runs R1, M1, X0, X1, P2, R2, R3 and P3 in the build record's run table (docs/plans/WI-1151/record.md, section 10) carry each figure's command and revision" -->
+- **Review:** round 1, Sol one MINOR and Hydrogen high two, all on
+  prose (the RESYNC entry's no-frame sentence; the log's deviation
+  clause), each fixed; round 2 (narrow), both approved with no findings.
 - Deferred open items: none — the spec settled every call before claim
   (the coordinator chose the code over amending SR-162), no fact the spec
   relied on was found false, and the frame-section reading note is a
