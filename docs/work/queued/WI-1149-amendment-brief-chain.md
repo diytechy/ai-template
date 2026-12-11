@@ -54,31 +54,99 @@ shipped kit, so the coordinator's scratch step retires.
   the amendment and combined templates), with its RESYNC entry.
 - **S2.** No authority moves. The verdict grammar, the act and the bless
   mark do not change.
-- **S3.** The plan settles the following against the code. Which rows make
-  up a row's chain in each tier: ancestors only, or the requirement's whole
-  chain as the first-acceptance section shows it, and the need tier's case.
-  The chain is shown once per requirement, not once per amended row. A row
-  already shown for judgement is not repeated. The bound on brief size: a
-  past large sitting (for example the twenty-sixth, F-8 slice 4: SR-189, 40
-  design rows and 32 test cases) is measured before and after, and the plan
-  states what happens past the bound. Which design rows and test cases
-  state what the amendment brief shows, and how each is amended.
+- **S3.** Settled here, before claim (the critique's findings). **A
+  chain** is one requirement's whole chain as the first-acceptance section
+  renders it: the requirement, every design row below it, and every case
+  verifying either. The spine questions read up, sideways and down, so
+  ancestors alone are not enough. **What each shown row gets, by what the
+  amendment brief shows today:**
+
+  | Amended row shown | Context |
+  |---|---|
+  | requirement (SR) | its own chain, and each need its `sn_refs` names, whole |
+  | design row (LLR), test case (TC) | the chain of each requirement whose chain holds it |
+  | need (SN) | each requirement whose `sn_refs` names it, the row whole, without its chain |
+  | assumption (DA), surrogate (SUR) | none |
+  | removed row (any tier) | none: its removal is judged against the recorded copy the brief already shows, and an uncovered parent is a `trace.py --strict` finding |
+  | a row no chain holds (a case verifying only interfaces) | none |
+
+  Each row with no context gets one line saying which case applies. When
+  no shown row has any context, the section holds one fixed line, so the
+  template's slot is never empty.
+
+  **Shown once across the whole combined brief.** A chain the
+  first-acceptance section already renders is not rendered again: the
+  chain section names it as shown above. Within a chain, a row shown for
+  judgement in either section is listed by id as shown above for
+  judgement, not repeated.
+
+  **Bound and overflow.** Measured on trunk at `ce0cf371c`: 144 requirement
+  chains, median 10,139 characters, 90th percentile 41,387, 95th 59,637,
+  the largest SR-157 (178,792 characters, 99 rows), then SR-156 (132,349)
+  and SR-154 (110,801). A chain over the threshold is shown compact. The
+  amended rows' ancestors in that chain stay whole: the requirement, and
+  for a case each row of the chain it verifies. Every other chain row
+  gets one line (id, title, state), and the chain's head says it was
+  compacted, with its full size. The plan sets the threshold from this
+  measure (proposed: the 95th percentile). Nothing judged is ever cut:
+  the judged rows, the listing of rows the moved links name, and the
+  JUDGED-TEXT identity lines are rendered as today. The composer adds no
+  whole-brief cap. An oversized sitting is still split by the coordinator
+  after a dry compose, as now.
+
+  **Threat-model bound** (PROCESS.md §6): the promise reaches the
+  registries and recorded copies that supported workflows and the kit's
+  routes produce. A hand-edited recorded copy is outside it.
 - **S4.** `planmode = "single"`: the chain's extent and the size bound are
   open design choices, and the rendering reaches every amendment sitting.
-- **S5.** No new component or state. A new interface only if the composer
-  reaches the chain renderer across a seam that no row covers.
+- **S5.** The delta has three parts:
+  - **A new input.** The amendment brief's output now depends on unamended
+    live rows (requirements, design rows, cases and needs) and on the
+    compaction threshold. CMP-008 owns all of it: the amendment arm and the
+    composer both carry its header. The rows are read through calls CMP-008
+    already makes into the trace pipe (CMP-006): the registry load (IF-089)
+    and the chain the acceptance model answers (IF-075). No new interface
+    is expected. If the plan finds the chain call outside both rows'
+    contracts, it names the interface change as a decision.
+  - **No cycle.** The composer imports the amendment arm, so the arm may
+    not import the composer, even deferred. The plan says where the
+    chain's row rendering lives. Either it moves into the arm and the
+    first-acceptance section reuses it there, or the composer renders the
+    context and hands it to the arm.
+  - **A new template slot.** A required slot is added to the amendment
+    template, and the combined template takes it through the amendment
+    section. Prompts are catalogued (SR-146), so the catalogue is
+    regenerated.
+
+  No new state, value domain or boundary crossing. **Design rows re-cut:**
+  LLR-167, whose detail states the amendment brief's content, the
+  moved-link listing included. LLR-359 only if its identity clause must
+  name the new context, which, like the listing, enters no identity. The
+  cases are TC-161 and TC-331, which verify LLR-167. The plan confirms
+  this list against the registries.
 - **S6.** No `needs`. It lands independently. Until it lands, an amendment
   sitting keeps the appended-chain practice.
 
+Critiqued 2026-12-10 (Sol: two MAJORs, on S3 and S5. Hydrogen high: three
+MAJORs on S3, one MINOR on S5, one MINOR on S3. All adopted above;
+`docs/reviews/2026-12-10-scope-critiques/WI-1149.md`).
+
 ## Done-when
 
-- [ ] An amendment-only brief and a combined brief, composed over an
-      amended row, show that row's chain as accepted context under its own
-      heading. Neither shows it under judgement or in any JUDGED-TEXT
-      identity. Each condition is proved by a one-line breakage, quoted.
-- [ ] A chain shared by several amended rows is shown once. A row shown
-      for judgement is not repeated as context. The size bound the plan
-      states is tested at, just under and just over the bound.
+- [ ] An amendment-only brief and a combined brief show each amended
+      row's context as S3's table states it, tier by tier, under a heading
+      labelled as context: not under judgement, in no JUDGED-TEXT identity,
+      and with no verdict line. Each row with no context gets its line,
+      and a brief with no context at all gets the fixed line. Each
+      condition is proved by a one-line breakage, quoted.
+- [ ] Across the whole combined brief, a chain is shown once, and a chain
+      the first-acceptance section renders is named, not repeated. A row
+      shown for judgement in either section is listed by id, not repeated.
+      A chain at, just under and just over the threshold is shown whole,
+      whole and compact. A compact chain keeps the amended rows' ancestors
+      whole and says it was compacted. The judged rows, the moved-link
+      listing and the identity lines are the same with and without
+      compaction.
 - [ ] The design rows and test cases stating the amendment brief's
       content say this, under the three row rules (HANDOFF §5's planner
       brief), and their evidence is regenerated.
