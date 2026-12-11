@@ -63,15 +63,23 @@ at its close).** Resumed at `a8c6e378c`, run from the repository root.
   corrected. It names both render paths: `_judged_cells` for a
   requirement, design row or case, and `_unchained_amended_rows` for a
   need, assumption or surrogate.
-- **Critiques running:** WI-1149 round 2 and WI-1159 round 1, each on Sol
-  and Hydrogen high. Bundles and verdicts are in `D:/rt1158/crit1149b/`
-  and `D:/rt1158/crit1159/` (code excerpts from `D:/rt1158/mkcode2.py`).
+- **Critiqued:** WI-1159 (`f74cee659`; Sol and Hydrogen high both
+  APPROVE) and WI-1149 round 2 (`cf468ca8e`; Sol APPROVE, Hydrogen high
+  two MINORs on S3 and S4, both adopted). Bundles and verdicts are in
+  `D:/rt1158/crit1149b/` and `D:/rt1158/crit1159/` (code excerpts from
+  `D:/rt1158/mkcode2.py`).
+- **Building:** WI-1159 in `D:/ai-template-wt-wi1159` (brief
+  `D:/rt1159/brief-1159.md`, base `f74cee659`, no ids). **Planning:**
+  WI-1149 on an Opus planner in `D:/ai-template-wt-wi1149` (brief
+  `D:/rt1149/plan-brief.md`, base `cf468ca8e`; ranges LLR 641 to 644, TC
+  761 to 766).
 - **Drifting now:** SN-037 (the operator's signature) and TC-182 (owed
   WI-1159, then the forty-eighth sitting).
 
-Next: record the critiques under `docs/reviews/2026-12-11-scope-critiques/`
-and apply their dispositions. Then WI-1159's builder (`planmode = "none"`)
-and WI-1149's Opus planner.
+Next: review WI-1159 (Sol code, Hydrogen high prose), land it, then the
+forty-eighth sitting (TC-182, shown whole, with SR-162 and LLR-187
+appended). Answer WI-1149's plan decisions, commit the plan on its branch,
+then its builder.
 
 **The twentieth session (2026-12-10 to 2026-12-11).** Resumed at the
 nineteenth's close (`f0d851df8`), run from the repository root. It ended
