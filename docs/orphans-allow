@@ -81,7 +81,12 @@ docs/log.d/*
 # (check_trajectory's SPECS_DIR), and only docs/specs/WI-000.md was reachable at
 # all, by a hand link from the folder README, so the next spec-of-record filed
 # would have raised a fresh orphan warning this glob had been covering.
-docs/specs/WI-*.md
+# Widened 2026-12-11 from `docs/specs/WI-*.md` to every spec here: the folder
+# README's "Shape" sanctions a shared EFFORT doc (`docs/specs/<effort>.md`,
+# its WIs' SpecRef naming it with an anchor) as a spec-of-record too, reached
+# the same way, by name, so the WI-only glob left the first one filed
+# (`docs/specs/modularity-port.md`, b30aa4420) an orphan the meta test refuses.
+docs/specs/*.md
 
 # archived closed-WI specs — the WI-251 sweep's steady state: retained evidence,
 # date-stamped + WI-attributed, reached from log.md entries not navigation.
