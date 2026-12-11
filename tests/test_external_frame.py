@@ -210,8 +210,44 @@ def test_an_IF_tieback_naming_an_undeclared_crossing_is_a_FINDING(scaffold):
         encoding="utf-8",
     )
     proc = _run(scaffold, "--strict")
-    assert "IF IF-001 InterfaceToExternal references unknown crossing B-99" in (
-        proc.stdout
+    # Read with the frame class's prefix: this row draws strict findings of its
+    # own (its owner is a path, its party undeclared), so the exit code alone
+    # cannot say the tie-back joined the failure set.
+    assert (
+        "FINDING (frame): IF IF-001 InterfaceToExternal references unknown "
+        "crossing B-99" in proc.stdout
+    )
+    assert proc.returncode == 1
+
+
+def test_a_relationship_FROM_and_a_from_external_tieback_naming_undeclared_rows_are_FINDINGS(
+    scaffold,
+):
+    """Implements: TC-182"""
+    # The other side of each rule above: a relationship's `from` party and an
+    # interface's from-external tie-back, each read off the frame class's own
+    # finding line for the reason the tie-back test gives.
+    make_minimal_project(scaffold)
+    _frame(scaffold, CLEAN_FRAME.replace('from = "EXT-001"', 'from = "EXT-009"'))
+    (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
+        "[interface.IF-001]\n"
+        'owner = "src/demo"\n'
+        'consumers = ["external:downstream adopter"]\n'
+        'channel = "bytes"\n'
+        'data = "the package"\n'
+        'version = "v1"\n'
+        'status = "Drafted"\n'
+        'interface_from_external = "B-98"\n',
+        encoding="utf-8",
+    )
+    proc = _run(scaffold, "--strict")
+    assert (
+        "FINDING (frame): relationship REL-001 From references unknown EXT-009"
+        in proc.stdout
+    )
+    assert (
+        "FINDING (frame): IF IF-001 InterfaceFromExternal references unknown "
+        "crossing B-98" in proc.stdout
     )
     assert proc.returncode == 1
 
@@ -239,8 +275,10 @@ def test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass(scaff
     proc = _run(scaffold, "--strict")
     assert "but NO entity" in proc.stdout
     assert proc.returncode == 1
-    # ...and the report must not print the clean sentence over the top of it.
+    # ...and the report lists the finding in its frame section, and must not
+    # print the clean sentence over the top of it.
     report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "but NO entity" in report.replace("\n", " ")
     assert "relationship From/To and IF tie-back \nresolves" not in report
     assert "IF tie-back resolves" not in report.replace("\n", " ")
 
@@ -284,7 +322,10 @@ def test_a_tieback_is_vacuous_when_no_crossing_is_declared(scaffold):
     exists but declares no crossings, so a tie-back names nothing that COULD
     resolve. That is a schema question (why is there a tie-back at all?), not a
     resolution one, and reporting it as a dangling reference would blame the IF
-    row for the frame's emptiness."""
+    row for the frame's emptiness.
+
+    Implements: TC-182
+    """
     make_minimal_project(scaffold)
     _frame(scaffold, '[entity.EXT-001]\nname = "A"\nclass = "operational"\n')
     (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
@@ -391,6 +432,40 @@ def test_the_realization_gap_is_REPORTED_and_never_gated(scaffold):
     proc = _run(scaffold, "--strict")
     assert "boundary crossing(s) realized by NO interface row: B-01" in proc.stdout
     assert proc.returncode == 0
+
+
+def test_crossings_no_requirement_names_and_none_realizes_are_one_advisory_line_each(
+    scaffold,
+):
+    """Implements: TC-182"""
+    # Two crossings, so each list must name EVERY one on its single line: a list
+    # that stopped at its first entry, or a line per crossing, passes every
+    # one-crossing test above.
+    make_minimal_project(scaffold)
+    _frame(
+        scaffold,
+        CLEAN_FRAME.replace(
+            "[relationship.REL-001]",
+            "[boundary.B-02]\n"
+            'entity = "EXT-001"\n'
+            'direction = "in"\n'
+            'carries = "the adopter\'s request"\n'
+            'status = "Drafted"\n\n'
+            "[relationship.REL-001]",
+        ),
+    )
+    _srs(scaffold)  # no boundary_refs at all
+    proc = _run(scaffold, "--strict")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    for needle, named in (
+        ("->boundary coverage", "1 of 1 requirement(s)"),
+        ("named by NO requirement", "B-01, B-02"),
+        ("realized by NO interface row", "B-01, B-02"),
+    ):
+        hits = [ln for ln in lines if needle in ln]
+        assert len(hits) == 1, (needle, hits)
+        assert named in hits[0], (needle, hits[0])
 
 
 def test_the_SR_boundary_rule_is_vacuous_without_a_frame(scaffold):

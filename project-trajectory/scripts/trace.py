@@ -577,8 +577,9 @@ REQUIRED_FIELDS = {
     #
     # `Rationale` is deliberately NOT required on an IF row: B1 migrates cells as
     # rows are touched, so demanding one everywhere would manufacture 113 rushed
-    # sentences — the bulk rewrite the ruling refused. `SignalNote`, `Component`
-    # and `Notes` are optional by design.
+    # sentences — the bulk rewrite the ruling refused. `Notes` is optional by
+    # design (`SignalNote` and `Component`, optional when this was written, have
+    # since left the row).
     # WI-442 replaced `Stability` → `Approval` → `Status` (2026-08-17). The two
     # `Interface*External` tie-backs are deliberately NOT required — a row
     # carries one only when it realizes a boundary crossing, and requiring them
@@ -684,12 +685,12 @@ ENUM_FIELDS = {
     # WI-443 / OI-14 part B — the IF tier's first closed vocabularies, advisory
     # like its required fields above.
     #
-    # `Signal` is the operator's ruled discrete-vs-variable typing and is NEW: all
-    # 113 live rows were searched before the ruling and NOTHING in the registry
-    # typed a signal at all, in any column. `Stability` was DECLARED by
-    # process.md §8 from the start and validated nowhere, which is how four rows
-    # came to carry `Provisional` — a value that was never in the shipped
-    # vocabulary.
+    # `Signal`, the discrete-vs-variable typing this tier first closed, LEFT the
+    # row at OI-67 (ruled (a), 2026-08-29) and nothing took its place: `Channel`
+    # below types the medium that crosses, not that distinction, and the kit's
+    # needs no longer ask for it. `Stability` was DECLARED by process.md §8 from
+    # the start and validated nowhere, which is how four rows came to carry
+    # `Provisional` — a value that was never in the shipped vocabulary.
     #
     # `Status` BELOW IS THE TIER'S ONE MATURITY FIELD, reached by two
     # retirements: `Stability` left at WI-442 for a transitional `Approval`,
@@ -2785,8 +2786,8 @@ def if_data_advisories(ifs, root=None):
     return out
 
 
-# The IF tier's three REASON cells. `Notes` records why a crossing is shaped as
-# it is; `SignalNote` the discrete/variable call; `Rationale` the argument.
+# The IF tier's two REASON cells. `Notes` records why a crossing is shaped as it
+# is; `Rationale` the argument.
 IF_REASON_CELLS = ("Notes", "Rationale")
 
 # The reviewed exception list for the citation-frame advisory, in the same
@@ -2998,7 +2999,7 @@ def provenance_allow_findings(entries, states):
 
 
 def if_note_advisories(ifs, allow=()):
-    """Warn-only: an IF `Notes`/`SignalNote` cell carrying a citation frame.
+    """Warn-only: an IF `Notes`/`Rationale` cell carrying a citation frame.
 
     The same ruling the spine tiers get (`trace_text.provenance_advisories`),
     applied where the IF tier keeps its reasoning. The Contract arm above was

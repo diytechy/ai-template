@@ -307,11 +307,12 @@ def test_a_retired_cell_is_a_strict_finding(scaffold):
     # OI-67 slice 6, the armed gate's registry half: the five cells the ruling
     # took off the row are the wrong SHAPE wherever they still appear — a
     # `contract` (the definition has one home, the owner's header), a
-    # `provider`/`req_refs`/`signal`/`signal_note` (derived or subsumed). Each
-    # is named by key; the legacy summarizing warning is gone. ONE finding per
-    # retired KEY, naming the rows that carry it (adversarial review
-    # 2026-08-29, F7) — the registry is what carries a retired column, and a
-    # per-row copy of one column's finding says the same thing N times.
+    # `provider`/`req_refs`/`signal`/`signal_note` (derived, or retired with
+    # nothing in their place). Each is named by key; the legacy summarizing
+    # warning is gone. ONE finding per retired KEY, naming the rows that carry
+    # it (adversarial review 2026-08-29, F7) — the registry is what carries a
+    # retired column, and a per-row copy of one column's finding says the same
+    # thing N times.
     make_minimal_project(scaffold)
     (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
         PARTY_HEADER + "[interface.IF-001]\n"
@@ -429,12 +430,11 @@ def test_an_empty_retired_cell_and_a_nested_sub_table_are_refused_by_the_carrier
 
 
 def test_channel_refuses_an_unknown_value_as_a_warn(scaffold):
-    """Implements: TC-182"""
-    # The operator's ruled typing is a CLOSED vocabulary — `Channel` since OI-67,
-    # which subsumed `Signal`'s discrete/variable pair (`exit-code` and `env` are
-    # the discrete kinds; the rest are unbounded). Written straight to TOML:
-    # `_write_ifs` supplies `channel = "call"`, and the point here is a value the
-    # vocabulary does not contain.
+    # `Channel` is a CLOSED vocabulary of what crosses (OI-67). It types the
+    # medium, not a signal: no cell says whether a signal is discrete or
+    # variable, and nothing stands in for that distinction. Written straight to
+    # TOML: `_write_ifs` supplies `channel = "call"`, and the point here is a
+    # value the vocabulary does not contain.
     make_minimal_project(scaffold)
     (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
         PARTY_HEADER + "[interface.IF-001]\n"
@@ -829,6 +829,7 @@ def test_an_owner_naming_several_endpoints_is_a_finding(scaffold):
 
 
 def test_the_far_side_names_the_direction_and_both_or_neither_is_a_warn(scaffold):
+    """Implements: TC-182"""
     # THE FAR SIDE IS EXACTLY ONE OF `requestors` / `consumers` (OI-67, the
     # owner's own addition): the key name is the direction. Both or neither is
     # reported WARN-FIRST — the same tier as an empty required cell, because a
@@ -848,6 +849,7 @@ def test_the_far_side_names_the_direction_and_both_or_neither_is_a_warn(scaffold
 
 
 def test_a_missing_owner_is_the_required_field_rule_not_a_second_one(scaffold):
+    """Implements: TC-182"""
     # One defect, one sentence: an empty cell is already "has empty required
     # field Owner", and saying it twice teaches the reader there are two rules.
     make_minimal_project(scaffold)
