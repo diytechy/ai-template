@@ -143,7 +143,13 @@ clean.
    `intake.py snapshot --reaccepts SN-037` citing the forty-sixth sitting's
    verdict (`docs/reviews/wi-1150-adjudicate-46th-sitting/001-ADJUDICATE-0268e06.md`),
    as SN-026's was (`55fd66247`), gated on `trace.py --strict`.
-3. **WI-1149** (critiqued, P4, `single`): Opus planner, then builder.
+3. **WI-1149** (critiqued, P4, `single`), with the hidden unmoved cells
+   folded in (operator, 2026-12-11, below). Amend the spec first: every
+   amended row is shown whole (needs included), not only a row with a
+   moved link; and correct its Context, which says the amendment section
+   already shows each amended row's unmoved accepted cells, when it does
+   so only for a row with a moved link. Then critique it again (Sol and
+   Hydrogen high), then the Opus planner and builder.
 4. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
    settings schema), WI-998 (P5, TC-211 re-inspected), WI-1018 (P3, stale
    row text filed as work), WI-827 (the operator's signature), WI-1012 and
@@ -161,17 +167,22 @@ clean.
   to state the code's exemption.
 - **The appended-chain practice:** the coordinator reads WI-1149's filing
   as keeping it until WI-1149 lands. Say if you mean otherwise.
-- **The hidden unmoved cells** (below): a row of its own, or folded into
-  WI-1149, which would then need a second critique.
+
+**Ruled at the close: the hidden unmoved cells fold into WI-1149**
+(operator, 2026-12-11, given in the coordinator's session: "I'm okay
+folding it in"; item 3). The gap, found in the twentieth session: the
+amendment section shows an amended row's unmoved accepted cells only when
+the row has a moved link (WI-1070, `amendment_brief._judged_cells`), yet a
+blessing re-anchors the whole row. The forty-sixth sitting could not check
+SN-037's `need` and `why`, or TC-182's `expected` and `evidence`, and left
+both to the operator and to WI-1151. The coordinator checked all four on
+2026-12-11: none names signal typing. The operator asked whether it was
+already filed. The coordinator's search found no row: WI-1070's Done-when
+wrote out "every accepted cell, not only the moved ones" for a row with a
+moved link only; OI-100's gaps are about routing and CLARITY; and
+WI-1149's Context wrongly states the general case as already shipped.
 
 **Found, not yet rows** (beside §0a's lists):
-- **The amendment brief hides an amended row's unmoved cells** (twentieth
-  session). WI-1070 shows a row's unmoved accepted cells only when the row
-  has a moved link. The forty-sixth sitting could not check SN-037's
-  `need` and `why`, or TC-182's `expected` and `evidence`, and left both
-  to the operator and to WI-1151. It sits beside WI-1149's chain gap:
-  either a row of its own, or folded into WI-1149, which would need a
-  second critique. The operator's call.
 - **TC-171 tags a TC-071-shaped test.** `test_build_surface_reads_only_the_two_registries`
   in `tests/test_plan_briefs.py` (a module tagged TC-071) carries its own
   `Implements: TC-171` tag (WI-1147's builder); harmless, noted.
