@@ -2262,7 +2262,7 @@ def frame_findings(exts, bifs, rels):
     return out
 
 
-def sr_boundary_findings(srs, bifs, ifs):
+def sr_boundary_findings(srs, bifs, ifs, framed):
     """SN-037's SR->boundary rule (WI-442), as `(findings, advisories)` — both
     plain lists of strings, per `frame_findings`' note on the pair shape.
 
@@ -2291,11 +2291,14 @@ def sr_boundary_findings(srs, bifs, ifs):
     the same restraint is why `spine_rules.boundary_incomplete` reads acceptance
     and not realization.
 
-    Vacuous with no frame registry: a project that declares no boundary has no
-    crossing an SR could name."""
+    Vacuous only for a project declaring no frame (`framed` false: no frame
+    registry, or one declaring no entity, crossing or relationship), SR-162's
+    one condition. Once the frame declares any row every Boundary-Refs value is
+    judged, so over a frame of entities alone an SR naming a crossing names one
+    that is not declared."""
     findings, advisories = [], []
     bif_ids = {r["B-ID"] for r in bifs}
-    if not bif_ids:
+    if not framed:
         return findings, advisories
     named = set()
     for r in srs:
@@ -2532,13 +2535,18 @@ def hat_findings(
     return findings, advisories
 
 
-def tieback_findings(ifs, bifs):
+def tieback_findings(ifs, bifs, framed):
     """An IF row's directional tie-back must name a DECLARED crossing (WI-442,
     owner naming 13m), as a list of finding strings.
 
-    Vacuous with no frame registry, which is the applies-when: a project without
-    `external.toml` has no crossings to name, and a stray tie-back there is a
-    schema question, not a resolution one.
+    Vacuous only for a project declaring no frame (`framed` false: no frame
+    registry, or one declaring no entity, crossing or relationship), which is
+    the applies-when: such a project has no crossings to name, and a stray
+    tie-back there is a schema question, not a resolution one. Once the frame
+    declares any row every tie-back is judged. A frame of entities alone
+    declares no crossing, so a tie-back naming one is a dangling reference:
+    waiting for the first crossing left it unjudged while the report's frame
+    section said every tie-back resolves.
 
     WHAT THIS CANNOT CATCH, said out loud because the template says it too: a
     tie-back that RESOLVES but does not belong — an internal seam claiming to
@@ -2546,7 +2554,7 @@ def tieback_findings(ifs, bifs):
     judgment is the re-tier's and the reviewer's."""
     out = []
     bif_ids = {r["B-ID"] for r in bifs}
-    if not bif_ids:
+    if not framed:
         return out
     for r in ifs:
         iid = r["IF-ID"]
@@ -5841,13 +5849,13 @@ def analyze(reg, args):
     interface_backlink_findings, interface_advisories = interface_findings(
         ifs, {r["CMP-ID"] for r in cmps}, reg.if_parties, docs.parent
     )
-    # The depth-0 FRAME's own resolution rules (WI-442): a crossing's Entity and
-    # a relationship's From/To must name declared entities, and an IF row's
-    # directional tie-back must name a declared crossing. Its own class rather
-    # than folded into the interface findings above, because the report reads
-    # them out by name and "Interface findings: relationship REL-002 From
-    # references unknown EXT-009" would be a label lying about its contents.
-    sr_frame, sr_frame_advisories = sr_boundary_findings(srs, bifs, ifs)
+    # The depth-0 FRAME's resolution rules (WI-442), judged once the frame
+    # declares any row (SR-162): a crossing's Entity and a relationship's From/To
+    # name declared entities, an IF tie-back and an SR Boundary-Refs a declared
+    # crossing. Its own class, not the interface findings above: "Interface findings:
+    # relationship REL-002 From references unknown EXT-009" would be a label lying.
+    framed = bool(exts or bifs or rels)
+    sr_frame, sr_frame_advisories = sr_boundary_findings(srs, bifs, ifs, framed)
     # The SR/LLR -> hats-roster resolution (WI-484 / OI-32 phase 1). ITS OWN CLASS
     # rather than folded into the frame bundle below, on that bundle's own stated
     # rule: the report reads these lists out by NAME, and "Frame findings: SR-146
@@ -5872,8 +5880,8 @@ def analyze(reg, args):
     # incomplete stakeholder or a dangling reference joins the frame class too.
     stk_failures, stk_advisories = stakeholder_findings(reg.sn_needs, reg.stks, exts)
     frame_backlink_findings = (
-        frame_findings(exts, bifs, rels) + tieback_findings(ifs, bifs) + sr_frame
-    ) + (system_failures + stk_failures)
+        frame_findings(exts, bifs, rels) + tieback_findings(ifs, bifs, framed)
+    ) + (sr_frame + system_failures + stk_failures)
     # A recorded mediation (SR-195) resolves like the frame's other references.
     frame_backlink_findings += mediation_findings(exts)
     # The IF/CMP schema tier and the IF `Contract` negative rules (WI-443 / OI-14

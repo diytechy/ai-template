@@ -14494,6 +14494,41 @@ before. No command's output, help text or exit code changed.
 
 **Project-owned files — edit:** none.
 
+### The traceability check judges every interface tie-back and requirement boundary reference once the frame declares any row [since 0d404e86a]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** The frame's rules now share one vacuity condition. An
+interface's tie-back (`interface_to_external`, `interface_from_external`)
+and a requirement's boundary reference (`boundary_refs`) were judged only
+while `external.toml` declared at least one crossing. They are now judged
+whenever it declares any row: an entity, a crossing or a relationship. So a
+frame declaring entities or relationships and no crossing now draws a strict
+finding for each tie-back or boundary reference naming a crossing, in the
+frame class (`FINDING (frame): IF IF-001 InterfaceToExternal references
+unknown crossing B-99`, `FINDING (frame): SR SR-001 Boundary-Refs references
+unknown crossing B-99`), and `trace.py --strict` exits 1. The coverage
+advisories are reported too; with no crossing declared, only the count of
+requirements naming no crossing can print. Before, both rules stood down
+there, and the report's frame section said every crossing Entity,
+relationship From/To and IF tie-back resolves over references it never
+judged. A project declaring no frame (no `external.toml`, or one declaring
+no row, as the scaffolded file with only its `-000` examples does) draws no
+finding and no advisory line from the frame's resolution, its tie-backs or
+the requirement join, as before; its report shows no frame section unless
+another rule's finding joins the frame class (the stakeholder list, the
+need sources). A frame declaring crossings is judged as before.
+
+**What to do.** Nothing beyond the overwrite, unless your frame declares
+entities or relationships and no crossing. Then run `trace.py --strict`:
+each new `FINDING (frame)` line naming an interface tie-back or a
+`Boundary-Refs` value is a dangling reference. Fix the reference, or
+declare the crossing it names in `external.toml`.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

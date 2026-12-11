@@ -317,17 +317,41 @@ def test_the_frame_rules_are_VACUOUS_without_the_registry(scaffold):
     )
 
 
-def test_a_tieback_is_vacuous_when_no_crossing_is_declared(scaffold):
-    """Narrower than the case above and a different failure: the frame file
-    exists but declares no crossings, so a tie-back names nothing that COULD
-    resolve. That is a schema question (why is there a tie-back at all?), not a
-    resolution one, and reporting it as a dangling reference would blame the IF
-    row for the frame's emptiness.
+def _frame_section_prints_its_clean_line(scaffold):
+    """Whether the report's frame section, which must be printed, says every
+    reference resolves (read with its line breaks folded)."""
+    report = " ".join(
+        (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8").split()
+    )
+    assert "## The depth-0 frame" in report
+    return "IF tie-back resolves" in report
+
+
+def test_a_frame_declaring_entities_and_no_crossing_judges_every_reference(scaffold):
+    """Once the frame declares any row, every reference into it is judged. A
+    frame of entities alone declares no crossing, so a requirement boundary
+    reference and an interface tie-back naming one are each a dangling
+    reference. Waiting for the first crossing instead left both unjudged while
+    the frame section printed that every tie-back resolves: the false pass the
+    no-entity guard above exists to prevent. Each reference is run alone, so
+    each one is seen to keep the clean line off.
 
     Implements: TC-182
     """
     make_minimal_project(scaffold)
     _frame(scaffold, '[entity.EXT-001]\nname = "A"\nclass = "operational"\n')
+    _srs(scaffold, 'boundary_refs = ["B-99"]\n')
+    proc = _run(scaffold, "--strict")
+    assert (
+        "FINDING (frame): SR SR-001 Boundary-Refs references unknown crossing "
+        "B-99" in proc.stdout
+    )
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert not _frame_section_prints_its_clean_line(scaffold)
+    # The tie-back alone, read off the frame class's own line for the reason
+    # the tie-back test gives: the interface row draws strict findings of its
+    # own.
+    _srs(scaffold)
     (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
         "[interface.IF-001]\n"
         'owner = "src/demo"\n'
@@ -340,7 +364,11 @@ def test_a_tieback_is_vacuous_when_no_crossing_is_declared(scaffold):
         encoding="utf-8",
     )
     proc = _run(scaffold, "--strict")
-    assert "references unknown crossing" not in proc.stdout
+    assert (
+        "FINDING (frame): IF IF-001 InterfaceToExternal references unknown "
+        "crossing B-99" in proc.stdout
+    )
+    assert not _frame_section_prints_its_clean_line(scaffold)
 
 
 # --- SN-037's SR -> boundary rule, at its two severities -----------------------
@@ -476,6 +504,82 @@ def test_the_SR_boundary_rule_is_vacuous_without_a_frame(scaffold):
     proc = _run(scaffold, "--strict")
     assert "Boundary-Refs" not in proc.stdout
     assert "->boundary coverage" not in proc.stdout
+
+
+# --- one vacuity condition: a project declaring no frame -----------------------
+
+
+def _a_project_declaring_no_frame_draws_nothing_from_it(scaffold):
+    """The silence SR-162 grants a project declaring no frame, read over every
+    reference the frame's rules could judge. SR-001 names the crossing B-99 and
+    SR-002 names none, both traced through the scaffold's one design row and
+    test case, so the strict run has nothing to fail on but what the frame
+    raises; then an interface tie-back names B-99 too."""
+    _srs(scaffold, 'boundary_refs = ["B-99"]\n')
+    srs = scaffold / "docs" / "requirements" / "system-requirements.toml"
+    one = srs.read_text(encoding="utf-8")
+    two = one.replace("SR-001", "SR-002").replace('boundary_refs = ["B-99"]\n', "")
+    srs.write_text(one + "\n" + two, encoding="utf-8")
+    for path, old, new in (
+        (
+            scaffold / "docs" / "requirements" / "low-level-requirements.csv",
+            "LLR-001,SR-001,",
+            "LLR-001,SR-001;SR-002,",
+        ),
+        (
+            scaffold / "docs" / "test" / "test-cases.csv",
+            "TC-001,SR-001;LLR-001,",
+            "TC-001,SR-001;SR-002;LLR-001,",
+        ),
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert old in text, path
+        path.write_text(text.replace(old, new), encoding="utf-8")
+    report = scaffold / "docs" / "test" / "report.md"
+    proc = _run(scaffold, "--strict")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "FINDING (frame)" not in proc.stdout
+    assert "Boundary-Refs" not in proc.stdout
+    # The one advisory line a project with no crossing could draw: the other
+    # two each list declared crossings, and there are none to list.
+    assert "->boundary coverage" not in proc.stdout
+    assert "depth-0 frame" not in report.read_text(encoding="utf-8")
+    # The tie-back stands down on the same condition. The interface row draws
+    # strict findings of its own, so this run reads the frame class's lines.
+    (scaffold / "docs" / "requirements" / "interfaces.toml").write_text(
+        "[interface.IF-001]\n"
+        'owner = "src/demo"\n'
+        'consumers = ["external:downstream adopter"]\n'
+        'channel = "bytes"\n'
+        'data = "the package"\n'
+        'version = "v1"\n'
+        'status = "Drafted"\n'
+        'interface_to_external = "B-99"\n',
+        encoding="utf-8",
+    )
+    proc = _run(scaffold, "--strict")
+    assert "FINDING (frame)" not in proc.stdout
+    assert "references unknown crossing" not in proc.stdout
+    assert "depth-0 frame" not in report.read_text(encoding="utf-8")
+
+
+def test_a_frame_registry_declaring_no_row_draws_nothing_from_the_frame(scaffold):
+    """A frame registry declaring no entity, crossing or relationship is a
+    project declaring no frame: an adopter who creates the file before filling
+    it is mid-authoring, not in error.
+
+    Implements: TC-182
+    """
+    make_minimal_project(scaffold)
+    _frame(scaffold, "# nothing declared yet\n")
+    _a_project_declaring_no_frame_draws_nothing_from_it(scaffold)
+
+
+def test_an_absent_frame_registry_draws_nothing_from_the_frame(scaffold):
+    """Implements: TC-182"""
+    make_minimal_project(scaffold)
+    (scaffold / "docs" / "requirements" / "external.toml").unlink()
+    _a_project_declaring_no_frame_draws_nothing_from_it(scaffold)
 
 
 # --- the schema tier (warn-first, like IF/CMP) ---------------------------------
