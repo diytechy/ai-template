@@ -51,6 +51,8 @@ and tree.
   (records only, the four lints `ok`) and the focused set `143 passed, 1
   skipped in 106.94s (0:01:46)`.
 <!-- fig: derived="runs R1, P1, X0, J1, J2, G1 to G3, R2 and P2 in the build record's run table (docs/plans/WI-1159/record.md, section 9) carry each figure's command and revision" -->
+- **Review:** round 1, Sol and Hydrogen high each approved with no
+  findings.
 - Deferred open items: none — the spec settled every call before claim,
   no fact it relied on was found false, LLR-187's guard wording was found
   right, and the interface registry's stale record copy seen in the dry

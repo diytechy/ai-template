@@ -128,6 +128,11 @@ TC-182 is shown whole, every cell including the unmoved `verifies`,
 (re-accepted `04f9b116f`) and LLR-187 (re-accepted `7b94d78b0`) are beside
 it as accepted context, not under judgement; neither changed here.
 
+**Review.** Round 1, over `f74cee659..54eaf6832`: Sol (the whole diff,
+reading the build record, the code, LLR-187 and the test fixtures at the
+tip) and Hydrogen high (the prose and registry text) each approved with
+no findings. Nothing changed after the review but this record.
+
 ## Context
 
 Filed on trunk on 2026-12-11 by the queue drill's coordinator at the close
