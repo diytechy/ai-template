@@ -14473,6 +14473,27 @@ requirement and every design row below it listed as unplaced, as before.
 
 **Project-owned files — edit:** none.
 
+### The traceability script's comments stop describing an interface signal type [since ce0cf371c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** No behaviour changed, only comments and one docstring. An
+interface row has carried no `signal` or `signal_note` cell since the row
+became one owner, its far side and a typed statement, and the kit's own
+needs no longer ask whether an interface's signal is discrete or variable.
+Four comments still described that typing as a live cell — a closed
+vocabulary, a reason cell, an optional cell — and now say the cells left.
+Nothing carries the discrete/variable distinction: the `channel` cell types
+the medium that crosses, which the interface-row shape entry's "subsumed by
+`channel`" overstated. A registry still carrying either cell is refused as
+before. No command's output, help text or exit code changed.
+
+**What to do.** Nothing beyond the overwrite.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
