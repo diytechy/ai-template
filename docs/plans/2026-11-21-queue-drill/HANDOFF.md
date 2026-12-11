@@ -89,27 +89,30 @@ reads empty; `trace.py --strict` clean).
    operator's signature, as SN-026's did. The ruling is recorded in the
    spec's Context, S1, S3 and Done-when. `planmode = "single"`: Opus
    planner, then builder.
-2. **The amendment brief's missing chain** (found this session, below):
-   file it as a kit row if the operator agrees (the coordinator's
-   recommendation: the amendment section shows each amended row's chain,
-   as the first-acceptance section does, shipped in the kit; until then
-   the appended chain stands in).
+2. **The amendment brief's missing chain** (found this session, below) is
+   filed as **WI-1149** (twentieth session, at the operator's word; P4,
+   `single`, not critiqued). The amendment section is to show each amended
+   row's chain, as the first-acceptance section does, shipped in the kit.
+   Until it lands, the appended chain stands in, WI-1105's sitting
+   included.
 3. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
    settings schema), WI-998 (P5, TC-211 re-inspected), WI-1018 (P3, stale
    row text filed as work), WI-827 (the operator's signature), WI-1012 and
    WI-1016 (P2, the light-spine variants). Read each spec against today's
    code, critique it (Sol and Hydrogen high), then build.
 
-**For the operator:** a push (remote `ac1eed74a`); whether to file the
-amendment brief's chain gap as a kit row; and whether the appended-chain
-practice stands. (SN-037's choice: ruled (a), 2026-12-10, item 1. Your
-signature on SN-037 comes after WI-1105's sitting.)
+**For the operator:** a push (remote `ac1eed74a`). (SN-037's choice:
+ruled (a), 2026-12-10, item 1. Your signature on SN-037 comes after
+WI-1105's sitting. The chain gap: filed as WI-1149, item 2. The
+coordinator reads the filing as keeping the appended-chain practice until
+WI-1149 lands; say if you mean otherwise.)
 
 **Found, not yet rows** (beside §0a's lists):
-- **The amendment brief shows no chain.** The combined brief's amendment
-  section renders an amended row's moved cells only, while its "read the
-  chain" instructions ask for the parents; TC-071 was judged three times
-  without them (the forty-third sitting's third reason).
+- **The amendment brief shows no chain** (filed as WI-1149, 2026-12-10).
+  The combined brief's amendment section renders an amended row's moved
+  cells only, while its "read the chain" instructions ask for the parents;
+  TC-071 was judged three times without them (the forty-third sitting's
+  third reason).
 - **TC-171 tags a TC-071-shaped test.** `test_build_surface_reads_only_the_two_registries`
   in `tests/test_plan_briefs.py` (a module tagged TC-071) carries its own
   `Implements: TC-171` tag (WI-1147's builder); harmless, noted.
