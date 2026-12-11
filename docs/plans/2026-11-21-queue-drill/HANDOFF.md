@@ -80,10 +80,15 @@ same, §9). The remote is at `ac1eed74a`; trunk is about 140 commits ahead.
 reads empty; `trace.py --strict` clean).
 
 **Next, in order:**
-1. **WI-1105** waits for the operator's SN-037 choice (§0a's earlier
-   sessions: (a) retire the signal-typing clause from SN-037 too, the
-   sitting judging it with SR-162 and the operator signing, or (b) keep it
-   and have WI-1105 restore a carrier).
+1. **WI-1105** is claimable. **The operator chose (a)** (operator,
+   2026-12-10, given in the coordinator's session: "agreed with the
+   recommendation to just retire the signal typing"). The signal-typing
+   clause leaves SN-037 as well as SR-162, and no carrier is restored. The
+   rest of SN-037 stands, its endpoint clause included. The sitting judges
+   SN-037 with SR-162, and SN-037's re-acceptance then waits for the
+   operator's signature, as SN-026's did. The ruling is recorded in the
+   spec's Context, S1, S3 and Done-when. `planmode = "single"`: Opus
+   planner, then builder.
 2. **The amendment brief's missing chain** (found this session, below):
    file it as a kit row if the operator agrees (the coordinator's
    recommendation: the amendment section shows each amended row's chain,
@@ -95,9 +100,10 @@ reads empty; `trace.py --strict` clean).
    WI-1016 (P2, the light-spine variants). Read each spec against today's
    code, critique it (Sol and Hydrogen high), then build.
 
-**For the operator:** a push (remote `ac1eed74a`); SN-037's choice
-(WI-1105); whether to file the amendment brief's chain gap as a kit row;
-and whether the appended-chain practice stands.
+**For the operator:** a push (remote `ac1eed74a`); whether to file the
+amendment brief's chain gap as a kit row; and whether the appended-chain
+practice stands. (SN-037's choice: ruled (a), 2026-12-10, item 1. Your
+signature on SN-037 comes after WI-1105's sitting.)
 
 **Found, not yet rows** (beside §0a's lists):
 - **The amendment brief shows no chain.** The combined brief's amendment

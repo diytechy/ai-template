@@ -32,20 +32,37 @@ clause is retired too, the sitting judges SN-037 with SR-162 and the
 operator signs; or (b) signal typing stays a need, and this row restores a
 carrier for it (a cell or a form) instead of removing the clause.
 
+**The operator chose (a)** (operator, 2026-12-10, given in the
+coordinator's session: "agreed with the recommendation to just retire the
+signal typing"). Signal typing is no longer a need. This row removes it from
+SN-037's acceptance as well as from SR-162: the clause that each interface
+says whether its signal is discrete or variable, and the clause that
+incompatible signal types are mechanical findings. No carrier is restored.
+The ruling covers signal typing only. The rest of SN-037's acceptance
+stands, including the clause that each referenced interface identifies its
+boundary endpoints. The plan checks whether each interface's owner and its
+far side (`requestors` or `consumers`) now carry that clause, and reports
+it if they do not. The sitting judges SN-037 with SR-162 and the rows this
+row touches. A MEANING verdict on a need stops at the verdict, so SN-037's
+re-acceptance waits for the operator's signature, as SN-026's did (the
+twenty-first sitting).
+
 ## Scope answers
 
-- **S1.** One deliverable: SR-162 (and, under the operator's choice (a),
-  SN-037) without the retired clause, or, under (b), a carrier restored;
-  and **LLR-187**, SR-162's design row, which still describes the signal
+- **S1.** One deliverable: SR-162 and SN-037 without the signal-typing
+  clause (the operator's choice (a), above; no carrier restored); and
+  **LLR-187**, SR-162's design row, which still describes the signal
   and endpoint-pair cells the interface registry no longer carries (added
   2026-12-02 by the coordinator when F-8's slice 3 held it: F-8 leaves it
   as accepted, its code names included, for this row).
 - **S2.** No new authority.
-- **S3.** The plan reads the code and the registry: if nothing reads a
-  signal cell, the clause is removed (a MEANING change for the sitting) and
-  SR-162's remaining obligation is checked against its design rows and
-  SN-037; if a successor carries the idea (a channel or form cell), SR-162
-  is reworded to it. Either way the choice is stated with its evidence.
+- **S3.** The plan reads the code and the registry. Under the operator's
+  choice (a), the signal-typing clause leaves SR-162 and SN-037 whatever
+  the code does: both removals are MEANING changes for the sitting. If any
+  code still reads a signal cell, the plan names it, and that code is
+  removed together with the clause. SR-162's remaining obligation is
+  checked against its design rows and against SN-037's remaining
+  acceptance, and the evidence is stated.
 - **S4.** `single`: a requirement's obligation changes, so its children
   and need are read both ways first.
 - **S5.** No new state, boundary or id expected.
@@ -58,11 +75,15 @@ SN-037, S1; all adopted above, the SN-037 choice put to the operator;
 
 ## Done-when
 
-- [ ] The operator's SN-037 choice is recorded in this spec before claim.
+- [x] The operator's SN-037 choice is recorded in this spec before claim
+      (choice (a), 2026-12-10; Context).
 - [ ] LLR-187 states what the code does under the chosen SN-037 route,
       names no code, and every clause is driven by a test its case names.
-- [ ] SR-162 states no obligation on an interface signal cell; its
-      remaining obligation, if any, is driven by its design rows' cases,
-      and rule 3 is checked both ways against SN-037 and its children.
+- [ ] SR-162 and SN-037 state no obligation on an interface signal type.
+      SR-162's remaining obligation, if any, is driven by its design rows'
+      cases. Rule 3 is checked both ways: SR-162 against SN-037 and its
+      children, and SN-037 against its other system requirements (SR-185,
+      SR-187, SR-188, SR-194, SR-211, SR-212, SR-219).
 - [ ] `trace.py --strict` and `check_trajectory --strict` are clean; the
-      Deliverable lists SR-162 (and any child touched) for the sitting.
+      Deliverable lists SR-162, SN-037 and any child touched for the
+      sitting.
