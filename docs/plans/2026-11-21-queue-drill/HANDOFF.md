@@ -109,17 +109,24 @@ planner sub-agent; code reviews on Sol.
   The escape log (`landing_checks.py --escapes`) records both refusals;
   both causes are fixed.
 - **Another session's rows on trunk:** WI-1152 to WI-1157 (`b30aa4420`,
-  2026-12-11) port HomeHub's modularity tooling, with spec of record
-  `docs/specs/modularity-port.md`; that session critiqued them. It held
-  its dispositions patch back while this drill held trunk, and the patch
-  is not applied. Trunk is free for it now. The drill does not claim
-  those rows unless the operator says so.
+  2026-12-11) port a downstream repo's modularity tooling, with spec of
+  record `docs/specs/modularity-port.md`. That session critiqued them (Sol
+  low and Hydrogen high, all six APPROVE after one round of dispositions)
+  and held its dispositions patch back while this drill held trunk. At the
+  operator's word the coordinator applied it after the close, unchanged,
+  as `3afe3d409`, with the other session's message. It adds the `pwsh`
+  row to `docs/dependencies.md` and the record
+  `docs/reviews/2026-12-11-scope-critiques/modularity-port.md`. Before
+  committing, `check_trajectory --strict` and `trace.py --strict` were
+  clean, and the ledger, dogfood-sync and docs test modules passed (110
+  passed, 1 skipped). The six rows are critiqued and claimable. The drill
+  does not claim them unless the operator says so.
 
 **State at the close.** Trunk `refactor_again` is clean at this hand-off's
 commit; **no drill worktree is open** (WI-1151's is removed); no builder,
 planner or sitting is running (check `ListAgents` and each `D:`
 worktree's `git status` all the same, §9). The remote is at `ac1eed74a`;
-trunk is 169 commits ahead. **Four accepted rows drift and are
+trunk is 173 commits ahead. **Four accepted rows drift and are
 owed:** SN-037 (the operator's signature) and SR-159, LLR-187 and TC-182
 (the forty-seventh sitting). None is `Drafted`; `trace.py --strict` is
 clean.
@@ -166,9 +173,7 @@ clean.
 **For the operator:**
 - **SN-037's signature** (item 2). The forty-sixth sitting blessed its
   amended text and recommends it to you.
-- **A push** (remote `ac1eed74a`; trunk 169 commits ahead).
-- **Trunk is free** for the other session's modularity-port dispositions
-  patch (WI-1152 to WI-1157); no drill landing is running.
+- **A push** (remote `ac1eed74a`; trunk 173 commits ahead).
 - **WI-1151's route** (landed; you may still overrule it): the code came
   to SR-162's single vacuity condition, rather than SR-162 being amended
   to state the code's exemption.
