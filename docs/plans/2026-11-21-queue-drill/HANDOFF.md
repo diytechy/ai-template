@@ -138,7 +138,14 @@ clean.
    ids too. Then dry-run the three re-accepts on a throwaway clone with
    `trace.py --strict`, file, render the appendix at the filing commit,
    bind, and run it on an independent Opus sub-agent. Record, act and
-   close as the forty-sixth was.
+   close as the forty-sixth was. **The appendix opens with the three rows
+   under judgement, each whole** (operator, 2026-12-11, given in the
+   coordinator's session: "That's fine yes", to the coordinator's offer).
+   It is a stopgap until WI-1149 lands with the unmoved cells folded in,
+   so the adjudicator can read the cells the amendment section hides.
+   `mkctx1158.py` renders that section first, under its own heading (no
+   verdict line of its own), and the preface says so. A test render at
+   `b8028a4c5` came to 75,724 characters for the whole appendix.
 2. **SN-037's signature (the operator's).** On it:
    `intake.py snapshot --reaccepts SN-037` citing the forty-sixth sitting's
    verdict (`docs/reviews/wi-1150-adjudicate-46th-sitting/001-ADJUDICATE-0268e06.md`),
