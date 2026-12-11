@@ -48,13 +48,15 @@ run's command and tree.
   spec says "each endpoint's form", which raised a warn-only absolute-term
   advisory and moved the strict trace. (a) runs each reference alone, and
   (b) and (c) also run a tie-back, so each gate is seen both ways; (b) and
-  (c) assert the one advisory line a frame with no crossing can draw. (b)
+  (c) include a requirement naming no crossing, so they assert the
+  absence of the one advisory line a frame with no crossing could draw. (b)
   and (c) hold on the code before the change (today's behaviour), so they
   are proved by breakage, not red first. The report's frame section can
   still print for a project declaring no frame when another row's rule
   (the stakeholder list, a need's source) puts a finding in the frame
-  class; LLR-187's report clause, unchanged, says so, and it is flagged to
-  the coordinator, not changed.
+  class; LLR-187's report clause, unchanged, says so, and the coordinator
+  corrected LLR-187's vacuity sentence and the RESYNC entry to claim only
+  what the frame's own rules draw.
 - **Byte deltas on budgeted files:** none.
 - **Tests:** C1 `run_menu.py iterate` `1921 passed, 1 skipped, 7 warnings
   in 419.85s (0:06:59)` and the 41 modules `1550 passed, 2 skipped, 7
