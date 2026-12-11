@@ -115,8 +115,9 @@ steps retire.
   and SR-154 (110,801). A chain over the threshold is shown compact. The
   amended rows' ancestors in that chain stay whole: the requirement, and
   for a case each row of the chain it verifies. Every other chain row
-  gets one line (id, title, state), and the chain's head says it was
-  compacted, with its full size. The plan sets the threshold from this
+  gets one line: a requirement or design row its id, title and state; a
+  case, which has no title, its id, the rows it verifies and its state.
+  The chain's head says it was compacted, with its full size. The plan sets the threshold from this
   measure (proposed: the 95th percentile). Nothing judged is ever cut:
   the judged rows, each whole (S1), the listing of rows the moved links
   name, and the JUDGED-TEXT identity lines are rendered in full. The composer adds no
@@ -126,10 +127,11 @@ steps retire.
   **Threat-model bound** (PROCESS.md §6): the promise reaches the
   registries and recorded copies that supported workflows and the kit's
   routes produce. A hand-edited recorded copy is outside it.
-- **S4.** `planmode = "single"`: the chain's extent and the size bound are
-  open design choices, and the rendering reaches every amendment sitting.
-  The whole rows are not a design choice: they widen a rule WI-1070
-  already ships.
+- **S4.** `planmode = "single"`: two design choices stay open, the
+  compaction threshold (S3) and where the chain's row rendering lives
+  (S5's cycle constraint), and the rendering reaches every amendment
+  sitting. S3 settles the chain's extent, and the whole rows are not a
+  design choice: they widen a rule WI-1070 already ships.
 - **S5.** The delta has four parts:
   - **The whole rows.** No new input: every shown row that is not
     removed is already rendered beside its live row. There are two paths
@@ -173,7 +175,9 @@ steps retire.
 Critiqued 2026-12-10 (Sol: two MAJORs, on S3 and S5. Hydrogen high: three
 MAJORs on S3, one MINOR on S5, one MINOR on S3. All adopted above;
 `docs/reviews/2026-12-10-scope-critiques/WI-1149.md`). Amended 2026-12-11
-for gap 1.
+for gap 1 and critiqued again (Sol APPROVE, no findings. Hydrogen high: one
+MINOR on S3, one on S4, both adopted above;
+`docs/reviews/2026-12-11-scope-critiques/WI-1149.md`).
 
 ## Done-when
 
