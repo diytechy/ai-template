@@ -39,6 +39,9 @@ never restate it.
   close makes the name live.
 - **S7.** Nothing beyond the five rules and the triage.
 
+Critiqued 2026-12-11 (Sol low and Hydrogen high both APPROVE, no findings;
+`docs/reviews/2026-12-11-scope-critiques/modularity-port.md`).
+
 ## Done-when
 
 - [ ] The five rules and the triage are in the skill, each in a few

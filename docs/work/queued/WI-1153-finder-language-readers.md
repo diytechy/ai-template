@@ -16,30 +16,44 @@ planmode = "single"
 Filed on trunk on 2026-12-11 with WI-1152, at the operator's word. Adopters
 write PowerShell, TypeScript, C#, Go, Rust, Java/Kotlin, C/C++ and shell, and
 WI-1152's finder reads Python only. The effort doc's section for this row
-states each reader's normalization and its recorded known limits. A downstream
-review found and fixed many lexer defects over five rounds; the section lists
-the constructs the reader must handle. PowerShell is read through `pwsh` when it
-is present and reported as not read when it is absent.
+states each reader's normalization, its extensions and comparison families,
+and its recorded known limits. A downstream review found and fixed many lexer
+defects over five rounds; the section lists the constructs the reader must
+handle. PowerShell is read through `pwsh` when it is present and reported as
+not read when it is absent.
 
 ## Scope answers
 
 - **S1.** One deliverable: the readers and the redefinition report. PowerShell
   complexity is WI-1157.
 - **S2.** No authority moves: the finder stays report-only.
-- **S3.** The language set is enumerated: `.ps1` and `.psm1` hold PowerShell
-  units, and the brace languages and shell each have their extensions.
-  `.psd1`, `.cmd` and `.bat` are scanned for rule fingerprints and hold no
-  units. Any other extension is not read. Units in a file whose lexing fails
-  are skipped, with a notice. The known limits are named in the spec and stay
-  outside the promise.
+- **S3.** The language set is enumerated in the effort doc's extension table,
+  with each language's comparison family. Every finder mode applies to every
+  language's units, and units compare only within one family.
+  - `.psd1`, `.cmd` and `.bat` are scanned for rule fingerprints and hold no
+    units.
+  - Any other extension is not read.
+  - Units in a file whose lexing fails are skipped, with a notice.
+  - The known limits are named in the spec and stay outside the promise.
 - **S4.** `planmode = "single"`: it touches several readers and promises
   behaviour over each language's units.
 - **S5.** New reader modules behind the finder's unit interface, one `pwsh`
-  helper script, and a per-repo cache under the system temp folder (a new
-  state, keyed on file modification time and size, disposable at any time).
-- **S6.** Needs WI-1152 (the finder these readers feed). `pwsh` is optional:
-  absent, PowerShell is reported as not read. No new package.
+  helper script, and a per-repo cache under the system temp folder. The cache
+  is a new state, keyed on each file's modification time and size, and
+  disposable at any time.
+- **S6.** Needs WI-1152 (the finder these readers feed). `pwsh` is a system tool,
+  used only when present; its row in `docs/dependencies.md` (tier `system`,
+  optional) lands with this critique's dispositions, before the build. Absent,
+  PowerShell is reported as not read. No new package.
 - **S7.** No block-level mode. That is deferred, per the effort doc.
+
+Critiqued 2026-12-11 by Sol (low) and Hydrogen (high), both
+CHANGES-REQUESTED. Every finding was adopted:
+- the `pwsh` ledger row;
+- the extension and family table, with the modes stated, in S3 and the
+  effort doc.
+
+The record is `docs/reviews/2026-12-11-scope-critiques/modularity-port.md`.
 
 ## Done-when
 
@@ -63,6 +77,8 @@ is present and reported as not read when it is absent.
       both lines. Nested functions of the same name in different outers are
       not reported.
 - [ ] `.psd1` comments are blanked before the rule scan.
+- [ ] Every extension in the effort doc's table is read into its family, and an
+      extension outside it is not read.
 - [ ] The rows stating this are drafted, evidence regenerated, the RESYNC entry
       written (it says `pwsh` is optional), and `trace.py --strict` and
       `check_trajectory.py --strict` clean.

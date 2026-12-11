@@ -126,11 +126,14 @@ Two pair kinds are skipped:
 - **The reviewed file.** Each entry has:
   - an id and a mode;
   - its members;
-  - each member's body digest, or `null` for a confirmed fork;
+  - either a `digests` table mapping each member to its body digest, or
+    `fork = true` and no digests for a confirmed fork (TOML has no null). An
+    entry with both, or with neither, is malformed;
   - a reason.
 
   An entry suppresses the finding whose members it names. An edit to any
-  member's body changes its digest and re-opens the finding. A group that
+  member's body changes its digest and re-opens the finding. A fork entry
+  never re-opens on an edit. A group that
   gains a member names the entry it grew past. A full-tree run lists entries
   that match nothing. Malformed entries are reported, not raised.
   `--emit-suppressions` prints a ready entry for each finding.
@@ -147,12 +150,25 @@ Two pair kinds are skipped:
 - Reports are text, JSON and Markdown. `--code-map` renders the ownership table
   from the rules file, with each concern's open overlaps.
 
+**The files** are TOML. Their names and homes follow the kit's carrier
+conventions, and the builder states them. A file that fails to parse, or has
+the wrong root shape, is reported as a problem and read as empty.
+
+**Exit codes.** Every report exits 0. A usage error exits 2 with no report: an
+unresolvable `--changed-since` ref, or a named path that does not exist.
+
 **The census.** `[step:dupes-census]` keeps its name and its warn-first
-contract. Its command becomes the finder's identical-mode count over
-`project-trajectory/scripts`, and the `[dupes-census]` stamp is re-stamped once,
-in a reviewed commit that gives the reason. `check_dupes_census.py` and its
-tests retire. SR-182's own text names the census's present body measure, so
-its amendment is owed to a sitting.
+contract. Its command becomes the finder's census over
+`project-trajectory/scripts`: the identical mode's duplicate classes, counted
+and compared against the `[dupes-census]` stamp.
+
+- Above, below and unstamped are reported exactly as today.
+- The stamp is re-stamped once, in a reviewed commit that gives the reason.
+- `check_dupes_census.py` and its tests retire.
+- SR-182's words ("the kit's own duplicated-function-body count against a
+  stamped baseline at a warn-only severity") still hold, so it does not change.
+- LLR-195, which names the present body measure, is re-cut and owed to a
+  sitting.
 
 ## WI-1153: the finder's readers for other languages
 
@@ -168,7 +184,25 @@ system temp folder.
 - `pwsh` absent or failing is reported as a notice ("PowerShell not read"),
   never a silent pass.
 
-**Brace languages** (JS/TS, C#, Go, Rust, Java/Kotlin, C/C++) and **shell** are
+**Extensions and comparison families.** Units compare only within one family.
+Every finder mode (identical, similar, behavior, rule) applies to every
+family. Any extension not listed below is not read.
+
+| Family | Extensions |
+|---|---|
+| Python (WI-1152) | `.py`, `.pyw` |
+| PowerShell | `.ps1`, `.psm1` |
+| JS/TS | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.mts`, `.cts` |
+| C# | `.cs` |
+| Java | `.java` |
+| Kotlin | `.kt`, `.kts` |
+| Go | `.go` |
+| Rust | `.rs` |
+| C/C++ | `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp` |
+| shell | `.sh`, `.bash` |
+| rule scan only, no units | `.psd1`, `.cmd`, `.bat` |
+
+**Brace languages** (JS/TS, C#, Go, Rust, Java, Kotlin, C/C++) and **shell** are
 read with a lexer plus brace matching.
 
 - Identical: comments and layout are ignored. Lowercase names that are neither
@@ -224,16 +258,37 @@ shape import-linter uses.
   checker, so the kit has one import graph. Its empty cycle baseline is
   unchanged.
 
+**The declaration** is one TOML file, with one table per language (`python`,
+`js`). Each table accepts the keys below, all optional, and nothing else. An
+unknown table, kind or key, a wrong type, or a parse failure is refused with
+exit 2.
+
+| Key | Shape | Default |
+|---|---|---|
+| `exclude` (top level) | list of globs | none |
+| `roots` (Python only) | list of folders searched as import roots | none |
+| `function_body_imports` | boolean: imports inside function bodies are edges | `false` |
+| `layers` | ordered list, lowest first, of `{name, modules = [globs]}` | none |
+| `light` | list of `{modules = [globs], forbid = [library names]}` | none |
+| `forbidden` | list of `{name, from = [globs], to = [globs], to_external = [names]}`; `to` or `to_external` required | none |
+| `independence` | list of `{name, groups = [[globs], [globs], ...]}`, two groups or more | none |
+| `ignore` | list of `[from glob, to glob or library]` pairs, applied to every kind | none |
+
+With no file, only cycles are checked. A report exits 0 whatever it finds.
+`--strict` exits 1 on any finding, or on any source file it could not read. A
+source file that fails to parse or decode is skipped with a notice. The kit
+wires no `--strict` step.
+
 ## WI-1155: skill frontmatter and link checks
 
 The skills check adds the agentskills.io limits:
 
-- `name` is 1 to 64 lowercase letters, digits and single hyphens, and equals its
-  folder;
+- `name` is 1 to 64 characters of lowercase letters, digits and hyphens, with no
+  leading, trailing or doubled hyphen, and equals its folder;
 - `description` is present, not blank, and at most 1,024 characters (the
   existing floor of 100 stays);
 - `compatibility`, when present, is at most 500 characters;
-- the frontmatter is a closed `---` block.
+- the frontmatter is a `---` block, opened on the first line and closed.
 
 The frontmatter reader must handle the following:
 
@@ -243,8 +298,12 @@ The frontmatter reader must handle the following:
 - comment lines between keys;
 - `>` and `|` block scalars with chomping marks, where a `#` line is content.
 
+A validated field (`name`, `description`, `compatibility`) written in any other
+form fails the check, naming the field and the form. The other forms are a flow
+collection (`[...]`, `{...}`), an anchor (`&`), an alias (`*`) and a tag (`!`).
+
 A relative Markdown link in a `SKILL.md` must name a file from that copy's own
-location. Today the `antidote` skill's fan-out copies link to
+location; a link's `#fragment` is stripped before the check. Today the `antidote` skill's fan-out copies link to
 `../../PROCESS.md`, which resolves only beside the source copy. This row fixes
 that link.
 
@@ -264,7 +323,7 @@ Add to the skill, in its own voice:
    the tests and the finder.
 4. **Record an intentional fork, and ask before merging it.** A copy kept on
    purpose (for example, a script that runs where the shared module is absent)
-   is recorded in the finder's reviewed file with null digests. It is merged
+   is recorded in the finder's reviewed file as a fork (`fork = true`). It is merged
    only with the operator's agreement.
 5. **Repositories stay independent.** Shared code crosses repositories as a
    pinned vendored copy with a hash manifest, or as a mirrored skill with a
@@ -283,9 +342,19 @@ through WI-1153's `pwsh` reader.
     per case, so a data table stays cheap);
   - +1 plus the nesting level for `if`, loops, `catch`, `trap` and the ternary;
   - +1 for each sequence of like logical operators.
-- **Nesting:** script blocks nest.
-- **Census and baseline:** PowerShell functions join the same census and
-  baseline as Python ones, keyed `path::name`, under the same threshold and
-  the same reporting and gating modes (SR-183).
-- **`pwsh` absent:** a tree with PowerShell files and no `pwsh` reports
-  PowerShell as not measured. It is never a silent pass.
+- **Nesting:** script blocks nest. A nested function gets no row of its own; it
+  is scored into its enclosing function with the nesting increment, as a
+  nested Python `def` is.
+- **Census and baseline:** each top-level PowerShell function joins the same
+  census and baseline as Python ones, keyed `path::name`, under the same
+  threshold and the same reporting and gating modes (SR-183).
+  - Its row carries its SLOC (the body's code lines).
+  - A file's top-level functions count as its public symbols, reported and
+    never graded.
+  - WI-1153's `pwsh` helper emits these metrics in the same pass.
+- **PowerShell not read:** this covers `pwsh` absent, `pwsh` failing, or a file
+  failing to parse.
+  - In reporting mode it is a notice.
+  - In gating mode it is a finding, never a silent pass.
+  - In re-stamp mode it refuses and leaves the baseline unchanged, so an
+    incomplete census never replaces stamped PowerShell rows.

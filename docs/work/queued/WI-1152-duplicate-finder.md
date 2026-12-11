@@ -32,49 +32,74 @@ duplication is measured and never gated, and no mode here gains a gate.
 ## Scope answers
 
 - **S1.** One deliverable: the finder for Python, with its rules and reviewed
-  files, replacing the census. Other languages are WI-1153.
-- **S2.** No authority moves. The finder exits 0 in every mode. `[step:dupes-census]`
-  keeps its warn-first contract, and the re-stamp is the reviewed hand commit
-  SR-182 already prescribes.
+  files, replacing the census. The code, tests and census switch land
+  unattended. LLR-195's re-cut is an accepted row amended, so it shows as
+  drift; the Deliverable lists it as owed to a sitting, which follows the
+  close. Other languages are WI-1153.
+- **S2.** No authority moves.
+  - Every report exits 0, whatever it finds.
+  - A usage error exits 2 and writes no report: an unresolvable
+    `--changed-since` ref, or a named path that does not exist.
+  - `[step:dupes-census]` keeps its warn-first contract, and the re-stamp is the
+    reviewed hand commit SR-182 already prescribes.
 - **S3.** The input space is enumerated:
   - the Python functions, methods and nested functions under the declared tree,
-    after the `exclude` globs;
-  - one rules file and one reviewed file, each optional and each validated
-    entry by entry. A malformed entry is reported and skipped. A missing file
-    reads as empty.
-
-  `--changed-since` takes a ref that git resolves; an unresolvable ref exits
-  with a message naming it. A file that fails to parse is reported as a notice
-  and skipped.
+    after the `exclude` globs. A file that fails to parse or decode is
+    reported as a notice and skipped.
+  - one rules file and one reviewed file, both TOML. Their names and homes
+    follow the kit's carrier conventions, and the builder states them. Each
+    is optional. A missing file reads as empty.
+  - A file that fails to parse, or has the wrong root shape, is reported as a
+    problem and read as empty.
+  - Each entry is validated on its own: a malformed entry is reported and
+    skipped.
 - **S4.** `planmode = "single"`: it promises behaviour over an input space (every
   function under the tree) and touches the census step.
-- **S5.** One new script, two new declared files (rules, reviewed) with
-  documented shapes, and a changed census command. The census output now
-  counts the identical mode's groups. Its stamp is re-stamped once. SR-182's
-  text names the present measure, so its amendment goes to a sitting, and
-  LLR-195 is re-cut.
+- **S5.** One new script, two new declared files (rules, reviewed) with the
+  fields the effort doc lists, and a changed census command.
+  - **The census:** its output still compares the duplicated-function-body
+    count against the `[dupes-census]` stamp, warn-only. Above, below and
+    unstamped are reported exactly as today. The count now comes from the
+    identical mode's normalization, so the stamp is re-stamped once.
+  - **The rows:** SR-182's words still hold, so it does not change. LLR-195,
+    which names the present body measure, is re-cut.
 - **S6.** No `needs`. No third-party package: stdlib only.
 - **S7.** The modes, files and options are those the effort doc lists; nothing
   else.
 
+Critiqued 2026-12-11 by Sol (low) and Hydrogen (high), both CHANGES-REQUESTED.
+Every finding was adopted, in S1, S2, S3, S5 and the Done-when. In the
+confirming round, Hydrogen approved. Sol found that TOML has no null, so a fork
+is now `fork = true`, adopted in the effort doc and the Done-when. The record is
+`docs/reviews/2026-12-11-scope-critiques/modularity-port.md`.
+
 ## Done-when
 
 - [ ] Each mode finds what the effort doc states and skips what it states:
-      renamed locals; a mapping pattern's `**rest`; a 6-way behaviour clone (15
-      pairs); `json.load` not making a local `load` a wrapper; nested and wrapper
-      pairs skipped. Each is proved by a test, and each test by a one-line
-      breakage, quoted.
-- [ ] Suppressions behave as stated: a member's body edit re-opens; a `null`
-      fork never re-opens; a grown group names its entry; stale entries only on
-      full-tree runs; malformed entries reported, not raised; `--skip-tests`
-      keeps a test entry live.
-- [ ] `--changed-since` handles a non-ASCII path and a root inside the repo.
+      - renamed locals and a mapping pattern's `**rest` still match;
+      - a 6-way behaviour clone gives 15 pairs;
+      - `json.load` does not make a local `load` a wrapper;
+      - nested and wrapper pairs are skipped.
+
+      Each is proved by a test, and each test by a one-line breakage, quoted.
+- [ ] Suppressions behave as stated:
+      - a member's body edit re-opens the finding;
+      - a fork entry (`fork = true`, no digests) never re-opens, and an entry
+        with both a fork mark and digests, or neither, is reported malformed;
+      - a grown group names its entry;
+      - stale entries are reported only on full-tree runs;
+      - malformed entries and malformed files are reported, not raised;
+      - `--skip-tests` keeps a test entry live.
+- [ ] `--changed-since` handles a non-ASCII path and a root inside the repo. An
+      unresolvable ref exits 2 with no report.
 - [ ] The rule mode ignores fingerprints in comments and docstrings. A full-tree
       run reports an owner glob matching no file. `--code-map` renders owners
       and open overlaps.
-- [ ] `[step:dupes-census]` runs the finder. `check_dupes_census.py` and its
-      tests are gone. The stamp is re-stamped in its own commit, with the reason.
-- [ ] The rows stating this are drafted or amended (SR-182 amended, LLR-195
-      re-cut, TCs for the behaviours above), evidence regenerated, the RESYNC
-      entry written, and `trace.py --strict` and `check_trajectory.py --strict`
-      clean.
+- [ ] `[step:dupes-census]` runs the finder, and reports above, below and
+      unstamped against `[dupes-census]` as before, warn-only.
+      `check_dupes_census.py` and its tests are gone. The stamp is re-stamped
+      in its own commit, with the reason.
+- [ ] LLR-195 is re-cut and TCs for the behaviours above are drafted, with
+      evidence regenerated. SR-182 is unchanged. The Deliverable lists LLR-195
+      as owed to a sitting. The RESYNC entry is written, and
+      `trace.py --strict` and `check_trajectory.py --strict` are clean.
