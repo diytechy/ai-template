@@ -62,6 +62,8 @@ every run's command and tree.
   skipped in 141.44s (0:02:21)` and the 41 modules `1548 passed, 2 skipped,
   7 warnings in 1361.22s (0:22:41)`; the close-out iterate `iterate: passed in 15.0s wall.` (records only, the four lints `ok`) and P4, the three focused modules and the five whole-tree tests, `143 passed, 1 skipped in 88.47s (0:01:28)`.
 <!-- fig: derived="runs R1, M1, P2, R2, M2, R3, M3, R4 and P4 in the build record's run table (docs/plans/WI-1105/record.md, section 9) carry each figure's command and revision" -->
+- **Review:** round 1, Sol (the whole diff) and Hydrogen high (the
+  prose) each approved with no findings.
 - Deferred open items: none — the operator ruled SN-037's choice before
   claim, the coordinator answered D1 to D10, and no code fact the plan
   relied on was found false; SN-037's signature is the sitting's

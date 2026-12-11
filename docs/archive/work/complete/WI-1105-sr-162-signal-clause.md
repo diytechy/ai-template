@@ -254,6 +254,10 @@ ce0cf371cd0811167856eca07c45d1316a5c7f66` (run R3).
 
 **Byte deltas on budgeted files:** none.
 
+**Review.** Round 1, over `ce0cf371c..31beaad1c`: Sol (the whole diff)
+and Hydrogen high (the prose and registry text) each approved with no
+findings. Nothing changed after the review but this record.
+
 ## Context
 
 Filed on trunk on 2026-12-02 by the queue drill's coordinator at the merge
