@@ -38,7 +38,159 @@ whole; F-10's SR-253 chain returned in part to WI-1130. Planning moves to
 an Opus planner (agy usage near its limit).
 **Start at §0.**
 
-## 0. Resume here (2026-12-10, the twentieth session's checkpoint; the nineteenth's close below it)
+## 0. Resume here (2026-12-11, the twentieth session's close)
+
+**The twentieth session (2026-12-10 to 2026-12-11).** Resumed at the
+nineteenth's close (`f0d851df8`), run from the repository root. It ended
+during WI-1151's third landing run, which died with it (§9: exit
+1073807364, the run terminated, no test verdict). **The twenty-first
+session (2026-12-11)** resumed from its export: it re-ran the landing on
+the same staged tree, committed the merge and closed to this hand-off at
+the operator's word ("finish the landing and then close down to the
+handoff"). Routes unchanged from the seventeenth's resume (operator,
+2026-12-08, §0a): prose reviews and a scope critique's second critic on
+`agy --model gemini-4-hydrogen-high` (`--mode plan`); sittings on an
+independent Opus sub-agent handed only the bundle; planning on an Opus
+planner sub-agent; code reviews on Sol.
+- **Ruled:** SN-037's choice (a) (operator, 2026-12-10, given in the
+  coordinator's session: "agreed with the recommendation to just retire
+  the signal typing"). The signal-typing clause leaves SN-037 as well as
+  SR-162, no carrier is restored, and the rest of SN-037 stands, its
+  endpoint clause included. `f8980c281`.
+- **WI-1149 filed** (`ce0cf371c`, at the operator's word: they took the
+  chain gap to be filed already) and **critiqued** (`e390533e7`). Sol
+  raised two MAJORs and Hydrogen high five findings, on S3 and S5, all
+  adopted. The spec now settles the chain's membership tier by tier, a
+  chain shown once across the combined brief, and per-chain compaction
+  past a measured threshold. Measured whole requirement chains: median 10K
+  characters, 95th percentile 60K, largest SR-157 at 179K. P4, `single`.
+- **WI-1105 landed.** Planned by an Opus planner (`5f6de1146`; the
+  coordinator's answers D1 to D10, D3 (b): SR-159's carve-out corrected).
+  Built in four commits, reviewed round 1 (Sol and Hydrogen high APPROVE,
+  no findings), and merged `269cc6a51` (`9648 passed, 31 skipped`), regen
+  `286817208`.
+- **The forty-sixth sitting, WI-1150,** ran on an independent Opus
+  session. Its bundle was 125K: the brief plus 69K of appended context
+  (SR-159's chain, its needs, SN-037's seven other system requirements;
+  scratch `sit/mkctx1150.py`). Results:
+  - **SR-162:** blessed and re-accepted `04f9b116f`.
+  - **SN-037:** MEANING+BLESS, **held for the operator's signature**.
+  - **SR-159, LLR-187 and TC-182:** not blessed. LLR-187 keys vacuity
+    three ways against SR-162's one condition, and the code has a real
+    false pass behind it. SR-159's carve-out disowns LLR-041's rules.
+
+  Closed `4709efb28`, with WI-1151 filed.
+- **WI-1151 landed** `f6e4d4682` (`9650 passed, 31 skipped`), regen `57384f3a5`. The
+  code comes to SR-162's one vacuity condition: once the frame declares
+  any row (an entity, a crossing or a relationship), every tie-back and
+  requirement boundary reference is judged. That was the coordinator's
+  call over amending SR-162; SR-159's carve-out keeps LLR-041's rules;
+  `planmode = "none"`. Critiqued `0d404e86a` (both APPROVE) and built in
+  three commits. Before the review the coordinator corrected LLR-187's
+  new sentence (`c8f53d868`): the frame class also gathers SR-189's and
+  SR-190's findings, so "no frame section" over-claimed. Review round 1
+  found three prose MINORs: the RESYNC entry's same over-claim (Sol and
+  Hydrogen high) and a reversed clause in the log fragment (Hydrogen
+  high). They were fixed in `03e9d4e80` and `beab40cf1`; round 2 both
+  APPROVE; the review is recorded in `8d7cd31aa`. It took four landing
+  runs:
+  - The first refused on a red already on trunk:
+    `docs/specs/modularity-port.md` (another session's `b30aa4420`,
+    below) was an orphan, since `docs/orphans-allow` covered only
+    `docs/specs/WI-*.md`.
+  - The coordinator's first trunk fix (`fde97eb22`, a link from
+    `docs/specs/README.md`) broke dogfood sync, because that README must
+    match `project-trajectory/specs/README.template.md`, and the second
+    landing refused on it. The real fix, `d1b630f11`, restored the README
+    and widened the allow-list to `docs/specs/*.md`.
+  - The third died with the twentieth session.
+  - The fourth passed, in 65 minutes against §7's measured 26 to 35.
+
+  The escape log (`landing_checks.py --escapes`) records both refusals;
+  both causes are fixed.
+- **Another session's rows on trunk:** WI-1152 to WI-1157 (`b30aa4420`,
+  2026-12-11) port HomeHub's modularity tooling, with spec of record
+  `docs/specs/modularity-port.md`; that session critiqued them. It held
+  its dispositions patch back while this drill held trunk, and the patch
+  is not applied. Trunk is free for it now. The drill does not claim
+  those rows unless the operator says so.
+
+**State at the close.** Trunk `refactor_again` is clean at this hand-off's
+commit; **no drill worktree is open** (WI-1151's is removed); no builder,
+planner or sitting is running (check `ListAgents` and each `D:`
+worktree's `git status` all the same, §9). The remote is at `ac1eed74a`;
+trunk is 169 commits ahead. **Four accepted rows drift and are
+owed:** SN-037 (the operator's signature) and SR-159, LLR-187 and TC-182
+(the forty-seventh sitting). None is `Drafted`; `trace.py --strict` is
+clean.
+
+**Next, in order:**
+1. **The forty-seventh sitting, WI-1158** (prepared, not filed): SR-159,
+   LLR-187 and TC-182. Appended as accepted context: SR-159's chain, the
+   needs it cites, SR-162 whole, and SR-157 and LLR-003 (the rows
+   SR-159's carve-out names). The spec
+   (`WI-1158-adjudicate-47th-sitting.md`), the preface source
+   (`preface-1158-src.md`) and the appendix script (`mkctx1158.py`) are
+   in `D:/rt1158/sit/`, beside the sitting tools (`prepare_sit.py`,
+   `record_sit.py`, `flip.py`, `mkchain.py`) and the forty-sixth's files
+   to copy the pattern from. First check that WI-1158 is still free: the
+   watermark read `WI = 1157` at the close, and the other session mints
+   ids too. Then dry-run the three re-accepts on a throwaway clone with
+   `trace.py --strict`, file, render the appendix at the filing commit,
+   bind, and run it on an independent Opus sub-agent. Record, act and
+   close as the forty-sixth was.
+2. **SN-037's signature (the operator's).** On it:
+   `intake.py snapshot --reaccepts SN-037` citing the forty-sixth sitting's
+   verdict (`docs/reviews/wi-1150-adjudicate-46th-sitting/001-ADJUDICATE-0268e06.md`),
+   as SN-026's was (`55fd66247`), gated on `trace.py --strict`.
+3. **WI-1149** (critiqued, P4, `single`): Opus planner, then builder.
+4. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
+   settings schema), WI-998 (P5, TC-211 re-inspected), WI-1018 (P3, stale
+   row text filed as work), WI-827 (the operator's signature), WI-1012 and
+   WI-1016 (P2, the light-spine variants). Read each spec against today's
+   code, critique it (Sol and Hydrogen high), then build.
+
+**For the operator:**
+- **SN-037's signature** (item 2). The forty-sixth sitting blessed its
+  amended text and recommends it to you.
+- **A push** (remote `ac1eed74a`; trunk 169 commits ahead).
+- **Trunk is free** for the other session's modularity-port dispositions
+  patch (WI-1152 to WI-1157); no drill landing is running.
+- **WI-1151's route** (landed; you may still overrule it): the code came
+  to SR-162's single vacuity condition, rather than SR-162 being amended
+  to state the code's exemption.
+- **The appended-chain practice:** the coordinator reads WI-1149's filing
+  as keeping it until WI-1149 lands. Say if you mean otherwise.
+- **The hidden unmoved cells** (below): a row of its own, or folded into
+  WI-1149, which would then need a second critique.
+
+**Found, not yet rows** (beside §0a's lists):
+- **The amendment brief hides an amended row's unmoved cells** (twentieth
+  session). WI-1070 shows a row's unmoved accepted cells only when the row
+  has a moved link. The forty-sixth sitting could not check SN-037's
+  `need` and `why`, or TC-182's `expected` and `evidence`, and left both
+  to the operator and to WI-1151. It sits beside WI-1149's chain gap:
+  either a row of its own, or folded into WI-1149, which would need a
+  second critique. The operator's call.
+- **TC-171 tags a TC-071-shaped test.** `test_build_surface_reads_only_the_two_registries`
+  in `tests/test_plan_briefs.py` (a module tagged TC-071) carries its own
+  `Implements: TC-171` tag (WI-1147's builder); harmless, noted.
+
+Scratch. The sitting tools, the forty-seventh sitting's prep, the
+forty-sixth's files and the review tools (`build_review.py`,
+`mkbundle.py`, `row.py`, `rows_live.py`, `join_resync_any.py`) are copied
+to `D:/rt1158/`, which outlasts a cleared scratchpad. The twentieth
+session's scratchpad
+(`C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad`,
+which may be cleared) also holds `crit1149/` and `crit1151/` (critique
+bundles), `rev1105/`, `rev1151/` and `rev1151r2/` (review bundles and
+verdicts), `checks-1105.md`, `checks-1151.md` and the first three
+landing logs. The fourth landing's log is in the twenty-first session's
+scratchpad (`C:/Users/Peter/AppData/Local/Temp/claude/s/005355549007/scratchpad`).
+Builder scratch and the dry clones are under `D:/rt1105`, `D:/rt1150` and
+`D:/rt1151` (the operator may delete them).
+
+## 0a. The nineteenth session's close (2026-12-10), kept for the record
 
 **The nineteenth session (2026-12-10).** Resumed at the eighteenth's close
 (`8e78eef03`); closed at the operator's word ("please close out to the
@@ -79,93 +231,36 @@ same, §9). The remote is at `ac1eed74a`; trunk is about 140 commits ahead.
 **No spine row is `Drafted` and none drifts** (the re-acceptance model
 reads empty; `trace.py --strict` clean).
 
-**The twentieth session (2026-12-10, in progress; this is its checkpoint).**
-Run from the repository root.
-- **Ruled:** SN-037's choice (a) (operator, 2026-12-10, given in the
-  coordinator's session: "agreed with the recommendation to just retire
-  the signal typing"). The signal-typing clause leaves SN-037 as well as
-  SR-162, no carrier is restored, and the rest of SN-037 stands, its
-  endpoint clause included. `f8980c281`.
-- **WI-1149 filed** (`ce0cf371c`, at the operator's word: they took the
-  chain gap to be filed already) and **critiqued** (`e390533e7`). Sol
-  raised two MAJORs and Hydrogen high five findings, on S3 and S5, all
-  adopted. The spec now settles the chain's membership tier by tier, a
-  chain shown once across the combined brief, and per-chain compaction
-  past a measured threshold. Measured whole requirement chains: median 10K
-  characters, 95th percentile 60K, largest SR-157 at 179K. P4, `single`.
-- **WI-1105 landed.** Planned by an Opus planner (`5f6de1146`; the
-  coordinator's answers D1 to D10, D3 (b): SR-159's carve-out corrected).
-  Built in four commits, reviewed round 1 (Sol and Hydrogen high APPROVE,
-  no findings), and merged `269cc6a51` (`9648 passed, 31 skipped`), regen
-  `286817208`.
-- **The forty-sixth sitting, WI-1150,** ran on an independent Opus
-  session. Its bundle was 125K: the brief plus 69K of appended context
-  (SR-159's chain, its needs, SN-037's seven other system requirements;
-  scratch `sit/mkctx1150.py`). Results:
-  - **SR-162:** blessed and re-accepted `04f9b116f`.
-  - **SN-037:** MEANING+BLESS, **held for the operator's signature**.
-  - **SR-159, LLR-187 and TC-182:** not blessed. LLR-187 keys vacuity
-    three ways against SR-162's one condition, and the code has a real
-    false pass behind it. SR-159's carve-out disowns LLR-041's rules.
-
-  Closed `4709efb28`, with WI-1151 filed.
-- **WI-1151** (the code comes to SR-162's one vacuity condition, which is
-  the coordinator's call over amending SR-162; SR-159's carve-out keeps
-  LLR-041's rules; `planmode = "none"`): critiqued (`0d404e86a`, both
-  APPROVE), and **building** in `D:/ai-template-wt-wi1151` from
-  `D:/rt1151/brief-1151.md`.
-- **State at this checkpoint:** four accepted rows drift and are owed:
-  SN-037 (the operator's signature), and SR-159, LLR-187 and TC-182
-  (WI-1151). None is `Drafted`. The nineteenth session's "none drifts"
-  below no longer holds. One drill worktree is open (`wi1151`); WI-1105's
-  was removed.
-- **Lesson:** an act commit must carry the regenerated views. Run
-  `trunk_step.py --regen` before committing the act, or the hook's
-  open-items step refuses it.
-
 **Next, in order:**
-1. **WI-1151:** review (Sol on the code, Hydrogen high on the prose),
-   landing, then the forty-seventh sitting over SR-159, LLR-187 and
-   TC-182, with SR-159's chain and SR-162 appended.
-2. **SN-037's signature (the operator's).** On it:
-   `intake.py snapshot --reaccepts SN-037` citing the forty-sixth sitting's
-   verdict (`docs/reviews/wi-1150-adjudicate-46th-sitting/001-ADJUDICATE-0268e06.md`),
-   as SN-026's was (`55fd66247`), gated on `trace.py --strict`.
-3. **WI-1149** (critiqued, P4, `single`): Opus planner, then builder.
-4. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
+1. **WI-1105** waits for the operator's SN-037 choice (§0a's earlier
+   sessions: (a) retire the signal-typing clause from SN-037 too, the
+   sitting judging it with SR-162 and the operator signing, or (b) keep it
+   and have WI-1105 restore a carrier).
+2. **The amendment brief's missing chain** (found this session, below):
+   file it as a kit row if the operator agrees (the coordinator's
+   recommendation: the amendment section shows each amended row's chain,
+   as the first-acceptance section does, shipped in the kit; until then
+   the appended chain stands in).
+3. **The ready frontier** (`docs/status.md`): WI-1031 (P4, the process
    settings schema), WI-998 (P5, TC-211 re-inspected), WI-1018 (P3, stale
    row text filed as work), WI-827 (the operator's signature), WI-1012 and
    WI-1016 (P2, the light-spine variants). Read each spec against today's
    code, critique it (Sol and Hydrogen high), then build.
 
-**For the operator:**
-- **SN-037's signature** (item 2). The forty-sixth sitting blessed its
-  amended text and recommends it to you.
-- **A push** (remote `ac1eed74a`).
-- **WI-1151's route,** which you may overrule: the code comes to SR-162's
-  single vacuity condition, rather than SR-162 being amended to state the
-  code's exemption.
-- **The appended-chain practice:** the coordinator reads WI-1149's filing
-  as keeping it until WI-1149 lands. Say if you mean otherwise.
+**For the operator:** a push (remote `ac1eed74a`); SN-037's choice
+(WI-1105); whether to file the amendment brief's chain gap as a kit row;
+and whether the appended-chain practice stands.
 
-**Found, not yet rows** (beside §0a's lists):
-- **The amendment brief hides an amended row's unmoved cells** (twentieth
-  session). WI-1070 shows a row's unmoved accepted cells only when the row
-  has a moved link. The forty-sixth sitting could not check SN-037's
-  `need` and `why`, or TC-182's `expected` and `evidence`, and left both
-  to the operator and to WI-1151. It sits beside WI-1149's chain gap:
-  either a row of its own, or folded into WI-1149, which would need a
-  second critique. The operator's call.
-- **The amendment brief shows no chain** (filed as WI-1149, 2026-12-10).
-  The combined brief's amendment section renders an amended row's moved
-  cells only, while its "read the chain" instructions ask for the parents;
-  TC-071 was judged three times without them (the forty-third sitting's
-  third reason).
+**Found, not yet rows** (beside the eighteenth session's lists below):
+- **The amendment brief shows no chain.** The combined brief's amendment
+  section renders an amended row's moved cells only, while its "read the
+  chain" instructions ask for the parents; TC-071 was judged three times
+  without them (the forty-third sitting's third reason).
 - **TC-171 tags a TC-071-shaped test.** `test_build_surface_reads_only_the_two_registries`
   in `tests/test_plan_briefs.py` (a module tagged TC-071) carries its own
   `Implements: TC-171` tag (WI-1147's builder); harmless, noted.
 
-Scratch, this session's scratchpad
+Scratch, the nineteenth session's scratchpad
 (`C:/Users/Peter/AppData/Local/Temp/claude/s/948749261957/scratchpad`,
 which may be cleared): the earlier sessions' tools copied in
 (`build_review.py`, `mkbundle.py`, `row.py`, `join_resync_any.py`);
@@ -178,7 +273,7 @@ bundles, verdicts, Deliverables and close scripts, with `prepare_sit.py`
 `dryrun1144.py`. Builder scratch and the dry clones under `D:/rt1143`,
 `D:/rt1145`, `D:/rt1147` (the operator may delete them).
 
-## 0a. The eighteenth session's close (2026-12-09), kept for the record
+**The eighteenth session's close** (kept for the record):
 
 **The seventeenth and eighteenth sessions (2026-12-08 to 2026-12-09).** The
 operator pushed through `ac1eed74a`. **Routes ruled at the seventeenth's
@@ -2303,6 +2398,25 @@ stops and asks.
   the merge's own output first, and scan the staged blobs for conflict
   markers before the landing.
 
+- **Before a fix on trunk, run the dogfood sync test and the failing
+  test's whole module.** The twentieth session fixed trunk's orphan by
+  linking the doc from `docs/specs/README.md` (`fde97eb22`) and ran only
+  the orphan test. That README must match its kit template, so
+  `tests/test_dogfood_sync.py` refused the next landing, and about 30
+  minutes were lost. The fix that held (`d1b630f11`) widened the repo's
+  own `docs/orphans-allow`, which no template mirrors.
+- **A shared effort spec under `docs/specs/` is no orphan.** The specs
+  README sanctions one effort doc for several WIs, reached by name
+  through their SpecRef; `docs/orphans-allow` covers `docs/specs/*.md`
+  since `d1b630f11`.
+- **A landing run dies with its session.** It runs as the session's
+  background child. A log whose dots turn to F's mid-run and that ends
+  `exited 1073807364` (0x40010004) was terminated, not red, and records
+  no escape. To resume, check that `.git/MERGE_HEAD` is the branch tip
+  and that `git write-tree` prints the tree the log's first line names,
+  then run the landing again on the staged merge; no abort is needed. The
+  twenty-first session did this for WI-1151.
+
 ## 10. Progress log
 
 Append one line per step taken: the item, what happened, the commit.
@@ -3252,3 +3366,19 @@ Append one line per step taken: the item, what happened, the commit.
   forty-fifth sitting WI-1148 (SR-155's chain appended) blessed TC-071,
   re-accepted `a5415c1e0`; closed `423622b2f`. No spine row `Drafted` or
   drifting; no drill worktree open. Resume at §0.
+- 2026-12-10 (twentieth session, from the repository root): SN-037 ruled
+  (a) (`f8980c281`); WI-1149 filed `ce0cf371c` and critiqued
+  `e390533e7`; WI-1105 planned by an Opus planner, built, reviewed (both
+  APPROVE) and landed `269cc6a51` (`9648 passed, 31 skipped`), regen
+  `286817208`; the forty-sixth sitting WI-1150 (filed `0268e0610`)
+  re-accepted SR-162 (`04f9b116f`), blessed SN-037 for the operator's
+  signature and left SR-159, LLR-187 and TC-182 unblessed; closed
+  `4709efb28`, WI-1151 filed, critiqued `0d404e86a` and building.
+  Checkpoint `bd511048c`.
+- 2026-12-11 (the twentieth session, later, and the twenty-first, resumed
+  from its export; close-out at the operator's word): WI-1151 built,
+  reviewed in two rounds and landed `f6e4d4682` on the fourth landing run
+  (`9650 passed, 31 skipped; landing tree f22e90bdd`), regen `57384f3a5`. Before it, trunk fixes
+  `fde97eb22` and `d1b630f11` for another session's orphaned effort doc,
+  and a third run killed with the twentieth session. No drill worktree
+  open. Resume at §0.
