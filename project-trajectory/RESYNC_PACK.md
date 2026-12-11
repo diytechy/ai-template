@@ -14514,8 +14514,10 @@ there, and the report's frame section said every crossing Entity,
 relationship From/To and IF tie-back resolves over references it never
 judged. A project declaring no frame (no `external.toml`, or one declaring
 no row, as the scaffolded file with only its `-000` examples does) draws no
-frame finding, no requirement-join finding, no advisory line and no frame
-section, as before. A frame declaring crossings is judged as before.
+finding and no advisory line from the frame's resolution, its tie-backs or
+the requirement join, as before; its report shows no frame section unless
+another rule's finding joins the frame class (the stakeholder list, the
+need sources). A frame declaring crossings is judged as before.
 
 **What to do.** Nothing beyond the overwrite, unless your frame declares
 entities or relationships and no crossing. Then run `trace.py --strict`:
