@@ -84,11 +84,20 @@ rules are checked in the record's section 9.
   declares no crossing"; "with no frame registry the join reports
   nothing"), and one sentence states SR-162's condition: "A project
   declaring no frame, meaning no frame registry or one declaring no entity,
-  crossing or relationship, draws no frame finding, no requirement-join
-  finding, no advisory line and no frame section; once the frame declares
+  crossing or relationship, draws no finding and no advisory line from the frame's
+  resolution, its tie-backs or the requirement join; once the frame declares
   any entity, crossing or relationship, every tie-back and every
   requirement boundary reference is judged." Every other clause keeps its
   words.
+- **The coordinator's correction, after the build and before the
+  review.** The builder's sentence said a project declaring no frame
+  draws "no frame finding, no requirement-join finding, no advisory line
+  and no frame section". The frame class also gathers other rows' rules
+  (the stakeholder list, SR-189; the need sources, SR-190), so a project
+  with no frame can still show a frame section when one of those fires.
+  The sentence now claims only what these rules draw; the row's own report
+  clause ("absent when the frame declares nothing and nothing is found")
+  already states the section's condition. The tests are unchanged.
 - SR-159 `acceptance_criteria`. The verdict: the re-pointed carve-out
   disowned the endpoint-form and far-side rules its own design row,
   LLR-041, carries. The carve-out sentence now reads: "Carved out of that

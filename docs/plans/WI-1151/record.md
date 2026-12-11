@@ -552,3 +552,14 @@ tests/test_dogfood_sync.py tests/test_resync_pack.py`.
 | P3 | `pytest <the focused set> -n 6 -p no:cacheprovider --basetemp D:/rt1151/pt/c3 -q` (`pytest-c3.txt`) | as R3 | `145 passed, 1 skipped in 117.41s (0:01:57)`, exit 0 |
 
 Every figure the Deliverable and the fragment quote is one of these rows'.
+
+## The coordinator's correction (after the build, before the review)
+
+LLR-187's new sentence, as built at `5ae9f25f5`, ended its vacuity clause
+"draws no frame finding, no requirement-join finding, no advisory line and
+no frame section". The frame class also gathers the stakeholder-list and
+need-source rules' findings, so the clause over-claimed. Corrected to
+"draws no finding and no advisory line from the frame's resolution, its
+tie-backs or the requirement join". The row's report clause states the
+frame section's condition. No test changed: tests (b) and (c) assert
+what the corrected sentence and the report clause both state.
