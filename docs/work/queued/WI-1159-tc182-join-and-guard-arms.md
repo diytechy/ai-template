@@ -82,6 +82,9 @@ and report it.
 - **S5.** No new component, interface or row; no row but TC-182 changes.
 - **S6.** Needs WI-1158 (the verdict).
 
+Critiqued 2026-12-11 (Sol and Hydrogen high both APPROVE, no findings;
+`docs/reviews/2026-12-11-scope-critiques/WI-1159.md`).
+
 ## Done-when
 
 - [ ] D1: TC-182's Method states that the requirement join's HARD finding
