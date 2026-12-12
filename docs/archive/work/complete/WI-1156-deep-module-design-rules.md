@@ -74,6 +74,17 @@ changed; entry anchored at dd83592709b7...`.
 
 **Owed to a sitting:** none. No accepted row was amended.
 
+**Review.** The Opus review approved with three MINOR findings, all fixed in
+the review-fixes commit: step 6 now makes a shared reason to change the
+trigger and the third occurrence only the prompt to look for it (the
+specref's words read "extract on the third occurrence, or on proof"; the
+skill departs from them on purpose, since a third look-alike with its own
+reason to change is still not one behaviour); the fork entry carries its
+mark and reason in place of its digests, since the finder reports an entry
+holding both; and the Done-when boxes are ticked. Its NIT, that step 7
+restates PROCESS.md section 3's "a structural move is its own commit"
+rather than linking it, predates this change and is left for a later item.
+
 Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a
 cross-family review is still owed before this merges to refactor_again.
 
@@ -110,8 +121,8 @@ Critiqued 2026-12-11 (Sol low and Hydrogen high both APPROVE, no findings;
 
 ## Done-when
 
-- [ ] The five rules and the triage are in the skill, each in a few
+- [x] The five rules and the triage are in the skill, each in a few
       sentences, linking PROCESS.md §3 where it already states the idea.
-- [ ] The skills index and the fan-out copies are regenerated, and the skills
+- [x] The skills index and the fan-out copies are regenerated, and the skills
       check passes.
-- [ ] The RESYNC entry names the new rules.
+- [x] The RESYNC entry names the new rules.

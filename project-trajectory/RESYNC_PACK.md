@@ -14712,10 +14712,11 @@ imagine deleting it; complexity that would collapse into one place marks a
 pass-through, complexity that would scatter across callers earns the layer its
 keep. **The Rule of Three** (a new procedure step, which now carries the "never
 fuse behind a mode flag to lower a count" clause the shared-step step held):
-two look-alikes that change for different reasons wait for a third occurrence
-or for proof of a shared reason to change. **Prove equivalence before deleting
+a third occurrence of look-alikes is the prompt to look for a shared reason to
+change, and they are extracted only on that proof. **Prove equivalence before deleting
 a duplicate**, **record an intentional fork and ask before merging it** (an
-entry with `fork = true` in the duplicate finder's `docs/duplicates-reviewed.toml`)
+entry with `fork = true` and its reason in place of its digests in the duplicate
+finder's `docs/duplicates-reviewed.toml`)
 and **repositories stay independent** (a pinned vendored copy with a hash
 manifest, or a mirrored skill with a drift check, never a relative import
 across checkouts). **The triage** gives each finding of
