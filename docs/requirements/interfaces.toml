@@ -4114,3 +4114,14 @@ form is its row's data cell; no form when the row has no data cell and no
 file states a body, or when two or more files state one"""
 version = "v1"
 status = "Drafted"
+
+[interface.IF-338]
+owner = "CMP-008"
+consumers = ["CMP-006", "external:downstream adopter"]
+channel = "file"
+data = "[spine] depth: full · requirements"
+version = "v1"
+status = "Drafted"
+interface_to_external = "B-05"
+coincident = """The declared depth is what every check reads; the reading is the outcome."""
+notes = """One key of the process settings, carried as its own row the way the subagent gate's is: its one reader is the configuration module, which the stage derivation, the trace's orphan rules and back-link coverage read through, and every downstream adopter authors the value."""

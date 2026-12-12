@@ -92,6 +92,7 @@ __all__ = [
     "is_founded",
     "STATUS_VALUES",
     "llr_exempt",
+    "backlink_sr_ids",
     "phase_num",
     "sn_all_ids",
     "sn_cited_ids",
@@ -812,6 +813,22 @@ def llr_exempt(row):
       Outputs: bool
     """
     return (row.get("VerificationMethod") or "").strip() in LLR_EXEMPT
+
+
+def backlink_sr_ids(srs):
+    """The SR ids back-link coverage measures once the design tier is off
+    (`[spine] depth = "requirements"`, WI-1016): the rows that would have had
+    a design row, so neither `Drafted` nor exempt from decomposition
+    (`llr_exempt`), blank ids dropped.
+
+    Contract:
+      Inputs:  srs: SR row mappings
+      Outputs: list of SR id strings, in row order
+
+    Implements: SR-255, LLR-645
+    """
+    kept = [r for r in srs if not (is_drafted(r) or llr_exempt(r))]
+    return [i for i in (str(r.get("SR-ID") or "").strip() for r in kept) if i]
 
 
 def phase_num(row):

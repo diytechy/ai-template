@@ -114,10 +114,12 @@ except ImportError:  # pragma: no cover - in-process fallback
 # used to duplicate against trace.py (WI-448 slice 3). Same guarded idiom as the
 # sibling import above.
 try:
+    from kitlib import config as _config
     from kitlib import ladder as _ladder
     from kitlib import spine as _spine
 except ImportError:  # pragma: no cover - in-process fallback
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from kitlib import config as _config
     from kitlib import ladder as _ladder
     from kitlib import spine as _spine
 
@@ -633,6 +635,16 @@ def stakeholders_incomplete(stks):
     return _tier_holds(stks, STK_MATURITY)
 
 
+def _llreqs_open(srs, llrs, llr_sr_refs):
+    """Whether the DevStg-LLReqs rung is in work: an SR that is not exempt
+    has no design row, or a design row is Drafted. A sibling of
+    `spine_stage`, so the rung's own test stays one reading beside the
+    depth that skips it (WI-1016)."""
+    return any(
+        not llr_exempt(sr) and sr.get("SR-ID") not in llr_sr_refs for sr in srs
+    ) or any(is_drafted(r) for r in llrs)
+
+
 def spine_stage(
     srs,
     llrs,
@@ -648,6 +660,7 @@ def spine_stage(
     das=(),
     surs=(),
     stks=(),
+    llr_tier=True,
 ):
     """The rung currently IN WORK — the STATE axis (a repo is *in* a stage), and
     the one an operator-acceptance level is compared against. Returns a
@@ -744,7 +757,15 @@ def spine_stage(
     a Drafted row holds DevStg-Needs, and an active assumption or surrogate
     tier with a Drafted row holds DevStg-Boundary. A tier with no accepted row
     holds nothing (`tier_active`). All three default empty, which is every
-    caller's reading before the tiers existed."""
+    caller's reading before the tiers existed.
+
+    `llr_tier` IS WHETHER THE DESIGN TIER IS IN FORCE (WI-1016): `False` under
+    a declared `[spine] depth = "requirements"`, and the DevStg-LLReqs arm is
+    then skipped, so an SR is decomposed by its test cases alone. It travels
+    with the design rows like the frame flags; the default `True` is every
+    caller's reading before the setting existed.
+
+    Implements: SR-255, LLR-643"""
     bifs = bifs or []
     cmps = cmps or []
     if any(u in sn_draft for u in sn_ids) or not sn_ids:
@@ -766,9 +787,7 @@ def spine_stage(
     if arch_incomplete(cmps, have_cmps):
         return STAGE_ARCH
     llr_sr_refs, tc_refs = _decomposed_sr_ids(llrs, tcs)
-    if any(
-        not llr_exempt(sr) and sr.get("SR-ID") not in llr_sr_refs for sr in srs
-    ) or any(is_drafted(r) for r in llrs):
+    if llr_tier and _llreqs_open(srs, llrs, llr_sr_refs):
         return STAGE_LLREQS
     if any(sr.get("SR-ID") not in tc_refs for sr in srs) or any(
         is_drafted(r) for r in tcs
@@ -821,8 +840,9 @@ def spine_stage(
 # not a flat ladder (the coverage arm sits after the Reqs arm), so the table is
 # pinned to them by driving `spine_stage` instead: each tier put in work over an
 # otherwise settled spine returns the rung named here, and the keywords named
-# here, with the four that travel with them (`sn_draft`, `cited_srs`,
-# `have_bifs`, `have_cmps`), are exactly the function's parameters
+# here, with the five that travel with them (`sn_draft`, `cited_srs`,
+# `have_bifs`, `have_cmps`, and `llr_tier`, which travels with the design
+# rows), are exactly the function's parameters
 # (tests/test_spine_rules.py, TC-455). A new input fails that test until it is
 # named here.
 #
@@ -941,3 +961,18 @@ def load_spine(docs, declared=True):
         "surs": surs,
         "stks": stks,
     }
+
+
+def llr_tier_in_force(root):
+    """Whether the design tier is in force for the tree at `root`: False only
+    under a declared `[spine] depth = "requirements"`, read through the
+    setting's one reader, so a refused value keeps the tier (WI-1016).
+
+    THE DERIVATION SUPPLIES IT, NOT `load_spine`, as it supplies the evidence
+    verdict: the loader reads exactly the declared registry inputs, and the
+    depth reaches the cached stage's fingerprint by value
+    (`kitlib.stage._fold_depth`), not by the settings file joining them.
+
+    Implements: SR-255, LLR-643"""
+    depth, _refusal = _config.spine_depth(root)
+    return depth != _config.SPINE_DEPTH_REQUIREMENTS

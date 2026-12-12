@@ -14792,6 +14792,51 @@ findings.
 and `scripts/kitlib/bootstrap_manifest.py`.
 
 **Project-owned files — edit:** none.
+
+### A repository can declare its spine's depth; the default, the full spine, changes nothing [since 956e3f678]
+
+*(Anchored at the commit the change's branch is rebased on: the change lands in the
+commits after it. Re-anchor at the landing commit when it merges.)*
+
+**What changed.** `docs/process.toml` takes a new table, `[spine]`, with one
+key, `depth`: `"full"` (the shipped value, and what an absent table or key
+reads) keeps every tier as before; `"requirements"` switches the design tier
+(the LLR registry) off. Under `"requirements"`: no design row is required,
+a test case verifying its system requirement decomposes it, the derived
+stage never sits at DevStg-LLReqs, back-link coverage counts the system
+requirements a design row was owed for, and a design row left in the
+registry is an integrity finding naming it (`trace.py --strict` exits 1)
+until it is retired or the depth goes back to `"full"`. Any other value
+reads as `"full"` and is refused by name, by `trace.py --strict` and by the
+loop's configuration check. The stage fingerprint folds the depth only when
+it is not `"full"`, so a full-spine repository's cached `docs/stage` does not
+move. Two new refusals reach a repository at the default too, each only over
+a broken file: `trace.py --strict` now also exits 1 when `docs/process.toml`
+cannot be read or parsed, or declares `spine` as something other than a
+table, since the depth reader's refusal is an integrity finding whether or
+not the file declares `[spine]`; and the loop's configuration check now
+refuses by name any of its sections (`[authority]`, `[checks]`,
+`[policies]`, `[spine]`) declared as something other than a table, whose
+dials would otherwise read their defaults in silence. A well-formed file
+meets neither. Components, the code-level interfaces, the scaffold and the
+documents under `"requirements"` are later slices of the same work item;
+until they land, `"requirements"` turns off the design tier alone.
+
+**Forced migrations: none.**
+
+**What to do.** Overwrite the scripts. Optionally add the `[spine]` table
+from the template to your `docs/process.toml`, with `depth = "full"`; a file
+without it reads the same.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`, `scripts/coherence.py`,
+`scripts/derive_stage.py`, `scripts/spine_rules.py`, `scripts/gen_arch_map.py`,
+`scripts/agent_policy.py`, `scripts/kitlib/config.py`,
+`scripts/kitlib/ladder.py`, `scripts/kitlib/spine.py`,
+`scripts/kitlib/stage.py`.
+
+**Project-owned files — edit:** `docs/process.toml` (optional: the `[spine]`
+table).
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 255, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1154, WI-1155.
+- `docs/requirements/interfaces.toml` — 237 changed, 14 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1018, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1154, WI-1155.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 ## Stakeholder needs and stakeholders owing an act
@@ -40,7 +40,56 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 13 chain(s): SR-112, SR-148, SR-156, SR-158, SR-174, SR-182, SR-216, SR-224, SR-228, SR-231, SR-232, SR-261, SR-263</summary>
+<summary>Waiting for automated adjudication — 20 chain(s): SR-049, SR-112, SR-139, SR-148, SR-156, SR-157, SR-158, SR-168, SR-174, SR-182, SR-186, SR-216, SR-224, SR-228, SR-231, SR-232, SR-241, SR-255, SR-261, SR-263</summary>
+
+## SR-049 — Derived stage from artifact states
+
+> **Requirement.** The delivered harness shall derive the stage the project is currently at from the spine artifact states and the declared spine depth alone, caching it as a derived value — never accepting a hand-set one — with a post-acceptance amendment dropping the derived stage exactly as a newly introduced draft does, and the pending-amendment count carried beside the draft count so the pending state never hides.
+
+> **Rationale.** SSOT applied to the gate itself: a hand-set marker can be bumped without the work; deriving it makes gate advancement mechanical (SN-004) and un-gameable (SN-008). The hybrid cache keeps the value readable on checkout; --check guards rot. SN-029 is a parent because this row's shall is the only place in the SR layer stating that an amended requirement drops the derived stage exactly as a newly introduced one does — SR-139 states which tiers are held, SR-140 what an acceptance record contains, and SR-148 loop selection, none of them the drop clause.
+
+
+### SR SR-049
+- **AcceptanceCriteria**
+  - before: The per-phase stage derives from the current artifact states alone (an amended row's phase reads the decomposed-unverified rung until re-accepted); the freshness check exits nonzero when a state change is not reflected in the cached derived value's basis; the compared basis line includes the pending-amendment count beside the draft count.
+  - after: The per-phase stage derives from the current artifact states and the declared spine depth alone (an amended row's phase reads the decomposed-unverified rung until re-accepted); the freshness check exits nonzero when a state change is not reflected in the cached derived value's basis; the compared basis line includes the pending-amendment count beside the draft count.
+- **Requirement**
+  - before: The delivered harness shall derive the stage the project is currently at from the spine artifact states alone, caching it as a derived value — never accepting a hand-set one — with a post-acceptance amendment dropping the derived stage exactly as a newly introduced draft does, and the pending-amendment count carried beside the draft count so the pending state never hides.
+  - after: The delivered harness shall derive the stage the project is currently at from the spine artifact states and the declared spine depth alone, caching it as a derived value — never accepting a hand-set one — with a post-acceptance amendment dropping the derived stage exactly as a newly introduced draft does, and the pending-amendment count carried beside the draft count so the pending state never hides.
+
+### LLR LLR-643 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-643
+- **SR-Refs**: SR-255;SR-049
+- **Title**: With the design tier off the stage derives without the design-row rung, the cached stage moves with the depth, and a removed rung keeps its place
+- **Detail**: The stage derivation reads whether the design tier is in force beside the registry rows: the full spine and a refused value keep it, the requirement tiers alone do not. With it off the derivation never holds a repository at DevStg-LLReqs: a system requirement with no design row is decomposed by its test cases, and a design row's status holds no rung; every other rung reads as before. A historical reading takes the depth its own revision declared. The cached stage's fingerprint folds the depth after the declared inputs only when it is not the full spine, so a depth change moves it and the full spine's fingerprint is the one computed without the setting. The ladder's order is unchanged: a value naming a rung the depth removes compares by its place, so the operator dial naming it holds through the nearest present rung below it and a step's from-stage naming it starts at the next present rung above.
+- **Rationale**: The rung exists to hold a repository while design rows are written; with no design tier there is nothing to hold it for. Folding the depth by value keeps a settings edit that never reaches the stage from staling the cached one, the reason the settings file is no declared input.
+- **TestRefs**: TC-763, TC-766
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-763 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-763
+- **Verifies**: SR-255;LLR-643
+- **Level**: Unit
+- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word. Then commit those registries in a git repository declaring one word, declare the other in the working tree, and read the committed revision's spine as the phase rule's before side does, each way round.
+- **Tier**: Full
+- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint. The committed revision's reading takes the word that revision declared, not the working tree's: its tier flag and its effective stage are those the revision derived when it was committed.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it; tests/test_spine_depth.py::test_a_historical_reading_takes_its_own_revision_s_depth
+
+### TC TC-766 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-766
+- **Verifies**: SR-255;LLR-643
+- **Level**: Unit
+- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step declaring the removed rung as its from-stage runs there with whether a step declaring the rung above does, read through the from-stage reader and the check runner's one comparison.
+- **Tier**: Full
+- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder
 
 ## SR-112 — Checked per-agent skill fan-out
 
@@ -71,6 +120,18 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Evidence**: tests/test_skills_frontmatter.py::test_a_link_naming_no_file_is_refused; tests/test_skills_frontmatter.py::test_links_that_resolve_or_are_not_checked_pass; tests/test_skills_frontmatter.py::test_images_and_reference_definitions_are_checked; tests/test_skills_frontmatter.py::test_a_copy_whose_link_names_no_file_fails_the_fanout_check; tests/test_skills_frontmatter.py::test_a_copy_whose_link_resolves_passes_the_fanout_check; tests/test_skills_frontmatter.py::test_an_orphan_copy_is_not_link_checked; tests/test_skills_frontmatter.py::test_this_trees_skills_pass_both_checks; tests/test_skills_frontmatter.py::test_the_antidote_link_resolves_from_every_copy
 - **Status**: Drafted
 - **Phase**: 6
+
+## SR-139 — Acceptance as an ordinal over a derived spine stage
+
+> **Requirement.** The kit shall express operator acceptance authority as a cumulative level naming the highest spine tier an operator still accepts, compared against a separately derived SPINE STAGE via a declared, auditable rung ordering — every unreadable or out-of-range input resolving toward MORE operator involvement.
+
+> **Rationale.** The retired three-value enum could not express "TCs are operator-held but LLRs are not", and four tables each re-interpreted the same word with its own fail-safe direction. The failure that matters is a machine accepting something an operator meant to hold, so every degrade has to point the same way — including the ones that look like kindness: clamping an out-of-range level toward 0 reads as "nothing is operator-held" and disarms every hold in the repo. The crossing attribution: B-02 is unarguable - the acceptance level IS the authority input, and every fail-safe clause here describes how that input is read when it is broken. B-05 earns its place on a test, not on the fact that everything here is delivered content: the acceptance clause "Level N holds exactly the tiers the SHIPPED TEMPLATE documents" is a claim about the package's own contents agreeing with its behaviour, which is falsifiable against the package alone with no authority act performed - the same package-wide property class SR-031 occupies. The objection this had to survive is the measured one: B-05 already carries about four fifths of the layer's references, so adding a row to it needs an observable that is genuinely AT the package, not a default. This row has one. That the imbalance itself may be wrong is a separate question about the frame rather than about this row, and it is recorded where such questions belong.
+
+
+### LLR LLR-185
+- **Detail**
+  - before: The stage axis's carrier, one rung above the ladder vocabulary and below every consumer of it. It holds the DECLARED derivation input set as one list (the spine registries by logical name with their carrier alternatives), the fingerprint over those inputs - SHA-256 of each file's LF-normalized content folded with the declared name and the carrier that answered, so a migration between carriers and an absent registry both move it - the ordering that admits the per-phase DevStg-Below sentinel without letting it reach the headline, the rung guard that REFUSES rather than truncating, the selection FLOOR, the per-phase fold, the docs/stage key=value format, and the common reader: the one function every consumer of the current stage calls. The reader recomputes the fingerprint, returns the recorded record on a match with no registry parse, and derives fresh IN MEMORY otherwise. It never writes, on any path, and the carrier imports no sibling of the scripts directory.
+  - after: The stage axis's carrier, one rung above the ladder vocabulary and below every consumer of it. It holds the DECLARED derivation input set as one list (the spine registries by logical name with their carrier alternatives), the fingerprint over those inputs - SHA-256 of each file's LF-normalized content folded with the declared name and the carrier that answered, so a migration between carriers and an absent registry both move it, and after them the declared spine depth when it is not the full spine, so a depth change moves it and no other settings edit does - the ordering that admits the per-phase DevStg-Below sentinel without letting it reach the headline, the rung guard that REFUSES rather than truncating, the selection FLOOR, the per-phase fold, the docs/stage key=value format, and the common reader: the one function every consumer of the current stage calls. The reader recomputes the fingerprint, returns the recorded record on a match with no registry parse, and derives fresh IN MEMORY otherwise. It never writes, on any path, and the carrier imports no sibling of the scripts directory.
 
 ## SR-148 — Autonomous loop work selection: what it derives from, and in what order
 
@@ -106,6 +167,40 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
   - before: One lane's mechanics extracted from the dispatcher (docs/concurrency-v2.md §A4.2): ensure the lane worktree (the integrator's lane-worktree home, the one home both the worker and the refresh agree on), build the worker argv for the lane's one work item with the plain launch's session dials forwarded explicitly, launch the worker subprocess (the non-blocking spawn for the lane table and the dispatcher launch's own default; the blocking run its blocking form - a DECLARED SEAM with no in-kit caller, kept for a synchronous single-lane run, and the shape the dispatcher launch's injected worker substitutes), and run the §A2 station refresh as the lane's OWN subprocess (the refresh spawn - the invoker's own station refresh command under the harness interpreter) so N lanes' checks overlap instead of queueing at the dispatcher (§A4.3). A parked lane resumes only when its claim holds exactly one work item; a parked claim holding several stops the run by name before any mutation or relaunch. Reports outcomes, decides none: the tree signal (specs moved out of active/<branch>/) plus exit codes are the whole protocol - no state file, no back-channel.
   - after: One lane's mechanics extracted from the dispatcher (docs/concurrency-v2.md §A4.2): ensure the lane worktree (the integrator's lane-worktree home, the one home both the worker and the refresh agree on), build the worker argv for the lane's one work item with the plain launch's session dials forwarded explicitly, launch the worker subprocess (the non-blocking spawn for the lane table and the dispatcher launch's own default; the blocking run its blocking form - a DECLARED SEAM with no in-kit caller, kept for a synchronous single-lane run, and the shape the dispatcher launch's injected worker substitutes), and run the §A2 station refresh as the lane's OWN subprocess (the refresh spawn - the invoker's own station refresh command under the harness interpreter) so N lanes' checks overlap instead of queueing at the dispatcher (§A4.3). A parked lane resumes only when its claim holds exactly one work item; a parked claim holding several stops the run by name before any mutation or relaunch. Reports outcomes, decides none: the tree signal (the lane's one assigned spec moved out of active/<branch>/) plus exit codes are the whole protocol - no state file, no back-channel.
 
+## SR-157 — Spine and work-registry rules fail the harness verdict
+
+> **Requirement.** The delivered harness shall report every declared spine and work-registry rule violation — broken joins, integrity and schema faults, leftover placeholders, requirement-form findings and work-item coherence contradictions — naming the at-fault row and cell, gating the declared failure set at the declared gate while advisory classes never change the exit code.
+
+> **Rationale.** Realizes SN-002 (the chain is mechanically verified, not asserted — this row is the boundary-level home of the verdict SN-002's acceptance asks for), SN-012 (optional registries and opt-outs cost a non-user nothing) and SN-025 (the tracked work-item graph the loop derives its next work from is kept coherent). One row because the adopter-observable contract is one: registry rules produce named findings at a declared severity; which rules, at which severities, is the component detail the rows below it decompose. Fan-out re-stamp: the delivered contract is one — a named, row-and-cell-attributed finding at a declared severity, gating or advisory — while the rule inventory it ranges over is open by this row's own acceptance ("a rule added at one of those sites is in this row's scope by default"), so the child count tracks the number of declared rules rather than the number of decisions this row makes, and would climb back through any bound a split bought.
+
+
+### LLR LLR-001
+- **Detail**
+  - before: Loads the four registries, computes the orphan set (a system requirement without a design row or test case, a design row or test case without a parent, a need without a system requirement), and exits 1 under the strict flag. A fully linked chain exits 0 under the strict flag, and the orphan report names each at-fault id. An example row, its id ending -000, is never part of the join and is no orphan. Under the strict flag the run exits 1 when it holds any finding a declared rule fails the strict check on, an orphan among them, and 0 when it holds none; without a strict flag a run that judges the registries exits 0 whatever it holds. A writer arm or the test listing does only that and runs no check: a strict flag beside it gates nothing and no report is written. Asked to check the acceptance brief's freshness, the run exits 1 when the brief exists, an act is owed and the brief's content differs from its rendering, the derived stamp lines aside, and 0 when there is no brief, when no act is owed or when the content agrees. The loading and the judging are also offered as two library calls: loading returns the registries' rows, an absent optional registry loading empty, and judging returns the findings over the loaded rows and the repository files and settings its checks read, the orphans and the status findings among them, so a tree holding no registry has no finding. Every run that judges the registries rewrites the report file whole: the row counts, the matrix from each system requirement to its design rows and test cases, the orphan, integrity and advisory sections, the sections its flags or its rows call for, the status findings among them, the verification split, and the join of needs, requirements, design rows and test cases rendered twice, as an indented outline and as a graph marking the orphan and the drafted rows. Asked for its HTML view, the run also writes one self-contained page, its styles inline and with no script, holding the same join as a collapsible tree whose every node gives its row's id with its status, an orphan flag where it is an orphan and its title, the orphan and the drafted rows marked; a run that does not ask for the page leaves the last one as it was. On standard output the run prints its advisories as warning lines and, under a strict flag, the findings that flag fails on as lines naming their class, the orphan, integrity and status classes cut at ten lines each with one line counting the rest the report lists; its last line is one summary counting each tier's rows, the orphans and the integrity findings.
+  - after: Loads the four registries, computes the orphan set (a system requirement without a design row, while the declared spine depth keeps the design tier, or without a test case, a design row or test case without a parent, a need without a system requirement), and exits 1 under the strict flag. A fully linked chain exits 0 under the strict flag, and the orphan report names each at-fault id. An example row, its id ending -000, is never part of the join and is no orphan. Under the strict flag the run exits 1 when it holds any finding a declared rule fails the strict check on, an orphan among them, and 0 when it holds none; without a strict flag a run that judges the registries exits 0 whatever it holds. A writer arm or the test listing does only that and runs no check: a strict flag beside it gates nothing and no report is written. Asked to check the acceptance brief's freshness, the run exits 1 when the brief exists, an act is owed and the brief's content differs from its rendering, the derived stamp lines aside, and 0 when there is no brief, when no act is owed or when the content agrees. The loading and the judging are also offered as two library calls: loading returns the registries' rows, an absent optional registry loading empty, and judging returns the findings over the loaded rows and the repository files and settings its checks read, the orphans and the status findings among them, so a tree holding no registry has no finding. Every run that judges the registries rewrites the report file whole: the row counts, the matrix from each system requirement to its design rows and test cases, the orphan, integrity and advisory sections, the sections its flags or its rows call for, the status findings among them, the verification split, and the join of needs, requirements, design rows and test cases rendered twice, as an indented outline and as a graph marking the orphan and the drafted rows. Asked for its HTML view, the run also writes one self-contained page, its styles inline and with no script, holding the same join as a collapsible tree whose every node gives its row's id with its status, an orphan flag where it is an orphan and its title, the orphan and the drafted rows marked; a run that does not ask for the page leaves the last one as it was. On standard output the run prints its advisories as warning lines and, under a strict flag, the findings that flag fails on as lines naming their class, the orphan, integrity and status classes cut at ten lines each with one line counting the rest the report lists; its last line is one summary counting each tier's rows, the orphans and the integrity findings.
+
+### LLR LLR-644 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-644
+- **SR-Refs**: SR-255;SR-157
+- **Title**: With the design tier off no system requirement is asked for a design row, and a design row left in place fails the strict check by name
+- **Detail**: While the declared depth keeps the design tier the orphan rules are unchanged. Under the requirement tiers alone the rule asking a system requirement that is neither drafted nor exempt for a design row is not applied, and every other orphan rule, a system requirement with no test case among them, still is. Under that depth each live design row in the design registry is an integrity finding naming the registry file and the row, and a depth the reader refuses is an integrity finding carrying the refusal; both fail the strict check at every stage.
+- **Rationale**: A design row under a depth that switches the tier off is neither read nor deleted: it is refused, so the rows' fate is decided by a person, and switching back on restores the full rules at once.
+- **TestRefs**: TC-764
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-764 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-764
+- **Verifies**: SR-255;LLR-644
+- **Level**: Integration
+- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word. Then judge a design row left in place under the requirements word with the registry's carrier unnamed and named as the legacy CSV file, and under the full word.
+- **Tier**: Full
+- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too. The left design row's one finding names the TOML registry when no carrier is named and the CSV file when that is the carrier, and the full word gives none.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth; tests/test_spine_depth.py::test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in
+
 ## SR-158 — Documentation drift fails or warns per its declared tier
 
 > **Requirement.** The delivered harness shall report a documentation surface that has drifted from what it claims — a broken intra-repo link, a missing vision declaration, a reference to an absent path or symbol, a stale generated doc, or a declared figure without its provenance — at the declared warn-or-gate severity for each class.
@@ -117,6 +212,26 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Detail**
   - before: Scans the root Markdown files and every Markdown file under the documentation directory. A backticked token is path-shaped when it carries a separator plus a known extension or top-level prefix, URLs, globs and placeholders excluded; generated marker blocks and lines carrying the path exemption marker are skipped. A symbol reference, naming a module and a public name, is resolved against the public-symbol inventory scanned from the source's syntax tree, a module's tail name mapping to its public top-level functions, so a class name is not in it; a module that does not parse contributes no name, costing only the references into it while the rest of the scan still answers. Each dangling finding is printed naming the token at fault, and the untraced count is printed on every run. It is warn-first, exiting 0 with its findings printed, and its strict mode exits 1 on a dangling finding, an untraced path never gating. With no scanned inventory (the files mode) the symbol tier skips cleanly while the path tier still runs. It is declared to the harness as the stack profile's document-references step, run from DevStg-Impl, beside the figure-provenance step. The declared-absences file is the reviewed absence carve-out: a reference to a path it lists, one path and its reason per line, is reported untraced with that reason quoted rather than dangling, and a line carrying no reason separator declares nothing.
   - after: Scans the root Markdown files and every Markdown file under the documentation directory. A backticked token is path-shaped when it carries a separator plus a known extension or top-level prefix, URLs, globs and placeholders excluded; generated marker blocks and lines carrying the path exemption marker are skipped. A symbol reference, naming a module and a public name, is resolved against the public-symbol inventory scanned from the source's syntax tree, a module's tail name mapping to its public top-level functions, so a class name is not in it; a module that does not parse contributes no name, costing only the references into it while the rest of the scan still answers. Each dangling finding is printed naming the token at fault, and the run's summary line gives the untraced count whenever a reference is untraced. It is warn-first, exiting 0 with its findings printed, and its strict mode exits 1 on a dangling finding, an untraced path never gating. With no scanned inventory (the files mode) the symbol tier skips cleanly while the path tier still runs. It is declared to the harness as the stack profile's document-references step, run from DevStg-Impl, beside the figure-provenance step. The declared-absences file is the reviewed absence carve-out: a reference to a path it lists, one path and its reason per line, is reported untraced with that reason quoted rather than dangling, and a line carrying no reason separator declares nothing.
+
+## SR-168 — The state view shows current progress and next work
+
+> **Requirement.** The delivered generator set shall produce one state view from which a reviewer reads the adopted repository's completeness, its requirement decomposition, its planned and in-flight work, and any declared hold on that work, without consulting a second surface.
+
+> **Rationale.** Realizes SN-023's FIRST conjunct — a reviewer sees the project's progress from one dashboard-like file — with SN-010 (what the reviewer reads there is the generated truth, never a hand-kept summary of it). ONE DECISION PER ROW: the integrity of a generated artifact (SR-070) and what that artifact must SHOW are two obligations that fail independently. This row is the progress half; SR-169 is the connection half, along the conjunction SN-023 itself draws. Deliberately NOT folded back into SR-070: a state view that regenerates deterministically, offline and drift-checkably while omitting the work in flight satisfies that row completely and this one not at all. Deliberately NOT folded into SR-169 either: a complete progress view can carry no seam graph whatsoever — the state this repository was in before its interface registry existed — so the two are separately observable and separately buildable. `phase` inherits the parent's 1 rather than tracking its children (which span 1 through 4), because a phase records WHEN a piece shipped, and child-later-than-parent is the ordinary case.
+
+
+### LLR LLR-393
+- **Detail**
+  - before: One table beside the stage derivation, the rung table, maps every rung of the stage ladder, and only those, to the tiers whose in-work rows hold the repository at that rung, each tier named by its id prefix and tied to the derivation input that carries it: DevStg-Needs to SN and STK; DevStg-Boundary to B, DA and SUR; DevStg-Reqs to SR; DevStg-Arch to CMP; DevStg-LLReqs to LLR; DevStg-Tests to TC; DevStg-Impl to the evidence record, whose input is the harness's verdict that the declared tests passed for this tree; DevStg-Release to none. A tier is named at one rung only. A row reading Drafted puts its tier in work and one reading Accepted settles it, the status read in any letter case with its padding ignored (the assumption, surrogate and stakeholder tiers are read only once one of their rows reads Accepted, a row reading Founded not switching the tier on, as LLR-241 states); a row reading Founded settles every tier but the boundary frame, whose crossings know only Drafted and Accepted and read Founded as in work. Over inputs in which every tier is adopted, read and settled and the evidence passes, the derivation returns DevStg-Release, and putting any one named tier in work returns the rung the table names for it. Every input the derivation takes is either one the table ties a tier to or one of the four that travel with a tier's rows: the need tier's drafted set, the requirements the need-coverage arm reads, and whether the boundary frame's registry and the component registry exist. The derivation does not read the table. The derivation's one loader returns, under the input names the table gives them, what each tier the table names holds, the need tier as its set of ids, except the evidence record, which the stage derivation supplies itself; with them come the need tier's drafted set and whether the boundary frame's registry and the component registry exist, and every example row is left out. Neither the table nor the loader writes anything.
+  - after: One table beside the stage derivation, the rung table, maps every rung of the stage ladder, and only those, to the tiers whose in-work rows hold the repository at that rung, each tier named by its id prefix and tied to the derivation input that carries it: DevStg-Needs to SN and STK; DevStg-Boundary to B, DA and SUR; DevStg-Reqs to SR; DevStg-Arch to CMP; DevStg-LLReqs to LLR; DevStg-Tests to TC; DevStg-Impl to the evidence record, whose input is the harness's verdict that the declared tests passed for this tree; DevStg-Release to none. A tier is named at one rung only. A row reading Drafted puts its tier in work and one reading Accepted settles it, the status read in any letter case with its padding ignored (the assumption, surrogate and stakeholder tiers are read only once one of their rows reads Accepted, a row reading Founded not switching the tier on, as LLR-241 states); a row reading Founded settles every tier but the boundary frame, whose crossings know only Drafted and Accepted and read Founded as in work. Over inputs in which every tier is adopted, read and settled and the evidence passes, the derivation returns DevStg-Release, and putting any one named tier in work returns the rung the table names for it. Every input the derivation takes is either one the table ties a tier to or one of the five that travel with a tier's rows: the need tier's drafted set, the requirements the need-coverage arm reads, whether the boundary frame's registry and the component registry exist, and whether the design tier is in force, which the stage derivation supplies itself. The derivation does not read the table. The derivation's one loader returns, under the input names the table gives them, what each tier the table names holds, the need tier as its set of ids, except the evidence record, which the stage derivation supplies itself; with them come the need tier's drafted set and whether the boundary frame's registry and the component registry exist, and every example row is left out. Neither the table nor the loader writes anything.
+
+### TC TC-455
+- **Expected**
+  - before: The settled inputs derive DevStg-Release, and the table names no tier at that rung. Each tier put in work derives the rung the table names it at, and the table names them as SN and STK at DevStg-Needs; B, DA and SUR at DevStg-Boundary; SR at DevStg-Reqs; CMP at DevStg-Arch; LLR at DevStg-LLReqs; TC at DevStg-Tests; and the evidence record at DevStg-Impl. The table's rungs are the ladder's eight, in ladder order; no tier name or input appears twice; the inputs it names, with the four companions, are exactly the derivation's inputs, each companion's tier among them; and every tier it names is one the test puts in work.
+  - after: The settled inputs derive DevStg-Release, and the table names no tier at that rung. Each tier put in work derives the rung the table names it at, and the table names them as SN and STK at DevStg-Needs; B, DA and SUR at DevStg-Boundary; SR at DevStg-Reqs; CMP at DevStg-Arch; LLR at DevStg-LLReqs; TC at DevStg-Tests; and the evidence record at DevStg-Impl. The table's rungs are the ladder's eight, in ladder order; no tier name or input appears twice; the inputs it names, with the five companions, are exactly the derivation's inputs, each companion's tier among them; and every tier it names is one the test puts in work.
+- **Method**
+  - before: Derive the stage over inputs in which every tier is adopted, read and settled and the evidence passes. Then, for each tier the rung table names, put that one tier in work and derive the stage again: its first row Drafted; for the stakeholder, assumption and surrogate tiers, which are read from their first acceptance, a Drafted row beside the accepted one; for the need tier, the need Drafted; for the evidence record, the evidence not passing. Read the table's rungs, in order, against the stage ladder, and each rung's tiers by name; check that no tier name or input is named twice, that the inputs the table ties its tiers to, with the four that travel with a tier's rows, are the inputs the derivation takes, and that each tier the table names is one the test puts in work.
+  - after: Derive the stage over inputs in which every tier is adopted, read and settled and the evidence passes. Then, for each tier the rung table names, put that one tier in work and derive the stage again: its first row Drafted; for the stakeholder, assumption and surrogate tiers, which are read from their first acceptance, a Drafted row beside the accepted one; for the need tier, the need Drafted; for the evidence record, the evidence not passing. Read the table's rungs, in order, against the stage ladder, and each rung's tiers by name; check that no tier name or input is named twice, that the inputs the table ties its tiers to, with the five that travel with a tier's rows, are the inputs the derivation takes, and that each tier the table names is one the test puts in work.
 
 ## SR-174 — Identity is allocated once and never re-issued
 
@@ -538,6 +653,21 @@ _other trace cell — owes no act_
 - **Phase**: 6
 - **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_usage_error_exits_2_with_no_report; tests/test_check_duplicates_declared.py::test_absent_declared_files_are_named_and_read_as_empty
 
+## SR-186 — Proportionate requirement decomposition
+
+> **Requirement.** The delivered requirements process shall require each additional child within a required tier to carry an independent decision or verification purpose, and record the stopping decision in the scoped decomposition record, while retaining the tiers the declared spine depth requires (the SN-to-SR-to-LLR-to-TC tiers under the full spine, the default, and the SN-to-SR-to-TC tiers where the implementation layer is declared off) and linking real verification to the existing obligation.
+
+> **Rationale.** Carries SN-012's unowned granularity clause as a process requirement on what the delivered process requires and records. A child that only paraphrases a parent or duplicates another child's verification adds review and maintenance cost without an independent decision. The process records the stopping decision within the required spine; this row does not guarantee adopter behavior beyond that record, and it never permits omitting a tier the declared spine depth requires or replacing real verification with a count; which tiers the depth requires is SR-255's. It does not impose a row-count cap, deletion quota, or new machine gate. Existing process doctrine and the spine-authoring adjudicator questions are the source of the judgment, while mechanism-specific evidence remains with its current SR.
+
+
+### SR SR-186
+- **Rationale**
+  - before: Carries SN-012's unowned granularity clause as a process requirement on what the delivered process requires and records. A child that only paraphrases a parent or duplicates another child's verification adds review and maintenance cost without an independent decision. The process records the stopping decision within the required spine; this row does not guarantee adopter behavior beyond that record, and it never permits omitting a required SN→SR→LLR→TC tier or replacing real verification with a count. It does not impose a row-count cap, deletion quota, or new machine gate. Existing process doctrine and the spine-authoring adjudicator questions are the source of the judgment, while mechanism-specific evidence remains with its current SR.
+  - after: Carries SN-012's unowned granularity clause as a process requirement on what the delivered process requires and records. A child that only paraphrases a parent or duplicates another child's verification adds review and maintenance cost without an independent decision. The process records the stopping decision within the required spine; this row does not guarantee adopter behavior beyond that record, and it never permits omitting a tier the declared spine depth requires or replacing real verification with a count; which tiers the depth requires is SR-255's. It does not impose a row-count cap, deletion quota, or new machine gate. Existing process doctrine and the spine-authoring adjudicator questions are the source of the judgment, while mechanism-specific evidence remains with its current SR.
+- **Requirement**
+  - before: The delivered requirements process shall require each additional child within a required tier to carry an independent decision or verification purpose, and record the stopping decision in the scoped decomposition record, while retaining the required SN-to-SR-to-LLR-to-TC tiers and linking real verification to the existing obligation.
+  - after: The delivered requirements process shall require each additional child within a required tier to carry an independent decision or verification purpose, and record the stopping decision in the scoped decomposition record, while retaining the tiers the declared spine depth requires (the SN-to-SR-to-LLR-to-TC tiers under the full spine, the default, and the SN-to-SR-to-TC tiers where the implementation layer is declared off) and linking real verification to the existing obligation.
+
 ## SR-216 — Each change is measured by the project's declared readability measures, and a worsening is reported with the part it worsens
 
 > **Requirement.** When a change is submitted for acceptance, the delivered harness shall report together every worsening that the project's declared readability and structure measures find in the parts the change touches, naming each measure and part.
@@ -707,6 +837,162 @@ _other trace cell — owes no act_
 - **Detail**
   - before: From a recorded verdict and its binding as committed at a revision, the act assembler derives every authorized act that the revision's committed registries and records do not carry in full. A first-acceptance APPROVE act is derived only on a released rung; an amendment CLARITY act is derived on either rung with the verdict named when a listed row is held; an amendment MEANING act is derived only from a bless-marked row on a released rung. RETURN, unmarked or held MEANING, held APPROVE and Done-when verdict parts derive no act. Each authorized row is owed or taken by its committed status and whole-row recorded copy; any unrecognized state or unmatched tier refuses the whole derivation naming the row. An owed first-acceptance flip waits when a parent the parent-first rule reads for it would not claim acceptance after the act, being neither accepted at the revision nor flipped by the act; a flip under a waiting parent therefore waits too. The parent-first rule's own findings decide this, over the registries that rule reads at the revision, and a registry among them that cannot be read or does not parse refuses the whole derivation naming it. A waiting flip stays owed: the brief does not list it for flipping and names it with each parent it waits on and that parent's status, and once each such parent claims acceptance the same verdict's act lists it. A verdict whose every remaining act is a waiting flip refuses the whole derivation, naming each waiting row and its parents. An uncommitted, unbound, non-accepted or invalid verdict, a class deriving no act, a verdict with no remaining authorized act, or an acceptance without an acceptance record refuses the whole derivation naming why. The derived acts list amendment before first acceptance, and their brief is filled in full or not at all. At a revision, the later-act derivation reports the acts a verdict still owes, marking each waiting flip with each parent it waits on, or its refusal, and reports no outstanding act only when every authorized act is taken. It identifies the retained class from an accepted actable verdict binding. A re-accept of a row absent from the committed registries is a retirement: it is owed while its recorded copy holds the row and taken once the copy does not; on a held rung it derives no act. A first acceptance of an absent row is inconsistent and refuses naming the row. Which rows a verdict authorizes, a MEANING row only with its bless mark, is read from the one reader the merge's backing check also reads, and each authorized row's act from the one held-rung act policy that also informs the judging brief.
   - after: From a recorded verdict and its binding as committed at a revision, the act assembler derives every authorized act that the revision's committed registries and records do not carry in full. A first-acceptance ACCEPT act is derived only on a released rung; an amendment CLARITY act is derived on either rung with the verdict named when a listed row is held; an amendment MEANING act is derived only from a bless-marked row on a released rung. RETURN, unmarked or held MEANING, held ACCEPT and Done-when verdict parts derive no act. Each authorized row is owed or taken by its committed status and whole-row recorded copy; any unrecognized state or unmatched tier refuses the whole derivation naming the row. An owed first-acceptance flip waits when a parent the parent-first rule reads for it would not claim acceptance after the act, being neither accepted at the revision nor flipped by the act; a flip under a waiting parent therefore waits too. The parent-first rule's own findings decide this, over the registries that rule reads at the revision, and a registry among them that cannot be read or does not parse refuses the whole derivation naming it. A waiting flip stays owed: the brief does not list it for flipping and names it with each parent it waits on and that parent's status, and once each such parent claims acceptance the same verdict's act lists it. A verdict whose every remaining act is a waiting flip refuses the whole derivation, naming each waiting row and its parents. An uncommitted, unbound, non-accepted or invalid verdict, a class deriving no act, a verdict with no remaining authorized act, or an acceptance without an acceptance record refuses the whole derivation naming why. The derived acts list amendment before first acceptance, and their brief is filled in full or not at all. At a revision, the later-act derivation reports the acts a verdict still owes, marking each waiting flip with each parent it waits on, or its refusal, and reports no outstanding act only when every authorized act is taken. It identifies the retained class from an accepted actable verdict binding. A re-accept of a row absent from the committed registries is a retirement: it is owed while its recorded copy holds the row and taken once the copy does not; on a held rung it derives no act. A first acceptance of an absent row is inconsistent and refuses naming the row. Which rows a verdict authorizes, a MEANING row only with its bless mark, is read from the one reader the merge's backing check also reads, and each authorized row's act from the one held-rung act policy that also informs the judging brief.
+
+## SR-241 — Review briefs render only over a matching verified passed-checks record
+
+> **Requirement.** When an attended launcher requests a review brief for a lane commit, the delivered review content shall render it only when that commit, or a commit beneath it from which only record changes or no changes separate it, carries a verified record that the declared commit checks and the test set derived from the work item's requirements passed on its tree; otherwise it refuses without a brief and names the cause and the step that makes the record.
+
+> **Rationale.** A DERIVED requirement, and labelled so. SN-004 and SN-008 require trustworthy gate outcomes, but do not say that a metered independent-review session must be withheld when its requested tree is already known not to meet its declared commit checks. The performance lens listens for operating cost left unassessed: a review over such a tree spends the scarce review session on a failure the process can name before dispatch, while a record-only change must not require the same checks again. Trusting the verified record was chosen over running the checks during rendering because rendering then stays a bounded reader of a prior result rather than a second executor with a potentially different result. The coordinator and unattended review routes decompose this shared boundary separately. Fed back to the needs: their acceptance could state that a review begins only from a verified commit-check result.
+
+
+### TC TC-767 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-767
+- **Verifies**: SR-255;SR-241;LLR-367
+- **Level**: Unit
+- **Method**: Derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Tier**: Full
+- **Expected**: The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
+
+## SR-255 — A repository declares its spine's depth, the full spine by default, and with the implementation layer off its requirement tiers alone are traced, staged and gated
+
+> **Requirement.** Where a repository declares the requirement tiers without the implementation layer, the delivered harness shall trace each system requirement to its test cases without a design row, derive the stage without the design-row rung, measure back-link coverage over the system requirements, and refuse by name a design row left in place, while a repository declaring the full spine, or no depth, keeps every tier as before and a declared value outside the closed set reads as the full spine and is refused by name.
+
+> **Rationale.** Realizes SN-012 (heavy layers are opt-in): the design tier is the heaviest layer of the spine, and a project that breaks its problem down and structures its architecture without it should not pay for it. The closed set leaves room for a lighter value later as an addition. A refused value reads as the full spine so that a typo can never switch a gate off.
+
+_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
+
+### SR SR-255 (current)
+- **SR-ID**: SR-255
+- **Title**: A repository declares its spine's depth, the full spine by default, and with the implementation layer off its requirement tiers alone are traced, staged and gated
+- **SN-Refs**: SN-012
+- **Boundary-Refs**: B-05
+- **Hat-Refs**: MAINTAINER;PRODUCT-FITNESS
+- **Requirement**: Where a repository declares the requirement tiers without the implementation layer, the delivered harness shall trace each system requirement to its test cases without a design row, derive the stage without the design-row rung, measure back-link coverage over the system requirements, and refuse by name a design row left in place, while a repository declaring the full spine, or no depth, keeps every tier as before and a declared value outside the closed set reads as the full spine and is refused by name.
+- **Rationale**: Realizes SN-012 (heavy layers are opt-in): the design tier is the heaviest layer of the spine, and a project that breaks its problem down and structures its architecture without it should not pay for it. The closed set leaves room for a lighter value later as an addition. A refused value reads as the full spine so that a typo can never switch a gate off.
+- **AcceptanceCriteria**: Under the full spine every reading is the one before the setting existed. Under the requirement tiers alone, a test case verifying its system requirement decomposes it, the stage never sits at the design-row rung, back-link coverage counts the system requirements a design row was owed for, a design row in the registry fails the strict check naming the file and the row, and a value outside the closed set reads as the full spine and fails the strict check naming the file, the line where one declares it, and the key.
+- **Priority**: S
+- **VerificationMethod**: Test
+- **Status**: Drafted
+- **Phase**: 6
+- **Aspect**: process
+- **Coincident**: The need asks that heavy layers cost a project nothing until it opts in; a declared depth that switches the design tier off, read the same way by every check, is that outcome itself.
+
+### LLR LLR-642 (current)
+- **LLR-ID**: LLR-642
+- **SR-Refs**: SR-255
+- **Title**: The spine's depth has one reader: absent reads the full spine, the two declared words read themselves, and any other state reads the full spine with a refusal naming it
+- **Detail**: One reader answers a repository's declared spine depth and a refusal or none. An absent settings file, spine table or depth key reads the full spine with no refusal. The words full and requirements, trimmed and in any letter case, read themselves. Any other state reads the full spine with a refusal naming the settings file, the line declaring the key where one does, and the legal values: an unreadable or unparseable file, a spine entry that is not a table, a value that is not a string, and an unknown word. The guarded entry points' configuration check types the key as text and closes it on the same two words through the same normalization, refusing any other value by name, and refuses by name a spine entry that is not a table.
+- **Rationale**: Every check that turns on the depth reads it through this one reader, so no two of them can disagree about whether a gate runs; a value it cannot read keeps every gate on.
+- **TestRefs**: TC-762
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-338
+
+### LLR LLR-643 (current)
+- **LLR-ID**: LLR-643
+- **SR-Refs**: SR-255;SR-049
+- **Title**: With the design tier off the stage derives without the design-row rung, the cached stage moves with the depth, and a removed rung keeps its place
+- **Detail**: The stage derivation reads whether the design tier is in force beside the registry rows: the full spine and a refused value keep it, the requirement tiers alone do not. With it off the derivation never holds a repository at DevStg-LLReqs: a system requirement with no design row is decomposed by its test cases, and a design row's status holds no rung; every other rung reads as before. A historical reading takes the depth its own revision declared. The cached stage's fingerprint folds the depth after the declared inputs only when it is not the full spine, so a depth change moves it and the full spine's fingerprint is the one computed without the setting. The ladder's order is unchanged: a value naming a rung the depth removes compares by its place, so the operator dial naming it holds through the nearest present rung below it and a step's from-stage naming it starts at the next present rung above.
+- **Rationale**: The rung exists to hold a repository while design rows are written; with no design tier there is nothing to hold it for. Folding the depth by value keeps a settings edit that never reaches the stage from staling the cached one, the reason the settings file is no declared input.
+- **TestRefs**: TC-763, TC-766
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-644 (current)
+- **LLR-ID**: LLR-644
+- **SR-Refs**: SR-255;SR-157
+- **Title**: With the design tier off no system requirement is asked for a design row, and a design row left in place fails the strict check by name
+- **Detail**: While the declared depth keeps the design tier the orphan rules are unchanged. Under the requirement tiers alone the rule asking a system requirement that is neither drafted nor exempt for a design row is not applied, and every other orphan rule, a system requirement with no test case among them, still is. Under that depth each live design row in the design registry is an integrity finding naming the registry file and the row, and a depth the reader refuses is an integrity finding carrying the refusal; both fail the strict check at every stage.
+- **Rationale**: A design row under a depth that switches the tier off is neither read nor deleted: it is refused, so the rows' fate is decided by a person, and switching back on restores the full rules at once.
+- **TestRefs**: TC-764
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-645 (current)
+- **LLR-ID**: LLR-645
+- **SR-Refs**: SR-255
+- **Title**: With the design tier off back-link coverage measures the system requirements a design row was owed for
+- **Detail**: Under the full spine back-link coverage measures the live design rows, as before. Under the requirement tiers alone it measures the live system requirements that are neither drafted nor exempt from decomposition, read from the same back-link declarations, and its report names system-requirement rows; the declared minimum, the vacuous reading of an empty set and the warning naming the first rows with no back-link are unchanged.
+- **Rationale**: With no design rows the system requirement is the lowest requirement code can name, so the back-link moves to it rather than lapsing.
+- **TestRefs**: TC-765
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-762 (current)
+- **TC-ID**: TC-762
+- **Verifies**: SR-255;LLR-642
+- **Level**: Unit
+- **Method**: Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word, a boolean and a spine entry that is not a table; read the shipped template and this repository's settings.
+- **Tier**: Full
+- **Expected**: The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word, refuses the unknown word and the boolean by the key's name and the entry that is not a table by the entry's name, and normalizes a word as the reader does. The template and this repository declare full, and the closed set is the two words.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_depth_reads_full_unless_declared_and_refuses_each_bad_value; tests/test_spine_depth.py::test_the_guarded_entry_points_refuse_a_depth_outside_the_set; tests/test_spine_depth.py::test_the_template_and_this_repository_declare_the_full_spine
+
+### TC TC-763 (current)
+- **TC-ID**: TC-763
+- **Verifies**: SR-255;LLR-643
+- **Level**: Unit
+- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word. Then commit those registries in a git repository declaring one word, declare the other in the working tree, and read the committed revision's spine as the phase rule's before side does, each way round.
+- **Tier**: Full
+- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint. The committed revision's reading takes the word that revision declared, not the working tree's: its tier flag and its effective stage are those the revision derived when it was committed.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it; tests/test_spine_depth.py::test_a_historical_reading_takes_its_own_revision_s_depth
+
+### TC TC-764 (current)
+- **TC-ID**: TC-764
+- **Verifies**: SR-255;LLR-644
+- **Level**: Integration
+- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word. Then judge a design row left in place under the requirements word with the registry's carrier unnamed and named as the legacy CSV file, and under the full word.
+- **Tier**: Full
+- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too. The left design row's one finding names the TOML registry when no carrier is named and the CSV file when that is the carrier, and the full word gives none.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth; tests/test_spine_depth.py::test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in
+
+### TC TC-765 (current)
+- **TC-ID**: TC-765
+- **Verifies**: SR-255;LLR-645
+- **Level**: Unit
+- **Method**: Over a tested accepted requirement, an inspected accepted one and a drafted one, with a source file declaring the first, report back-link coverage with no settings, with the requirements word, and with the requirements word, a minimum of 50 and no declaration.
+- **Tier**: Full
+- **Expected**: With no settings the report is vacuous over no design rows; with the requirements word it counts one of one requirement rows covered and passes; with the minimum and no declaration it counts none of one, fails and names the first requirement.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_backlink_coverage_measures_sr_rows_with_the_tier_off
+
+### TC TC-766 (current)
+- **TC-ID**: TC-766
+- **Verifies**: SR-255;LLR-643
+- **Level**: Unit
+- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step declaring the removed rung as its from-stage runs there with whether a step declaring the rung above does, read through the from-stage reader and the check runner's one comparison.
+- **Tier**: Full
+- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder
+
+### TC TC-767 (current)
+- **TC-ID**: TC-767
+- **Verifies**: SR-255;SR-241;LLR-367
+- **Level**: Unit
+- **Method**: Derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Tier**: Full
+- **Expected**: The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
 
 ## SR-261 — Declared module-level import contracts are checked over Python and JS/TS, reported by default and failing only under a strict flag
 

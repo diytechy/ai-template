@@ -73,7 +73,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import evidence, ladder
+from . import config, evidence, ladder
 
 # --- THE FILE -----------------------------------------------------------------
 STAGE_FILE = "docs/stage"
@@ -156,6 +156,9 @@ DECLARED_INPUTS = (
     # reaches the stage. Dials govern who may accept, not what stage is derived.
     # If a dial ever DOES enter the derivation, add its file here in the same
     # change that reads it.
+    # One dial has since entered it, `[spine] depth` (WI-1016); it is folded by
+    # its resolved VALUE, not by this file (`_fold_depth`), which keeps the
+    # ruling's reason: an edit to any other dial still leaves the stage fresh.
     #
     # THE TEST-EVIDENCE CARRIER (WI-500) — the promised one-list edit, made. The
     # derivation now reads it (`DevStg-Release` is returned only when the record
@@ -285,7 +288,26 @@ def fingerprint(root, memo=_DEFAULT):
     resolved = _fold_inputs(root, memo, fold)
     if resolved.get(evidence.EVIDENCE_FILE) is not None:
         evidence.fold_sources(root, lambda p: _digest(p, memo), fold)
+    _fold_depth(root, fold)
     return "sha256:" + fold.hexdigest()
+
+
+def _fold_depth(root, fold):
+    """Fold the declared spine depth into `fold` when it is not the full spine.
+
+    THE ONE DIAL THE DERIVATION READS (WI-1016), and why it is folded by VALUE
+    rather than `docs/process.toml` joining `DECLARED_INPUTS`: the operator's
+    2026-08-21 ruling keeps that file out because an edit to a dial that never
+    reaches the stage must not stale the cached one. Folding the resolved
+    depth alone keeps that, and still moves the fingerprint when the depth
+    does. The full spine folds nothing, so its fingerprint is byte-for-byte
+    the one before the setting existed; a refused value reads full here as in
+    the derivation.
+
+    Implements: SR-255, LLR-643, LLR-185"""
+    depth, _refusal = config.spine_depth(root)
+    if depth != config.SPINE_DEPTH_FULL:
+        fold.update("spine.depth={}\n".format(depth).encode("utf-8"))
 
 
 # --- THE TEST-EVIDENCE VERDICT ------------------------------------------------

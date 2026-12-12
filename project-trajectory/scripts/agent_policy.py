@@ -162,6 +162,11 @@ PROCESS_ONLY_KEYS = {
     # but only on the routes that read the trunk; typed here, a bare
     # `trunk = 1` is refused at every guarded entry point, like every dial.
     ("policies", "trunk"): "str",
+    # The spine's depth (WI-1016): whether the implementation layer is kept.
+    # Its one reader (`kitlib.config.spine_depth`) reads anything outside its
+    # closed set as the full spine; typed and closed here, a bad value is
+    # refused by name at every guarded entry point.
+    ("spine", "depth"): "str",
 }
 
 # Dials whose value must also fall in a RANGE. Out of range is refused rather
@@ -180,7 +185,7 @@ PROCESS_KEY_RANGES = {
 # here, loudly, and fallen back on conservatively at the reader
 # (`acceptance_through`). Populated lazily below, where the rung vocabulary
 # is in scope.
-PROCESS_KEY_VOCAB = {}
+PROCESS_KEY_VOCAB = {("spine", "depth"): set(_kitconfig.SPINE_DEPTHS)}
 
 
 def _process_toml_path(docs):
@@ -1036,15 +1041,10 @@ def _vocab_findings(section, key, value):
     ]
 
 
-def mode_word(value):
-    """A named-mode dial's value as its readers compare it — trimmed and
-    lowercased — or None for a value that is not text. ONE normalization for
-    the reader and the validator, so a value the reader honours is never
-    refused and a value it would not honour always is.
-
-    Implements: SR-225, LLR-282
-    """
-    return value.strip().lower() if isinstance(value, str) else None
+# A named-mode dial's value as its readers compare it: the one normalization,
+# homed in `kitlib.config` beside the `[spine] depth` reader that shares it.
+# Implements: SR-225, LLR-282
+mode_word = _kitconfig.mode_word
 
 
 def _mode_vocab_findings(section, key, value, vocab):
@@ -1062,6 +1062,25 @@ def _mode_vocab_findings(section, key, value, vocab):
             value,
             ", ".join("`{}`".format(v) for v in sorted(vocab)),
         )
+    ]
+
+
+def _section_shape_findings(data):
+    """One refusal per guarded section declared as something other than a
+    table (`spine = "requirements"` for `[spine] depth = ...`): every dial in
+    it would otherwise read its default in silence, since
+    `_key_value_findings` judges only a key inside a table."""
+    sections = sorted(
+        {s for s, _k in PROCESS_ONLY_KEYS}
+        | {s for s, _k, _kind in PROCESS_KEYS.values()}
+    )
+    return [
+        "docs/{} declares `{}` as a {}, not a table, so every [{}] dial in it "
+        "would silently read its default. Declare it as a [{}] table.".format(
+            PROCESS_TOML, s, type(data[s]).__name__, s, s
+        )
+        for s in sections
+        if s in data and not isinstance(data[s], dict)
     ]
 
 
@@ -1092,7 +1111,7 @@ def config_conflicts(docs):
             "docs/{} does not parse — every policy dial would silently read "
             "its default. Fix the file; do not delete it.".format(PROCESS_TOML)
         ]
-    out = []
+    out = _section_shape_findings(data)
     for (section, key), kind in sorted(PROCESS_ONLY_KEYS.items()):
         out.extend(_key_value_findings(data, section, key, kind))
     for legacy_name in sorted(PROCESS_KEYS):

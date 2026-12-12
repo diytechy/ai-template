@@ -2540,26 +2540,42 @@ def live_llr_ids(root, registry=LLR_REGISTRY):
     ]
 
 
+def backlink_rows(root, registry=LLR_REGISTRY):
+    """`(ids, tier, registry)`: the rows back-link coverage measures, by the
+    declared spine depth's one reader. The design rows under the full spine;
+    once `[spine] depth` switches the design tier off, the SRs
+    `kitlib.spine.backlink_sr_ids` keeps (WI-1016).
+
+    Implements: SR-255, LLR-645"""
+    if _kitconfig.spine_depth(root)[0] != _kitconfig.SPINE_DEPTH_REQUIREMENTS:
+        return live_llr_ids(root, registry), "LLR", registry
+    srs = spine_carrier.load(Path(root) / SR_REGISTRY, "SR-ID", False)
+    return _kitspine.backlink_sr_ids(srs), "SR", SR_REGISTRY
+
+
 def backlink_report(src_roots, root, exts=BACKLINK_EXTS, registry=LLR_REGISTRY):
     """`(lines, ok)` — the reverse-coverage report and whether the declared
-    minimum is met. `ok` is True whenever the scan is VACUOUS (no LLR rows), so
-    a fresh scaffold and a repo that never adopted the design tier both pay
-    nothing."""
-    ids = live_llr_ids(root, registry)
+    minimum is met. `ok` is True whenever the scan is VACUOUS (no rows to
+    measure), so a fresh scaffold and a repo that never adopted the design
+    tier both pay nothing. The rows are `backlink_rows`': the design rows, or
+    the SRs once `[spine] depth` switches the design tier off."""
+    ids, tier, registry = backlink_rows(root, registry)
     minimum = read_backlink_min(root)
     roots = ", ".join(str(s) for s in src_roots)
     if not ids:
         return [
-            "back-link coverage: no live LLR rows under {} — vacuous.".format(
-                Path(root) / registry
+            "back-link coverage: no live {} rows under {} — vacuous.".format(
+                tier, Path(root) / registry
             )
         ], True
     covered, uncovered, pct = backlink_coverage(src_roots, ids, exts)
+    uncounted = "{} {}".format(len(uncovered), tier)
+    counted = "{}/{} live {} rows".format(len(covered), len(ids), tier)
     lines = [
-        "back-link coverage: {}/{} live LLR rows ({:.1f}%) are named by a "
+        "back-link coverage: {} ({:.1f}%) are named by a "
         "literal `Implements:` declaration under {}; declared minimum {}% "
         "(docs/{} [checks] {}).".format(
-            len(covered), len(ids), pct, roots, minimum, PROCESS_TOML, BACKLINK_MIN_KEY
+            counted, pct, roots, minimum, PROCESS_TOML, BACKLINK_MIN_KEY
         )
     ]
     if minimum == 0:
@@ -2574,9 +2590,9 @@ def backlink_report(src_roots, root, exts=BACKLINK_EXTS, registry=LLR_REGISTRY):
     elif pct < minimum:
         lines.append(
             "back-link coverage: WARNING - {:.1f}% is below the declared "
-            "minimum of {}%. {} LLR row(s) carry no back-link, starting with "
+            "minimum of {}%. {} row(s) carry no back-link, starting with "
             "{}. Raise coverage by writing the declarations, never by lowering "
-            "the dial.".format(pct, minimum, len(uncovered), ", ".join(uncovered[:5]))
+            "the dial.".format(pct, minimum, uncounted, ", ".join(uncovered[:5]))
         )
     return lines, (pct >= minimum)
 

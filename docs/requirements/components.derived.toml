@@ -22,10 +22,10 @@
 
 [derived]
 components = 4
-design_rows = 240
-design_rows_unplaced = 234
-seam_rows = 250
-requirements_placed = 99
+design_rows = 241
+design_rows_unplaced = 237
+seam_rows = 251
+requirements_placed = 100
 requirements_unplaced = 47
 seams_unplaced = 0
 
@@ -388,6 +388,7 @@ seam_boundary_refs = [
   "IF-328",
   "IF-333",
   "IF-337",
+  "IF-338",
 ]
 
 [component_view.CMP-007]
@@ -683,6 +684,7 @@ sr_refs = [
   "SR-252",
   "SR-253",
   "SR-254",
+  "SR-255",
 ]
 sr_shared_refs = [
   "SR-031",
@@ -791,6 +793,7 @@ llr_refs = [
   "LLR-632",
   "LLR-633",
   "LLR-640",
+  "LLR-642",
 ]
 hat_refs = [
   "CONSISTENCY",
@@ -798,6 +801,7 @@ hat_refs = [
   "INTEGRITY-RECOVERABILITY",
   "MAINTAINER",
   "PERFORMANCE",
+  "PRODUCT-FITNESS",
   "SECURITY",
   "TEST-ENGINEER",
   "UNATTENDED-OPS",
@@ -1005,6 +1009,7 @@ seam_boundary_refs = [
   "IF-334",
   "IF-335",
   "IF-337",
+  "IF-338",
 ]
 
 [component_view.CMP-009]
@@ -1472,6 +1477,9 @@ llr_refs = [
   "LLR-637",
   "LLR-638",
   "LLR-639",
+  "LLR-643",
+  "LLR-644",
+  "LLR-645",
   "LLR-671",
   "LLR-672",
   "LLR-673",

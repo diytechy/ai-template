@@ -258,6 +258,10 @@ def _stage_map(spine, settled, evidence_passed=False):
         cmps=cmps,
         have_bifs=spine["have_bifs"],
         have_cmps=spine["have_cmps"],
+        # Whether the design tier is in force (`[spine] depth`, WI-1016): a
+        # repo-wide fact like the flags above. A spine the caller did not
+        # annotate (`derive`, `_spine_at` do) reads the full spine.
+        llr_tier=spine.get("llr_tier", True),
         **tiers,
         # THE TEST-EVIDENCE VERDICT TRAVELS WITH THE FRAME (WI-500), for the same
         # reason the need/boundary/component rows do: it is a REPO-WIDE fact, and
@@ -287,6 +291,10 @@ def derive(root):
     calls on a fingerprint miss, and the value `--check` compares."""
     docs = Path(root) / "docs"
     spine = spine_rules.load_spine(docs)
+    # Whether the design tier is in force (`[spine] depth`, WI-1016): like
+    # the evidence verdict below, a property of the tree the derivation reads
+    # itself, beside the loader's registry rows.
+    spine["llr_tier"] = spine_rules.llr_tier_in_force(root)
     # THE ONE READ OF THE EVIDENCE CARRIER (WI-500). It is a property of the TREE,
     # not of the rows, so it is established once here and handed to both folds —
     # the live reading and the settled one answer the same question about the same
@@ -419,9 +427,20 @@ def _spine_at(root, rev):
                 break
         if not found:
             return None
+        # The depth the revision declared (WI-1016), so a historical reading
+        # uses its own tree's setting; `process.toml` is no declared input of
+        # the cached stage (`kitlib.stage.DECLARED_INPUTS`), so it is fetched
+        # here by name. Absent at `rev` reads the full spine.
+        text = _git(root, ["show", "{}:docs/process.toml".format(rev)])
+        if text is not None:
+            dest = Path(tmp) / "docs" / "process.toml"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(text, encoding="utf-8", newline="\n")
         # History is read as it was written: a revision before a schema
         # change keeps the cells it retired, so the key rule is not applied.
-        return spine_rules.load_spine(Path(tmp) / "docs", declared=False)
+        spine = spine_rules.load_spine(Path(tmp) / "docs", declared=False)
+        spine["llr_tier"] = spine_rules.llr_tier_in_force(tmp)
+        return spine
 
 
 def _by_id(spine):
@@ -541,6 +560,7 @@ def phase_rule_findings(root):
     above now points at the row that actually owns it."""
     root = Path(root)
     live = spine_rules.load_spine(root / "docs")
+    live["llr_tier"] = spine_rules.llr_tier_in_force(root)
     before = _spine_at(root, "HEAD")
     if before is None:
         return []

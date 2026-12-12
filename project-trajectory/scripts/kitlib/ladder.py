@@ -130,6 +130,14 @@ STAGE_ORDER = [
 ]
 STAGE_OF = len(STAGE_ORDER)
 
+# A RUNG THE SPINE'S DEPTH REMOVES KEEPS ITS PLACE (WI-1016). Under
+# `[spine] depth = "requirements"` the derivation never returns
+# `DevStg-LLReqs`, but the order above is unchanged, so every value that names
+# the rung (the operator dial, a step's `from-stage`) compares by its place
+# through `stage_ord`: the dial holds through the nearest present rung below
+# it, and a `from-stage` starts at the next present rung above. No reader
+# special-cases the removed rung (pinned by tests/test_spine_depth.py, TC-766).
+
 # The whole closed vocabulary as a SET, for the "is this a rung I recognize"
 # question. `agent_common` used to restate this as its own `LADDER_RUNGS`
 # frozenset because it could not import `spine_rules`; it now imports this name.
