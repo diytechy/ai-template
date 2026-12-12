@@ -14538,17 +14538,37 @@ requirement, design row, test case, need, assumption or surrogate) now
 lists, after its moved cells and links, its other nonempty accepted cells
 and adjudicated links under the "unmoved" label, the links marked. Before,
 only a row with a moved link listed its unmoved accepted cells, and no row
-listed its unmoved links. A removed row is shown as before. The identity
-lines and every reader of a binding are unchanged.
+listed its unmoved links. A removed row is shown as before.
 
-**What to do.** If you override `adjudicate-amendment.template.md`, carry
-the whole-row sentence into your copy. The template edit moves the
-retained-session identity, so a retained adjudicator whose classes include
-the amendment brief drains once.
+After the rows the moved links name, a new section labelled context (not
+under judgement, and in no `JUDGED-TEXT` identity) opens with one line per
+shown row naming what it is read against. It then shows each item once:
+- for a requirement, its own chain (the requirement, every design row
+  below it and every test case verifying either) and its needs;
+- for a design row or test case, the chain of each requirement holding
+  it;
+- for a need, each requirement naming it, whole.
+
+A row shown for judgement is listed by id. In a combined sitting, a chain
+the first-acceptance section shows is named there instead. Each row
+carries its state. A chain over 60,000 characters is compacted: its
+requirement and the rows above the judged rows stay whole, every other row
+takes one line, and its head says so. The identity lines, every reader of
+a binding, and the first-acceptance section's text are unchanged.
+
+**What to do.** If you override `adjudicate-amendment.template.md`, add
+the `{context}` slot under its heading after `{linked}`, and carry the
+CONTEXT paragraph into your copy. The strict fill refuses an override
+without the slot, naming it, and the loop holds the amendment row until
+the slot is added. The template edits move the retained-session identity,
+so a retained adjudicator whose classes include the amendment or combined
+brief drains once. Amendment briefs grow (on the kit's own sittings, from
+nothing to about 170%), so dry-compose a large sitting and split it. If
+you appended chains to amendment sittings by hand, stop.
 
 **Kit-owned files — overwrite:** `scripts/amendment_brief.py`,
 `scripts/adjudicate_brief.py`, `prompts/adjudicate-amendment.template.md`,
-`prompts/CATALOG.md`.
+`prompts/adjudicate-combined.template.md`, `prompts/CATALOG.md`.
 
 **Project-owned files — edit:** none.
 

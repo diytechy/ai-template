@@ -18,6 +18,9 @@
        {sections}  the composed per-kind briefs, in the order amendment,
                    first-acceptance, done-when; each one's {verdict} names its
                    `## <kind>` section of this sitting's verdict file.
+                   The amendment section names, rather than repeats, a
+                   chain the first-acceptance section shows: the composer
+                   hands it that section's scope (WI-1149).
        {kinds}     the `;`-joined kinds composed, which the closing
                    `SITTING:` line restates verbatim.
        {verdict}   the repo path of this sitting's one verdict file.

@@ -30,6 +30,16 @@ shown with its unmoved accepted cells and adjudicated links after its moved
 ones (`_unmoved_cells`, one helper for the chained and unchained paths), so
 the block is exactly the text its judged-text identity covers.
 
+WHAT EACH SHOWN ROW IS READ AGAINST (WI-1149). After the listing below, the
+brief shows, as context outside every identity, each shown row's chain or the
+rows above it (`_context`): a requirement its own chain and its needs, a
+design row or case the chain of each requirement holding it, a need each
+requirement naming it. Each item is shown once, a judged row is listed by id,
+a chain the sitting's first-acceptance section renders is named
+(`FIRST_ACCEPTANCE_BESIDE`), each row carries its state, and a chain over
+`CONTEXT_BOUND` is compacted. Chains render as the first-acceptance arm
+renders them (`chain_head`, `chain_row_lines`).
+
 THE ROWS A MOVED LINK NAMES (WI-1070). Each id a shown row's moved links name
 is listed once as context (`_linked_rows`), by its tier's identifying cells
 (`LINKED_TIERS`), clipped at `LINKED_CLIP` and outside every identity. An
@@ -194,6 +204,11 @@ def amendment_values(root, row):
     `{linked}` lists once each id the shown rows' moved links name, as
     context outside every identity (`_linked_rows`; WI-1070).
 
+    `{context}` shows what each shown row is read against, as context
+    outside every identity (`_context`; WI-1149): its chain or the rows
+    above it, each once, a long chain compacted. It is computed last, from
+    inputs no other slot reads, so compaction cuts nothing judged.
+
     NO SNAPSHOT IS A HOLD, AND IT SAYS WHY. A repo that has never signed has no
     accepted anchor at all, so "did this amendment change the meaning?" is not
     the question its rows pose — a FIRST ACCEPTANCE is. Refusing names that
@@ -223,9 +238,10 @@ def amendment_values(root, row):
     brief shows for judgement, the digest of that row's accepted text and
     adjudicated links as the brief's own reader loads it
     (`acceptance_record.accepted_text_digest`), so the binding records the
-    text this sitting judged; a row `{linked}` lists has none.
+    text this sitting judged; a row `{linked}` lists or `{context}` shows has
+    none.
 
-    Implements: SR-146, SR-178, LLR-167, LLR-359
+    Implements: SR-146, SR-178, LLR-167, LLR-359, LLR-641
     """
     import trace as tr
 
@@ -274,7 +290,7 @@ def amendment_values(root, row):
     if questions is None:
         return None, why
     needs = [r[0] for r in unchained if r[2] == "SN-ID"]
-    return {
+    values = {
         "baseline": _amendment_baseline(root, tiers),
         "rows": "\n".join(lines + _not_shown_lines(scope, shown)),
         "linked": _linked_rows(root, links, shown),
@@ -284,7 +300,16 @@ def amendment_values(root, row):
         # The amended needs make this a decomposition round (`plan_briefs`);
         # the amended SRs' needs join its parents.
         plan_briefs.HAT_PARENTS: ((), needs, [r for k, r in chained if k == "SR"]),
-    }, None
+    }
+    # The context last, from its own inputs: nothing it does can move a slot
+    # above (`_context`).
+    shown_rows = [(kind, rid, "chained") for kind, rid in chained] + [
+        (r[2][: -len("-ID")], r[0], path)
+        for path, rows in (("unchained", unchained), ("removed", removed))
+        for r in rows
+    ]
+    values["context"] = _context(root, row, reg, model, shown_rows)
+    return values, None
 
 
 def _amended_rows(model, scope):
@@ -790,7 +815,7 @@ def _loop_accepts(root, kind):
 def chain_head(sid, title):
     """A requirement chain's head line: `- chain of <id> — <title>`.
 
-    Implements: SR-146, LLR-167"""
+    Implements: SR-146, LLR-167, LLR-641"""
     return "- chain of {} — {}".format(sid, title)
 
 
@@ -799,7 +824,7 @@ def chain_row_lines(kind, rid, full, label):
     nonempty cell of `full`, sorted by name and stripped, as
     `    - <name>: <text>`.
 
-    Implements: SR-146, LLR-167"""
+    Implements: SR-146, LLR-167, LLR-641"""
     lines = ["  - {} {} [{}]".format(kind, rid, label)]
     lines += [
         "    - {}: {}".format(name, str(full[name]).strip())
@@ -815,10 +840,314 @@ def first_acceptance_judges(root, kind, rid, full, scope):
     THE INTERSECTION, in one expression: `Drafted` (the live model's answer),
     IN SCOPE (the mint's question) and RELEASED (the dial's). Nothing
     downstream can promote a row that fails any of the three, because this
-    answer is what mints both the row's label and its registry.
+    answer is what mints both the row's label and its registry. The
+    amendment context asks it too, to name a chain the first-acceptance
+    section renders (`_first_acceptance_chains`).
 
-    Implements: SR-146, LLR-167"""
+    Implements: SR-146, LLR-167, LLR-641"""
     return kspine.is_drafted(full) and rid in scope and _loop_accepts(root, kind)
+
+
+# --- what each shown row is read against (WI-1149) ----------------------------
+
+#: The key the combined composer sets on the amendment section's row: the
+#: first-acceptance section's scope, `;`-joined, so a chain that section
+#: renders is named here rather than repeated. A leading underscore, as the
+#: composer's identity key has, because no spec column produces it; absent
+#: from every other row, which names no first-acceptance section.
+FIRST_ACCEPTANCE_BESIDE = "_first_acceptance_beside"
+#: The bound on one chain in the context, in characters, measured on the chain
+#: as the context would show it whole (its rows shown for judgement listed by
+#: id): about the 95th percentile of this kit's chains measured at WI-1149. A
+#: chain of the bound or fewer is shown whole, a longer one compact.
+CONTEXT_BOUND = 60_000
+#: The context's one further line when no shown row has anything to be read
+#: against, so the slot is never empty of an answer.
+NO_CONTEXT = "(no row shown above has a chain or a parent row to be read against)"
+# A context row's state label (`_state_of`).
+STATE_ACCEPTED = "accepted"
+STATE_AMENDED = "accepted, amended since and not yet re-accepted"
+STATE_DRAFTED = "awaiting a first acceptance"
+# What a context item reads when it is shown elsewhere, after `- KIND ID: `.
+SHOWN_ABOVE = "shown above for judgement"
+SHOWN_BESIDE = "shown in the first-acceptance section of this sitting"
+SHOWN_IN_CHAIN = "shown whole in its chain above"
+# A shown row's opening line when it has nothing to be read against.
+_NOTHING = "nothing to be read against: {}"
+_NO_CHAIN = "an assumption or surrogate is shown without a chain"
+_REMOVAL = "its removal is judged against its recorded copy, shown above"
+_UNNAMED = "no requirement names it"
+_COMPACTED = (
+    " (compacted: its length is {:,} characters, over the {:,}-character bound; "
+    "the requirement and the rows above each row shown for judgement are whole, "
+    "every other row is on one line)"
+)
+
+
+def _context(root, row, reg, model, shown):
+    """`{context}`: what each row shown for judgement is read against.
+
+    `shown` is `[(tier, row id, path)]` in `{rows}` order, `path` one of
+    `chained`, `unchained` and `removed`. The slot opens with one line per
+    shown row (`_wants`), then `NO_CONTEXT` when none has anything to be
+    read against, then each wanted chain once (`_context_chain`), each
+    wanted need once and each requirement naming a shown need once
+    (`_context_rows`), each in number order. CONTEXT, NOT JUDGED: it is
+    computed after `{rows}`, `{linked}` and `{identity}`, from inputs none
+    of them reads, so nothing here can move a judged row or an identity.
+
+    Implements: SR-146, LLR-641"""
+    import trace as tr
+
+    srs = {
+        r.get("SR-ID"): r
+        for r in reg.srs
+        if r.get("SR-ID") and not kspine.is_example(r.get("SR-ID"))
+    }
+    buckets = tr.chain_buckets(reg.llrs, reg.tcs)
+    chain_of = {sid: tr.spine_chain(sid, reg.srs, *buckets) for sid in srs}
+    holders = _holders(chain_of)
+    judged = {rid for _kind, rid, _path in shown}
+    opening, chains, needs, namers = [], [], [], []
+    for kind, rid, path in shown:
+        line, wanted = _wants(kind, rid, path, srs, holders)
+        opening.append(line)
+        chains += wanted[0]
+        needs += wanted[1]
+        namers += wanted[2]
+    if not (chains or needs or namers):
+        opening.append(NO_CONTEXT)
+    ctx = {
+        "judged": judged,
+        "beside": _first_acceptance_chains(root, row, model, chain_of),
+        "chains": set(chains),
+        "state": _state_of(root, model, needs),
+        "parent_of": kspine.llr_tree(reg.llrs).parent_of,
+    }
+    body = []
+    for sid in sorted(set(chains), key=_number):
+        body += _context_chain(sid, srs[sid], chain_of[sid], ctx)
+    body += _context_rows(root, sorted(set(needs), key=_number), srs, ctx)
+    body += _context_rows(root, sorted(set(namers), key=_number), srs, ctx)
+    return "\n".join(opening + ([""] + body if body else []))
+
+
+def _number(rid):
+    """A row id's place in number order: its number, then the id."""
+    match = _ID_RE.match(rid)
+    return (int(match.group(2)) if match else 0, rid)
+
+
+def _holders(chain_of):
+    """`{row id: [requirement ids]}`: each requirement whose chain holds the
+    row, in requirement order, read by inverting `trace.spine_chain`, so
+    "chain" has the one home the first-acceptance section reads.
+
+    Implements: SR-146, LLR-641"""
+    holders = {}
+    for sid, chain in chain_of.items():
+        for _kind, rid, _full in chain:
+            holders.setdefault(rid, []).append(sid)
+    return holders
+
+
+def _wants(kind, rid, path, srs, holders):
+    """`(opening line, (chains, needs, requirements))`: what shown row `rid`
+    is read against, by tier, and the line naming it or the case that gives
+    it nothing: a requirement its own chain and each need it names; a design
+    row or case the chain of each requirement holding it; a need each
+    requirement naming it, whole; an assumption or surrogate, a removal and
+    a need no requirement names, nothing.
+
+    Implements: SR-146, LLR-641"""
+    head = "- {} {}: ".format(kind, rid)
+    if path == "removed":
+        return head + _NOTHING.format(_REMOVAL), ([], [], [])
+    if kind == "SR":
+        named = kspine.refs((srs.get(rid) or {}).get("SN-Refs"))
+        what = "its own chain, and " + _plural("its need", named)
+        return head + (what if named else "its own chain"), ([rid], named, [])
+    if kind in ("LLR", "TC"):
+        sids = holders.get(rid, [])
+        return head + _plural("the chain", sids, "of "), (sids, [], [])
+    if kind == "SN":
+        named = [s for s, r in srs.items() if rid in kspine.refs(r.get("SN-Refs"))]
+        sids = sorted(named, key=_number)
+        if not sids:
+            return head + _NOTHING.format(_UNNAMED), ([], [], [])
+        return head + "each requirement naming it: " + ", ".join(sids), ([], [], sids)
+    return head + _NOTHING.format(_NO_CHAIN), ([], [], [])
+
+
+def _plural(word, ids, join=""):
+    """`its need SN-1` or `its needs SN-1, SN-2`: `word`, an `s` past one id,
+    then `join` and the ids."""
+    return "{}{} {}{}".format(word, "s" if len(ids) > 1 else "", join, ", ".join(ids))
+
+
+def _state_of(root, model, needs):
+    """`state(kind, row id, row)`: a context row's state label. Awaiting a
+    first acceptance when `Drafted`; accepted, amended since and not yet
+    re-accepted when its accepted cells or adjudicated links differ from its
+    recorded copy (a changed row of `model` with a moved accepted cell or
+    link, or, when `needs` asks for any need, a need the owing rule reports
+    drifted); else accepted.
+
+    Implements: SR-146, LLR-641"""
+    amended = {
+        chain_row["id"]
+        for entry in model
+        for chain_row in entry["rows"]
+        if any(_judged_cells(chain_row)[:2])
+    }
+    if needs:
+        _kind, rel, id_col = _UNCHAINED_TIERS[0]
+        owing = baseline_snapshot.tier_owing(
+            root, [(rel, id_col)], baseline_snapshot.load_all(root)
+        )
+        amended |= {rid for rid, why, _cells, _row in owing if why == "DRIFTED"}
+
+    def state(_kind, rid, full):
+        if kspine.is_drafted(full):
+            return STATE_DRAFTED
+        return STATE_AMENDED if rid in amended else STATE_ACCEPTED
+
+    return state
+
+
+def _first_acceptance_chains(root, row, model, chain_of):
+    """The requirement ids whose chains the sitting's first-acceptance
+    section renders: each chain of the model's first-acceptance entries
+    holding a row that section judges (`first_acceptance_judges`), against
+    the scope the combined composer hands over (`FIRST_ACCEPTANCE_BESIDE`);
+    none for an amendment-only brief.
+
+    Implements: SR-146, LLR-641"""
+    scope = set(ksitting.scope_tokens(row.get(FIRST_ACCEPTANCE_BESIDE)))
+    if not scope:
+        return set()
+    return {
+        entry["id"]
+        for entry in model
+        if entry.get("kind") == "accept"
+        and any(
+            first_acceptance_judges(root, kind, rid, full, scope)
+            for kind, rid, full in chain_of.get(entry["id"], ())
+        )
+    }
+
+
+def _context_chain(sid, sr, chain, ctx):
+    """One wanted chain's lines: named when the first-acceptance section
+    renders it; else whole, its rows shown for judgement listed by id, when
+    its length is `CONTEXT_BOUND` or less; else compact (`_compact`).
+
+    Implements: SR-146, LLR-641"""
+    if sid in ctx["beside"]:
+        return ["- chain of {}: {}".format(sid, SHOWN_BESIDE)]
+    head = chain_head(sid, sr.get("Title") or "")
+    whole = [head]
+    for kind, rid, full in chain:
+        whole += _context_row(kind, rid, full, ctx)
+    length = len("\n".join(whole))
+    if length <= CONTEXT_BOUND:
+        return whole
+    return [head + _COMPACTED.format(length, CONTEXT_BOUND)] + _compact(sid, chain, ctx)
+
+
+def _context_row(kind, rid, full, ctx):
+    """One chain row in the context: by id when shown for judgement, else
+    whole as the first-acceptance brief shows it, under its state."""
+    if rid in ctx["judged"]:
+        return ["  - {} {}: {}".format(kind, rid, SHOWN_ABOVE)]
+    return chain_row_lines(kind, rid, full, ctx["state"](kind, rid, full))
+
+
+def _compact(sid, chain, ctx):
+    """A compact chain's rows: the requirement and each row above a row
+    shown for judgement (`_ancestors`) whole, the judged rows by id, every
+    other row on one line, its identifier, state and title, a case's rows it
+    verifies in place of a title.
+
+    Implements: SR-146, LLR-641"""
+    keep = {sid} | _ancestors(chain, ctx)
+    lines = []
+    for kind, rid, full in chain:
+        if rid in keep or rid in ctx["judged"]:
+            lines += _context_row(kind, rid, full, ctx)
+            continue
+        cell = full.get("Verifies") if kind == "TC" else full.get("Title")
+        what = ("verifies " if kind == "TC" else "") + " ".join(str(cell or "").split())
+        lines.append(
+            "  - {} {} [{}]: {}".format(kind, rid, ctx["state"](kind, rid, full), what)
+        )
+    return lines
+
+
+def _ancestors(chain, ctx):
+    """The rows of `chain` above each of its rows shown for judgement: a
+    design row's parent design rows, walked to the top, and each row a case
+    verifies with that row's own parent design rows.
+
+    Implements: SR-146, LLR-641"""
+    ids = {rid for _kind, rid, _full in chain}
+    above = set()
+    for kind, rid, full in chain:
+        if rid not in ctx["judged"]:
+            continue
+        verified = kspine.refs(full.get("Verifies")) if kind == "TC" else []
+        above |= set(verified)
+        for ref in [rid] + verified:
+            above |= set(_parents(ref, ctx["parent_of"]))
+    return above & ids
+
+
+def _parents(rid, parent_of):
+    """A design row's parent design rows, walked to the top (`parent_of`,
+    the requirement tree's), stopping at a row already passed."""
+    out, up = [], parent_of.get(rid)
+    while up and up not in out:
+        out.append(up)
+        up = parent_of.get(up)
+    return out
+
+
+def _context_rows(root, ids, srs, ctx):
+    """Each wanted need, or each requirement naming a shown need, whole at
+    the top level, or one line naming where it is shown instead.
+
+    Implements: SR-146, LLR-641"""
+    rows = srs
+    if any(rid.startswith("SN-") for rid in ids):
+        _kind, rel, id_col = _UNCHAINED_TIERS[0]
+        rows = {r.get(id_col): r for r in _load_tier(root, rel, id_col)}
+    lines = []
+    for rid in ids:
+        kind = rid.split("-")[0]
+        where = _shown_elsewhere(kind, rid, ctx)
+        if where is None and rows.get(rid) is None:
+            where = "names no live row"
+        if where:
+            lines.append("- {} {}: {}".format(kind, rid, where))
+            continue
+        label = ctx["state"](kind, rid, rows[rid])
+        lines += [line[2:] for line in chain_row_lines(kind, rid, rows[rid], label)]
+    return lines
+
+
+def _shown_elsewhere(kind, rid, ctx):
+    """Where a wanted need or naming requirement is shown instead of whole
+    here, or None: above for judgement; for a requirement, in the
+    first-acceptance section, or in its chain in this section.
+
+    Implements: SR-146, LLR-641"""
+    if rid in ctx["judged"]:
+        return SHOWN_ABOVE
+    if kind == "SR" and rid in ctx["beside"]:
+        return SHOWN_BESIDE
+    if kind == "SR" and rid in ctx["chains"]:
+        return SHOWN_IN_CHAIN
+    return None
 
 
 def _aftermath(root, tiers):

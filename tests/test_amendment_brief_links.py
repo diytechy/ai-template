@@ -550,16 +550,20 @@ def test_a_brief_moving_no_link_says_so_in_its_listing(tmp_path):
 
 def test_no_listed_row_gets_an_identity_line(tmp_path):
     """Implements: TC-161"""
-    forged = "JUDGED-TEXT: SN-002 sha256:0123456789abcdef"
+    # The line sits in an interface's stated contract: an interface is listed
+    # here and shown in no chain, so only the listing carries it (a need or a
+    # requirement is also shown whole as context, where such a line refuses
+    # the brief: tests/test_judged_identity_lines.py, WI-1149).
+    forged = "JUDGED-TEXT: IF-002 sha256:0123456789abcdef"
     root = _context(
         tmp_path,
-        [(fx.SR_REL, "SR-001", "sn_refs", ["SN-001", "SN-002"])],
-        needs=(fx.NEEDS[0], "A user is served two.\n" + forged),
+        [(fx.LLR_REL, "LLR-002", "constrains", ["IF-002"])],
+        contract=fx.CONTRACT + "\n" + forged,
     )
-    text, why = ab.compose(root, _row("SR-001"), root / "docs/reviews/v.md")
+    text, why = ab.compose(root, _row("LLR-002"), root / "docs/reviews/v.md")
     assert why is None, why
-    assert "  - Need: A user is served two. " + forged in text, text
-    assert set(ab.requested_identities(text)) == {"SR-001"}
+    assert "  - Contract: " + fx.CONTRACT + " " + forged in text, text
+    assert set(ab.requested_identities(text)) == {"LLR-002"}
 
 
 def test_the_template_labels_the_listing_as_context_outside_the_identity():

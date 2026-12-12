@@ -19,6 +19,7 @@ Done-when case is in `tests/test_done_when_blessing.py`.
 import re
 from pathlib import Path
 
+import amendment_context_fixtures as cx
 import pytest
 import routed_link_fixtures as fx
 from conftest import load_script, set_process_key
@@ -110,6 +111,18 @@ def test_a_first_acceptance_cell_holding_an_identity_line_refuses_the_brief(
     text, why = _compose(root, _row("LLR-005", brief="first-acceptance"))
     why = _refused(text, why, rid)
     assert "the first-acceptance brief" in why and "LLR-005" in why, why
+
+
+def test_a_context_cell_holding_an_identity_line_refuses_the_brief(tmp_path):
+    """Implements: TC-398"""
+    # LLR-003's accepted detail holds the line; the brief judges TC-004, and
+    # shows LLR-003 whole in the chain TC-004 is read against (WI-1149).
+    forged = ("LLR-003", _line("LLR-003"))
+    root = cx.build(tmp_path / "repo", moved=["TC-004"], forge=forged)
+    text, why = _compose(root, _row("TC-004"))
+    why = _refused(text, why, "LLR-003")
+    assert "the amendment brief" in why, why
+    assert "--- WHAT EACH SHOWN ROW IS READ AGAINST" in why, why
 
 
 _COMBINED = "amendment:LLR-002;first-acceptance:LLR-005"

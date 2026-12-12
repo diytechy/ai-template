@@ -1573,9 +1573,12 @@ def combined_values(root, row, verdict_path, prompt_templates=None):
     sections' perspectives follow the last one, once
     (`plan_briefs.sitting_tail`). The sections' text is reported beside the
     slots (`IDENTITY_WRITTEN`): each was checked for identity lines as it was
-    composed, so the sitting's own check covers what it adds.
+    composed, so the sitting's own check covers what it adds. The amendment
+    section's row also carries the first-acceptance section's scope
+    (`amendment_brief.FIRST_ACCEPTANCE_BESIDE`), so its context names a
+    chain that section renders rather than repeating it (WI-1149).
 
-    Implements: SR-232, SR-161, SR-178, LLR-310, LLR-360, LLR-359
+    Implements: SR-232, SR-161, SR-178, LLR-310, LLR-360, LLR-359, LLR-641
     """
     scopes, reason = _sitting_scopes(row)
     if scopes is None:
@@ -1584,6 +1587,11 @@ def combined_values(root, row, verdict_path, prompt_templates=None):
     sections, parents = [], []
     for kind in kinds:
         sub = dict(row, Brief=kind, Adjudicates=";".join(scopes[kind]))
+        if kind == AMENDMENT:
+            # The first-acceptance section's scope, so the amendment section
+            # names a chain that section renders rather than repeating it.
+            beside = ";".join(scopes.get("first-acceptance", ()))
+            sub[amendment_brief.FIRST_ACCEPTANCE_BESIDE] = beside
         where = "the `## {}` section of {}".format(kind, verdict_path)
         text, why = compose(root, sub, where, prompt_templates, sitting=parents)
         if text is None:

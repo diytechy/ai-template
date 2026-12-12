@@ -41,6 +41,29 @@
                    Registry- and contract-derived; no listed row has an
                    identity line. When no shown row moved a link, one line
                    says so.
+       {context}   what each row shown for judgement is read against, CONTEXT
+                   for the questions for its tier and never under judgement
+                   (WI-1149). It opens with one line per shown row naming what
+                   it is read against, or which case gives it nothing (an
+                   assumption or surrogate, a removal, a need no requirement
+                   names), and one further line when no shown row has
+                   anything. Then each item once, in number order: the whole
+                   chain of each requirement a shown requirement, design row
+                   or case belongs to (the requirement, every design row
+                   below it, every case verifying either, each row as the
+                   first-acceptance brief shows it); each need a shown
+                   requirement names; each requirement naming a shown need,
+                   whole without its chain. A row shown for judgement is
+                   listed by id; in a combined sitting a chain the
+                   first-acceptance section shows is named, not repeated;
+                   each row carries its state (accepted; accepted, amended
+                   since and not yet re-accepted; awaiting a first
+                   acceptance). BOUNDED: a chain over 60,000 characters, as
+                   it would show whole, is compacted, its head saying so with
+                   its length; its requirement and the rows above each row
+                   shown for judgement stay whole, every other row takes one
+                   line. Registry-derived; filled even when no shown row has
+                   any; no context row has an identity line.
        {baseline}  the accepted anchor this diff is measured against: the
                    docs/archive/last_accepted/ snapshot and, for EACH registry
                    the listing shows, the reviewed commit that last copied that
@@ -80,7 +103,8 @@
                    A roster that exists and does not parse refuses the render,
                    naming it.
        {identity}  one `JUDGED-TEXT: <row id> <digest>` line per row {rows}
-                   shows for judgement, and none for a row {linked} lists:
+                   shows for judgement, and none for a row {linked} lists or
+                   {context} shows:
                    the digest of that row's accepted text and
                    adjudicated links as the brief's own reader loaded it. The route that binds this
                    call reads these lines off the composed prompt and records
@@ -134,6 +158,8 @@ Judge the CELLS BELOW and nothing else. You have no access to the session that m
 {rows}
 --- ROWS THE MOVED LINKS NAME (context for the LINKS question: not under judgement, and in no JUDGED-TEXT identity) ---
 {linked}
+--- WHAT EACH SHOWN ROW IS READ AGAINST (context for the questions for its tier: not under judgement, and in no JUDGED-TEXT identity) ---
+{context}
 --- JUDGED TEXT (the identity of each row shown for judgement: its accepted cells and adjudicated links; the rows listed as context above are not in it) ---
 {identity}
 --- END ---
@@ -149,7 +175,9 @@ Each row is shown whole: after its moved cells and links come its unmoved accept
 
 LINKS. A cell marked `(link)` is an adjudicated link: a pointer to other rows (the needs, boundary crossings or interfaces a requirement names, the requirements or interfaces a design row names, the rows a test case verifies). It carries no prose, so the one question you ask of it is the one its routing exists for: does the row's text state what the link now points at? If it does, the link moved no obligation, and the cell is clarity. If it does not, the row now claims something its text does not say: the cell is meaning, and a row whose text does not state what its link points at is not one to bless. A row shown with links alone is judged on its links alone; name the link's cell in its row line as you would any other cell. Each row a moved link names, before or after, is listed once under ROWS THE MOVED LINKS NAME by its title and the cell that states what it is. That listing is context: judge the shown row's text against it, never the listed row itself, and write no verdict line for a listed row.
 
-Whether a `MEANING` row's new text is one you would bless — or recommend to the operator — is judged by the questions for its tier, the same ones a first acceptance puts. A `CLARITY` verdict owes them nothing new: the obligation is the one already blessed.
+CONTEXT. Under WHAT EACH SHOWN ROW IS READ AGAINST, each row shown for judgement opens with one line naming what it is read against: a requirement its own chain and the needs it names, a design row or test case the chain of each requirement holding it, a need each requirement naming it; an assumption, a surrogate or a removal is read against nothing there, and its line says so. A chain is the requirement, every design row below it and every test case verifying either. A row shown for judgement is listed there by its id, a chain the first-acceptance section of this sitting shows is named rather than repeated, and a long chain is compacted, its head saying so. Each row there carries its state, and a row amended since and not yet re-accepted is not settled text. Use that section to answer the questions below for each row you judge: judge only the rows shown above, and write no verdict line for a row it shows.
+
+Whether a `MEANING` row's new text is one you would bless — or recommend to the operator — is judged by the questions for its tier, the same ones a first acceptance puts, reading what each row is read against as a first acceptance reads the chain. A `CLARITY` verdict owes them nothing new: the obligation is the one already blessed.
 
 {questions}
 
