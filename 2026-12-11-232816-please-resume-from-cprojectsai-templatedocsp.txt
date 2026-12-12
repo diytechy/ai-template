@@ -1,0 +1,2631 @@
+
+> /clear
+
+> <ide_opened_file>The user opened the file
+  c:\Projects\2026-12-11-141216-related-to-cprojectsai-templatedocsplans202.txt
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+> Please resume from
+  C:\Projects\ai-template\docs\plans\2026-11-21-queue-drill\HANDOFF.md
+
+  Read 3 files (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && git status --short | head -20; git log
+      --oneline -8; git branch --show-current; grep -n '^## \|^### '
+      docs/plans/2026-11-21-queue-…)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● I've read the handoff's resume section (§0). Next is item 1: filing and
+  running the 47th sitting (WI-1158). First I'm checking that trunk is clean and
+  that the WI-1158 id is still free.
+
+● Bash(git status --short | head; cat docs/id-watermark 2>/dev/null | head -30;
+      git log --oneline -3 origin/refactor_again 2>/dev/null; ls D:/rt1158
+      D:/rt1158/sit; git…)
+  ⎿  (No output)
+
+  Listed 1 directory (ctrl+o to expand)
+
+● WI-1158 is still free (watermark WI = 1157), trunk is clean, and no other
+  session is on ai-template. Next I'm reading the prepared sitting files and the
+  46th sitting's pattern.
+
+● Bash(cd D:/rt1158/sit && cat WI-1158-adjudicate-47th-sitting.md; echo ======;
+      cat preface-1158-src.md; echo =====; cat prepare_sit.py | head -150)
+  ⎿  (No output)
+
+● Bash(cd D:/rt1158/sit && for f in msg-file.txt msg-verdict.txt msg-act.txt
+      msg-close.txt; do echo "=== $f"; cat $f; done; echo ===; head -50
+      commit-file-1150.log; ec…)
+  ⎿  (No output)
+
+● Bash(cd /c/Projects/ai-template && sed -n 1793,1830p
+      docs/plans/2026-11-21-queue-drill/HANDOFF.md; grep -n -i
+      'forty-sixth\|WI-1150' docs/plans/2026-11-21-queue-dril…)
+  ⎿  (No output)
+
+● Bash(git log --format='%h %s' 0268e0610~1..4709efb28 | cat; echo; git show
+      --stat 0268e0610 | head -30)
+  ⎿  (No output)
+
+● Bash(git show 0268e0610 -- docs/status.md docs/id-watermark docs/stage | cat;
+      ls D:/rt1150; cat D:/rt1158/sit/dry-1150.md | head -5)
+  ⎿  (No output)
+
+● Bash(cd D:/rt1150 && head -20 dry-i.log; echo ...; tail -5 dry-i.log; echo;
+      head -5 dry-i-trace.log; tail -3 dry-i-trace.log; cd dry && git log
+      --oneline -1 && git r…)
+  ⎿  (No output)
+
+● Doing the dry run now: a throwaway clone of trunk where SR-159, LLR-187 and
+  TC-182 get re-accepted, then trace.py --strict has to stay clean.
+
+● Bash(cd /c/Projects/ai-template && git show 04f9b116f --stat --format='%B' |
+      head -40; grep -n 'reaccepts' project-trajectory/scripts/intake.py | head
+      -10)
+  ⎿  (No output)
+
+● Bash(cd D:/rt1158 && rm -rf dry && git clone -q C:/Projects/ai-template dry &&
+      cd dry && git checkout -q refactor_again 2>/dev/null; git log --oneline
+      -1; PY=C:/Proj…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(cd D:/rt1158/dry && ls project-trajectory/scripts/trace.py &&
+      C:/Projects/ai-template/.venv/Scripts/python.exe
+      project-trajectory/scripts/trace.py --strict > ..…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● The dry run is clean: snapshot exit 0 and trace.py --strict exit 0 after the
+  three re-accepts. Now filing WI-1158 on trunk.
+
+● Bash(cd /c/Projects/ai-template && git show
+      0268e0610:docs/work/queued/WI-1150-adjudicate-46th-sitting.md | sed -n
+      '/## Done-when/,$p'; diff <(git show 0268e0610:doc…)
+  ⎿  Error: Exit code 2
+     ## Done-when
+
+     - [ ] The verdict is recorded beside its binding under
+           `docs/reviews/wi-1150-adjudicate-46th-sitting/`, as the adjudicator
+     returned it,
+           and `record_outcome` reads it recorded.
+     - [ ] The act `compose_act` derives is taken, gated on `trace.py --strict`.
+           SN-037's MEANING verdict is left for the operator's signature. A
+           refusal of any other kind goes to the operator.
+     - [ ] A MEANING amendment left unblessed is listed in the Deliverable with
+     … +12 lines (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && PY=.venv/Scripts/python.exe && cp
+      D:/rt1158/sit/WI-1158-adjudicate-47th-sitting.md docs/work/queued/ && $PY
+      project-trajectory/scr…)  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Write(D:\rt1158\sit\msg-file-1158.txt)
+  ⎿  Wrote 10 lines to D:\rt1158\sit\msg-file-1158.txt
+       1 work: file WI-1158, the forty-seventh sitting (SR-159, LLR-187 a
+         nd TC-182 amended, one frame vacuity condition), on an independe
+         nt Opus session
+       2
+       3 The three rows WI-1151 owes, answering the forty-sixth sitting.
+         The
+       4 appendix opens with the three rows under judgement, each whole (
+         the
+       5 operator's word of 2026-12-11, a stopgap until WI-1149 lands), t
+         hen SR-159's
+     … +5 lines (ctrl+o to expand)
+
+● Bash(git add PROJECT_STATE.html docs/id-watermark docs/stage docs/status.md
+      docs/work/queued/WI-1158-adjudicate-47th-sitting.md && git commit -q -F
+      D:/rt1158/sit/msg…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Filed as 9b95c87b0 (hooks passed). Now rendering the appendix at that commit
+  and binding the sitting.
+
+● Bash(PY=.venv/Scripts/python.exe && $PY -I -X utf8 D:/rt1158/sit/mkctx1158.py
+      D:/rt1158/sit/appendix-1158.md 9b95c87b0 && $PY -I -X utf8
+      D:/rt1158/sit/prepare_sit.py…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(cd D:/rt1158/sit && grep -n '^## \|^=====\|SITTING:' bundle-1158.md |
+      head -40; grep -c 'amendment:' brief-1158.md; ls
+      /c/Projects/ai-template/docs/reviews/wi-1…)
+  ⎿  (No output)
+
+● Bash(cd /c/Projects/ai-template && grep -n -i 'sub-agent.*prompt\|launch
+      prompt\|the prompt was\|handed only'
+      docs/plans/2026-11-21-queue-drill/HANDOFF.md | head -20)
+  ⎿  (No output)
+
+● Bash(sed -n 300,320p docs/plans/2026-11-21-queue-drill/HANDOFF.md; sed -n
+      2015,2035p docs/plans/2026-11-21-queue-drill/HANDOFF.md)
+  ⎿  (No output)
+  ⎿  Loaded CLAUDE.md
+
+● I'm handing the verdict to a fresh Opus sub-agent that gets only the 117K
+  bundle, with the result due at the WI-1158 adjudication path. · summary
+
+● Agent(47th adjudication sitting (WI-1158))
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+∷ API Error: Can't reach the API server — check your internet or DNS
+  (ENOTFOUND)
+
+● Agent "47th adjudication sitting (WI-1158)" failed: Agent terminated early due
+  to an API error: API Error: Can't reach the API server — check your internet
+  or DNS (ENOTFOUND) (error type server_error)
+
+∷ API Error: Can't reach the API server — check your internet or DNS
+  (ENOTFOUND)
+
+> retry
+
+● The sitting's sub-agent died on a network error before it returned anything,
+  so no verdict exists yet. Relaunching it fresh with the same bundle and
+  prompt.
+
+● Agent(47th adjudication sitting retry (WI-1158))
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● While it runs, I'm reading the record and close tools so those steps are
+  ready.
+
+● Bash(cd D:/rt1158/sit && cat record_sit.py; echo =====; cat close_1150.py)
+  ⎿  (No output)
+
+● Bash(cd /c/Projects/ai-template && for c in 4a90baa2f 3f546c67c 4709efb28; do
+      git show --stat --format='--- %h %s' $c | cat; done; cat
+      D:/rt1158/sit/deliverable-1150…)
+  ⎿  (No output)
+
+  Listed 1 directory · 1 failed (ctrl+o to expand)
+
+● Bash(sed -n 1935,1976p docs/plans/2026-11-21-queue-drill/HANDOFF.md)
+  ⎿  (No output)
+
+● While the sitting runs, I'm reading WI-1149's spec (item 3) so its amendment
+  is ready. I'll draft in scratch and won't touch trunk until the sitting
+  closes.
+
+  Searched for 2 patterns, listed 1 directory (ctrl+o to expand)
+
+● The code confirms the gap: _judged_cells only returns unmoved cells when a
+  link moved. I'm drafting WI-1149's amendment in scratch now. · summary
+
+● Bash(mkdir -p D:/rt1158/crit1149b && cp
+      /c/Projects/ai-template/docs/work/queued/WI-1149-amendment-brief-chain.md
+      D:/rt1158/crit1149b/ && ls D:/rt1158/crit1149b)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)  ⎿  Added 1 line, removed 1 line
+      1  +++
+      2  id = "WI-1149"
+      3 -title = "The amendment brief shows each amended row's chain, so 
+        -a sitting reads the parents it judges a MEANING row against"    
+      3 +title = "The amendment brief shows each amended row whole, with 
+        +its chain, so a sitting judges the row against its parents"     
+      4  workstream = "process"
+      5  sr_refs = ["SR-178", "SR-146"]
+      6  needs = []
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 22 lines, removed 5 lines
+      17  operator's word, given in the coordinator's session: the operat
+          or took this
+      18  gap to be filed already. The nineteenth session found it (queue
+          -drill
+      19  HANDOFF §0, "Found, not yet rows") and recommended that it beco
+          me a kit row.
+      20 +Amended on 2026-12-11 at the operator's ruling, given in the co
+         +ordinator's                                                    
+      21 +session ("I'm okay folding it in"): the hidden unmoved cells (g
+         +ap 1 below)                                                    
+      22 +fold into this row. The operator took that gap to be filed alre
+         +ady too. No                                                    
+      23 +row carried it.                                                
+      24 
+      21 -**The gap.** The amendment section of an adjudication brief (th
+         -e                                                              
+      22 -amendment-only brief and the combined brief's amendment section
+         -) shows                                                        
+      23 -three things for each amended row: its moved cells, its unmoved
+         - accepted                                                      
+      24 -cells, and the rows its moved links name (WI-1069, WI-1070). It
+         - shows none                                                    
+      25 -of the row's chain. For a test case, the chain is the rows it v
+         -erifies and                                                    
+      25 +**Gap 1: the unmoved cells are hidden.** The amendment section 
+         +of an                                                          
+      26 +adjudication brief (the amendment-only brief and the combined b
+         +rief's                                                         
+      27 +amendment section) shows each amended row's moved cells. Only f
+         +or a row                                                       
+      28 +with a moved link does it also show the row's unmoved accepted 
+         +cells and                                                      
+      29 +the rows its moved links name (WI-1069, WI-1070):              
+      30 +`amendment_brief._judged_cells` returns the unmoved cells only 
+         +when a link                                                    
+      31 +moved. For any other amended row, the cells that did not move a
+         +re hidden,                                                     
+      32 +yet a blessing re-anchors the whole row. WI-1070's Done-when wr
+         +ote out                                                        
+      33 +"every accepted cell, not only the moved ones" for a row with a
+         + moved                                                         
+      34 +link only. The forty-sixth sitting (WI-1150) could not check SN
+         +-037's                                                         
+      35 +`need` and `why` or TC-182's `expected` and `evidence`, and lef
+         +t them to                                                      
+      36 +the operator and to WI-1151. The coordinator read all four afte
+         +rwards. For                                                    
+      37 +the forty-seventh sitting (WI-1158), the coordinator appended t
+         +he three                                                       
+      38 +rows under judgement whole after the brief, at the operator's w
+         +ord of                                                         
+      39 +2026-12-11, as a stopgap until this row lands.                 
+      40 +                                                               
+      41 +**Gap 2: no chain is shown.** The amendment section shows none 
+         +of an                                                          
+      42 +amended row's chain. For a test case, the chain is the rows it 
+         +verifies and                                                   
+      43  the requirement above them. For a design row, it is its require
+          ment, and
+      44  for a requirement, its need. Yet the amendment template judges
+          whether a
+      45  MEANING row's new text is one to bless "by the questions for it
+          s tier, the
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 2 lines, removed 1 line
+      33  "every accepted cell, not only the moved ones" for a row with a
+           moved
+      34  link only. The forty-sixth sitting (WI-1150) could not check SN
+          -037's
+      35  `need` and `why` or TC-182's `expected` and `evidence`, and lef
+          t them to
+      36 -the operator and to WI-1151. The coordinator read all four afte
+         -rwards. For                                                    
+      36 +the operator and to WI-1151. The coordinator read all four afte
+         +rwards:                                                        
+      37 +none names signal typing. For                                  
+      38  the forty-seventh sitting (WI-1158), the coordinator appended t
+          he three
+      39  rows under judgement whole after the brief, at the operator's w
+          ord of
+      40  2026-12-11, as a stopgap until this row lands.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 1 line, removed 1 line
+      50  WI-1070 scoped chains out ("the first-acceptance brief … alread
+          y shows
+      51  each row whole with its chain"), so no row has carried this gap
+          .
+      52 
+      53 -**The evidence.** The forty-third sitting (WI-1144, the specref
+         -) left                                                         
+      53 +**The evidence for gap 2.** The forty-third sitting (WI-1144, t
+         +he specref) left                                               
+      54  TC-071's amendment unblessed, partly because "the brief showed
+          none of
+      55  SR-155's chain beyond TC-071's moved cells, so the rows TC-071
+          verifies
+      56  could not be read." From the forty-fourth sitting onward, the c
+          oordinator
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 3 lines, removed 2 lines
+      60  `sit/mkchain.py`, calling `trace.spine_chain` and
+      61  `adjudicate_brief._render_acceptance_rows`), and the preface sa
+          id so. The
+      62  forty-fourth and forty-fifth sittings raised no missing-chain f
+          inding, and
+      63 -the forty-fifth blessed TC-071. This row puts that practice int
+         -o the                                                          
+      64 -shipped kit, so the coordinator's scratch step retires.        
+      63 +the forty-fifth blessed TC-071. This row puts both practices (t
+         +he whole                                                       
+      64 +rows and the chains) into the shipped kit, so the coordinator's
+         + scratch                                                       
+      65 +steps retire.                                                  
+      66 
+      67  ## Scope answers
+      68 
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 15 lines, removed 5 lines
+      66 
+      67  ## Scope answers
+      68 
+      69 -- **S1.** One deliverable: the amendment section shows each ame
+         -nded row's                                                     
+      70 -  chain as accepted context, labelled as not under judgement. I
+         -t enters no                                                    
+      71 -  JUDGED-TEXT identity and gets no verdict line, the way the ro
+         -ws a moved                                                     
+      72 -  link names are shown today. It ships in the kit (the brief co
+         -mposer and                                                     
+      73 -  the amendment and combined templates), with its RESYNC entry.
+      69 +- **S1.** Two deliverables, both in the amendment section, ship
+         +ped in the                                                     
+      70 +  kit (the brief composer and the amendment and combined templa
+         +tes) with                                                      
+      71 +  one RESYNC entry:                                            
+      72 +  - **Each amended row whole (gap 1).** Every amended row the s
+         +ection                                                         
+      73 +    shows, at every tier and needs included, shows its unmoved 
+         +accepted                                                       
+      74 +    cells beside its moved cells, whether or not a link moved. 
+         +That is                                                        
+      75 +    what WI-1070 already does for a row with a moved link. The 
+         +unmoved                                                        
+      76 +    cells are the row's own, already inside its JUDGED-TEXT ide
+         +ntity                                                          
+      77 +    (`_unmoved_cells` lists only cells the identity classes as 
+         +accepted),                                                     
+      78 +    so the identity lines do not change. A removed row is shown
+         + as today,                                                     
+      79 +    by its recorded copy. A row whose accepted cells all moved 
+         +has no                                                         
+      80 +    unmoved cells to show.                                     
+      81 +  - **Each amended row's chain (gap 2),** as accepted context, 
+         +labelled as                                                    
+      82 +    not under judgement. It enters no JUDGED-TEXT identity and 
+         +gets no                                                        
+      83 +    verdict line, the way the rows a moved link names are shown
+         + today.                                                        
+      84  - **S2.** No authority moves. The verdict grammar, the act and
+          the bless
+      85    mark do not change.
+      86  - **S3.** Settled here, before claim (the critique's findings).
+           **A
+
+  Searched for 2 patterns, read 1 file (ctrl+o to expand)
+
+● Still waiting on the sitting. Meanwhile I'm finishing the WI-1149 spec
+  amendment in scratch (scope and Done-when for the hidden unmoved cells).
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 2 lines, removed 2 lines
+      118    gets one line (id, title, state), and the chain's head says
+           it was
+      119    compacted, with its full size. The plan sets the threshold f
+           rom this
+      120    measure (proposed: the 95th percentile). Nothing judged is e
+           ver cut:
+      121 -  the judged rows, the listing of rows the moved links name, a
+          -nd the                                                        
+      122 -  JUDGED-TEXT identity lines are rendered as today. The compos
+          -er adds no                                                    
+      121 +  the judged rows, each whole (S1), the listing of rows the mo
+          +ved links                                                     
+      122 +  name, and the JUDGED-TEXT identity lines are rendered in ful
+          +l. The composer adds no                                       
+      123    whole-brief cap. An oversized sitting is still split by the
+           coordinator
+      124    after a dry compose, as now.
+      125 
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 9 lines, removed 1 line
+      128    routes produce. A hand-edited recorded copy is outside it.
+      129  - **S4.** `planmode = "single"`: the chain's extent and the si
+           ze bound are
+      130    open design choices, and the rendering reaches every amendme
+           nt sitting.
+      131 -- **S5.** The delta has three parts:                          
+      131 +  The whole rows are not a design choice: they widen a rule WI
+          +-1070                                                         
+      132 +  already ships.                                              
+      133 +- **S5.** The delta has four parts:                           
+      134 +  - **The whole rows.** No new input. `_unmoved_cells` already
+          + renders a                                                    
+      135 +    row's unmoved accepted cells from its live row. The change
+          + widens the                                                   
+      136 +    condition in `_judged_cells` from a row with a moved link 
+          +to every                                                      
+      137 +    shown row that is not removed. The plan confirms that ever
+          +y tier's                                                      
+      138 +    model row carries its live cells (needs and the other unch
+          +ained tiers                                                   
+      139 +    included), and names any tier where it does not.          
+      140    - **A new input.** The amendment brief's output now depends
+           on unamended
+      141      live rows (requirements, design rows, cases and needs) and
+            on the
+      142      compaction threshold. CMP-008 owns all of it: the amendmen
+           t arm and the
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 2 lines, removed 1 line
+      157 
+      158    No new state, value domain or boundary crossing. **Design ro
+           ws re-cut:**
+      159    LLR-167, whose detail states the amendment brief's content,
+           the
+      160 -  moved-link listing included. LLR-359 only if its identity cl
+          -ause must                                                     
+      160 +  moved-link listing and the unmoved cells of a row with a mov
+          +ed link                                                       
+      161 +  included. LLR-359 only if its identity clause must          
+      162    name the new context, which, like the listing, enters no ide
+           ntity. The
+      163    cases are TC-161 and TC-331, which verify LLR-167. The plan
+           confirms
+      164    this list against the registries.
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 10 lines, removed 2 lines
+      163    cases are TC-161 and TC-331, which verify LLR-167. The plan
+           confirms
+      164    this list against the registries.
+      165  - **S6.** No `needs`. It lands independently. Until it lands,
+           an amendment
+      166 -  sitting keeps the appended-chain practice.                  
+      166 +  sitting keeps both stopgaps: the rows under judgement append
+          +ed whole,                                                     
+      167 +  and their chains appended.                                  
+      168 
+      169  Critiqued 2026-12-10 (Sol: two MAJORs, on S3 and S5. Hydrogen
+           high: three
+      170  MAJORs on S3, one MINOR on S5, one MINOR on S3. All adopted ab
+           ove;
+      170 -`docs/reviews/2026-12-10-scope-critiques/WI-1149.md`).        
+      171 +`docs/reviews/2026-12-10-scope-critiques/WI-1149.md`). Amended
+          + 2026-12-11                                                   
+      172 +for gap 1 and critiqued again (recorded beside the first criti
+          +que).                                                         
+      173 
+      174  ## Done-when
+      175 
+      176 +- [ ] An amendment-only brief and a combined brief show every 
+          +amended row                                                   
+      177 +      whole: at every tier, needs included, its unmoved accept
+          +ed cells                                                      
+      178 +      beside its moved cells, whether or not a link moved. A r
+          +emoved row                                                    
+      179 +      is shown as today. The JUDGED-TEXT identity lines are by
+          +te-identical                                                  
+      180 +      to the base's for the same rows. Each condition is prove
+          +d by a                                                        
+      181 +      one-line breakage, quoted.                              
+      182  - [ ] An amendment-only brief and a combined brief show each a
+           mended
+      183        row's context as S3's table states it, tier by tier, und
+           er a heading
+      184        labelled as context: not under judgement, in no JUDGED-T
+           EXT identity,
+
+● Update(D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 1 line, removed 1 line
+      169  Critiqued 2026-12-10 (Sol: two MAJORs, on S3 and S5. Hydrogen
+           high: three
+      170  MAJORs on S3, one MINOR on S5, one MINOR on S3. All adopted ab
+           ove;
+      171  `docs/reviews/2026-12-10-scope-critiques/WI-1149.md`). Amended
+            2026-12-11
+      172 -for gap 1 and critiqued again (recorded beside the first criti
+          -que).                                                         
+      172 +for gap 1.                                                    
+      173 
+      174  ## Done-when
+      175 
+
+● Bash(cd D:/rt1158/crit1149b && python -c "
+      import tomllib;t=open('WI-1149-amendment-brief-chain.md',encoding='utf-8')
+      .read();f=tomllib.loads(t.split('+++')[1]);print…)
+  ⎿  (No output)
+
+● I'm waiting on the sitting. The relaunched Opus adjudicator is still running
+  in the background, and I'll go on from its verdict when it arrives.
+
+  Meanwhile WI-1149's spec amendment is drafted at
+  D:\rt1158\crit1149b\WI-1149-amendment-brief-chain.md and isn't committed yet.
+  It adds the hidden unmoved cells as a second gap in the spec, and corrects the
+  background section, which wrongly said those cells were already shown. It
+  adds a whole-row item to the scope and to the finish criteria, and shortens
+  the title to 113 characters. It goes to trunk after the sitting closes, then
+  to a second critique.
+
+> I just had to reseat my ethernet, is everything still working okay?
+
+● Bash(git status --short; git log --oneline -1; ls
+      docs/reviews/wi-1158-adjudicate-47th-sitting/; wc -c
+      docs/reviews/wi-1158-adjudicate-47th-sitting/*)
+  ⎿  (No output)
+
+● Bash(ls -l --time-style=+%H:%M:%S
+      "C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/88e5d59e-7a25-4
+      f6e-9800-0347101c4eee/tasks/adf05e023f8d5ebbc.output"; da…)
+  ⎿  (No output)
+
+● Bash(ls -l --time-style=+%H:%M:%S C:/Users/Peter/.claude/projects/*/88e5d59e-7
+      a25-4f6e-9800-0347101c4eee/subagents/ 2>/dev/null | tail -5; date
+      +%H:%M:%S)
+  ⎿  (No output)
+
+● Bash(find C:/Users/Peter/.claude/projects -name 'agent-adf05e023f8d5ebbc*'
+      -newer D:/rt1158/sit/bundle-1158.md 2>/dev/null | while read f; do ls -l
+      --time-style=+%H:…)
+  ⎿  (No output)
+
+● Bash(f=C:/Users/Peter/.claude/projects/c--Projects/a22f4254-9e21-49ee-9781-342
+      f901641f6/subagents/agent-adf05e023f8d5ebbc.jsonl; wc -l < $f; grep -o
+      '"name":"[A-Za-z…)
+  ⎿  (No output)
+● Bash(f=C:/Users/Peter/.claude/projects/c--Projects/a22f4254-9e21-49ee-9781-342
+      f901641f6/subagents/agent-adf05e023f8d5ebbc.jsonl; grep -o
+      '"name":"Read","input":{[^}]…)
+  ⎿  (No output)
+
+● Agent "47th adjudication sitting retry (WI-1158)" finished · 7m 41s
+
+● The sub-agent's retry finished cleanly: SR-159 and LLR-187 are blessed, TC-182
+  is not, and its follow-up is drafted. I'm recording the verdict now, copying
+  the text straight from the transcript. · summary
+
+● Bash(cd D:/rt1158/sit && cat > ../xverdict.py <<'EOF'
+      import json, sys…)
+  ⎿  (No output)
+
+● Bash(cd /c/Projects/ai-template && PY=.venv/Scripts/python.exe &&
+      SPEC=docs/work/queued/WI-1158-adjudicate-47th-sitting.md &&
+      V=docs/reviews/wi-1158-adjudicate-47th-…)
+  ⎿  (No output)
+
+● The verdict check passes. Committing the verdict, then recording it.
+
+● Write(D:\rt1158\sit\msg-verdict-1158.txt)
+  ⎿  Wrote 5 lines to D:\rt1158\sit\msg-verdict-1158.txt
+      1 adjudicate: WI-1158's verdict, as the independent Opus adjudicato
+        r returned it: SR-159 and LLR-187 MEANING+BLESS; TC-182 MEANING
+      2
+      3 WI: WI-1158
+      4
+      5 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+● Bash(git add docs/reviews/wi-1158-adjudicate-47th-sitting/ && git commit -q -F
+      D:/rt1158/sit/msg-verdict-1158.txt > D:/rt1158/sit/commit-v1158.log 2>&1;
+      echo rc=$?;…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(PY=.venv/Scripts/python.exe;
+      SPEC=docs/work/queued/WI-1158-adjudicate-47th-sitting.md; V=docs/reviews/w
+      i-1158-adjudicate-47th-sitting/001-ADJUDICATE-9b95c87.md;…)
+  ⎿  (No output)
+
+● The derived act is to re-accept SR-159 and LLR-187. Taking it, with the views
+  regenerated and trace.py --strict as the gate.
+
+● Bash(PY=.venv/Scripts/python.exe && $PY project-trajectory/scripts/intake.py
+      snapshot --reaccepts SR-159,LLR-187 2>&1 | tail -3 && $PY
+      project-trajectory/scripts/tra…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(git diff -U0 docs/archive/last_accepted/docs/requirements/ | grep -E
+      '^@@|^\+\[|^-\[' | head; git diff --stat | tail -1; git diff
+      docs/archive/last_accepted/act…)
+  ⎿  (No output)
+
+● Write(D:\rt1158\sit\msg-act-1158.txt)
+  ⎿  Wrote 5 lines to D:\rt1158\sit\msg-act-1158.txt
+      1 accept: WI-1158's amendment act: SR-159 and LLR-187 re-accepted;
+        TC-182 left owed
+      2
+      3 WI: WI-1158
+      4
+      5 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+● Bash(git add -u && git commit -q -F D:/rt1158/sit/msg-act-1158.txt >
+      D:/rt1158/sit/commit-a1158.log 2>&1; echo rc=$?; grep -E 'FAIL|RESULT'
+      D:/rt1158/sit/commit-a115…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● The commit 7b94d78b0 went through with the hook passing, and SR-159 and
+  LLR-187 are re-accepted while TC-182 stays owed. I'm checking the code and
+  tests before writing up TC-182's follow-up. · summary
+
+● Bash(C:/Projects/ai-template/.venv/Scripts/python.exe -I -X utf8
+      D:/rt1158/row.py TC-182 2>/dev/null | head -60 || grep -n 'TC-182' -A30
+      docs/test/*.toml | head -60)
+  ⎿  (No output)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● The requirement-join test already checks that the finding names both the
+  requirement and the crossing; only the Method text fails to say so. I'm
+  checking the guard's two arms next. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(sed -n 2225,2260p project-trajectory/scripts/trace.py; grep -n
+      '^CLEAN_FRAME' -A30 tests/test_external_frame.py | head -40)
+  ⎿  (No output)
+
+● The guard fires on either branch, so the code is correct and TC-182's
+  follow-up needs only a test for the crossings-only and relationships-only
+  frames. I'm looking at a past test-case-only spec to copy its shape. · summary
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Bash(sed -n 340,352p tests/test_external_frame.py)
+  ⎿  (No output)
+
+● Both existing tests already assert the finding's content, so D1 needs only a
+  text change. Writing the follow-up spec (WI-1159), WI-1158's Deliverable and
+  its log fragment.
+
+● Write(D:\rt1158\sit\WI-1159-tc182-join-and-guard-arms.md)
+  ⎿  Wrote 102 lines to D:\rt1158\sit\WI-1159-tc182-join-and-guard-arms.md
+       1 +++
+       2 id = "WI-1159"
+       3 title = "TC-182 states what the requirement join's finding names
+          and drives each arm of the frame's no-entity guard"
+       4 workstream = "requirements"
+       5 sr_refs = ["SR-162"]
+       6 needs = ["WI-1158"]
+       7 specref = "docs/reviews/wi-1158-adjudicate-47th-sitting/001-ADJU
+         DICATE-9b95c87.md"
+       8 buildtier = "medium"
+     … +94 lines (ctrl+o to expand)
+
+● Write(D:\rt1158\sit\deliverable-1158.md)  ⎿  Wrote 53 lines to D:\rt1158\sit\deliverable-1158.md
+       1 ## Deliverable
+       2
+       3 Run on trunk by the queue drill's coordinator on 2026-12-11, aft
+         er
+       4 WI-1151's landing (merge `f6e4d4682`, regen `57384f3a5`).
+       5
+       6 **How it ran.** The forty-seventh adjudication sitting (a combin
+         ed brief,
+       7 its amendment part alone) judged WI-1151's three rows on an inde
+         pendent
+     … +46 lines (ctrl+o to expand)
+
+● Write(D:\rt1158\sit\log-1158.md)
+  ⎿  Wrote 16 lines to D:\rt1158\sit\log-1158.md
+       1 ## 2026-12-11 — WI-1158: the forty-seventh sitting, SR-159, LLR-
+         187 and TC-182
+       2
+       3 One amendment sitting on an independent Claude Opus session (abo
+         ut 8
+       4 minutes, dry-run first), with the three rows under judgement sho
+         wn whole
+       5 and SR-159's chain, its needs, SR-162, SR-157 and LLR-003 append
+         ed as
+       6 accepted context. A first launch died on a network error with no
+     … +11 lines (ctrl+o to expand)
+
+● Write(D:\rt1158\sit\close_1158.py)
+  ⎿  Wrote 22 lines to D:\rt1158\sit\close_1158.py
+       1 """Close WI-1158 in place: insert its own Deliverable before its
+          Context, tick
+       2 its Done-when boxes and clear its specref. Run from the reposito
+         ry root; the
+       3 move to complete/ is spec_move.py's."""
+       4 from pathlib import Path
+       5
+       6 SIT = Path(__file__).resolve().parent
+       7 spec = Path("docs/work/queued/WI-1158-adjudicate-47th-sitting.md
+         ")
+     … +15 lines (ctrl+o to expand)
+
+● Running the close: Deliverable in place, spec moved to complete, log fragment,
+  WI-1159 filed, ids bumped, views regenerated.
+
+● Bash(grep '^WI =' docs/id-watermark && ls docs/work/*/
+      docs/archive/work/complete/ 2>/dev/null | grep -c 'WI-1159' ;
+      PY=.venv/Scripts/python.exe && $PY -I D:/rt1158/…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Write(D:\rt1158\sit\msg-close-1158.txt)
+  ⎿  Wrote 5 lines to D:\rt1158\sit\msg-close-1158.txt
+      1 work: WI-1158 closed (the forty-seventh sitting: SR-159 and LLR-1
+        87 re-accepted; TC-182 not blessed); WI-1159 filed to answer it
+      2
+      3 WI: WI-1158
+      4
+      5 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+● Bash(git add -A PROJECT_STATE.html
+      docs/archive/work/complete/WI-1158-adjudicate-47th-sitting.md
+      docs/id-watermark docs/open-items.html docs/ratify/CURRENT.md docs/s…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● WI-1158 is closed as 080641cb8 and WI-1159 is filed; the hooks passed, with
+  warnings that predate this session. Next I'll commit WI-1149's amended spec,
+  then critique it and WI-1159. · summary
+
+● Bash(ls C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad/cri
+      t1149 C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad/c
+      rit1151 2>&1…)
+  ⎿  (No output)
+
+● Bash(cd C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad/cri
+      t1151 && cat crit-1151.txt; echo =====; cat mkcode.py; echo ====; head -30
+      bundle-1151.…)
+  ⎿  (No output)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && sed -n 1918,1934p
+      docs/plans/2026-11-21-queue-drill/HANDOFF.md; head -5
+      C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/sc…)
+  ⎿  (No output)
+
+● Now committing WI-1149's amended spec to trunk, before its second critique.
+
+● Write(D:\rt1158\crit1149b\msg-1149-amend.txt)
+  ⎿  Wrote 11 lines to D:\rt1158\crit1149b\msg-1149-amend.txt
+      1 work: WI-1149 amended at the operator's ruling: every amended row
+         is shown whole (the hidden unmoved cells fold in), and its Conte
+        xt corrected
+      2
+      3 The operator ruled on 2026-12-11 that the hidden unmoved cells fo
+        ld into
+      4 WI-1149 ("I'm okay folding it in"). The Context wrongly said the
+        amendment
+      5 section already shows each amended row's unmoved accepted cells.
+        It shows
+     … +6 lines (ctrl+o to expand)
+
+● Bash(cp D:/rt1158/crit1149b/WI-1149-amendment-brief-chain.md docs/work/queued/
+      && PY=.venv/Scripts/python.exe && $PY
+      project-trajectory/scripts/trunk_step.py --regen…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(mkdir -p D:/rt1158/crit1159 && PY=.venv/Scripts/python.exe && for n in
+      1149:crit1149b 1159:crit1159; do w=${n%%:*}; d=D:/rt1158/${n##*:}; $PY
+      project-trajectory…)
+  ⎿  (No output)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(sed -n 281,347p project-trajectory/scripts/amendment_brief.py; sed -n
+      610,660p project-trajectory/scripts/amendment_brief.py)
+  ⎿  (No output)
+
+● I've found that the spec's claim about needs, assumptions and surrogates is
+  incomplete, since _unchained_amended_rows never passes unmoved cells through
+  _judged_cells; I'm correcting it before the critics review it. · summary
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(docs\work\queued\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 10 lines, removed 6 lines
+      131    The whole rows are not a design choice: they widen a rule WI
+           -1070
+      132    already ships.
+      133  - **S5.** The delta has four parts:
+      134 -  - **The whole rows.** No new input. `_unmoved_cells` already
+          - renders a                                                    
+      135 -    row's unmoved accepted cells from its live row. The change
+          - widens the                                                   
+      136 -    condition in `_judged_cells` from a row with a moved link 
+          -to every                                                      
+      137 -    shown row that is not removed. The plan confirms that ever
+          -y tier's                                                      
+      138 -    model row carries its live cells (needs and the other unch
+          -ained tiers                                                   
+      139 -    included), and names any tier where it does not.          
+      134 +  - **The whole rows.** No new input: every shown row that is 
+          +not                                                           
+      135 +    removed is already rendered beside its live row. There are
+          + two paths                                                    
+      136 +    today. A requirement, design row or case goes through `_ju
+          +dged_cells`,                                                  
+      137 +    whose `_unmoved_cells` lists the unmoved accepted cells on
+          +ly when a                                                     
+      138 +    link moved; the change drops that condition. A need, assum
+          +ption or                                                      
+      139 +    surrogate goes through `_unchained_amended_rows`, which ho
+          +lds the live                                                  
+      140 +    row (`baseline_snapshot.tier_owing`) but passes no unmoved
+          + cells to                                                     
+      141 +    `_cell_block`; the change lists them there too, classed as
+          + the                                                          
+      142 +    identity classes them. The plan says whether the two paths
+          + share one                                                    
+      143 +    helper.                                                   
+      144    - **A new input.** The amendment brief's output now depends
+           on unamended
+      145      live rows (requirements, design rows, cases and needs) and
+            on the
+      146      compaction threshold. CMP-008 owns all of it: the amendmen
+           t arm and the
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(cp docs/work/queued/WI-1149-amendment-brief-chain.md D:/rt1158/crit1149b/
+      && printf '%s\n' "work: WI-1149's whole-rows part names both render
+      paths: a need, ass…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● I'm assembling the two critique bundles now, and for WI-1149 I'm adding round
+  1's record so the critics can see what's already settled. · summary
+
+● Bash(grep -n 'def _frame_findings\|def _sr_boundary\|def
+      _frame_report_section\|def _check_external\|but NO entity\|def .*frame'
+      project-trajectory/scripts/trace.py…)
+  ⎿  (No output)
+● Write(D:\rt1158\mkcode2.py)
+  ⎿  Wrote 45 lines to D:\rt1158\mkcode2.py
+       1 """Write code.txt: the excerpts a scope critique's critics read
+         beside the spec.
+       2
+       3 usage: python -I mkcode2.py <repo> <out> <head> <which>   (which
+         : 1149 | 1159)
+       4 """
+       5 import sys
+       6 from pathlib import Path
+       7
+       8 repo = Path(sys.argv[1])
+     … +37 lines (ctrl+o to expand)
+
+● Bash(sed -n 800,812p project-trajectory/scripts/adjudicate_brief.py | head -3;
+      sed -n 2636,2645p project-trajectory/scripts/trace.py | head -3;
+      PY=.venv/Scripts/pyth…)
+  ⎿  (No output)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(cd D:/rt1158/crit1149b && awk '/^=================== /{if(name)print
+      size"\t"name; name=$0; size=0} {size+=length($0)+1} END{print
+      size"\t"name}' bundle-1149.md)
+  ⎿  (No output)
+
+● Bash(cd /c/Projects/ai-template && sed -i
+      's/("project-trajectory\/scripts\/trace.py", 2588,
+      2640,/("project-trajectory\/scripts\/trace.py", 2588, 2606,/' D:/rt1158/…)
+  ⎿  (No output)
+
+● Both bundles are built: WI-1149 at 150K and WI-1159 at 68K. Launching the
+  critics: Sol on both at once, and Hydrogen high one bundle at a time.
+
+● Bash(cd D:/rt1158/crit1149b && (codex exec -c model_reasoning_effort=low
+      --model gpt-6.1-sol --skip-git-repo-check -o
+      D:/rt1158/crit1149b/sol-1149.md - < bundle-1149…)
+  ⎿  Running in the background (↓ to manage)
+
+● Bash(P="Read the file bundle-NNNN.md in the current directory and carry out
+      the review it contains. It is self-contained: make no tool call other than
+      reading that o…)
+  ⎿  Running in the background (↓ to manage)
+
+● While the critics run, I'm checkpointing HANDOFF §0, so another session death
+  doesn't lose this progress.
+
+● Update(docs\plans\2026-11-21-queue-drill\HANDOFF.md)
+  ⎿  Added 33 lines
+      40 
+      41  ## 0. Resume here (2026-12-11, the twentieth session's close)
+      42 
+      43 +**The twenty-second session (2026-12-11, in progress; rewrite t
+         +his block                                                      
+      44 +at its close).** Resumed at `a8c6e378c`, run from the repositor
+         +y root.                                                        
+      45 +- **The forty-seventh sitting, WI-1158:** filed `9b95c87b0` aft
+         +er a clean                                                     
+      46 +  dry run on a clone at `a8c6e378c`, bound, and run on an indep
+         +endent                                                         
+      47 +  Opus session. The first launch died on a network error before
+         + any                                                           
+      48 +  verdict. The second ran on the same bundle (about 8 minutes, 
+         +two reads                                                      
+      49 +  of the bundle, no other tool call). Verdict `105b31891`, reco
+         +rded                                                           
+      50 +  `a0a0d8e6c`.                                                 
+      51 +  - **SR-159 and LLR-187:** MEANING+BLESS, re-accepted `7b94d78
+         +b0`.                                                           
+      52 +  - **TC-182:** MEANING, not blessed. Its Method never states w
+         +hat the                                                        
+      53 +    requirement join's finding names, and it drives the no-enti
+         +ty guard                                                       
+      54 +    only over a frame declaring both crossings and relationship
+         +s.                                                             
+      55 +                                                               
+      56 +  Closed `080641cb8`, with **WI-1159** filed. It is TC-182's te
+         +xt plus two                                                    
+      57 +  fixture frames, with no code: both requirement-join tests alr
+         +eady                                                           
+      58 +  assert the line naming the requirement and the crossing, and 
+         +the code's                                                     
+      59 +  guard fires on either arm (`if bifs or rels`).               
+      60 +- **WI-1149 amended** for the operator's ruling (`d6f568763`,  
+      61 +  `36334e769`): two gaps (the hidden unmoved cells, the missing
+         + chain),                                                       
+      62 +  two deliverables and a whole-rows Done-when item, with the Co
+         +ntext                                                          
+      63 +  corrected. It names both render paths: `_judged_cells` for a 
+      64 +  requirement, design row or case, and `_unchained_amended_rows
+         +` for a                                                        
+      65 +  need, assumption or surrogate.                               
+      66 +- **Critiques running:** WI-1149 round 2 and WI-1159 round 1, e
+         +ach on Sol                                                     
+      67 +  and Hydrogen high. Bundles and verdicts are in `D:/rt1158/cri
+         +t1149b/`                                                       
+      68 +  and `D:/rt1158/crit1159/` (code excerpts from `D:/rt1158/mkco
+         +de2.py`).                                                      
+      69 +- **Drifting now:** SN-037 (the operator's signature) and TC-18
+         +2 (owed                                                        
+      70 +  WI-1159, then the forty-eighth sitting).                     
+      71 +                                                               
+      72 +Next: record the critiques under `docs/reviews/2026-12-11-scope
+         +-critiques/`                                                   
+      73 +and apply their dispositions. Then WI-1159's builder (`planmode
+         + = "none"`)                                                    
+      74 +and WI-1149's Opus planner.                                    
+      75 +                                                               
+      76  **The twentieth session (2026-12-10 to 2026-12-11).** Resumed a
+          t the
+      77  nineteenth's close (`f0d851df8`), run from the repository root.
+           It ended
+      78  during WI-1151's third landing run, which died with it (§9: exi
+          t
+
+● Bash(printf '%s\n' "work: the queue-drill hand-off checkpoints the
+      twenty-second session: the forty-seventh sitting closed (SR-159, LLR-187
+      re-accepted; TC-182 to WI…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Background command "Run Sol scope critiques on WI-1149 and WI-1159" completed
+  (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Sol approved both with no findings. Hydrogen is still running. Meanwhile I'm
+  updating the memory note with this session's progress.
+
+● Bash(cd C:/Users/Peter/.claude/projects/c--Projects/memory && cat >
+      D:/rt1158/memadd.py <<'EOF'
+      import sys…)
+  ⎿  (No output)
+
+● While Hydrogen runs, I'm preparing WI-1159's builder brief from the last
+  builder's brief.
+
+  Read 1 file, listed 1 directory (ctrl+o to expand)
+
+● Write(D:\rt1159\brief-1159.md)
+  ⎿  Wrote 47 lines to D:\rt1159\brief-1159.md
+      1 You are a builder in the ai-template kit repository's queue drill
+        . Your job: build work item WI-1159 (TC-182 states what the requi
+        rement join's finding names and drives each arm of the frame's no
+        -entity guard) on its maintenance branch, close it out on the bra
+        nch, and report. You never merge.
+      2
+      3 ## Where
+      4 - Worktree: `D:/ai-template-wt-wi1159`, branch `maint/wi-1159`, a
+        t `@BASE@`, with trunk's venv linked in as `.venv`. Work ONLY the
+        re; never `cd` into `C:/Projects/ai-template` (trunk) or any othe
+     … +44 lines (~8 KB) (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && grep -c 'regen-evidence'
+      project-trajectory/scripts/trace.py; ls docs/plans/WI-1151/; ls
+      D:/rt1158/crit1159/ D:/rt1158/crit1149b/…)
+  ⎿  (No output)
+
+● Hydrogen has finished WI-1159 and is now on WI-1149. Reading the WI-1159
+  verdict.
+
+  Read 1 file (ctrl+o to expand)
+
+● Hydrogen also approved WI-1159 with no findings. Recording that critique, in
+  the format of the earlier records.
+
+● Bash(ls docs/reviews/2026-12-11-scope-critiques/; sed -n 1,30p
+      docs/reviews/2026-12-10-scope-critiques/WI-1151.md; grep -n '^## \|^### '
+      docs/reviews/2026-12-10-scop…)
+  ⎿  (No output)
+
+● Bash(H=$(git log -1 --format=%h 080641cb8) && cat >
+      D:/rt1158/crit1159/record.py <<'EOF'
+      import sys…)
+  ⎿  (No output)
+
+● Bash(.venv/Scripts/python.exe -I D:/rt1158/crit1159/record.py d6f568763
+      docs/reviews/2026-12-11-scope-critiques/WI-1159.md && head -16
+      docs/reviews/2026-12-11-scope-…)
+  ⎿  (No output)
+
+● Bash(git log -1 --format=%B 0d404e86a; git show --stat --format= 0d404e86a |
+      cat)  ⎿  (No output)
+
+● Bash(git show 0d404e86a -- docs/work/queued/WI-1151-frame-vacuity-one-rule.md
+      | tail -6)
+  ⎿  (No output)
+
+● Update(docs\work\queued\WI-1159-tc182-join-and-guard-arms.md)
+  ⎿  Added 3 lines
+      82  - **S5.** No new component, interface or row; no row but TC-182
+           changes.
+      83  - **S6.** Needs WI-1158 (the verdict).
+      84 
+      85 +Critiqued 2026-12-11 (Sol and Hydrogen high both APPROVE, no fi
+         +ndings;                                                        
+      86 +`docs/reviews/2026-12-11-scope-critiques/WI-1159.md`).         
+      87 +                                                               
+      88  ## Done-when
+      89 
+      90  - [ ] D1: TC-182's Method states that the requirement join's HA
+          RD finding
+
+● Bash(printf '%s\n' "work: WI-1159 critiqued (Sol and Hydrogen high APPROVE, no
+      findings; the spec stands as filed)" "" "Co-Authored-By: Claude Opus 5.5
+      <noreply@anth…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Background command "Run Hydrogen high scope critiques one at a time" completed
+  (exit code 0)
+
+● WI-1159's critique is recorded (f74cee659). Hydrogen has finished WI-1149 too.
+  Next I'm opening WI-1159's worktree for its builder, then reading the WI-1149
+  verdict.
+
+● Bash(cat C:/Users/Peter/AppData/Local/Temp/claude/9919beaa12ed540b/88e5d59e-7a
+      25-4f6e-9800-0347101c4eee/tasks/b67bkkjb7.output; cd
+      /c/Projects/ai-template && git wor…)
+  ⎿  (No output)
+
+● Bash(sed -i 's/@BASE@/f74cee659/' D:/rt1159/brief-1159.md && grep -n
+      'f74cee659' D:/rt1159/brief-1159.md | head -2; mkdir -p D:/rt1159/pt)
+  ⎿  (No output)
+
+● Agent(Build WI-1159 (TC-182 join and guard arms))
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● I'm taking on Hydrogen's two MINOR notes from WI-1149: S3 needs the compact
+  one-line test form to state what each case shows, and S4's "open" wording on
+  the chain's extent gets corrected. The WI-1159 builder runs in its own
+  worktree, so these trunk edits won't touch it. · summary
+
+● Bash(cd /c/Projects/ai-template && grep -n 'gets one line (id, title,
+      state)\|the chain.s extent and the size bound are\|open design choices'
+      docs/work/queued/WI-114…)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(docs\work\queued\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 3 lines, removed 2 lines
+      115    and SR-154 (110,801). A chain over the threshold is shown co
+           mpact. The
+      116    amended rows' ancestors in that chain stay whole: the requir
+           ement, and
+      117    for a case each row of the chain it verifies. Every other ch
+           ain row
+      118 -  gets one line (id, title, state), and the chain's head says 
+          -it was                                                        
+      119 -  compacted, with its full size. The plan sets the threshold f
+          -rom this                                                      
+      118 +  gets one line: a requirement or design row its id, title and
+          + state; a                                                     
+      119 +  case, which has no title, its id, the rows it verifies and i
+          +ts state.                                                     
+      120 +  The chain's head says it was compacted, with its full size. 
+          +The plan sets the threshold from this                         
+      121    measure (proposed: the 95th percentile). Nothing judged is e
+           ver cut:
+      122    the judged rows, each whole (S1), the listing of rows the mo
+           ved links
+      123    name, and the JUDGED-TEXT identity lines are rendered in ful
+           l. The composer adds no
+
+● Update(docs\work\queued\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 5 lines, removed 4 lines
+      127    **Threat-model bound** (PROCESS.md §6): the promise reaches
+           the
+      128    registries and recorded copies that supported workflows and
+           the kit's
+      129    routes produce. A hand-edited recorded copy is outside it.
+      130 -- **S4.** `planmode = "single"`: the chain's extent and the si
+          -ze bound are                                                  
+      131 -  open design choices, and the rendering reaches every amendme
+          -nt sitting.                                                   
+      132 -  The whole rows are not a design choice: they widen a rule WI
+          --1070                                                         
+      133 -  already ships.                                              
+      130 +- **S4.** `planmode = "single"`: two design choices stay open,
+          + the                                                          
+      131 +  compaction threshold (S3) and where the chain's row renderin
+          +g lives                                                       
+      132 +  (S5's cycle constraint), and the rendering reaches every ame
+          +ndment                                                        
+      133 +  sitting. S3 settles the chain's extent, and the whole rows a
+          +re not a                                                      
+      134 +  design choice: they widen a rule WI-1070 already ships.     
+      135  - **S5.** The delta has four parts:
+      136    - **The whole rows.** No new input: every shown row that is
+           not
+      137      removed is already rendered beside its live row. There are
+            two paths
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Update(docs\work\queued\WI-1149-amendment-brief-chain.md)
+  ⎿  Added 3 lines, removed 1 line
+      175  Critiqued 2026-12-10 (Sol: two MAJORs, on S3 and S5. Hydrogen
+           high: three
+      176  MAJORs on S3, one MINOR on S5, one MINOR on S3. All adopted ab
+           ove;
+      177  `docs/reviews/2026-12-10-scope-critiques/WI-1149.md`). Amended
+            2026-12-11
+      178 -for gap 1.                                                    
+      178 +for gap 1 and critiqued again (Sol APPROVE, no findings. Hydro
+          +gen high: one                                                 
+      179 +MINOR on S3, one on S4, both adopted above;                   
+      180 +`docs/reviews/2026-12-11-scope-critiques/WI-1149.md`).        
+      181 
+      182  ## Done-when
+      183 
+
+● Bash(cat > D:/rt1158/crit1149b/record.py <<'EOF'
+      import sys…)
+  ⎿  Updated PROJECT_STATE.html +1 -1
+      270      <section class="hero">
+      271        <h1>Vision</h1>
+      272        <p class="vision">A reusable starting point for building
+            maintainable, requirement-traced projects with AI agents and
+           humans working from the same playbook. The goal: code and anal
+           ytics that stay readable and correct over the long run, built
+           test-first with explicit acceptance gates so you can trust wha
+           t ships.</p>
+      273 -      <p class="asof">state as of commit 36334e769 · 2026-12-1
+          -1</p>                                                         
+      273 +      <p class="asof">state as of commit f74cee659 · 2026-12-1
+          +1</p>                                                         
+      274 
+      275        <div class="cards">
+      276          <div class="card">
+  ⎿  Created docs\reviews\2026-12-11-scope-critiques\WI-1149.md +66
+       1 +# WI-1149 scope critique, round 2 (2026-12-11)                 
+       2 +                                                               
+       3 +The second round, after the spec was amended at the operator's 
+         +ruling of                                                      
+       4 +2026-12-11 to fold in the hidden unmoved cells (gap 1: every am
+         +ended row shown                                                
+       5 +whole) and its Context corrected. Round 1 is                   
+       6 +`docs/reviews/2026-12-10-scope-critiques/WI-1149.md`.          
+       7 +                                                               
+       8 +Two critics, each a fresh session that wrote none of the row, f
+         +rom the brief                                                  
+       9 +`review_brief.py critique --wi WI-1149 --rubric docs/rubrics/sc
+         +ope-critique.md`                                               
+      10 +rendered on trunk at `36334e769`, each reading one self-contain
+         +ed bundle (the                                                 
+      11 +brief, the spec, its specref the forty-third sitting's verdict,
+         + the component                                                 
+      12 +registry and dependency ledger, the rows it names, round 1's re
+         +cord, and                                                      
+      13 +excerpts of the amendment brief composer, including both render
+         + paths of an                                                   
+      14 +amended row and the unmoved-cell condition, the first-acceptanc
+         +e chain                                                        
+      15 +renderer and the amendment and first-acceptance templates).    
+      16 +                                                               
+      17 +- **OpenAI Sol** (`gpt-6.1-sol`, low, via `codex exec`). APPROV
+         +E, no findings.                                                
+      18 +- **Gemini Hydrogen** (`gemini-4-hydrogen-high`, via `agy`, pla
+         +n mode).                                                       
+      19 +  CHANGES-REQUESTED, two findings (MINOR S3, MINOR S4).        
+      20 +                                                               
+      21 +## Coordinator's dispositions                                  
+      22 +                                                               
+      23 +Both adopted in the spec.                                      
+      24 +                                                               
+      25 +- **S3, a compact case's line** (Hydrogen, first finding): a ca
+         +se has no                                                      
+      26 +  title, so "id, title, state" left its compact line unstated. 
+         +S3 now gives a                                                 
+      27 +  requirement or design row its id, title and state, and a case
+         + its id, the                                                   
+      28 +  rows it verifies and its state.                              
+      29 +- **S4, stale open choices** (Hydrogen, second finding): S4 sti
+         +ll called the                                                  
+      30 +  chain's extent open, which S3 settles. S4 now names the two c
+         +hoices that                                                    
+      31 +  stay open: the compaction threshold (S3) and where the chain'
+         +s row rendering                                                
+      32 +  lives (S5's cycle constraint).                               
+      33 +                                                               
+      34 +## Sol's final message, as returned                            
+      35 +                                                               
+      36 +Scope critique of `docs/work/queued/WI-1149-amendment-brief-cha
+         +in.md`, returned through the invoking route for recording. No t
+         +ools used and no file written.                                 
+      37 +                                                               
+      38 +Reviewer: Codex, this fresh non-author session. No operator-cho
+         +sen reviewer identifier, provider session ID or separate sittin
+         +g record was supplied.                                         
+      39 +                                                               
+      40 +Rubric: `docs/rubrics/scope-critique.md`, supplied text incorpo
+         +rating review-churn revision 35 and the 2026-10-23 scope ruling
+         +; no revision hash supplied. Intent sources: WI-1149’s Context,
+         + SR-178, SR-146 and the WI-1144 specref. SN-037 supplies archit
+         +ectural context; the needs directly underlying SR-178 and SR-14
+         +6 were not supplied.                                           
+     … +26 lines (ctrl+o to expand)
+  ⎿  Updated docs\stage +1 -1
+      39  per-phase-live = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=De
+          vStg-Impl;6=DevStg-Impl
+      40  drafted = 0
+      41  fingerprint = sha256:b0eba10f044fb68bfb9a7e5e5606af83d8263cb381
+          beea61f101c7ab3f2c39b2
+      42 -# computed 2026-12-11 (as-of f9f713049)                        
+      42 +# computed 2026-12-11 (as-of f74cee659)                        
+  ⎿  (timeout 10m)
+
+● WI-1149's second critique is recorded and its findings adopted (cf468ca8e).
+  Next is its Opus planner, so I'm reading the last planner brief (WI-1105) to
+  copy its shape.
+
+  Searched for 2 patterns, listed 1 directory (ctrl+o to expand)
+
+● No other row claims those ids, so WI-1149 gets LLR 641 to 644 and TC 761 to
+  766. Opening its worktree and writing the planner brief.
+
+● Bash(git worktree add -q D:/ai-template-wt-wi1149 -b maint/wi-1149
+      refactor_again && cmd //c mklink //J 'D:\ai-template-wt-wi1149\.venv'
+      'C:\Projects\ai-template\.ve…)
+  ⎿  (No output)
+
+● Write(D:\rt1149\plan-brief.md)
+  ⎿  Wrote 37 lines to D:\rt1149\plan-brief.md
+      1 You are the PLANNER for work item WI-1149 (the amendment brief sh
+        ows each amended row whole, with its chain, so a sitting judges t
+        he row against its parents) in the ai-template kit repository's q
+        ueue drill. You write the plan; a separate builder builds from it
+         after the coordinator answers your decisions. You build nothing.
+      2
+      3 ## Hard limits (read first)
+      4 - Your working directory is the worktree `D:/ai-template-wt-wi114
+        9` (branch `maint/wi-1149`, cut from trunk `refactor_again` at `c
+        f468ca8e`). Read anything in it. Use absolute paths; never `cd` i
+     … +34 lines (~9 KB) (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && ls docs/archive/work/complete/ | grep -E
+      'WI-1070|WI-1150|WI-1158'; ls project-trajectory/prompts/ | grep
+      adjudicate; ls docs/arch…)
+  ⎿  (No output)
+
+● The paths check out. Launching the WI-1149 planner on Opus.
+
+● Agent(Plan WI-1149 (amendment brief whole rows + chain))  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● Both agents are running. Updating the HANDOFF checkpoint to match.
+
+● Update(docs\plans\2026-11-21-queue-drill\HANDOFF.md)
+  ⎿  Added 14 lines, removed 6 lines
+      63    corrected. It names both render paths: `_judged_cells` for a
+      64    requirement, design row or case, and `_unchained_amended_rows
+          ` for a
+      65    need, assumption or surrogate.
+      66 -- **Critiques running:** WI-1149 round 2 and WI-1159 round 1, e
+         -ach on Sol                                                     
+      67 -  and Hydrogen high. Bundles and verdicts are in `D:/rt1158/cri
+         -t1149b/`                                                       
+      68 -  and `D:/rt1158/crit1159/` (code excerpts from `D:/rt1158/mkco
+         -de2.py`).                                                      
+      66 +- **Critiqued:** WI-1159 (`f74cee659`; Sol and Hydrogen high bo
+         +th                                                             
+      67 +  APPROVE) and WI-1149 round 2 (`cf468ca8e`; Sol APPROVE, Hydro
+         +gen high                                                       
+      68 +  two MINORs on S3 and S4, both adopted). Bundles and verdicts 
+         +are in                                                         
+      69 +  `D:/rt1158/crit1149b/` and `D:/rt1158/crit1159/` (code excerp
+         +ts from                                                        
+      70 +  `D:/rt1158/mkcode2.py`).                                     
+      71 +- **Building:** WI-1159 in `D:/ai-template-wt-wi1159` (brief   
+      72 +  `D:/rt1159/brief-1159.md`, base `f74cee659`, no ids). **Plann
+         +ing:**                                                         
+      73 +  WI-1149 on an Opus planner in `D:/ai-template-wt-wi1149` (bri
+         +ef                                                             
+      74 +  `D:/rt1149/plan-brief.md`, base `cf468ca8e`; ranges LLR 641 t
+         +o 644, TC                                                      
+      75 +  761 to 766).                                                 
+      76  - **Drifting now:** SN-037 (the operator's signature) and TC-18
+          2 (owed
+      77    WI-1159, then the forty-eighth sitting).
+      78 
+      72 -Next: record the critiques under `docs/reviews/2026-12-11-scope
+         --critiques/`                                                   
+      73 -and apply their dispositions. Then WI-1159's builder (`planmode
+         - = "none"`)                                                    
+      74 -and WI-1149's Opus planner.                                    
+      79 +Next: review WI-1159 (Sol code, Hydrogen high prose), land it, 
+         +then the                                                       
+      80 +forty-eighth sitting (TC-182, shown whole, with SR-162 and LLR-
+         +187                                                            
+      81 +appended). Answer WI-1149's plan decisions, commit the plan on 
+         +its branch,                                                    
+      82 +then its builder.                                              
+      83 
+      84  **The twentieth session (2026-12-10 to 2026-12-11).** Resumed a
+          t the
+      85  nineteenth's close (`f0d851df8`), run from the repository root.
+           It ended
+
+● Bash(printf '%s\n' "work: the queue-drill hand-off checkpoint: WI-1159 and
+      WI-1149 critiqued; WI-1159 building, WI-1149 planning" "" "Co-Authored-By:
+      Claude Opus 5.5…)
+  ⎿  (another command ran in this repository at the same time; a change
+     made by either may show under either result)
+  ⎿  (timeout 10m)
+
+● While the builder and planner run, I'm preparing the 48th sitting (TC-182
+  alone, after WI-1159 lands) in scratch: its spec, preface and appendix script.
+
+● Bash(mkdir -p D:/rt1159/sit && cd D:/rt1158/sit && cp prepare_sit.py
+      record_sit.py flip.py mkchain.py D:/rt1159/sit/ && cat
+      WI-1150-adjudicate-46th-sitting.md | head…)
+  ⎿  (No output)
+
+● Write(D:\rt1159\sit\WI-NNNN-adjudicate-48th-sitting.md)
+  ⎿  Wrote 63 lines to D:\rt1159\sit\WI-NNNN-adjudicate-48th-sitting.md
+       1 +++
+       2 id = "WI-NNNN"
+       3 title = "adjudicate: the forty-eighth sitting: TC-182 amended, t
+         he requirement join's finding and each arm of the no-entity guar
+         d"
+       4 workstream = "process"
+       5 specref = "docs/archive/work/complete/WI-1159-tc182-join-and-gua
+         rd-arms.md"
+       6 sr_refs = ["SR-162"]
+       7 needs = ["WI-1159"]
+     … +56 lines (ctrl+o to expand)
+
+● Write(D:\rt1159\sit\mkctx48.py)
+  ⎿  Wrote 70 lines to D:\rt1159\sit\mkctx48.py
+       1 """Write the forty-eighth sitting's appendix: TC-182 whole (the
+         row under
+       2 judgement, whose unmoved cells the amendment section does not sh
+         ow), then
+       3 SR-162 and LLR-187 whole as accepted context (the rows TC-182 ve
+         rifies),
+       4 rendered by the kit's own first-acceptance row renderer
+       5 (`adjudicate_brief._render_acceptance_rows`, empty scope) from t
+         he registries
+       6 at the current checkout.
+     … +64 lines (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && .venv/Scripts/python.exe -I -X utf8
+      D:/rt1159/sit/mkctx48.py D:/rt1159/sit/appendix-test.md $(git rev-parse
+      --short HEAD) && head…)
+  ⎿  (No output)
+
+● The appendix renders (12K). Writing the sitting's preface from the 47th's.
+
+● Write(D:\rt1159\sit\preface-48-src.md)
+  ⎿  Wrote 13 lines to D:\rt1159\sit\preface-48-src.md
+      1 NOTE FOR THIS RUN, from the coordinator who launched you. Read it
+         before the brief.
+      2
+      3 - **Your role.** You are the adjudicator: an independent Claude O
+        pus session, fresh, that wrote none of the rows below. Read-only:
+         you cannot write files, commit, or read the repository. Make no
+        tool call other than reading this one file (read it whole, in par
+        ts). Everything you need is below.
+      4 - **Your final message is the verdict file.** Where the brief tel
+        ls you to write the verdict file and commit it, do this instead:
+     … +10 lines (~2 KB) (ctrl+o to expand)
+
+● While waiting, I'm also preparing the review tooling for WI-1159's branch.
+
+  Searched for 1 pattern, listed 1 directory · 1 failed (ctrl+o to expand)
+
+● I'm waiting on the two agents now, and I'll pick up when they report.
+
+  So far this session:
+  - 47th sitting (WI-1158), done. SR-159 and LLR-187 were blessed and
+    re-accepted (7b94d78b0). TC-182 was not blessed, so WI-1159 was filed in the
+    close-out commit (080641cb8) to fix it.
+  - WI-1159: both critics approved it with no findings (f74cee659). It needs no
+    code change: TC-182's text gets reworded, and two test frames are added. Its
+    builder is running in D:/ai-template-wt-wi1159.
+  - WI-1149: amended to fold in the hidden unmoved cells and critiqued a second
+    time. Sol approved it; Hydrogen raised two MINORs, both adopted (cf468ca8e).
+    Its Opus planner is running in D:/ai-template-wt-wi1149.
+  - 48th sitting: its spec, preface and appendix script (TC-182 whole, with
+    SR-162 and LLR-187) are ready in D:/rt1159/sit/, to file once WI-1159 lands.
+
+  Trunk is clean at bb549c97b, and HANDOFF §0 records all of the above.
+
+  Still yours to do: SN-037's signature, and a push (trunk is now about 185
+  commits ahead of the remote).
+
+● Agent "Build WI-1159 (TC-182 join and guard arms)" finished · 26m 57s
+
+● WI-1159 is built (two commits, hooks passed, dry run clean). Next I'm building
+  its review bundles: Sol reads the whole diff, Hydrogen high the prose part.
+
+● Bash(head -20 D:/rt1158/mkchecks.py; cd D:/ai-template-wt-wi1159 && git status
+      --short && git log --oneline f74cee659..HEAD && git diff --stat
+      f74cee659..HEAD | tail…)
+  ⎿  (No output)
+
+● Bash(S=C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad; ls
+      $S | head -40; ls $S/rev 2>/dev/null | head)
+  ⎿  (No output)
+
+● Bash(S=C:/Users/Peter/AppData/Local/Temp/claude/s/014787260482/scratchpad; cat
+      $S/checks-1151.md | head -60)
+  ⎿  (No output)
+
+● Write(D:\rt1159\checks-1159.md)
+  ⎿  Wrote 5 lines to D:\rt1159\checks-1159.md
+      1 8. **What this row is.** It answers the forty-seventh sitting (th
+        e specref, `docs/reviews/wi-1158-adjudicate-47th-sitting/001-ADJU
+        DICATE-9b95c87.md`, readable with `git show`). That sitting bless
+        ed SR-159 and LLR-187 and left TC-182 MEANING, not blessed, for t
+        wo gaps: (1) its Method never stated that the requirement join's
+        HARD finding names the requirement and the crossing; (2) it drove
+         the no-entity guard only over a frame declaring both crossings a
+        nd relationships. SR-162, LLR-187 and SR-159 do not change in thi
+        s branch, and no code changes.
+      2 9. **D1.** TC-182's Method now states that the requirement join's
+     … +4 lines (~2 KB) (ctrl+o to expand)
+
+● Bash(mkdir -p D:/rt1159/rev && cp D:/rt1158/build_review.py D:/rt1159/ && cd
+      /c/Projects/ai-template && .venv/Scripts/python.exe -I
+      D:/rt1159/build_review.py 1159 f7…)
+  ⎿  (No output)
+
+● Bash(cd D:/rt1159/rev && (codex exec -c model_reasoning_effort=low --model
+      gpt-6.1-sol --skip-git-repo-check -o D:/rt1159/rev/sol-1159.md - <
+      rev-1159.txt > sol-1159…)
+  ⎿  Running in the background (↓ to manage)
+
+● While the reviews run, I'm reading the branch's test and row diff myself.
+
+● Bash(cd D:/ai-template-wt-wi1159 && git diff f74cee659..HEAD --
+      tests/test_external_frame.py | cat)
+  ⎿  (No output)
+
+● The test diff looks right. While the reviews run, I'm reading §7 for the
+  landing procedure.
+
+● Bash(cd /c/Projects/ai-template && awk '/^## 7\. Merging and the suite/,/^##
+      8\. Ids/' docs/plans/2026-11-21-queue-drill/HANDOFF.md)  ⎿  (No output)
+
+● WI-1159's builder finished: two commits, hooks passed, the strict trace
+  unchanged and the dry run clean. Its review is now running, Sol on the code
+  and Hydrogen high on the prose. WI-1149's planner is still working.
+
+● Background command "Run Sol and Hydrogen reviews of WI-1159" completed (exit
+  code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Both reviews came back clean, and Sol's verdict line suggested it may not have
+  read the branch, so I'm checking its log before recording the review.
+  · summary
+
+● Bash(grep -c '^exec\|git show\|git diff' D:/rt1159/rev/sol-1159.log; grep -E
+      '^(exec|  *git )' D:/rt1159/rev/sol-1159.log | head -12; cd
+      /c/Projects/ai-template && g…)
+  ⎿  No matches found
+
+● Sol did read the branch: the record, the code, LLR-187 and the test fixtures.
+  Recording the review on the branch in WI-1151's format.
+
+● Bash(git show 8d7cd31aa --format= | cat; cd D:/ai-template-wt-wi1159 && grep
+      -n '^## \|^\*\*'
+      docs/archive/work/complete/WI-1159-tc182-join-and-guard-arms.md | head…)
+  ⎿  (No output)
+
+● Bash(cd D:/ai-template-wt-wi1159 && sed -n 120,131p
+      docs/archive/work/complete/WI-1159-tc182-join-and-guard-arms.md)
+  ⎿  (No output)
+
+● Bash(cd D:/ai-template-wt-wi1159 && cat > D:/rt1159/rec_review.py <<'EOF'
+      from pathlib import Path…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● I've recorded the review on the branch and am merging onto trunk to start the
+  landing run, which takes 30 to 65 minutes and blocks other commits to trunk
+  until it finishes. · summary
+
+● Bash(cd /c/Projects/ai-template && git status --short && git merge --no-ff
+      --no-commit maint/wi-1159 2>&1 | tail -5; git status --short | head -20)
+  ⎿  (No output)
+
+● Bash(git checkout --ours PROJECT_STATE.html docs/stage docs/open-items.html
+      docs/ratify/CURRENT.md docs/status.md && .venv/Scripts/python.exe
+      project-trajectory/scri…)
+  ⎿  Updated PROJECT_STATE.html +1 -5
+  ⎿  Updated docs\stage +1 -6
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+  ⎿  (timeout 10m)
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+● Bash(.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,
+      'project-trajectory/scripts'); from kitlib.expected_failure import
+      landing_refusal; r = landing_refu…)
+  ⎿  (No output)
+
+● Bash(date +%H:%M:%S > D:/rt1159/landing-1159.start && env -u
+      PYTEST_DEBUG_TEMPROOT .venv/Scripts/python.exe
+      project-trajectory/scripts/landing_checks.py --work-item…)
+  ⎿  Running in the background (↓ to manage)
+
+● Both reviewers approved WI-1159 with no findings. Its merge is staged on
+  trunk, and the landing run (the full test suite) has started in the
+  background. Until it finishes I'll make no trunk commits. WI-1149's planner is
+  still working in its own worktree.
+
+● Agent "Plan WI-1149 (amendment brief whole rows + chain)" finished · 33m 36s
+
+● The WI-1149 plan is in, with 19 decisions. I'm reviewing the plan before
+  answering them, starting with its layout and the sections behind D3 and D5.
+
+● Bash(cd D:/ai-template-wt-wi1149 && git status --short; grep -n '^#\{1,4\} '
+      docs/plans/WI-1149/plan.md | head -60)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● The plan is thorough, and its reading of today's code matches mine. Before
+  answering D3 (whether trace cells such as a test case's Evidence are shown),
+  I'm checking how the kit classes those cells.
+
+● Bash(cd /c/Projects/ai-template && grep -n 'def spine_cell_class' -A30
+      project-trajectory/scripts/acceptance_record.py | head -45)
+  ⎿  (No output)
+
+● Traced cells are those §A5.1 rules out of acceptance. Reading the plan's §3
+  and §12 to answer each decision against its exact text.
+
+  Read 1 file (ctrl+o to expand)
+
+● I'm approving all 19 decisions as recommended, keeping trace cells out of the
+  brief, and recording D11's existing gap as found; I'm committing the answers
+  to the plan on the branch next. · summary
+
+● Bash(cd D:/ai-template-wt-wi1149 && cat >> docs/plans/WI-1149/plan.md
+      <<'EOF'…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Plan committed on the branch (f87d40a08). Writing WI-1149's builder brief from
+  the plan's commit and test sections.
+
+  Read 1 file (ctrl+o to expand)
+● Write(D:\rt1149\brief-1149.md)
+  ⎿  Wrote 63 lines to D:\rt1149\brief-1149.md
+      1 You are a builder in the ai-template kit repository's queue drill
+        . Your job: build work item WI-1149 (the amendment brief shows ea
+        ch amended row whole, with its chain, so a sitting judges the row
+         against its parents) on its maintenance branch, from its approve
+        d plan, close it out on the branch, and report. You never merge.
+      2
+      3 ## Where
+      4 - Worktree: `D:/ai-template-wt-wi1149`, branch `maint/wi-1149`, a
+        t `f87d40a08` (the plan committed), with trunk's venv linked in a
+        s `.venv`. Work ONLY there; never `cd` into `C:/Projects/ai-templ
+     … +60 lines (~7 KB) (ctrl+o to expand)
+
+● Agent(Build WI-1149 (amendment brief whole rows + chain))
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● I've approved WI-1149's plan (f87d40a08) with all 19 decisions as the planner
+  recommended, and its builder is now running. WI-1159's landing run (the full
+  test suite) is still going on trunk.
+
+  One reading in the approval is yours to overrule. You ruled that amended rows
+  are "shown whole". I took that to mean every cell a blessing re-anchors, the
+  unchanged links included. Unjudged trace cells, such as a test case's
+  Evidence, stay out. Showing them would reverse an already-accepted rule in
+  LLR-167 and the test that enforces it. A sitting that needs Evidence can still
+  have it appended by hand, as the 47th did.
+
+  The planner also found one gap that was already there before this work. An
+  amended test case or design row that hangs under no requirement chain is never
+  put in front of a sitting at all; there is none on trunk today. I've recorded
+  it as found rather than filing it inside WI-1149. Should I file it as its own
+  work item?
+
+● Background command "Run the landing step (unfiltered suite) on the staged
+  merge" completed (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● The landing passed: 9652 passed, 31 skipped, in 42 minutes. The escape log
+  reads 3, against the 2 recorded at WI-1151, so I'm checking whether this run
+  added one before committing the merge.
+
+● Bash(cd /c/Projects/ai-template && .venv/Scripts/python.exe
+      project-trajectory/scripts/landing_checks.py --escapes 2>&1 | tail -20;
+      .venv/Scripts/python.exe project-…)
+  ⎿  (No output)
+
+● No new escape: all three are old entries (WI-1111's, and WI-1151's two).
+  Committing the merge with its Landing-Checks: line.
+
+● Write(D:\rt1159\msg-merge.txt)
+  ⎿  Wrote 7 lines to D:\rt1159\msg-merge.txt
+      1 Merge maint/wi-1159: TC-182 states what the requirement join's fi
+        nding names and drives each arm of the frame's no-entity guard (W
+        I-1159)
+      2
+      3 WI: WI-1159
+      4
+      5 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+      6
+      7 Landing-Checks: e041f2773bf7effcf52b6263d21be76c86ac086b landing
+        9652 passed, 31 skipped, 7 warnings in 2533.65s (0:42:13)
+
+● Bash(git commit -q -F D:/rt1159/msg-merge.txt > D:/rt1159/commit-merge.log
+      2>&1; echo rc=$?; grep -E 'RESULT|FAIL|refus' D:/rt1159/commit-merge.log |
+      head -5; git lo…)
+  ⎿  Updated PROJECT_STATE.html +1 -1
+      270      <section class="hero">
+      271        <h1>Vision</h1>
+      272        <p class="vision">A reusable starting point for building
+            maintainable, requirement-traced projects with AI agents and
+           humans working from the same playbook. The goal: code and anal
+           ytics that stay readable and correct over the long run, built
+           test-first with explicit acceptance gates so you can trust wha
+           t ships.</p>
+      273 -      <p class="asof">state as of commit cf468ca8e · 2026-12-1
+          -1</p>                                                         
+      273 +      <p class="asof">state as of commit e6a110b36 · 2026-12-1
+          +1</p>                                                         
+      274 
+      275        <div class="cards">
+      276          <div class="card">
+  ⎿  Updated docs\stage +1 -1
+      39  per-phase-live = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=De
+          vStg-Impl;6=DevStg-Impl
+      40  drafted = 0
+      41  fingerprint = sha256:989c3465c780adf892058d8509329a3f3ef6d08496
+          a18046573c119266442b97
+      42 -# computed 2026-12-11 (as-of bb549c97b)                        
+      42 +# computed 2026-12-11 (as-of e6a110b36)                        
+  ⎿  (timeout 10m)
+
+● Bash(printf '%s\n' "regen: the generated views over the WI-1159 merge" ""
+      "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" >
+      D:/rt1159/msg-regen.txt && git…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● WI-1159 has landed: merge e6a110b36, regen 8ffea746b, and its worktree is
+  removed. Next is the 48th sitting on TC-182, filed as WI-1160. Dry run first.
+
+● Bash(cd D:/rt1159 && rm -rf dry48 && git clone -q C:/Projects/ai-template
+      dry48 && cd dry48 && git log --oneline -1 &&
+      PY=C:/Projects/ai-template/.venv/Scripts/pytho…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Dry run clean (snapshot and strict trace both exit 0). Filing WI-1160.
+
+● Bash(cd D:/rt1159/sit && sed 's/WI-NNNN/WI-1160/g; s/wi-NNNN/wi-1160/g'
+      WI-NNNN-adjudicate-48th-sitting.md > WI-1160-adjudicate-48th-sitting.md &&
+      sed 's/WI-NNNN/WI-…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Write(D:\rt1159\sit\msg-file-1160.txt)
+  ⎿  Wrote 9 lines to D:\rt1159\sit\msg-file-1160.txt
+      1 work: file WI-1160, the forty-eighth sitting (TC-182 amended: the
+         requirement join's finding and each arm of the no-entity guard),
+         on an independent Opus session
+      2
+      3 The one row WI-1159 owes, answering the forty-seventh sitting. Th
+        e appendix
+      4 shows TC-182 whole (WI-1149's rule, until it lands), then SR-162
+        and LLR-187
+      5 whole as accepted context: SR-162's whole chain. The coordinator'
+        s dry run on
+     … +4 lines (ctrl+o to expand)
+
+● Bash(git add PROJECT_STATE.html docs/id-watermark docs/stage docs/status.md
+      docs/work/queued/WI-1160-adjudicate-48th-sitting.md && git commit -q -F
+      D:/rt1159/sit/msg…)
+  ⎿  Created
+     docs\reviews\wi-1160-adjudicate-48th-sitting\001-ADJUDICATE-be12cc3.md
+
+  ⎿  Created docs\reviews\wi-1160-adjudicate-48th-sitting\001-ADJUDICATE-be
+     12cc3.md.requested +4
+      1 +brief = combined                                                
+      2 +kinds = amendment                                               
+      3 +outcome = pending                                               
+      4 +rows = TC-182=sha256:8023b8ef7741de8c                           
+  ⎿  (timeout 10m)
+
+● Filed as be12cc311 and bound (bundle 36K). Launching the 48th sitting on a
+  fresh Opus sub-agent.
+
+● Agent(48th adjudication sitting (WI-1160))
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● WI-1159 has landed: merge e6a110b36, with a full-suite pass of 9652 tests and
+  no new escapes. The 48th sitting on TC-182 is filed as WI-1160 (be12cc311) and
+  now running on a fresh Opus session. WI-1149's builder is still working in
+  its own worktree.
+
+● Agent "48th adjudication sitting (WI-1160)" finished · 1m 27s
+
+● The 48th sitting blessed TC-182 (MEANING+BLESS), reading the bundle once and
+  making no other tool call. Recording the verdict verbatim from its transcript,
+  then taking the act.
+
+● Bash(f=$(find C:/Users/Peter/.claude/projects -name
+      'agent-ac067a3ffc3424c18.jsonl' 2>/dev/null | head -1); echo $f; grep -o
+      '"name":"[A-Za-z_]*","input"' $f | sort…)
+  ⎿  Updated
+     docs\reviews\wi-1160-adjudicate-48th-sitting\001-ADJUDICATE-be12cc3.md
+     +7
+      1 +## amendment                                                    
+      2 +                                                                
+      3 +- [MEANING+BLESS] TC-182 Method -> before: five claims, "one per
+        + severity the row declares", run over a scaffolded frame. (1) A 
+        +crossing naming an undeclared entity, a relationship naming one 
+        +(no party specified) and an interface tie-back naming an undecla
+        +red crossing (no side specified) are each reported and each join
+        + the --strict failure set, with no content required of the findi
+        +ng; a clean frame is silent. (2) The no-entity guard is driven o
+        +nly over a frame that declares both crossings and relationships.
+        + (3) A frame declaring nothing and an absent frame registry both
+        + report nothing, and the SR-side rule is vacuous. (4) An SR nami
+        +ng an undeclared crossing is a HARD finding, again with no conte
+        +nt required, and a declared one is clean; the uncovered-requirem
+        +ent count is exactly one summary line that exits zero; the reali
+        +zation gap is reported and never gated. (5) A signal value outsi
+        +de the discrete/variable vocabulary is reported naming the row a
+        +nd the vocabulary, warn-first -> after: five claims. (1) Resolut
+        +ion findings must name the row, the cell and the reference. Both
+        + relationship parties (from and to) and both tie-back sides (to-
+        +external and from-external) are driven, and a tie-back's finding
+        + is read off the frame class's own line. A clean frame's frame s
+        +ection reads out its counts. (2) The no-entity guard is driven o
+        +ver three frames (crossings only, relationships only, both). Eac
+        +h fails the strict run and is listed in the frame section with n
+        +o clean line printed. (3) Vacuity is narrowed to a project decla
+        +ring no frame. A frame of entities with no crossing judges its t
+        +ie-backs and requirement boundary references, which become stric
+        +t findings with no clean line. An empty registry, with one requi
+        +rement naming a crossing and one naming none, draws no frame fin
+        +ding, no join finding, no advisory line and no frame section, an
+        +d it passes strict; a tie-back there draws no frame finding; an 
+        +absent registry behaves the same. (4) The requirement-join findi
+        +ng must name the … [+2529 chars]                                
+      4 +                                                                
+      5 +VERDICT: MEANING rows=1                                         
+      6 +                                                                
+      7 +SITTING: JUDGED kinds=amendment                                 
+
+● Bash(printf '%s\n' "adjudicate: WI-1160's verdict, as the independent Opus
+      adjudicator returned it: TC-182 MEANING+BLESS" "" "WI: WI-1160" ""
+      "Co-Authored-By: Claude…)
+  ⎿  Updated docs\reviews\wi-1160-adjudicate-48th-sitting\001-ADJUDICATE-be
+     12cc3.md.requested +1 -1
+      1  brief = combined
+      2  kinds = amendment
+      3 -outcome = pending                                               
+      3 +outcome = recorded                                              
+      4  rows = TC-182=sha256:8023b8ef7741de8c
+  ⎿  (timeout 10m)
+
+● Bash(PY=.venv/Scripts/python.exe && $PY project-trajectory/scripts/intake.py
+      snapshot --reaccepts TC-182 2>&1 | tail -2 && $PY
+      project-trajectory/scripts/trace.py --…)
+  ⎿  Updated PROJECT_STATE.html +1 -1
+      270      <section class="hero">
+      271        <h1>Vision</h1>
+      272        <p class="vision">A reusable starting point for building
+            maintainable, requirement-traced projects with AI agents and
+           humans working from the same playbook. The goal: code and anal
+           ytics that stay readable and correct over the long run, built
+           test-first with explicit acceptance gates so you can trust wha
+           t ships.</p>
+      273 -      <p class="asof">state as of commit e6a110b36 · 2026-12-1
+          -1</p>                                                         
+      273 +      <p class="asof">state as of commit be12cc311 · 2026-12-1
+          +1</p>                                                         
+      274 
+      275        <div class="cards">
+      276          <div class="card">
+  ⎿  Updated docs\archive\last_accepted\README.md +1
+      276  - 2026-12-10 — refresh under acceptance. Copied: test-cases.to
+           ml (re-accepted: TC-071). Registries and rows not named by thi
+           s act keep their recorded text.
+      277  - 2026-12-10 — refresh under acceptance. Copied: system-requir
+           ements.toml (re-accepted: SR-162). Registries and rows not nam
+           ed by this act keep their recorded text; left owed: SR-159.
+      278  - 2026-12-11 — refresh under acceptance. Copied: system-requir
+           ements.toml (re-accepted: SR-159); low-level-requirements.toml
+            (re-accepted: LLR-187). Registries and rows not named by this
+            act keep their recorded text.
+      279 +- 2026-12-11 — refresh under acceptance. Copied: test-cases.to
+          +ml (re-accepted: TC-182). Registries and rows not named by thi
+          +s act keep their recorded text.                               
+  ⎿  Updated docs\archive\last_accepted\acts.toml +8
+      1688  reaccepted = ["LLR-187", "SR-159"]
+      1689  copied = ["docs/requirements/low-level-requirements.toml", "d
+            ocs/requirements/system-requirements.toml"]
+      1690  kept = []
+      1691 +                                                             
+      1692 +[[act]]                                                      
+      1693 +seq = 255                                                    
+      1694 +date = "2026-12-11"                                          
+      1695 +accepted = []                                                
+      1696 +reaccepted = ["TC-182"]                                      
+      1697 +copied = ["docs/test/test-cases.toml"]                       
+      1698 +kept = []                                                    
+  ⎿  Updated docs\archive\last_accepted\docs\test\test-cases.toml +2 -2
+      1942  [test.TC-182]
+      1943  verifies = ["SR-162", "LLR-187"]
+      1944  level = "Integration"
+      1945 -method = """Five claims, one per severity the row declares, d
+           -riven over a scaffolded frame rather than over the live one s
+           -o the negative cases can exist. RESOLUTION IS HARD: a crossin
+           -g naming an undeclared entity, a relationship naming one, and
+           - an interface tie-back naming an undeclared crossing are each
+           - reported and each join the --strict failure set; a clean fra
+           -me is silent. THE VACUITY GUARD IS NOT A PASS: a frame declar
+           -ing crossings and relationships but NO entity is a finding in
+           - its own right, because the alternative reading returns silen
+           -ce and the report then claims every reference resolves - the 
+           -false pass the rule exists to prevent. VACUITY THAT IS REAL: 
+           -a frame declaring nothing, and an absent frame registry, both
+           - report nothing at all, and the SR-side rule is vacuous for t
+           -he same absence - a project that has drawn no boundary must n
+           -ot inherit a permanent warning. THE SR JOIN, BOTH SEVERITIES:
+           - a requirement naming an undeclared crossing is a HARD findin
+           -g and a declared one is clean, while the uncovered-requiremen
+           -t count is asserted to be exactly one summary line that exits
+           - zero under --strict, and the realization gap is asserted rep
+           -orted and never gated. THE CARVED-OUT INTERFACE CELLS: a sign
+           -al value outside the closed discrete/variable vocabulary is r
+           -eported naming the row and the vocabulary, and stays warn-fir
+           -st - the observable is this parent's while the checker that r
+           -uns it is the schema row's, so the assertion is on the messag
+           -e and the exit code together."""                             
+      1945 +method = """Five claims, driven over a scaffolded frame rathe
+           +r than over the live one so the negative cases can exist. RES
+           +OLUTION IS HARD: a crossing naming an undeclared entity, a re
+           +lationship naming one as its from party and as its to party, 
+           +and an interface tie-back naming an undeclared crossing on it
+           +s to-external side and on its from-external side are each rep
+           +orted naming the row, the cell and the reference, and each jo
+           +ins the strict failure set, a tie-back's read off the frame c
+           +lass's own finding line because the fixture's interface row d
+           +raws findings of its own; a clean frame is silent, and the re
+           +port's frame section reads out its counts. THE VACUITY GUARD 
+           +IS NOT A PASS: a frame declaring crossings but NO entity and 
+           +no relationship, one declaring relationships but NO entity an
+           +d no crossing, and one declaring crossings and relationships 
+           +but NO entity are each a finding in its own right that fails 
+           +the strict run, listed in the report's frame section, which d
+           +oes not print the clean line over it. VACUITY THAT IS REAL: o
+           +nly a project declaring no frame is vacuous. A frame declarin
+           +g entities and no crossing has its references judged: an inte
+           +rface tie-back and a requirement boundary reference each nami
+           +ng an undeclared crossing are each a strict finding, and the 
+           +report's frame section does not print its clean line over eit
+           +her; a frame registry declaring nothing, with one requirement
+           + naming a crossing and one naming none, draws no frame findin
+           +g, no requirement-join finding, no advisory line and no frame
+           + section and passes the strict run, and an interface tie-back
+           + naming a crossing draws no frame finding there either; an ab
+           +sent frame registry draws the same. THE REQUIREMENT JOIN, BOT
+           +H SEVERITIES: a requirement naming an undeclared crossing is 
+           +a HARD finding naming the requirement and the crossing, and a
+           + declared one is clean; over a frame of two crossings that no
+           + requirement names and no tie-back realizes, the uncovered-re
+           +quirement count, the crossings named by no requi … [+470 char
+           +s]                                                           
+      1946  tier = "Full"
+      1947  expected = "Satisfies the acceptance folded into LLR-187 (par
+            ent SR-162)"
+      1948  automated = "Yes"
+      1949 -evidence = """tests/test_external_frame.py::test_a_clean_fram
+           -e_produces_no_finding; tests/test_external_frame.py::test_a_c
+           -rossing_naming_an_undeclared_entity_is_a_FINDING; tests/test_
+           -external_frame.py::test_a_relationship_naming_an_undeclared_e
+           -ntity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_
+           -tieback_naming_an_undeclared_crossing_is_a_FINDING; tests/tes
+           -t_external_frame.py::test_crossings_with_NO_entity_declared_i
+           -s_a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py:
+           -:test_a_frame_declaring_NOTHING_stays_vacuous; tests/test_ext
+           -ernal_frame.py::test_the_frame_rules_are_VACUOUS_without_the_
+           -registry; tests/test_external_frame.py::test_an_SR_naming_an_
+           -undeclared_crossing_is_a_HARD_finding; tests/test_external_fr
+           -ame.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests
+           -/test_external_frame.py::test_SR_boundary_COVERAGE_is_a_summa
+           -ry_advisory_and_never_an_error; tests/test_external_frame.py:
+           -:test_the_realization_gap_is_REPORTED_and_never_gated; tests/
+           -test_external_frame.py::test_the_SR_boundary_rule_is_vacuous_
+           -without_a_frame; tests/test_trace_interfaces.py::test_channel
+           -_refuses_an_unknown_value_as_a_warn"""                       
+      1949 +evidence = "tests/test_external_frame.py::test_a_clean_frame_
+           +produces_no_finding; tests/test_external_frame.py::test_a_cro
+           +ssing_naming_an_undeclared_entity_is_a_FINDING; tests/test_ex
+           +ternal_frame.py::test_a_relationship_naming_an_undeclared_ent
+           +ity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_ti
+           +eback_naming_an_undeclared_crossing_is_a_FINDING; tests/test_
+           +external_frame.py::test_crossings_with_NO_entity_declared_is_
+           +a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py::t
+           +est_a_frame_declaring_NOTHING_stays_vacuous; tests/test_exter
+           +nal_frame.py::test_the_frame_rules_are_VACUOUS_without_the_re
+           +gistry; tests/test_external_frame.py::test_an_SR_naming_an_un
+           +declared_crossing_is_a_HARD_finding; tests/test_external_fram
+           +e.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests/t
+           +est_external_frame.py::test_SR_boundary_COVERAGE_is_a_summary
+           +_advisory_and_never_an_error; tests/test_external_frame.py::t
+           +est_the_realization_gap_is_REPORTED_and_never_gated; tests/te
+           +st_external_frame.py::test_the_SR_boundary_rule_is_vacuous_wi
+           +thout_a_frame; tests/test_external_frame.py::test_a_relations
+           +hip_FROM_and_a_from_external_tieback_naming_undeclared_rows_a
+           +re_FINDINGS; tests/test_external_frame.py::test_crossings_no_
+           +requirement_names_and_none_realizes_are_one_advisory_line_eac
+           +h; tests/test_trace_interfaces.py::test_a_missing_owner_is_th
+           +e_required_field_rule_not_a_second_one; tests/test_trace_inte
+           +rfaces.py::test_the_far_side_names_the_direction_and_both_or_
+           +neither_is_a_warn; tests/test_external_frame.py::test_a_frame
+           +_declaring_entities_and_no_crossing_judges_every_reference; t
+           +ests/test_external_frame.py::test_a_frame_registry_declaring_
+           +no_row_draws_nothing_from_the_frame; tests/test_external_fram
+           +e.py::test_an_absent_frame_registry_draws_nothing_from_the_fr
+           +ame; tests/test_external_frame.py::test_crossings_alone_with_
+           +NO_entity_declared_is_a_FINDING; tests/test_external_frame.py
+           +::test_relationships_alone_with_NO_entity_declared_is_a_FINDI
+           +NG"                                                          
+      1950  status = "Accepted"
+      1951  phase = 5
+      1952 
+  ⎿  Updated docs\open-items.html +2 -2
+      118  <header>
+      119  <p class="eyebrow">generated — do not hand-edit · <code>python
+            project-trajectory/scripts/gen_open_items.py</code></p>
+      120  <h1>Open items — operator decision surface</h1>
+      121 -<p class="sub">5 pending decision(s) · 1 SR chain(s), 1 stakeh
+          -older need(s) or stakeholder(s) and 0 assumption(s) or surroga
+          -te(s) owing an acceptance or a re-accept, across 1 chain row c
+          -hange(s); 2 row(s) drifted from the accepted snapshot. Briefs 
+          -are rows in <code>docs/requirements/open-items.toml</code>; th
+          -e acceptance depth is computed by <code>trace.reaccept_model</
+          -code>, <code>baseline_snapshot.needs_owing</code> and <code>tr
+          -ace.assumption_owing_model</code>, the same code behind <code>
+          -trace.py --accept</code>. If the two ever disagree, the brief 
+          -is authoritative and this view is the bug.</p>                
+      121 +<p class="sub">5 pending decision(s) · 0 SR chain(s), 1 stakeh
+          +older need(s) or stakeholder(s) and 0 assumption(s) or surroga
+          +te(s) owing an acceptance or a re-accept, across 0 chain row c
+          +hange(s); 1 row(s) drifted from the accepted snapshot. Briefs 
+          +are rows in <code>docs/requirements/open-items.toml</code>; th
+          +e acceptance depth is computed by <code>trace.reaccept_model</
+          +code>, <code>baseline_snapshot.needs_owing</code> and <code>tr
+          +ace.assumption_owing_model</code>, the same code behind <code>
+          +trace.py --accept</code>. If the two ever disagree, the brief 
+          +is authoritative and this view is the bug.</p>                
+      122  <div class="baseline">Baseline: <code>docs/archive/last_accept
+           ed</code>, each registry's copy named by the commit that last
+           wrote it:<ul><li><code>docs/requirements/stakeholder-needs.tom
+           l</code> — copied 2026-12-01 (55fd66247)</li><li><code>docs/re
+           quirements/system-requirements.toml</code> — copied 2026-12-11
+            (7b94d78b0)</li><li><code>docs/requirements/low-level-require
+           ments.toml</code> — copied 2026-12-11 (7b94d78b0)</li><li><cod
+           e>docs/test/test-cases.toml</code> — copied 2026-12-10 (a5415c
+           1e0)</li><li><code>docs/requirements/interfaces.toml</code> —
+           copied 2026-11-20 (0e67ffffb)</li><li><code>docs/requirements/
+           external.toml</code> — copied 2026-11-16 (675f5b7a4)</li><li><
+           code>docs/requirements/components.toml</code> — copied 2026-11
+           -20 (0e67ffffb)</li><li><code>docs/requirements/assumptions.to
+           ml</code> — copied 2026-11-20 (46d518b56)</li></ul></div>
+      123  <p class="sub offspine-note">The off-spine registries above ca
+           rry no per-row rendering here; <code>intake.py snapshot</code>
+            copies one only when a row in it moves into acceptance or arr
+           ives accepted, <code>--accepts</code> names it or <code>--reac
+           cepts</code> names one of its rows, and writes only the rows i
+           t names and those that follow live. What moved since the recor
+           d:</p><ul class="pointers"><li><code>docs/requirements/interfa
+           ces.toml</code> — 237 changed, 13 added, 31 removed since the
+           snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023
+           , WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-104
+           2, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-10
+           75, WI-1078, WI-1104, WI-1111, WI-1125.</li><li><code>docs/req
+           uirements/components.toml</code> — 4 changed, 0 added, 0 remov
+           ed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.</
+           li></ul>
+      124  </header>
+      125  <section class="band"><p class="eyebrow">1 · Pending decisions
+           </p><article class="card" id="OI-98"><h3><span class="rid">OI-
+           98</span><span>Owner re-sync from 2026-10-03</span></h3><div c
+           lass="field"><span class="k">One line</span><div class="v"><p>
+           The owner must perform the re-sync from 2026-10-03 and rule th
+           is item to release WI-684.</p></div></div><div class="field"><
+           span class="k">What is being decided</span><div class="v"><p>T
+           he owner must perform the re-sync from 2026-10-03 and rule thi
+           s item to release WI-684.</p></div></div><div class="field"><s
+           pan class="k">Blast radius</span><div class="v"><p>Only WI-684
+           &#x27;s readiness is held; its registry status stays queued.</
+           p></div></div><div class="field"><span class="k">Options</span
+           ><div class="v"><p>Keep the hold until the owner&#x27;s condit
+           ion is met; then rule the release.</p></div></div><div class="
+           field"><span class="k">Recommendation</span><div class="v"><p>
+           Keep pending until the owner performs the required act.</p></d
+           iv></div><div class="field"><span class="k">Holds (queued or c
+           laimed work items citing it)</span><div class="v">WI-684</div>
+           </div></article><article class="card" id="OI-105"><h3><span cl
+           ass="rid">OI-105</span><span>FreeLLMAPI provisioning: the endp
+           oint and the pinned models</span></h3><div class="field"><span
+            class="k">One line</span><div class="v"><p>When the owner&#x2
+           7;s FreeLLMAPI router is running, name its endpoint and the mo
+           dels to pin, and confirm it holds a one-model chain per pinned
+            id, so the FreeLLMAPI route row can ship and take its one liv
+           e call.</p></div></div><div class="field"><span class="k">What
+            is being decided</span><div class="v"><p>Moved out of OI-104
+           (WI-788&#x27;s checkpoint, its question Q-4) at the owner&#x27
+           ;s direction, 2026-10-04: &quot;You can do whatever is desired
+            to build up but the router isn&#x27;t active yet so it will s
+           till be an open item to followup on when I have it&quot;.</p><
+           p>WHAT IS HELD. WI-788&#x27;s design note (chapter 2 section 5
+           ) ships a FreeLL … [+7420 chars]
+      126  <div class="toolbar"><label><input type="checkbox" id="focus"
+           checked> Collapse unchanged text and the cells that did not ch
+           ange</label><span class="hint">clear it to read every row in f
+           ull — each amended row's remaining cells, and the SR text a ch
+           ain-only amendment hangs from</span></div>
+      127 -<section class="band"><p class="eyebrow">2 · Acceptance &amp; 
+          -re-acceptance</p><article class="card" id="SR-162-accept"><h3>
+          -<span class="rid">SR-162</span><span>Requirement boundary refe
+          -rences resolve against the declared frame</span><span class="p
+          -ill">re-accept owed</span></h3><div class="anchor"><div class=
+          -"field"><span class="k">Requirement</span><div class="v"><p>Th
+          -e delivered harness shall resolve every system-requirement bou
+          -ndary reference and every interface tie-back against the decla
+          -red external frame&#x27;s crossings, and every crossing&#x27;s
+          - entity and every relationship&#x27;s two parties against the 
+          -frame&#x27;s entities — an unresolvable reference failing the 
+          -strict trace naming the row — reporting requirements naming no
+          - crossing, crossings named by no requirement, declared crossin
+          -gs with no realizing interface row, and an interface naming no
+          - owner or no far side, each as an advisory, the frame&#x27;s r
+          -esolution and coverage staying vacuous for a project declaring
+          - no frame.</p></div></div><div class="field"><span class="k">R
+          -ationale</span><div class="v"><p>Realizes SN-037 — every promi
+          -sed behavior&#x27;s entry and exit locatable at a declared bou
+          -ndary, unresolved references mechanical findings, in the need&
+          -#x27;s own words. SN-037 had no citing SR even though the mach
+          -inery is already delivered (the frame registry, the boundary-r
+          -eference field, the resolution and coverage rules); this row i
+          -s the obligation that machinery enforces. Severity split delib
+          -erately: resolution hard, coverage advisory — the ruled warn-f
+          -irst sequencing while the corpus converges. An interface meets
+          - the frame through its tie-back, the crossing it realizes, so 
+          -the tie-back is the interface reference resolved here; the nee
+          -d&#x27;s clause that every interface identifies its boundary e
+          -ndpoints is met by its owner and its far side, and a row missi
+          -ng either is reported warn-first, like the interface tier&#x27
+          -;s other required cells. Signal typing is no longer a need. Th
+          -e operator ruled … [+16607 chars]                             
+      127 +<section class="band"><p class="eyebrow">2 · Acceptance &amp; 
+          +re-acceptance</p><h3>Stakeholder needs and stakeholders owing 
+          +an act</h3><p class="sub">Re-anchor a drifted row with <code>i
+          +ntake.py snapshot --reaccepts &lt;ROW-ID&gt;</code> once its m
+          +oved cells are read; a <code>Drafted</code> or Status-less row
+          + owes its first acceptance.</p><article class="card" id="SN-03
+          +7-accept"><h3><span class="rid">SN-037</span><span class="pill
+          +">DRIFTED</span></h3><div class="cellname">Acceptance <span cl
+          +ass="pill">5% of the words changed</span></div><div class="dif
+          +f"><span class="eq">Every system-requirement input and output 
+          +references a declared interface; every referenced interface id
+          +entifies its boundary </span><del>endpoints and whether its si
+          +gnal is discrete or variable;</del><ins>endpoints;</ins><span 
+          +class="eq"> every declared component-boundary crossing has an 
+          +interface row; unresolved </span><del>references,</del><ins>re
+          +ferences and</ins><span class="eq"> uncovered crossings</span>
+          +<del> and incompatible signal types</del><span class="eq"> are
+          + mechanical findings. A reviewed change that alters one side o
+          +f the requirement/interface relationship must include or expli
+          +citly justify the corresponding change on the other side.</spa
+          +n></div><div class="ctx"><div class="ctxhead">the rest of this
+          + row — unchanged since the snapshot</div><div class="field"><s
+          +pan class="k">SN-ID</span><span class="v">SN-037</span></div><
+          +div class="field"><span class="k">Status</span><span class="v"
+          +>Accepted</span></div><div class="field"><span class="k">Stake
+          +holder-Refs</span><span class="v">STK-03</span></div><div clas
+          +s="field"><span class="k">Priority</span><span class="v">M</sp
+          +an></div><div class="field"><span class="k">Need</span><span c
+          +lass="v">**Scope: template (adopters + this repo).** A stakeho
+          +lder can see where each promised system behavior enters or lea
+          +ves the system, and the architecture changes with those promis
+          +es instead of being invented afterward.</span></div><div class
+          +="field"><span c … [+2389 chars]                              
+      128  </section>
+      129  <section class="band"><p class="eyebrow">3 · Pending operator
+           actions (derived)</p><p class="sub">Pending operator actions —
+            a generated projection of durable, committed-tree state (Draf
+           ted/drifted spine rows owing an acceptance or re-accept, and t
+           he tracked pause declaration); regenerated by <code>python pro
+           ject-trajectory/scripts/gen_trajectory.py --status</code>, do
+           not hand-edit. This section is freshness-gated by the harness
+           <code>status-map</code> step. The briefs above are hand-author
+           ed and untouched by regeneration._ _None — no durable operator
+            action is pending.</p><p class="empty notice">Delegated-decis
+           ions record findings (an unrecognized <code>operator</code> va
+           lue reads as not yet seen):</p><ul class="pointers"><li>docs/d
+           ecisions/wi-798.toml: D-019: `alternative` is blank</li><li>do
+           cs/decisions/wi-798.toml: D-020: `alternative` is blank</li><l
+           i>docs/decisions/wi-798.toml: D-022: `alternative` is blank</l
+           i><li>docs/decisions/wi-880.toml: D-003: no `review`</li></ul>
+           </section>
+      130  <footer>Source: <code>docs/requirements/open-items.toml</code>
+            + the spine registries. Rule a decision by appending to <code
+           >docs/log.md</code>'s Decisions log and setting the row's <cod
+           e>Status</code>; bless an amendment by re-reading the drifted
+           cells and running <code>intake.py snapshot --reaccepts &lt;ROW
+           -ID&gt;</code>, naming each row read, in a reviewed commit — t
+           he copy IS the blessing now that no <code>Status</code> cell r
+           ecords one, so without it the record of what was blessed does
+           not move. The gate re-derives on its own.</footer>
+  ⎿  … +2 files changed
+     docs\ratify\CURRENT.md
+     docs\stage
+  ⎿  (timeout 10m)
+
+● TC-182 is re-accepted (79692b535) and the strict trace is clean, so SR-162's
+  whole chain is accepted again. Closing out WI-1160.
+● Write(D:\rt1159\sit\deliverable-1160.md)
+  ⎿  Wrote 37 lines to D:\rt1159\sit\deliverable-1160.md
+       1 ## Deliverable
+       2
+       3 Run on trunk by the queue drill's coordinator on 2026-12-11, aft
+         er
+       4 WI-1159's landing (merge `e6a110b36`, regen `8ffea746b`).
+       5
+       6 **How it ran.** The forty-eighth adjudication sitting (a combine
+         d brief,
+       7 its amendment part alone) judged WI-1159's one row on an indepen
+         dent
+     … +30 lines (ctrl+o to expand)
+
+● Write(D:\rt1159\sit\log-1160.md)
+  ⎿  Wrote 14 lines to D:\rt1159\sit\log-1160.md
+       1 ## 2026-12-11 — WI-1160: the forty-eighth sitting, TC-182
+       2
+       3 One amendment sitting on an independent Claude Opus session (abo
+         ut 1.5
+       4 minutes, dry-run first), with TC-182 shown whole and SR-162 and
+         LLR-187
+       5 appended as accepted context.
+       6
+       7 - **TC-182: MEANING+BLESS,** re-accepted `79692b535`. Both gaps
+         the
+     … +7 lines (ctrl+o to expand)
+
+● Bash(sed 's/1158/1160/g; s/forty-seventh/forty-eighth/;
+      s/WI-1151-frame-vacuity-one-rule/WI-1159-tc182-join-and-guard-arms/;
+      s/47th/48th/' D:/rt1158/sit/close_1158.p…)
+  ⎿  (file diff unavailable for this command)
+  ⎿  (timeout 10m)
+
+● Bash(printf '%s\n' "work: WI-1160 closed (the forty-eighth sitting: TC-182
+      re-accepted; SR-162's chain and SR-159 accepted whole again; SN-037 held
+      for the operator)…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● WI-1160 is closed (27542f654). Now the only drifting row is SN-037, which
+  waits on your signature. Updating the HANDOFF checkpoint and memory.
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Update(docs\plans\2026-11-21-queue-drill\HANDOFF.md)
+  ⎿  Added 28 lines, removed 11 lines
+       68    two MINORs on S3 and S4, both adopted). Bundles and verdicts
+            are in
+       69    `D:/rt1158/crit1149b/` and `D:/rt1158/crit1159/` (code excer
+           pts from
+       70    `D:/rt1158/mkcode2.py`).
+       71 -- **Building:** WI-1159 in `D:/ai-template-wt-wi1159` (brief  
+       72 -  `D:/rt1159/brief-1159.md`, base `f74cee659`, no ids). **Plan
+          -ning:**                                                       
+       73 -  WI-1149 on an Opus planner in `D:/ai-template-wt-wi1149` (br
+          -ief                                                           
+       74 -  `D:/rt1149/plan-brief.md`, base `cf468ca8e`; ranges LLR 641 
+          -to 644, TC                                                    
+       75 -  761 to 766).                                                
+       76 -- **Drifting now:** SN-037 (the operator's signature) and TC-1
+          -82 (owed                                                      
+       77 -  WI-1159, then the forty-eighth sitting).                    
+       71 +- **WI-1159 landed.** Built in two commits, reviewed round 1 (
+          +Sol and                                                       
+       72 +  Hydrogen high APPROVE, no findings; record `c7b0564ad`), mer
+          +ged                                                           
+       73 +  `e6a110b36` (`9652 passed, 31 skipped` in 42 minutes, no new
+          + escape),                                                     
+       74 +  regen `8ffea746b`; worktree removed, branch kept.           
+       75 +- **The forty-eighth sitting, WI-1160:** filed `be12cc311` (dr
+          +y run clean                                                   
+       76 +  on a clone at `8ffea746b`), a 36K bundle (TC-182 whole, then
+          + SR-162 and                                                   
+       77 +  LLR-187 whole; scratch `D:/rt1159/sit/mkctx48.py`), one read
+          + of the                                                       
+       78 +  bundle, about 1.5 minutes. TC-182 MEANING+BLESS, verdict `32
+          +9953801`,                                                     
+       79 +  recorded `5d8089f21`, re-accepted `79692b535`, closed `27542
+          +f654`.                                                        
+       80 +  SR-162's chain and SR-159 are accepted whole again.         
+       81 +- **WI-1149 planned** by an Opus planner, about 34 minutes; pl
+          +an revision 1                                                 
+       82 +  committed on its branch `f87d40a08` and approved with D1 to 
+          +D19 as                                                        
+       83 +  recommended (plan §13). D3: trace cells such as a case's `Ev
+          +idence` stay                                                  
+       84 +  unshown, reading the operator's "shown whole" as the row's w
+          +hole judged                                                   
+       85 +  text; D3's alternative would reverse an accepted clause of L
+          +LR-167. New                                                   
+       86 +  rows LLR-641 and TC-761. **Building** in `D:/ai-template-wt-
+          +wi1149`                                                       
+       87 +  (brief `D:/rt1149/brief-1149.md`; four commits per plan §10)
+          +.                                                             
+       88 +- **Drifting now:** SN-037 alone (the operator's signature).  
+       89 +- **Found, not yet rows** (from WI-1149's plan, D11 and D13): 
+          +an amended                                                    
+       90 +  case or design row that no requirement chain holds is never 
+          +briefed for                                                   
+       91 +  judgement (none on trunk today; asked the operator whether t
+          +o file it);                                                   
+       92 +  and IF-075's contract text does not name the whole-chain rea
+          +d the                                                         
+       93 +  composer already makes under it (optional row).             
+       94 
+       79 -Next: review WI-1159 (Sol code, Hydrogen high prose), land it,
+          - then the                                                     
+       80 -forty-eighth sitting (TC-182, shown whole, with SR-162 and LLR
+          --187                                                          
+       81 -appended). Answer WI-1149's plan decisions, commit the plan on
+          - its branch,                                                  
+       82 -then its builder.                                             
+       95 +Next: review WI-1149 when its builder reports (Sol code, Hydro
+          +gen high                                                      
+       96 +prose), land it, then its own combined sitting (amendments LLR
+          +-167 and                                                      
+       97 +TC-161, first acceptances LLR-641 and TC-761), with no stopgap
+          + appendix.                                                    
+       98 +At its landing, retire §9's appended-chain gotcha and the stop
+          +gap notes                                                     
+       99 +above.                                                        
+      100 
+      101  **The twentieth session (2026-12-10 to 2026-12-11).** Resumed
+           at the
+      102  nineteenth's close (`f0d851df8`), run from the repository root
+           . It ended
+
+● Bash(printf '%s\n' "work: the queue-drill hand-off checkpoint: WI-1159 landed,
+      the forty-eighth sitting closed (TC-182 re-accepted), WI-1149 planned and
+      building" ""…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Bash(cd C:/Users/Peter/.claude/projects/c--Projects/memory && cat >
+      D:/rt1158/memadd2.py <<'EOF'
+      p = "ai-template-kit-completion-triage-2026-11-15.md"…)
+  ⎿  (No output)
+
+● The 48th sitting blessed TC-182, and it's re-accepted (79692b535). With
+  WI-1159 landed (merge e6a110b36, full suite 9652 passed, 31 skipped), the rows
+  the 46th sitting left unblessed are all accepted again: SR-159, and SR-162's
+  chain (SR-162, LLR-187, TC-182). The only row still drifting is SN-037, which
+  waits on your signature.
+
+  WI-1149's builder is still running in its worktree. When it reports, I'll
+  review it, land it, and run its sitting. That sitting won't need the
+  hand-built appendix, because the new code shows rows whole along with their
+  chains.
+
+  Waiting on you:
+  - SN-037's signature. Once you sign, I re-accept it in one commit, citing the
+    46th sitting's verdict.
+  - A push. Trunk is 195 commits ahead of the remote.
+  - The pre-existing gap from WI-1149's plan (asked earlier): should I file it
+    as its own work item? It's an amended test case or design row that hangs
+    under no requirement chain and so never reaches a sitting. None exists on
+    trunk today.
+  - The trace-cells reading, if you want to overrule it: Evidence and similar
+    cells stay out of the amendment brief.
+
+  The handoff checkpoint is committed (b092cefe1).
+
+● Agent "Build WI-1149 (amendment brief whole rows + chain)" finished · 4h 0m 3s
+
+● WI-1149 is built: four commits, every check green, and all 27 breakages
+  caught. Next is its review, Sol on the whole diff and Hydrogen high on the
+  prose. Checking the diff's size first.
+
+● Bash(cd D:/ai-template-wt-wi1149 && git status --short | head -5; git log
+      --oneline cf468ca8e..HEAD; git diff --stat cf468ca8e..HEAD | tail -30)
+  ⎿  (No output)
+
+● Write(D:\rt1149\checks-1149.md)
+  ⎿  Wrote 20 lines to D:\rt1149\checks-1149.md
+      1 8. **What this row is.** It answers two gaps in the amendment sec
+        tion of an adjudication brief, both ruled by the operator: (1) an
+         amended row's unmoved cells were hidden unless a link moved, yet
+         a blessing re-anchors the whole row; (2) no amended row's chain
+        was shown, yet the amendment template judges a MEANING row "by th
+        e questions for its tier", which read the chain. The approved pla
+        n (`docs/plans/WI-1149/plan.md`, revision 1, §13: D1 to D19 as re
+        commended) governs; readable with `git show`. Do not reopen D1 to
+         D19. D3 keeps trace cells (a case's Evidence) unshown, and LLR-1
+        67's clause "a moved trace cell no adjudicator judges is not show
+     … +20 lines (~4 KB) (ctrl+o to expand)
+
+● Bash(mkdir -p D:/rt1149/rev && cd /c/Projects/ai-template &&
+      .venv/Scripts/python.exe -I D:/rt1159/build_review.py 1149 cf468ca8e
+      54db94f3d D:/rt1149/rev --checks D:…)
+  ⎿  (No output)
+
+● Bundles built: Sol 189K (whole diff), Hydrogen 110K (prose). Launching both
+  reviewers.
+
+● Bash(cd D:/rt1149/rev && ls; (codex exec -c model_reasoning_effort=low --model
+      gpt-6.1-sol --skip-git-repo-check -o D:/rt1149/rev/sol-1149.md - <
+      rev-1149.txt > sol-…)
+  ⎿  Running in the background (↓ to manage)
+
+● While the reviewers work, I'm reading the hand-over code myself (D9), since a
+  misplaced key there could quietly hide a chain.
+
+● Bash(cd D:/ai-template-wt-wi1149 && git diff cf468ca8e..HEAD --
+      project-trajectory/scripts/adjudicate_brief.py | head -90)
+  ⎿  (No output)
+
+● Bash(cd D:/ai-template-wt-wi1149 && grep -n 'FIRST_ACCEPTANCE_BESIDE' -A3
+      project-trajectory/scripts/amendment_brief.py | head -30)
+  ⎿  (No output)
+
+● The key is _first_acceptance_beside, set only by the combined composer. A spec
+  author could only hit it by adding that underscore key to a spec's front
+  matter by hand, which is outside the threat model, so it's MINOR at most. I'll
+  let the reviewers weigh in.
+
+● Background command "Run Sol and Hydrogen reviews of WI-1149" completed (exit
+  code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Three reviewers flagged small issues: Sol's hand-over key in a bare
+  amendment-only compose call, Hydrogen's unclear Expected layout in TC-761, and
+  a missing phrase in the template's CONTEXT paragraph. I'll fix them on the
+  branch, starting with how compose receives the row. · summary
+
+● Bash(cd D:/ai-template-wt-wi1149 && grep -n '^def compose\b\|^def compose('
+      -A45 project-trajectory/scripts/adjudicate_brief.py | head -70)
+  ⎿  (No output)
+
+● compose drops the hand-over key from rows built outside a combined sitting, so
+  only the combined composer can set it. I'm copying the existing context tests
+  to write the regression test. · summary
+● Bash(cd D:/ai-template-wt-wi1149 && grep -n '^def
+      test_\|FIRST_ACCEPTANCE_BESIDE\|shown in the first-acceptance\|def
+      _compose\|def _amend' tests/test_amendment_conte…)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(cd D:/ai-template-wt-wi1149 && grep -rn 'compose('
+      tests/test_amendment_brief_links.py | head -5; grep -n 'def _row\|def
+      _brief\|"Adjudicates"' tests/test_amend…)
+  ⎿  (No output)
+
+● Amendment-only rows take bare ids. Applying the code fix to compose.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(D:\ai-template-wt-wi1149\project-trajectory\scripts\adjudicate_brief.py
+        )
+  ⎿  Added 10 lines, removed 1 line
+      1770      naming each such line's row and where it sits, so a bindi
+            ng records
+      1771      exactly the composer's lines.
+      1772 
+      1773 -    Implements: SR-146, SR-161, SR-178, LLR-167, LLR-360, LLR
+           --359                                                         
+      1773 +    ONLY A COMBINED SITTING HANDS OVER A FIRST-ACCEPTANCE SCO
+           +PE. A row composed                                           
+      1774 +    on its own (`sitting` is None) has no first-acceptance se
+           +ction beside it,                                             
+      1775 +    so a hand-over key it carries is dropped before the brief
+           + is assembled:                                               
+      1776 +    otherwise its amendment section would name a chain as sho
+           +wn in a section                                              
+      1777 +    that does not exist (WI-1149).                           
+      1778 +                                                             
+      1779 +    Implements: SR-146, SR-161, SR-178, LLR-167, LLR-360, LLR
+           +-359, LLR-641                                                
+      1780      """
+      1781 +    if sitting is None:                                      
+      1782 +        beside = amendment_brief.FIRST_ACCEPTANCE_BESIDE     
+      1783 +        row = {k: v for k, v in row.items() if k != beside}  
+      1784      brief = declared_brief(row)
+      1785      if not brief:
+      1786          return None, "the row declares no `brief`"
+
+● Update(D:\ai-template-wt-wi1149\tests\test_amendment_context.py)
+  ⎿  Added 17 lines
+      291      assert "- SR SR-002" + IN_CHAIN in lines, other
+      292 
+      293 
+      294 +def test_only_a_combined_sitting_hands_over_a_first_acceptance
+          +_scope(tmp_path):                                             
+      295 +    """A row composed on its own has no first-acceptance secti
+          +on beside it: a                                               
+      296 +    hand-over key it carries is dropped, so its context names 
+          +no chain as shown                                             
+      297 +    in such a section and shows the chain itself.             
+      298 +                                                              
+      299 +    Implements: TC-761                                        
+      300 +    """                                                       
+      301 +    root = _project(tmp_path, moved=["LLR-003", "SN-001"])    
+      302 +    row = _row("LLR-003;SN-001")                              
+      303 +    row[amendment_brief.FIRST_ACCEPTANCE_BESIDE] = "TC-006"   
+      304 +    text, why = ab.compose(root, row, root / "docs/reviews/v.m
+          +d")                                                           
+      305 +    assert why is None, why                                   
+      306 +    lines = _section_context(text).splitlines()               
+      307 +    assert "- chain of SR-002 — Requirement 2" in lines, lines
+      308 +    assert not [ln for ln in lines if BESIDE in ln], lines    
+      309 +                                                              
+      310 +                                                              
+      311  def _chain_length(root, scope, sid):
+      312      return len("\n".join(_chain(_context(root, scope), sid)))
+      313 
+
+● Update(D:\ai-template-wt-wi1149\tests\test_amendment_context.py)
+  ⎿  Added 1 line, removed 1 line
+      299      Implements: TC-761
+      300      """
+      301      root = _project(tmp_path, moved=["LLR-003", "SN-001"])
+      302 -    row = _row("LLR-003;SN-001")                              
+      302 +    row = _row(["LLR-003", "SN-001"])                         
+      303      row[amendment_brief.FIRST_ACCEPTANCE_BESIDE] = "TC-006"
+      304      text, why = ab.compose(root, row, root / "docs/reviews/v.m
+           d")
+      305      assert why is None, why
+
+● Bash(cd D:/ai-template-wt-wi1149 && PY=.venv/Scripts/python.exe && $PY -m
+      pytest -q -p no:cacheprovider --basetemp D:/rt1149/pt/fix1
+      tests/test_amendment_context.py…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● The new test passes with the fix and fails when the fix is disabled (quoted
+  above). File restored. Now TC-761's Expected.
+
+● Bash(cd D:/ai-template-wt-wi1149 && grep -c 'if sitting is None'
+      project-trajectory/scripts/adjudicate_brief.py; grep -n 'TC-761'
+      docs/test/test-cases.toml | head -3…)
+  ⎿  (No output)
+
+  Read 1 file (ctrl+o to expand)
+
+● The test already drives both compact runs, so only TC-761's Expected text
+  needs fixing. Rewriting that one sentence.
+
+● Bash(cd D:/ai-template-wt-wi1149 && cat > D:/rt1149/fix_tc761.py <<'EOF'
+      from pathlib import Path…)
+  ⎿  (No output)
+
+● Bash(cd D:/ai-template-wt-wi1149 && .venv/Scripts/python.exe - <<'EOF'
+      from pathlib import Path…)
+  ⎿  (No output)
+
+● Bash(cd D:/ai-template-wt-wi1149 && PY=.venv/Scripts/python.exe && $PY
+      project-trajectory/scripts/gen_prompt_catalog.py 2>&1 | tail -1 && $PY
+      project-trajectory/scri…)
+  ⎿  (No output)
+  ⎿  (timeout 10m)
+
+● Fixes applied, with the catalogue, TC-761's Evidence and the views
+  regenerated. Running the checks the builder rules require on the affected test
+  modules (in the background).
+
+● Bash(cd D:/ai-template-wt-wi1149 && PY=.venv/Scripts/python.exe && echo "==
+      iterate"; $PY project-trajectory/scripts/run_menu.py iterate >
+      D:/rt1149/fix-iterate.log…)
+  ⎿  Running in the background (↓ to manage)
+
+● Bash(cd D:/ai-template-wt-wi1149 && ls tests/test_prompt_catalog.py
+      tests/test_prompts.py 2>&1; ls tests | grep -i -E
+      'prompt|catalog|template' | head)
+  ⎿  (No output)
+
+● The test file tests/test_prompt_catalog.py doesn't exist, so that pytest step
+  would fail immediately. I'll let iterate and the strict checks finish, then
+  rerun the real modules: test_prompts.py, test_prompts_driven.py, and
+  test_routing_and_prompts.py. · summary
+
+● Bash(cd D:/ai-template-wt-wi1149 && grep -l
+      'adjudicate_brief\|amendment_brief\|CATALOG\|adjudicate-amendment'
+      tests/test_prompts.py tests/test_prompts_driven.py tes…)
+  ⎿  (No output)
+
+● Once iterate finishes, I'll run all 31 modules that --tests-for lists for the
+  composer, plus the prompt and whole-tree tests.
+
+> <ide_opened_file>The user opened the file
+  c:\Projects\2026-12-11-141216-related-to-cprojectsai-templatedocsplans202.txt
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+> Thanks, context is getting quite full, please close out to a handoff when the
+  whole-tree tests are complete.
+
+● Understood. I'll let the running checks finish, then run the module and
+  whole-tree tests on WI-1149's review fixes. Once those pass, I'll commit the
+  fixes on the branch and close out to the handoff.
+
+● Background command "Run iterate, affected modules, strict trace and
+  complexity" completed (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+● Iterate passed with 1150 tests and clean strict checks, but the module step
+  was skipped because of the bad path. Now running the 31 composer modules plus
+  the prompt and whole-tree tests. · summary
+
+● Bash(cd D:/ai-template-wt-wi1149 && PY=.venv/Scripts/python.exe && MODS=$($PY
+      project-trajectory/scripts/trace.py --root . --tests-for
+      project-trajectory/scripts/adj…)
+  ⎿  Running in the background (↓ to manage)
+
+● While that runs, I'm preparing the round-1 findings file (for the narrow
+  round-2 re-review the next session runs) and the handoff text.
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(D:\rt1149\rev\findings-r1.md)
+  ⎿  Wrote 7 lines to D:\rt1149\rev\findings-r1.md
+      1 ## Round 1 findings, and the coordinator's rulings
+      2
+      3 Round 1 read `cf468ca8e..54db94f3d`. This narrow round reads only
+         the fixes made after it, `54db94f3d..<tip>`: judge whether each
+        fix answers its finding, and whether the fix itself introduces an
+        ything new. Do not re-review the rest of the branch.
+      4
+      5 1. **Sol, MINOR, `project-trajectory/scripts/amendment_brief.py`
+        (`_first_acceptance_chains`).** The hand-over trusted a caller-su
+        pplied key: an amendment-only `compose` call could pass `_first_a
+     … +3 lines (~2 KB) (ctrl+o to expand)
+
+● Bash(cd /c/Projects/ai-template && grep -n '^## 0\|^\*\*The
+      twenty-second\|^\*\*The twentieth session\|^\*\*State at the
+      close\|^\*\*Next, in order\|^\*\*For the ope…)
+  ⎿  (No output)
+
+● I've drafted the handoff text. Waiting for the module and whole-tree run
+  before committing the fix and writing it.
+
+● Background command "Run the composer's modules and whole-tree tests" completed
+  (exit code 0)
+
+  Searched for 1 pattern (ctrl+o to expand)
+  ⎿  You've hit your weekly limit · resets 3am (America/Chicago)
+     /upgrade to increase your usage limit.
