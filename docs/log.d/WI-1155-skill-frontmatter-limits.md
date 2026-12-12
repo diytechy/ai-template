@@ -166,3 +166,15 @@ coordinator's brief; `planmode = "single"`, the
 - Deferred open items: none — the spec settled every call the build needed,
   and the one rows-owed item (LLR-281) is a sitting's re-acceptance, not an
   operator decision.
+
+Review round 2 (Opus, cloud, narrow): APPROVE. Its MINOR, fixed: the
+indicator check read only a plain value's first line part, so a value that
+starts on the line below its key and opens with an indicator was accepted;
+it now reads the first non-empty part, with three new cases (red without the
+fix: 9 failed, 131 passed; with it: 140 passed). Its NIT, fixed: the RESYNC
+entry's list of refused openings now names `]` and `}`. Recorded as known
+limits, not fixed (they predate this round): a backtick fence whose info
+string holds backticks opens a fence; a folded block's blank line before a
+more-indented line loses one break; a plain value with a comment then a
+continuation line is accepted. A cross-family review is still owed before this
+merges to refactor_again.

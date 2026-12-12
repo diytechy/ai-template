@@ -14550,7 +14550,7 @@ comparison:
   indented mapping or sequence, a block scalar with a line indented less than
   its content, or a plain (unquoted) value a YAML loader refuses: one holding
   a colon before a space or its line's end, or opening with `- `, `? `, `,`,
-  `%`, `@` or a backtick;
+  `]`, `}`, `%`, `@` or a backtick, on the key's line or the line below it;
 - a relative Markdown link naming no file from the skill's folder (its
   `#fragment` stripped; absolute paths, `scheme:` addresses and bare `#anchor`s
   are not checked, nor links in code).

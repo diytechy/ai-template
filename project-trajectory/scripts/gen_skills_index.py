@@ -222,8 +222,9 @@ def _fold(parts):
 
 def _plain_form(parts):
     """The form a YAML loader refuses in a plain scalar's lines, or None."""
-    if RESERVED_RE.match(parts[0]):
-        return "a plain scalar opening with the indicator '{}'".format(parts[0][0])
+    head = next((part for part in parts if part), "")
+    if RESERVED_RE.match(head):
+        return "a plain scalar opening with the indicator '{}'".format(head[0])
     if any(PLAIN_COLON_RE.search(part) for part in parts):
         return "a plain scalar with a colon before a space or its line's end"
     return None
