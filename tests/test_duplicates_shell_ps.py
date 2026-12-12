@@ -9,6 +9,7 @@ real `pwsh`, which skips with "pwsh not installed" where it is absent. The
 real-`pwsh` cases are owed to a machine with `pwsh`.
 """
 
+import os
 import shutil
 import sys
 import tempfile
@@ -528,6 +529,47 @@ def test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored(
     ps_reader.cache_path(tmp_path / "tree").write_text("{not json", encoding="utf-8")
     ps_units(tmp_path, {"a.ps1": NESTED})
     assert runs(log) == 3
+
+
+@pytest.mark.skipif(not hasattr(os, "getuid"), reason="no user ids here")
+def test_a_cache_file_another_user_owns_is_ignored(stub, monkeypatch, tmp_path):
+    """The cache sits in the shared temporary folder, so a file there that
+    another user owns could have been planted: it is read as no cache.
+
+    Implements: TC-796
+    """
+    log = tmp_path / "runs.log"
+    monkeypatch.setenv("FAKE_PWSH_LOG", str(log))
+    ps_units(tmp_path, {"a.ps1": NESTED})
+    assert ps_reader.load_cache(tmp_path / "tree") != {}
+    owner = ps_reader.cache_path(tmp_path / "tree").stat().st_uid
+    monkeypatch.setattr(os, "getuid", lambda: owner + 1)
+    assert ps_reader.load_cache(tmp_path / "tree") == {}
+    ps_units(tmp_path, {"a.ps1": NESTED})
+    assert runs(log) == 2
+
+
+def test_a_cache_write_that_fails_leaves_the_previous_cache_whole(
+    stub, monkeypatch, tmp_path
+):
+    """The cache is written to a file beside it and moved into place, so a
+    write that fails, or a second run reading meanwhile, never meets half a
+    cache; the failed write leaves no file behind.
+
+    Implements: TC-796
+    """
+    tree = tmp_path / "tree"
+    ps_units(tmp_path, {"a.ps1": NESTED})
+    path = ps_reader.cache_path(tree)
+    before = path.read_bytes()
+
+    def refuse(*args):
+        raise OSError("refused")
+
+    monkeypatch.setattr(os, "replace", refuse)
+    ps_reader.save_cache(tree, {"other.ps1": {"stamp": [1, 2], "result": {}}})
+    assert path.read_bytes() == before
+    assert sorted(p.name for p in path.parent.iterdir()) == [path.name]
 
 
 def test_a_file_changed_during_the_pwsh_run_is_read_again(stub, monkeypatch, tmp_path):

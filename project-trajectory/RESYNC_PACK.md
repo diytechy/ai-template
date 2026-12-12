@@ -14837,6 +14837,60 @@ without it reads the same.
 **Project-owned files — edit:** `docs/process.toml` (optional: the `[spine]`
 table).
 
+### The complexity census measures PowerShell, and notes a PowerShell file it cannot read without failing [since 1a8763869]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** `scripts/check_complexity.py` reads a `.ps1` or `.psm1`
+file its include globs match as PowerShell. Each top-level function (inside
+no other function or class method) is a row keyed `path::name` with its
+cognitive complexity and SLOC, compared under the same threshold, baseline
+and modes as a Python row. A nested function is scored into its enclosing
+one; a file's top-level functions are its public symbols. The scores come
+from the duplicate finder's `pwsh` reader: `scripts/duplicates/ps_helper.ps1`
+now computes each function's score and SLOC, and each file's line count, in
+the pass that parses it, by SonarSource's rules (a `switch` once, whatever
+its case count; a labelled `break` or `continue` and a direct recursive call
+1 flat), and states them in its header. The census never decodes a
+PowerShell file itself, so a UTF-16 or ANSI file `pwsh` reads is measured.
+The finder and the census share one cache; the changed helper re-reads every
+file once. The cache is now written to a file beside it and moved into
+place, and a cache file another user owns is ignored.
+
+When PowerShell cannot be read (`pwsh` absent or failing, or a file failing
+to parse), every mode prints `check_complexity: NOTICE - <path>: PowerShell
+not read (<why>); its rows are not measured` on stderr, and nothing fails on
+it: a
+gating run leaves that file's stamped rows out of the comparison and compares
+the rest, and `--restamp` carries its stamped rows over unchanged. A tree with
+no PowerShell file sees no change and no notice. `census()` takes an optional
+third argument, a list that receives each file not read as `(path, why)`.
+
+The command's default include adds `.ps1` and `.psm1` under the kit's own
+`project-trajectory/scripts/` and `tests/`; `DEFAULT_INCLUDE` itself stays
+Python, so `flag_axis.py` is unchanged. A project that passes its own
+`--include` globs measures PowerShell only if one of them matches a `.ps1` or
+`.psm1` file.
+
+**Forced migrations: one dependency.** `check_complexity.py` now imports
+`scripts/duplicates/` (the PowerShell reader), so the census, and the
+readability report that imports it, need the duplicate finder's package
+present. It ships with every scaffold since WI-1152; a tree that dropped it
+must restore it.
+
+**What to do.** Overwrite the files below. To measure your PowerShell, add
+its globs to your census run's `--include` (the shipped profile declares no
+complexity step), then re-stamp (`--restamp`) where `pwsh` is installed, so
+the baseline gains the rows over your threshold, and review the diff. A run
+where `pwsh` is missing keeps those rows rather than dropping them.
+
+**Kit-owned files — overwrite:** `scripts/check_complexity.py`,
+`scripts/duplicates/ps_helper.ps1`, `scripts/duplicates/ps_reader.py`.
+
+**Project-owned files — edit:** your census run's `--include`
+(optional: PowerShell globs) and `docs/complexity-baseline` (a re-stamp, if
+you add them).
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

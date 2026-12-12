@@ -2384,13 +2384,15 @@ channel = "call"
 data = """
 request: a source root and include patterns, a parsed module,
 a baseline's location, or the rows over the threshold with the stamped
-rows; answer: every function's complexity score, one qualified name and
-node per census row, the stamped debt, the files under the root the
-patterns include, or the rows that grew and those that improved; with the
-baseline carrier's location and the threshold a baseline is stamped at"""
+rows; answer: every function's complexity score, a PowerShell file's
+top-level functions among them, with each PowerShell file not read and
+why, one qualified name and node per census row, the stamped debt, the
+files under the root the patterns include, or the rows that grew and
+those that improved; with the baseline carrier's location and the
+threshold a baseline is stamped at"""
 version = "v1"
 status = "Drafted"
-notes = """source - check_complexity consumes no other module's surface: its inputs are the source trees it scores and the baseline file it writes itself."""
+notes = """source - check_complexity consumes one surface of its own component: the duplicate finder's PowerShell reader, whose results carry each PowerShell function's metrics; its other inputs are the source trees it scores and the baseline file it writes itself. A caller that passes Python paths alone, as the readability report does, receives Python rows alone."""
 
 [interface.IF-189]
 rationale = """On a claimed branch the change under review is everything since the lane's integration base, and the loop already owns that answer; a second merge-base rule in the gatekeeper would be a second answer to the same question."""

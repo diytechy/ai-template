@@ -1,0 +1,18 @@
+# docs/decisions/maint-wi-1157.toml — delegated calls on maint/wi-1157.
+# Format: project-trajectory/decisions.template.toml.
+
+high_risk = []
+
+[decision.D-001]
+decided = "A PowerShell switch scores 1 plus its nesting, as an if or a loop does, not a flat 1. The effort doc's WI-1157 list put switch beside elseif and else as a flat +1, while the same section and the spec name SonarSource's rules, which put switch among the nesting increments, and the Python census charges a match statement 1 plus nesting (_h_match). The two readings agree on what the Done-when pins (a top-level switch of ten cases scores 1) and differ only for a switch inside another structure. LLR-646 states the rule; the effort doc's line is corrected to match."
+alternative = "A flat +1 for a nested switch, the effort doc's literal list, which would make a PowerShell switch cheaper than the Python census's match at the same depth."
+reversal_cost = "Low: one line of the helper (switch moves out of the nesting-increment list into a flat arm), LLR-646's sentence, the effort doc's line and the switch case of test_each_branching_construct_scores_one_plus_its_nesting; no PowerShell function in this repository's census is over the threshold either way."
+why_not_escalated = "The spec and the effort doc name Sonar's rules and parity with the Python census, and both of those settle it; the flat reading appeared in one list line only."
+review = ""
+
+[decision.D-002]
+decided = "The census's PowerShell surface is the Python census's: .ps1 and .psm1 files under project-trajectory/scripts/ and tests/ (POWERSHELL_INCLUDE). This repository's scripts/dev-setup.ps1 sits outside it, as scripts/*.py sits outside the Python surface (OI-68, ruled 2a). It was measured by hand at this build: its highest function scores 10, under the threshold, so including it would add no baseline row."
+alternative = "Add scripts/**/*.ps1 to the default include, measuring all six of this repository's PowerShell files while the Python census leaves that folder out."
+reversal_cost = "Low: one glob in POWERSHELL_INCLUDE and its assertion in test_this_repository_arms_the_census_in_enforce_mode_over_scripts_and_tests; no baseline row changes today."
+why_not_escalated = "The spec puts PowerShell 'in the same census', whose surface the operator ruled in OI-68; widening it for one language would be a new ruling."
+review = ""

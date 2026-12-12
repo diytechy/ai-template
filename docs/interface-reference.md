@@ -289,7 +289,7 @@ _check_assumption_gate.py — the assumption gate's four check steps._
 ### `scripts/check_complexity`
 _check_complexity.py — the stdlib cognitive-complexity + SLOC census._
 
-**IF-188** — request: a source root and include patterns, a parsed module, a baseline's location, or the rows over the threshold with the stamped rows; answer: every function's complexity score, one qualified name and node per census row, the stamped debt, the files under the root the patterns include, or the rows that grew and those that improved; with the baseline carrier's location and the threshold a baseline is stamped at
+**IF-188** — request: a source root and include patterns, a parsed module, a baseline's location, or the rows over the threshold with the stamped rows; answer: every function's complexity score, a PowerShell file's top-level functions among them, with each PowerShell file not read and why, one qualified name and node per census row, the stamped debt, the files under the root the patterns include, or the rows that grew and those that improved; with the baseline carrier's location and the threshold a baseline is stamped at
 
 ### `scripts/check_coverage`
 _Per-module coverage floors: stop the global floor hiding weak high-risk modules._

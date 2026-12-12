@@ -5509,13 +5509,13 @@ evidence = "tests/test_duplicates_shell_ps.py::test_a_failing_pwsh_run_reports_i
 [test.TC-796]
 verifies = ["SR-182", "LLR-676", "LLR-709"]
 level = "Integration"
-method = "The reader through the stand-in, which logs each run, over two files; then again over the same unchanged files with pwsh absent; then a file read, changed and read again; then the cache file overwritten with text that is not JSON and the file read again; then a file edited while the run reads it, and read again."
+method = "The reader through the stand-in, which logs each run, over two files; then again over the same unchanged files with pwsh absent; then a file read, changed and read again; then the cache file overwritten with text that is not JSON and the file read again; then a file edited while the run reads it, and read again; then, where the platform has user ids, the cache read as owned by another user and the file read again; then a cache write whose move into place fails."
 tier = "Smoke"
-expected = "The first read is one run for both files; the second is no run, no notice and the same units; the changed file is read in a second run and its new function is read; the corrupt cache is ignored and the file is read in a third run; the file edited during its run is read again in a second run."
+expected = "The first read is one run for both files; the second is no run, no notice and the same units; the changed file is read in a second run and its new function is read; the corrupt cache is ignored and the file is read in a third run; the file edited during its run is read again in a second run; the cache another user owns reads as empty and the file is read in a second run; the failed write leaves the previous cache byte for byte and no other file beside it."
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_duplicates_shell_ps.py::test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored; tests/test_duplicates_shell_ps.py::test_one_pwsh_run_per_run_and_a_fresh_cache_needs_none; tests/test_duplicates_shell_ps.py::test_a_file_changed_during_the_pwsh_run_is_read_again"
+evidence = "tests/test_duplicates_shell_ps.py::test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored; tests/test_duplicates_shell_ps.py::test_one_pwsh_run_per_run_and_a_fresh_cache_needs_none; tests/test_duplicates_shell_ps.py::test_a_file_changed_during_the_pwsh_run_is_read_again; tests/test_duplicates_shell_ps.py::test_a_cache_file_another_user_owns_is_ignored; tests/test_duplicates_shell_ps.py::test_a_cache_write_that_fails_leaves_the_previous_cache_whole"
 
 [test.TC-797]
 verifies = ["SR-182", "LLR-678"]
@@ -5549,6 +5549,39 @@ automated = "Yes"
 status = "Drafted"
 phase = 6
 evidence = "tests/test_duplicates_shell_ps.py::test_every_listed_extension_is_read_into_its_family_and_no_other"
+
+[test.TC-768]
+verifies = ["SR-183", "LLR-646"]
+level = "Unit"
+method = "Real pwsh scores small PowerShell functions through the census; the cases skip where pwsh is absent. A switch of ten cases and a default; each of if, foreach, for, while, do-while, do-until, a try with a catch, trap, the ternary and switch inside an if; an if holding a loop holding an if; a ternary in an if's condition; an if-elseif-elseif-else ladder, an else holding an if, and an elseif whose body holds an if; conditions joining and, or and exclusive or in runs, with a parenthesis, and with a negation and a comparison alone; a function holding a script block with an if, a nested function with an if, and a script block with no branch; a try with two catches and a finally; a function with comment-based help, comment lines, a blank line and a trailing comment; a function holding a here-string with a blank line; an if inside a switch clause, a switch default, a catch body and a trap body, and a ternary inside each arm of a ternary; a class whose method holds an if, beside a function; a function calling itself by its own name, by its name in other case, calling another command, and calling a method of that name; and two labelled loops holding an if holding a break or continue, with and without the label. Each rule is also broken by a one-line change to the helper, and the matching case fails."
+tier = "Smoke"
+expected = "The switch scores 1; each construct inside the if scores 3 in all; the three-level function scores 6; the condition's ternary adds 1 with no nesting; the ladder scores 4, and so do the else holding an if and the elseif holding an if; a run of one operator adds 1 and each change of operator or parenthesis another, a negation and a comparison adding nothing; the function with the script block and nested function scores 4 and is the file's one row; the try scores 2; the commented function's source lines are 5; the here-string's function counts 7 source lines of 8, its blank line left out; each structure holding an if or a ternary scores 3; the class method has no row, the function beside it the one row; the recursive calls score 2 and the other calls 1; the labelled jumps score 7 and the jumps with no label 6."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_complexity_ps.py; tests/test_check_complexity_ps.py::test_a_condition_is_not_nested; tests/test_check_complexity_ps.py::test_a_switch_of_ten_cases_scores_one; tests/test_check_complexity_ps.py::test_each_branching_construct_scores_one_plus_its_nesting; tests/test_check_complexity_ps.py::test_elseif_and_else_are_flat_and_their_bodies_nest; tests/test_check_complexity_ps.py::test_logical_operators_score_once_per_run; tests/test_check_complexity_ps.py::test_nesting_deepens_with_each_level; tests/test_check_complexity_ps.py::test_script_blocks_and_nested_functions_nest_into_their_function; tests/test_check_complexity_ps.py::test_sloc_counts_the_code_lines_alone; tests/test_check_complexity_ps.py::test_try_and_finally_are_free_and_each_catch_is_one; tests/test_check_complexity_ps.py::test_a_class_method_has_no_row; tests/test_check_complexity_ps.py::test_a_direct_recursive_call_scores_one; tests/test_check_complexity_ps.py::test_a_labelled_jump_scores_one_flat; tests/test_check_complexity_ps.py::test_each_structure_nests_what_its_body_holds; tests/test_check_complexity_ps.py::test_sloc_counts_every_line_a_string_spans_save_its_blank_ones"
+
+[test.TC-769]
+verifies = ["SR-183", "LLR-206", "LLR-647", "IF-188"]
+level = "Integration"
+method = "Through the pwsh stand-in and through real pwsh (skipping where it is absent): the census over a PowerShell file of two top-level functions, one holding a nested function, with the PowerShell paths; the command's report mode with its default paths over a tree holding that file and a Python module; a re-stamp, an enforce run, then an enforce run after an if is added to the stamped function. Through real pwsh alone, the census, the report and an enforce run over a file written as UTF-16 with a byte-order mark and CRLF line ends, and over the same file in the Windows ANSI code page with a non-ASCII character; the line count from the file's text in Python, in place of the helper's, is a one-line breakage that fails the UTF-16 case."
+tier = "Smoke"
+expected = "The census holds one row per top-level function with its path, name, score and source lines, no row for the nested function, and a module row counting two public symbols; the report lists the PowerShell rows beside the Python ones; the re-stamp writes the PowerShell row over the threshold, the first enforce run passes, and the second fails naming the function and its rise from 21 to 22. Each encoded file is read, with one row scoring 1 over 3 source lines and a module row of 3 lines, and the report and enforce runs exit 0."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_complexity_ps.py; tests/test_check_complexity_ps.py::test_a_restamp_then_enforce_passes_and_a_growth_fails; tests/test_check_complexity_ps.py::test_powershell_rows_join_the_census_with_sloc_and_public_symbols; tests/test_check_complexity_ps.py::test_the_command_reads_powershell_by_default; tests/test_check_complexity_ps.py::test_a_file_in_another_encoding_is_measured_from_pwsh_alone"
+
+[test.TC-770]
+verifies = ["SR-183", "LLR-647"]
+level = "Integration"
+method = "Over a tree holding a PowerShell file and a Python module, through the pwsh stand-in, the PowerShell file is made not read three ways (pwsh absent, a failing run, a file failing to parse), the reader's cache removed first; then the command runs in report mode, in warn and enforce mode against a baseline stamped with the PowerShell row and a reason, and as a re-stamp. A gating run also follows a Python function's growth with pwsh absent; an unstamped tree runs in enforce mode with pwsh absent; and a tree with no PowerShell file runs each mode with pwsh absent. A tree of two PowerShell files, both stamped, then has one grow and the other stop parsing, and runs in enforce mode and as a re-stamp. Each mode's handling is also broken by a one-line change, and the matching case fails."
+tier = "Smoke"
+expected = "Each run prints one notice on the error stream naming the PowerShell file and why it was not read. Report mode lists the Python rows, its standard output holding only rows and comment lines, and exits 0; warn and enforce mode pass with the baseline unchanged; the Python growth still fails enforce mode, the finding naming only the Python function; the re-stamp keeps the PowerShell row with its score, source lines and reason and says one row was carried over; the unstamped tree notes the file and reports bare; the tree with no PowerShell prints no word of PowerShell in any mode; in the two-file tree the enforce run notes only the unparsed file and fails naming only the grown function's rise from 3 to 6, and the re-stamp writes the grown row at 6, carries the unparsed file's row unchanged and says one row was re-stamped and one carried over."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_complexity_ps.py; tests/test_check_complexity_ps.py::test_a_restamp_carries_the_stamped_rows_of_unread_files; tests/test_check_complexity_ps.py::test_a_tree_without_powershell_sees_no_notice; tests/test_check_complexity_ps.py::test_an_unstamped_repo_notes_and_reports_bare; tests/test_check_complexity_ps.py::test_gating_leaves_the_unread_files_out_and_does_not_fail; tests/test_check_complexity_ps.py::test_gating_still_compares_every_row_it_measured; tests/test_check_complexity_ps.py::test_report_mode_notes_powershell_not_read; tests/test_check_complexity_ps.py::test_a_restamp_writes_the_read_file_and_carries_the_unread_one; tests/test_check_complexity_ps.py::test_gating_judges_the_read_file_beside_an_unread_one"
 
 [test.TC-821]
 verifies = ["SR-224", "LLR-701", "IF-254"]

@@ -650,7 +650,8 @@ def test_the_census_does_not_read_a_bytecode_cache_directory(repo):
 
 def test_the_checker_imports_the_standard_library_alone():
     """The census uses the standard library only, beside the kit's own
-    stdlib-only shared package.
+    stdlib-only shared package and the duplicate finder's package, whose
+    `pwsh` reader it reads PowerShell through (WI-1157).
 
     Implements: TC-202
     """
@@ -661,7 +662,8 @@ def test_the_checker_imports_the_standard_library_alone():
             tops |= {a.name.split(".")[0] for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
             tops.add(node.module.split(".")[0])
-    assert tops - {"kitlib"} <= set(sys.stdlib_module_names), sorted(tops)
+    kit = {"kitlib", "duplicates"}
+    assert tops - kit <= set(sys.stdlib_module_names), sorted(tops)
 
 
 def test_the_shipped_stack_profile_arms_no_complexity_step():
@@ -680,7 +682,7 @@ def test_the_shipped_stack_profile_arms_no_complexity_step():
 def test_this_repository_arms_the_census_in_enforce_mode_over_scripts_and_tests():
     """This repository's opt-in: a product-layer step from DevStg-Impl running
     the census in enforce mode over its default roots, the kit's scripts and
-    the tests.
+    the tests, Python and PowerShell (WI-1157).
 
     Implements: TC-202
     """
@@ -692,3 +694,9 @@ def test_this_repository_arms_the_census_in_enforce_mode_over_scripts_and_tests(
     assert cmd[cmd.index("--mode") + 1] == "enforce"
     assert "--include" not in cmd
     assert cc.DEFAULT_INCLUDE == ("project-trajectory/scripts/**/*.py", "tests/**/*.py")
+    assert cc.POWERSHELL_INCLUDE == (
+        "project-trajectory/scripts/**/*.ps1",
+        "project-trajectory/scripts/**/*.psm1",
+        "tests/**/*.ps1",
+        "tests/**/*.psm1",
+    )
