@@ -2,7 +2,7 @@
 id = "WI-1154"
 title = "A shipped import-contract checker (cycles, layers, light modules, forbidden imports, independent groups) that the kit's own topology ratchet reads"
 workstream = "process"
-sr_refs = ["SR-159", "SR-216"]
+sr_refs = ["SR-159", "SR-216", "SR-261"]
 needs = []
 specref = "docs/specs/modularity-port.md#wi-1154-module-level-import-contracts"
 buildtier = "medium"

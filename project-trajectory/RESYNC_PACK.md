@@ -14529,6 +14529,34 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### An import-contract checker ships, reporting cycles and the layers, light modules, forbidden imports and independent groups a project declares [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** A new script, `scripts/check_imports.py` (SR-261), reads
+the Python (`ast`) and JS/TS (tokens) import graph of `--root` and reports
+import cycles. Where `docs/import-contracts.toml` exists, it also checks the
+contracts that file declares: `layers`, `light` modules, `forbidden` imports
+and `independence` between groups, each silenced pair by pair by an `ignore`
+list. The declaration's closed schema is in the script's docstring. No file
+means cycles only. A file that does not parse, or names an unknown table, kind
+or key, or holds a wrong type, is refused with exit 2. A report exits 0;
+`--strict` exits 1 on any finding, or on any source file it could not read.
+No scaffolded step runs it, and no file is scaffolded for it: nothing changes
+in a repository that does not run it.
+
+**What to do.** Nothing beyond the copy. To use it, write
+`docs/import-contracts.toml` (a Python project whose modules import each other
+by package usually wants `roots = ["."]` or `["src"]` under `[python]`), run
+`python scripts/check_imports.py --root .` and read its report; to gate on it,
+add your own `[step:]` running it with `--strict`.
+
+**Kit-owned files — overwrite:** `scripts/check_imports.py` (new),
+`scripts/bootstrap.py` and `scripts/kitlib/bootstrap_manifest.py` (the
+inventory now ships it).
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

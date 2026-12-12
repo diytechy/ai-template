@@ -5450,3 +5450,69 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"
+
+[test.TC-856]
+verifies = ["SR-261", "LLR-719"]
+level = "Unit"
+method = "Run the checker over a tree holding a two-module cycle and a layer-breaking import with no declaration; over a tree whose declaration declares a contract of each kind; with each of a declaration that does not parse, an unknown table, an unknown kind, roots in the js table, an unknown entry key, a wrong type, a missing required key, a forbidden contract with neither target key, one independence group, an ignore entry that is not a pair, and an exclude that is no list; and with the contracts option naming a declaration whose exclude drops one module of the cycle, under the strict flag."
+tier = "Smoke"
+expected = "With no declaration the run says it checks cycles only, reports the cycle and no layer break, and exits 0. With the declaration each of the four contract kinds is reported. Each refused declaration exits 2, names its error on standard error and reports nothing. The excluded module leaves no finding and the strict run exits 0."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_a_malformed_or_unknown_declaration_is_refused_with_exit_2; tests/test_check_imports.py::test_a_valid_declaration_checks_every_declared_contract; tests/test_check_imports.py::test_exclude_drops_files_and_contracts_name_another_path; tests/test_check_imports.py::test_with_no_declaration_only_cycles_are_checked"
+
+[test.TC-857]
+verifies = ["SR-261", "LLR-723"]
+level = "Unit"
+method = "Run the checker over a tree with a cycle, without and with the strict flag; over a clean tree with the strict flag; over a tree holding in turn a Python file that does not parse, a Python file that is not UTF-8, a TypeScript file that is not UTF-8 and a tsconfig.json that is not JSON, without and with the strict flag; and with a root that does not exist."
+tier = "Smoke"
+expected = "The cycle exits 0, and 1 under the strict flag; the clean tree exits 0 under the strict flag; each unreadable file prints a not-read notice naming it and exits 0 without the strict flag and 1 with it; the missing root exits 2."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_a_file_not_read_is_a_notice_and_fails_strict; tests/test_check_imports.py::test_a_report_exits_0_and_strict_exits_1_on_a_finding; tests/test_check_imports.py::test_a_root_that_is_no_folder_is_exit_2; tests/test_check_imports.py::test_strict_exits_0_on_a_clean_tree"
+
+[test.TC-858]
+verifies = ["SR-261", "LLR-720"]
+level = "Unit"
+method = "Read the Python graph of: a package holding json.py whose module imports json, beside a non-package folder holding json.py and a script importing json; a script importing a module two packages deep, whose module imports its own package's sibling; a package module making relative imports at levels one and two and an absolute import found only in a declared root, then with no root declared; and a function-body import closing a cycle, checked with no declaration and then with function-body imports declared. Check a light module importing a package module whose package initializer imports numpy, under a light contract forbidding numpy."
+tier = "Smoke"
+expected = "The package module's json is external and the script's is its sibling. The deep import draws edges to both package initializers and the module, and the inner module to its named package and its sibling only. The relative and root imports resolve, and the root import is external without the root. The function edge is in the graph and closes a reported cycle only when declared. The light leak is reported with its chain through the package initializer."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_a_light_module_leaking_through_an_ancestor_init_is_found; tests/test_check_imports.py::test_an_ancestor_init_an_import_loads_is_an_edge; tests/test_check_imports.py::test_function_body_imports_count_only_when_declared; tests/test_check_imports.py::test_inside_a_package_import_json_is_the_stdlib; tests/test_check_imports.py::test_relative_imports_and_declared_roots_resolve"
+
+[test.TC-859]
+verifies = ["SR-261", "LLR-721"]
+level = "Unit"
+method = "Read the JS/TS graph of: a file holding import text inside a string, a line comment, a block comment, a template literal and its expression and a regular expression, a member call x.require, and one real import; a TypeScript file with type-only imports and exports, an all-type brace list, a dynamic import, a mixed brace list, a default binding named type, a side-effect import, a star re-export and a require; a tree whose tsconfig.json, carrying comments and trailing commas, sets baseUrl and a wildcard path; a tree whose jsconfig.json sets no baseUrl, a wildcard path and an exact key, beside a root file named react.js; and relative specifiers naming a .js twin, a folder index and a path above the root, beside a .d.ts file."
+tier = "Smoke"
+expected = "Only the real import is an edge in the first file. In the second only the mixed list, the type-named default, the side-effect import, the star re-export and the require are edges. Under baseUrl the wildcard path and a bare name resolve and react is external. Without baseUrl the wildcard path and the exact key resolve, a deeper specifier under the exact key is external, react stays external though react.js exists, and a scoped package is named by its scope and name. The twin and the index resolve, the path above the root is external, and the .d.ts file is not read."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_an_import_inside_a_string_comment_template_or_regex_is_no_edge; tests/test_check_imports.py::test_relative_specifiers_try_extensions_index_and_the_ts_twin; tests/test_check_imports.py::test_tsconfig_paths_resolve_with_baseurl; tests/test_check_imports.py::test_tsconfig_paths_resolve_without_baseurl_and_an_exact_key_matches_exactly; tests/test_check_imports.py::test_type_only_lists_and_dynamic_import_are_not_edges"
+
+[test.TC-860]
+verifies = ["SR-261", "LLR-722"]
+level = "Unit"
+method = "Over one Python tree declaring a root, two layers, a light rule, a forbidden rule with internal and external targets and two independent groups, check with no ignore pair, then with each of six ignore pairs in turn: the cycle's edge, one layer-breaking edge, a light module's direct library import, the external forbidden target, an internal forbidden target and one independence edge. Check a JS tree whose forbidden contract names an external package and whose ignore pair breaks a cycle."
+tier = "Smoke"
+expected = "Without an ignore pair the eleven findings are reported: one cycle with its path, three layer breaks, a direct and a transitive light leak with its chain, three forbidden imports and two independence breaks. Each ignore pair removes exactly its one finding and leaves the other ten. The JS tree reports the forbidden external import alone."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_a_js_contract_is_checked_with_its_own_table; tests/test_check_imports.py::test_an_ignore_pair_silences_exactly_that_pair; tests/test_check_imports.py::test_each_contract_kind_finds_its_violation"
+
+[test.TC-861]
+verifies = ["SR-261", "LLR-724"]
+level = "Unit"
+method = "Build the checker's Python graph over the kit's scripts folder, and the import-topology ratchet's graph."
+tier = "Smoke"
+expected = "The checker reads every file. The ratchet's graph equals the checker's, renamed to dotted names; the ratchet's cycle finder is the checker's; and the deferred import of intake inside integrate is a function edge."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_check_imports.py; tests/test_check_imports.py::test_the_kit_ratchet_reads_its_graph_from_the_checker"

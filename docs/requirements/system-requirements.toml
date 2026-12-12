@@ -2089,3 +2089,19 @@ phase = 6
 form = "interface"
 coincident = "The needs ask for an agent that builds toward the vision from tracked state and for a part changed without reworking unrelated ones; a build or plan brief that puts in front of the builder the components, interfaces and files its work item reaches is that outcome, and what the builder makes of it stays its own work."
 aspect = "process"
+
+[requirement.SR-261]
+title = "Declared module-level import contracts are checked over Python and JS/TS, reported by default and failing only under a strict flag"
+sn_refs = ["SN-041", "SN-012"]
+boundary_refs = ["B-09"]
+hat_refs = ["MAINTAINER", "FIRST-RUN-ADOPTER"]
+requirement = "The delivered harness shall check a project's Python and JS/TS module import graph for import cycles and, where the project declares them, for layer breaks, light-module leaks, forbidden imports and breaks between independent groups, reporting each finding with the modules it joins, exiting zero in reporting mode whatever it finds and nonzero under a strict flag on any finding or unread source file, and refusing a declaration it cannot read in full."
+rationale = "Realizes SN-041 (a part can be changed without understanding or reworking unrelated parts: a declared direction between modules is what keeps them unrelated, and a check is what keeps the declaration true) and SN-012 (heavy layers are opt-in: with no declaration only cycles are reported, and nothing fails until a project wires the strict flag into its own steps). Its own row rather than an extension of SR-159 or SR-216: SR-159 judges declared component connectivity through the spine's inventories, and SR-216 gathers the worsenings one change makes against stamped baselines; a contract over modules, declared by the project in its own file and checked over the whole tree, is neither, and widening either accepted row would change what it promises. A malformed declaration is refused rather than read as empty, so a typo cannot disarm a contract. The kit's own import-topology ratchet reads its graph from the same checker, so the kit keeps one import graph."
+acceptance_criteria = "With no declaration only import cycles are reported. A valid declaration has each of its contracts checked: a lower layer importing a higher one, a light module reaching a forbidden library directly or through the modules it imports, an import from a forbidden source to a forbidden target or external package, and an import between two declared independent groups are each reported, naming the modules joined, and a declared ignore pair silences exactly the imports it names, external targets included. Python imports resolve as the interpreter would, a standard-library name inside a package staying external and each package initializer an import loads counting as an import. JS/TS imports are read by tokens, so nothing inside a string or comment, no type-only import and no dynamic import is an edge, and path aliases resolve with and without a base URL. A declaration that does not parse, names an unknown table, kind or key, or holds a wrong type is refused with exit 2 naming the error. A report exits 0; under the strict flag any finding, or any source file not read, exits 1; a source file that cannot be decoded or parsed is skipped with a notice. The kit wires no strict step."
+priority = "S"
+verification_method = "Test"
+status = "Drafted"
+phase = 6
+form = "interface"
+coincident = "The needs ask for parts changed without reworking unrelated ones and for heavy layers that stay opt-in; a checker that reports where a declared module boundary is crossed, and fails only where a project chooses, is that outcome, and what the boundaries are stays the project's own declaration."
+aspect = "process"
