@@ -18,6 +18,17 @@ the exact-equality compare in both directions:
     [step:complexity]
     command = {py} project-trajectory/scripts/check_complexity.py --root . --mode enforce
 
+POWERSHELL (WI-1157). A `.ps1` or `.psm1` file is read through the duplicate
+finder's `pwsh` reader (`duplicates/ps_reader.py`), whose helper,
+`duplicates/ps_helper.ps1`, scores each function by the same Sonar rules in
+the pass that parses it; its header states the PowerShell increments. A row
+per top-level function (inside no other function or class method), keyed
+`path::name`, compared like a Python row. A PowerShell file NOT READ (`pwsh`
+absent or failing, a parse error) is a NOTICE in every mode and never a
+finding, by the operator's ruling of 2026-12-12 ("Why not just skip as not
+applicable?"): gating leaves its stamped rows out of the comparison, and a
+re-stamp carries them over unchanged. A tree with no PowerShell sees nothing.
+
 CENSUS UNIT. One row per module-level function and per method. A nested `def`
 or `lambda` is scored INTO its enclosing function (Sonar charges the nesting
 increment for it, never a base increment) and never gets its own row: the
@@ -44,12 +55,14 @@ of record in docs/requirements/interfaces.toml).
 
 Contract IF-188: request: a source root and include patterns, a parsed module,
     a baseline's location, or the rows over the threshold with the stamped
-    rows; answer: every function's complexity score, one qualified name and
-    node per census row, the stamped debt, the files under the root the
-    patterns include, or the rows that grew and those that improved; with the
-    baseline carrier's location and the threshold a baseline is stamped at
+    rows; answer: every function's complexity score, a PowerShell file's
+    top-level functions among them, with each PowerShell file not read and
+    why, one qualified name and node per census row, the stamped debt, the
+    files under the root the patterns include, or the rows that grew and
+    those that improved; with the baseline carrier's location and the
+    threshold a baseline is stamped at
 
-The parts, by name: `census(root, includes)`, `functions(tree)`,
+The parts, by name: `census(root, includes, unread=None)`, `functions(tree)`,
 `read_baseline(path)`, `compare(over, old)` returning `(grew, improved)`,
 `source_paths(root, includes)`, and the constants `BASELINE` and
 `DEFAULT_THRESHOLD`. The readability report and the flag-axis count call them
@@ -57,7 +70,7 @@ The parts, by name: `census(root, includes)`, `functions(tree)`,
 coordinator (WI-1025 slice 2, D7): the readability report holds no copy of the two
 constants either.
 
-Implements: SR-183, LLR-206
+Implements: SR-183, LLR-206, LLR-647
 """
 
 import argparse
@@ -65,6 +78,7 @@ import ast
 import sys
 from pathlib import Path
 
+from duplicates import ps_reader
 from kitlib.config import utf8_console
 
 DEFAULT_THRESHOLD = 15
@@ -74,6 +88,18 @@ BASELINE = "docs/complexity-baseline"
 # The line ratchet stays scripts-only; this sensor covers both. A downstream
 # adopter passes its own --include and the shipped step is report-only (phase 3).
 DEFAULT_INCLUDE = ("project-trajectory/scripts/**/*.py", "tests/**/*.py")
+# PowerShell on the same surface (WI-1157), read through the duplicate
+# finder's `pwsh` reader. Kept apart from DEFAULT_INCLUDE because the flag-axis
+# count walks DEFAULT_INCLUDE and parses each file as Python; the command's
+# own default is both.
+POWERSHELL_INCLUDE = (
+    "project-trajectory/scripts/**/*.ps1",
+    "project-trajectory/scripts/**/*.psm1",
+    "tests/**/*.ps1",
+    "tests/**/*.psm1",
+)
+POWERSHELL = (".ps1", ".psm1")
+NOTICE = "check_complexity: NOTICE - {}: {}; its rows are not measured"
 COLUMNS = ("path", "function", "cognitive", "sloc", "reason")
 HEADER = "# " + "\t".join(COLUMNS)
 DEBT_NOTE = (
@@ -398,18 +424,54 @@ def source_paths(root, includes):
                 yield rel, path
 
 
-def census(root, includes):
+def _python(rel, path):
+    """One Python module's rows and its module row."""
+    text = path.read_text(encoding="utf-8")
+    tree = ast.parse(text)
+    lines, docs = text.splitlines(), _doc_lines(tree)
+    rows = [(rel, n, cognitive(f), sloc(f, lines, docs)) for n, f in functions(tree)]
+    return rows, (rel, len(_public(tree)), len(lines))
+
+
+def _powershell(root, found, unread):
+    """The rows and module rows of the PowerShell files `found`, read in one
+    `pwsh` pass: a row per top-level function, scored by the helper
+    (`duplicates/ps_helper.ps1` states the rules); a file's distinct
+    top-level function names, case-blind, are its public symbols. Each file
+    not read is appended to `unread` as `(path, why)` and gives no row."""
+    results, failed = ps_reader.read_results(root, [rel for rel, _ in found])
+    rows, modules = [], []
+    for rel, path in found:
+        why = ps_reader.not_read(rel, results, failed)
+        if why:
+            unread.append((rel, why))
+            continue
+        tops = [f for f in results[rel].get("functions") or [] if f.get("top")]
+        rows += [(rel, f["name"], f["cognitive"], f["sloc"]) for f in tops]
+        public = len({f["name"].lower() for f in tops})
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        modules.append((rel, public, len(lines)))
+    return rows, modules
+
+
+def census(root, includes, unread=None):
     """`(rows, modules)` — every function as `(path, name, cognitive, sloc)`
     and every module as `(path, public_symbols, lines)`. Paths are POSIX and
-    relative to `root`, so a baseline is byte-identical on Windows and POSIX."""
-    rows, modules = [], []
+    relative to `root`, so a baseline is byte-identical on Windows and POSIX.
+    A `.ps1` or `.psm1` file is read as PowerShell (WI-1157); each one not
+    read is appended to `unread` as `(path, why)` when a list is given."""
+    rows, modules, powershell = [], [], []
     for rel, path in source_paths(root, includes):
-        text = path.read_text(encoding="utf-8")
-        tree = ast.parse(text)
-        lines, docs = text.splitlines(), _doc_lines(tree)
-        found = functions(tree)
-        rows += [(rel, n, cognitive(f), sloc(f, lines, docs)) for n, f in found]
-        modules.append((rel, len(_public(tree)), len(lines)))
+        if rel.lower().endswith(POWERSHELL):
+            powershell.append((rel, path))
+            continue
+        found, module = _python(rel, path)
+        rows += found
+        modules.append(module)
+    if powershell:
+        found, more = _powershell(root, powershell, [] if unread is None else unread)
+        rows += found
+        modules += more
     return sorted(rows), sorted(modules)
 
 
@@ -477,6 +539,36 @@ def _findings(grew, improved, label):
         )
 
 
+def _notices(unread):
+    """One notice per PowerShell file not read. Not a finding in any mode
+    (the operator's ruling, 2026-12-12): what could not be read is not
+    applicable here, and a repo with no PowerShell prints nothing."""
+    for rel, why in unread:
+        print(NOTICE.format(rel, why))
+
+
+def _measured(old, unread):
+    """The stamped rows a comparison may judge: those of the files read."""
+    skipped = {rel for rel, _ in unread}
+    return {key: entry for key, entry in old.items() if key[0] not in skipped}
+
+
+def _restamp(path, over, old, unread, shown):
+    """Write the measured rows over the threshold, and carry over unchanged
+    the stamped rows of each PowerShell file not read, so an incomplete
+    census never drops them."""
+    measured = _measured(old, unread)
+    carried = [k + v[:2] for k, v in sorted(old.items()) if k not in measured]
+    write_baseline(path, sorted(over + carried), old)
+    tail = ""
+    if carried:
+        tail = "; {} row(s) of PowerShell not read carried over".format(len(carried))
+    print(
+        "check_complexity: re-stamped {} row(s) -> {}{}".format(len(over), shown, tail)
+    )
+    return 0
+
+
 def _unstamped(over, baseline, threshold):
     """An unstamped repo reports the bare census (SR-183): one line naming the
     absent baseline, then each over-threshold row, the rows a re-stamp would
@@ -517,7 +609,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
-    rows, modules = census(root, tuple(args.include or DEFAULT_INCLUDE))
+    unread = []
+    includes = tuple(args.include or DEFAULT_INCLUDE + POWERSHELL_INCLUDE)
+    rows, modules = census(root, includes, unread)
+    _notices(unread)
     if args.report or args.mode == "report":
         _report(rows, modules, args.threshold)
         return 0
@@ -526,17 +621,11 @@ def main(argv=None):
     path = root / args.baseline
     old = read_baseline(path)
     if args.restamp:
-        write_baseline(path, over, old)
-        print(
-            "check_complexity: re-stamped {} row(s) -> {}".format(
-                len(over), args.baseline
-            )
-        )
-        return 0
+        return _restamp(path, over, old, unread, args.baseline)
     if not path.exists():
         return _unstamped(over, args.baseline, args.threshold)
 
-    grew, improved = compare(over, old)
+    grew, improved = compare(over, _measured(old, unread))
     if not grew and not improved:
         print(
             "check_complexity: OK - {} row(s) over {}, unchanged from baseline.".format(

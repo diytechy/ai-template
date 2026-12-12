@@ -16,12 +16,21 @@ Run as `python fake_pwsh.py <the arguments ps_reader gives pwsh>`; it reads
   * `FAKE_PWSH_LOG=<file>`   — append one line per run, to count the runs.
 
 Unbalanced braces in a file are its one parse error.
+
+The complexity census's fields (WI-1157) are filled without parsing: `top` by
+extent nesting, `sloc` as the lines of the function's extent that a token
+other than a comment or newline touches, and `cognitive` from the first
+`# cognitive: N` comment inside the function (0 without one). A test source
+for the census writes there the score the real helper gives it, so one
+expectation holds through the stub and through real `pwsh`.
 """
 
 import json
 import os
 import re
 import sys
+
+_COGNITIVE = re.compile(r"#\s*cognitive:\s*(\d+)")
 
 KEYWORDS = {
     "function": "Function",
@@ -330,7 +339,26 @@ def functions(text, tokens):
             record, error = _function(flat, index)
             found += [record] if record else []
             errors += [error] if error else []
+    for record in found:
+        _census_fields(record, found, text, tokens)
     return found, errors
+
+
+def _census_fields(record, found, text, tokens):
+    """The census's `top`, `sloc` and `cognitive`, as the docstring says."""
+    lo, hi = record["start"], record["end"]
+    record["top"] = not any(
+        other["start"] < lo and hi <= other["end"] for other in found
+    )
+    code = {
+        n
+        for t in tokens
+        if t[0] not in ("Comment", "NewLine", "EndOfInput") and lo <= t[2] < hi
+        for n in range(t[4], t[5] + 1)
+    }
+    record["sloc"] = len(code)
+    marker = _COGNITIVE.search(text, lo, hi)
+    record["cognitive"] = int(marker.group(1)) if marker else 0
 
 
 def _params(flat, k):

@@ -37,13 +37,22 @@ row uses them.
   - `pwsh` failing;
   - a PowerShell file failing to parse.
 
-  Each mode treats it as follows:
+  Each mode treats it as follows, by the operator's ruling (Peter, 2026-12-12,
+  in the session that briefed this build: "Ideally it checks powershell
+  files. Why would it fail if no ps files are found? Why not just skip as not
+  applicable?"):
   - **reporting:** a notice;
-  - **gating:** a finding, never a silent pass;
-  - **re-stamp:** refused, leaving `docs/complexity-baseline` unchanged, so an
-    incomplete census never replaces stamped PowerShell rows.
+  - **gating:** a notice naming each file not read, and no failure: only the
+    rows it measured are compared, and the stamped rows of the unread files
+    are left out of the comparison;
+  - **re-stamp:** the stamped rows of the unread files are carried over
+    exactly as they are, so an incomplete census never drops stamped
+    PowerShell rows.
 
-  A repo with no PowerShell sees no change.
+  A repo with no PowerShell sees no change and no notice. The ruling replaces
+  the earlier lines "gating: a finding, never a silent pass" and "re-stamp:
+  refused, leaving `docs/complexity-baseline` unchanged", and supersedes that
+  part of the 2026-12-11 critique disposition (its S2 entry).
 
 ## Scope answers
 
@@ -91,8 +100,10 @@ The record is `docs/reviews/2026-12-11-scope-critiques/modularity-port.md`.
 - [ ] Census: PowerShell rows enter the census and the baseline, with SLOC.
       Reporting and gating modes treat them as Python rows.
 - [ ] Unread PowerShell: with `pwsh` absent or failing, or a file failing to
-      parse, reporting notes it, gating fails on it, and re-stamp refuses and
-      leaves the baseline unchanged. Each case is proved by a test.
+      parse, every mode notes it; gating compares only the rows it measured
+      and does not fail on the unread files; re-stamp carries their stamped
+      rows over unchanged (the operator's ruling, Trust). Each case is proved
+      by a test.
 - [ ] Rows: LLR-206 and IF-188 are re-cut and new TC rows drafted, with evidence
       regenerated. The Deliverable lists the amended accepted rows as owed to
       a sitting. The RESYNC entry is written, and `trace.py --strict` and

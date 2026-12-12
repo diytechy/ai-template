@@ -32,9 +32,14 @@ it is disposable at any time. A cached result is read without `pwsh`.
 NOT READ, never a silent pass: `pwsh` absent, a failing run (a non-zero exit,
 a timeout, no readable output) or a file whose parse has errors raises
 `NotRead` for that file ("PowerShell not read (...)"), which the finder
-reports as a notice and skips.
+reports as a notice and skips. `not_read` is that rule's one statement.
 
-Implements: SR-182, LLR-676
+THE COMPLEXITY CENSUS (WI-1157) reads the same results: `check_complexity`
+calls `read_results` and `not_read` and takes each function's `top`,
+`cognitive` and `sloc`, which the helper computes in the same parse. One
+cache serves both.
+
+Implements: SR-182, LLR-676, LLR-647
 
 Component: CMP-007
 """
@@ -192,6 +197,46 @@ def run_helper(root, rels):
     if len(results) != len(rels):
         raise _Failed("pwsh wrote no readable output")
     return results
+
+
+def read_results(root, rels):
+    """`(results, failed)` for the listed files: each file's helper result
+    (`{rel: result}`), from the cache when fresh and the rest from one `pwsh`
+    run, and why the run failed for each file it could not read
+    (`{rel: reason}`). The complexity census (WI-1157) reads its PowerShell
+    metrics through this too, so the two share one cache."""
+    cache = load_cache(root)
+    fresh, stale, failed = {}, {}, {}
+    for rel in rels:
+        entry = cache.get(rel)
+        stamp = _stamp(root, rel)
+        if isinstance(entry, dict) and entry.get("stamp") == stamp:
+            fresh[rel] = entry
+        else:
+            stale[rel] = stamp
+    if stale:
+        try:
+            for rel, result in run_helper(root, list(stale)).items():
+                fresh[rel] = {"stamp": stale[rel], "result": result}
+        except _Failed as exc:
+            failed = {rel: str(exc) for rel in stale}
+        save_cache(root, {**cache, **fresh})
+    return {rel: entry["result"] for rel, entry in fresh.items()}, failed
+
+
+def not_read(rel, results, failed):
+    """Why `rel` is not read, as the notice words it, or None when its result
+    is usable: the run failed for it, it has no result, or its parse has
+    errors."""
+    if rel in failed:
+        return "PowerShell not read ({})".format(failed[rel])
+    result = results.get(rel)
+    if not isinstance(result, dict):
+        return "PowerShell not read (not prepared)"
+    errors = result.get("errors") or []
+    if errors:
+        return "PowerShell not read (parse error: {})".format(errors[0])
+    return None
 
 
 # --- units from one file's result --------------------------------------------
@@ -353,37 +398,14 @@ class PowerShellReader(Reader):
         self._failed = {}
 
     def prepare(self, root, rels):
-        """Read every listed file's result: from the cache when fresh, the
-        rest from one `pwsh` run."""
-        self._results, self._failed = {}, {}
-        cache = load_cache(root)
-        fresh, stale = {}, {}
-        for rel in rels:
-            entry = cache.get(rel)
-            stamp = _stamp(root, rel)
-            if isinstance(entry, dict) and entry.get("stamp") == stamp:
-                fresh[rel] = entry
-            else:
-                stale[rel] = stamp
-        if stale:
-            try:
-                for rel, result in run_helper(root, list(stale)).items():
-                    fresh[rel] = {"stamp": stale[rel], "result": result}
-            except _Failed as exc:
-                self._failed = {rel: str(exc) for rel in stale}
-            save_cache(root, {**cache, **fresh})
-        self._results = {rel: entry["result"] for rel, entry in fresh.items()}
+        """Read every listed file's result, through `read_results`."""
+        self._results, self._failed = read_results(root, rels)
 
     def read(self, rel, text):
-        if rel in self._failed:
-            raise NotRead("PowerShell not read ({})".format(self._failed[rel]))
-        result = self._results.get(rel)
-        if not isinstance(result, dict):
-            raise NotRead("PowerShell not read (not prepared)")
-        errors = result.get("errors") or []
-        if errors:
-            raise NotRead("PowerShell not read (parse error: {})".format(errors[0]))
-        return units_of(rel, text, result)
+        why = not_read(rel, self._results, self._failed)
+        if why:
+            raise NotRead(why)
+        return units_of(rel, text, self._results[rel])
 
     def blank(self, text):
         return ps_scan.blank(text)

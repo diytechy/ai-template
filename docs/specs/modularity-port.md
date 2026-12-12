@@ -351,10 +351,12 @@ record as reviewed, record as a fork, or add a rule.
 through WI-1153's `pwsh` reader.
 
 - **Increments:**
-  - +1 for each `switch`, `elseif` and `else` (a whole `switch` once, never
-    per case, so a data table stays cheap);
-  - +1 plus the nesting level for `if`, loops, `catch`, `trap` and the ternary;
-  - +1 for each sequence of like logical operators.
+  - +1 for each `elseif` and `else`;
+  - +1 plus the nesting level for `if`, loops, `catch`, `trap`, the ternary
+    and `switch` (a whole `switch` once, never per case, so a data table stays
+    cheap; it takes the nesting increment as Sonar's rules and the Python
+    census's `match` do, `docs/decisions/maint-wi-1157.toml#D-001`);
+  - +1 for each sequence of like logical operators (`-and`, `-or`, `-xor`).
 - **Nesting:** script blocks nest. A nested function gets no row of its own; it
   is scored into its enclosing function with the nesting increment, as a
   nested Python `def` is.
@@ -366,8 +368,11 @@ through WI-1153's `pwsh` reader.
     never graded.
   - WI-1153's `pwsh` helper emits these metrics in the same pass.
 - **PowerShell not read:** this covers `pwsh` absent, `pwsh` failing, or a file
-  failing to parse.
-  - In reporting mode it is a notice.
-  - In gating mode it is a finding, never a silent pass.
-  - In re-stamp mode it refuses and leaves the baseline unchanged, so an
-    incomplete census never replaces stamped PowerShell rows.
+  failing to parse. By the operator's ruling of 2026-12-12 (recorded in the
+  row's Trust section) it is not applicable, never a failure:
+  - every mode prints a notice naming each file not read;
+  - gating compares only the rows it measured, leaving the unread files'
+    stamped rows out of the comparison, and does not fail on them;
+  - re-stamp carries the unread files' stamped rows over unchanged, so an
+    incomplete census never drops stamped PowerShell rows;
+  - a repo with no PowerShell sees no change and no notice.
