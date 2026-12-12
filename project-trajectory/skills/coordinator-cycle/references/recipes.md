@@ -970,9 +970,24 @@ commit of its own, move it to trunk's tip
   verdict by the name read from disk. A verdict not recorded files nothing,
   and its finding holds the landing. Bump the mark as for any hand-filed row
   (§1, "Filing a row by hand").
+- **A stale-row finding is filed at the landing, never left** (WI-1018).
+  Row text a lane recorded as behind its code, and did not fix, cannot
+  lapse. The landing reads three sources over the landed range: (a) a gate
+  or review verdict's finding; (b) a decisions-record entry that names a
+  row's text as stale and leaves it; (c) a Deliverable's "Found, not fixed"
+  or "Left undone" line naming a row's text as behind its code. Any other
+  stale-row finding the lane recorded is filed too. Each is routed by a
+  closed choice made at the landing: into an existing queued row, or a
+  claimed row not yet past its gate, whose spec names that registry row,
+  as a Done-when item of its spec; else into a queued row filed on trunk
+  citing where the finding was recorded (§1, "Filing a row by hand"). The
+  default is to file. This holds alike at a lane's landing and at any
+  other branch's merge to trunk, and reaches only findings the lane
+  recorded, not stale text nobody wrote down.
 - **A gate MINOR** whose fix would move the tip off the gated one, or
-  whose wording lives in homes outside the lane, is a follow-up in
-  status.md's unfiled list, never a fix after the gate (wi-935 D-005).
+  whose wording lives in homes outside the lane, is a follow-up, never a
+  fix after the gate (wi-935 D-005): a stale-row one is filed as above,
+  and any other goes to status.md's unfiled list.
 - **What the sweep mints after the act:** a row the merged range settled
   mints nothing (LLR-364), except an amendment row the filter cannot prove
   settled (a later act copied its registry and its routed traced cells
