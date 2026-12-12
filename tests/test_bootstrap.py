@@ -152,6 +152,11 @@ def test_scaffold_contains_expected_files(scaffold):
         "scripts/check_readability.py",
         "scripts/check_complexity.py",
         "scripts/flag_axis.py",
+        # The duplicate finder ships with its package (WI-1152).
+        "scripts/check_duplicates.py",
+        "scripts/duplicates/__init__.py",
+        "scripts/duplicates/python_reader.py",
+        "scripts/duplicates/readers.py",
         "scripts/check_test_first.py",
         "scripts/check_assumption_gate.py",
         "scripts/check_need_form.py",

@@ -204,13 +204,21 @@ Contracts (interfaces): IF-002, IF-077
 | `--strict-orphans` | treat orphan docs as failures, not warnings |
 | `--stale` | also warn on docs older than the non-doc files they link (needs git) |
 
-### `scripts/check_dupes_census`
-_check_dupes_census.py — the WI-448 duplication census, standing (WI-507,_
+### `scripts/check_duplicates`
+_check_duplicates.py — the duplicate finder (WI-1152): identical, similar,_
 
 | Option | Help |
 |---|---|
 | `--root` | repo root (default: cwd) |
-| `--strict` | accepted for the [step:] convention's uniform shape; never changes the exit code — this check is warn-first forever (D-7) |
+| `paths` | files or folders to read (default: the declared tree) |
+| `--mode` | a mode to run (repeatable; default: all) |
+| `--changed-since` | keep findings touching a file changed since the merge base with REF |
+| `--skip-tests` | drop findings whose members are all tests |
+| `--format` |  |
+| `--code-map` | print the rules file's ownership table |
+| `--emit-suppressions` | print a ready reviewed entry for each open finding |
+| `--census` | the census over project-trajectory/scripts against [dupes-census] |
+| `--strict` | accepted for the [step:] convention; never changes the exit code |
 
 ### `scripts/check_figures`
 _Declared-figure provenance — a driven figure carries its command and revision_

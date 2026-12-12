@@ -593,6 +593,26 @@ MAPPING = [
     ("scripts/check_readability.py", "scripts/check_readability.py", "SR-216"),
     ("scripts/check_complexity.py", "scripts/check_complexity.py", "SR-183"),
     ("scripts/flag_axis.py", "scripts/flag_axis.py", "SR-216"),
+    # The duplicate finder (WI-1152): identical, similar, behaviour and rule
+    # modes over an adopter's own tree, warn-first, with its package beside it
+    # (the command imports every module of it, so they ship together). Its
+    # two declared files are optional and read as empty when absent.
+    ("scripts/check_duplicates.py", "scripts/check_duplicates.py", "SR-182"),
+    ("scripts/duplicates/__init__.py", "scripts/duplicates/__init__.py", "SR-182"),
+    ("scripts/duplicates/declared.py", "scripts/duplicates/declared.py", "SR-182"),
+    ("scripts/duplicates/join.py", "scripts/duplicates/join.py", "SR-182"),
+    ("scripts/duplicates/modes.py", "scripts/duplicates/modes.py", "SR-182"),
+    (
+        "scripts/duplicates/python_reader.py",
+        "scripts/duplicates/python_reader.py",
+        "SR-182",
+    ),
+    ("scripts/duplicates/readers.py", "scripts/duplicates/readers.py", "SR-182"),
+    ("scripts/duplicates/report.py", "scripts/duplicates/report.py", "SR-182"),
+    ("scripts/duplicates/rules.py", "scripts/duplicates/rules.py", "SR-182"),
+    ("scripts/duplicates/scope.py", "scripts/duplicates/scope.py", "SR-182"),
+    ("scripts/duplicates/suppress.py", "scripts/duplicates/suppress.py", "SR-182"),
+    ("scripts/duplicates/units.py", "scripts/duplicates/units.py", "SR-182"),
     # The test-first order (WI-640): check.py's built-in `test-first` step runs
     # it at every rung, so a scaffold without it would fail that step.
     ("scripts/check_test_first.py", "scripts/check_test_first.py", "SR-217"),

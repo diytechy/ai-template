@@ -35,7 +35,6 @@ project-trajectory/scripts/check_docs.py	find_stale	22	21
 project-trajectory/scripts/check_docs.py	git_commit_lookup	16	47
 project-trajectory/scripts/check_docs.py	main	17	100
 project-trajectory/scripts/check_docs.py	parse_doc	27	37
-project-trajectory/scripts/check_dupes_census.py	measure	16	24
 project-trajectory/scripts/check_figures.py	judge_marker	23	44
 project-trajectory/scripts/check_flows.py	main	17	69
 project-trajectory/scripts/check_need_form.py	need_findings	31	26

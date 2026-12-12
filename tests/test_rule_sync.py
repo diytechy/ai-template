@@ -1644,24 +1644,25 @@ def string_second():
 
 
 def test_the_leading_docstring_test_is_the_stdlibs():
-    """`check_stubs` and `check_dupes_census` each carried the same four-line
-    docstring predicate. Both now read `ast.get_docstring`, so the copies are
-    gone and the two answer by value as before.
+    """`check_stubs` and the duplication census each carried the same
+    four-line docstring predicate. Both now read `ast.get_docstring` (the
+    census through the duplicate finder's Python reader, WI-1152), so the
+    copies are gone and the two answer by value as before.
 
     Implements: TC-016, TC-190
     """
     stubs = load_script("check_stubs")
-    census = load_script("check_dupes_census")
+    census = load_script("python_reader", KIT / "scripts" / "duplicates")
     assert not hasattr(stubs, "_is_docstring")
     cases = {n.name: n for n in ast.parse(DOCSTRING_CASES).body}
     assert stubs.stub_kind(cases["doc_only"]) == "docstring-only"
     assert stubs.stub_kind(cases["doc_then_pass"]) == "pass"
     # A bytes literal is not a docstring, so it is the body, not a strip.
     assert stubs.stub_kind(cases["bytes_first"]) is None
-    assert len(census._stripped_body(cases["doc_then_pass"])) == 1
-    assert len(census._stripped_body(cases["bytes_first"])) == 1
+    assert len(census._body(cases["doc_then_pass"])) == 1
+    assert len(census._body(cases["bytes_first"])) == 1
     # Only the LEADING string is a docstring.
-    assert len(census._stripped_body(cases["string_second"])) == 2
+    assert len(census._body(cases["string_second"])) == 2
 
 
 def _oi(oid, status, **cells):

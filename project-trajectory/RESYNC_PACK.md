@@ -14529,6 +14529,52 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### A shipped duplicate finder supersedes the dupes census [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** A new shipped command, `scripts/check_duplicates.py`, with
+its package `scripts/duplicates/`, finds duplication in your own Python tree
+four ways: `identical` (normalized AST hashes match, locals renamed in order
+of first use, docstrings, comments and annotations dropped), `similar`
+(5-token shingles at a Jaccard of 0.85 or more), `behavior` (functions
+written differently that do one job, by the rarity-weighted overlap of what
+they call, pass, hold and read, at 0.6 or more) and `rule` (a concern's regex
+fingerprints found outside its registered owner). A unit is a function,
+method or nested function with at least 3 code lines. It reads two optional
+TOML files: `docs/duplicates-rules.toml` (concerns, owner and allowed globs,
+fingerprints, `exclude` globs) and `docs/duplicates-reviewed.toml`
+(suppressions pinned to each member's body digest, so an edit re-opens the
+finding; `fork = true` records a confirmed fork). A missing file reads as
+empty; a malformed file or entry is reported, never raised. Every report
+exits 0; a usage error (an unresolvable `--changed-since` ref, a named path
+that does not exist) exits 2 with no report.
+
+The kit's own census moves into the finder. `scripts/check_dupes_census.py`
+is retired from the kit, and this repo now reads its `[dupes-census]` stamp
+through the finder's `--census`. That census is this repo's own sensor: it
+reads the kit's script tree (`project-trajectory/scripts`) and nothing else,
+so in your repo it prints that no such tree is here. It is not a step for
+you.
+
+**What to do.** Nothing is required. Copy the new command and package as a
+tool; run it when you want a report, and add the two declared files only if
+you want rules or reviewed suppressions. You have no command to switch and
+no stamp to re-stamp. If you adopted `[step:dupes-census]` with
+`scripts/check_dupes_census.py`, keep both as they are: the kit no longer
+ships that file, so your copy is yours and keeps measuring your `scripts/`
+tree against your own stamp.
+
+**Kit-owned files — overwrite:** `scripts/check_duplicates.py`,
+`scripts/duplicates/__init__.py`, `scripts/duplicates/declared.py`,
+`scripts/duplicates/join.py`, `scripts/duplicates/modes.py`,
+`scripts/duplicates/python_reader.py`, `scripts/duplicates/readers.py`,
+`scripts/duplicates/report.py`, `scripts/duplicates/rules.py`,
+`scripts/duplicates/scope.py`, `scripts/duplicates/suppress.py`,
+`scripts/duplicates/units.py`, `scripts/kitlib/bootstrap_manifest.py`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

@@ -336,10 +336,15 @@ ABSENT = {
             )
         ],
     ),
-    # its documented [step:dupes-census].
-    "check_dupes_census": (
+    # its documented [step:dupes-census], and the finder's report run, whose
+    # two declared files are its optional inputs.
+    "check_duplicates": (
         {},
-        [(["--root", "."], "no project-trajectory/scripts/ here")],
+        [
+            (["--root", ".", "--census"], "no project-trajectory/scripts/ here"),
+            (["--root", "."], "no rules file at docs/duplicates-rules.toml"),
+            (["--root", "."], "no reviewed file at docs/duplicates-reviewed.toml"),
+        ],
     ),
     # its documented [step:figures], and the warn-first run it gates from.
     "check_figures": (
@@ -443,7 +448,7 @@ ADVISORY = {
         "docs/orphan.md",
         ["--root", ".", "--strict-orphans"],
     ),
-    "check_dupes_census": Advisory(
+    "check_duplicates": Advisory(
         {
             "project-trajectory/scripts/twins.py": "def f(a):\n"
             + DUPLICATE_BODY
@@ -451,7 +456,7 @@ ADVISORY = {
             + DUPLICATE_BODY
         },
         ["--root", "."],
-        "1 group(s)",
+        "identical: project-trajectory/scripts/twins.py::f",
         ["--root", ".", "--strict"],
         0,  # its strict flag is declared to change nothing
     ),
