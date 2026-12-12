@@ -2800,7 +2800,7 @@ release gate's findings; or the lines, or one count line in their place
 while no stakeholder is agreed"""
 version = "v1"
 status = "Drafted"
-notes = """Rows and derived readings in, finding strings out, with no I/O. The relation between a boundary interface and the requirements it reaches is derived through its owner's design rows and never recorded on the interface."""
+notes = """Rows and derived readings in, finding strings out, with no I/O. The relation between a boundary interface and the requirements it reaches is derived, never recorded on the interface: through the design rows the back-link index names for the file stating the interface's body, or, where no source is scanned, through the design rows placed in its owner component."""
 
 [interface.IF-239]
 rationale = """The readability report measures the flag axis through the count's own reading, comparison and baseline reader, so a module the report calls worse is one the count's own report calls worse; a second copy of any of them would be a second answer waiting to disagree."""
