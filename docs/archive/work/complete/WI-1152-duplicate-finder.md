@@ -31,8 +31,13 @@ Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a cro
   its tests, the shipping rows, the RESYNC entry, the rows and test cases with
   evidence regenerated and the marks raised, and the regenerated views.
 - `bba6f8d86`: the `[dupes-census]` re-stamp, alone, with its reason.
-- The commit after it: this close-out, the build record, the log fragment,
-  the spec's move and the regenerated views.
+- `415629778`: this close-out, the build record, the log fragment, the
+  spec's move and the regenerated views.
+- `338b63c72`: `ruff format` over the finder and its tests, alone (ruff was
+  not installed at the build; the hook's format step now runs).
+- `2a103595d`: review round 1's ten fixes, their tests and the amended rows.
+- The commit after it: review round 1's record, here, in the log fragment and
+  in the build record.
 
 **What shipped.** One command, `check_duplicates.py`, and one package beside
 it, `duplicates/` (units, readers, python_reader, join, modes, declared,
@@ -43,16 +48,20 @@ optional; the options are `--mode`, `--changed-since`, `--skip-tests`,
 `--format text|json|md`, `--code-map`, `--emit-suppressions`, `--census` and
 `--strict` (accepted, changes nothing). Every report exits 0; an unresolvable
 `--changed-since` ref, a named path that does not exist or an argument error
-exits 2 with nothing on stdout. Each module is under 400 lines, every function
-under the cognitive-complexity threshold (`check_complexity: OK - 164 row(s)
+exits 2 with nothing on stdout. Each module is under the module-size
+threshold (the largest, `python_reader.py`, is 473 lines after review round
+1), every function under the cognitive-complexity threshold (`check_complexity: OK - 164 row(s)
 over 15, unchanged from baseline.`), and the package imports only the stdlib
 and `kitlib`, so neither ratchet takes an entry.
 
-**The language seam (for WI-1153).** A reader is an object with `family`,
-`extensions`, `read(path, text) -> [Unit]` and `blank(text) -> text`;
+**The language seam (for WI-1153).** A reader is a `units.Reader` with
+`family`, `extensions`, `read(path, text) -> [Unit]`, `blank(text) -> text`
+and `is_test(path)` (a default it may extend; review round 1);
 `duplicates/readers.py` lists the readers and `reader_for(path)` picks one by
-extension. Every mode works on `Unit` records alone and compares within one
-family, so a new language is one reader and one line in `READERS`.
+extension. `units.py` states what a reader fills in a unit's `calls` and
+`is_method`, and that the rules file's `exclude` must cover a vendored tree.
+Every mode works on `Unit` records alone and compares within one family, so a
+new language is one reader and one line in `READERS`.
 
 **Done-when 1 (the modes).** Proved by `tests/test_check_duplicates.py`
 (TC-836 to TC-840): renamed locals, docstrings and annotations still match,
@@ -131,6 +140,59 @@ A new exact-join test went red when the prefix was cut to one feature.
 `duplicates/readers.py`, not `units.py`, to break an import cycle. The rows
 landed in the code commit, not after the re-stamp: the test files' TC tags
 make `check_trajectory.py --strict` fail without them.
+
+**Review round 1 (Opus, cloud).** An independent Claude Opus review of the
+branch found eight minor findings and two nits; the coordinator adopted
+every one, and each was fixed test-first in `2a103595d`, its test run red
+against a one-line breakage (the build record, section 4, quotes each):
+
+1. `--code-map` dropped the run's problems, notices and absent inputs in
+   text and Markdown: a malformed rules file gave "code map, 0 concern(s)"
+   alone. The code map now ends with them in every format, as the findings
+   report does.
+2. The Python reader split lines with `str.splitlines()`, so a form feed, an
+   information separator, NEL or a Unicode line separator shifted a unit's
+   digest and the rule scan's blanking. It now reads CRLF and a lone CR as
+   LF, as the parser does, and splits on LF only.
+3. A file too deeply nested to normalize raised an uncaught
+   `RecursionError`. It is now a read notice naming the file, and the rest of
+   the tree is reported.
+4. `--emit-suppressions` minted a new id for a re-opened finding, so the
+   finding stayed open and the new entry read stale. It now emits the
+   re-opened entry, same id and reason, with fresh digests, marked as its
+   replacement; and a second entry with an earlier one's mode and member set
+   is a problem naming both, only the earlier applying.
+5. The test tag was a Python-named predicate in `scope.py`, outside the
+   reader. It is now the reader's own `is_test`, with a default on
+   `units.Reader` (the Python reader adds `conftest.py`); `units.py`
+   documents the `calls`/`is_method` contract and states that the rules
+   file's `exclude` must cover a vendored tree. Of the two choices offered
+   (document it, or skip `node_modules` by default) the documentation is the
+   smaller and was taken: it changes no walk.
+6. A wrapper was judged by the callee's bare name alone. A bare-name call
+   now makes a wrapper only from the callee's own file or through an import
+   resolving to its module (a relative import resolved, an alias undone),
+   and a `self.`/`cls.` call only from the callee's own class.
+7. The RESYNC entry told adopters to switch `[step:dupes-census]` and
+   re-stamp, but the census is this repo's own sensor, hardwired to
+   `project-trajectory/scripts`. It now gives adopters the finder as a tool,
+   with nothing to switch or re-stamp, and keeps a carried
+   `check_dupes_census.py` theirs.
+8. Docstrings of the scopes nested in a unit counted toward its code lines
+   and features; they no longer do.
+9. LLR-709 said code lines are the physical lines a statement occupies; the
+   code counts the lines a body node starts or ends on. The Drafted row's
+   text was the smaller fix.
+10. The repeat-id check remembered only valid tables' ids; it now remembers
+    every raw id.
+
+The census reads 5/5/45 after the fixes, so `[dupes-census]` is not
+re-stamped. Rows amended, text only, all Drafted: LLR-709, LLR-713, LLR-714
+and LLR-715, and TC-836, TC-840, TC-841 and TC-842 (method, expected,
+regenerated evidence). No accepted row was amended in this round.
+
+Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a
+cross-family review is still owed before this merges to refactor_again.
 
 ## Context
 

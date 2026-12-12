@@ -27,6 +27,24 @@ spec's Deliverable holds the per-condition record and the rows owed;
   LLR-716 and TC-836 to TC-844. Marks raised to LLR 716 and TC 844.
 - **Shipped.** Bootstrap mapping rows for the command and its eleven
   modules (parent SR-182); a RESYNC entry anchored at `a8c6e378c`.
+- **Review round 1 (Opus, cloud).** Ten findings, all adopted and fixed
+  test-first in `2a103595d` (after a formatting-only `338b63c72`, ruff now
+  being installed): (1) the code map names the run's problems, notices and
+  absent inputs in text and Markdown; (2) the Python reader splits lines on
+  LF only, CRLF and a lone CR read as LF, so a form feed or a Unicode line
+  separator shifts no digest or blanking; (3) a file too deeply nested to
+  read is a notice, not a `RecursionError`; (4) `--emit-suppressions` emits
+  a re-opened finding under its entry's id and reason, and two entries with
+  one member set are a problem; (5) the test tag is the reader's own
+  `is_test`, `units.py` states the `calls`/`is_method` contract and that
+  `exclude` must cover a vendored tree (documented, the smaller choice);
+  (6) a bare-name call is a wrapper only from the callee's file or an import
+  of its module, a `self.` call only from its class; (7) the RESYNC entry
+  gives adopters the finder as a tool, nothing to switch or re-stamp; (8)
+  nested scopes' docstrings add no code line or feature; (9) LLR-709's
+  code-lines wording matches the code; (10) every raw id counts for the
+  repeat check. Drafted LLR-709, 713, 714, 715 and TC-836, 840, 841, 842
+  amended; the census still reads 5/5/45, no re-stamp.
 - **Review:** Reviewed by an independent Claude Opus session only (cloud: no
   agy/Codex); a cross-family review is still owed before this merges to
   `refactor_again`.

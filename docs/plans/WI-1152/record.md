@@ -206,3 +206,78 @@ pytest-xdist is not installed here). The unfiltered suite was not run.
   900 s on this shared box; the shards above stand in for it.
 - Commit hooks: `RESULT: PASS` on each commit. The `format` step did not run
   because ruff is not installed here.
+
+## 4. Review round 1 (Opus, cloud)
+
+The ten findings and their fixes are listed in the spec's Deliverable. Each
+fix's test was written first and ran red against the unfixed code (9 failed
+of the round's new tests; the code-map test, written with its fix, ran red
+with `report.py` restored to `415629778`). Each test was then run against a
+one-line breakage of the fixed code, in place, restored after each run, with
+`python3 -m pytest -q` on the one test; the line quoted is the first `E`
+line.
+
+- **1** `test_the_code_map_carries_problems_notices_and_absent_inputs`
+  - `report.py` at `415629778`
+  - `E       AssertionError: check_duplicates: code map, 0 concern(s)`
+- **2** `test_a_form_feed_or_unicode_line_break_never_shifts_a_unit`
+  - break python_reader.py: `lines = text.split("\n")` -> `lines = text.splitlines()`
+  - `E       AssertionError: assert 'fcfec504777ed52b' == 'b15beb2bc553f0ad'`
+  - break python_reader.py: the `text = _newlines(text)` line in `read` removed
+  - `E       AssertionError: assert '896ef8989a2458a1' == 'b15beb2bc553f0ad'`
+- **2** `test_a_form_feed_never_shifts_the_rule_scans_blanking`
+  - break python_reader.py: in `blank`, `lines = text.split("\n")` -> `lines = text.splitlines(keepends=True)`
+  - `E       AssertionError: assert [('R-1', 'pkg...ther.py', 11)] == [('R-1', 'pkg/other.py', 5)]`
+- **3** `test_a_unit_nested_too_deep_to_normalize_is_a_read_notice`
+  - break python_reader.py: `except RecursionError` (in `read`) -> `except ZeroDivisionError`
+  - `E       RecursionError: maximum recursion depth exceeded`
+- **4** `test_a_reopened_entry_is_emitted_as_its_replacement`
+  - break suppress.py: `entry = finding.reopens` -> `entry = None`
+  - `E       assert ('id = "DUP-1"' in '[[entry]]\nid = "DUP-2"\nmode = "identical"\n...`
+- **4** `test_two_entries_with_one_member_set_are_a_problem`
+  - break declared.py: `earlier = None if problems else _same_members(table, first)` -> `earlier = None`
+  - `E       ValueError: not enough values to unpack (expected 1, got 0)`
+- **5** `test_the_test_tag_is_the_readers_own_predicate`
+  - break check_duplicates.py: `unit.test = reader.is_test(rel)` -> a tag read as `rel.startswith("tests/")`
+  - `E       assert [False] == [True]`
+  - break python_reader.py: the `conftest.py` clause of `_PythonReader.is_test` removed
+  - `E       AssertionError: assert False`
+- **6** `test_a_call_is_a_wrapper_only_where_it_resolves_to_the_callee`
+  - break modes.py: `(origin == "" and caller.path == callee.path)` -> `(origin == "")`
+  - `E       AssertionError: assert ('a.py::check', 'b.py::validate') in []`
+  - break modes.py: `origin and _from_module(origin, callee.path)` -> `origin`
+  - `E       AssertionError: assert ('a.py::check', 'b.py::validate') in []`
+  - break modes.py: the same-class test -> any `("self", name)` call
+  - `E       AssertionError: assert ('a.py::Checker.validate', 'a.py::Runner.run') in []`
+  - break python_reader.py: the relative import's base -> `base = []`
+  - `E       AssertionError: assert ('pkg/a.py::check', 'pkg/b.py::validate') not in [('pkg/a.py::check', 'pkg/b.py::validate')]`
+- **8** `test_a_nested_scopes_docstring_adds_no_code_line_or_feature`
+  - break python_reader.py: `_walk_code` keeps nested docstrings
+  - `E       AssertionError: 8`
+- **10** `test_a_repeated_id_is_caught_beside_a_malformed_entry_or_rule`
+  - break declared.py: `seen.add(rid)` removed from `_id_problems`
+  - `E       AssertionError: ['docs/duplicates-reviewed.toml: DUP-1: members is not a list ...`
+
+Findings 7 (the RESYNC entry) and 9 (LLR-709's text) are prose; `check_resync`
+and `trace.py --strict` pass over them.
+
+Tests run, with `-n 4` (pytest-xdist and ruff are installed for this round):
+
+- The three finder test files: `49 passed in 3.52s`.
+- The modules importing the finder (`test_bootstrap`, `test_check_duplicates`,
+  `_census`, `_declared`, `test_checker_census`, `test_stack_profile`,
+  `test_step_path_trigger`) with `test_import_layers`,
+  `test_module_size_ratchet`, `test_dogfood_sync`, `test_resync_pack`,
+  `test_check_resync`, `test_no_code_row_text`, `test_registry_checks`,
+  `test_derive_stage`, `test_generated_newlines` and
+  `test_complexity_ratchet`: `495 passed, 1 skipped in 291.52s (0:04:51)`.
+- `run_menu.py iterate` before `2a103595d`: `364 passed in 83.31s`, and
+  `check_resync`, `check_docs --stale`, `check_trajectory --strict` and
+  `trace.py --strict` ok.
+
+Checks: `trace.py --strict` `orphans=0 integrity=0 ... drafts=17`;
+`check_trajectory.py --strict` `clean (1154 work item(s), 1030 done (89%), 37
+cancelled, graph acyclic)`; `check_complexity.py --mode warn` `OK - 164 row(s)
+over 15, unchanged from baseline.`; the census `OK - 5 group(s) / 5 redundant
+copy/copies / 45 redundant line(s), unchanged from baseline.` Commit hooks
+pass on `338b63c72` and `2a103595d`, the format step included.
