@@ -462,9 +462,10 @@ _BRIEF_FIELDS = (
 
 
 def _brief_card(row, citers):
-    """One pending decision's card, the rows it holds beside its brief.
+    """One pending decision's card, the rows it holds beside its brief; a
+    light-spine item no row cites carries no Holds field.
 
-    Implements: SR-049, LLR-118
+    Implements: SR-049, LLR-118, SR-263, LLR-737
     """
     fields = []
     for key, label in _BRIEF_FIELDS:
@@ -474,11 +475,12 @@ def _brief_card(row, citers):
                 '<div class="field"><span class="k">{}</span>'
                 '<div class="v">{}</div></div>'.format(esc(label), md_block(val))
             )
-    fields.append(
-        '<div class="field"><span class="k">'
-        "Holds (queued or claimed work items citing it)"
-        '</span><div class="v">{}</div></div>'.format(esc(", ".join(citers)))
-    )
+    if citers:
+        fields.append(
+            '<div class="field"><span class="k">'
+            "Holds (queued or claimed work items citing it)"
+            '</span><div class="v">{}</div></div>'.format(esc(", ".join(citers)))
+        )
     return (
         '<article class="card" id="{i}"><h3><span class="rid">{i}</span>'
         "<span>{t}</span></h3>{f}</article>".format(

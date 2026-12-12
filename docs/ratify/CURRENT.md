@@ -40,7 +40,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-159, SR-162</summary>
+<summary>Waiting for automated adjudication — 3 chain(s): SR-159, SR-162, SR-263</summary>
 
 ## SR-159 — Declared-architecture connectivity gaps are reported
 
@@ -78,5 +78,64 @@ _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_external_frame.py::test_a_clean_frame_produces_no_finding; tests/test_external_frame.py::test_a_crossing_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_a_relationship_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_tieback_naming_an_undeclared_crossing_is_a_FINDING; tests/test_external_frame.py::test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py::test_a_frame_declaring_NOTHING_stays_vacuous; tests/test_external_frame.py::test_the_frame_rules_are_VACUOUS_without_the_registry; tests/test_external_frame.py::test_an_SR_naming_an_undeclared_crossing_is_a_HARD_finding; tests/test_external_frame.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests/test_external_frame.py::test_SR_boundary_COVERAGE_is_a_summary_advisory_and_never_an_error; tests/test_external_frame.py::test_the_realization_gap_is_REPORTED_and_never_gated; tests/test_external_frame.py::test_the_SR_boundary_rule_is_vacuous_without_a_frame; tests/test_trace_interfaces.py::test_channel_refuses_an_unknown_value_as_a_warn
   - after: tests/test_external_frame.py::test_a_clean_frame_produces_no_finding; tests/test_external_frame.py::test_a_crossing_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_a_relationship_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_tieback_naming_an_undeclared_crossing_is_a_FINDING; tests/test_external_frame.py::test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py::test_a_frame_declaring_NOTHING_stays_vacuous; tests/test_external_frame.py::test_the_frame_rules_are_VACUOUS_without_the_registry; tests/test_external_frame.py::test_an_SR_naming_an_undeclared_crossing_is_a_HARD_finding; tests/test_external_frame.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests/test_external_frame.py::test_SR_boundary_COVERAGE_is_a_summary_advisory_and_never_an_error; tests/test_external_frame.py::test_the_realization_gap_is_REPORTED_and_never_gated; tests/test_external_frame.py::test_the_SR_boundary_rule_is_vacuous_without_a_frame; tests/test_external_frame.py::test_a_relationship_FROM_and_a_from_external_tieback_naming_undeclared_rows_are_FINDINGS; tests/test_external_frame.py::test_crossings_no_requirement_names_and_none_realizes_are_one_advisory_line_each; tests/test_trace_interfaces.py::test_a_missing_owner_is_the_required_field_rule_not_a_second_one; tests/test_trace_interfaces.py::test_the_far_side_names_the_direction_and_both_or_neither_is_a_warn; tests/test_external_frame.py::test_a_frame_declaring_entities_and_no_crossing_judges_every_reference; tests/test_external_frame.py::test_a_frame_registry_declaring_no_row_draws_nothing_from_the_frame; tests/test_external_frame.py::test_an_absent_frame_registry_draws_nothing_from_the_frame
+
+## SR-263 — A repository can carry its stakeholder needs and open items alone
+
+> **Requirement.** The delivered kit shall let a repository that declares no work-item layer carry its stakeholder needs and its open items with no work item: each pending open item reaches the operator's decision page with no work item citing it, an item moves from pending to ruled to implemented, and the checks that repository runs report no missing work-item citer, while a repository that keeps the layer keeps the rule that every pending item has one.
+
+> **Rationale.** Realizes SN-012 (heavy layers are opt-in). Some repositories need only the top of the spine: what is needed, and the decisions taken about it. Without a declared variant, such a repository either files a placeholder work item for every decision, the ceremony the need rules out, or fails its own checks. A declaration selects the variant rather than the absence of the registry, so a full-spine repository that has lost its registry still fails instead of reading clean.
+
+_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
+
+### SR SR-263 (current)
+- **SR-ID**: SR-263
+- **Title**: A repository can carry its stakeholder needs and open items alone
+- **SN-Refs**: SN-012
+- **Boundary-Refs**: B-05
+- **Hat-Refs**: FIRST-RUN-ADOPTER
+- **Requirement**: The delivered kit shall let a repository that declares no work-item layer carry its stakeholder needs and its open items with no work item: each pending open item reaches the operator's decision page with no work item citing it, an item moves from pending to ruled to implemented, and the checks that repository runs report no missing work-item citer, while a repository that keeps the layer keeps the rule that every pending item has one.
+- **Rationale**: Realizes SN-012 (heavy layers are opt-in). Some repositories need only the top of the spine: what is needed, and the decisions taken about it. Without a declared variant, such a repository either files a placeholder work item for every decision, the ceremony the need rules out, or fails its own checks. A declaration selects the variant rather than the absence of the registry, so a full-spine repository that has lost its registry still fails instead of reading clean.
+- **AcceptanceCriteria**: In a scaffolded repository that declares the layer off and holds a stakeholder need, a pending open item and no work item, the commit checks pass and the decision page shows the item as a decision; with the item ruled, and then implemented, the commit checks pass at each step, and the ruled-item report names the item while it is ruled and not once it is implemented. Without the declaration, the same repository's commit checks refuse the pending item.
+- **Priority**: S
+- **VerificationMethod**: Test
+- **Status**: Drafted
+- **Phase**: 6
+- **Coincident**: The need asks for heavy layers to be opt-in; a repository that adopts the kit with its needs and decisions alone, its checks passing, is that outcome as the adopter meets it.
+- **Aspect**: process
+
+### LLR LLR-737 (current)
+- **LLR-ID**: LLR-737
+- **SR-Refs**: SR-263
+- **Title**: With the work-item layer declared off, every pending open item is a decision card
+- **Detail**: The open-item queue projection takes an every-pending option. With it, every pending open item is a card, in id order, beside the queued or claimed rows citing it, an empty list where none does; no item is uncited; and the held rows are those the projection reads without the option. The pending-work read model sets the option exactly when the repository's process file declares the trajectory check off, so a repository with the layer on is projected as before. A card for an item no row cites renders without its holds field. The status snapshot lists such an item with no holds note, and, with the layer off, its lead-in names no citing work item.
+- **Rationale**: One projection feeds the decision page, its count and the status snapshot, so one option there keeps the three agreeing. The trajectory check's declaration already says the repository does not adopt the work-item layer, and already stands the uncited-item error down; the page, still reading the cited-only queue, showed such a repository no decision at all, and named an error that no check there reports.
+- **TestRefs**: TC-886; TC-887
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-074
+
+### TC TC-886 (current)
+- **TC-ID**: TC-886
+- **Verifies**: SR-263;LLR-737;IF-074
+- **Level**: Integration
+- **Method**: Project a set of work rows and open items with and without the every-pending option. In a temporary repository with a pending and a ruled open item and no work registry, read the queue with the trajectory check at its default and then declared off; render the decision page and the status snapshot in each. Read the shipped open-items template's header and the adoption guide's light-spine section.
+- **Tier**: Full
+- **Expected**: With the option, every pending item is a card in id order beside its citing rows, an empty list where none cites it, none is uncited, and the held rows equal those without it; without it the cited-only projection is unchanged. The read takes the option from the declaration alone. With the layer off the page shows the item as a card with no holds field and no integrity notice, the count names it, and the snapshot lists it with no holds note and a lead-in naming no citing work item. The template's header names the declaration and the guide's section, and no longer says the variant does not exist; the guide's section names the declaration and the pending, ruled, implemented life.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_light_spine.py::test_every_pending_item_is_a_card_when_asked; tests/test_light_spine.py::test_the_read_takes_the_projection_from_the_declared_dial; tests/test_light_spine.py::test_the_page_shows_a_light_spine_item_as_a_card_with_no_holds; tests/test_light_spine.py::test_the_snapshot_lists_a_light_spine_item_without_a_citer; tests/test_light_spine.py::test_the_template_and_the_guide_describe_the_variant_as_built
+
+### TC TC-887 (current)
+- **TC-ID**: TC-887
+- **Verifies**: SR-263;LLR-737
+- **Level**: System
+- **Method**: Bootstrap a repository from the kit, commit it, then add one stakeholder need and one pending open item and run the pre-commit hook's batched checks over the staged tree. Declare the trajectory check off and run them again, committing; rule the item and run them again, committing, and run the ruled-item report; mark the item implemented and run them again, committing, run the report, then run the checks the derived stage selects. In a second such repository, declare the check off, delete the work registry and run the hook's checks.
+- **Tier**: Full
+- **Expected**: Without the declaration the hook's checks fail, naming the pending item as cited by no work item. With it they pass at each of the three steps, the decision page shows the pending item as a card with no integrity notice and drops it once ruled, the report names the ruled item and exits 0, then names none once it is implemented, and the stage's checks pass with the work registry left at its example. With the registry deleted the hook's checks pass and the page shows the item.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_light_spine.py::test_without_the_dial_the_full_spines_rule_refuses_the_item; tests/test_light_spine.py::test_a_light_spine_item_moves_pending_ruled_implemented; tests/test_light_spine.py::test_the_floor_passes_with_the_work_registry_deleted
 
 </details>

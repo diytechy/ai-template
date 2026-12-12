@@ -264,6 +264,8 @@ observation_min_work_items = 10
 # gen_trajectory.py). `false` short-circuits both before any validation. On by
 # default and VACUOUS by default — a fresh scaffold's placeholder-only registry
 # validates and renders nothing — so leaving it true costs a non-adopter zero.
+# `false` is also the light spine's opt-in (ADOPTING.md §8): docs/open-items.html
+# then shows every pending open item, since no work item cites one.
 trajectory_check = true
 # The architecture-connectivity coverage warns (WI-056): every arch-map module
 # is a declared IF-### endpoint, each Active seam is cited by a TC. All

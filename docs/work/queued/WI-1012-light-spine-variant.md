@@ -48,15 +48,15 @@ decides whether it is a bootstrap profile, a documented subset in
 
 ## Done-when
 
-- [ ] A light-spine adopter has a documented way in: which templates it
+- [x] A light-spine adopter has a documented way in: which templates it
       takes (stakeholder needs, open items, the dashboard if wanted), which
       checks it runs, and what it leaves out.
-- [ ] In that variant, open items move `pending` -> `ruled` -> `implemented`
+- [x] In that variant, open items move `pending` -> `ruled` -> `implemented`
       without a work-item registry, and the checks it runs do not report the
       missing placeholder rows as errors.
 - [ ] Whether IF-073 should name `implemented` is put to the operator, since
       it changes an accepted contract.
-- [ ] The open-items template's light-spine comment, which today says the
+- [x] The open-items template's light-spine comment, which today says the
       variant does not exist yet, describes the variant as built.
 - [ ] HomeHub, or a scratch copy of it, adopts the variant and its checks
       pass.

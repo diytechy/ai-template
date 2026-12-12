@@ -5450,3 +5450,25 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"
+
+[test.TC-886]
+verifies = ["SR-263", "LLR-737", "IF-074"]
+level = "Integration"
+method = "Project a set of work rows and open items with and without the every-pending option. In a temporary repository with a pending and a ruled open item and no work registry, read the queue with the trajectory check at its default and then declared off; render the decision page and the status snapshot in each. Read the shipped open-items template's header and the adoption guide's light-spine section."
+tier = "Full"
+expected = "With the option, every pending item is a card in id order beside its citing rows, an empty list where none cites it, none is uncited, and the held rows equal those without it; without it the cited-only projection is unchanged. The read takes the option from the declaration alone. With the layer off the page shows the item as a card with no holds field and no integrity notice, the count names it, and the snapshot lists it with no holds note and a lead-in naming no citing work item. The template's header names the declaration and the guide's section, and no longer says the variant does not exist; the guide's section names the declaration and the pending, ruled, implemented life."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_light_spine.py::test_every_pending_item_is_a_card_when_asked; tests/test_light_spine.py::test_the_read_takes_the_projection_from_the_declared_dial; tests/test_light_spine.py::test_the_page_shows_a_light_spine_item_as_a_card_with_no_holds; tests/test_light_spine.py::test_the_snapshot_lists_a_light_spine_item_without_a_citer; tests/test_light_spine.py::test_the_template_and_the_guide_describe_the_variant_as_built"
+
+[test.TC-887]
+verifies = ["SR-263", "LLR-737"]
+level = "System"
+method = "Bootstrap a repository from the kit, commit it, then add one stakeholder need and one pending open item and run the pre-commit hook's batched checks over the staged tree. Declare the trajectory check off and run them again, committing; rule the item and run them again, committing, and run the ruled-item report; mark the item implemented and run them again, committing, run the report, then run the checks the derived stage selects. In a second such repository, declare the check off, delete the work registry and run the hook's checks."
+tier = "Full"
+expected = "Without the declaration the hook's checks fail, naming the pending item as cited by no work item. With it they pass at each of the three steps, the decision page shows the pending item as a card with no integrity notice and drops it once ruled, the report names the ruled item and exits 0, then names none once it is implemented, and the stage's checks pass with the work registry left at its example. With the registry deleted the hook's checks pass and the page shows the item."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_light_spine.py::test_without_the_dial_the_full_spines_rule_refuses_the_item; tests/test_light_spine.py::test_a_light_spine_item_moves_pending_ruled_implemented; tests/test_light_spine.py::test_the_floor_passes_with_the_work_registry_deleted"

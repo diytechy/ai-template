@@ -314,9 +314,11 @@ def open_item_queue(root):
     and counts, its integrity notice and the status snapshot's open-items and
     Blocked lists all read this one call, so no two of them can disagree about
     which decisions the operator owes. An absent registry is an empty queue; an
-    unreadable one raises (the carrier's rule), never an empty queue.
+    unreadable one raises (the carrier's rule), never an empty queue. A
+    repository that declares no work-item layer (`[checks] trajectory_check =
+    false`, the light spine) gets every pending item as a card.
 
-    Implements: SR-168, LLR-198
+    Implements: SR-168, LLR-198, SR-263, LLR-737
     """
     root = Path(root)
     work_dir = root / WORK_REL
@@ -324,7 +326,9 @@ def open_item_queue(root):
     # The carrier through the checker's own handle, the `traj_status` idiom:
     # this read model reaches the registry carrier the way its siblings do.
     return _kitspine.open_item_queue(
-        rows, ct.spine_carrier.load(root / OPEN_ITEMS_REL, "OI-ID")
+        rows,
+        ct.spine_carrier.load(root / OPEN_ITEMS_REL, "OI-ID"),
+        every_pending=not ct.read_trajectory_enabled(root),
     )
 
 

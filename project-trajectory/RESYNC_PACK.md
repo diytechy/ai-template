@@ -14529,6 +14529,39 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### The light spine: with the work-item layer declared off, every pending open item is a decision card [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** A repository may now carry its stakeholder needs and open
+items alone, with no work item (`ADOPTING.md` §8, "The light spine"). Its
+opt-in is the existing dial `[checks] trajectory_check = false` in
+`docs/process.toml`. Under that dial, the open-items queue that feeds
+`docs/open-items.html`, its pending count and `docs/status.md`'s generated
+status block now holds **every** pending item, beside whatever queued or
+claimed rows cite it, and names none as uncited. A card for an item no row
+cites carries no "Holds" field, and the status block lists such an item
+with no "(holds ...)" note. With the dial on, which is the shipped default,
+nothing changes: the page and the status block are byte-identical, and a
+pending item no queued or claimed row cites is still an error. The
+open-items template's header and the dial's comment in
+`process.toml.template` describe the variant.
+
+**What to do.** Nothing beyond the overwrite, unless your repository already
+declares `trajectory_check = false` and keeps pending open items. Its next
+`open-items` freshness check then reads `docs/open-items.html` stale once,
+because the items the integrity notice named now render as cards. Run
+`python scripts/gen_open_items.py` (and `python scripts/gen_trajectory.py
+--status` if `docs/status.md` carries the generated block) and commit the
+result. To adopt the light spine, follow `ADOPTING.md` §8.
+
+**Kit-owned files — overwrite:** `scripts/kitlib/spine.py`,
+`scripts/pending.py`, `scripts/gen_open_items.py`, `scripts/traj_status.py`,
+`registries/open-items.template.toml`, `process.toml.template` (the
+comment only; your dial values are yours to re-apply).
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

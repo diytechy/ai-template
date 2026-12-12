@@ -2089,3 +2089,18 @@ phase = 6
 form = "interface"
 coincident = "The needs ask for an agent that builds toward the vision from tracked state and for a part changed without reworking unrelated ones; a build or plan brief that puts in front of the builder the components, interfaces and files its work item reaches is that outcome, and what the builder makes of it stays its own work."
 aspect = "process"
+
+[requirement.SR-263]
+title = "A repository can carry its stakeholder needs and open items alone"
+sn_refs = ["SN-012"]
+boundary_refs = ["B-05"]
+hat_refs = ["FIRST-RUN-ADOPTER"]
+requirement = "The delivered kit shall let a repository that declares no work-item layer carry its stakeholder needs and its open items with no work item: each pending open item reaches the operator's decision page with no work item citing it, an item moves from pending to ruled to implemented, and the checks that repository runs report no missing work-item citer, while a repository that keeps the layer keeps the rule that every pending item has one."
+rationale = "Realizes SN-012 (heavy layers are opt-in). Some repositories need only the top of the spine: what is needed, and the decisions taken about it. Without a declared variant, such a repository either files a placeholder work item for every decision, the ceremony the need rules out, or fails its own checks. A declaration selects the variant rather than the absence of the registry, so a full-spine repository that has lost its registry still fails instead of reading clean."
+acceptance_criteria = "In a scaffolded repository that declares the layer off and holds a stakeholder need, a pending open item and no work item, the commit checks pass and the decision page shows the item as a decision; with the item ruled, and then implemented, the commit checks pass at each step, and the ruled-item report names the item while it is ruled and not once it is implemented. Without the declaration, the same repository's commit checks refuse the pending item."
+priority = "S"
+verification_method = "Test"
+status = "Drafted"
+phase = 6
+coincident = "The need asks for heavy layers to be opt-in; a repository that adopts the kit with its needs and decisions alone, its checks passing, is that outcome as the adopter meets it."
+aspect = "process"

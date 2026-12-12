@@ -3662,3 +3662,13 @@ test_refs = "TC-760"
 status = "Accepted"
 phase = 6
 constrains = ["IF-288"]
+
+[design.LLR-737]
+sr_refs = ["SR-263"]
+title = "With the work-item layer declared off, every pending open item is a decision card"
+detail = "The open-item queue projection takes an every-pending option. With it, every pending open item is a card, in id order, beside the queued or claimed rows citing it, an empty list where none does; no item is uncited; and the held rows are those the projection reads without the option. The pending-work read model sets the option exactly when the repository's process file declares the trajectory check off, so a repository with the layer on is projected as before. A card for an item no row cites renders without its holds field. The status snapshot lists such an item with no holds note, and, with the layer off, its lead-in names no citing work item."
+rationale = "One projection feeds the decision page, its count and the status snapshot, so one option there keeps the three agreeing. The trajectory check's declaration already says the repository does not adopt the work-item layer, and already stands the uncited-item error down; the page, still reading the cited-only queue, showed such a repository no decision at all, and named an error that no check there reports."
+test_refs = "TC-886; TC-887"
+status = "Drafted"
+phase = 6
+constrains = ["IF-074"]
