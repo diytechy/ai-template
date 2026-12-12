@@ -15,7 +15,9 @@ One machine, one data point for every timing.
 | `84f4e9825` | Gap 1: every shown row whole; LLR-167 and TC-161 amended; the RESYNC entry, first form. |
 | `fd60df5db` | The chain renderer moved into the amendment arm, no behaviour change. |
 | `054d9b036` | Gap 2: the context; LLR-641 and TC-761 Drafted; the RESYNC entry completed. |
-| the commit after it | The close-out: this record, the spec's Deliverable and move, the log fragment. |
+| `54db94f3d` | The close-out: this record, the spec's Deliverable and move, the log fragment. |
+| `7a00a1c77` | Round 1's three fixes (section 10): `compose` drops the first-acceptance hand-over key outside a combined sitting, with its regression test; TC-761's Expected states each compact run's layout and its Evidence names the new test; the amendment template's CONTEXT paragraph names a need no requirement names; the catalogue and views regenerated. Made on the PC, committed by the operator after the session's usage limit. |
+| the commit after it | The review record (section 10). |
 
 Each commit was made with the hooks on (`core.hooksPath`), none bypassed. The
 first attempt at `054d9b036` was refused by the commit hook's complexity step
@@ -478,3 +480,67 @@ commit (the revision named is HEAD at the time, the changes uncommitted):
   `check_docs.py --root .` `OK - 4041 doc(s), 3975 intra-repo link(s), 0
   broken.`
 - Not run: the unfiltered suite (the landing's).
+
+## 10. The review
+
+**Round 1**, over `cf468ca8e..54db94f3d`: Sol (the whole diff) and Hydrogen
+high (the prose and registry text). Three MINOR findings, each adopted by the
+coordinator; the findings file was drafted in scratch on the PC and is
+rebuilt here from that session's transcript (`2026-12-11-232816-please-resume-from-cprojectsai-templatedocsp.txt`
+on `refactor_again`):
+
+1. Sol, `amendment_brief.py` (`_first_acceptance_chains`): the hand-over
+   trusted a caller-supplied key, so an amendment-only `compose` call
+   carrying `_first_acceptance_beside` would name a chain as shown in a
+   first-acceptance section that does not exist. Fix: `compose` drops the
+   key when `sitting` is None; regression test
+   `test_only_a_combined_sitting_hands_over_a_first_acceptance_scope`
+   (TC-761), which fails with the drop disabled.
+2. Hydrogen high, TC-761 `Expected`: the compact chain's layout was stated
+   for the case-amended run only, though the test drives a second run with
+   the child design row amended in its place. Fix: the sentence states each
+   run's layout; no test change.
+3. The amendment template's CONTEXT paragraph left a need no requirement
+   names out of the rows read against nothing. Fix: the phrase added, the
+   catalogue digest regenerated. (The transcript does not record which
+   reviewer raised this one.)
+
+The fixes' runs on the PC, before the operator committed them as
+`7a00a1c77` (working tree on HEAD `54db94f3d`): `run_menu.py iterate`
+`1150 passed` with its lints clean, `trace.py --strict`,
+`check_trajectory.py --strict` and `check_complexity.py --mode enforce`
+clean; the module and whole-tree run finished as the session hit its usage
+limit, its figure unrecorded.
+
+The cloud re-run at `7a00a1c77` (Linux, Python 3.13.18, the
+`requirements-dev.txt` tools, 2026-12-12): `iterate_checks.py --base
+54db94f3d` `1150 passed in 132.25s`, its four lints `ok` (`trace.py --strict`
+`SN=31 SR=144 LLR=410 TC=490 orphans=0 integrity=0`); `check_complexity.py
+--root . --mode enforce` `OK - 165 row(s) over 15, unchanged from baseline.`;
+the 39 modules of section 9, `pytest -p no:cacheprovider -q -n 4`, `10
+failed, 2026 passed, 58 skipped in 116.39s`. The ten fail the same way at
+`54db94f3d` (`10 failed, 208 passed, 57 skipped` over their four files) and
+come from the container, not the change: a shallow clone
+(`test_resync_pack` anchors), the container's own Anthropic environment
+(`test_accounts`, `test_adjudicator_token`), and `run.sh` not executable in
+the checkout (`test_run_devsetup`'s `run.command` cases). Not run here: the
+PowerShell cases (no `pwsh`) and the unfiltered suite (the landing's).
+
+**Round 2**, narrow, over `54db94f3d..7a00a1c77`, run in the cloud on an
+independent Opus session handed only the findings and the diff (read access
+to the tree at `7a00a1c77` to check a fix in context): APPROVE. Each fix
+answers its finding: the only setter of the key is the combined composer,
+which passes a `sitting`, so no real hand-over is dropped; the reviewer ran
+the new test with the drop disabled (it fails, the other fifteen pass) and
+restored (all sixteen pass); TC-761's Expected matches what the compaction
+test asserts for both runs; the composer writes the no-requirement line the
+template now names. One NIT, not adopted on this branch: TC-761's sentence
+opens "compact at 60,001: its head states the compaction and its length and
+the requirement is whole", which reads as covering the child-amended run too,
+though that run is padded to the bound (it measures 61,198) and the test
+checks only that it is compacted and that the child's parent is whole (the
+code does state the length and keep the requirement whole there). It is the
+sitting's to weigh with TC-761's first acceptance, or a follow-up's.
+Round 2 was Opus only: Sol and Hydrogen are not reachable from the cloud,
+so **a cross-family pass over `54db94f3d..7a00a1c77` is still owed**.
+

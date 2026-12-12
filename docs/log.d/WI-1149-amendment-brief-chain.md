@@ -44,5 +44,9 @@ commit hooks on, from the approved plan `docs/plans/WI-1149/plan.md`
   with LLR-641 and TC-761 flipped in a throwaway clone, the act copy
   re-accepting LLR-167 and TC-161 exits 0 (TC-182 left owed) and both strict
   lints stay clean.
+- **Review:** round 1 (Sol, Hydrogen high) three MINORs, all adopted and
+  fixed in `7a00a1c77`; round 2 (Opus, cloud, narrow over the fixes)
+  APPROVE with one NIT on TC-761's wording, left for the sitting; a
+  cross-family pass over the fixes is still owed (build record section 10).
 - **Owed to a sitting:** one combined sitting, no stopgap appendix:
   amendments LLR-167 and TC-161, first acceptances LLR-641 and TC-761.

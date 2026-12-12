@@ -30,7 +30,9 @@ approved plan. Ids minted: LLR-641 and TC-761 (watermark LLR 640 to 641, TC
 - `fd60df5db`: the chain renderer moved into the amendment arm, no behaviour
   change.
 - `054d9b036`: gap 2, what each shown row is read against.
-- The commit after it: this close-out.
+- `54db94f3d`: this close-out.
+- `7a00a1c77`: round 1's three fixes.
+- The commit after it: the review record.
 
 **1. Every shown row whole (Done-when 1).** One helper,
 `amendment_brief._unmoved_cells(rel, id_col, row, moved)`, serves both render
@@ -185,6 +187,18 @@ retires (D19).
   arm read under IF-075. Recorded as found, not filed.
 - Not carried, per D3 and D19: a case's `Evidence` and the rows a judged cell
   names only in prose stay the coordinator's call per sitting.
+
+**Review.** Round 1, over `cf468ca8e..54db94f3d`: Sol (the whole diff) and
+Hydrogen high (the prose and registry text), three MINOR findings, all
+adopted and fixed in `7a00a1c77`: `compose` drops the first-acceptance
+hand-over key outside a combined sitting (with a regression test under
+TC-761); TC-761's Expected states each compact run's layout; the amendment
+template's CONTEXT paragraph names a need no requirement names. Round 2,
+narrow, over `54db94f3d..7a00a1c77`, on an independent Opus session in the
+cloud: APPROVE, each fix answers its finding, one NIT left for the sitting
+(TC-761's "at 60,001" clause reads as covering the child-amended run too).
+A cross-family pass over the fixes is still owed. The build record's section
+10 has the findings, the runs and the verdicts.
 
 ## Context
 
