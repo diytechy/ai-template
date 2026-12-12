@@ -8,6 +8,7 @@ buildtier = "medium"
 safety_class = "ordinary"
 needs = ["WI-1028"]
 priority = 3
+planmode = "single"
 +++
 
 ## Context
@@ -24,7 +25,9 @@ Of the nine cases sampled, only B5 has been fixed since (by WI-1010).
 The first set, from the sample: LLR-273's `module` (B1), LLR-150 (B2),
 LLR-123's rationale (B3), LLR-362 (B4), LLR-153's label (B6), LLR-312 (B7),
 and LLR-172 with TC-166 (B9). Most are `Accepted`, so their amendments are
-text only and drift for the operator's re-accept.
+text only, and each one's re-acceptance is owed to an adjudication sitting,
+not held for the operator: the row closes with those sittings owed, not
+taken (queue-drill HANDOFF §3.3 N4).
 
 WI-1015 clears the drift between LLR CodeSymbol cells and the code, and
 variant F (the review-churn plan's pointer rules, ruled and unbuilt) retires
@@ -55,13 +58,80 @@ TC-166), and B8 (LLR-208) scrubbed with its meaning kept. The set left:
 The first Done-when item (the filing rule for a stale-row finding a lane
 does not fix) is untouched by F-8.
 
+**Refreshed at its critique (2026-12-12).** The queue's consistency check
+routed three more findings here (queue-drill HANDOFF §3.8, and §2's row):
+finding 1 (LLR-038 says the untraced count "is printed on every run"),
+finding 19 (IF-231's notes derive a boundary interface's reach "through its
+owner's design rows") and finding 20 (LLR-338 names the first-acceptance
+outcome APPROVE). Each case was checked at trunk `a8c6e378c`. B4 no longer
+holds: WI-1025's slice 3 (`8fe905d70`, 2026-11-29) qualified LLR-362's fold
+("the carrier contributing only its records and the marks they justify"),
+and TC-401's expected cell with it, so B4 is a case another row fixed. The
+other six still hold.
+
+## Scope answers
+
+- **S1.** Two deliverables, kept in one lane on purpose: the filing rule and
+  the first set's amendments. The set is the evidence the rule came from, and
+  its amendments are small text edits, so landing both closes the sample
+  WI-1017 filed in one review.
+- **S2.** No authority moves. The rule files queued rows; an amended
+  `Accepted` row goes to the existing adjudication route (trigger (a) at the
+  landing).
+- **S3.** The rule reads three sources at a landing, names a closed route
+  with a default, applies to both kinds of landing and is bounded to what the
+  lane recorded (the first Done-when item). The set is a closed list (the
+  second).
+- **S4.** `planmode = "single"`: the rule promises that no recorded
+  stale-row finding lapses, over every source a lane records one in.
+- **S5.** No new state, domain value, input or boundary, and no row re-cut:
+  existing text is brought up to the existing code.
+- **S6.** Needs WI-1028 (complete). No package, tool or service.
+- **S7.** No machine check: the rule is the coordinator's recipe.
+
+Critiqued 2026-12-12 by one independent Claude Opus session (agy and Codex
+were unavailable in the cloud session, so a cross-family pass is still
+owed): CHANGES-REQUESTED, six findings. Every finding was adopted, as the
+critic recommended. The findings are tagged `@owner`; the cloud session
+applied the dispositions on `maint/wi-1018` at the operator's request to push
+this row forward, pending the operator's confirmation:
+- the set as an explicit list, with §3.8's findings 1, 19 and 20, each
+  checked at the tip;
+- the sources the filing rule reads, its default, both kinds of landing and
+  its bound;
+- the route as a closed choice made at the landing, defaulting to file;
+- `planmode = "single"`;
+- the two deliverables kept together on purpose (S1);
+- Context's re-acceptance sentence matched to the Done-when.
+
+The record is `docs/reviews/2026-12-12-scope-critiques/WI-1018.md`.
+
 ## Done-when
 
-- [ ] A stale-row finding a lane does not fix is filed as a queued row, or
-      named in the work item of the next lane that touches the row, so it
-      cannot lapse; the coordinator's recipe says so where the post-gate
-      rule is stated.
-- [ ] The set left (below, "Narrowed at F-8's close") is amended to the
-      code, each `Accepted` row's text only, its re-acceptance owed to
-      automated adjudication (queue-drill HANDOFF §3.3 N4); a case another
-      row has already fixed is named and skipped.
+- [ ] At a landing, a stale-row finding the lane recorded and did not fix
+      is filed, so it cannot lapse; the coordinator's recipe says so where
+      the post-gate rule is stated. The rule:
+      - reads three sources: (a) a gate or review verdict's finding; (b) a
+        decisions-record entry in the landed range that names a row's text
+        as stale and leaves it; (c) a Deliverable's "Found, not fixed" or
+        "Left undone" line naming a row. Any other stale-row finding the
+        lane recorded is filed too;
+      - routes each finding by a closed choice made at the landing: into an
+        existing queued or claimed row whose spec names that registry row,
+        else into a queued row filed on trunk; the default is to file;
+      - applies to a coordinator lane's landing and to a maintenance
+        branch's landing alike;
+      - is bounded to findings the lane recorded, not stale text nobody
+        wrote down.
+- [ ] The set (above, "Narrowed at F-8's close" and "Refreshed at its
+      critique") is amended to the code. Each `Accepted` row's text only,
+      its re-acceptance owed to an adjudication sitting (queue-drill
+      HANDOFF §3.3 N4); a case another row has already fixed is named and
+      skipped:
+      - B2: LLR-150's tree signal;
+      - B3: LLR-123's rationale;
+      - B4: LLR-362's fold (fixed by WI-1025's slice 3: named and skipped);
+      - B6: LLR-153's label for the held-act trigger;
+      - §3.8 finding 1: LLR-038's untraced count;
+      - §3.8 finding 19: IF-231's notes (`Drafted`, so no re-acceptance);
+      - §3.8 finding 20: LLR-338's first-acceptance outcome.
