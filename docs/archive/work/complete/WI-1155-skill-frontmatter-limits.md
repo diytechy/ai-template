@@ -4,12 +4,71 @@ title = "The skills check refuses a name that is not its folder and a descriptio
 workstream = "process"
 sr_refs = ["SR-224", "SR-112"]
 needs = []
-specref = "docs/specs/modularity-port.md#wi-1155-skill-frontmatter-and-link-checks"
+specref = ""
 buildtier = "quick"
 safety_class = "ordinary"
 priority = 2
 planmode = "single"
 +++
+
+## Deliverable
+
+Built on `maint/wi-1155`, cut from `claude_online` at `a8c6e378c`, by one
+builder with the commit hooks on. The [plan](../../../plans/WI-1155/plan.md)
+settles where each refusal runs, the reader's forms, the link rules and the
+`antidote` fix. No status moved, no snapshot was taken, no decisions record
+was needed (every call is stated in the plan or a Drafted row).
+
+- `a1c9a75d3`: the single-plan.
+- `7bde067c4`: the reader, the limits, the link check (source and copies),
+  the `antidote` link, the tests, the rows, the RESYNC entry, the views.
+- The commit after it: this close-out. Its `specref` is cleared at close
+  (R-F); the spec of record,
+  `docs/specs/modularity-port.md#wi-1155-skill-frontmatter-and-link-checks`,
+  stays live while WI-1152 to WI-1157's other rows are open.
+
+**Done-when 1 and 2: the limits, the Trust cases and the reader.**
+`gen_skills_index.py --check` prints one `REFUSED - <skill>: <case>` line per
+case, naming the skill's folder and the case, and exits 1 before the
+description floor and the index: an unopened or unclosed block; `name`,
+`description` or `compatibility` written as a flow collection, an anchor, an
+alias, a tag, an unclosed quote, a quote followed by text, or an indented
+mapping or sequence; a `name` blank, over 64 characters, not kebab-case
+(leading, trailing and doubled hyphens included) or not its folder; a
+`description` blank or over 1,024 characters; a `compatibility` over 500. The
+reader handles quoted scalars, a ` #` comment, a comment-only value (empty),
+comment lines between keys, and `|`/`>` block scalars with chomping marks and
+an indentation digit, a `#` line being content. Proved by
+`tests/test_skills_frontmatter.py` (TC-821, TC-822) and 20 one-line
+breakages of the module, each turning its test red (log fragment).
+
+**Done-when 3: the links.** A relative link (inline, image or reference
+definition) naming no file from its copy, `#fragment` stripped, fails
+`--check` for the source and `--check-agents` for each per-agent copy
+(`LINK - <copy>: <case>`, exit 1, after the drift check); absolute paths,
+`scheme:` addresses, bare anchors and links in code are not checked; an orphan
+copy stays a warning. The `antidote` link now reads
+`../../../project-trajectory/PROCESS.md` and resolves from the source and both
+fan-out copies. This tree's 34 skills and 24 copies pass both checks
+(TC-823; seven breakages, log fragment).
+
+**Done-when 4: rows, RESYNC, strict checks.** New, Drafted: LLR-701 (the
+reader and its refusals), LLR-702 (the limits), LLR-703 (the link check),
+TC-821 to TC-823, each with its evidence. IF-254's exit-code cell (Drafted)
+and the module's contract mirror name the refusals. LLR-025 and SR-224 state
+nothing the refusals contradict and are unchanged. The RESYNC entry, anchored
+at `a8c6e378c`, says an adopter skill breaking a limit now fails the step.
+`trace.py --strict` exit 0 (`orphans=0 integrity=0 ... drafts=6`) and
+`check_trajectory.py --strict` clean.
+
+**Owed to a sitting:** LLR-281 (Accepted), its detail amended: the floor
+applies once no skill is refused, and a current index passes with exit 0
+when no skill is refused. It rides as snapshot drift until re-accepted. The
+six Drafted rows await their first acceptance, and until then the derived
+live stage reads `DevStg-LLReqs`.
+
+Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a
+cross-family review is still owed before this merges to refactor_again.
 
 ## Context
 

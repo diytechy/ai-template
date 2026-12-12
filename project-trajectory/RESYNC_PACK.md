@@ -14559,19 +14559,27 @@ reads quoted values, ` #` comments, folded continuation lines and `|`/`>` block
 scalars, where the old one read a value's raw text; the kit's own skills read
 the same either way, so `skills/INDEX.csv` is unchanged.
 
-**What to do.** An adopter skill breaking a limit now fails the step. Run
-`python <kit>/scripts/gen_skills_index.py --skills <kit>/skills --check` and
-`--check-agents` from your repository root, and fix each refused skill at its
-source: rename the folder or the `name` so they agree, shorten the field, quote
-nothing exotic, and point a link at a path that resolves from every copy (a
-copy sits three folders below the repository root, so a root-relative
-`../../../<path>` resolves from the source and from each per-agent copy alike).
-Then refresh the copies with `bootstrap.py --dest . --sync`.
+**What to do.** An adopter skill breaking a limit now fails the step, wherever
+the step runs the generator: a repository that keeps the kit's skills source
+beside `check.py`, as the kit's own does (in a plain scaffold the generator is
+not beside `check.py` and both skills steps stay vacuous, as before). To judge
+your own skills, run `python <kit>/scripts/gen_skills_index.py --skills
+<your skills> --check`, and `--check-agents --source <your skills>` from your
+repository root, and fix each refused skill at its source: make the folder and
+the `name` agree, shorten the field, write it as a plain, quoted or block
+scalar, and point a link at a path that resolves from every copy (each copy
+sits three folders below the repository root, so a root-relative
+`../../../<path>` resolves from the source and from every per-agent copy
+alike). Then refresh the copies with `bootstrap.py --dest . --sync`, which
+also brings the `antidote` skill's fixed link into your materialized copies.
 
-**Kit-owned files — overwrite:** `scripts/gen_skills_index.py`,
-`skills/antidote/SKILL.md` (its process link now reads
+**Kit-owned files — overwrite:** your materialized `antidote` skill copies
+(`.claude/skills/antidote/SKILL.md`, and the `.gemini/` and `.agents/` copies
+where present; its process link now reads
 `../../../project-trajectory/PROCESS.md`, resolving from every copy where the
-kit sits at `project-trajectory/`).
+kit sits at `project-trajectory/`), through `bootstrap.py --sync`;
+`scripts/gen_skills_index.py` only where your repository carries the kit's
+scripts.
 
 **Project-owned files — edit:** any skill of your own the check now refuses.
 
