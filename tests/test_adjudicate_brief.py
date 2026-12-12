@@ -937,6 +937,84 @@ def test_assumption_and_surrogate_scoped_amendment_rows_compose_within_their_sco
     assert shown == [("DA", "DA-001")], values["rows"]
 
 
+# The label over a shown row's unmoved accepted cells and adjudicated links
+# (WI-1149): every shown row the live registry carries is shown whole.
+_UNMOVED = (
+    "  - Unmoved accepted cells and links (with the cells above, the row's whole "
+    "judged text):"
+)
+
+
+def test_a_need_is_shown_whole(tmp_path):
+    """Implements: TC-161"""
+    repo = _need_amendment_repo(tmp_path)
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="SN-001")
+    )
+    assert why is None, why
+    assert values["rows"].splitlines() == [
+        "- SN SN-001",
+        "  - Need",
+        "    - before: a team can use it",
+        "    - after: a team can use the kit",
+        _UNMOVED,
+        "    - Acceptance: ac",
+        "    - Priority: M",
+        "    - Why: why",
+    ], values["rows"]
+
+
+def test_an_assumption_and_a_surrogate_are_shown_whole(tmp_path):
+    """Implements: TC-161"""
+    repo = _spine_repo(tmp_path)
+    path = repo / "docs" / "requirements" / "assumptions.toml"
+    path.write_text(
+        _ASSUMPTION_TOML.format("it holds", "old stand-in"), encoding="utf-8"
+    )
+    baseline_snapshot.copy_live(repo, seed=True)
+    path.write_text(
+        _ASSUMPTION_TOML.format("it holds, mostly", "new stand-in"), encoding="utf-8"
+    )
+    values, why = ab.amendment_brief.amendment_values(
+        repo, _am_row(Adjudicates="DA-001;SUR-001")
+    )
+    assert why is None, why
+    lines = values["rows"].splitlines()
+    assumption = lines[: lines.index("- SUR SUR-001")]
+    assert assumption[4:] == [
+        _UNMOVED,
+        "    - EffectAt: B-001",
+        "    - HoldsWhen: always",
+        "    - Obstacle: never",
+    ], values["rows"]
+    surrogate = lines[lines.index("- SUR SUR-001") :]
+    assert surrogate[4:] == [
+        _UNMOVED,
+        "    - Emulates: EXT-001",
+        "    - Name: the stand-in",
+    ], values["rows"]
+
+
+def test_a_removed_row_is_shown_by_its_recorded_cells_alone(tmp_path):
+    """Implements: TC-161"""
+    for repo_of, kind, rid in (
+        (_removed_tc_repo, "TC", "TC-002"),
+        (_removed_da_repo, "DA", "DA-001"),
+    ):
+        (tmp_path / kind).mkdir()
+        repo = repo_of(tmp_path / kind)
+        values, why = ab.amendment_brief.amendment_values(
+            repo, _am_row(Adjudicates=rid)
+        )
+        assert why is None, why
+        block = _removal_block(values["rows"], kind, rid)
+        assert "Unmoved" not in "\n".join(block), block
+        for name, before, after in zip(block[1::3], block[2::3], block[3::3]):
+            assert name.startswith("  - ") and before.startswith("    - before: ")
+            assert after == _REMOVED_AFTER, block
+        assert len(block) % 3 == 1, block
+
+
 def test_the_held_aftermath_gives_each_verdict_its_own_arm(tmp_path):
     """LLR-167: on a held rung the aftermath tells a CLARITY verdict that the
     later act turn re-accepts it naming the verdict, and a MEANING verdict
@@ -976,26 +1054,39 @@ def _committed_digest(repo, rel, id_col, rid):
 
 def test_the_amendment_brief_states_each_shown_rows_digest(tmp_path):
     """Implements: TC-398"""
-    # A requirement-chain row and a need-tier row, both amended and committed,
-    # so the brief's digests are those of the rows the rule will read.
+    # A requirement-chain row, a need, an assumption and a surrogate, each
+    # amended and committed, so the brief's digests are those of the rows the
+    # rule will read; and a case removed, whose digest is its recorded copy's.
+    # The rows are shown whole (WI-1149); their lines are the live rows'.
     repo = _spine_repo(tmp_path)
-    needs = repo / "docs" / "requirements" / "stakeholder-needs.toml"
+    req = repo / "docs" / "requirements"
+    needs = req / "stakeholder-needs.toml"
     needs.write_text(_NEED_TOML.format("a team can use it"), encoding="utf-8")
+    assumptions = req / "assumptions.toml"
+    assumptions.write_text(
+        _ASSUMPTION_TOML.format("it holds", "old stand-in"), encoding="utf-8"
+    )
+    tcs = repo / "docs" / "test" / "test-cases.csv"
+    tcs.write_text(SPINE_TCS + _TC_002, encoding="utf-8")
     baseline_snapshot.copy_live(repo, seed=True)
     _amend(repo)
     needs.write_text(_NEED_TOML.format("a team can use the kit"), encoding="utf-8")
+    assumptions.write_text(
+        _ASSUMPTION_TOML.format("it holds, mostly", "new stand-in"), encoding="utf-8"
+    )
+    tcs.write_text(SPINE_TCS, encoding="utf-8")
     _git(repo, "add", "-A")
-    _git(repo, "commit", "-q", "-m", "amend SR-001 and SN-001")
-    expected = {
-        "SR-001": _committed_digest(
-            repo, "docs/requirements/system-requirements.toml", "SR-ID", "SR-001"
-        ),
-        "SN-001": _committed_digest(
-            repo, "docs/requirements/stakeholder-needs.toml", "SN-ID", "SN-001"
-        ),
+    _git(repo, "commit", "-q", "-m", "amend SR-001, SN-001, DA-001, SUR-001")
+    rel_of = {
+        "SR-001": ("docs/requirements/system-requirements.toml", "SR-ID"),
+        "SN-001": ("docs/requirements/stakeholder-needs.toml", "SN-ID"),
+        "DA-001": ("docs/requirements/assumptions.toml", "DA-ID"),
+        "SUR-001": ("docs/requirements/assumptions.toml", "SUR-ID"),
     }
+    expected = {rid: _committed_digest(repo, *at, rid) for rid, at in rel_of.items()}
+    expected["TC-002"] = _recorded_digest(repo, TC_TOML, "TC-ID", "TC-002")
     values, why = ab.amendment_brief.amendment_values(
-        repo, _am_row(Adjudicates="SR-001;SN-001")
+        repo, _am_row(Adjudicates=";".join(expected))
     )
     assert why is None, why
     lines = _JUDGED.findall(values.get("identity") or "")

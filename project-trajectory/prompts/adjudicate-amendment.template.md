@@ -19,10 +19,12 @@
                    drift. A scoped row with nothing to judge is named on one
                    closing line, never dropped unnamed. A row with no scope, or
                    a scope with nothing left to judge, refuses rather than
-                   composing. A row with a moved link also lists, after its
-                   moved cells, its other nonempty accepted cells labelled
-                   unmoved, so its whole accepted text is shown (WI-1070):
-                   judged text, inside its identity, never clipped.
+                   composing. Every shown row the live registry carries also
+                   lists, after its moved cells and links, its other nonempty
+                   accepted cells and adjudicated links labelled unmoved, the
+                   links marked, so its whole judged text is shown (WI-1070,
+                   WI-1149): judged text, inside its identity, never clipped.
+                   A removed row shows its recorded cells alone.
        {linked}    the rows the moved links name, CONTEXT for the LINKS
                    question and never under judgement (WI-1070): each id a
                    moved link names, before or after, listed once in tier
@@ -143,7 +145,9 @@ Method:
 - When the two obligations differ AT ALL, the answer is `meaning`. Fail toward `meaning`: a wrongly-kept acceptance is a silent false claim that an operator blessed this text, and that is the failure this rung exists to prevent. A wrongly-owed re-accept costs one sitting.
 - If the diff is mixed — one cell clarified, another moved the obligation — the answer for the ROW is `meaning`, and you say which cell carried it.
 
-LINKS. A cell marked `(link)` is an adjudicated link: a pointer to other rows (the needs, boundary crossings or interfaces a requirement names, the requirements or interfaces a design row names, the rows a test case verifies). It carries no prose, so the one question you ask of it is the one its routing exists for: does the row's text state what the link now points at? If it does, the link moved no obligation, and the cell is clarity. If it does not, the row now claims something its text does not say: the cell is meaning, and a row whose text does not state what its link points at is not one to bless. A row shown with links alone is judged on its links alone; name the link's cell in its row line as you would any other cell. A row with a moved link is shown with its unmoved accepted cells too, so you read the link against the row's whole text, and each row a moved link names, before or after, is listed once under ROWS THE MOVED LINKS NAME by its title and the cell that states what it is. That listing is context: judge the shown row's text against it, never the listed row itself, and write no verdict line for a listed row.
+Each row is shown whole: after its moved cells and links come its unmoved accepted cells and links, so you read each change against the row's whole judged text.
+
+LINKS. A cell marked `(link)` is an adjudicated link: a pointer to other rows (the needs, boundary crossings or interfaces a requirement names, the requirements or interfaces a design row names, the rows a test case verifies). It carries no prose, so the one question you ask of it is the one its routing exists for: does the row's text state what the link now points at? If it does, the link moved no obligation, and the cell is clarity. If it does not, the row now claims something its text does not say: the cell is meaning, and a row whose text does not state what its link points at is not one to bless. A row shown with links alone is judged on its links alone; name the link's cell in its row line as you would any other cell. Each row a moved link names, before or after, is listed once under ROWS THE MOVED LINKS NAME by its title and the cell that states what it is. That listing is context: judge the shown row's text against it, never the listed row itself, and write no verdict line for a listed row.
 
 Whether a `MEANING` row's new text is one you would bless — or recommend to the operator — is judged by the questions for its tier, the same ones a first acceptance puts. A `CLARITY` verdict owes them nothing new: the obligation is the one already blessed.
 

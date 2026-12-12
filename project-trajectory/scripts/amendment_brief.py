@@ -23,9 +23,13 @@ imports this module, and nothing here imports the composer (the import graph
 admits no cycle, a deferred import included). `JUDGED_TEXT` is the identity
 line this arm states; the composer's binding reader reads it from here.
 
-THE ROWS A MOVED LINK NAMES (WI-1070). A row with a moved adjudicated link is
-shown with its whole accepted text, and each id its moved links name is
-listed once as context (`_linked_rows`), by its tier's identifying cells
+EVERY SHOWN ROW WHOLE (WI-1149). Each shown row the live registry carries is
+shown with its unmoved accepted cells and adjudicated links after its moved
+ones (`_unmoved_cells`, one helper for the chained and unchained paths), so
+the block is exactly the text its judged-text identity covers.
+
+THE ROWS A MOVED LINK NAMES (WI-1070). Each id a shown row's moved links name
+is listed once as context (`_linked_rows`), by its tier's identifying cells
 (`LINKED_TIERS`), clipped at `LINKED_CLIP` and outside every identity. An
 interface's stated contract is read through the architecture component's
 contract harvest, imported where it is read.
@@ -45,6 +49,7 @@ import agent_common as ac
 import baseline_snapshot
 import plan_briefs
 import prompts
+import record_rows
 import spine_carrier
 from kitlib import sitting as ksitting
 from kitlib import spine as kspine
@@ -178,9 +183,11 @@ def amendment_values(root, row):
     dropped unnamed (`_not_shown_lines`). The need, assumption and surrogate
     tiers, which that model does not hold, are read beside it from the same
     recorded copy (`_unchained_amended_rows`; OI-100 gap 1, WI-791), so a row
-    the widened mint routes is briefed rather than held. A row with a moved
-    link also lists its unmoved accepted cells (`_unmoved_cells`), since the
-    question a link asks is about the row's whole text.
+    the widened mint routes is briefed rather than held. Every shown row the
+    live registry carries also lists its unmoved accepted cells and
+    adjudicated links (`_unmoved_cells`), since a blessing re-anchors the
+    row's whole judged text (WI-1149); a removed row is shown by its recorded
+    cells alone.
 
     `{linked}` lists once each id the shown rows' moved links name, as
     context outside every identity (`_linked_rows`; WI-1070).
@@ -301,9 +308,11 @@ def _amended_rows(model, scope):
 def _cell_block(head, cells, links=(), unmoved=None):
     """One shown row's block: `head`, then each accepted cell's name and its
     before and after, then each moved adjudicated link the same way, its name
-    marked `(link)`; an empty side is shown as `(empty)`. A row with a moved
-    link then lists its `unmoved` accepted cells under `UNMOVED`, verbatim as
-    judged text is, `(none)` when every one moved (WI-1070).
+    marked `(link)`; an empty side is shown as `(empty)`. A row the live
+    registry carries then lists its `unmoved` accepted cells and adjudicated
+    links (`_unmoved_cells`) under `UNMOVED`, verbatim as judged text is,
+    `(none)` when every one moved (WI-1070, WI-1149); a removal passes None
+    and is shown by its recorded cells alone.
 
     Implements: SR-146, LLR-167"""
     lines = [head]
@@ -317,9 +326,11 @@ def _cell_block(head, cells, links=(), unmoved=None):
     return lines
 
 
-# The label over a linked row's unmoved accepted cells, after its moved ones.
+# The label over a shown row's unmoved accepted cells and adjudicated links,
+# after its moved ones.
 UNMOVED = (
-    "  - Unmoved accepted cells (with the cells above, the row's whole accepted text):"
+    "  - Unmoved accepted cells and links (with the cells above, the row's whole "
+    "judged text):"
 )
 
 
@@ -336,8 +347,10 @@ def _scoped_chain_rows(model, scope):
     chains, cells_of = {}, {}
     for entry in model:
         for chain_row in entry["rows"]:
+            if chain_row["id"] not in scope:
+                continue
             cells, links, unmoved = _judged_cells(chain_row)
-            if chain_row["id"] not in scope or not (cells or links):
+            if not (cells or links):
                 continue
             key = (chain_row["kind"], chain_row["id"])
             chains.setdefault(key, []).append(entry["id"])
@@ -348,8 +361,8 @@ def _scoped_chain_rows(model, scope):
 def _judged_cells(chain_row):
     """`(accepted cells, links, unmoved)`: the moved cells of one model row a
     sitting judges, its accepted cells and its adjudicated links, each as the
-    model's `(name, before, after)` triples, and, for a row with a moved link,
-    its other accepted cells (`_unmoved_cells`), else None.
+    model's `(name, before, after)` triples, and its other accepted cells and
+    adjudicated links as its live row reads them (`_unmoved_cells`).
 
     Implements: SR-146, LLR-167"""
     accepted = chain_row.get("accepted") or frozenset()
@@ -357,27 +370,36 @@ def _judged_cells(chain_row):
     cells = chain_row["cells"]
     moved = [c for c in cells if c[0] in accepted]
     links = [c for c in cells if c[0] in routed]
-    return moved, links, (_unmoved_cells(chain_row, moved) if links else None)
+    kind, full = chain_row["kind"], chain_row.get("full") or {}
+    names = [c[0] for c in moved + links]
+    unmoved = _unmoved_cells(_REGISTRY_OF[kind], kind + "-ID", full, names)
+    return moved, links, unmoved
 
 
-def _unmoved_cells(chain_row, moved):
-    """`[(name, text)]`, by name: the nonempty accepted cells of a shown row
-    that did not move, as its live row reads them. With the moved cells'
-    `after`, they are the row's whole accepted text, which a link is judged
-    against (WI-1070): a link-only row's diff alone holds none of it. Classed
-    as the judged-text identity classes them
-    (`acceptance_record.spine_cell_class`), the id and `Status` left out as it
-    leaves them out, so every cell listed is in the row's identity.
+def _unmoved_cells(rel, id_col, row, moved):
+    """`[(label, text)]`, by cell name: the nonempty cells of a shown row of
+    registry `rel` whose names are not in `moved`, as its live `row` reads
+    them, each an accepted cell or an adjudicated link
+    (`record_rows.routed_cells`), a link's label marked `(link)`. With the
+    moved cells' `after`, they are the row's whole judged text, which a
+    blessing re-anchors (WI-1070, WI-1149): a row's diff alone holds none of
+    it. Selected as the judged-text identity selects
+    (`acceptance_record.accepted_text_digest`), the id and `Status` left out
+    as it leaves them out, so what the block shows is what the identity
+    covers. One helper for both render paths, chained and unchained.
 
     Implements: SR-146, LLR-167"""
-    kind, full = chain_row["kind"], chain_row.get("full") or {}
-    rel, skip = _REGISTRY_OF[kind], {kind + "-ID", "Status"} | {c[0] for c in moved}
+    routed = record_rows.routed_cells(rel)
+    skip = {id_col, "Status"} | set(moved)
     return [
-        (name, str(value))
-        for name, value in sorted(full.items())
+        (name + " (link)" if name in routed else name, str(value))
+        for name, value in sorted(row.items())
         if name not in skip
         and value
-        and acceptance_record.spine_cell_class(rel, name) == "accepted"
+        and (
+            name in routed
+            or acceptance_record.spine_cell_class(rel, name) == "accepted"
+        )
     ]
 
 
@@ -611,7 +633,8 @@ def _unchained_amended_rows(root, scope):
     """`(lines, tiers, shown)` for the drifted need, assumption and surrogate
     rows IN `scope`, each rendered like `_amended_rows`' blocks — the accepted
     cells' before/after against the recorded copy
-    (`baseline_snapshot.tier_owing`) — and `shown`, each such row's
+    (`baseline_snapshot.tier_owing`), then the live row's unmoved accepted
+    cells (`_unmoved_cells`) — and `shown`, each such row's
     `(row id, registry, id column, live row)`.
 
     Implements: SR-146, LLR-167"""
@@ -624,7 +647,8 @@ def _unchained_amended_rows(root, scope):
                 continue
             shown.add(kind)
             rows.append((rid, rel, id_col, row))
-            lines += _cell_block("- {} {}".format(kind, rid), cells)
+            unmoved = _unmoved_cells(rel, id_col, row, [c[0] for c in cells])
+            lines += _cell_block("- {} {}".format(kind, rid), cells, unmoved=unmoved)
     return lines, shown, rows
 
 

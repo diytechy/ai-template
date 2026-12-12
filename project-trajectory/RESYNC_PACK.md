@@ -14529,6 +14529,28 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### The amendment brief shows each judged row whole and what it is read against: its chain or its parents, each once, a long chain compacted [since cf468ca8e]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** Every row the amendment brief shows for judgement (a
+requirement, design row, test case, need, assumption or surrogate) now
+lists, after its moved cells and links, its other nonempty accepted cells
+and adjudicated links under the "unmoved" label, the links marked. Before,
+only a row with a moved link listed its unmoved accepted cells, and no row
+listed its unmoved links. A removed row is shown as before. The identity
+lines and every reader of a binding are unchanged.
+
+**What to do.** If you override `adjudicate-amendment.template.md`, carry
+the whole-row sentence into your copy. The template edit moves the
+retained-session identity, so a retained adjudicator whose classes include
+the amendment brief drains once.
+
+**Kit-owned files — overwrite:** `scripts/amendment_brief.py`,
+`prompts/adjudicate-amendment.template.md`, `prompts/CATALOG.md`.
+
+**Project-owned files — edit:** none.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

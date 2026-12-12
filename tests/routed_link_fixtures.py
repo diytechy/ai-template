@@ -11,6 +11,9 @@ moves one row of each chain the four ways a row can differ from its copy:
   * LLR-004: its `phase` and `hat_refs` alone (trace cells no adjudicator
     judges).
 
+`move_tiers` moves an accepted cell in the other two chained tiers beside
+them (WI-1149): SR-002's `requirement` and TC-003's `expected`.
+
 `LINK_MOVES` moves one routed link of one tier instead, one per cell of the
 routing table. `seed(root, context=True)` also writes, before the record is
 taken, the rows a link can name beyond the four chains (WI-1070): two needs,
@@ -199,6 +202,18 @@ def move_all(root, rows):
     llrs["LLR-003"]["constrains"] = ["IF-002"]
     llrs["LLR-004"]["phase"] = 2
     llrs["LLR-004"]["hat_refs"] = ["SECURITY"]
+    write(root, rows)
+
+
+REQUIREMENT_MOVED = "The system shall do thing {} twice."
+EXPECTED_MOVED = "case {} passes twice"
+
+
+def move_tiers(root, rows):
+    """A moved accepted cell in a requirement and in a test case, written over
+    `rows`: SR-002's `requirement` and TC-003's `expected`."""
+    rows[SR_REL]["SR-002"]["requirement"] = REQUIREMENT_MOVED.format(2)
+    rows[TC_REL]["TC-003"]["expected"] = EXPECTED_MOVED.format(3)
     write(root, rows)
 
 

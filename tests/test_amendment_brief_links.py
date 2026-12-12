@@ -9,9 +9,11 @@ dropped unnamed; a scope with nothing at all still refuses by name. The
 verdict's row grammar is unchanged, and the identity line of a shown row
 covers its links (LLR-359).
 
-A row with a moved link is shown with its whole accepted text, and each id a
-moved link names is listed once as context, by its tier's identifying cells,
-outside every identity (WI-1070).
+Each id a moved link names is listed once as context, by its tier's
+identifying cells, outside every identity (WI-1070). Every shown row the live
+registry carries is shown whole, its unmoved accepted cells and adjudicated
+links after its moved ones, the links marked, so what is shown is the text its
+identity line covers (WI-1149).
 
 In process over `tests/routed_link_fixtures.py`'s four chains; the git-backed
 amendment-brief suite is `tests/test_adjudicate_brief.py`.
@@ -26,6 +28,7 @@ from conftest import ROOT, load_script
 
 ab = load_script("adjudicate_brief")
 acceptance_record = load_script("acceptance_record")
+record_rows = load_script("record_rows")
 spine_carrier = load_script("spine_carrier")
 from kitlib import verdict as kverdict  # noqa: E402  (scripts/ is on the path)
 
@@ -35,13 +38,23 @@ _SHOWN = re.compile(r"^- (?:SR|LLR|TC) (\S+)", re.M)
 NOT_SHOWN = "Scoped, nothing to judge (not shown; rule no line for them): {}."
 LINK_QUESTION = "does the row's text state what the link now points at?"
 UNMOVED = (
-    "  - Unmoved accepted cells (with the cells above, the row's whole accepted text):"
+    "  - Unmoved accepted cells and links (with the cells above, the row's whole "
+    "judged text):"
 )
 
 
 def _moved(tmp_path):
     root = tmp_path / "repo"
     fx.move_all(root, fx.seed(root))
+    return root
+
+
+def _tiers_moved(tmp_path):
+    """`_moved`, with a moved requirement cell and a moved case cell beside."""
+    root = tmp_path / "repo"
+    rows = fx.seed(root)
+    fx.move_all(root, rows)
+    fx.move_tiers(root, rows)
     return root
 
 
@@ -58,7 +71,8 @@ def _values(root, scope):
 def _block(rows, rid):
     """The block of shown row `rid`: its head line and its indented lines."""
     lines = rows.splitlines()
-    start = next(i for i, ln in enumerate(lines) if ln.startswith("- LLR " + rid))
+    head = "- {} {} ".format(rid.split("-")[0], rid)
+    start = next(i for i, ln in enumerate(lines) if ln.startswith(head))
     end = next(
         (i for i in range(start + 1, len(lines)) if not lines[i].startswith(" ")),
         len(lines),
@@ -66,18 +80,27 @@ def _block(rows, rid):
     return "\n".join(lines[start:end])
 
 
+def _unmoved(block):
+    """The lines a shown block lists under the unmoved label, which it holds."""
+    assert UNMOVED in block, block
+    return block.split(UNMOVED + "\n", 1)[1].splitlines()
+
+
 def test_the_brief_shows_each_moved_link_beside_its_accepted_cells(tmp_path):
     """Implements: TC-161, TC-664"""
     rows = _values(_moved(tmp_path), "LLR-001;LLR-002;LLR-003")["rows"]
     assert _SHOWN.findall(rows) == ["LLR-001", "LLR-002", "LLR-003"], rows
     only_text = _block(rows, "LLR-001")
-    assert "  - Detail\n" in only_text and "(link)" not in only_text, only_text
+    assert "  - Detail\n" in only_text, only_text
+    moved_links = [ln for ln in only_text.splitlines() if ln.endswith(" (link)")]
+    assert moved_links == [], only_text
     assert _block(rows, "LLR-002") == (
         "- LLR LLR-002 (chain of SR-002)\n"
         "  - Constrains (link)\n"
         "    - before: (empty)\n"
         "    - after: IF-001\n" + UNMOVED + "\n"
         "    - Detail: Design row 2 adds.\n"
+        "    - SR-Refs (link): SR-002\n"
         "    - Title: Design 2"
     )
     both = _block(rows, "LLR-003")
@@ -197,12 +220,13 @@ def _listed(linked, rid):
 def test_a_link_only_row_is_shown_with_its_whole_accepted_text(tmp_path):
     """Implements: TC-161"""
     block = _block(_values(_moved(tmp_path), "LLR-002")["rows"], "LLR-002")
-    assert block.splitlines()[-3:] == [
+    assert block.splitlines()[-4:] == [
         UNMOVED,
         "    - Detail: Design row 2 adds.",
+        "    - SR-Refs (link): SR-002",
         "    - Title: Design 2",
     ], block
-    for absent in ("Phase", "Status", "LLR-ID", "SR-Refs"):
+    for absent in ("Phase", "Status", "LLR-ID"):
         assert absent not in block, block
 
 
@@ -211,21 +235,66 @@ def test_a_row_with_both_lists_its_unmoved_cells_after_its_moved_ones(tmp_path):
     block = _block(_values(_moved(tmp_path), "LLR-003")["rows"], "LLR-003")
     assert block.index("  - Detail\n") < block.index("  - Constrains (link)\n")
     assert block.index("  - Constrains (link)\n") < block.index(UNMOVED), block
-    assert block.split(UNMOVED, 1)[1] == "\n    - Title: Design 3", block
+    assert _unmoved(block) == [
+        "    - SR-Refs (link): SR-003",
+        "    - Title: Design 3",
+    ], block
 
 
-def test_a_row_whose_accepted_cell_alone_moved_lists_no_unmoved_cells(tmp_path):
+def test_a_row_whose_accepted_cell_alone_moved_is_shown_whole(tmp_path):
     """Implements: TC-161"""
     block = _block(_values(_moved(tmp_path), "LLR-001")["rows"], "LLR-001")
-    assert UNMOVED not in block and "Title" not in block, block
+    assert _unmoved(block) == [
+        "    - SR-Refs (link): SR-001",
+        "    - Title: Design 1",
+    ], block
+    assert block.count("Detail") == 1, block
 
 
-def test_a_linked_row_whose_every_accepted_cell_moved_lists_none(tmp_path):
+def test_a_moved_requirement_and_case_are_shown_whole(tmp_path):
+    """Implements: TC-161"""
+    rows = _values(_tiers_moved(tmp_path), "SR-002;TC-003")["rows"]
+    requirement = _block(rows, "SR-002")
+    assert "    - after: " + fx.REQUIREMENT_MOVED.format(2) in requirement
+    assert _unmoved(requirement) == [
+        "    - AcceptanceCriteria: thing 2 is done",
+        "    - Rationale: the demo",
+        "    - SN-Refs (link): SN-001",
+        "    - Title: Requirement 2",
+        "    - VerificationMethod: Test",
+    ], requirement
+    case = _block(rows, "TC-003")
+    assert "    - after: " + fx.EXPECTED_MOVED.format(3) in case
+    assert _unmoved(case) == [
+        "    - Level: Unit",
+        "    - Method: run case 3",
+        "    - Tier: Smoke",
+        "    - Verifies (link): LLR-003",
+    ], case
+
+
+def test_a_rows_unmoved_links_are_listed_and_marked(tmp_path):
+    """Implements: TC-161"""
+    rows = _values(_tiers_moved(tmp_path), "LLR-001;LLR-003;SR-002;TC-003")["rows"]
+    for rid, link in (
+        ("LLR-001", "    - SR-Refs (link): SR-001"),
+        ("LLR-003", "    - SR-Refs (link): SR-003"),
+        ("SR-002", "    - SN-Refs (link): SN-001"),
+        ("TC-003", "    - Verifies (link): LLR-003"),
+    ):
+        assert link in _unmoved(_block(rows, rid)), (rid, rows)
+    # A moved link is shown once, as moved, and never again as unmoved.
+    both = _unmoved(_block(rows, "LLR-003"))
+    assert not [line for line in both if "Constrains" in line], both
+
+
+def test_a_row_with_none_left_unmoved_says_so(tmp_path):
     """Implements: TC-161"""
     root = _context(
         tmp_path,
         [
             (fx.LLR_REL, "LLR-002", "constrains", ["IF-001"]),
+            (fx.LLR_REL, "LLR-002", "sr_refs", ["SR-002", "SR-001"]),
             (fx.LLR_REL, "LLR-002", "detail", fx.DETAIL_MOVED.format(2)),
             (fx.LLR_REL, "LLR-002", "title", "Design two"),
         ],
@@ -236,7 +305,8 @@ def test_a_linked_row_whose_every_accepted_cell_moved_lists_none(tmp_path):
 
 def _shown_cells(block):
     """`{cell: text}` a shown block states as the row's current text: each
-    moved cell's and link's `after`, and each unmoved cell."""
+    moved cell's and link's `after`, and each unmoved cell and link, its
+    `(link)` mark dropped."""
     cells, name = {}, None
     for line in block.splitlines()[1:]:
         if line.startswith("    - after: "):
@@ -246,26 +316,84 @@ def _shown_cells(block):
             name = line[4:].replace(" (link)", "")
         elif line.startswith("    - ") and not line.startswith("    - before: "):
             key, _, text = line[6:].partition(": ")
-            cells[key] = text
-    return cells
+            cells[key.replace(" (link)", "")] = text
+    return {key: text for key, text in cells.items() if text}
+
+
+def _covered(rel, id_col, row):
+    """`{cell: text}` the judged-text identity covers on `row`: its nonempty
+    accepted cells and adjudicated links, the id and `Status` left out."""
+    routed = record_rows.routed_cells(rel)
+    return {
+        key: str(value)
+        for key, value in row.items()
+        if key not in (id_col, "Status")
+        and value
+        and (
+            key in routed or acceptance_record.spine_cell_class(rel, key) == "accepted"
+        )
+    }
 
 
 def test_each_shown_rows_cells_digest_to_its_identity_line(tmp_path):
     """Implements: TC-161"""
-    values = _values(_moved(tmp_path), "LLR-001;LLR-002;LLR-003")
+    root = _tiers_moved(tmp_path)
+    scope = {
+        fx.LLR_REL: ("LLR-ID", ("LLR-001", "LLR-002", "LLR-003")),
+        fx.SR_REL: ("SR-ID", ("SR-002",)),
+        fx.TC_REL: ("TC-ID", ("TC-003",)),
+    }
+    values = _values(root, ";".join(rid for _c, ids in scope.values() for rid in ids))
     identity = dict(_JUDGED.findall(values["identity"]))
-    loaded = spine_carrier.load(
-        tmp_path / "repo" / fx.LLR_REL, "LLR-ID", keep_examples=False
-    )
-    live = {r["LLR-ID"]: r for r in loaded}
-    for rid in ("LLR-002", "LLR-003"):
-        shown = _shown_cells(_block(values["rows"], rid))
-        # The identity also covers the row's unmoved links, which the brief
-        # does not show (its head names the chains); every accepted cell it
-        # covers is shown.
-        shown["SR-Refs"] = live[rid]["SR-Refs"]
-        digest = acceptance_record.accepted_text_digest(fx.LLR_REL, "LLR-ID", shown)
-        assert digest == identity[rid], (rid, shown)
+    for rel, (id_col, ids) in scope.items():
+        live = {
+            r[id_col]: r
+            for r in spine_carrier.load(root / rel, id_col, keep_examples=False)
+        }
+        for rid in ids:
+            shown = _shown_cells(_block(values["rows"], rid))
+            # What the block shows is exactly what the identity covers, with
+            # nothing added by hand, and it digests to the row's line.
+            assert shown == _covered(rel, id_col, live[rid]), (rid, shown)
+            digest = acceptance_record.accepted_text_digest(rel, id_col, shown)
+            assert digest == identity[rid], (rid, shown)
+
+
+def test_a_combined_sitting_shows_each_amended_row_whole(tmp_path):
+    """Implements: TC-161"""
+    root = _moved(tmp_path)
+    row = _row("amendment:LLR-001;amendment:LLR-002", brief="combined")
+    text, why = ab.compose(root, row, root / "docs/reviews/v.md")
+    assert why is None, why
+    section = text.split("=== SECTION `## amendment` ===", 1)[1]
+    assert _unmoved(_block(section, "LLR-001")) == [
+        "    - SR-Refs (link): SR-001",
+        "    - Title: Design 1",
+    ], section
+    assert _unmoved(_block(section, "LLR-002")) == [
+        "    - Detail: Design row 2 adds.",
+        "    - SR-Refs (link): SR-002",
+        "    - Title: Design 2",
+    ], section
+
+
+WHOLE_ROW = (
+    "Each row is shown whole: after its moved cells and links come its unmoved "
+    "accepted cells and links, so you read each change against the row's whole "
+    "judged text."
+)
+
+
+def test_the_template_says_each_row_is_shown_whole():
+    """Implements: TC-161"""
+    template = (
+        ROOT / "project-trajectory/prompts/adjudicate-amendment.template.md"
+    ).read_text(encoding="utf-8")
+    notes, body = template.split("-->", 1)
+    assert body.count(WHOLE_ROW) == 1, body
+    flat = " ".join(notes.split())
+    assert "Every shown row the live registry carries also lists" in flat, flat
+    assert "A removed row shows its recorded cells alone." in flat, flat
 
 
 # One move per routed cell (`fx.LINK_MOVES`), with the entries it lists.
