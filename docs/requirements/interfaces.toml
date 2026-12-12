@@ -2911,9 +2911,10 @@ owner = "CMP-009"
 consumers = ["CMP-007"]
 channel = "exit-code"
 data = """
-0 the index is fresh and every description is at or over the
-floor, or there is no skills directory · 1 a stale index or a description
-under the floor, under the check"""
+0 no skill is refused, every description is at or over the floor
+and the index is fresh, or there is no skills directory · 1 a skill refused
+for its frontmatter, a stated limit or a link naming no file, a description
+under the floor, or a stale index, under the check"""
 version = "v1"
 status = "Drafted"
 

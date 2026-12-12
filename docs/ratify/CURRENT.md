@@ -40,7 +40,37 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-182, SR-216</summary>
+<summary>Waiting for automated adjudication — 4 chain(s): SR-112, SR-182, SR-216, SR-224</summary>
+
+## SR-112 — Checked per-agent skill fan-out
+
+> **Requirement.** The per-agent skill copies shall be a checked, generated fan-out of the one neutral skill source.
+
+> **Rationale.** Realizes the dissolved edge expectation that a generated artifact drifting from its source fails its --check — one skill maintained in three agent-specific copies rots into three different skills, and the copy an agent actually loads is the one nobody edited. Maintaining a single shared directory was rejected because each agent harness looks in its own path; the fan-out is forced, so the copies are generated and drift is a finding. Generated marking is what stops a maintainer editing a disposable copy.
+
+
+### LLR LLR-703 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-703
+- **SR-Refs**: SR-224;SR-112
+- **Title**: The skills checks refuse a relative link that names no file from the copy that holds it
+- **Detail**: A relative link in a skill's entry document - an inline link or image target, or a reference definition other than a footnote - must name an existing file or folder from that copy's own location, its fragment stripped and its percent-escapes decoded. Absolute paths, targets opening with a URI scheme (web and mail addresses among them) and bare in-page anchors are not checked, and text inside a fenced code block or an inline code span is not read as a link: a fenced block closes only at a fence of its opening character at least as long as its opening one with nothing after it but spaces, and a code span closes within its paragraph, a fenced block ending the paragraph. The skills index check judges each source skill's links and refuses each failing one on a REFUSED line naming the skill and the link. The fan-out identity check, once no copy has drifted, judges each per-agent copy that has a source skill from that copy's own location, prints one line marked LINK for each failing link naming the copy and the link, and exits 1; an orphan copy is not judged and stays a warning.
+- **Rationale**: A copy is byte-identical to its source, so a link that resolves only beside the source is broken in every copy an agent loads, and judging each copy where it sits is the only way to see it. Judging links once no copy has drifted keeps one fix per run: a drifted copy is refreshed first, and its links are then judged as the source wrote them.
+- **TestRefs**: TC-823
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-254
+
+### TC TC-823 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-823
+- **Verifies**: SR-224;SR-112;LLR-703;IF-254
+- **Level**: Unit
+- **Method**: Over planted skills directories, run the skills index check on a skill linking a missing file with a fragment beside a resolving link; on resolving links (a fragment, a title, angle brackets, an image, a folder) and on links not checked (an in-page anchor, a web and a mail address, an absolute path, a link in a code span, in a code span over a line break, in two kinds of fenced block, in a fenced block holding a shorter fence and in one holding a fence with an info string, a footnote); and on a missing image, a reference definition naming a missing file, a missing file under a folder, a missing file after a fenced block closed by a longer fence, and missing files between backticks a blank line or a fenced block apart. Over a planted repository with a source skill and a byte-identical per-agent copy, run the fan-out check with a link resolving only beside the source, then one resolving from both, then beside an orphan copy holding a broken link. Run both checks over this repository, and judge the vendored root-cause skill's link from its source and from every per-agent copy.
+- **Tier**: Smoke
+- **Expected**: The missing file is refused on one REFUSED line naming the skill and the link, fragment included, and the check exits 1; the resolving and unchecked links pass with exit 0; each missing target is refused. The fan-out check exits 1 on one LINK line naming the copy and the link and no drift line, then exits 0, and exits 0 beside the orphan with its warning and no LINK line. Both checks pass over this repository, and the vendored skill's link names a file from every copy.
+- **Automated**: Yes
+- **Evidence**: tests/test_skills_frontmatter.py::test_a_link_naming_no_file_is_refused; tests/test_skills_frontmatter.py::test_links_that_resolve_or_are_not_checked_pass; tests/test_skills_frontmatter.py::test_images_and_reference_definitions_are_checked; tests/test_skills_frontmatter.py::test_a_copy_whose_link_names_no_file_fails_the_fanout_check; tests/test_skills_frontmatter.py::test_a_copy_whose_link_resolves_passes_the_fanout_check; tests/test_skills_frontmatter.py::test_an_orphan_copy_is_not_link_checked; tests/test_skills_frontmatter.py::test_this_trees_skills_pass_both_checks; tests/test_skills_frontmatter.py::test_the_antidote_link_resolves_from_every_copy
+- **Status**: Drafted
+- **Phase**: 6
 
 ## SR-182 — Duplicated function bodies in the kit's own scripts are measured against a stamped baseline, never gated
 
@@ -304,5 +334,86 @@ _other trace cell — owes no act_
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_usage_error_exits_2_with_no_report; tests/test_check_duplicates_declared.py::test_absent_declared_files_are_named_and_read_as_empty
+
+## SR-224 — A skill whose description cannot say when to use it fails the skills-index check
+
+> **Requirement.** The kit shall hold every skill description to the declared description floor: the descriptions it ships are at or above it, and its skills-index check fails, naming the skill, on any description shorter than it.
+
+> **Rationale.** A DERIVED requirement, and labelled so. SN-005 asks that agents and humans work from the same playbook; it does not name what a skill's description must carry, so this obligation arrives through the first-run-adopter lens rather than through the need's text. An agent reads only a skill's description to decide whether to load it, so a description too short to say when to use the skill is shipped guidance an adopter's agent never reads: the skill works only for someone who already knows it exists, the undocumented-knowledge failure that lens listens for. A length floor is a lexical proxy, not a proof that a description is good: it catches the one-line stub that cannot state a trigger and leaves the wording to review. A reviewer's judgement of every description was the alternative, and it lost as the only guard because nothing would re-ask it when a skill is added. Fed back to the need: SN-005's acceptance could name the skills' descriptions as part of the playbook; until it does, this row is derived and says so.
+
+
+### LLR LLR-281
+- **Detail**
+  - before: The shortest skill description the skills index check accepts is one declared floor of 100 characters, room for a trigger and an effect ("Use when <trigger> - <what>"). The check applies the floor before it compares the index: it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index; a description at the floor passes. Regenerating the index does not apply the floor, so a short description is refused where the index is checked rather than silently written. The index is compared row by row, line endings aside: a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0; a project with no skills directory passes the check, saying so.
+  - after: The shortest skill description the skills index check accepts is one declared floor of 100 characters, room for a trigger and an effect ("Use when <trigger> - <what>"). The check applies the floor once no skill is refused for its frontmatter, a stated limit or a link, and before it compares the index: it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index; a description at the floor passes. Regenerating the index does not apply the floor, so a short description is refused where the index is checked rather than silently written. The index is compared row by row, line endings aside: a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0 when no skill is refused; a project with no skills directory passes the check, saying so.
+
+### LLR LLR-701 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-701
+- **SR-Refs**: SR-224
+- **Title**: The skills check reads a skill's frontmatter in its supported forms and refuses a block or a validated field it cannot read
+- **Detail**: The skills index check and the index read a skill's frontmatter through one reader. The block opens with a three-hyphen fence on the entry document's first line, a leading byte-order mark aside, and closes with a second fence line; a block not opened there, or never closed, is refused naming the case, and no field of it is judged. Within the block a key line starts in the first column, and the indented and blank lines below it belong to that key; a comment line in the first column, or indented between keys, is skipped. A value reads as a single- or double-quoted scalar, its closing quote found by its quoting rules and followed by nothing or a comment; as a plain scalar cut at a comment that follows a space, its indented continuation lines folded with one space, a value that is only a comment reading as empty; or as a literal or folded block scalar with an optional chomping mark and indentation digit, a hash line within its content being content, a line indented less than its content ending it, chomped by the clip, strip and keep rules. A value of the three validated fields - name, description and compatibility - written in any other form is refused naming the field and the form: a flow collection, an anchor, an alias, a tag, a quoted scalar with no closing quote or with text after it, an empty value with an indented mapping or sequence below it, a block scalar with a line other than a blank or a comment after a line indented less than its content, or a plain scalar a YAML loa… [403 more chars — read the registry row]
+- **Rationale**: An agent's loader that read a validated field another way than the check did would load a skill the check passed under another name or description; refusing a form the reader does not support, rather than guessing a value, keeps the check and every loader reading the same text. A failed write leaves a frontmatter cut short, so the unopened and unclosed block and the unclosed quote are the shapes it takes.
+- **TestRefs**: TC-821
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-254
+
+### LLR LLR-702 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-702
+- **SR-Refs**: SR-224
+- **Title**: The skills check refuses a skill whose frontmatter breaks a stated limit, by name, before the description floor
+- **Detail**: Under the skills index check a skill's name is present and not blank, at most 64 characters, lowercase letters, digits and hyphens with no leading, trailing or doubled hyphen, and equal to its folder's name; its description is present, not blank and at most 1,024 characters; and its compatibility note, when present, is at most 500 characters, each length counted in characters with the value's surrounding whitespace removed. The check prints one line marked REFUSED for each case each skill draws - a broken limit, a frontmatter case or a link case - naming the skill's folder and the case, and then exits 1 before it applies the description floor or compares the index; a skill within every limit draws no line. Regenerating the index applies none of these refusals.
+- **Rationale**: These are the limits an agent's skill loader applies (the agentskills.io format): a skill breaking one loads in some agents and not in others, so the check refuses it where the skills are checked rather than leaving it to the first agent that skips it. Naming the folder rather than the name keeps the line useful when the name is what is wrong, and refusing before the floor and the index keeps the check's order one order.
+- **TestRefs**: TC-822
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-254
+
+### LLR LLR-703 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-703
+- **SR-Refs**: SR-224;SR-112
+- **Title**: The skills checks refuse a relative link that names no file from the copy that holds it
+- **Detail**: A relative link in a skill's entry document - an inline link or image target, or a reference definition other than a footnote - must name an existing file or folder from that copy's own location, its fragment stripped and its percent-escapes decoded. Absolute paths, targets opening with a URI scheme (web and mail addresses among them) and bare in-page anchors are not checked, and text inside a fenced code block or an inline code span is not read as a link: a fenced block closes only at a fence of its opening character at least as long as its opening one with nothing after it but spaces, and a code span closes within its paragraph, a fenced block ending the paragraph. The skills index check judges each source skill's links and refuses each failing one on a REFUSED line naming the skill and the link. The fan-out identity check, once no copy has drifted, judges each per-agent copy that has a source skill from that copy's own location, prints one line marked LINK for each failing link naming the copy and the link, and exits 1; an orphan copy is not judged and stays a warning.
+- **Rationale**: A copy is byte-identical to its source, so a link that resolves only beside the source is broken in every copy an agent loads, and judging each copy where it sits is the only way to see it. Judging links once no copy has drifted keeps one fix per run: a drifted copy is refreshed first, and its links are then judged as the source wrote them.
+- **TestRefs**: TC-823
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-254
+
+### TC TC-821 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-821
+- **Verifies**: SR-224;LLR-701;IF-254
+- **Level**: Unit
+- **Method**: Over planted skills directories under a temporary directory, run the reader and the skills index check: (a) a frontmatter not opened on the first line, and one never closed; (b) single-quoted and double-quoted values with a doubled quote, escapes, a hash inside the quotes and a comment after them; (c) a plain value with a trailing comment and a hash inside a word; (d) a value that is only a comment; (e) comment lines in the first column and indented between keys, one spelling a key; (f) literal and folded block scalars under each chomping mark and an indentation digit, holding a hash line and a blank line; (g) a plain value folded over continuation lines; (h) each validated field written as a flow sequence, a flow mapping, an anchor, an alias, a tag, an unclosed quote, a quote followed by text, an empty value over an indented mapping and over an indented sequence, a plain value holding a colon before a space, ending in a colon and continued on a line holding one, plain values opening with a hyphen and a question mark before a space, a percent sign, an at sign, a backtick and a comma, and block scalars with and without an indentation digit followed by a line indented less than their content; (i) unvalidated fields written in those forms; (j) plain values holding a colon or opening with a hyphen, a question mark or a colon before no space, one whose comment holds a colon and a space, and quoted values holding a colon and a space and opening with a hyphen and a space; (k) a bloc… [117 more chars — read the registry row]
+- **Tier**: Smoke
+- **Expected**: (a) each is refused on one REFUSED line naming the skill and the case and the check exits 1; (b) the quoted values read with the doubled quote and escapes resolved and the comment dropped; (c) the comment is dropped and the hash inside a word kept; (d) it reads as empty and the check refuses the blank description; (e) the comments are skipped and the check passes; (f) each value reads as its chomping and indentation rules give, the hash line as content; (g) the lines join with one space; (h) each is refused on one line naming the field and the form, the check exiting 1; (i) the check passes and a one-line list reads as a list; (j) each reads as a YAML loader reads it and the check passes; (k) the comment ends the block, the value reads as its content and the check passes; (l) the fields read and the check passes.
+- **Automated**: Yes
+- **Evidence**: tests/test_skills_frontmatter.py::test_a_skill_with_no_opening_fence_is_refused; tests/test_skills_frontmatter.py::test_an_unclosed_frontmatter_is_refused; tests/test_skills_frontmatter.py::test_the_reader_reads_quoted_scalars; tests/test_skills_frontmatter.py::test_a_comment_after_a_plain_value_is_not_part_of_it; tests/test_skills_frontmatter.py::test_a_comment_only_value_reads_as_empty; tests/test_skills_frontmatter.py::test_comment_lines_between_keys_are_skipped; tests/test_skills_frontmatter.py::test_block_scalars_keep_a_hash_line_as_content; tests/test_skills_frontmatter.py::test_a_folded_plain_scalar_joins_its_lines; tests/test_skills_frontmatter.py::test_a_validated_field_in_an_unsupported_form_is_refused; tests/test_skills_frontmatter.py::test_a_plain_or_quoted_value_a_yaml_loader_reads_passes; tests/test_skills_frontmatter.py::test_a_comment_line_below_a_block_scalar_ends_it; tests/test_skills_frontmatter.py::test_a_byte_order_mark_before_the_opening_fence_is_skipped; tests/test_skills_frontmatter.py::test_other_fields_are_not_validated
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-822 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-822
+- **Verifies**: SR-224;LLR-702;IF-254
+- **Level**: Unit
+- **Method**: Over planted skills directories, run the skills index check on: a blank name; a 65-character name; names with an uppercase letter, an underscore, a leading, a trailing and a doubled hyphen; a name that is not its folder; names of one character, of 64 characters and with digits and single hyphens; descriptions of 1,025 and 1,024 characters and none; compatibility notes of 501 and 500 characters; a quoted description of 1,024 and a quoted compatibility note of 500 characters, each with spaces around it inside its quotes; and a directory holding two skills each breaking a limit, a third under the description floor, with no index written.
+- **Tier**: Smoke
+- **Expected**: Each broken limit is refused on one REFUSED line naming the skill's folder and the case and the check exits 1; each name, description and compatibility note within the limits passes with exit 0, the surrounding spaces uncounted; and in the last directory the two refusals are printed, in folder order, and the check exits 1 with no SHORT line and no stale-index line.
+- **Automated**: Yes
+- **Evidence**: tests/test_skills_frontmatter.py::test_a_name_breaking_a_limit_is_refused; tests/test_skills_frontmatter.py::test_a_name_within_the_limits_passes; tests/test_skills_frontmatter.py::test_the_description_ceiling_is_1024_characters; tests/test_skills_frontmatter.py::test_a_missing_description_is_refused; tests/test_skills_frontmatter.py::test_the_compatibility_ceiling_is_500_characters; tests/test_skills_frontmatter.py::test_a_length_is_counted_with_its_surrounding_whitespace_removed; tests/test_skills_frontmatter.py::test_every_refusal_is_printed_before_the_floor_and_the_index
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-823 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-823
+- **Verifies**: SR-224;SR-112;LLR-703;IF-254
+- **Level**: Unit
+- **Method**: Over planted skills directories, run the skills index check on a skill linking a missing file with a fragment beside a resolving link; on resolving links (a fragment, a title, angle brackets, an image, a folder) and on links not checked (an in-page anchor, a web and a mail address, an absolute path, a link in a code span, in a code span over a line break, in two kinds of fenced block, in a fenced block holding a shorter fence and in one holding a fence with an info string, a footnote); and on a missing image, a reference definition naming a missing file, a missing file under a folder, a missing file after a fenced block closed by a longer fence, and missing files between backticks a blank line or a fenced block apart. Over a planted repository with a source skill and a byte-identical per-agent copy, run the fan-out check with a link resolving only beside the source, then one resolving from both, then beside an orphan copy holding a broken link. Run both checks over this repository, and judge the vendored root-cause skill's link from its source and from every per-agent copy.
+- **Tier**: Smoke
+- **Expected**: The missing file is refused on one REFUSED line naming the skill and the link, fragment included, and the check exits 1; the resolving and unchecked links pass with exit 0; each missing target is refused. The fan-out check exits 1 on one LINK line naming the copy and the link and no drift line, then exits 0, and exits 0 beside the orphan with its warning and no LINK line. Both checks pass over this repository, and the vendored skill's link names a file from every copy.
+- **Automated**: Yes
+- **Evidence**: tests/test_skills_frontmatter.py::test_a_link_naming_no_file_is_refused; tests/test_skills_frontmatter.py::test_links_that_resolve_or_are_not_checked_pass; tests/test_skills_frontmatter.py::test_images_and_reference_definitions_are_checked; tests/test_skills_frontmatter.py::test_a_copy_whose_link_names_no_file_fails_the_fanout_check; tests/test_skills_frontmatter.py::test_a_copy_whose_link_resolves_passes_the_fanout_check; tests/test_skills_frontmatter.py::test_an_orphan_copy_is_not_link_checked; tests/test_skills_frontmatter.py::test_this_trees_skills_pass_both_checks; tests/test_skills_frontmatter.py::test_the_antidote_link_resolves_from_every_copy
+- **Status**: Drafted
+- **Phase**: 6
 
 </details>

@@ -36,7 +36,7 @@ settled-stage = DevStg-Impl
 live-stage = DevStg-LLReqs
 phase = 6
 per-phase = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-Impl;6=DevStg-Impl
-per-phase-live = 1=DevStg-Impl;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-LLReqs;6=DevStg-LLReqs
-drafted = 17
-fingerprint = sha256:3fbe66fda9807639fa2eb605c63d5b85e7f685c408de509e24740117c76630b2
-# computed 2026-12-11 (as-of 956e3f678)
+per-phase-live = 1=DevStg-LLReqs;3=DevStg-Impl;4=DevStg-Impl;5=DevStg-LLReqs;6=DevStg-LLReqs
+drafted = 23
+fingerprint = sha256:76a08fda670035456edac022358131fee76bdafb6357e1c4a689a934ce258c69
+# computed 2026-12-12 (as-of dd0d19674)

@@ -501,10 +501,14 @@ def selected_agents(choice):
 
 
 def parse_skill_frontmatter(text):
-    """Minimal frontmatter parse (name/scope + list fields) for a SKILL.md.
+    """Minimal frontmatter parse (scope + list fields) for a SKILL.md.
 
-    Kept in sync with gen_skills_index.parse_frontmatter but inlined so bootstrap
-    stays a single stdlib file. Returns a dict; list fields are Python lists."""
+    Not gen_skills_index.parse_frontmatter: inlined so bootstrap stays a single
+    stdlib file, it takes each line's raw text after the colon. The two agree
+    only on the fields bootstrap reads (`scope` and the one-line `[a, b]` list
+    fields, as the kit's skills write them); a quoted, folded, block or
+    commented value reads differently here. Returns a dict; list fields are
+    Python lists."""
     import re
 
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)

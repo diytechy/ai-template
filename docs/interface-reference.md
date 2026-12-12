@@ -492,7 +492,7 @@ _Generate the skills applicability index from the SKILL.md frontmatter._
 
 **IF-019** — the skills index, comma-separated, UTF-8 with LF line ends: a one-line generated banner comment, a header row, then one row per skill under the columns name, scope, stacks, domains, phases, tags, description, list values joined by spaces
 
-**IF-254** — 0 the index is fresh and every description is at or over the floor, or there is no skills directory · 1 a stale index or a description under the floor, under the check
+**IF-254** — 0 no skill is refused, every description is at or over the floor and the index is fresh, or there is no skills directory · 1 a skill refused for its frontmatter, a stated limit or a link naming no file, a description under the floor, or a stale index, under the check
 
 ### `scripts/gen_trajectory`
 _Generate the offline project-state dashboard (root `PROJECT_STATE.html`)._

@@ -14575,6 +14575,68 @@ tree against your own stamp.
 
 **Project-owned files — edit:** none.
 
+### The skills check refuses a name that is not its folder, a description over 1,024 characters and a link naming no file [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** `gen_skills_index.py --check` now reads each source skill's
+frontmatter with a stricter reader and refuses, on one `REFUSED - <skill>:
+<case>` line per case and exit 1, before the description floor and the index
+comparison:
+
+- a frontmatter not opened by `---` on the first line, or never closed;
+- a `name` that is blank, over 64 characters, not kebab-case (lowercase
+  letters, digits and single hyphens, none leading or trailing) or not its
+  folder's name;
+- a `description` that is blank or over 1,024 characters (the 100-character
+  floor stays);
+- a `compatibility` over 500 characters;
+- `name`, `description` or `compatibility` written as a flow collection, an
+  anchor, an alias, a tag, an unclosed quote, a quote followed by text, an
+  indented mapping or sequence, a block scalar with a line indented less than
+  its content, or a plain (unquoted) value a YAML loader refuses: one holding
+  a colon before a space or its line's end, or opening with `- `, `? `, `,`,
+  `]`, `}`, `%`, `@` or a backtick, on the key's line or the line below it;
+- a relative Markdown link naming no file from the skill's folder (its
+  `#fragment` stripped; absolute paths, `scheme:` addresses and bare `#anchor`s
+  are not checked, nor links in code).
+
+`gen_skills_index.py --check-agents` also judges each per-agent copy's relative
+links from that copy's own folder, once no copy has drifted, and refuses each
+failing one on a `LINK - <copy>: <case>` line and exit 1. The reader now also
+reads quoted values, ` #` comments, folded continuation lines and `|`/`>` block
+scalars, where the old one read a value's raw text; the kit's own skills read
+the same either way, so `skills/INDEX.csv` is unchanged.
+
+**What to do.** An adopter skill breaking a limit now fails the step, wherever
+the step runs the generator: a repository that keeps the kit's skills source
+beside `check.py`, as the kit's own does (in a plain scaffold the generator is
+not beside `check.py` and both skills steps stay vacuous, as before). To judge
+your own skills, run `python <kit>/scripts/gen_skills_index.py --skills
+<your skills> --check`, and `--check-agents --source <your skills>` from your
+repository root, and fix each refused skill at its source: make the folder and
+the `name` agree, shorten the field, write it as a plain, quoted or block
+scalar (quote a value holding `: `), and point a link at a path that resolves
+from every copy (each copy sits three folders below the repository root, so a
+root-relative `../../../<path>` resolves from the source, where it too sits
+three folders down, and from every per-agent copy alike). Then refresh the
+copies with `bootstrap.py --dest . --sync`, which also brings the `antidote`
+skill's fixed link into your materialized copies.
+
+**Kit-owned files — overwrite:** your materialized `antidote` skill copies
+(`.claude/skills/antidote/SKILL.md`, and the `.gemini/` and `.agents/` copies
+where present; its process link now reads
+`../../../project-trajectory/PROCESS.md`) and your materialized
+`spine-authoring` copies (its description, which holds `: `, is now quoted),
+through `bootstrap.py --sync`;
+`scripts/gen_skills_index.py` only where your repository carries the kit's
+scripts. The `antidote` link resolves, from the kit's source skill as from
+every copy, only where the kit sits at `<root>/project-trajectory/`; with the
+kit under another folder, both checks refuse it until it is pointed at the
+kit's `PROCESS.md` from where the skills sit.
+
+**Project-owned files — edit:** any skill of your own the check now refuses.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

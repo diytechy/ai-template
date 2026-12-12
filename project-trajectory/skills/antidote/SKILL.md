@@ -16,11 +16,11 @@ scope: kit
 > (`skills/README.md`) — the original carried its own `name`/`description` and
 > a `license`/`metadata` block this kit's frontmatter contract has no field
 > for. This is the same consolidation principle stated at repo scale in
-> [`PROCESS.md` §3](../../PROCESS.md) ("Consolidate, don't duplicate — the
-> 0→A→B rule"): validate and implement once, at the boundary that owns the
-> behavior, never re-derived at each caller. The doctrine there governs
-> restructuring a codebase; this skill is its per-fix companion at the single
-> change in front of you.
+> [`PROCESS.md` §3](../../../project-trajectory/PROCESS.md) ("Consolidate,
+> don't duplicate — the 0→A→B rule"): validate and implement once, at the
+> boundary that owns the behavior, never re-derived at each caller. The
+> doctrine there governs restructuring a codebase; this skill is its per-fix
+> companion at the single change in front of you.
 
 # Antidote
 

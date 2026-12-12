@@ -1,6 +1,6 @@
 ---
 name: spine-authoring
-description: Use when breaking down or developing the SN → SR → LLR → TC spine — the adjudicator's question list per tier: what a need must carry before it is accepted, what belongs at SR versus LLR versus the trace tier, when an obligation is a labelled derived requirement, and which instruments catch a distorted breakdown. Also use when authoring or judging a lane's spine change for a found defect or new scope.
+description: "Use when breaking down or developing the SN → SR → LLR → TC spine — the adjudicator's question list per tier: what a need must carry before it is accepted, what belongs at SR versus LLR versus the trace tier, when an obligation is a labelled derived requirement, and which instruments catch a distorted breakdown. Also use when authoring or judging a lane's spine change for a found defect or new scope."
 stacks: [python, node, powershell, go, rust, any]
 domains: [any]
 phases: [dev, gate]
