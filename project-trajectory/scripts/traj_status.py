@@ -184,7 +184,10 @@ def _open_item_lines(root, queue):
     claimed row cites, naming the rows it holds; the uncited pending items,
     which no such row surfaces (a `check_trajectory` ERROR); and the count of
     delegated decisions not yet seen, linked to the records the operator reads
-    them in (WI-1009). Empty when there is nothing to say."""
+    them in (WI-1009). On the light spine (no work-item layer declared,
+    LLR-737) a bullet lists every pending item, one no row cites with no holds
+    note, the lead-in names no citing work item, and none is uncited. Empty
+    when there is nothing to say."""
     ois = _open_item_oneliners(root, queue)
     unseen = decision_records(root)[0]
     if not ois and not queue["uncited"] and unseen is None:
@@ -200,14 +203,24 @@ def _open_item_lines(root, queue):
                 root / "docs" / "requirements" / "open-items.toml"
             ).suffix
         )
+        # The light spine (no work-item layer, LLR-737) lists every pending
+        # row, so the lead-in drops the citing clause and a row no work item
+        # cites carries no holds note.
+        cited = (
+            " a queued or claimed work item cites"
+            if ct.read_trajectory_enabled(root)
+            else ""
+        )
         lines.append(
-            "- **Open items** _(the pending rows of [{oi}]({oi}) a queued or "
-            "claimed work item cites; each item's blast radius, options and "
-            "recommendation render in [open-items.html](open-items.html), the "
-            "generated operator surface):_".format(oi=oi_rel)
+            "- **Open items** _(the pending rows of [{oi}]({oi}){c}; each item's "
+            "blast radius, options and recommendation render in "
+            "[open-items.html](open-items.html), the generated operator "
+            "surface):_".format(oi=oi_rel, c=cited)
         )
         lines.extend(
-            "  - **{}** — {} _(holds {})_".format(oid, one, ", ".join(citers))
+            "  - **{}** — {}{}".format(
+                oid, one, " _(holds {})_".format(", ".join(citers)) if citers else ""
+            )
             for oid, one, citers in ois
         )
     if queue["uncited"]:

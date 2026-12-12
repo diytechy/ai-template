@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 255, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1155.
+- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1154, WI-1155.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 ## Stakeholder needs and stakeholders owing an act
@@ -40,7 +40,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 5 chain(s): SR-112, SR-182, SR-216, SR-224, SR-261</summary>
+<summary>Waiting for automated adjudication — 7 chain(s): SR-112, SR-148, SR-182, SR-216, SR-224, SR-261, SR-263</summary>
 
 ## SR-112 — Checked per-agent skill fan-out
 
@@ -71,6 +71,23 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **Evidence**: tests/test_skills_frontmatter.py::test_a_link_naming_no_file_is_refused; tests/test_skills_frontmatter.py::test_links_that_resolve_or_are_not_checked_pass; tests/test_skills_frontmatter.py::test_images_and_reference_definitions_are_checked; tests/test_skills_frontmatter.py::test_a_copy_whose_link_names_no_file_fails_the_fanout_check; tests/test_skills_frontmatter.py::test_a_copy_whose_link_resolves_passes_the_fanout_check; tests/test_skills_frontmatter.py::test_an_orphan_copy_is_not_link_checked; tests/test_skills_frontmatter.py::test_this_trees_skills_pass_both_checks; tests/test_skills_frontmatter.py::test_the_antidote_link_resolves_from_every_copy
 - **Status**: Drafted
 - **Phase**: 6
+
+## SR-148 — Autonomous loop work selection: what it derives from, and in what order
+
+> **Requirement.** The delivered loop content shall select exactly one work item for each assignment an unattended run admits from the repository's tracked registries and git history alone, in this order: ready adjudication rows first, as a stable partition applied at admission rather than by renumbering the ruled rank table; then unresolved handback records; then the earliest incomplete spine tier in SN-to-SR-to-LLR-to-TC order; then implementation work after test-case layout is complete — with the eligible set and its order deterministic, an item whose declared safety, policy or plan-mode inputs are missing, undeclared or contradictory failing closed for that item alone, operator holds applied only from the declared acceptance level, nothing admitted past an operator-held stop, no prose surface and no predefined track in the derivation, no hand-curated next-work or run-phase pointer surface shipped for any live instruction or executable surface to read, write, validate, generate or link, and the status surface a session reads generated and freshness-gated rather than hand-copied.
+
+> **Rationale.** Without one precedence rule, the same repository can resume into implementation while returned obligations or prerequisite requirement tiers remain unresolved. That produces work against stale intent and makes repeated resumes select different next actions. A recorded selection class, source record and hold decision provide replayable evidence of the choice. ONE SR PER (need, property): the loop's work-selection invariant — what the next work derives from, in what order, and that no hand-curated pointer surface participates in it — is stated here and nowhere else, so no second row can drift from it. An explicit three-way partition was rejected: the partition already existed textually and still produced duplicated acceptance. The no-pointer obligation is stated for a migrated repository as well as a fresh scaffold, and the migrated half is the one that matters most: a fresh scaffold never had the files to keep, while an upgraded repository can retain the retired authority files and still pass. Fan-out re-stamp: this row states one decision — what an unattended run's next work derives from and in what order — and its children are the successive stages of that one selection, not separable contracts; the width is the deliberate consolidation of three rows that stated the same invariant into one, so re-splitting to satisfy the bound would restore the duplication the consolidation removed.
+
+
+### LLR LLR-370
+- **Detail**
+  - before: The shared spine vocabulary holds the rule. The open-item token matches OI- and a run of digits with no letter, digit or underscore on either side, and the open-item number reader reads the item numbers a text names, leading zeros ignored. The ruled-cover rule takes the open-item rows and a map from item number to the statuses of the work items whose text names it, and returns, in id order, each real ruled item that is not covered. It reads each real item's status trimmed and in lower case, skipping a -000 example and keeping the last row of a duplicated id. It reads the numbers a row's cells name that are lower than the row's own, from every cell but its id and the historical wi_refs cell, so an item is handed on only to a later item, one with a higher number. It first covers each ruled item that a work item with a covering status names (draft, queued, active and deferred, and done for complete/), each whose follow_up cell is not blank after trimming, and each that a later pending item names; it then covers each earlier ruled item that a covered ruled item names, until nothing changes, so of two ruled items naming each other only the earlier is covered through the later. Any other status neither is judged nor covers. The pending-work read model does the read: the ruled-cover read answers nothing when the repository carries no open-items registry, and otherwise loads it through the carrier, which stops on a registry that does not parse, and applies the rule to the work-item naming map. The work-item naming read reads the whole file of each WI-*.md under a status directory of docs/work and docs/archive/work through the registry reader, its status the directory's, skipping a file under any other directory and the -000 example. The report's lines render the result: one WARN line per finding naming the item and its title, then the count, or one vacuous line with no registry. The open-items generator, given its ruled-cover option, prints those lines and returns 0 whatever they say; it renders nothing.
+  - after: The shared spine vocabulary holds the rule. The open-item token matches OI- and a run of digits with no letter, digit or underscore on either side, and the open-item number reader reads the item numbers a text names, leading zeros ignored. The ruled-cover rule takes the open-item rows and a map from item number to the statuses of the work items whose text names it, and returns, in id order, each real ruled item that is not covered. It reads each real item's status trimmed and in lower case, skipping a -000 example and keeping the last row of a duplicated id. It reads the numbers a row's cells name that are lower than the row's own, from every cell but its id and the historical wi_refs cell, so an item is handed on only to a later item, one with a higher number. It first covers each ruled item that a work item with a covering status names (draft, queued, active and deferred, and done for complete/), each whose follow_up cell is not blank after trimming, and each that a later pending or implemented item names (a light-spine item handed on ends at implemented); it then covers each earlier ruled item that a covered ruled item names, until nothing changes, so of two ruled items naming each other only the earlier is covered through the later. Any other status neither is judged nor covers. The pending-work read model does the read: the ruled-cover read answers nothing when the repository carries no open-items registry, and otherwise loads it through the carrier, which stops on a registry that does not parse, and applies the rule to the work-item naming map. The work-item naming read reads the whole file of each WI-*.md under a status directory of docs/work and docs/archive/work through the registry reader, its status the directory's, skipping a file under any other directory and the -000 example. The report's lines render the result: one WARN line per finding naming the item and its title, then the count, or one vacuous line with no registry. The open-items generator, given its ruled-cover option, prints those lines and returns 0 whatever they say; it renders nothing.
+
+### TC TC-430
+- **Method**
+  - before: Build temporary repositories, each with an open-items registry and work items, and read which ruled items the report names. A work item naming the item under draft, queued, active, deferred or complete, in either work root, covers it; one under cancelled, partial or restructured, or under a directory that is not a status, does not. A later pending item naming it covers it, and so does a later ruled item naming it that a work item covers, while a ruled citer that is not covered hands nothing on, and an earlier pending item or an earlier covered ruled item covers nothing. Two ruled items naming each other with no work item are both reported; once a work item covers the earlier one the later is still reported, and once one covers the later both are covered. A follow_up cell covers its item, and a cell of spaces does not. An id with a letter, digit or underscore on either side, or a lower-case prefix, names no item, while leading zeros are ignored. The historical wi_refs cell and an item naming itself cover nothing. A -000 open item is never judged and covers nothing, and a -000 work item covers nothing. An implemented citer covers nothing and is not judged itself. A status is read trimmed and in lower case. A duplicated id is read once, its last row winning. The findings come in id order by the item's number, whatever order the registry lists them in.
+  - after: Build temporary repositories, each with an open-items registry and work items, and read which ruled items the report names. A work item naming the item under draft, queued, active, deferred or complete, in either work root, covers it; one under cancelled, partial or restructured, or under a directory that is not a status, does not. A later pending item naming it covers it, and so does a later ruled item naming it that a work item covers, while a ruled citer that is not covered hands nothing on, and an earlier pending item or an earlier covered ruled item covers nothing. Two ruled items naming each other with no work item are both reported; once a work item covers the earlier one the later is still reported, and once one covers the later both are covered. A follow_up cell covers its item, and a cell of spaces does not. An id with a letter, digit or underscore on either side, or a lower-case prefix, names no item, while leading zeros are ignored. The historical wi_refs cell and an item naming itself cover nothing. A -000 open item is never judged and covers nothing, and a -000 work item covers nothing. A later implemented item naming it covers it, directly and through a ruled item it covers, while an earlier implemented item covers nothing and an implemented item is not judged itself; a citer with any other status covers nothing. A status is read trimmed and in lower case. A duplicated id is read once, its last row winning. The findings come in id order by the item's number, whatever order the registry lists them in.
 
 ## SR-182 — Duplicated function bodies in the kit's own scripts are measured against a stamped baseline, never gated
 
@@ -572,5 +589,64 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Status**: Drafted
 - **Phase**: 6
 - **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_the_kit_ratchet_reads_its_graph_from_the_checker
+
+## SR-263 — A repository can carry its stakeholder needs and open items alone
+
+> **Requirement.** The delivered kit shall let a repository that declares no work-item layer carry its stakeholder needs and its open items with no work item: each pending open item reaches the operator's decision page with no work item citing it, an item moves from pending to ruled to implemented, and the checks that repository runs report no missing work-item citer, while a repository that keeps the layer keeps the rule that every pending item has one.
+
+> **Rationale.** Realizes SN-012 (heavy layers are opt-in). Some repositories need only the top of the spine: what is needed, and the decisions taken about it. Without a declared variant, such a repository either files a placeholder work item for every decision, the ceremony the need rules out, or fails its own checks. A declaration selects the variant rather than the absence of the registry, so a full-spine repository that has lost its registry still fails instead of reading clean.
+
+_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
+
+### SR SR-263 (current)
+- **SR-ID**: SR-263
+- **Title**: A repository can carry its stakeholder needs and open items alone
+- **SN-Refs**: SN-012
+- **Boundary-Refs**: B-05
+- **Hat-Refs**: FIRST-RUN-ADOPTER
+- **Requirement**: The delivered kit shall let a repository that declares no work-item layer carry its stakeholder needs and its open items with no work item: each pending open item reaches the operator's decision page with no work item citing it, an item moves from pending to ruled to implemented, and the checks that repository runs report no missing work-item citer, while a repository that keeps the layer keeps the rule that every pending item has one.
+- **Rationale**: Realizes SN-012 (heavy layers are opt-in). Some repositories need only the top of the spine: what is needed, and the decisions taken about it. Without a declared variant, such a repository either files a placeholder work item for every decision, the ceremony the need rules out, or fails its own checks. A declaration selects the variant rather than the absence of the registry, so a full-spine repository that has lost its registry still fails instead of reading clean.
+- **AcceptanceCriteria**: In a scaffolded repository that declares the layer off and holds a stakeholder need, a pending open item and no work item, the commit checks pass and the decision page shows the item as a decision; with the item ruled, and then implemented, the commit checks pass at each step, and the ruled-item report names the item while it is ruled and not once it is implemented. Without the declaration, the same repository's commit checks refuse the pending item.
+- **Priority**: S
+- **VerificationMethod**: Test
+- **Status**: Drafted
+- **Phase**: 6
+- **Coincident**: The need asks for heavy layers to be opt-in; a repository that adopts the kit with its needs and decisions alone, its checks passing, is that outcome as the adopter meets it.
+- **Aspect**: process
+
+### LLR LLR-737 (current)
+- **LLR-ID**: LLR-737
+- **SR-Refs**: SR-263
+- **Title**: With the work-item layer declared off, every pending open item is a decision card
+- **Detail**: The open-item queue projection takes an every-pending option. With it, every pending open item is a card, in id order, beside the queued or claimed rows citing it, an empty list where none does; no item is uncited; and the held rows are those the projection reads without the option. The pending-work read model sets the option exactly when the repository's process file declares the trajectory check off, so a repository with the layer on is projected as before. A card for an item no row cites renders without its holds field. The status snapshot lists such an item with no holds note, and, with the layer off, its lead-in names no citing work item.
+- **Rationale**: One projection feeds the decision page, its count and the status snapshot, so one option there keeps the three agreeing. The trajectory check's declaration already says the repository does not adopt the work-item layer, and already stands the uncited-item error down; the page, still reading the cited-only queue, showed such a repository no decision at all, and named an error that no check there reports.
+- **TestRefs**: TC-886; TC-887
+- **Status**: Drafted
+- **Phase**: 6
+- **Constrains**: IF-074
+
+### TC TC-886 (current)
+- **TC-ID**: TC-886
+- **Verifies**: SR-263;LLR-737;IF-074
+- **Level**: Integration
+- **Method**: Project a set of work rows and open items with and without the every-pending option. In a temporary repository with a pending and a ruled open item and no work registry, read the queue with the trajectory check at its default and then declared off; render the decision page and the status snapshot in each. Read the shipped open-items template's header and the adoption guide's light-spine section.
+- **Tier**: Full
+- **Expected**: With the option, every pending item is a card in id order beside its citing rows, an empty list where none cites it, none is uncited, and the held rows equal those without it; without it the cited-only projection is unchanged. The read takes the option from the declaration alone. With the layer off the page shows the item as a card with no holds field and no integrity notice, the count names it, and the snapshot lists it with no holds note and a lead-in naming no citing work item. The template's header names the declaration and the guide's section, and no longer says the variant does not exist; the guide's section names the declaration and the pending, ruled, implemented life.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_light_spine.py::test_every_pending_item_is_a_card_when_asked; tests/test_light_spine.py::test_the_read_takes_the_projection_from_the_declared_dial; tests/test_light_spine.py::test_the_page_shows_a_light_spine_item_as_a_card_with_no_holds; tests/test_light_spine.py::test_the_snapshot_lists_a_light_spine_item_without_a_citer; tests/test_light_spine.py::test_the_template_and_the_guide_describe_the_variant_as_built
+
+### TC TC-887 (current)
+- **TC-ID**: TC-887
+- **Verifies**: SR-263;LLR-737
+- **Level**: System
+- **Method**: Bootstrap a repository from the kit, commit it, then add one stakeholder need and one pending open item and run the pre-commit hook's batched checks over the staged tree. Declare the trajectory check off and run them again, committing; rule the item and run them again, committing, and run the ruled-item report; mark the item implemented and run them again, committing, run the report, then run the checks the derived stage selects. In a second such repository, declare the check off, delete the work registry and run the hook's checks.
+- **Tier**: Full
+- **Expected**: Without the declaration the hook's checks fail, naming the pending item as cited by no work item. With it they pass at each of the three steps, the decision page shows the pending item as a card with no integrity notice and drops it once ruled, the report names the ruled item and exits 0, then names none once it is implemented, and the stage's checks pass with the work registry left at its example. With the registry deleted the hook's checks pass and the page shows the item.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_light_spine.py::test_without_the_dial_the_full_spines_rule_refuses_the_item; tests/test_light_spine.py::test_a_light_spine_item_moves_pending_ruled_implemented; tests/test_light_spine.py::test_the_floor_passes_with_the_work_registry_deleted
 
 </details>

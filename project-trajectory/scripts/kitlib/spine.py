@@ -309,7 +309,7 @@ def split_pred_edges(value):
 _CITER_STATUSES = frozenset({"queued", "active"})
 
 
-def open_item_queue(work_rows, oi_rows):
+def open_item_queue(work_rows, oi_rows, every_pending=False):
     """THE ONE QUEUE PROJECTION of the operator's pending decisions (WI-790): which
     pending open items a QUEUED or CLAIMED work item cites in its `needs`, and
     which no such row cites.
@@ -327,7 +327,11 @@ def open_item_queue(work_rows, oi_rows):
     side are inert. A row outside `_CITER_STATUSES` (drafted, deferred or closed)
     surfaces nothing: the decision reaches the operator through the queue.
 
-    Implements: SR-148, LLR-299
+    `every_pending` is the light spine's projection (a repository that declares
+    no work-item layer, ADOPTING.md §8): every pending item is a card, beside
+    whatever rows cite it, an empty list where none does, and none is uncited.
+
+    Implements: SR-148, LLR-299, SR-263, LLR-737
     """
     pending = dict(open_items_at(oi_rows, "pending"))
     held = _held_rows(work_rows, pending)
@@ -336,6 +340,12 @@ def open_item_queue(work_rows, oi_rows):
         for oid in held[wid]:
             citers.setdefault(oid, []).append(wid)
     order = sorted(pending, key=id_number)
+    if every_pending:
+        return {
+            "cards": [(pending[o], citers.get(o, [])) for o in order],
+            "uncited": [],
+            "held": held,
+        }
     return {
         "cards": [(pending[o], citers[o]) for o in order if o in citers],
         "uncited": [o for o in order if o not in citers],
@@ -436,8 +446,8 @@ def open_item_numbers(text):
 def ruled_uncovered(oi_rows, named):
     """`[(OI id, row)]`, in id order, for each real `ruled` open item whose
     action nothing carries: no work item names it, no LATER open item (one
-    with a higher number) that is `pending`, or `ruled` and itself covered,
-    names it, and its `follow_up` cell is blank or absent.
+    with a higher number) that is `pending` or `implemented`, or `ruled` and
+    itself covered, names it, and its `follow_up` cell is blank or absent.
 
     `oi_rows` are open-item rows (`OI-ID`, `Status`, the other cells) and
     `named` maps an item NUMBER to the statuses of the work items whose text
@@ -489,11 +499,17 @@ def _earlier_items(oid, row):
     return {number for number in open_item_numbers(text) if number < own}
 
 
+# The open-item statuses that cover every earlier ruled item they name, unlike
+# `ruled`, which covers only once it is covered itself.
+_HANDING_STATES = frozenset({"pending", "implemented"})
+
+
 def _covered_ruled(items, names, named):
     """The numbers of the covered ruled items: those a covering work item names,
-    those with a `follow_up` cell, those a later pending item names, and then
-    each earlier ruled item a covered ruled item names, until nothing changes.
-    `names` holds only earlier items, so both arms read "later" from it.
+    those with a `follow_up` cell, those a later pending or `implemented` item
+    names (a light-spine item handed on ends at `implemented`, ADOPTING.md §8),
+    and then each earlier ruled item a covered ruled item names, until nothing
+    changes. `names` holds only earlier items, so both arms read "later" from it.
 
     Implements: SR-148, LLR-370
     """
@@ -507,7 +523,7 @@ def _covered_ruled(items, names, named):
         or COVERING_STATUSES & set(named.get(number, ()))
     }
     for oid, (state, _row) in items.items():
-        if state == "pending":
+        if state in _HANDING_STATES:
             covered |= names[oid] & ruled.keys()
     frontier = list(covered)
     while frontier:

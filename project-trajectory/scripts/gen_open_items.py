@@ -22,7 +22,10 @@ WHAT IT RENDERS, in the order an operator needs it:
      recommendation, and the rows it holds. A pending row NO such row cites
      is not a card; it is named in an integrity notice above the cards,
      linked to its registry record, and while one exists the section never
-     claims the operator queue is empty.
+     claims the operator queue is empty. The light spine is the exception
+     (LLR-737, ADOPTING.md §8): where `[checks] trajectory_check = false`
+     declares no work-item layer, every pending row is a card, one no row
+     cites has no holds field, and nothing is named uncited.
   2. ACCEPTANCE & RE-ACCEPTANCE — every SR whose `Status` is `Drafted` (owes a
      first acceptance) or whose chain has DRIFTED from the accepted snapshot
      (owes a re-accept — D-9 step 7 retired the `Modified` marker and left the
@@ -462,9 +465,10 @@ _BRIEF_FIELDS = (
 
 
 def _brief_card(row, citers):
-    """One pending decision's card, the rows it holds beside its brief.
+    """One pending decision's card, the rows it holds beside its brief; a
+    light-spine item no row cites carries no Holds field.
 
-    Implements: SR-049, LLR-118
+    Implements: SR-049, LLR-118, SR-263, LLR-737
     """
     fields = []
     for key, label in _BRIEF_FIELDS:
@@ -474,11 +478,12 @@ def _brief_card(row, citers):
                 '<div class="field"><span class="k">{}</span>'
                 '<div class="v">{}</div></div>'.format(esc(label), md_block(val))
             )
-    fields.append(
-        '<div class="field"><span class="k">'
-        "Holds (queued or claimed work items citing it)"
-        '</span><div class="v">{}</div></div>'.format(esc(", ".join(citers)))
-    )
+    if citers:
+        fields.append(
+            '<div class="field"><span class="k">'
+            "Holds (queued or claimed work items citing it)"
+            '</span><div class="v">{}</div></div>'.format(esc(", ".join(citers)))
+        )
     return (
         '<article class="card" id="{i}"><h3><span class="rid">{i}</span>'
         "<span>{t}</span></h3>{f}</article>".format(

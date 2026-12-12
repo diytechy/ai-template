@@ -3,8 +3,8 @@
 Ruling an open item takes it off the operator's page, so what the ruling asked
 for lives on only where something names the item. A `ruled` item is covered
 when a work item in an open or complete directory names it, when a later open
-item (one with a higher number) names it and is `pending`, or `ruled` and itself
-covered, or when its `follow_up` cell is set. `gen_open_items.py --ruled-cover` reports every other
+item (one with a higher number) names it and is `pending` or `implemented`, or
+`ruled` and itself covered, or when its `follow_up` cell is set. `gen_open_items.py --ruled-cover` reports every other
 ruled item, warn-only, and the ruled-cover part of `run.cmd audit` runs it.
 
 Every case here builds a temporary repository and reads it in-process.
@@ -214,16 +214,32 @@ def test_an_example_row_hands_nothing_on(tmp_path):
     assert _reported(tmp_path) == ["OI-5"]
 
 
-def test_a_citer_outside_pending_and_ruled_covers_nothing(tmp_path):
-    # A light-spine `implemented` item is not judged itself, and covers nothing.
+def test_a_citer_outside_pending_ruled_and_implemented_covers_nothing(tmp_path):
     _registry(
         tmp_path,
         [
             ("OI-5", "ruled", {}),
-            ("OI-6", "implemented", {"decision": "Did OI-5's work."}),
+            ("OI-6", "withdrawn", {"decision": "Did OI-5's work."}),
         ],
     )
     assert _reported(tmp_path) == ["OI-5"]
+
+
+def test_a_later_implemented_item_covers_like_a_pending_one(tmp_path):
+    # The light spine (ADOPTING.md §8): an item handed on ends at
+    # `implemented`, so it covers what it names, directly and through a ruled
+    # item it covers; it is not judged itself, and an earlier one covers nothing.
+    _registry(
+        tmp_path,
+        [
+            ("OI-4", "implemented", {"decision": "OI-8 follows this."}),
+            ("OI-5", "ruled", {}),
+            ("OI-6", "ruled", {"options": "- (a) carry OI-5 forward."}),
+            ("OI-7", "implemented", {"decision": "Did OI-6's work."}),
+            ("OI-8", "ruled", {}),
+        ],
+    )
+    assert _reported(tmp_path) == ["OI-8"]
 
 
 def test_a_status_is_read_trimmed_and_in_lower_case(tmp_path):

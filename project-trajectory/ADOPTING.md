@@ -360,3 +360,76 @@ honestly deviates, the row says so.
 | `status.md` risks & assumptions | Risk register (ISO 31000 family) | Same purpose — a living record of identified risks and assumptions; the kit keeps it lightweight and inline, not a separate managed register. |
 | `VerificationMethod` column | TDIA methods — Test, Demonstration, Inspection, Analysis (MIL-STD-961E / ISO/IEC/IEEE 29148 / INCOSE SE Handbook) | Direct adoption. Plus the kit's `Manual` and `Vouch`; `Vouch`'s nearest analog is a witnessed test / QA sign-off, with the vouched-vs-mechanized reporting deliberately beyond the standards (process.md §4). |
 | Overall needs → requirements → outputs → verification shape | FDA design controls (21 CFR 820.30) / ISO 13485 Design History File (DHF) | A structural cousin, not a claim of compliance: the same design-input → design-output → verification loop, right-sized for software. |
+
+## 8. The light spine: stakeholder needs and open items alone
+
+Some repositories need only the top of the spine: their **stakeholder needs**,
+and **open items** to track the decisions taken about them. They carry no work
+items, no requirements below the needs and no test cases traced to them. That
+is the **light spine**. It is a documented subset of the scaffold, not a
+bootstrap profile.
+
+**The way in.**
+
+1. Scaffold as in §1, from the kit folder:
+   `python scripts/bootstrap.py --dest /path/to/repo`.
+2. Declare the work-item layer off, one line in `docs/process.toml`:
+   `[checks] trajectory_check = false`. This dial is the variant's whole
+   opt-in. Without it, a pending open item that no queued or claimed work item
+   cites is an error (process.md §5, "Open items"), and a light-spine
+   repository has none to cite it. With it, the work-item checks stand down
+   (process-options.md, "Trajectory / work-items layer"), and the generated
+   `docs/open-items.html` shows **every** pending item as a decision card
+   rather than only the cited ones.
+3. Fill `docs/requirements/stakeholder-needs.toml` and
+   `docs/requirements/open-items.toml` (the open-items template's header says
+   how to write a brief). After adding rows, run `python scripts/trace.py
+   --bump-ids`, `python scripts/derive_stage.py`, `python scripts/gen_okf.py`
+   and `python scripts/gen_open_items.py`, and commit what they write.
+
+**What it takes.** The needs and stakeholders registry; the open-items
+registry; `docs/open-items.html`, the decision page, regenerated from that
+registry. Optionally, `docs/status.md`'s generated status block, which lists
+the same pending items.
+
+**What it leaves out.** The work-item registry and its specs: leave
+`docs/work/` and `docs/specs/` as the scaffold wrote them, holding only their
+`-000` examples. No reader counts an example, so the repository carries no
+work item. Deleting the two folders is allowed, but two scaffolded documents
+link into them (`docs/specs/README.md` and `docs/process-options.md`), so
+`check.py`'s documentation step then reports those links until you remove
+them too. The requirement, design and test-case registries stay at their
+`-000` examples. `PROJECT_STATE.html`, the work-item dashboard, is not
+rendered while the dial is off.
+
+**The checks it runs.** The pre-commit hook and `check.py` as scaffolded,
+unchanged. Under the dial, the work-item steps (`trajectory`,
+`trajectory-map`) pass with nothing to check. The steps that read open items
+(`open-items`, `ruling-sync`) and the id, stage and documentation steps run as
+in any repository. Optionally, `python scripts/gen_open_items.py
+--ruled-cover` (warn-only) lists the ruled items whose work is outstanding.
+Add it to `docs/stack.ini`'s `[run]` section if you want it on the menu.
+
+**An item's life: `pending` -> `ruled` -> `implemented`.** A full-spine
+repository records that a ruling was carried out on the work item that did the
+work. A light-spine repository has no work item, so the item records it
+itself:
+
+- `pending` while it waits for the decision. It shows on the decision page.
+- `ruled` once the decision lands in `docs/log.md`'s Decisions log, with
+  `ruled_date` and `ruling_ref` set. It leaves the decision page.
+- `implemented` once what the ruling asked for is done.
+
+**What carries a ruled item** (this is the rule's home for the light spine;
+the open-items template points here). The ruled-cover report judges only
+`ruled` items, so an `implemented` one is settled. A `ruled` item is carried
+when its `follow_up` cell says what carried it out (or `none — <why>`, for a
+ruling that asked for no change), or when a later open item (one with a higher
+number) names it and that item is `pending` or `implemented`, or is `ruled` and
+itself carried. A decision handed on to a later item is therefore still
+carried once that later item's work is done and it reads `implemented`. The
+report names each other ruled item. That list is the light spine's to-do list:
+decisions taken whose work has not been done.
+
+Moving to the full spine later is additive: file work items, cite each pending
+item from a queued row, and set the dial back to `true`.

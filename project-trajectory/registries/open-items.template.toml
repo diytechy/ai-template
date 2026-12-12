@@ -36,9 +36,12 @@
 # other than `pending` as settled, so `implemented` changes nothing they do
 # but one: the report above judges only `ruled` items, so it stops asking
 # where the item's work went.
-# The kit does not yet ship a light-spine variant: the placeholder rule below
-# still assumes a work-item registry, so its checks report each pending item
-# in such a repository as an error.
+# Such a repository declares `[checks] trajectory_check = false` in
+# docs/process.toml (ADOPTING.md §8, "The light spine"). The placeholder rule
+# below then does not apply: the work-item checks stand down, and the
+# generated docs/open-items.html shows every pending item, cited or not. Its
+# items move `pending` -> `ruled` -> `implemented`, and what carries a ruled
+# item there is ADOPTING.md §8's ("What carries a ruled item").
 #
 # WORK ITEMS POINT TO OPEN ITEMS, NEVER THE REVERSE. What an item is, and when
 # one is filed, is process.md §5, "Open items". The held work item
@@ -48,7 +51,8 @@
 # before this changed: it is history, preserved as written, and nothing reads
 # it. New rows carry none.
 #
-# FILE EVERY OPEN ITEM WITH ITS PLACEHOLDER. A pending item no queued or claimed
+# FILE EVERY OPEN ITEM WITH ITS PLACEHOLDER (on the full spine; the light
+# spine above files none). A pending item no queued or claimed
 # work item cites never reaches the operator's queue, so the checker reports it as
 # an error. A claimed row citing the item, for a step its Done-when names, needs
 # no placeholder beside it; any other item gets a queued one.

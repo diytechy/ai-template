@@ -22,10 +22,10 @@
 
 [derived]
 components = 4
-design_rows = 239
+design_rows = 240
 design_rows_unplaced = 225
 seam_rows = 250
-requirements_placed = 98
+requirements_placed = 99
 requirements_unplaced = 47
 seams_unplaced = 0
 
@@ -1018,6 +1018,7 @@ sr_refs = [
   "SR-224",
   "SR-252",
   "SR-253",
+  "SR-263",
 ]
 sr_shared_refs = [
   "SR-024",
@@ -1061,6 +1062,7 @@ llr_refs = [
   "LLR-701",
   "LLR-702",
   "LLR-703",
+  "LLR-737",
 ]
 hat_refs = [
   "ACCESSIBILITY",

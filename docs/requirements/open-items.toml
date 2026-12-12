@@ -4429,3 +4429,33 @@ options = """Each call is ruled separately.
 - Q2 WHICH OBJECTIVE THE RECORD DECLARES. (a) OI-14 as ruled: objective "minimize cut", the one-home constraint violated by all five, scores P1=33 P2=48 P3=30 P4=48 P5=31. P3 then ranks first, so P5 carries a recorded human override citing the shortlist's straddle reasoning. (b) The shortlist's working objective, "minimize straddle" with no constraint: P5 ranks first with no override, but the order behind it (P5, P4, P1/P3, P2) differs from the shortlist's P5, P3, P4, P1, P2."""
 recommendation = """Q1 (a) and Q2 (a). (a) records the objective as it was ruled, the scores as measured, and the departure from them as a human override, which is exactly what SR-165's override arm exists to express."""
 wi_refs = ["WI-999", "WI-1001"]
+
+[open_item.OI-161]
+title = "WI-1012: should IF-073 (and IF-074) name `implemented` for a repository with no work-item layer"
+status = "pending"
+raised = "2026-12-12"
+one_line = """Rule whether the open-items contract IF-073 names `implemented` and scopes its "every pending item has a citer" note to a repository with the work-item layer on, with the matching clause in IF-074 and pointers to LLR-737 in LLR-118 and LLR-299; recommend (a), amend them at the next sitting that reopens IF-073."""
+decision = """Filed on 2026-12-12 on the maintenance branch maint/wi-1012, when review round 1 found this question written only in WI-1012's plan ("Owed to Peter"). An operator decision that holds a row is a pending item its `needs` cites (process.md §5, "Open items").
+
+WHAT IS TRUE. WI-1012 ships the light spine (ADOPTING.md §8, LLR-737): a repository that declares `[checks] trajectory_check = false` carries its stakeholder needs and open items with no work items, and its items move `pending` -> `ruled` -> `implemented`. IF-073, the registry's published contract, departs from that in three places: its data names `status (pending or ruled)`; its notes say a pending item has at least one queued or claimed work-item citer; and its cover sentence counts a later item only when it is pending, or ruled and itself carried, while the ruled-cover report now also counts a later `implemented` item (ADOPTING.md §8, "What carries a ruled item"; LLR-370). IF-074, the decision page, says a card is a CITED pending item and names each uncited one in a notice; under the dial every pending item is a card and none is uncited. LLR-118 and LLR-299 describe the full spine only. None of the four rows is amended on the branch.
+
+WHAT IS HELD. WI-1012's Done-when box on this question. The code, the guide and the template ship either way."""
+blast_radius = """Contract text only: IF-073's data and notes, IF-074's data, and one pointer each in LLR-118 and LLR-299. No code changes under either option. HomeHub, the first light-spine adopter (OI-162), will write `implemented` rows, so under (b) a value the kit's readers accept sits outside the contract it writes against."""
+options = """- (a) AMEND AT THE NEXT SITTING THAT REOPENS IF-073: its data reads "status (pending, ruled, or, in a repository that declares no work-item layer, implemented)"; its notes scope "a pending item has at least one queued or claimed work-item citer" to a repository with the layer on, and its cover sentence counts a later implemented item like a pending one; IF-074 gains the matching clause (under the dial, every pending item is a card and none is uncited); LLR-118 and LLR-299 point at LLR-737. FOR: the contract is what an adopter writes against, and it then names what the kit already reads. AGAINST: four rows reopen for a sitting.
+- (b) LEAVE THE CONTRACTS: the open-items template's comment and ADOPTING.md §8 carry the variant. FOR: costs nothing now. AGAINST: a published value, and a cover the report reads, sit outside the contract that describes the registry."""
+recommendation = """(a): IF-073 calls itself a published contract that downstream adopters author against, and HomeHub will write `implemented` rows it does not name. The amendment is text only and can ride the next sitting that reopens IF-073 rather than calling one."""
+
+[open_item.OI-162]
+title = "WI-1012: HomeHub, or a scratch copy, adopts the light spine and its checks pass"
+status = "pending"
+raised = "2026-12-12"
+one_line = """WI-1012's last box needs HomeHub, or a scratch copy of it, taken onto the light spine by ADOPTING.md §8 with its checks passing; the cloud session cannot reach HomeHub, so the act is the operator's (recommend (a), on a scratch copy first)."""
+decision = """Filed on 2026-12-12 on the maintenance branch maint/wi-1012, when review round 1 found this step recorded only in WI-1012's plan ("Owed to Peter"). An operator act that holds a row is a pending item its `needs` cites (process.md §5, "Open items").
+
+WHAT IS TRUE. HomeHub is the first light-spine adopter (WI-1012's Context): its hand-numbered open-items.md (sections A to G) is to move onto the kit's registries. The variant's way in is proven on a freshly bootstrapped repository through hooked commits (TC-887), not on a repository with history. The session that built WI-1012 runs in the cloud, and HomeHub is not reachable from it.
+
+WHAT IS HELD. WI-1012's Done-when box "HomeHub, or a scratch copy of it, adopts the variant and its checks pass"."""
+blast_radius = """WI-1012 only. Until it runs, ADOPTING.md §8 is proven on a fresh scaffold, not on HomeHub; whatever HomeHub's adoption shows is filed as its own row."""
+options = """- (a) ADOPT: the operator, or a session the operator runs where HomeHub is, follows ADOPTING.md §8 on a scratch copy of HomeHub (then HomeHub itself if wanted), moves sections A to G into docs/requirements/open-items.toml, and records the commands and the checks' output in a log fragment; a red is filed as its own row, never fixed under WI-1012. FOR: the row exists for HomeHub. AGAINST: needs the operator's machine and time.
+- (b) CLOSE ON THE SCAFFOLD PROOF: WI-1012 closes on TC-887, and HomeHub's adoption is filed as its own row. FOR: WI-1012 stops waiting. AGAINST: the box the operator set is dropped rather than met."""
+recommendation = """(a), on a scratch copy first: a copy carries no risk to HomeHub's history, and the steps in §8 have so far met only a repository with no history."""
