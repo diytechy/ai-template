@@ -5294,6 +5294,9 @@ class Registries:
     # The declared spine depth and its reader's refusal (`[spine] depth`,
     # WI-1016), read at load: a setting is an input, not a finding.
     depth: tuple = ("full", None)
+    # The design registry's resolved carrier (`.toml` or `.csv`), which the
+    # depth's design-rows-present findings name; None when absent.
+    llr_carrier: object = None
 
 
 @dataclass(frozen=True)
@@ -5406,9 +5409,8 @@ def load_registries(docs):
     raw_srs = spine_carrier.load(
         docs / "requirements" / "system-requirements.toml", "SR-ID"
     )
-    raw_llrs = spine_carrier.load(
-        docs / "requirements" / "low-level-requirements.toml", "LLR-ID"
-    )
+    llr_path = docs / "requirements" / "low-level-requirements.toml"
+    raw_llrs = spine_carrier.load(llr_path, "LLR-ID")
     raw_tcs = spine_carrier.load(docs / "test" / "test-cases.toml", "TC-ID")
     # Optional, off-spine coordination registry (process.md §9); absent file -> [].
     raw_pbs = load_csv(docs / "requirements" / "performance-budgets.csv")
@@ -5586,6 +5588,7 @@ def load_registries(docs):
         interfaces_check=check_trajectory.read_interfaces_check_enabled(docs.parent),
         realized=arch_interfaces.realized_interfaces(docs.parent),
         depth=_kitconfig.spine_depth(docs.parent),
+        llr_carrier=spine_carrier.resolve(llr_path),
     )
 
 
@@ -5696,7 +5699,7 @@ def integrity_sweep(reg, raw):
     # The declared spine depth (WI-1016): a value its reader refuses, and a
     # design row left in place while the depth switches the tier off. Both
     # integrity-class, so they gate at every stage, like a malformed row.
-    integrity += design_rows_off_findings(reg.llrs, *reg.depth)
+    integrity += design_rows_off_findings(reg.llrs, *reg.depth, reg.llr_carrier)
     # SR/LLR citation coherence: a TC that cites an SR and an LLR
     # together must not pair an LLR with an SR it does not decompose. Integrity-
     # class (wrong at any stage), so it joins the --strict-integrity floor.

@@ -14529,9 +14529,10 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
-### A repository can declare its spine's depth; the default, the full spine, changes nothing [since a8c6e378c]
+### A repository can declare its spine's depth; the default, the full spine, changes nothing [since 956e3f678]
 
-*(Anchored at the branch's base: the change lands in the commits after it.)*
+*(Anchored at the commit the change's branch is rebased on: the change lands in the
+commits after it. Re-anchor at the landing commit when it merges.)*
 
 **What changed.** `docs/process.toml` takes a new table, `[spine]`, with one
 key, `depth`: `"full"` (the shipped value, and what an absent table or key
@@ -14545,9 +14546,17 @@ until it is retired or the depth goes back to `"full"`. Any other value
 reads as `"full"` and is refused by name, by `trace.py --strict` and by the
 loop's configuration check. The stage fingerprint folds the depth only when
 it is not `"full"`, so a full-spine repository's cached `docs/stage` does not
-move. Components, the code-level interfaces, the scaffold and the documents
-under `"requirements"` are later slices of the same work item; until they
-land, `"requirements"` turns off the design tier alone.
+move. Two new refusals reach a repository at the default too, each only over
+a broken file: `trace.py --strict` now also exits 1 when `docs/process.toml`
+cannot be read or parsed, or declares `spine` as something other than a
+table, since the depth reader's refusal is an integrity finding whether or
+not the file declares `[spine]`; and the loop's configuration check now
+refuses by name any of its sections (`[authority]`, `[checks]`,
+`[policies]`, `[spine]`) declared as something other than a table, whose
+dials would otherwise read their defaults in silence. A well-formed file
+meets neither. Components, the code-level interfaces, the scaffold and the
+documents under `"requirements"` are later slices of the same work item;
+until they land, `"requirements"` turns off the design tier alone.
 
 **Forced migrations: none.**
 

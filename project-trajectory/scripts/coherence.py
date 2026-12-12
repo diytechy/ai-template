@@ -346,20 +346,23 @@ def spine_orphan_findings(
     return [f for _, f in pairs], {rid for rid, _ in pairs}
 
 
-def design_rows_off_findings(
-    llrs, depth, refusal, registry="docs/requirements/low-level-requirements.toml"
-):
+def design_rows_off_findings(llrs, depth, refusal, carrier=None):
     """The integrity findings of the declared spine depth (WI-1016): the
     depth reader's refusal, when it gave one, and, under `"requirements"`,
     one line per live design row naming the registry and the row. Such a row
     is refused, never read, deleted or silently ignored: it is retired, or
-    the depth goes back to `"full"`. Pure.
+    the depth goes back to `"full"`. `carrier` is the registry file the
+    loader resolved (`.toml` or the legacy `.csv`), named by its file name
+    under `docs/requirements/`. Pure.
 
     Implements: SR-255, LLR-644
     """
     out = [refusal] if refusal else []
     if depth != "requirements":
         return out
+    registry = "docs/requirements/" + getattr(
+        carrier, "name", "low-level-requirements.toml"
+    )
     return out + [
         "{} {} is a design row, but docs/process.toml [spine] depth = "
         '"requirements" switches the design tier off; retire the row or set '

@@ -10,17 +10,18 @@ slice (a): the stage derivation (`spine_rules.load_spine` / `spine_stage`,
 default, changes nothing: the full-spine reading here is the reading before
 the setting existed.
 
-Implements: TC-762, TC-763, TC-764, TC-765, TC-766
+Implements: TC-762, TC-763, TC-764, TC-765, TC-766, TC-767
 """
 
 import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, load_script
+from conftest import ROOT, load_script, pin_autocrlf
 
 RULES = load_script("spine_rules")
 DS = load_script("derive_stage")
+CHECK = load_script("check")
 COHERENCE = load_script("coherence")
 POLICY = load_script("agent_policy")
 ARCH_MAP = load_script("gen_arch_map")
@@ -96,6 +97,12 @@ def test_the_guarded_entry_points_refuse_a_depth_outside_the_set(tmp_path):
     assert len(found) == 1 and "[spine] depth" in found[0], found
     write_process(tmp_path, _depth("true"))
     assert any("depth" in line for line in POLICY.config_conflicts(docs))
+    # A `spine` that is not a table is refused by name too, not passed.
+    write_process(tmp_path, 'spine = "requirements"\n')
+    found = POLICY.config_conflicts(docs)
+    assert len(found) == 1 and "`spine`" in found[0] and "table" in found[0], found
+    # Normalization is one rule: the validator's word is the reader's.
+    assert POLICY.mode_word is kconfig.mode_word
 
 
 def test_the_template_and_this_repository_declare_the_full_spine():
@@ -157,8 +164,7 @@ def _registries(root):
     (root / "docs" / "test").mkdir(parents=True, exist_ok=True)
     files = {
         req / "stakeholder-needs.toml": (
-            '[need.SN-001]\nneed = "A user can add two numbers."\n'
-            'status = "Accepted"\n'
+            '[need.SN-001]\nneed = "A user can add two numbers."\nstatus = "Accepted"\n'
         ),
         req / "system-requirements.toml": (
             '[requirement.SR-001]\ntitle = "Adds"\nsn_refs = ["SN-001"]\n'
@@ -204,6 +210,45 @@ def test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full(
     assert kstage.fingerprint(tmp_path, memo=None) == absent
 
 
+def _commit_all(root):
+    """`git init` `root` if needed and commit everything in it."""
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+    if not (root / ".git").exists():
+        git("init", "-q")
+        git("config", "user.email", "t@example.com")
+        git("config", "user.name", "T")
+        git("config", "commit.gpgsign", "false")
+        pin_autocrlf(root)
+    git("add", "-A")
+    git("commit", "-q", "-m", "state")
+
+
+@pytest.mark.parametrize(
+    "head, worktree",
+    [
+        pytest.param("requirements", "full", id="head-off"),
+        pytest.param("full", "requirements", id="head-full"),
+    ],
+)
+def test_a_historical_reading_takes_its_own_revision_s_depth(tmp_path, head, worktree):
+    """`derive_stage._spine_at` reads the depth the revision declared, not the
+    working tree's: the phase rule's before side is the stage HEAD stood at.
+
+    Implements: TC-763"""
+    _registries(tmp_path)
+    write_process(tmp_path, _depth('"{}"'.format(head)))
+    at_head = DS.derive(tmp_path)["stage"]
+    _commit_all(tmp_path)
+    write_process(tmp_path, _depth('"{}"'.format(worktree)))
+    assert DS.derive(tmp_path)["stage"] != at_head
+    before = DS._spine_at(tmp_path, "HEAD")
+    assert before["llr_tier"] is (head == "full")
+    assert DS._effective(before) == at_head
+
+
 def test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder():
     """A rung the depth removes is never the stage, so a value naming it is
     read by its place: the operator dial holds through the nearest present
@@ -213,17 +258,23 @@ def test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder():
     order = kladder.STAGE_ORDER
     assert order.index(kladder.STAGE_ARCH) + 1 == order.index(kladder.STAGE_LLREQS)
     present = [r for r in order if r != kladder.STAGE_LLREQS]
+    profile = kconfig.parse_stack_ini(
+        "[step:removed]\nfrom-stage = {}\n[step:tests]\nfrom-stage = {}\n".format(
+            kladder.STAGE_LLREQS, kladder.STAGE_TESTS
+        )
+    )
+    removed = kconfig.step_threshold(profile, "step:removed")
+    from_tests = kconfig.step_threshold(profile, "step:tests")
+    assert (removed, from_tests) == (kladder.STAGE_LLREQS, kladder.STAGE_TESTS)
     for stage in present:
         # The dial naming the removed rung holds exactly what Arch holds.
         assert kauthority.holds_under(kladder.STAGE_LLREQS, stage) == (
             kauthority.holds_under(kladder.STAGE_ARCH, stage)
         ), stage
-        # A step from the removed rung runs exactly where one from Tests does.
-        runs = kladder.stage_ord(stage) >= kladder.stage_ord(kladder.STAGE_LLREQS)
-        from_tests = kladder.stage_ord(stage) >= kladder.stage_ord(
-            kladder.STAGE_TESTS
-        )
-        assert runs == from_tests, stage
+        # A step from the removed rung runs exactly where one from Tests does,
+        # read through the from-stage reader and the one comparison.
+        runs = CHECK.at_or_above(stage, removed)
+        assert runs == CHECK.at_or_above(stage, from_tests), stage
 
 
 # --- the orphan rules (TC-764) -----------------------------------------------
@@ -254,10 +305,35 @@ def test_the_tier_off_drops_only_the_no_design_row_finding():
     # The SR's other rules still hold with the tier off.
     spine = _spine()
     findings, _ids = COHERENCE.spine_orphan_findings(
-        spine["srs"], [], [], [], {"SR-001"}, set(), {"SN-001"}, set(),
+        spine["srs"],
+        [],
+        [],
+        [],
+        {"SR-001"},
+        set(),
+        {"SN-001"},
+        set(),
         llr_tier=False,
     )
     assert findings == ["SR SR-001 has no test (TC)"]
+
+
+def test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in():
+    """The design-rows-present finding names the registry file the loader
+    resolved, the legacy CSV carrier included, and the TOML one by default.
+
+    Implements: TC-764"""
+    rows = [{"LLR-ID": "LLR-001"}]
+    req = ROOT / "docs" / "requirements"
+    for carrier, name in [
+        (None, "low-level-requirements.toml"),
+        (req / "low-level-requirements.csv", "low-level-requirements.csv"),
+    ]:
+        (line,) = COHERENCE.design_rows_off_findings(
+            rows, "requirements", None, carrier
+        )
+        assert line.startswith("docs/requirements/{} LLR-001 ".format(name)), line
+    assert COHERENCE.design_rows_off_findings(rows, "full", None, None) == []
 
 
 def _trace(root):
@@ -310,7 +386,7 @@ def test_trace_judges_the_spine_at_its_declared_depth(tmp_path):
     assert "SR SR-001 has no LLR" in out, out
 
 
-# --- back-link coverage and the review set (TC-765, TC-766) -------------------
+# --- back-link coverage and the review set (TC-765, TC-767) -------------------
 
 
 def test_backlink_coverage_measures_sr_rows_with_the_tier_off(tmp_path):
@@ -347,7 +423,7 @@ def test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows():
     """The review scope needs no setting: with no design rows it reaches the
     test cases verifying the SR itself and reports no design-row gap.
 
-    Implements: TC-766"""
+    Implements: TC-767"""
     tcs = [
         {
             "TC-ID": "TC-001",

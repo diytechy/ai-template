@@ -71,25 +71,25 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **TC-ID**: TC-763
 - **Verifies**: SR-255;LLR-643
 - **Level**: Unit
-- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word.
+- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word. Then commit those registries in a git repository declaring one word, declare the other in the working tree, and read the committed revision's spine as the phase rule's before side does, each way round.
 - **Tier**: Full
-- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint.
+- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint. The committed revision's reading takes the word that revision declared, not the working tree's: its tier flag and its effective stage are those the revision derived when it was committed.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it; tests/test_spine_depth.py::test_a_historical_reading_takes_its_own_revision_s_depth
 
 ### TC TC-766 — ADDED since the snapshot, Drafted — never accepted
 - **TC-ID**: TC-766
-- **Verifies**: SR-255;LLR-643;SR-241;LLR-367
+- **Verifies**: SR-255;LLR-643
 - **Level**: Unit
-- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step from the removed rung runs there with whether a step from the rung above does. Then derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step declaring the removed rung as its from-stage runs there with whether a step declaring the rung above does, read through the from-stage reader and the check runner's one comparison.
 - **Tier**: Full
-- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above. The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder
 
 ## SR-139 — Acceptance as an ordinal over a derived spine stage
 
@@ -129,13 +129,13 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 - **TC-ID**: TC-764
 - **Verifies**: SR-255;LLR-644
 - **Level**: Integration
-- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word.
+- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word. Then judge a design row left in place under the requirements word with the registry's carrier unnamed and named as the legacy CSV file, and under the full word.
 - **Tier**: Full
-- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too.
+- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too. The left design row's one finding names the TOML registry when no carrier is named and the CSV file when that is the carrier, and the full word gives none.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth; tests/test_spine_depth.py::test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in
 
 ## SR-168 — The state view shows current progress and next work
 
@@ -179,17 +179,17 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
 > **Rationale.** A DERIVED requirement, and labelled so. SN-004 and SN-008 require trustworthy gate outcomes, but do not say that a metered independent-review session must be withheld when its requested tree is already known not to meet its declared commit checks. The performance lens listens for operating cost left unassessed: a review over such a tree spends the scarce review session on a failure the process can name before dispatch, while a record-only change must not require the same checks again. Trusting the verified record was chosen over running the checks during rendering because rendering then stays a bounded reader of a prior result rather than a second executor with a potentially different result. The coordinator and unattended review routes decompose this shared boundary separately. Fed back to the needs: their acceptance could state that a review begins only from a verified commit-check result.
 
 
-### TC TC-766 — ADDED since the snapshot, Drafted — never accepted
-- **TC-ID**: TC-766
-- **Verifies**: SR-255;LLR-643;SR-241;LLR-367
+### TC TC-767 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-767
+- **Verifies**: SR-255;SR-241;LLR-367
 - **Level**: Unit
-- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step from the removed rung runs there with whether a step from the rung above does. Then derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Method**: Derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
 - **Tier**: Full
-- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above. The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Expected**: The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
 
 ## SR-255 — A repository declares its spine's depth, the full spine by default, and with the implementation layer off its requirement tiers alone are traced, staged and gated
 
@@ -207,7 +207,7 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **Hat-Refs**: MAINTAINER;PRODUCT-FITNESS
 - **Requirement**: Where a repository declares the requirement tiers without the implementation layer, the delivered harness shall trace each system requirement to its test cases without a design row, derive the stage without the design-row rung, measure back-link coverage over the system requirements, and refuse by name a design row left in place, while a repository declaring the full spine, or no depth, keeps every tier as before and a declared value outside the closed set reads as the full spine and is refused by name.
 - **Rationale**: Realizes SN-012 (heavy layers are opt-in): the design tier is the heaviest layer of the spine, and a project that breaks its problem down and structures its architecture without it should not pay for it. The closed set leaves room for a lighter value later as an addition. A refused value reads as the full spine so that a typo can never switch a gate off.
-- **AcceptanceCriteria**: Under the full spine every reading is the one before the setting existed. Under the requirement tiers alone, a test case verifying its system requirement decomposes it, the stage never sits at the design-row rung, back-link coverage counts the system requirements a design row was owed for, a design row in the registry fails the strict check naming the file and the row, and a value outside the closed set reads as the full spine and fails the strict check naming the file, the line and the key.
+- **AcceptanceCriteria**: Under the full spine every reading is the one before the setting existed. Under the requirement tiers alone, a test case verifying its system requirement decomposes it, the stage never sits at the design-row rung, back-link coverage counts the system requirements a design row was owed for, a design row in the registry fails the strict check naming the file and the row, and a value outside the closed set reads as the full spine and fails the strict check naming the file, the line where one declares it, and the key.
 - **Priority**: S
 - **VerificationMethod**: Test
 - **Status**: Drafted
@@ -219,7 +219,7 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **LLR-ID**: LLR-642
 - **SR-Refs**: SR-255
 - **Title**: The spine's depth has one reader: absent reads the full spine, the two declared words read themselves, and any other state reads the full spine with a refusal naming it
-- **Detail**: One reader answers a repository's declared spine depth and a refusal or none. An absent settings file, spine table or depth key reads the full spine with no refusal. The words full and requirements, trimmed and in any letter case, read themselves. Any other state reads the full spine with a refusal naming the settings file, the line declaring the key where one does, and the legal values: an unreadable or unparseable file, a spine entry that is not a table, a value that is not a string, and an unknown word. The guarded entry points' configuration check types the key as text and closes it on the same two words, refusing any other value by name.
+- **Detail**: One reader answers a repository's declared spine depth and a refusal or none. An absent settings file, spine table or depth key reads the full spine with no refusal. The words full and requirements, trimmed and in any letter case, read themselves. Any other state reads the full spine with a refusal naming the settings file, the line declaring the key where one does, and the legal values: an unreadable or unparseable file, a spine entry that is not a table, a value that is not a string, and an unknown word. The guarded entry points' configuration check types the key as text and closes it on the same two words through the same normalization, refusing any other value by name, and refuses by name a spine entry that is not a table.
 - **Rationale**: Every check that turns on the depth reads it through this one reader, so no two of them can disagree about whether a gate runs; a value it cannot read keeps every gate on.
 - **TestRefs**: TC-762
 - **Status**: Drafted
@@ -260,9 +260,9 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **TC-ID**: TC-762
 - **Verifies**: SR-255;LLR-642
 - **Level**: Unit
-- **Method**: Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word and a boolean; read the shipped template and this repository's settings.
+- **Method**: Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word, a boolean and a spine entry that is not a table; read the shipped template and this repository's settings.
 - **Tier**: Full
-- **Expected**: The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word and refuses the other two by the key's name. The template and this repository declare full, and the closed set is the two words.
+- **Expected**: The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word, refuses the unknown word and the boolean by the key's name and the entry that is not a table by the entry's name, and normalizes a word as the reader does. The template and this repository declare full, and the closed set is the two words.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
@@ -272,25 +272,25 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 - **TC-ID**: TC-763
 - **Verifies**: SR-255;LLR-643
 - **Level**: Unit
-- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word.
+- **Method**: Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word. Then commit those registries in a git repository declaring one word, declare the other in the working tree, and read the committed revision's spine as the phase rule's before side does, each way round.
 - **Tier**: Full
-- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint.
+- **Expected**: The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint. The committed revision's reading takes the word that revision declared, not the working tree's: its tier flag and its effective stage are those the revision derived when it was committed.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it; tests/test_spine_depth.py::test_a_historical_reading_takes_its_own_revision_s_depth
 
 ### TC TC-764 (current)
 - **TC-ID**: TC-764
 - **Verifies**: SR-255;LLR-644
 - **Level**: Integration
-- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word.
+- **Method**: Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word. Then judge a design row left in place under the requirements word with the registry's carrier unnamed and named as the legacy CSV file, and under the full word.
 - **Tier**: Full
-- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too.
+- **Expected**: By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too. The left design row's one finding names the TOML registry when no carrier is named and the CSV file when that is the carrier, and the full word gives none.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth; tests/test_spine_depth.py::test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in
 
 ### TC TC-765 (current)
 - **TC-ID**: TC-765
@@ -306,14 +306,26 @@ _No accepted baseline — absent from the docs/archive/last_accepted snapshot �
 
 ### TC TC-766 (current)
 - **TC-ID**: TC-766
-- **Verifies**: SR-255;LLR-643;SR-241;LLR-367
+- **Verifies**: SR-255;LLR-643
 - **Level**: Unit
-- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step from the removed rung runs there with whether a step from the rung above does. Then derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Method**: For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step declaring the removed rung as its from-stage runs there with whether a step declaring the rung above does, read through the from-stage reader and the check runner's one comparison.
 - **Tier**: Full
-- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above. The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Expected**: The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above.
 - **Automated**: Yes
 - **Status**: Drafted
 - **Phase**: 6
-- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder
+
+### TC TC-767 (current)
+- **TC-ID**: TC-767
+- **Verifies**: SR-255;SR-241;LLR-367
+- **Level**: Unit
+- **Method**: Derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none.
+- **Tier**: Full
+- **Expected**: The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows
 
 </details>

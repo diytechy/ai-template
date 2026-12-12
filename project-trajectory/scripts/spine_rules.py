@@ -635,7 +635,6 @@ def stakeholders_incomplete(stks):
     return _tier_holds(stks, STK_MATURITY)
 
 
-
 def _llreqs_open(srs, llrs, llr_sr_refs):
     """Whether the DevStg-LLReqs rung is in work: an SR that is not exempt
     has no design row, or a design row is Drafted. A sibling of
@@ -644,6 +643,7 @@ def _llreqs_open(srs, llrs, llr_sr_refs):
     return any(
         not llr_exempt(sr) and sr.get("SR-ID") not in llr_sr_refs for sr in srs
     ) or any(is_drafted(r) for r in llrs)
+
 
 def spine_stage(
     srs,

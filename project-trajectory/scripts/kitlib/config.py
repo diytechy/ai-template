@@ -62,6 +62,7 @@ __all__ = [
     "read_stack_ini",
     "read_toml_text",
     "commit_check_failure_cap",
+    "mode_word",
     "spine_depth",
     "SPINE_DEPTHS",
     "SPINE_DEPTH_FULL",
@@ -463,6 +464,15 @@ def commit_check_failure_cap(root):
     )
 
 
+def mode_word(value):
+    """A named-mode dial's value as its readers compare it — trimmed and
+    lowercased — or None for a value that is not text. ONE normalization for
+    every reader of a named-mode dial and for its validator
+    (`agent_policy.mode_word` delegates here), so a value a reader honours is
+    never refused and a value it would not honour always is."""
+    return value.strip().lower() if isinstance(value, str) else None
+
+
 # `[spine] depth`'s closed set (WI-1016): the full spine, the default, and the
 # requirement tiers without the implementation layer. A later value is an
 # addition to this tuple, never a migration.
@@ -478,7 +488,7 @@ def spine_depth(root):
     read the depth differently.
 
     An absent file, `[spine]` table or key reads `("full", None)`. A declared
-    word of `SPINE_DEPTHS`, trimmed and lowercased as `agent_policy.mode_word`
+    word of `SPINE_DEPTHS`, normalized by `mode_word` as the validator
     compares it, reads itself. Anything else reads `"full"` with a refusal
     naming the file, its line where one names the key, and the legal values:
     a file that cannot be read or parsed, a `spine` that is not a table, a
@@ -509,7 +519,7 @@ def spine_depth(root):
             )
         )
     value = table.get("depth", SPINE_DEPTH_FULL)
-    word = value.strip().lower() if isinstance(value, str) else None
+    word = mode_word(value)
     if word in SPINE_DEPTHS:
         return word, None
     where = _process_toml_at(text, "spine", "depth")

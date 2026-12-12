@@ -201,7 +201,8 @@ is owed", governs.
   | `coherence.spine_orphan_findings` (via `trace.py`): an SR with no design row | not raised; a TC verifies its SR directly (already legal) | a |
   | the same: design rows present | refused by name (P9) | a |
   | `spine_rules.spine_stage` / `load_spine`, `derive_stage.py` | the DevStg-LLReqs arm skipped; the fingerprint folds the depth (P11) | a |
-  | rung-name readers: `[authority] operator_accepts_through` (`kitlib/authority.py`), `from-stage` (`kitlib/config.step_threshold`, moving under WI-1032), the assumption gate's DevStg-Arch step (`check.py`), `agent_policy`, `derive_stage._EXEMPT_DECREASE` | unchanged code; P3 | a (stated and pinned by a test) |
+  | rung-name readers: `[authority] operator_accepts_through` (`kitlib/authority.py`), `from-stage` (`kitlib/config.step_threshold`, moving under WI-1032), the assumption gate's DevStg-Arch step (`check.py`), `agent_policy` | unchanged code; P3 | a (stated and pinned by a test) |
+  | the phase rule's one permitted decrease, `derive_stage._EXEMPT_DECREASE` (DevStg-LLReqs -> DevStg-Arch) | unreachable once the DevStg-Arch rung is skipped too; stated and pinned with that rung | b (review round 1, finding 6) |
   | back-link coverage (`gen_arch_map.backlink_report`) | measures SR rows (P10) | a |
   | `review_set.py` / `kitlib.spine.review_scope` | unchanged: no design rows, the SR's own cases | a (pinned by a test) |
   | `kitlib.spine.llr_tree` (LLR-481), the parent-LLR walk (WI-1027, LLR-480) | unchanged: an empty tree | a |
@@ -250,7 +251,8 @@ Per PROCESS.md §5's design replacement. New rows and amendments are
 - **New:** one SR for the setting (under SN-012), with its LLRs and TCs, and
   IF-338 (P12). Slice (a) minted SR-255, LLR-642 to LLR-645 (LLR-645 is
   back-link coverage over SR rows with the tier off, a new row in place of
-  amending LLR-405, which stays as it reads) and TC-762 to TC-766.
+  amending LLR-405, which stays as it reads) and TC-762 to TC-767
+  (TC-767, the review set, split out of TC-766 at review round 1).
 - **Standing, with the reason:** SR-157 (its acceptance already makes
   "declared opt-outs" vacuous; a depth-conditioned rule is a declared
   rule); SR-159 ("vacuous where the optional inventories are absent" covers
@@ -297,8 +299,9 @@ Per PROCESS.md §5's design replacement. New rows and amendments are
 ## Progress
 
 Written by the cloud builder session on `maint/wi-1016` (side branch, cut
-from `refactor_again` at `a8c6e378c`; not merged, not closed: the item stays
-in `queued/`). As of the slice (a) commit:
+from `refactor_again` at `a8c6e378c` and since rebased onto `956e3f678`; not
+merged, not closed: the item stays in `queued/`). As of the slice (a) commit
+and its review round 1 fixes:
 
 - **Built: slice (a)**, test-first (`tests/test_spine_depth.py`, red before
   the code): `[spine] depth` declared `"full"` in the template and this
@@ -316,17 +319,52 @@ in `queued/`). As of the slice (a) commit:
 - **Left: slices (b), (c) and (d)** as the plan states them
   (`docs/plans/WI-1016/plan.md`). Under `"requirements"` today the
   component registry, the DevStg-Arch rung, the `call` rows and their
-  hand-over are still read as under `"full"`.
+  hand-over are still read as under `"full"`. One consequence is the phase
+  rule's one permitted decrease (`derive_stage._EXEMPT_DECREASE`,
+  DevStg-LLReqs -> DevStg-Arch): under `"requirements"` with components
+  still on, architecture rework surfaced while breaking a requirement down
+  reads DevStg-Tests -> DevStg-Arch, which is not the exempt pair, so the
+  warn-first phase rule (`derive_stage.py --phase-rule`, opt-in, wired into
+  no gate) reports it where under `"full"` it stays quiet. That claim moved
+  to slice (b), which skips the DevStg-Arch rung and so makes the pair
+  unreachable; widening the exemption by P3's reading was not taken, since
+  the operator declined a wider Arch-tier exemption (operator answer §6.2,
+  recorded beside `_EXEMPT_DECREASE`).
 - **Rows left `Drafted`** (none flipped; `intake.py snapshot` not run):
-  new SR-255, LLR-642 to LLR-645, TC-762 to TC-766, IF-338; text-only
+  new SR-255, LLR-642 to LLR-645, TC-762 to TC-767, IF-338; text-only
   amendments of `Accepted` SR-186, SR-049, LLR-001, LLR-185, LLR-393 and
   TC-455, owed to the operator's acceptance (P7, P8). `## Rows` lists the
   re-cuts slices (b) and (c) owe.
-- **Size baselines bumped, review owed:** `trace.py` +6 SLOC and
+- **Size baselines bumped, review owed:** `trace.py` +7 SLOC and
   `gen_arch_map.py` +7, composition only (the rules sit in `coherence.py`
   and `kitlib.spine.backlink_sr_ids`); each entry in
   `tests/test_module_size_ratchet.py` states its reason and that its review
   has not run.
+- **Review, round 1** (2026-12-12; an independent Claude Opus 5.5 sub-agent
+  reading the spec and the diff only, Opus only; verdict
+  `docs/reviews/2026-12-12-wi-1016-review/001-REVIEW.md`, CHANGES-REQUESTED,
+  11 findings, 6 MINOR and 5 NIT). All 11 adopted, each checked against the
+  code first: (1) `spine_rules.py` and `tests/test_spine_depth.py` formatted
+  (with the local ruff 0.16.9, the lock pinning 0.15.x); (2) a git-tree test
+  that `derive_stage._spine_at` reads its revision's depth, each way round,
+  named in TC-763; (3) the from-stage half of the removed-rung test drives
+  `kitlib.config.step_threshold` and `check.at_or_above`; (4) the RESYNC
+  entry re-anchored at `956e3f678` with a true parenthetical; (5)
+  `agent_policy.config_conflicts` now refuses by name a guarded section
+  declared as other than a table (`[spine]` and the other three), so the
+  Trust line holds as written, and LLR-642 and TC-762 say so; (6) the
+  `_EXEMPT_DECREASE` claim moved to slice (b), with the interim behaviour
+  stated above; (7) the dial-word normalization has one home,
+  `kitlib.config.mode_word`, and `agent_policy.mode_word` is that function;
+  (8) `trace.load_registries` resolves the design registry's carrier and the
+  design-rows-present finding names it (`.toml` or the legacy `.csv`),
+  pinned in TC-764; (9) SR-255's acceptance criteria say "the line where
+  one declares it"; (10) splitting was trivial, so TC-766 keeps the
+  removed-rung comparison and the review set moved to a new TC-767 (the
+  one id minted, from the brief's range); (11) the RESYNC entry's "What
+  changed" names the two refusals a broken file now meets at the default.
+  `trace.py` grew +1 SLOC more for (8) (the registries bag's carrier field;
+  its size entry re-stamped 3921 -> 3922 with the reason).
 - **Owed:** the operator's rulings P1 to P13; a cross-family scope critique
   (the 2026-12-12 critique ran on Claude Opus only) and a cross-family code
-  review of the branch (the coordinator's, not yet run).
+  review of the branch (review round 1 ran on Claude Opus only).

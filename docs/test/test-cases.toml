@@ -5454,9 +5454,9 @@ evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_
 [test.TC-762]
 verifies = ["SR-255", "LLR-642"]
 level = "Unit"
-method = "Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word and a boolean; read the shipped template and this repository's settings."
+method = "Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word, a boolean and a spine entry that is not a table; read the shipped template and this repository's settings."
 tier = "Full"
-expected = "The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word and refuses the other two by the key's name. The template and this repository declare full, and the closed set is the two words."
+expected = "The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word, refuses the unknown word and the boolean by the key's name and the entry that is not a table by the entry's name, and normalizes a word as the reader does. The template and this repository declare full, and the closed set is the two words."
 automated = "Yes"
 status = "Drafted"
 phase = 6
@@ -5465,24 +5465,24 @@ evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_depth
 [test.TC-763]
 verifies = ["SR-255", "LLR-643"]
 level = "Unit"
-method = "Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word."
+method = "Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word. Then commit those registries in a git repository declaring one word, declare the other in the working tree, and read the committed revision's spine as the phase rule's before side does, each way round."
 tier = "Full"
-expected = "The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint."
+expected = "The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint. The committed revision's reading takes the word that revision declared, not the working tree's: its tier flag and its effective stage are those the revision derived when it was committed."
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it"
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it; tests/test_spine_depth.py::test_a_historical_reading_takes_its_own_revision_s_depth"
 
 [test.TC-764]
 verifies = ["SR-255", "LLR-644"]
 level = "Integration"
-method = "Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word."
+method = "Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word. Then judge a design row left in place under the requirements word with the registry's carrier unnamed and named as the legacy CSV file, and under the full word."
 tier = "Full"
-expected = "By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too."
+expected = "By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too. The left design row's one finding names the TOML registry when no carrier is named and the CSV file when that is the carrier, and the full word gives none."
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth"
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth; tests/test_spine_depth.py::test_a_design_row_left_in_place_is_named_in_the_carrier_it_sits_in"
 
 [test.TC-765]
 verifies = ["SR-255", "LLR-645"]
@@ -5496,12 +5496,23 @@ phase = 6
 evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_backlink_coverage_measures_sr_rows_with_the_tier_off"
 
 [test.TC-766]
-verifies = ["SR-255", "LLR-643", "SR-241", "LLR-367"]
+verifies = ["SR-255", "LLR-643"]
 level = "Unit"
-method = "For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step from the removed rung runs there with whether a step from the rung above does. Then derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none."
+method = "For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step declaring the removed rung as its from-stage runs there with whether a step declaring the rung above does, read through the from-stage reader and the check runner's one comparison."
 tier = "Full"
-expected = "The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above. The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement."
+expected = "The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above."
 automated = "Yes"
 status = "Drafted"
 phase = 6
-evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows"
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder"
+
+[test.TC-767]
+verifies = ["SR-255", "SR-241", "LLR-367"]
+level = "Unit"
+method = "Derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none."
+tier = "Full"
+expected = "The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows"
