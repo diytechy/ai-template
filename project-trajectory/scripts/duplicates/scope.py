@@ -51,7 +51,9 @@ def _declared_roots(root, notices):
     try:
         profile = kitconfig.read_stack_ini(Path(root) / kitconfig.STACK_INI)
     except kitconfig.StackIniError as exc:
-        notices.append("docs/stack.ini not read ({}); the whole root is the tree".format(exc))
+        notices.append(
+            "docs/stack.ini not read ({}); the whole root is the tree".format(exc)
+        )
         return []
     if profile is None or not profile.has_section("paths"):
         return []
@@ -111,7 +113,9 @@ def changed_since(root, ref):
         raise UsageError(
             "--changed-since: cannot resolve a merge base of {} and HEAD".format(ref)
         )
-    changed = kitgit.git_paths(root, ["diff", "--name-only", "--relative", base.strip()])
+    changed = kitgit.git_paths(
+        root, ["diff", "--name-only", "--relative", base.strip()]
+    )
     untracked = kitgit.git_paths(root, ["ls-files", "--others", "--exclude-standard"])
     if changed is None or untracked is None:
         raise UsageError("--changed-since: git cannot list the changes under the root")

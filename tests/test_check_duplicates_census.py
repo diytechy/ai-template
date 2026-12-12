@@ -62,7 +62,9 @@ def stamp_baseline(root, groups, copies, lines):
 
 
 def census(root, *args):
-    return run_py([SCRIPTS / "check_duplicates.py", "--root", ".", "--census", *args], cwd=root)
+    return run_py(
+        [SCRIPTS / "check_duplicates.py", "--root", ".", "--census", *args], cwd=root
+    )
 
 
 def test_no_baseline_reports_the_reading_and_passes(tmp_path):

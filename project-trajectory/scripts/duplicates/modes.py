@@ -93,7 +93,9 @@ def identical(units):
 
 def shingles(tokens):
     return dict(
-        Counter(tuple(tokens[i : i + SHINGLE]) for i in range(len(tokens) - SHINGLE + 1))
+        Counter(
+            tuple(tokens[i : i + SHINGLE]) for i in range(len(tokens) - SHINGLE + 1)
+        )
     )
 
 
@@ -110,8 +112,7 @@ def behavior_pairs(units):
     n = len(units)
     pool = [u for u in units if len(u.features) >= MIN_FEATURES]
     vectors = [
-        {f: math.log((n + 1) / df[f]) * c for f, c in u.features.items()}
-        for u in pool
+        {f: math.log((n + 1) / df[f]) * c for f, c in u.features.items()} for u in pool
     ]
     vectors = [{f: w for f, w in v.items() if w > 0} for v in vectors]
     pairs = []
@@ -153,9 +154,7 @@ def _pair_findings(mode, pairs, seen):
 
 def _class_pairs(finding):
     members = finding.members
-    return {
-        frozenset((x, y)) for i, x in enumerate(members) for y in members[i + 1 :]
-    }
+    return {frozenset((x, y)) for i, x in enumerate(members) for y in members[i + 1 :]}
 
 
 PAIR_SEARCH = {"similar": similar_pairs, "behavior": behavior_pairs}

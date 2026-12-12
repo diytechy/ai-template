@@ -131,14 +131,24 @@ def _regex_problems(patterns):
         try:
             re.compile(pattern)
         except re.error as exc:
-            problems.append("fingerprint {!r} is not a regular expression ({})".format(pattern, exc))
+            problems.append(
+                "fingerprint {!r} is not a regular expression ({})".format(pattern, exc)
+            )
     return problems
 
 
 def _rule_problems(table, seen):
     problems = _id_problems(table, seen)
-    problems += [k + " is missing or empty" for k in ("concern", "reason") if not _text(table.get(k))]
-    problems += [k + " is not a list of globs" for k in ("owner", "scope") if not _strings(table.get(k, []))]
+    problems += [
+        k + " is missing or empty"
+        for k in ("concern", "reason")
+        if not _text(table.get(k))
+    ]
+    problems += [
+        k + " is not a list of globs"
+        for k in ("owner", "scope")
+        if not _strings(table.get(k, []))
+    ]
     problems += _allowed_problems(table.get("allowed", []))
     fingerprints = table.get("fingerprints", [])
     if not _strings(fingerprints):
@@ -154,7 +164,9 @@ def load_rules(root):
         problems = _rule_problems(table, seen)
         label = table.get("id") if _text(table.get("id")) else "a rule"
         if problems:
-            out.problems.append("{}: {}: {}".format(RULES_FILE, label, "; ".join(problems)))
+            out.problems.append(
+                "{}: {}: {}".format(RULES_FILE, label, "; ".join(problems))
+            )
             continue
         seen.add(table["id"])
         out.items.append(
@@ -164,7 +176,9 @@ def load_rules(root):
                 owner=list(table.get("owner", [])),
                 allowed=[(a["glob"], a["reason"]) for a in table.get("allowed", [])],
                 scope=list(table.get("scope", [])),
-                fingerprints=[re.compile(p, re.MULTILINE) for p in table.get("fingerprints", [])],
+                fingerprints=[
+                    re.compile(p, re.MULTILINE) for p in table.get("fingerprints", [])
+                ],
                 reason=table["reason"],
             )
         )
@@ -185,7 +199,9 @@ def _mark_problems(table, members):
     digests = table.get("digests")
     if fork:
         return []
-    if not isinstance(digests, dict) or not all(isinstance(v, str) for v in digests.values()):
+    if not isinstance(digests, dict) or not all(
+        isinstance(v, str) for v in digests.values()
+    ):
         return ["digests is not a table of strings"]
     if set(digests) != set(members or []):
         return ["digests do not name exactly the members"]
@@ -196,7 +212,9 @@ def _entry_problems(table, seen):
     problems = _id_problems(table, seen)
     mode = table.get("mode")
     if mode == "rule":
-        problems.append("a rule finding is answered by an allowed glob in the rules file")
+        problems.append(
+            "a rule finding is answered by an allowed glob in the rules file"
+        )
     elif mode not in ENTRY_MODES:
         problems.append("mode is not one of " + ", ".join(ENTRY_MODES))
     members = table.get("members")
@@ -216,7 +234,9 @@ def load_reviewed(root):
         problems = _entry_problems(table, seen)
         label = table.get("id") if _text(table.get("id")) else "an entry"
         if problems:
-            out.problems.append("{}: {}: {}".format(REVIEWED_FILE, label, "; ".join(problems)))
+            out.problems.append(
+                "{}: {}: {}".format(REVIEWED_FILE, label, "; ".join(problems))
+            )
             continue
         seen.add(table["id"])
         out.items.append(

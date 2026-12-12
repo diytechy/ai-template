@@ -89,15 +89,44 @@ def _parser():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--root", default=".", help="repo root (default: cwd)")
-    ap.add_argument("paths", nargs="*", help="files or folders to read (default: the declared tree)")
-    ap.add_argument("--mode", action="append", choices=ALL_MODES, help="a mode to run (repeatable; default: all)")
-    ap.add_argument("--changed-since", metavar="REF", help="keep findings touching a file changed since the merge base with REF")
-    ap.add_argument("--skip-tests", action="store_true", help="drop findings whose members are all tests")
+    ap.add_argument(
+        "paths", nargs="*", help="files or folders to read (default: the declared tree)"
+    )
+    ap.add_argument(
+        "--mode",
+        action="append",
+        choices=ALL_MODES,
+        help="a mode to run (repeatable; default: all)",
+    )
+    ap.add_argument(
+        "--changed-since",
+        metavar="REF",
+        help="keep findings touching a file changed since the merge base with REF",
+    )
+    ap.add_argument(
+        "--skip-tests",
+        action="store_true",
+        help="drop findings whose members are all tests",
+    )
     ap.add_argument("--format", choices=sorted(report.RENDER), default="text")
-    ap.add_argument("--code-map", action="store_true", help="print the rules file's ownership table")
-    ap.add_argument("--emit-suppressions", action="store_true", help="print a ready reviewed entry for each open finding")
-    ap.add_argument("--census", action="store_true", help="the census over project-trajectory/scripts against [dupes-census]")
-    ap.add_argument("--strict", action="store_true", help="accepted for the [step:] convention; never changes the exit code")
+    ap.add_argument(
+        "--code-map", action="store_true", help="print the rules file's ownership table"
+    )
+    ap.add_argument(
+        "--emit-suppressions",
+        action="store_true",
+        help="print a ready reviewed entry for each open finding",
+    )
+    ap.add_argument(
+        "--census",
+        action="store_true",
+        help="the census over project-trajectory/scripts against [dupes-census]",
+    )
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="accepted for the [step:] convention; never changes the exit code",
+    )
     return ap
 
 
@@ -146,7 +175,9 @@ class Run:
         self.full_tree = not args.paths and not args.changed_since
         self.notices = []
         self.changed = (
-            scope.changed_since(self.root, args.changed_since) if args.changed_since else None
+            scope.changed_since(self.root, args.changed_since)
+            if args.changed_since
+            else None
         )
         starts = scope.start_paths(self.root, args.paths, self.notices)
         self.rules = declared.load_rules(self.root)
@@ -197,7 +228,9 @@ def _report(root, args):
         return report.render_map(rows, extra, args.format)
     findings, stale = run.findings(args.skip_tests)
     if args.emit_suppressions:
-        return suppress.emit(report.ordered(findings), run.digests, run.reviewed.raw_ids)
+        return suppress.emit(
+            report.ordered(findings), run.digests, run.reviewed.raw_ids
+        )
     return report.render(run.result(findings, stale), args.format)
 
 

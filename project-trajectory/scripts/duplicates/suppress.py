@@ -39,9 +39,7 @@ def _judge(finding, entries, digests, matched):
         finding.note = "re-opens {}: {} changed".format(entry.id, ", ".join(changed))
         return False
     grown = [
-        e.id
-        for e in entries
-        if e.mode == finding.mode and frozenset(e.members) < mset
+        e.id for e in entries if e.mode == finding.mode and frozenset(e.members) < mset
     ]
     if grown:
         matched.update(grown)
@@ -65,7 +63,9 @@ def stale(entries, matched, modes):
 
 
 def _next_number(raw_ids):
-    numbers = [int(m.group(1)) for m in map(re.compile(r"DUP-(\d+)$").match, raw_ids) if m]
+    numbers = [
+        int(m.group(1)) for m in map(re.compile(r"DUP-(\d+)$").match, raw_ids) if m
+    ]
     return max(numbers, default=0) + 1
 
 

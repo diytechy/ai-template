@@ -59,9 +59,7 @@ def members(data, mode="identical"):
 
 
 def twins(root, names=("f", "g")):
-    return write_tree(
-        root, {"{}.py".format(n): BODY.format(name=n) for n in names}
-    )
+    return write_tree(root, {"{}.py".format(n): BODY.format(name=n) for n in names})
 
 
 def emitted(root, *args):
@@ -278,8 +276,8 @@ def test_a_rule_with_file_scope_reads_only_its_scope(tmp_path):
     Implements: TC-842
     """
     scoped = RULES_TEXT.replace(
-        'fingerprints = [\'ConfigParser\\(\']',
-        'scope = ["lib/*"]\nfingerprints = [\'ConfigParser\\(\']',
+        "fingerprints = ['ConfigParser\\(']",
+        "scope = [\"lib/*\"]\nfingerprints = ['ConfigParser\\(']",
     )
     write_tree(tmp_path, dict(RULE_FILES, **{RULES: scoped}))
     data = report(tmp_path, "--mode", "rule")

@@ -70,8 +70,15 @@ def _md(result):
             mode = f.mode if f.mode != "rule" else "rule " + f.rule
             mode = ("[test] " if f.test else "") + mode
             where = ", ".join(f.members) + (":{}".format(f.line) if f.line else "")
-            lines.append("| {} | {} | {} |".format(_cell(mode), _cell(where), _cell(f.note)))
-    for title, key in (("Problems", "problems"), ("Stale entries", "stale"), ("Notices", "notices"), ("Absent inputs", "absent")):
+            lines.append(
+                "| {} | {} | {} |".format(_cell(mode), _cell(where), _cell(f.note))
+            )
+    for title, key in (
+        ("Problems", "problems"),
+        ("Stale entries", "stale"),
+        ("Notices", "notices"),
+        ("Absent inputs", "absent"),
+    ):
         if result[key]:
             lines += ["", "## " + title, ""] + ["- " + _cell(x) for x in result[key]]
     return "\n".join(lines)
@@ -103,9 +110,20 @@ def _map_text(rows):
 
 
 def _map_md(rows):
-    lines = ["# Code map", "", "| Rule | Concern | Owner | Allowed | Open |", "|---|---|---|---|---|"]
+    lines = [
+        "# Code map",
+        "",
+        "| Rule | Concern | Owner | Allowed | Open |",
+        "|---|---|---|---|---|",
+    ]
     for row in rows:
-        cells = (row["id"], row["concern"], ", ".join(row["owner"]), ", ".join(row["allowed"]), row["open"])
+        cells = (
+            row["id"],
+            row["concern"],
+            ", ".join(row["owner"]),
+            ", ".join(row["allowed"]),
+            row["open"],
+        )
         lines.append("| " + " | ".join(_cell(c) for c in cells) + " |")
     return "\n".join(lines)
 
@@ -140,7 +158,9 @@ def census_lines(reading, baseline):
     )
     if baseline is None:
         return [
-            "{}: {} — no baseline stamped (docs/stack.ini [dupes-census])".format(NAME, measured)
+            "{}: {} — no baseline stamped (docs/stack.ini [dupes-census])".format(
+                NAME, measured
+            )
         ], []
     stamped = "{} / {} / {}".format(*baseline)
     worse = any(now > then for now, then in zip(reading, baseline))

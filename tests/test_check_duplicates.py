@@ -72,7 +72,7 @@ def first(path, limit: int = 3) -> list:
     return [x for x in out if x][:limit]
 '''
 
-RENAMED_B = '''import json
+RENAMED_B = """import json
 
 
 def second(source, cap=3):
@@ -88,7 +88,7 @@ def second(source, cap=3):
         case {"k": v, **others}:
             res.append((v, others))
     return [y for y in res if y][:cap]
-'''
+"""
 
 # The first spelling with one constant changed: a different function.
 RENAMED_C = RENAMED_A.replace('item["k"]', 'item["j"]').replace("first", "third")
@@ -104,9 +104,7 @@ def test_identical_matches_through_renamed_locals_docstrings_and_annotations(
 
     Implements: TC-837
     """
-    write_tree(
-        tmp_path, {"a.py": RENAMED_A, "b.py": RENAMED_B, "c.py": RENAMED_C}
-    )
+    write_tree(tmp_path, {"a.py": RENAMED_A, "b.py": RENAMED_B, "c.py": RENAMED_C})
     data = report(tmp_path, "--mode", "identical")
     assert groups(data, "identical") == [["a.py::first", "b.py::second"]]
 
@@ -228,7 +226,7 @@ def test_a_cache_or_hidden_directory_is_not_walked(tmp_path):
 
 # --- similar ------------------------------------------------------------------
 
-NEAR = '''def {name}(rows, out):
+NEAR = """def {name}(rows, out):
     total = 0
     for row in rows:
         if row.get("kind") == "x":
@@ -240,7 +238,7 @@ NEAR = '''def {name}(rows, out):
     names = {call}(r["name"] for r in out)
     report = {{"total": total, "names": names, "count": len(names)}}
     return report
-'''
+"""
 
 
 def test_similar_reports_a_near_identical_pair_and_not_an_unrelated_one(
@@ -251,7 +249,7 @@ def test_similar_reports_a_near_identical_pair_and_not_an_unrelated_one(
 
     Implements: TC-838
     """
-    unrelated = '''def other(items, limit):
+    unrelated = """def other(items, limit):
     seen = set()
     picked = []
     for item in items:
@@ -262,7 +260,7 @@ def test_similar_reports_a_near_identical_pair_and_not_an_unrelated_one(
         if len(picked) >= limit:
             break
     return ", ".join(picked)
-'''
+"""
     write_tree(
         tmp_path,
         {
@@ -297,7 +295,7 @@ def test_a_unit_under_thirty_tokens_is_not_paired_by_similar(tmp_path):
 
 # --- behaviour ----------------------------------------------------------------
 
-SIX_WAYS = '''import json
+SIX_WAYS = """import json
 
 
 def v1(path):
@@ -336,9 +334,9 @@ def v6(path):
         with open(path, encoding="utf-8") as fh:
             return json.load(fh).get("name", "")
     return ""
-'''
+"""
 
-UNRELATED = '''def tally(items, limit):
+UNRELATED = """def tally(items, limit):
     seen = set()
     for item in items:
         seen.add(item.strip())
@@ -349,7 +347,7 @@ def shout(words, sep):
     loud = [w.upper() for w in words]
     joined = sep.join(loud)
     return joined.center(40, "*")
-'''
+"""
 
 
 def test_a_six_way_behaviour_clone_gives_fifteen_pairs(tmp_path):
@@ -368,7 +366,7 @@ def test_a_six_way_behaviour_clone_gives_fifteen_pairs(tmp_path):
 
 # Three features each (the parameter, the call, the constant), the same three:
 # a perfect overlap the four-feature floor keeps out.
-THREE_FEATURES = '''def opener(path):
+THREE_FEATURES = """def opener(path):
     handle = open(path, "r")
     content = handle
     return content
@@ -379,7 +377,7 @@ def reopener(path):
     if stream:
         return stream
     return stream
-'''
+"""
 
 
 def one_shared(name, param, attr, const):
@@ -445,7 +443,7 @@ def test_the_join_finds_every_pair_an_exhaustive_comparison_finds():
 
 # --- filters ------------------------------------------------------------------
 
-LIBRARY_CALL = '''import json
+LIBRARY_CALL = """import json
 
 
 def load(path):
@@ -458,7 +456,7 @@ def read_name(path):
     handle = open(path, encoding="utf-8")
     loaded = json.load(handle)
     return loaded.get("name", "")
-'''
+"""
 
 
 def test_a_library_call_never_makes_a_local_function_a_wrapper(tmp_path):
@@ -472,7 +470,7 @@ def test_a_library_call_never_makes_a_local_function_a_wrapper(tmp_path):
     assert pairs(data, "behavior") == [("a.py::load", "a.py::read_name")]
 
 
-WRAPPERS = '''import json
+WRAPPERS = """import json
 
 
 def read_name(path):
@@ -497,7 +495,7 @@ class Reader:
         with open(path, encoding="utf-8") as fh:
             value = json.load(fh).get("name", "")
         return self.read(path) or value
-'''
+"""
 
 
 def test_a_direct_call_pair_is_a_wrapper_and_is_skipped(tmp_path):
@@ -513,7 +511,7 @@ def test_a_direct_call_pair_is_a_wrapper_and_is_skipped(tmp_path):
     assert ("a.py::Reader.read", "a.py::read_name") in found
 
 
-NESTED = '''import json
+NESTED = """import json
 
 
 def outer(path):
@@ -525,11 +523,11 @@ def outer(path):
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     return data.get("name", "")
-'''
+"""
 
 # The enclosing function is little more than the nested one, so the pair
 # overlaps past the thresholds and only the nested filter keeps it out.
-HOLDER = '''import json
+HOLDER = """import json
 
 
 def outer(path):
@@ -539,7 +537,7 @@ def outer(path):
         return data.get("name", "")
 
     return inner
-'''
+"""
 
 
 def test_a_nested_pair_is_skipped(tmp_path):

@@ -126,7 +126,13 @@ def _norm(node, rename):
     if isinstance(node, ast.AnnAssign):
         if node.value is None:
             return ""
-        return "Assign(" + _norm([node.target], rename) + "," + _norm(node.value, rename) + ")"
+        return (
+            "Assign("
+            + _norm([node.target], rename)
+            + ","
+            + _norm(node.value, rename)
+            + ")"
+        )
     kind = type(node).__name__
     parts = [
         _norm(_field(node, kind, name, rename), rename)
