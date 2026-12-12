@@ -302,6 +302,15 @@ ABSENT = {
             for argv in (["--root", ".", "--mode", "enforce"], ["--root", "."])
         ],
     ),
+    # its documented run (README.md's kit-contents row; no step runs it), plain
+    # and strict; the tree holds Python but no declaration.
+    "check_imports": (
+        {"a.py": "import json\n"},
+        [
+            (argv, "no declaration at")
+            for argv in (["--root", "."], ["--root", ".", "--strict"])
+        ],
+    ),
     # stack.ini.template's [step:module-coverage], at a measuring tier and at
     # the tier it skips.
     "check_coverage": (
@@ -435,6 +444,12 @@ ADVISORY = {
         ["--root", "."],
         "tests/busy.py::busy",
         ["--root", ".", "--mode", "enforce"],
+    ),
+    "check_imports": Advisory(
+        {"a.py": "import b\n", "b.py": "import a\n"},
+        ["--root", "."],
+        "CYCLE: a.py -> b.py -> a.py",
+        ["--root", ".", "--strict"],
     ),
     "check_doc_refs": Advisory(
         {"README.md": "See `docs/missing.md` for more.\n"},

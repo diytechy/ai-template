@@ -240,6 +240,15 @@ Contracts (interfaces): IF-003
 | `--require` | minimum number of flow diagrams (default: 1) |
 | `--no-placeholders` | flag cited '-000' template ids instead of ignoring them (DevStg-Tests on) |
 
+### `scripts/check_imports`
+_check_imports.py — the stdlib import-contract checker for Python and JS/TS._
+
+| Option | Help |
+|---|---|
+| `--root` | the tree to read (default: .) |
+| `--contracts` | the declaration, relative to --root; a named file must exist (default: docs/import-contracts.toml, cycles only when absent) |
+| `--strict` | exit 1 on any finding or file not read |
+
 ### `scripts/check_need_form`
 _Need-form check: stakeholder-need cells stay in stakeholder language._
 Contracts (interfaces): IF-121

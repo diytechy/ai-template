@@ -592,6 +592,9 @@ MAPPING = [
     # measure is imported unguarded too, so it ships whether or not declared.
     ("scripts/check_readability.py", "scripts/check_readability.py", "SR-216"),
     ("scripts/check_complexity.py", "scripts/check_complexity.py", "SR-183"),
+    # The import-contract checker (WI-1154): report-only where shipped, run by
+    # no step the scaffold declares; an adopter arms it in its own profile.
+    ("scripts/check_imports.py", "scripts/check_imports.py", "SR-261"),
     ("scripts/flag_axis.py", "scripts/flag_axis.py", "SR-216"),
     # The duplicate finder (WI-1152): identical, similar, behaviour and rule
     # modes over an adopter's own tree, warn-first, with its package beside it

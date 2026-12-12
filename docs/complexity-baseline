@@ -147,8 +147,6 @@ tests/test_bootstrap.py	test_every_sibling_imported_module_is_shipped_by_mapping
 tests/test_dependency_ledger.py	undeclared_imports	19	21
 tests/test_gen_cases.py	_example_status_cells	24	15
 tests/test_generated_newlines.py	text_write_calls	30	28
-tests/test_import_layers.py	import_graph	58	36
-tests/test_import_layers.py	strongly_connected	41	40
 tests/test_spine_rules.py	_independent_meta_expectations	46	73
 tests/test_trace.py	test_this_repos_own_provenance_allow_entries_all_still_bite	28	44
 tests/test_trace_briefs.py	test_every_cell_of_an_owing_row_appears_in_its_section	17	18	ABSORBED FROM TRUNK at the WI-657 re-stamp (2026-09-27), not introduced by it (the census went unrun at the commit bar and at the repo's effective stage): this new row (17) came with WI-633 (6ee918f5): the test walks every non-empty cell of every owing row across two tiers. Repair is owed on trunk: a parametrized test per tier.

@@ -44,11 +44,8 @@ a spec file with nothing measuring it, and a sideways edge between two peers
 leaves both cycle tests passing.
 """
 
-import ast
-import pathlib
-
 import pytest
-from conftest import SCRIPTS
+from conftest import SCRIPTS, load_script
 
 pytestmark = pytest.mark.smoke
 
@@ -180,136 +177,45 @@ CYCLES = [
 MAX_INTRA_CYCLE_EDGES = 0
 
 
-def _module_name(path):
-    """The dotted module name a scripts-relative path imports as."""
-    rel = path.relative_to(SCRIPTS).with_suffix("")
-    return ".".join(rel.parts)
+check_imports = load_script("check_imports")
+
+
+def dotted(path):
+    """The dotted module name a scripts-relative POSIX path imports as."""
+    return path[: -len(".py")].replace("/", ".")
 
 
 def _internal_modules():
-    """`{dotted name: path}` for every module under `scripts/`, packages too."""
-    out = {}
-    for path in sorted(pathlib.Path(SCRIPTS).rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        out[_module_name(path)] = path
-    return out
-
-
-def _resolve(target, known):
-    """The internal module `target` names, or None.
-
-    Handles all three spellings the kit uses: `import trace_text` (a bare
-    module), `from kitlib.station import X` (a module inside a package) and
-    `from kitlib import station` (the package, whose `__init__` is what
-    actually executes). Longest prefix wins, so `kitlib.station` resolves to
-    the module rather than to the package.
-    """
-    parts = target.split(".")
-    for cut in range(len(parts), 0, -1):
-        name = ".".join(parts[:cut])
-        if name in known:
-            return name
-        if name + ".__init__" in known:
-            return name + ".__init__"
-    return None
+    """`{dotted name: path}` for every module under `scripts/`, packages too,
+    named from the checker's own graph so both views agree on the set."""
+    return {
+        dotted(rel): SCRIPTS / rel for rel in check_imports.python_graph(SCRIPTS).edges
+    }
 
 
 def import_graph():
     """`{module: {imported module: 'module' | 'function'}}` over `scripts/`.
 
-    `'function'` marks an edge that exists ONLY inside a function body — the
-    deferred imports the review found hiding the cycle. They are edges: the
-    coupling is identical, only the failure timing differs.
+    Read from the shipped import-contract checker (WI-1154), so the kit keeps
+    one import graph: `check_imports.python_graph`, function edges included,
+    renamed to the dotted names this file has always used (`kitlib.station`,
+    `kitlib.__init__` for a package). `'function'` marks an edge that exists
+    ONLY inside a function body — the deferred imports the review found hiding
+    the cycle. They are edges: the coupling is identical, only the failure
+    timing differs. The checker also counts each package `__init__.py` an
+    import passes through, which the walker this replaced did not.
     """
-    known = _internal_modules()
-    graph = {name: {} for name in known}
-
-    for name, path in known.items():
-        depth = [0]
-
-        def record(target, node_depth, _name=name):
-            hit = _resolve(target, known)
-            if hit is None or hit == _name:
-                return
-            kind = "function" if node_depth else "module"
-            # a module-level import outranks a deferred one for reporting
-            if graph[_name].get(hit) != "module":
-                graph[_name][hit] = kind
-
-        def walk(node):
-            for child in ast.iter_child_nodes(node):
-                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    depth[0] += 1
-                    walk(child)
-                    depth[0] -= 1
-                    continue
-                if isinstance(child, ast.Import):
-                    for alias in child.names:
-                        record(alias.name, depth[0])
-                elif isinstance(child, ast.ImportFrom):
-                    if child.level:
-                        base = name.rsplit(".", 1)[0] if "." in name else ""
-                        target = (base + "." + (child.module or "")).strip(".")
-                    else:
-                        target = child.module or ""
-                    if target:
-                        record(target, depth[0])
-                    # `from pkg import mod` also names pkg.mod
-                    for alias in child.names:
-                        if target:
-                            record(target + "." + alias.name, depth[0])
-                walk(child)
-
-        walk(ast.parse(pathlib.Path(path).read_bytes()))
-
-    return graph
+    graph = check_imports.python_graph(SCRIPTS)
+    assert not graph.unread, "the checker could not read: {}".format(graph.unread)
+    return {
+        dotted(src): {dotted(dst): kind for dst, kind in row.items()}
+        for src, row in graph.edges.items()
+    }
 
 
-def strongly_connected(graph):
-    """Non-trivial SCCs as sorted tuples, sorted. Iterative — the graph is
-    small, but a recursive Tarjan on a 60-module graph is a stack risk nobody
-    needs to take in a test."""
-    index, low, on_stack, stack, order, out = {}, {}, {}, [], [0], []
-
-    for root in sorted(graph):
-        if root in index:
-            continue
-        work = [(root, 0)]
-        while work:
-            node, next_child = work[-1]
-            if next_child == 0:
-                index[node] = low[node] = order[0]
-                order[0] += 1
-                stack.append(node)
-                on_stack[node] = True
-            successors = sorted(graph[node])
-            descended = False
-            for pos in range(next_child, len(successors)):
-                nxt = successors[pos]
-                if nxt not in index:
-                    work[-1] = (node, pos + 1)
-                    work.append((nxt, 0))
-                    descended = True
-                    break
-                if on_stack.get(nxt):
-                    low[node] = min(low[node], index[nxt])
-            if descended:
-                continue
-            if low[node] == index[node]:
-                component = []
-                while True:
-                    popped = stack.pop()
-                    on_stack[popped] = False
-                    component.append(popped)
-                    if popped == node:
-                        break
-                if len(component) > 1:
-                    out.append(tuple(sorted(component)))
-            work.pop()
-            if work:
-                low[work[-1][0]] = min(low[work[-1][0]], low[node])
-    return sorted(out)
+# Non-trivial SCCs as sorted tuples, sorted: the checker's iterative Tarjan,
+# the one cycle finder (a recursive one on a 150-module graph is a stack risk).
+strongly_connected = check_imports.strongly_connected
 
 
 def test_the_graph_sees_imports_inside_function_bodies():
@@ -474,6 +380,13 @@ def test_the_graph_sees_imports_inside_function_bodies():
     # lane-commit walk that never reaches it loads none of the row scan.
     # row_text_gate imports no text_then_act, so no cycle or layer edge grew.
     # Reason in docs/plans/WI-1028/slice-1.md.
+    # MEASURED 47 -> 48, NOT RE-STAMPED (2026-12-12, WI-1154): the graph now
+    # comes from check_imports.py, which also counts each package
+    # `__init__.py` an import passes through. The one new deferred edge is
+    # migrate_vocabulary -> kitlib.__init__, loaded by its deferred
+    # `kitlib.config` import; kitlib/__init__.py imports nothing, so no cycle
+    # or layer edge grew, and the window is unmoved. Reason in
+    # docs/plans/WI-1154/plan.md (decision 10).
     assert 14 <= deferred <= 48, (
         "deferred function-body imports read {}, outside the stamped window "
         "14..48 (measured 20 at 2026-08-21). A COLLAPSE means the walker "

@@ -3764,3 +3764,57 @@ rationale = "A reviewer asks what a change added, not what the tree already held
 test_refs = "TC-836; TC-843; TC-844"
 status = "Drafted"
 phase = 6
+
+[design.LLR-719]
+sr_refs = ["SR-261"]
+title = "The import-contract declaration is a closed TOML schema, refused whole on any error, and its absence means cycles only"
+detail = "The checker reads docs/import-contracts.toml under its root, or the file its contracts option names relative to the root. The file holds an optional top-level exclude list of globs and an optional python and js table. Each table holds, all optional: function_body_imports, a boolean defaulting to false; ignore, a list of [from, to] string pairs; layers, tables of name and modules; light, tables of modules and forbid; forbidden, tables of name, from, and to or to_external or both; independence, tables of name and groups, two or more lists of globs; and, in the python table alone, roots, a list of folders. Each name is a non-empty string and each list of globs or names a list of non-empty strings. The file is read as UTF-8, a leading byte-order mark dropped. A file that cannot be read, decoded as UTF-8 or parsed as TOML, a table, kind or key outside that schema, a value of the wrong shape or a missing required key is refused: the checker prints the declaration's path and the error with its place (for example python.layers[1]: unknown key 'modlues'), checks nothing and exits 2. No file at the default path means cycles only, said in one line; a contracts option naming a file that does not exist is refused the same way, naming the path it was given, so a mistyped path cannot disarm a gate; a valid file has every declared contract checked."
+rationale = "A declaration read as empty when it is malformed would leave every contract unchecked while the run reads clean, so a typo in a kind or key would disarm the contract it meant to arm; a closed schema refused whole is the one reading under which a declared contract is either checked or loudly not. The kit writes no declaration and scaffolds none: the contracts are the project's own architecture."
+test_refs = "TC-856"
+status = "Drafted"
+phase = 6
+
+[design.LLR-720]
+sr_refs = ["SR-261"]
+title = "Python imports are read with the syntax tree and resolved by the interpreter's search order, package initializers included"
+detail = "Every .py file under the root is read with the standard library's parser from its bytes, so a leading byte-order mark is dropped as the interpreter drops it, except under a folder whose name starts with a dot or is __pycache__ or node_modules, and except a path an exclude glob matches; a module is named by its root-relative path. An absolute import is searched in the module's own folder when that folder is not a package, else in the folder holding the module's outermost package, then in each declared root in order. The first of them holding the import's first name, as a module file, a package or a folder of modules, wins, and the import resolves to the deepest module file under it that the dotted name reaches, so import json inside a package holding a json.py is the standard library. Each package initializer the import passes through is an edge as well, except one whose package encloses the importer, which ran before the importer did; a package named outright is an edge. A relative import resolves from the importer's folder by its level. from X import a names X and X.a. An absolute import found in no searched folder is external, named by its first name; a relative one that resolves to nothing is no edge. An import inside a function or asynchronous function body is a function edge and any other a module edge, and a module edge between a pair outranks a function edge."
+rationale = "Resolving as the interpreter does is what makes a finding mean an import that really runs: a sibling folder searched inside a package would turn a standard-library name into a false internal edge, and a package initializer left out would hide a heavy import a light module loads through it. Function edges stay in the graph and are dropped only by the contract check, so the kit's ratchet, which counts them, and an adopter's contract, which by default does not, read one graph."
+test_refs = "TC-858"
+status = "Drafted"
+phase = 6
+
+[design.LLR-721]
+sr_refs = ["SR-261"]
+title = "JS/TS imports are read by tokens and resolved through relative paths, the root tsconfig or jsconfig paths, and baseUrl"
+detail = "Files ending .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts and .cts are read, and .d.ts declaration files are not; each source file and path-alias config is read as UTF-8, a leading byte-order mark dropped. A tokenizer drops comments and reads strings, template literals and regular-expression literals as single tokens, so no text inside them is an edge. A slash after a closing brace starts a regular expression when the brace closes a block (its opening brace follows a closing parenthesis, a brace, a semicolon, an arrow, a name other than an operator keyword, or nothing) and divides when it closes an object literal. A string, template literal or block comment still open at end of file makes the file a file not read, naming what is open and the line it opened on, since nothing after it was scanned. The edges are: import followed by a string; import or export followed by a clause, from and a string; and require followed by a parenthesized string, unless a dot precedes it. A dynamic import call is not an edge, nor a clause opening with type followed by more (import type, export type, type *), nor a brace list whose every name is marked type with no default binding beside it. A specifier starting ./ or ../ resolves from the importer's folder to the exact file, then the file with each extension, then the TypeScript twin of a .js, .jsx, .mjs or .cjs suffix, then the folder's index file; one that leaves the root is external, named by itself. A bare specifier tries the compilerOptions paths of the root's tsconfig.json, else its jsconfig.json, read with comments and trailing commas stripped: an exact key matches only itself and is tried before the wildcard keys, longest prefix first, each target resolved against baseUrl when it is set and the config's own folder otherwise; it then tries baseUrl when that is set, and is otherwise external, named by its package (its first segment, or its first two under an @scope). A config that cannot be read or parsed is a file not read, and resolution goes on without it."
+rationale = "Tokens rather than a full parser keep the checker in the standard library, and reading strings, comments, templates and regular expressions as whole tokens is what stops quoted import text becoming an edge. A type-only import is erased before run time and couples no behaviour. With no baseUrl a bare name stays a package, as the compiler resolves it, so a root file sharing a package's name cannot turn a library into an internal edge."
+test_refs = "TC-859"
+status = "Drafted"
+phase = 6
+
+[design.LLR-722]
+sr_refs = ["SR-261"]
+title = "Cycles, layer breaks, light-module leaks, forbidden imports and independence breaks are found after ignored and undeclared function edges are dropped"
+detail = "Before any finding, function edges are dropped unless the language's table sets function_body_imports to true, and each edge an ignore pair matches, its first glob matching the importer's path and its second the target's path or external name, is dropped. Cycles: each strongly connected component of two or more modules, found by an iterative Tarjan, is reported once with one cycle path through its smallest member. Layers: a module takes the first layer whose globs match it, and an edge to a later, higher layer is a break. Light: each module a light rule's globs match is searched breadth first through its internal edges, and each forbidden library a reached module imports is reported once for that light module with the shortest chain. Forbidden: a direct edge from a module the rule's from globs match to an internal module its to globs match, or to an external its to_external names match. Independence: a module takes the first group that matches it, and a direct edge between two different groups is a break. Each finding names its language, its kind, the contract's name where it has one, and the modules it joins."
+rationale = "Dropping ignored edges once, before every kind, is what makes an ignore pair silence exactly the import it names in every contract and no other. The light kind alone is judged through chains, because a heavy library loaded through an intermediate module costs the light module's importer the same; the closed schema has no key asking the other kinds to follow chains, so they judge direct imports."
+test_refs = "TC-860"
+status = "Drafted"
+phase = 6
+
+[design.LLR-723]
+sr_refs = ["SR-261"]
+title = "The import-contract checker reports with exit 0, gates under its strict flag with exit 1 on any finding or file not read, and refuses with exit 2"
+detail = "Both languages are checked on every run. Each finding prints one line, each source file or path-alias config that could not be read, decoded or parsed one NOTICE: not read: line naming it and why, and a summary line counts both. Without the strict flag the run exits 0 whatever it finds; with it the run exits 1 on any finding or any file not read, and 0 otherwise. A refused declaration, or a root that is not a folder, exits 2. The kit's own stack profile wires no step that runs the checker with the strict flag."
+rationale = "A report that always exits 0 lets a project read its findings before it chooses to gate on them. A file not read fails the gate, because a skipped file is a file whose imports went unjudged."
+test_refs = "TC-857"
+status = "Drafted"
+phase = 6
+
+[design.LLR-724]
+sr_refs = ["SR-261"]
+title = "The kit's import-topology ratchet reads its graph and its cycle finder from the import-contract checker"
+detail = "tests/test_import_layers.py builds its graph from the checker's Python graph over the kit's scripts folder, function edges included and each module path renamed to its dotted name, asserts the checker read every file, and finds cycles with the checker's strongly connected components. Its baselines are unchanged: the empty cycle list, the intra-cycle edge count, the deferred-edge window, the lifecycle ranks and the view and facade rules."
+rationale = "One import graph: a second walker in the test would be a second answer waiting to disagree with the shipped checker, and the ratchet running the checker over the kit's own scripts is a standing test of its Python resolution."
+test_refs = "TC-861"
+status = "Drafted"
+phase = 6

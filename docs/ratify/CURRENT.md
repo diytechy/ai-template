@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 255, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125.
+- `docs/requirements/interfaces.toml` — 237 changed, 13 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1155.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 ## Stakeholder needs and stakeholders owing an act
@@ -40,7 +40,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 4 chain(s): SR-112, SR-182, SR-216, SR-224</summary>
+<summary>Waiting for automated adjudication — 5 chain(s): SR-112, SR-182, SR-216, SR-224, SR-261</summary>
 
 ## SR-112 — Checked per-agent skill fan-out
 
@@ -415,5 +415,162 @@ _other trace cell — owes no act_
 - **Evidence**: tests/test_skills_frontmatter.py::test_a_link_naming_no_file_is_refused; tests/test_skills_frontmatter.py::test_links_that_resolve_or_are_not_checked_pass; tests/test_skills_frontmatter.py::test_images_and_reference_definitions_are_checked; tests/test_skills_frontmatter.py::test_a_copy_whose_link_names_no_file_fails_the_fanout_check; tests/test_skills_frontmatter.py::test_a_copy_whose_link_resolves_passes_the_fanout_check; tests/test_skills_frontmatter.py::test_an_orphan_copy_is_not_link_checked; tests/test_skills_frontmatter.py::test_this_trees_skills_pass_both_checks; tests/test_skills_frontmatter.py::test_the_antidote_link_resolves_from_every_copy
 - **Status**: Drafted
 - **Phase**: 6
+
+## SR-261 — Declared module-level import contracts are checked over Python and JS/TS, reported by default and failing only under a strict flag
+
+> **Requirement.** The delivered harness shall check a project's Python and JS/TS module import graph for import cycles and, where the project declares them, for layer breaks, light-module leaks, forbidden imports and breaks between independent groups, reporting each finding with the modules it joins, exiting zero in reporting mode whatever it finds and nonzero under a strict flag on any finding or unread source file, and refusing a declaration it cannot read in full.
+
+> **Rationale.** Realizes SN-041 (a part can be changed without understanding or reworking unrelated parts: a declared direction between modules is what keeps them unrelated, and a check is what keeps the declaration true) and SN-012 (heavy layers are opt-in: with no declaration only cycles are reported, and nothing fails until a project wires the strict flag into its own steps). Its own row rather than an extension of SR-159 or SR-216: SR-159 judges declared component connectivity through the spine's inventories, and SR-216 gathers the worsenings one change makes against stamped baselines; a contract over modules, declared by the project in its own file and checked over the whole tree, is neither, and widening either accepted row would change what it promises. A malformed declaration is refused rather than read as empty, so a typo cannot disarm a contract. The kit's own import-topology ratchet reads its graph from the same checker, so the kit keeps one import graph.
+
+_No accepted baseline — absent from the docs/archive/last_accepted snapshot — awaiting its first acceptance; current state only._
+
+### SR SR-261 (current)
+- **SR-ID**: SR-261
+- **Title**: Declared module-level import contracts are checked over Python and JS/TS, reported by default and failing only under a strict flag
+- **SN-Refs**: SN-041;SN-012
+- **Boundary-Refs**: B-09
+- **Hat-Refs**: MAINTAINER;FIRST-RUN-ADOPTER
+- **Requirement**: The delivered harness shall check a project's Python and JS/TS module import graph for import cycles and, where the project declares them, for layer breaks, light-module leaks, forbidden imports and breaks between independent groups, reporting each finding with the modules it joins, exiting zero in reporting mode whatever it finds and nonzero under a strict flag on any finding or unread source file, and refusing a declaration it cannot read in full.
+- **Rationale**: Realizes SN-041 (a part can be changed without understanding or reworking unrelated parts: a declared direction between modules is what keeps them unrelated, and a check is what keeps the declaration true) and SN-012 (heavy layers are opt-in: with no declaration only cycles are reported, and nothing fails until a project wires the strict flag into its own steps). Its own row rather than an extension of SR-159 or SR-216: SR-159 judges declared component connectivity through the spine's inventories, and SR-216 gathers the worsenings one change makes against stamped baselines; a contract over modules, declared by the project in its own file and checked over the whole tree, is neither, and widening either accepted row would change what it promises. A malformed declaration is refused rather than read as empty, so a typo cannot disarm a contract. The kit's own import-topology ratchet reads its graph from the same checker, so the kit keeps one import graph.
+- **AcceptanceCriteria**: With no declaration only import cycles are reported. A valid declaration has each of its contracts checked: a lower layer importing a higher one, a light module reaching a forbidden library directly or through the modules it imports, an import from a forbidden source to a forbidden target or external package, and an import between two declared independent groups are each reported, naming the modules joined, and a declared ignore pair silences exactly the imports it names, external targets included. Python imports resolve as the interpreter would, a standard-library name inside a package staying external and each package initializer an import loads counting as an import. JS/TS imports are read by tokens, so nothing inside a string or comment, no type-only import and no dynamic import is an edge, and path aliases resolve with and without a base URL. A declaration that does not parse, names an unknown table, kind or key, or holds a wrong type is refused with exit 2 naming the error. A report exits 0; under the strict flag any finding, or any source file not read, exits 1; a source file that cannot be decoded or parsed is skipped with a notice. The kit wires no strict step.
+- **Priority**: S
+- **VerificationMethod**: Test
+- **Status**: Drafted
+- **Phase**: 6
+- **Form**: interface
+- **Coincident**: The needs ask for parts changed without reworking unrelated ones and for heavy layers that stay opt-in; a checker that reports where a declared module boundary is crossed, and fails only where a project chooses, is that outcome, and what the boundaries are stays the project's own declaration.
+- **Aspect**: process
+
+### LLR LLR-719 (current)
+- **LLR-ID**: LLR-719
+- **SR-Refs**: SR-261
+- **Title**: The import-contract declaration is a closed TOML schema, refused whole on any error, and its absence means cycles only
+- **Detail**: The checker reads docs/import-contracts.toml under its root, or the file its contracts option names relative to the root. The file holds an optional top-level exclude list of globs and an optional python and js table. Each table holds, all optional: function_body_imports, a boolean defaulting to false; ignore, a list of [from, to] string pairs; layers, tables of name and modules; light, tables of modules and forbid; forbidden, tables of name, from, and to or to_external or both; independence, tables of name and groups, two or more lists of globs; and, in the python table alone, roots, a list of folders. Each name is a non-empty string and each list of globs or names a list of non-empty strings. The file is read as UTF-8, a leading byte-order mark dropped. A file that cannot be read, decoded as UTF-8 or parsed as TOML, a table, kind or key outside that schema, a value of the wrong shape or a missing required key is refused: the checker prints the declaration's path and the error with its place (for example python.layers[1]: unknown key 'modlues'), checks nothing and exits 2. No file at the default path means cycles only, said in one line; a contracts option naming a file that does not exist is refused the same way, naming the path it was given, so a mistyped path cannot disarm a gate; a valid file has every declared contract checked.
+- **Rationale**: A declaration read as empty when it is malformed would leave every contract unchecked while the run reads clean, so a typo in a kind or key would disarm the contract it meant to arm; a closed schema refused whole is the one reading under which a declared contract is either checked or loudly not. The kit writes no declaration and scaffolds none: the contracts are the project's own architecture.
+- **TestRefs**: TC-856
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-720 (current)
+- **LLR-ID**: LLR-720
+- **SR-Refs**: SR-261
+- **Title**: Python imports are read with the syntax tree and resolved by the interpreter's search order, package initializers included
+- **Detail**: Every .py file under the root is read with the standard library's parser from its bytes, so a leading byte-order mark is dropped as the interpreter drops it, except under a folder whose name starts with a dot or is __pycache__ or node_modules, and except a path an exclude glob matches; a module is named by its root-relative path. An absolute import is searched in the module's own folder when that folder is not a package, else in the folder holding the module's outermost package, then in each declared root in order. The first of them holding the import's first name, as a module file, a package or a folder of modules, wins, and the import resolves to the deepest module file under it that the dotted name reaches, so import json inside a package holding a json.py is the standard library. Each package initializer the import passes through is an edge as well, except one whose package encloses the importer, which ran before the importer did; a package named outright is an edge. A relative import resolves from the importer's folder by its level. from X import a names X and X.a. An absolute import found in no searched folder is external, named by its first name; a relative one that resolves to nothing is no edge. An import inside a function or asynchronous function body is a function edge and any other a module edge, and a module edge between a pair outranks a function edge.
+- **Rationale**: Resolving as the interpreter does is what makes a finding mean an import that really runs: a sibling folder searched inside a package would turn a standard-library name into a false internal edge, and a package initializer left out would hide a heavy import a light module loads through it. Function edges stay in the graph and are dropped only by the contract check, so the kit's ratchet, which counts them, and an adopter's contract, which by default does not, read one graph.
+- **TestRefs**: TC-858
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-721 (current)
+- **LLR-ID**: LLR-721
+- **SR-Refs**: SR-261
+- **Title**: JS/TS imports are read by tokens and resolved through relative paths, the root tsconfig or jsconfig paths, and baseUrl
+- **Detail**: Files ending .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts and .cts are read, and .d.ts declaration files are not; each source file and path-alias config is read as UTF-8, a leading byte-order mark dropped. A tokenizer drops comments and reads strings, template literals and regular-expression literals as single tokens, so no text inside them is an edge. A slash after a closing brace starts a regular expression when the brace closes a block (its opening brace follows a closing parenthesis, a brace, a semicolon, an arrow, a name other than an operator keyword, or nothing) and divides when it closes an object literal. A string, template literal or block comment still open at end of file makes the file a file not read, naming what is open and the line it opened on, since nothing after it was scanned. The edges are: import followed by a string; import or export followed by a clause, from and a string; and require followed by a parenthesized string, unless a dot precedes it. A dynamic import call is not an edge, nor a clause opening with type followed by more (import type, export type, type *), nor a brace list whose every name is marked type with no default binding beside it. A specifier starting ./ or ../ resolves from the importer's folder to the exact file, then the file with each extension, then the TypeScript twin of a .js, .jsx, .mjs or .cjs suffix, then the folder's index file; one that leaves the root is external, named by itself. A bare specifier tries the compilerOptions paths … [523 more chars — read the registry row]
+- **Rationale**: Tokens rather than a full parser keep the checker in the standard library, and reading strings, comments, templates and regular expressions as whole tokens is what stops quoted import text becoming an edge. A type-only import is erased before run time and couples no behaviour. With no baseUrl a bare name stays a package, as the compiler resolves it, so a root file sharing a package's name cannot turn a library into an internal edge.
+- **TestRefs**: TC-859
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-722 (current)
+- **LLR-ID**: LLR-722
+- **SR-Refs**: SR-261
+- **Title**: Cycles, layer breaks, light-module leaks, forbidden imports and independence breaks are found after ignored and undeclared function edges are dropped
+- **Detail**: Before any finding, function edges are dropped unless the language's table sets function_body_imports to true, and each edge an ignore pair matches, its first glob matching the importer's path and its second the target's path or external name, is dropped. Cycles: each strongly connected component of two or more modules, found by an iterative Tarjan, is reported once with one cycle path through its smallest member. Layers: a module takes the first layer whose globs match it, and an edge to a later, higher layer is a break. Light: each module a light rule's globs match is searched breadth first through its internal edges, and each forbidden library a reached module imports is reported once for that light module with the shortest chain. Forbidden: a direct edge from a module the rule's from globs match to an internal module its to globs match, or to an external its to_external names match. Independence: a module takes the first group that matches it, and a direct edge between two different groups is a break. Each finding names its language, its kind, the contract's name where it has one, and the modules it joins.
+- **Rationale**: Dropping ignored edges once, before every kind, is what makes an ignore pair silence exactly the import it names in every contract and no other. The light kind alone is judged through chains, because a heavy library loaded through an intermediate module costs the light module's importer the same; the closed schema has no key asking the other kinds to follow chains, so they judge direct imports.
+- **TestRefs**: TC-860
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-723 (current)
+- **LLR-ID**: LLR-723
+- **SR-Refs**: SR-261
+- **Title**: The import-contract checker reports with exit 0, gates under its strict flag with exit 1 on any finding or file not read, and refuses with exit 2
+- **Detail**: Both languages are checked on every run. Each finding prints one line, each source file or path-alias config that could not be read, decoded or parsed one NOTICE: not read: line naming it and why, and a summary line counts both. Without the strict flag the run exits 0 whatever it finds; with it the run exits 1 on any finding or any file not read, and 0 otherwise. A refused declaration, or a root that is not a folder, exits 2. The kit's own stack profile wires no step that runs the checker with the strict flag.
+- **Rationale**: A report that always exits 0 lets a project read its findings before it chooses to gate on them. A file not read fails the gate, because a skipped file is a file whose imports went unjudged.
+- **TestRefs**: TC-857
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-724 (current)
+- **LLR-ID**: LLR-724
+- **SR-Refs**: SR-261
+- **Title**: The kit's import-topology ratchet reads its graph and its cycle finder from the import-contract checker
+- **Detail**: tests/test_import_layers.py builds its graph from the checker's Python graph over the kit's scripts folder, function edges included and each module path renamed to its dotted name, asserts the checker read every file, and finds cycles with the checker's strongly connected components. Its baselines are unchanged: the empty cycle list, the intra-cycle edge count, the deferred-edge window, the lifecycle ranks and the view and facade rules.
+- **Rationale**: One import graph: a second walker in the test would be a second answer waiting to disagree with the shipped checker, and the ratchet running the checker over the kit's own scripts is a standing test of its Python resolution.
+- **TestRefs**: TC-861
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-856 (current)
+- **TC-ID**: TC-856
+- **Verifies**: SR-261;LLR-719
+- **Level**: Unit
+- **Method**: Run the checker over a tree holding a two-module cycle and a layer-breaking import with no declaration; over a tree whose declaration declares a contract of each kind; with each of a declaration that does not parse, an unknown table, an unknown kind, roots in the js table, an unknown entry key, a wrong type, a missing required key, a forbidden contract with neither target key, one independence group, an ignore entry that is not a pair, and an exclude that is no list; with the contracts option naming a declaration whose exclude drops one module of the cycle, under the strict flag; with the contracts option naming a file that does not exist, once a path elsewhere and once the default path; and with a declaration of one layer break that opens with a byte-order mark.
+- **Tier**: Smoke
+- **Expected**: With no declaration the run says it checks cycles only, reports the cycle and no layer break, and exits 0. With the declaration each of the four contract kinds is reported. Each refused declaration exits 2, names its error on standard error and reports nothing. The excluded module leaves no finding and the strict run exits 0. Each missing named file exits 2, names the path on standard error, and neither reports nor says it checks cycles only. The declaration with the byte-order mark is read and its layer break reported.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_a_malformed_or_unknown_declaration_is_refused_with_exit_2; tests/test_check_imports.py::test_a_valid_declaration_checks_every_declared_contract; tests/test_check_imports.py::test_exclude_drops_files_and_contracts_name_another_path; tests/test_check_imports.py::test_with_no_declaration_only_cycles_are_checked; tests/test_check_imports.py::test_a_declaration_with_a_byte_order_mark_is_read; tests/test_check_imports.py::test_contracts_naming_a_missing_file_is_refused_with_exit_2
+
+### TC TC-857 (current)
+- **TC-ID**: TC-857
+- **Verifies**: SR-261;LLR-723
+- **Level**: Unit
+- **Method**: Run the checker over a tree with a cycle, without and with the strict flag; over a clean tree with the strict flag; over a tree holding in turn a Python file that does not parse, a Python file that is not UTF-8, a TypeScript file that is not UTF-8, a tsconfig.json that is not JSON, a JavaScript file whose template literal is still open at end of file, a JavaScript file whose block comment is, and a TypeScript file whose string is, each after one real import, without and with the strict flag; and with a root that does not exist.
+- **Tier**: Smoke
+- **Expected**: The cycle exits 0, and 1 under the strict flag; the clean tree exits 0 under the strict flag; each unreadable file prints a not-read notice naming it and exits 0 without the strict flag and 1 with it; the missing root exits 2.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_a_file_not_read_is_a_notice_and_fails_strict; tests/test_check_imports.py::test_a_report_exits_0_and_strict_exits_1_on_a_finding; tests/test_check_imports.py::test_a_root_that_is_no_folder_is_exit_2; tests/test_check_imports.py::test_strict_exits_0_on_a_clean_tree
+
+### TC TC-858 (current)
+- **TC-ID**: TC-858
+- **Verifies**: SR-261;LLR-720
+- **Level**: Unit
+- **Method**: Read the Python graph of: a package holding json.py whose module imports json, beside a non-package folder holding json.py and a script importing json; a script importing a module two packages deep, whose module imports its own package's sibling; a package module making relative imports at levels one and two and an absolute import found only in a declared root, then with no root declared; a function-body import closing a cycle, checked with no declaration and then with function-body imports declared; and a script opening with a byte-order mark whose first statement imports its sibling. Check a light module importing a package module whose package initializer imports numpy, under a light contract forbidding numpy.
+- **Tier**: Smoke
+- **Expected**: The package module's json is external and the script's is its sibling. The deep import draws edges to both package initializers and the module, and the inner module to its named package and its sibling only. The relative and root imports resolve, and the root import is external without the root. The function edge is in the graph and closes a reported cycle only when declared. The byte-order-mark script's import is an edge and no file goes unread. The light leak is reported with its chain through the package initializer.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_a_light_module_leaking_through_an_ancestor_init_is_found; tests/test_check_imports.py::test_an_ancestor_init_an_import_loads_is_an_edge; tests/test_check_imports.py::test_function_body_imports_count_only_when_declared; tests/test_check_imports.py::test_inside_a_package_import_json_is_the_stdlib; tests/test_check_imports.py::test_relative_imports_and_declared_roots_resolve; tests/test_check_imports.py::test_a_python_file_opening_with_a_byte_order_mark_keeps_its_first_import
+
+### TC TC-859 (current)
+- **TC-ID**: TC-859
+- **Verifies**: SR-261;LLR-721
+- **Level**: Unit
+- **Method**: Read the JS/TS graph of: a file holding import text inside a string, a line comment, a block comment, a template literal and its expression and a regular expression, a member call x.require, and one real import; a TypeScript file with type-only imports and exports, an all-type brace list, a dynamic import, a mixed brace list, a default binding named type, a side-effect import, a star re-export and a require; a file whose function block is followed by a regular expression at statement start holding a backtick and both quotes, then a real import, then an empty object literal divided by a number and a second real import on the same line; a tree whose tsconfig.json and TypeScript file both open with a byte-order mark, the file's first statement a relative import and its second a wildcard path import; a tree whose tsconfig.json, carrying comments and trailing commas, sets baseUrl and a wildcard path; a tree whose jsconfig.json sets no baseUrl, a wildcard path and an exact key, beside a root file named react.js; and relative specifiers naming a .js twin, a folder index and a path above the root, beside a .d.ts file.
+- **Tier**: Smoke
+- **Expected**: Only the real import is an edge in the first file. In the regular-expression file both real imports are edges and no file goes unread. In the byte-order-mark tree both imports are edges and no file goes unread. In the type-only file only the mixed list, the type-named default, the side-effect import, the star re-export and the require are edges. Under baseUrl the wildcard path and a bare name resolve and react is external. Without baseUrl the wildcard path and the exact key resolve, a deeper specifier under the exact key is external, react stays external though react.js exists, and a scoped package is named by its scope and name. The twin and the index resolve, the path above the root is external, and the .d.ts file is not read.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_an_import_inside_a_string_comment_template_or_regex_is_no_edge; tests/test_check_imports.py::test_relative_specifiers_try_extensions_index_and_the_ts_twin; tests/test_check_imports.py::test_tsconfig_paths_resolve_with_baseurl; tests/test_check_imports.py::test_tsconfig_paths_resolve_without_baseurl_and_an_exact_key_matches_exactly; tests/test_check_imports.py::test_type_only_lists_and_dynamic_import_are_not_edges; tests/test_check_imports.py::test_a_byte_order_mark_hides_no_import_and_breaks_no_tsconfig; tests/test_check_imports.py::test_a_regex_after_a_block_is_a_regex_and_a_slash_after_an_object_divides
+
+### TC TC-860 (current)
+- **TC-ID**: TC-860
+- **Verifies**: SR-261;LLR-722
+- **Level**: Unit
+- **Method**: Over one Python tree declaring a root, two layers, a light rule, a forbidden rule with internal and external targets and two independent groups, check with no ignore pair, then with each of six ignore pairs in turn: the cycle's edge, one layer-breaking edge, a light module's direct library import, the external forbidden target, an internal forbidden target and one independence edge. Check a JS tree whose forbidden contract names an external package and whose ignore pair breaks a cycle.
+- **Tier**: Smoke
+- **Expected**: Without an ignore pair the eleven findings are reported: one cycle with its path, three layer breaks, a direct and a transitive light leak with its chain, three forbidden imports and two independence breaks. Each ignore pair removes exactly its one finding and leaves the other ten. The JS tree reports the forbidden external import alone.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_a_js_contract_is_checked_with_its_own_table; tests/test_check_imports.py::test_an_ignore_pair_silences_exactly_that_pair; tests/test_check_imports.py::test_each_contract_kind_finds_its_violation
+
+### TC TC-861 (current)
+- **TC-ID**: TC-861
+- **Verifies**: SR-261;LLR-724
+- **Level**: Unit
+- **Method**: Build the checker's Python graph over the kit's scripts folder, and the import-topology ratchet's graph.
+- **Tier**: Smoke
+- **Expected**: The checker reads every file. The ratchet's graph equals the checker's, renamed to dotted names; the ratchet's cycle finder is the checker's; and the deferred import of intake inside integrate is a function edge.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_imports.py; tests/test_check_imports.py::test_the_kit_ratchet_reads_its_graph_from_the_checker
 
 </details>

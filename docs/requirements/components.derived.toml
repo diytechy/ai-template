@@ -23,10 +23,10 @@
 [derived]
 components = 4
 design_rows = 239
-design_rows_unplaced = 219
+design_rows_unplaced = 225
 seam_rows = 250
 requirements_placed = 98
-requirements_unplaced = 46
+requirements_unplaced = 47
 seams_unplaced = 0
 
 [component_view.CMP-006]
@@ -510,6 +510,7 @@ modules = [
   "project-trajectory/scripts/check_duplicates.py",
   "project-trajectory/scripts/check_figures.py",
   "project-trajectory/scripts/check_flows.py",
+  "project-trajectory/scripts/check_imports.py",
   "project-trajectory/scripts/check_need_form.py",
   "project-trajectory/scripts/check_perf.py",
   "project-trajectory/scripts/check_privacy.py",
@@ -1246,6 +1247,7 @@ sr_refs = [
   "SR-249",
   "SR-250",
   "SR-251",
+  "SR-261",
 ]
 llr_refs = [
   "LLR-003",
@@ -1467,5 +1469,11 @@ llr_refs = [
   "LLR-714",
   "LLR-715",
   "LLR-716",
+  "LLR-719",
+  "LLR-720",
+  "LLR-721",
+  "LLR-722",
+  "LLR-723",
+  "LLR-724",
 ]
 seam_refs = []
