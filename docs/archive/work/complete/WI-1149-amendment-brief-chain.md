@@ -4,12 +4,187 @@ title = "The amendment brief shows each amended row whole, with its chain, so a 
 workstream = "process"
 sr_refs = ["SR-178", "SR-146"]
 needs = []
-specref = "docs/reviews/wi-1144-adjudicate-43rd-sitting/001-ADJUDICATE-988f181.md"
+specref = ""
 buildtier = "medium"
 safety_class = "ordinary"
 priority = 4
 planmode = "single"
 +++
+
+## Deliverable
+
+Built on the maintenance branch `maint/wi-1149`, cut from `refactor_again` at
+`cf468ca8e`, with the commit hooks on, under the plan
+`docs/plans/WI-1149/plan.md` (revision 1), which the coordinator approved on
+2026-12-11 with D1 to D19 as recommended (§13). The build record, with every
+row cell's before and after, each red line and breakage, the byte checks,
+the measure, the dry run and each run's command and revision, is
+`docs/plans/WI-1149/record.md`. No status moved, no snapshot was taken, and
+no decisions record was written: every choice is stated by a row or by the
+approved plan. Ids minted: LLR-641 and TC-761 (watermark LLR 640 to 641, TC
+760 to 761); LLR-642 to 644 and TC-762 to 766 stay unminted.
+
+**Commits.**
+- `f87d40a08`: the plan (the coordinator's).
+- `84f4e9825`: gap 1, every shown row whole.
+- `fd60df5db`: the chain renderer moved into the amendment arm, no behaviour
+  change.
+- `054d9b036`: gap 2, what each shown row is read against.
+- The commit after it: this close-out.
+
+**1. Every shown row whole (Done-when 1).** One helper,
+`amendment_brief._unmoved_cells(rel, id_col, row, moved)`, serves both render
+paths: `_judged_cells` calls it always (its `if links else None` is gone) and
+`_unchained_amended_rows` passes it to `_cell_block`. It selects as the
+judged-text identity selects (nonempty accepted cells and adjudicated links,
+the id and `Status` left out), a link labelled `(link)`, under the reworded
+label `Unmoved accepted cells and links (with the cells above, the row's
+whole judged text):`, `(none)` when nothing is left unmoved (D2). A removed
+row keeps its one recorded form. `_identity` and its inputs are untouched,
+and the identity blocks of all nine section-2 sittings are byte-identical at
+base and tip. Tests G1 to G11, red first on the base except the two guards
+(G7, the removal; G11, the identity), and each proved by its one-line
+breakage (the record's sections 3 and 4). G8 was tightened: the digest
+leaves `Status` out itself, so the plan's breakage could not fail a digest
+comparison; G8 also compares the shown cells with the cells the identity
+covers, and fails.
+
+**2. What each shown row is read against (Done-when 2 and 3).** A new
+required slot, `{context}`, under `--- WHAT EACH SHOWN ROW IS READ AGAINST
+(context for the questions for its tier: not under judgement, and in no
+JUDGED-TEXT identity) ---`, between `{linked}` and the identity, built last
+in `amendment_values` from inputs no other slot reads (`_context` and its
+helpers). It opens with one line per shown row: a requirement's own chain
+and its needs, a design row's or case's holding chains (read by inverting
+`trace.spine_chain`), a need's naming requirements, or the case that gives
+it nothing (an assumption or surrogate, a removal, a need no requirement
+names), then `(no row shown above has a chain or a parent row to be read
+against)` when no shown row has anything. Each chain, need and naming
+requirement follows once, in number order, each row with its state
+(`accepted`; `accepted, amended since and not yet re-accepted`; `awaiting a
+first acceptance`) and rendered by the first-acceptance renderer's own row
+function, moved into the arm in `fd60df5db` (`chain_head`,
+`chain_row_lines`, `first_acceptance_judges`; fifteen briefs composed before
+and after that move are byte-identical). A row shown for judgement is
+listed by id. In a combined sitting the composer hands the amendment section
+the first-acceptance scope on its sub-row (`FIRST_ACCEPTANCE_BESIDE`), and a
+chain that section renders, or a requirement whose chain it renders, is
+named as shown there. A chain over 60,000 characters as shown whole is
+compacted: its head states it with its length, the requirement and the rows
+above each judged row (a design row's parent design rows; a case's verified
+rows and theirs) stay whole, every other row takes one line. The first
+acceptance section is unchanged byte for byte at all six sittings that have
+one (D7). Tests C1 to C15 (`tests/test_amendment_context.py`, the smoke
+tier) over `tests/amendment_context_fixtures.py`, all red on `fd60df5db`,
+each proved by its one-line breakage; C16 (`test_judged_identity_lines.py`,
+TC-398) is the guard that a context cell holding an identity line refuses
+the brief. C4's breakage is the plan's, written as one line; C13 was
+tightened, since no line inside the compaction can reach the slots built
+before it, and the plan's candidate (narrowing the judged set in place) is
+caught by C13's added check that the compact chain still lists the judged
+row by id. Changed tests: the done-when stub returns `context`, and the
+WI-1070 case `test_no_listed_row_gets_an_identity_line` moves its forged
+line from a need to an interface contract, since a need is now also shown
+whole as context, where such a line refuses the brief (C16).
+
+**3. The rows (Done-when 4).** LLR-167 (Detail, Rationale) and TC-161
+(Method, Expected) are amended in text for gap 1, TC-161's Evidence
+regenerated; LLR-641 and TC-761 are added `Drafted` under SR-146 for the
+context, TC-761's and TC-398's Evidence regenerated. LLR-359, TC-331, TC-398's
+text and the other rows the plan confirmed are unchanged. Three departures
+from the plan's §7 texts, each for the row rules and recorded in the
+record's section 2: LLR-167's new sentence says an unmoved link is "marked as
+one", which TC-161 checks (rule 3); LLR-641's compact one-line form names a
+design row alone, since a chain's requirement is always whole and the
+requirement arm could not be tested (rule 2); and TC-761 names the
+adjudicated-link arm of the amended-since state and the design-row arm of
+the kept ancestors, which LLR-641 states and C9 and C12 now drive (rule 2).
+
+**4. The measure** (base `cf468ca8e`, tip `054d9b036`, each sitting composed
+with each code in its own process over its historical tree; the record's
+section 7 has the whole table):
+
+| Sitting | Brief at base | Brief at tip | Context | Growth | Compacted | Named |
+|---|---|---|---|---|---|---|
+| 47th (WI-1158) | 36,889 | 100,249 | 59,289 | +172% | - | - |
+| 46th (WI-1150) | 51,038 | 125,158 | 68,957 | +145% | - | - |
+| 43rd (WI-1144) | 58,304 | 88,280 | 28,656 | +51% | - | - |
+| 41st (WI-1140) | 90,435 | 120,787 | 28,379 | +34% | - | SR-253 |
+| 40th (WI-1138) | 291,083 | 292,758 | 141 | +1% | - | SR-155 |
+| 21st (WI-1101) | 252,390 | 285,758 | 29,582 | +13% | SR-154 (95,744) | - |
+| 24th (WI-1107) | 267,823 | 348,768 | 67,923 | +30% | SR-154 (101,632) | - |
+| 34th (WI-1126) | 162,152 | 433,907 | 257,032 | +168% | SR-148, SR-154, SR-156, SR-157 | SR-252 |
+| synthetic | 11,322 | 13,558 | 255 | +20% | - | - |
+
+The identity blocks are byte-identical at base and tip for every sitting,
+and so is every first-acceptance section. The context adds at most 0.8 s to a
+warm compose (minimum of three, alternating base and tip).
+
+**5. The tests run.** Before each commit: `run_menu.py iterate`, the
+importing modules with the prompt, catalogue, template and whole-tree tests
+(`pytest -p no:cacheprovider -q -n 6`, 37 modules, 39 at commit 4),
+`trace.py --root . --strict`, `check_trajectory.py --root . --strict` and
+`check_complexity.py --mode enforce`. The summaries: commit 2, iterate `892
+passed in 553.20s`, modules `2055 passed, 17 skipped in 2175.09s`; commit
+3, iterate `459 passed in 178.80s`, modules `2055 passed, 17 skipped in
+2211.28s`; commit 4, iterate `1422 passed in 515.46s`, modules `2076 passed,
+17 skipped in 2297.96s`; both strict lints exit 0 at each. Commit 4's first
+attempt was refused by the commit hook's complexity step
+(`_context_rows` cognitive 16); the function was decomposed outward and
+every check rerun. The unfiltered suite is the landing's.
+
+**6. The RESYNC entry (Done-when 5).** `### The amendment brief shows each
+judged row whole and what it is read against: its chain or its parents,
+each once, a long chain compacted [since cf468ca8e]`, written in commit 2
+and completed in commit 4; `scripts/check_resync.py` reads it OK at each
+commit. Adopter effect: overwrite `scripts/amendment_brief.py`,
+`scripts/adjudicate_brief.py`, `prompts/adjudicate-amendment.template.md`,
+`prompts/adjudicate-combined.template.md` and `prompts/CATALOG.md`; an
+override of the amendment template must add the `{context}` slot and the
+CONTEXT paragraph (the strict fill refuses it otherwise, and the loop holds
+the amendment row); a retained adjudicator of the amendment or combined
+class drains once; amendment briefs grow, so a large sitting is
+dry-composed and split; hand-appended chains stop. The catalogue's
+amendment digest moves; the combined template's catalogue digest does not,
+since the catalogue digests a template with its dispatcher notes stripped
+and only the notes changed (the plan said both would move); its file bytes,
+which the retained identity reads, do.
+
+**7. The dry run** (a throwaway clone of `054d9b036`, discarded after). The
+sitting's combined brief, its four tokens over the unflipped tip, composed:
+174,250 characters, the part before the first-acceptance section 82,394, the
+first-acceptance section 91,587, the context 31,427 (SR-144's chain whole,
+SR-146's named as shown in the first-acceptance section, SR-148's compacted
+from 74,574); identity lines LLR-167 and TC-161 alone. With LLR-641 and
+TC-761 set `Accepted`, `intake.py snapshot --accepts
+"docs/requirements/low-level-requirements.toml=dry;docs/test/test-cases.toml=dry"
+--reaccepts LLR-167,TC-161` exited 0 and printed `LEFT OWED: TC-182`
+(SN-037, which the plan also expected, is in the needs registry this act
+does not copy); `trace.py --strict` and `check_trajectory.py --strict` then
+exited 0, with the same advisories and no finding as before the flip.
+
+**8. The acts owed to a sitting (Done-when 5).** One combined sitting, with
+no stopgap appendix: `adjudicates = ["amendment:LLR-167",
+"amendment:TC-161", "first-acceptance:LLR-641", "first-acceptance:TC-761"]`.
+- Amendments: LLR-167 (Detail, Rationale) and TC-161 (Method, Expected; its
+  Evidence is silent).
+- First acceptances: LLR-641 and TC-761, both under SR-146.
+
+Before that sitting is filed, the coordinator's own dry run on trunk after
+the landing (the plan's §11); at the landing, the hand-off's stopgap note
+retires (D19).
+
+**9. Left, recorded as found (the coordinator's §13 rulings).**
+- D11's pre-existing gap: an amended case or design row that no
+  requirement's chain holds is never briefed for judgement (it is named
+  "nothing to judge", or the scope refuses), so its amendment can only be
+  held. Recorded here as found; the coordinator's ruling records it in the
+  queue-drill hand-off, not as a row.
+- D13's optional IF-075 contract row: neither IF-075's contract nor IF-089's
+  names the whole-chain answer (`trace.spine_chain`) the composer and now the
+  arm read under IF-075. Recorded as found, not filed.
+- Not carried, per D3 and D19: a case's `Evidence` and the rows a judged cell
+  names only in prose stay the coordinator's call per sitting.
 
 ## Context
 
@@ -181,19 +356,19 @@ MINOR on S3, one on S4, both adopted above;
 
 ## Done-when
 
-- [ ] An amendment-only brief and a combined brief show every amended row
+- [x] An amendment-only brief and a combined brief show every amended row
       whole: at every tier, needs included, its unmoved accepted cells
       beside its moved cells, whether or not a link moved. A removed row
       is shown as today. The JUDGED-TEXT identity lines are byte-identical
       to the base's for the same rows. Each condition is proved by a
       one-line breakage, quoted.
-- [ ] An amendment-only brief and a combined brief show each amended
+- [x] An amendment-only brief and a combined brief show each amended
       row's context as S3's table states it, tier by tier, under a heading
       labelled as context: not under judgement, in no JUDGED-TEXT identity,
       and with no verdict line. Each row with no context gets its line,
       and a brief with no context at all gets the fixed line. Each
       condition is proved by a one-line breakage, quoted.
-- [ ] Across the whole combined brief, a chain is shown once, and a chain
+- [x] Across the whole combined brief, a chain is shown once, and a chain
       the first-acceptance section renders is named, not repeated. A row
       shown for judgement in either section is listed by id, not repeated.
       A chain at, just under and just over the threshold is shown whole,
@@ -201,9 +376,9 @@ MINOR on S3, one on S4, both adopted above;
       whole and says it was compacted. The judged rows, the moved-link
       listing and the identity lines are the same with and without
       compaction.
-- [ ] The design rows and test cases stating the amendment brief's
+- [x] The design rows and test cases stating the amendment brief's
       content say this, under the three row rules (HANDOFF §5's planner
       brief), and their evidence is regenerated.
-- [ ] The RESYNC entry is written, `trace.py --strict` and
+- [x] The RESYNC entry is written, `trace.py --strict` and
       `check_trajectory.py --strict` are clean, and the Deliverable lists
       the rows owed to a sitting.
