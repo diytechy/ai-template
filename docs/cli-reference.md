@@ -238,7 +238,7 @@ _check_imports.py — the stdlib import-contract checker for Python and JS/TS._
 | Option | Help |
 |---|---|
 | `--root` | the tree to read (default: .) |
-| `--contracts` |  |
+| `--contracts` | the declaration, relative to --root; a named file must exist (default: docs/import-contracts.toml, cycles only when absent) |
 | `--strict` | exit 1 on any finding or file not read |
 
 ### `scripts/check_need_form`

@@ -20,4 +20,17 @@ planmode single, plan at `docs/plans/WI-1154/plan.md`.
   of the unchanged 14..48 window.
 - **Rows:** SR-261 (own SR), LLR-719..724, TC-856..861, all `Drafted` and owed
   to a sitting; IF-144's checker count 18 -> 19. RESYNC_PACK entry written.
+- **Review round 1 (Opus, cloud):** every finding adopted and fixed
+  test-first. MAJOR: a UTF-8 byte-order mark hid a JS/TS file's first import
+  and broke a BOM `tsconfig.json`; sources, configs and the declaration now
+  decode as `utf-8-sig` (Python already parsed bytes; now pinned). MINOR: a
+  `--contracts` path naming no file fell back to cycles only; it now exits 2
+  naming the path, and the absent default still means cycles only. MINOR: `/`
+  after a block's `}` was read as division, so a regex with a quote or
+  backtick opened a string to end of file and dropped later imports; a block's
+  `}` now lets a regex start, and a string, template or block comment still
+  open at end of file makes the file a file not read. NITs: a literal
+  `--contracts` help (the CLI reference's Help cell was empty), U+FFFF written
+  as an escape, `Implements: LLR-724` dropped from `python_graph` and
+  `strongly_connected`. LLR-719..721 and TC-856..859 amended (Drafted).
 - **Owed:** a cross-family review before this merges to `refactor_again`.

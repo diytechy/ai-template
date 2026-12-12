@@ -83,16 +83,36 @@ def test_a_valid_declaration_checks_every_declared_contract(tmp_path, capsys):
         ("[ruby]\n", "unknown table or key 'ruby'"),
         ("[python]\nlayer = []\n", "python.layer: unknown kind or key"),
         ("[js]\nroots = ['src']\n", "js.roots: unknown kind or key"),
-        ("[python]\nlayers = [{name = 'a', modlues = ['x']}]\n", "python.layers[1]: unknown key 'modlues'"),
-        ("[python]\nfunction_body_imports = 'yes'\n", "python.function_body_imports must be true or false"),
-        ("[python]\nlight = [{modules = ['x']}]\n", "python.light[1]: required key 'forbid' is missing"),
-        ("[python]\nforbidden = [{name = 'f', from = ['x']}]\n", "one of 'to' or 'to_external'"),
-        ("[python]\nindependence = [{name = 'i', groups = [['x']]}]\n", "two or more lists"),
-        ("[python]\nignore = [['a.py']]\n", "python.ignore must be a list of [from, to] pairs"),
+        (
+            "[python]\nlayers = [{name = 'a', modlues = ['x']}]\n",
+            "python.layers[1]: unknown key 'modlues'",
+        ),
+        (
+            "[python]\nfunction_body_imports = 'yes'\n",
+            "python.function_body_imports must be true or false",
+        ),
+        (
+            "[python]\nlight = [{modules = ['x']}]\n",
+            "python.light[1]: required key 'forbid' is missing",
+        ),
+        (
+            "[python]\nforbidden = [{name = 'f', from = ['x']}]\n",
+            "one of 'to' or 'to_external'",
+        ),
+        (
+            "[python]\nindependence = [{name = 'i', groups = [['x']]}]\n",
+            "two or more lists",
+        ),
+        (
+            "[python]\nignore = [['a.py']]\n",
+            "python.ignore must be a list of [from, to] pairs",
+        ),
         ("exclude = 'build/**'\n", "exclude must be a list"),
     ],
 )
-def test_a_malformed_or_unknown_declaration_is_refused_with_exit_2(tmp_path, capsys, text, named):
+def test_a_malformed_or_unknown_declaration_is_refused_with_exit_2(
+    tmp_path, capsys, text, named
+):
     """Implements: TC-856"""
     tree(tmp_path, CYCLE)
     declare(tmp_path, text)
@@ -105,8 +125,32 @@ def test_a_malformed_or_unknown_declaration_is_refused_with_exit_2(tmp_path, cap
 def test_exclude_drops_files_and_contracts_name_another_path(tmp_path, capsys):
     """Implements: TC-856"""
     tree(tmp_path, dict(CYCLE, **{"conf/c.toml": "exclude = ['b.py']\n"}))
-    assert ci.main(["--root", str(tmp_path), "--contracts", "conf/c.toml", "--strict"]) == 0
+    assert (
+        ci.main(["--root", str(tmp_path), "--contracts", "conf/c.toml", "--strict"])
+        == 0
+    )
     assert "0 finding(s)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("named", ["conf/typo.toml", ci.DECLARATION])
+def test_contracts_naming_a_missing_file_is_refused_with_exit_2(
+    tmp_path, capsys, named
+):
+    """Implements: TC-856"""
+    tree(tmp_path, CYCLE)
+    assert ci.main(["--root", str(tmp_path), "--contracts", named]) == 2
+    captured = capsys.readouterr()
+    assert named in captured.err and "no such file" in captured.err
+    assert "CYCLE" not in captured.out and "checking cycles only" not in captured.out
+
+
+def test_a_declaration_with_a_byte_order_mark_is_read(tmp_path, capsys):
+    """Implements: TC-856"""
+    tree(tmp_path, {"low/x.py": "import high.y\n", "high/y.py": ""})
+    layers = '[python]\nroots = ["."]\nlayers = [{name = "low", modules = ["low/**"]}, {name = "high", modules = ["high/**"]}]\n'
+    tree(tmp_path, {ci.DECLARATION: b"\xef\xbb\xbf" + layers.encode("utf-8")})
+    assert ci.main(["--root", str(tmp_path)]) == 0
+    assert "LAYER: low/x.py (low) imports high/y.py (high)" in capsys.readouterr().out
 
 
 # --- TC-857: the exit codes and files not read --------------------------------
@@ -132,6 +176,15 @@ def test_strict_exits_0_on_a_clean_tree(tmp_path):
         ("latin.py", b"x = '\xe9'\n"),
         ("bad.ts", b"import a from '\xff';\n"),
         ("tsconfig.json", "{ not json"),
+        (
+            "open_template.js",
+            "import a from './a';\nconst s = `never closed\nimport b from './b';\n",
+        ),
+        (
+            "open_comment.js",
+            "import a from './a';\n/* never closed\nimport b from './b';\n",
+        ),
+        ("open_string.ts", "import a from './a';\nconst s = 'never closed"),
     ],
 )
 def test_a_file_not_read_is_a_notice_and_fails_strict(tmp_path, capsys, rel, body):
@@ -169,6 +222,16 @@ def test_inside_a_package_import_json_is_the_stdlib(tmp_path):
     assert graph.edges["tool/script.py"] == {"tool/json.py": "module"}
 
 
+def test_a_python_file_opening_with_a_byte_order_mark_keeps_its_first_import(
+    tmp_path,
+):
+    """Implements: TC-858"""
+    tree(tmp_path, {"a.py": b"\xef\xbb\xbfimport b\n", "b.py": ""})
+    graph = ci.python_graph(tmp_path)
+    assert graph.edges["a.py"] == {"b.py": "module"}
+    assert graph.unread == []
+
+
 def test_an_ancestor_init_an_import_loads_is_an_edge(tmp_path):
     """Implements: TC-858"""
     tree(
@@ -182,10 +245,17 @@ def test_an_ancestor_init_an_import_loads_is_an_edge(tmp_path):
         },
     )
     graph = ci.python_graph(tmp_path)
-    assert set(graph.edges["main.py"]) == {"pkg/__init__.py", "pkg/sub/__init__.py", "pkg/sub/leaf.py"}
+    assert set(graph.edges["main.py"]) == {
+        "pkg/__init__.py",
+        "pkg/sub/__init__.py",
+        "pkg/sub/leaf.py",
+    }
     # The packages enclosing `leaf` ran before it: only the named package and
     # the module are its edges.
-    assert set(graph.edges["pkg/sub/leaf.py"]) == {"pkg/sub/__init__.py", "pkg/sub/other.py"}
+    assert set(graph.edges["pkg/sub/leaf.py"]) == {
+        "pkg/sub/__init__.py",
+        "pkg/sub/other.py",
+    }
 
 
 def test_relative_imports_and_declared_roots_resolve(tmp_path):
@@ -201,7 +271,12 @@ def test_relative_imports_and_declared_roots_resolve(tmp_path):
         },
     )
     graph = ci.python_graph(tmp_path, roots=["vendor"])
-    assert set(graph.edges["src/app/a.py"]) == {"src/app/__init__.py", "src/app/b.py", "src/top.py", "vendor/lib.py"}
+    assert set(graph.edges["src/app/a.py"]) == {
+        "src/app/__init__.py",
+        "src/app/b.py",
+        "src/top.py",
+        "vendor/lib.py",
+    }
     assert ci.python_graph(tmp_path).external["src/app/a.py"] == {"lib": "module"}
 
 
@@ -215,9 +290,13 @@ def test_a_light_module_leaking_through_an_ancestor_init_is_found(tmp_path):
             "pkg/tool.py": "",
         },
     )
-    declare(tmp_path, "[python]\nlight = [{modules = ['light.py'], forbid = ['numpy']}]\n")
+    declare(
+        tmp_path, "[python]\nlight = [{modules = ['light.py'], forbid = ['numpy']}]\n"
+    )
     found, _ = report(tmp_path)
-    assert found == ["python: LIGHT: light.py reaches numpy: light.py -> pkg/__init__.py -> numpy"]
+    assert found == [
+        "python: LIGHT: light.py reaches numpy: light.py -> pkg/__init__.py -> numpy"
+    ]
 
 
 def test_function_body_imports_count_only_when_declared(tmp_path):
@@ -258,6 +337,44 @@ def test_an_import_inside_a_string_comment_template_or_regex_is_no_edge(tmp_path
         },
     )
     assert js_edges(tmp_path, "a.js") == ({"c.js": "module"}, {})
+
+
+def test_a_regex_after_a_block_is_a_regex_and_a_slash_after_an_object_divides(tmp_path):
+    """Implements: TC-859"""
+    tree(
+        tmp_path,
+        {
+            "a.js": """
+                function f() { return 1; }
+                /[`'"]/.test(s);
+                import c from './c';
+                const z = {} / 2; import d from './d';
+            """,
+            "c.js": "",
+            "d.js": "",
+        },
+    )
+    graph = ci.js_graph(tmp_path)
+    assert graph.edges["a.js"] == {"c.js": "module", "d.js": "module"}
+    assert graph.unread == []
+
+
+def test_a_byte_order_mark_hides_no_import_and_breaks_no_tsconfig(tmp_path):
+    """Implements: TC-859"""
+    bom = b"\xef\xbb\xbf"
+    tree(
+        tmp_path,
+        {
+            "tsconfig.json": bom
+            + b'{"compilerOptions": {"baseUrl": ".", "paths": {"@app/*": ["app/*"]}}}',
+            "app/x.ts": "",
+            "b.ts": "",
+            "main.ts": bom + b"import b from './b';\nimport x from '@app/x';\n",
+        },
+    )
+    graph = ci.js_graph(tmp_path)
+    assert graph.edges["main.ts"] == {"b.ts": "module", "app/x.ts": "module"}
+    assert graph.unread == []
 
 
 def test_type_only_lists_and_dynamic_import_are_not_edges(tmp_path):
@@ -309,7 +426,9 @@ def test_tsconfig_paths_resolve_with_baseurl(tmp_path):
     assert external == {"react": "module"}
 
 
-def test_tsconfig_paths_resolve_without_baseurl_and_an_exact_key_matches_exactly(tmp_path):
+def test_tsconfig_paths_resolve_without_baseurl_and_an_exact_key_matches_exactly(
+    tmp_path,
+):
     """Implements: TC-859"""
     tree(
         tmp_path,
@@ -411,11 +530,26 @@ def test_each_contract_kind_finds_its_violation(tmp_path):
     "pair, silenced",
     [
         ('["a.py", "b.py"]', "python: CYCLE: a.py -> b.py -> a.py"),
-        ('["low/x.py", "high/y.py"]', "python: LAYER: low/x.py (low) imports high/y.py (high), a higher layer"),
-        ('["light.py", "numpy"]', "python: LIGHT: light.py reaches numpy: light.py -> numpy"),
-        ('["app/a.py", "requests"]', "python: FORBIDDEN (no-db): app/a.py imports requests"),
-        ('["app/a.py", "db/b.py"]', "python: FORBIDDEN (no-db): app/a.py imports db/b.py"),
-        ('["g1/x.py", "g2/y.py"]', "python: INDEPENDENCE (apart): g1/x.py imports g2/y.py"),
+        (
+            '["low/x.py", "high/y.py"]',
+            "python: LAYER: low/x.py (low) imports high/y.py (high), a higher layer",
+        ),
+        (
+            '["light.py", "numpy"]',
+            "python: LIGHT: light.py reaches numpy: light.py -> numpy",
+        ),
+        (
+            '["app/a.py", "requests"]',
+            "python: FORBIDDEN (no-db): app/a.py imports requests",
+        ),
+        (
+            '["app/a.py", "db/b.py"]',
+            "python: FORBIDDEN (no-db): app/a.py imports db/b.py",
+        ),
+        (
+            '["g1/x.py", "g2/y.py"]',
+            "python: INDEPENDENCE (apart): g1/x.py imports g2/y.py",
+        ),
     ],
 )
 def test_an_ignore_pair_silences_exactly_that_pair(tmp_path, pair, silenced):
@@ -464,5 +598,7 @@ def test_the_kit_ratchet_reads_its_graph_from_the_checker():
     assert ratchet.import_graph() == expected
     assert ratchet.strongly_connected is ratchet.check_imports.strongly_connected
     assert ratchet.check_imports.__file__ == ci.__file__
-    deferred = [kind for row in expected.values() for kind in row.values() if kind == "function"]
+    deferred = [
+        kind for row in expected.values() for kind in row.values() if kind == "function"
+    ]
     assert expected["integrate"]["intake"] == "function" and deferred

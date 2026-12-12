@@ -20,13 +20,16 @@ the kit writes none and scaffolds none. Its schema is closed:
     independence = [{name, groups = [[globs], [globs], ...]}]
     ignore = [["from glob", "to glob or library"]]
 
-THE RULING. No file: cycles only. A valid file: every declared contract is
-checked. A file that does not parse, or names an unknown table, kind or key, or
-holds a wrong type, or lacks a required key, is refused with exit 2 naming the
-error, never read as empty, so a typo cannot disarm a contract. A report exits
-0 whatever it finds; `--strict` exits 1 on any finding, or on any source file it
-could not read. A file that fails to decode or parse is skipped with a notice.
-The kit wires no `--strict` step: an adopter that wants a gate adds one.
+THE RULING. No file at the default path: cycles only. A `--contracts` path
+naming no file is refused with exit 2, so a typo in a gate's path cannot disarm
+it. A valid file: every declared contract is checked. A file that does not
+parse, or names an unknown table, kind or key, or holds a wrong type, or lacks
+a required key, is refused with exit 2 naming the error, never read as empty,
+so a typo cannot disarm a contract. A report exits 0 whatever it finds;
+`--strict` exits 1 on any finding, or on any source file it could not read.
+Every file is read as UTF-8, a leading byte-order mark dropped; a file that
+fails to decode or parse is skipped with a notice. The kit wires no `--strict`
+step: an adopter that wants a gate adds one.
 
 THE GRAPH. A module is named by its path under `--root`, an external by its
 first name (`numpy`) or package (`lodash`, `@scope/pkg`). A glob matches either:
@@ -41,14 +44,18 @@ first name (`numpy`) or package (`lodash`, `@scope/pkg`). A glob matches either:
   importer, which ran before it. An import inside a `def` body is a function
   edge; a module-level edge outranks one between the same pair.
 - JS/TS is read by tokens, so a string, comment, template or regular
-  expression never imports anything. `import ... from`, `import "x"`,
-  `export ... from` and `require("x")` are edges; `import()`, `import type`,
-  `export type` and an all-`type` brace list are not. Relative specifiers try
-  the extensions, `index`, and a `.js` suffix's TypeScript twin. A bare one
-  tries the root `tsconfig.json` (else `jsconfig.json`) `paths`, an exact key
-  before wildcard keys, against `baseUrl` or the config's folder, then
-  `baseUrl`; it is otherwise external. With no `baseUrl` a bare name never
-  resolves to a root file. `.d.ts` files carry types only and are not read.
+  expression never imports anything. A `/` after a `}` that closes a block
+  starts a regular expression; after one that closes an object literal it
+  divides. A string, template or block comment still open at end of file makes
+  the file one not read, since what follows it was never scanned.
+  `import ... from`, `import "x"`, `export ... from` and `require("x")` are
+  edges; `import()`, `import type`, `export type` and an all-`type` brace list
+  are not. Relative specifiers try the extensions, `index`, and a `.js`
+  suffix's TypeScript twin. A bare one tries the root `tsconfig.json` (else
+  `jsconfig.json`) `paths`, an exact key before wildcard keys, against
+  `baseUrl` or the config's folder, then `baseUrl`; it is otherwise external.
+  With no `baseUrl` a bare name never resolves to a root file. `.d.ts` files
+  carry types only and are not read.
 
 THE FINDINGS. Cycles (Tarjan, one cycle path each); layer breaks (a lower layer
 importing a higher one); light-module leaks (a light module reaching a forbidden
@@ -82,7 +89,12 @@ DECLARATION = "docs/import-contracts.toml"
 SKIPPED_DIRS = ("__pycache__", "node_modules")
 JS_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 JS_TYPES_ONLY = re.compile(r"\.d\.[mc]?ts\Z")
-TS_TWINS = {".js": (".ts", ".tsx"), ".jsx": (".tsx",), ".mjs": (".mts",), ".cjs": (".cts",)}
+TS_TWINS = {
+    ".js": (".ts", ".tsx"),
+    ".jsx": (".tsx",),
+    ".mjs": (".mts",),
+    ".cjs": (".cts",),
+}
 JS_CONFIGS = ("tsconfig.json", "jsconfig.json")
 
 # --- the declaration --------------------------------------------------------
@@ -90,7 +102,12 @@ JS_CONFIGS = ("tsconfig.json", "jsconfig.json")
 KINDS = {
     "layers": {"name": "str", "modules": "globs"},
     "light": {"modules": "globs", "forbid": "globs"},
-    "forbidden": {"name": "str", "from": "globs", "to": "globs", "to_external": "globs"},
+    "forbidden": {
+        "name": "str",
+        "from": "globs",
+        "to": "globs",
+        "to_external": "globs",
+    },
     "independence": {"name": "str", "groups": "groups"},
 }
 REQUIRED = {
@@ -118,7 +135,9 @@ def _is_pairs(value):
 
 
 def _is_groups(value):
-    return isinstance(value, list) and len(value) >= 2 and all(_is_globs(g) for g in value)
+    return (
+        isinstance(value, list) and len(value) >= 2 and all(_is_globs(g) for g in value)
+    )
 
 
 SHAPES = {
@@ -145,9 +164,13 @@ def _check_entry(where, kind, entry):
         _check_shape("{}.{}".format(where, key), entry[key], KINDS[kind][key])
     for key in REQUIRED[kind]:
         if key not in entry:
-            raise DeclarationError("{}: required key {!r} is missing".format(where, key))
+            raise DeclarationError(
+                "{}: required key {!r} is missing".format(where, key)
+            )
     if kind == "forbidden" and "to" not in entry and "to_external" not in entry:
-        raise DeclarationError("{}: one of 'to' or 'to_external' is required".format(where))
+        raise DeclarationError(
+            "{}: one of 'to' or 'to_external' is required".format(where)
+        )
 
 
 def _check_table(label, table):
@@ -195,7 +218,7 @@ def read_declaration(path):
     if not path.is_file():
         return None
     try:
-        data = tomllib.loads(path.read_bytes().decode("utf-8"))
+        data = tomllib.loads(path.read_bytes().decode("utf-8-sig"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
         raise DeclarationError("does not parse: {}".format(err)) from err
     return validate(data)
@@ -315,7 +338,9 @@ class _PyResolver:
         while folder != "." and self._is_package(folder):
             folder = posixpath.dirname(folder) or "."
         out = [folder]
-        out += [posixpath.normpath(r) for r in self.roots if posixpath.normpath(r) != folder]
+        out += [
+            posixpath.normpath(r) for r in self.roots if posixpath.normpath(r) != folder
+        ]
         return out
 
     def _holds(self, base, name):
@@ -382,7 +407,7 @@ def _folders(known):
 def python_graph(root, roots=(), exclude=()):
     """The Python import graph under `root`, function edges included.
 
-    Implements: LLR-720, LLR-724
+    Implements: LLR-720
     """
     root = Path(root)
     files = source_files(root, (".py",), exclude)
@@ -405,11 +430,25 @@ def python_graph(root, roots=(), exclude=()):
 
 # --- JS/TS tokens --------------------------------------------------------------
 
-_IDENT = re.compile(r"[A-Za-z_$\u0080-￿][\w$\u0080-￿]*")
+_IDENT = re.compile(r"[A-Za-z_$\u0080-\uffff][\w$\u0080-\uffff]*")
 _NUMBER = re.compile(r"\d[\w.]*")
 _REGEX_AFTER_WORDS = frozenset(
     "return typeof instanceof in of new delete void throw case do else yield await".split()
 )
+_EXPRESSION_WORDS = _REGEX_AFTER_WORDS - {"else", "do"}
+_BLOCK_AFTER = frozenset(("p", c) for c in "){};>")
+
+
+class UnclosedLiteral(ValueError):
+    """A string, template or block comment still open at end of file: what
+    follows it was never read, so the file counts as not read."""
+
+
+def _unclosed(text, start, what):
+    line = text.count("\n", 0, start) + 1
+    return UnclosedLiteral(
+        "{} opened on line {} is still open at end of file".format(what, line)
+    )
 
 
 def _find_end(text, marker, start):
@@ -417,12 +456,30 @@ def _find_end(text, marker, start):
     return len(text) if at < 0 else at + len(marker)
 
 
+def _closes_block(tokens):
+    """Whether the `}` ending `tokens` closes a block, after which a `/` starts
+    a regular expression, rather than an object literal, after which it
+    divides. A `{` after `)`, `{`, `}`, `;`, `=>`, a name (`else`, `class X`)
+    or nothing opens a block; after an operator or `return` it is a literal."""
+    depth = 0
+    for k in range(len(tokens) - 1, -1, -1):
+        depth += {("p", "}"): 1, ("p", "{"): -1}.get(tokens[k], 0)
+        if depth == 0:
+            before = _tok(tokens, k - 1)
+            if before[0] == "id":
+                return before[1] not in _EXPRESSION_WORDS
+            return before[0] == "" or before in _BLOCK_AFTER
+    return True
+
+
 def _regex_allowed(tokens):
     if not tokens:
         return True
     kind, value = tokens[-1]
+    if (kind, value) == ("p", "}"):
+        return _closes_block(tokens)
     if kind == "p":
-        return value not in ")]}"
+        return value not in ")]"
     return kind == "id" and value in _REGEX_AFTER_WORDS
 
 
@@ -467,6 +524,8 @@ def _scan_string(text, i, tokens):
         else:
             chars.append(text[j])
             j += 1
+    if j >= len(text):
+        raise _unclosed(text, i, "a template" if quote == "`" else "a string")
     tokens.append(("tpl" if quote == "`" else "str", "".join(chars)))
     return j + 1
 
@@ -488,6 +547,8 @@ def _scan(text, i, tokens):
     if text.startswith("//", i):
         return _find_end(text, "\n", i)
     if text.startswith("/*", i):
+        if text.find("*/", i + 2) < 0:
+            raise _unclosed(text, i, "a block comment")
         return _find_end(text, "*/", i + 2)
     if ch in "'\"`":
         return _scan_string(text, i, tokens)
@@ -499,6 +560,8 @@ def _scan(text, i, tokens):
 def js_tokens(text):
     """`(kind, value)` tokens: 'id', 'num', 'str', 'tpl', 're' or 'p' (one
     punctuation character). Comments are dropped; a string's value is its text.
+    A string, template or block comment still open at end of file raises
+    `UnclosedLiteral`.
 
     Implements: LLR-721
     """
@@ -633,7 +696,7 @@ def read_js_config(root):
     else:
         return None, {}, None
     try:
-        data = json.loads(strip_jsonc(path.read_text(encoding="utf-8")))
+        data = json.loads(strip_jsonc(path.read_bytes().decode("utf-8-sig")))
         options = data.get("compilerOptions") or {}
         base, paths = options.get("baseUrl"), options.get("paths") or {}
         if not isinstance(paths, dict) or not isinstance(base, (str, type(None))):
@@ -665,7 +728,11 @@ class _JsResolver:
     def _mapped(self, spec):
         exact = [(key, "") for key in self.paths if key == spec]
         wild = sorted(
-            (key for key in self.paths if "*" in key and _star_match(key, spec) is not None),
+            (
+                key
+                for key in self.paths
+                if "*" in key and _star_match(key, spec) is not None
+            ),
             key=lambda key: -len(key.split("*", 1)[0]),
         )
         base = self.base_url or "."
@@ -695,7 +762,11 @@ class _JsResolver:
 
 def _star_match(key, spec):
     head, tail = key.split("*", 1)
-    fits = spec.startswith(head) and spec.endswith(tail) and len(spec) >= len(head) + len(tail)
+    fits = (
+        spec.startswith(head)
+        and spec.endswith(tail)
+        and len(spec) >= len(head) + len(tail)
+    )
     return spec[len(head) : len(spec) - len(tail)] if fits else None
 
 
@@ -713,11 +784,11 @@ def js_graph(root, exclude=()):
     resolver = _JsResolver(frozenset(files), base_url, paths)
     for rel in files:
         try:
-            text = (root / rel).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as err:
+            tokens = js_tokens((root / rel).read_bytes().decode("utf-8-sig"))
+        except (OSError, UnicodeDecodeError, UnclosedLiteral) as err:
             graph.unread.append((rel, "{}: {}".format(type(err).__name__, err)))
             continue
-        for spec in js_specifiers(js_tokens(text)):
+        for spec in js_specifiers(tokens):
             hit, external = resolver.resolve(rel, spec)
             if hit:
                 graph.add(rel, hit, "module")
@@ -738,7 +809,9 @@ class _Tarjan:
         self.index[node] = self.low[node] = len(self.index)
         self.stack.append(node)
         self.on_stack.add(node)
-        work.append((node, iter(sorted(n for n in self.graph.get(node, ()) if n in self.graph))))
+        work.append(
+            (node, iter(sorted(n for n in self.graph.get(node, ()) if n in self.graph)))
+        )
 
     def _close(self, node):
         if self.low[node] != self.index[node]:
@@ -778,7 +851,7 @@ def strongly_connected(graph):
     """Every strongly connected component of two or more nodes in `graph`
     (`{node: successors}`), as sorted tuples, sorted. Iterative Tarjan.
 
-    Implements: LLR-722, LLR-724
+    Implements: LLR-722
     """
     return _Tarjan(graph).run()
 
@@ -883,8 +956,15 @@ def forbidden_findings(edges, external, table):
     for rule in table.get("forbidden", []):
         for src in sorted(m for m in edges if matches(rule["from"], m)):
             hits = [d for d in edges[src] if matches(rule.get("to", []), d)]
-            hits += [d for d in external.get(src, ()) if matches(rule.get("to_external", []), d)]
-            out += ["FORBIDDEN ({}): {} imports {}".format(rule["name"], src, d) for d in sorted(hits)]
+            hits += [
+                d
+                for d in external.get(src, ())
+                if matches(rule.get("to_external", []), d)
+            ]
+            out += [
+                "FORBIDDEN ({}): {} imports {}".format(rule["name"], src, d)
+                for d in sorted(hits)
+            ]
     return out
 
 
@@ -893,7 +973,11 @@ def independence_findings(edges, _external, table):
     for rule in table.get("independence", []):
         for src, row in sorted(edges.items()):
             mine = _first_match(rule["groups"], src)
-            theirs = [d for d in sorted(row) if _first_match(rule["groups"], d) not in (None, mine)]
+            theirs = [
+                d
+                for d in sorted(row)
+                if _first_match(rule["groups"], d) not in (None, mine)
+            ]
             out += [
                 "INDEPENDENCE ({}): {} imports {}".format(rule["name"], src, d)
                 for d in (theirs if mine is not None else [])
@@ -901,7 +985,13 @@ def independence_findings(edges, _external, table):
     return out
 
 
-KIND_CHECKS = (cycle_findings, layer_findings, light_findings, forbidden_findings, independence_findings)
+KIND_CHECKS = (
+    cycle_findings,
+    layer_findings,
+    light_findings,
+    forbidden_findings,
+    independence_findings,
+)
 
 
 def findings(graph, table):
@@ -941,7 +1031,8 @@ def _parser():
     parser.add_argument("--root", default=".", help="the tree to read (default: .)")
     parser.add_argument(
         "--contracts",
-        help="the declaration, relative to --root (default: {})".format(DECLARATION),
+        help="the declaration, relative to --root; a named file must exist "
+        "(default: docs/import-contracts.toml, cycles only when absent)",
     )
     parser.add_argument(
         "--strict", action="store_true", help="exit 1 on any finding or file not read"
@@ -958,9 +1049,16 @@ def main(argv=None):
     args = _parser().parse_args(argv)
     root = Path(args.root)
     if not root.is_dir():
-        print("check_imports: refused: --root {} is not a folder".format(root), file=sys.stderr)
+        print(
+            "check_imports: refused: --root {} is not a folder".format(root),
+            file=sys.stderr,
+        )
         return 2
     path = root / (args.contracts or DECLARATION)
+    if args.contracts is not None and not path.is_file():
+        msg = "check_imports: refused: --contracts {}: no such file under {}"
+        print(msg.format(args.contracts, root), file=sys.stderr)
+        return 2
     try:
         declaration = read_declaration(path)
     except DeclarationError as err:
@@ -973,7 +1071,11 @@ def main(argv=None):
         print(line)
     for rel, why in unread:
         print("NOTICE: not read: {}: {}".format(rel, why))
-    print("check_imports: {} finding(s), {} file(s) not read".format(len(found), len(unread)))
+    print(
+        "check_imports: {} finding(s), {} file(s) not read".format(
+            len(found), len(unread)
+        )
+    )
     return 1 if args.strict and (found or unread) else 0
 
 

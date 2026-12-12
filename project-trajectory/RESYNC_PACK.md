@@ -14539,7 +14539,8 @@ import cycles. Where `docs/import-contracts.toml` exists, it also checks the
 contracts that file declares: `layers`, `light` modules, `forbidden` imports
 and `independence` between groups, each silenced pair by pair by an `ignore`
 list. The declaration's closed schema is in the script's docstring. No file
-means cycles only. A file that does not parse, or names an unknown table, kind
+at the default path means cycles only; a `--contracts` path naming no file
+is refused with exit 2. A file that does not parse, or names an unknown table, kind
 or key, or holds a wrong type, is refused with exit 2. A report exits 0;
 `--strict` exits 1 on any finding, or on any source file it could not read.
 No scaffolded step runs it, and no file is scaffolded for it: nothing changes

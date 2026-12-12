@@ -113,6 +113,50 @@ LLR-721, LLR-722, LLR-723, LLR-724, TC-856, TC-857, TC-858, TC-859, TC-860,
 TC-861. No `Accepted` row was amended (IF-144, whose count moved, is
 `Drafted`).
 
+**Review round 1 (Opus, cloud)** — an independent Claude Opus review; the
+coordinator adopted every finding. Each fix went in test-first, and each test
+was proved by a one-line breakage (quoted).
+
+- **MAJOR — a UTF-8 byte-order mark.** A JS/TS file opening with a BOM lost
+  its first import, and a BOM in `tsconfig.json` broke `json.loads`. Fix:
+  sources, path-alias configs and the declaration decode as `utf-8-sig`;
+  Python already parses from bytes, which drops a BOM, now pinned by a test.
+  Tests: `test_a_byte_order_mark_hides_no_import_and_breaks_no_tsconfig`
+  (source decoded `utf-8` -> `assert {'app/x.ts': 'module'} == ...`; config
+  decoded `utf-8` -> `assert {'b.ts': 'module'} == ...`),
+  `test_a_declaration_with_a_byte_order_mark_is_read` (`assert 2 == 0`),
+  `test_a_python_file_opening_with_a_byte_order_mark_keeps_its_first_import`
+  (parsing the decoded text -> `assert {} == {'b.py': 'module'}`).
+- **MINOR — a named `--contracts` file that is missing.** It fell back to
+  cycles only, so a mistyped gate path disarmed the gate. Fix: a `--contracts`
+  path naming no file exits 2 naming it; the absent default path still means
+  cycles only. Test: `test_contracts_naming_a_missing_file_is_refused_with_exit_2`
+  (both cases; check removed -> `assert 0 == 2`, `2 failed`).
+- **MINOR — `/` after `}`.** It was always read as division, so a regular
+  expression holding a quote or backtick after a block opened a string or
+  template to end of file, silently dropping later imports. Fix: a `}` that
+  closes a block (its `{` follows `)`, `{`, `}`, `;`, `=>`, a name other than
+  an operator keyword, or nothing) lets a regular expression start; one that
+  closes an object literal divides. And a string, template or block comment
+  still open at end of file now makes the file a file not read, naming what is
+  open and its line, so `--strict` catches any case the heuristic misses.
+  Tests: `test_a_regex_after_a_block_is_a_regex_and_a_slash_after_an_object_divides`
+  (`}` always divides -> `assert {} == ...`; `}` never divides ->
+  `assert {'c.js': 'module'} == ...`); three new cases of
+  `test_a_file_not_read_is_a_notice_and_fails_strict` (open template and
+  string not raised -> `2 failed`; open block comment -> `1 failed`).
+- **NIT — empty Help cell.** The `--contracts` help was built with
+  `.format()`, which the CLI-reference generator reads as empty. Fix: a
+  literal help string; `docs/cli-reference.md` regenerated.
+- **NIT — a literal U+FFFF in the source bytes** of the identifier pattern.
+  Fix: written as the escape `￿`.
+- **NIT — `Implements: LLR-724`** on `python_graph` and `strongly_connected`
+  (LLR-724 is the ratchet's row, implemented by its test). Fix: dropped.
+- Also: `check_imports.py` and its test brought to `ruff format` (the
+  `[product] format` check; ruff is installed here now). Rows amended, all
+  `Drafted`: LLR-719, LLR-720, LLR-721, TC-856, TC-857, TC-858, TC-859. The
+  RESYNC entry and the kit README name the missing-path refusal.
+
 Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a cross-family review is still owed before this merges to refactor_again.
 
 ## Context
