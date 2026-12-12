@@ -1770,8 +1770,17 @@ def compose(root, row, verdict_path, prompt_templates=None, sitting=None):
     naming each such line's row and where it sits, so a binding records
     exactly the composer's lines.
 
-    Implements: SR-146, SR-161, SR-178, LLR-167, LLR-360, LLR-359
+    ONLY A COMBINED SITTING HANDS OVER A FIRST-ACCEPTANCE SCOPE. A row composed
+    on its own (`sitting` is None) has no first-acceptance section beside it,
+    so a hand-over key it carries is dropped before the brief is assembled:
+    otherwise its amendment section would name a chain as shown in a section
+    that does not exist (WI-1149).
+
+    Implements: SR-146, SR-161, SR-178, LLR-167, LLR-360, LLR-359, LLR-641
     """
+    if sitting is None:
+        beside = amendment_brief.FIRST_ACCEPTANCE_BESIDE
+        row = {k: v for k, v in row.items() if k != beside}
     brief = declared_brief(row)
     if not brief:
         return None, "the row declares no `brief`"

@@ -291,6 +291,23 @@ def test_a_chain_the_first_acceptance_section_shows_is_named_not_repeated(tmp_pa
     assert "- SR SR-002" + IN_CHAIN in lines, other
 
 
+def test_only_a_combined_sitting_hands_over_a_first_acceptance_scope(tmp_path):
+    """A row composed on its own has no first-acceptance section beside it: a
+    hand-over key it carries is dropped, so its context names no chain as shown
+    in such a section and shows the chain itself.
+
+    Implements: TC-761
+    """
+    root = _project(tmp_path, moved=["LLR-003", "SN-001"])
+    row = _row(["LLR-003", "SN-001"])
+    row[amendment_brief.FIRST_ACCEPTANCE_BESIDE] = "TC-006"
+    text, why = ab.compose(root, row, root / "docs/reviews/v.md")
+    assert why is None, why
+    lines = _section_context(text).splitlines()
+    assert "- chain of SR-002 — Requirement 2" in lines, lines
+    assert not [ln for ln in lines if BESIDE in ln], lines
+
+
 def _chain_length(root, scope, sid):
     return len("\n".join(_chain(_context(root, scope), sid)))
 
