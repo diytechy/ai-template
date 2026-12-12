@@ -137,8 +137,10 @@ is owed", governs.
   scaffolder writes the template's `"full"`). A failed write is a value
   outside the declared set.
 - **Consumers, by path:** the one reader `kitlib/config.py` (`spine_depth`),
-  and through it `spine_rules.load_spine` (the stage derivation,
-  `derive_stage.py`, `kitlib/stage.py`'s fingerprint), `trace.py` with
+  and through it `spine_rules.llr_tier_in_force` (read by the stage
+  derivation, `derive_stage.py`, beside the loader rather than in it, so
+  `load_spine` still reads declared inputs only) and `kitlib/stage.py`'s
+  fingerprint, `trace.py` with
   `coherence.py` (the orphan rules), `gen_arch_map.py` (back-link coverage),
   `agent_policy.py` (`config_conflicts`), and, from slice (b), the
   component and interface readers (`arch_*.py`, `contract_home.py`,
@@ -239,14 +241,16 @@ Per PROCESS.md §5's design replacement. New rows and amendments are
   declared depth); LLR-001 (the join and orphan set under the depth);
   LLR-185 (the fingerprint folds a non-default depth); LLR-393 (the rung
   table's companions: five, adding whether the design tier is in force);
-  LLR-405 (back-link index read for SR rows with the tier off); the TCs of
+  the TCs of
   those LLRs whose method or expectation names the changed behaviour
   (TC-455 at least). From slice (b): LLR-067, LLR-374, LLR-373, LLR-396,
   LLR-397, LLR-403, LLR-199, LLR-172, LLR-394, LLR-482; from (c): LLR-398,
   LLR-408, LLR-013; each re-cut when its slice is planned, and LLR-005,
   LLR-367, LLR-147, LLR-246, LLR-291 confirmed unchanged or re-cut there.
 - **New:** one SR for the setting (under SN-012), with its LLRs and TCs, and
-  IF-338 (P12).
+  IF-338 (P12). Slice (a) minted SR-255, LLR-642 to LLR-645 (LLR-645 is
+  back-link coverage over SR rows with the tier off, a new row in place of
+  amending LLR-405, which stays as it reads) and TC-762 to TC-766.
 - **Standing, with the reason:** SR-157 (its acceptance already makes
   "declared opt-outs" vacuous; a depth-conditioned rule is a declared
   rule); SR-159 ("vacuous where the optional inventories are absent" covers
@@ -292,5 +296,37 @@ Per PROCESS.md §5's design replacement. New rows and amendments are
 
 ## Progress
 
-Written by the cloud builder session on `maint/wi-1016` (side branch, not
-merged, not closed). Updated at the end of the session.
+Written by the cloud builder session on `maint/wi-1016` (side branch, cut
+from `refactor_again` at `a8c6e378c`; not merged, not closed: the item stays
+in `queued/`). As of the slice (a) commit:
+
+- **Built: slice (a)**, test-first (`tests/test_spine_depth.py`, red before
+  the code): `[spine] depth` declared `"full"` in the template and this
+  repository; its one reader `kitlib.config.spine_depth` with the Trust
+  ruling; the key typed and closed in `agent_policy`; the stage without the
+  DevStg-LLReqs rung under `"requirements"` (`spine_rules.spine_stage`'s
+  `llr_tier`, supplied by the derivation through
+  `spine_rules.llr_tier_in_force`, not by the loader, so the loader still
+  reads declared inputs only); the fingerprint fold (P11); a historical
+  reading at its own revision's depth; the orphan rule and the
+  design-rows-present refusal (`coherence`, `trace.py`); back-link coverage
+  over SR rows (P10); P3 stated beside the ladder; the review set pinned
+  unchanged; IF-338; the RESYNC entry (written now, since `check_resync`
+  owes one for every shipped change; (d) extends it).
+- **Left: slices (b), (c) and (d)** as the plan states them
+  (`docs/plans/WI-1016/plan.md`). Under `"requirements"` today the
+  component registry, the DevStg-Arch rung, the `call` rows and their
+  hand-over are still read as under `"full"`.
+- **Rows left `Drafted`** (none flipped; `intake.py snapshot` not run):
+  new SR-255, LLR-642 to LLR-645, TC-762 to TC-766, IF-338; text-only
+  amendments of `Accepted` SR-186, SR-049, LLR-001, LLR-185, LLR-393 and
+  TC-455, owed to the operator's acceptance (P7, P8). `## Rows` lists the
+  re-cuts slices (b) and (c) owe.
+- **Size baselines bumped, review owed:** `trace.py` +6 SLOC and
+  `gen_arch_map.py` +7, composition only (the rules sit in `coherence.py`
+  and `kitlib.spine.backlink_sr_ids`); each entry in
+  `tests/test_module_size_ratchet.py` states its reason and that its review
+  has not run.
+- **Owed:** the operator's rulings P1 to P13; a cross-family scope critique
+  (the 2026-12-12 critique ran on Claude Opus only) and a cross-family code
+  review of the branch (the coordinator's, not yet run).

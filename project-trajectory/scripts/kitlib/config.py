@@ -36,7 +36,7 @@ Making them adapters over one rule is what the pins were standing in for: the
 copies can no longer disagree, so drift is UNREPRESENTABLE rather than detected.
 
 Component: CMP-006
-Consumes: IF-037
+Consumes: IF-037, IF-338
 """
 
 import configparser
@@ -62,6 +62,10 @@ __all__ = [
     "read_stack_ini",
     "read_toml_text",
     "commit_check_failure_cap",
+    "spine_depth",
+    "SPINE_DEPTHS",
+    "SPINE_DEPTH_FULL",
+    "SPINE_DEPTH_REQUIREMENTS",
     "reviewer_dials",
     "utf8_console",
     "split_cmd",
@@ -455,6 +459,63 @@ def commit_check_failure_cap(root):
             FAILURE_CAP_KEY,
             value,
             FAILURE_CAP_DEFAULT,
+        )
+    )
+
+
+# `[spine] depth`'s closed set (WI-1016): the full spine, the default, and the
+# requirement tiers without the implementation layer. A later value is an
+# addition to this tuple, never a migration.
+SPINE_DEPTH_FULL = "full"
+SPINE_DEPTH_REQUIREMENTS = "requirements"
+SPINE_DEPTHS = (SPINE_DEPTH_FULL, SPINE_DEPTH_REQUIREMENTS)
+
+
+def spine_depth(root):
+    """`(depth, refusal)` for `<root>/docs/process.toml`'s `[spine] depth`, THE
+    ONE READER of the key: the stage derivation, the stage fingerprint, the
+    orphan rules and back-link coverage all call it, so no two of them can
+    read the depth differently.
+
+    An absent file, `[spine]` table or key reads `("full", None)`. A declared
+    word of `SPINE_DEPTHS`, trimmed and lowercased as `agent_policy.mode_word`
+    compares it, reads itself. Anything else reads `"full"` with a refusal
+    naming the file, its line where one names the key, and the legal values:
+    a file that cannot be read or parsed, a `spine` that is not a table, a
+    value that is not a string, an unknown word. A malformed setting can
+    therefore never turn a gate off; `trace.py --strict` and
+    `agent_policy.config_conflicts` refuse it by name.
+
+    Implements: SR-255, LLR-642
+    """
+    legal = "; legal values are {}".format(", ".join(SPINE_DEPTHS))
+    path = Path(root) / "docs" / "process.toml"
+    if not path.is_file():
+        return SPINE_DEPTH_FULL, None
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        data = tomllib.loads(text)
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        return SPINE_DEPTH_FULL, (
+            "docs/process.toml cannot be read for [spine] depth ({}); it reads "
+            "full{}".format(exc, legal)
+        )
+    table = data.get("spine", {})
+    if not isinstance(table, dict):
+        where = _process_toml_at(text, None, "spine")
+        return SPINE_DEPTH_FULL, (
+            "{}: `spine` is a {}, not a table; [spine] depth reads full{}".format(
+                where, type(table).__name__, legal
+            )
+        )
+    value = table.get("depth", SPINE_DEPTH_FULL)
+    word = value.strip().lower() if isinstance(value, str) else None
+    if word in SPINE_DEPTHS:
+        return word, None
+    where = _process_toml_at(text, "spine", "depth")
+    return SPINE_DEPTH_FULL, (
+        "{}: [spine] depth = {!r} is refused and reads full{}".format(
+            where, value, legal
         )
     )
 

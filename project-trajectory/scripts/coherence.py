@@ -147,8 +147,9 @@ def _repo_id(r):
     return r.get("REPO-ID") or r.get("MOD-ID")
 
 
-def _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids):
-    """The SR tier's rules, as ``[(at_fault_id, finding), ...]``."""
+def _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids, llr_tier=True):
+    """The SR tier's rules, as ``[(at_fault_id, finding), ...]``; the
+    no-design-row rule only while `llr_tier` holds."""
     out = []
     for r in srs:
         sid = r["SR-ID"]
@@ -158,7 +159,7 @@ def _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids):
         # rule still apply.
         draft = is_drafted(r)
         analytic = llr_exempt(r)
-        if not draft and not analytic and sid not in llr_sr_refs:
+        if llr_tier and not draft and not analytic and sid not in llr_sr_refs:
             out.append(
                 (
                     sid,
@@ -302,6 +303,7 @@ def spine_orphan_findings(
     sn_draft,
     da_ids=frozenset(),
     realized=None,
+    llr_tier=True,
 ):
     """The child-completeness and parent-resolution rules over the four spine
     tiers: an SR with no LLR / no TC / no SN, an LLR with no SR parent / no TC
@@ -324,18 +326,46 @@ def spine_orphan_findings(
     unknown. The child-completeness rules read `Verifies` alone: evidence about
     an assumption is not a test of the requirement relying on it.
 
-    Implements: SR-157, LLR-201
+    `llr_tier` is whether the design tier is in force (`[spine] depth`,
+    WI-1016). `False` drops the one rule that asks an SR for a design row, so
+    a test case verifying the SR directly decomposes it; every other rule
+    stands. (A design row left in place under that depth is refused by
+    `design_rows_off_findings`, not judged here.)
+
+    Implements: SR-157, LLR-201, SR-255, LLR-644
     """
     llr_sr_refs = {x for r in llrs for x in refs(r.get("SR-Refs"))}
     tc_refs = {x for r in tcs for x in refs(r.get("Verifies"))}
     pairs = (
-        _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids)
+        _sr_orphan_findings(srs, llr_sr_refs, tc_refs, sn_ids, llr_tier)
         + _llr_orphan_findings(llrs, sr_ids, tc_refs, llr_tree(llrs))
         + _realization_findings(llrs, {r["IF-ID"] for r in ifs}, realized)
         + tc_citation_findings(tcs, sr_ids | llr_ids, ifs, da_ids)
         + _sn_orphan_findings(sn_ids, sn_cited_ids(srs), sn_draft)
     )
     return [f for _, f in pairs], {rid for rid, _ in pairs}
+
+
+def design_rows_off_findings(
+    llrs, depth, refusal, registry="docs/requirements/low-level-requirements.toml"
+):
+    """The integrity findings of the declared spine depth (WI-1016): the
+    depth reader's refusal, when it gave one, and, under `"requirements"`,
+    one line per live design row naming the registry and the row. Such a row
+    is refused, never read, deleted or silently ignored: it is retired, or
+    the depth goes back to `"full"`. Pure.
+
+    Implements: SR-255, LLR-644
+    """
+    out = [refusal] if refusal else []
+    if depth != "requirements":
+        return out
+    return out + [
+        "{} {} is a design row, but docs/process.toml [spine] depth = "
+        '"requirements" switches the design tier off; retire the row or set '
+        'the depth back to "full"'.format(registry, r["LLR-ID"])
+        for r in llrs
+    ]
 
 
 def budget_backlink_findings(pbs, budget_targets):

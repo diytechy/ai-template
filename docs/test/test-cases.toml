@@ -4442,9 +4442,9 @@ phase = 6
 [test.TC-455]
 verifies = ["SR-168", "LLR-393"]
 level = "Unit"
-method = "Derive the stage over inputs in which every tier is adopted, read and settled and the evidence passes. Then, for each tier the rung table names, put that one tier in work and derive the stage again: its first row Drafted; for the stakeholder, assumption and surrogate tiers, which are read from their first acceptance, a Drafted row beside the accepted one; for the need tier, the need Drafted; for the evidence record, the evidence not passing. Read the table's rungs, in order, against the stage ladder, and each rung's tiers by name; check that no tier name or input is named twice, that the inputs the table ties its tiers to, with the four that travel with a tier's rows, are the inputs the derivation takes, and that each tier the table names is one the test puts in work."
+method = "Derive the stage over inputs in which every tier is adopted, read and settled and the evidence passes. Then, for each tier the rung table names, put that one tier in work and derive the stage again: its first row Drafted; for the stakeholder, assumption and surrogate tiers, which are read from their first acceptance, a Drafted row beside the accepted one; for the need tier, the need Drafted; for the evidence record, the evidence not passing. Read the table's rungs, in order, against the stage ladder, and each rung's tiers by name; check that no tier name or input is named twice, that the inputs the table ties its tiers to, with the five that travel with a tier's rows, are the inputs the derivation takes, and that each tier the table names is one the test puts in work."
 tier = "Full"
-expected = "The settled inputs derive DevStg-Release, and the table names no tier at that rung. Each tier put in work derives the rung the table names it at, and the table names them as SN and STK at DevStg-Needs; B, DA and SUR at DevStg-Boundary; SR at DevStg-Reqs; CMP at DevStg-Arch; LLR at DevStg-LLReqs; TC at DevStg-Tests; and the evidence record at DevStg-Impl. The table's rungs are the ladder's eight, in ladder order; no tier name or input appears twice; the inputs it names, with the four companions, are exactly the derivation's inputs, each companion's tier among them; and every tier it names is one the test puts in work."
+expected = "The settled inputs derive DevStg-Release, and the table names no tier at that rung. Each tier put in work derives the rung the table names it at, and the table names them as SN and STK at DevStg-Needs; B, DA and SUR at DevStg-Boundary; SR at DevStg-Reqs; CMP at DevStg-Arch; LLR at DevStg-LLReqs; TC at DevStg-Tests; and the evidence record at DevStg-Impl. The table's rungs are the ladder's eight, in ladder order; no tier name or input appears twice; the inputs it names, with the five companions, are exactly the derivation's inputs, each companion's tier among them; and every tier it names is one the test puts in work."
 automated = "Yes"
 evidence = "tests/test_spine_rules.py::test_rung_tiers_covers_the_ladder_and_every_input_spine_stage_reads; tests/test_spine_rules.py::test_each_tier_in_work_holds_the_rung_rung_tiers_names; tests/test_spine_rules.py::test_the_loader_returns_every_tier_but_the_evidence_record_without_examples; tests/test_spine_rules.py::test_drafted_puts_a_tier_in_work_and_accepted_or_founded_settles_it_in_any_case"
 status = "Accepted"
@@ -5450,3 +5450,58 @@ automated = "Yes"
 status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"
+
+[test.TC-762]
+verifies = ["SR-255", "LLR-642"]
+level = "Unit"
+method = "Read the depth over no settings file, an empty one, a spine table with no key, each of the two words (one padded and capitalized), an unknown word, a boolean, an integer, a spine entry that is not a table and an unparseable file; run the configuration check over the requirements word, an unknown word and a boolean; read the shipped template and this repository's settings."
+tier = "Full"
+expected = "The absent states and the full word read full with no refusal; the requirements word reads requirements in either spelling; every other state reads full with a refusal naming the settings file and both legal values, and the line of a declared key. The configuration check passes the requirements word and refuses the other two by the key's name. The template and this repository declare full, and the closed set is the two words."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_depth_reads_full_unless_declared_and_refuses_each_bad_value; tests/test_spine_depth.py::test_the_guarded_entry_points_refuse_a_depth_outside_the_set; tests/test_spine_depth.py::test_the_template_and_this_repository_declare_the_full_spine"
+
+[test.TC-763]
+verifies = ["SR-255", "LLR-643"]
+level = "Unit"
+method = "Derive the stage over an accepted need, an accepted system requirement verified by an accepted test case and no design row, with the tier in force by default, in force, and off; then with the requirement drafted, with no test case, and with a drafted design row left in place. Over the same rows as registries, derive the stage and take the fingerprint with no settings file, the full word, the requirements word and an unknown word."
+tier = "Full"
+expected = "The tier in force derives DevStg-LLReqs and off derives DevStg-Impl; off, the drafted requirement derives DevStg-Reqs, the missing test case DevStg-Tests, and the left design row DevStg-Impl. The loader returns no depth. No file and the full word derive DevStg-LLReqs with one fingerprint; the requirements word derives DevStg-Impl with another; the unknown word reads the tier in force with the first fingerprint."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_derivation_reads_the_depth_and_the_fingerprint_moves_only_off_full; tests/test_spine_depth.py::test_the_tier_off_skips_the_llreqs_rung_and_the_default_keeps_it"
+
+[test.TC-764]
+verifies = ["SR-255", "LLR-644"]
+level = "Integration"
+method = "Judge the orphan rules over an accepted system requirement verified directly with the tier by default, in force and off, and with no test case and the tier off. Then run the strict trace over the same rows as registries with no settings file, the full word, the requirements word, the requirements word beside a design row, and an unknown word."
+tier = "Full"
+expected = "By default and in force the requirement has no design row; off there is no finding, and with no test case the one finding is the missing test case. The strict trace exits 1 naming the missing design row with no file and with the full word, the same output both times; exits 0 under the requirements word; exits 1 naming the design row and the depth beside it; and exits 1 under the unknown word naming the settings file's line and, the value reading full, the missing design row too."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_the_tier_off_drops_only_the_no_design_row_finding; tests/test_spine_depth.py::test_trace_judges_the_spine_at_its_declared_depth"
+
+[test.TC-765]
+verifies = ["SR-255", "LLR-645"]
+level = "Unit"
+method = "Over a tested accepted requirement, an inspected accepted one and a drafted one, with a source file declaring the first, report back-link coverage with no settings, with the requirements word, and with the requirements word, a minimum of 50 and no declaration."
+tier = "Full"
+expected = "With no settings the report is vacuous over no design rows; with the requirements word it counts one of one requirement rows covered and passes; with the minimum and no declaration it counts none of one, fails and names the first requirement."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_backlink_coverage_measures_sr_rows_with_the_tier_off"
+
+[test.TC-766]
+verifies = ["SR-255", "LLR-643", "SR-241", "LLR-367"]
+level = "Unit"
+method = "For each rung the depth leaves present, compare whether the operator dial naming the removed rung holds it with whether a dial naming the rung below holds it, and whether a step from the removed rung runs there with whether a step from the rung above does. Then derive the review scope of one requirement with no design rows, once with a tagged test case verifying it directly and once with none."
+tier = "Full"
+expected = "The removed rung sits between the two it is compared with; at every present rung the dial reads as the rung below and the step as the rung above. The first scope names the tagged test file, lists nothing and has no gap; the second has the one gap that no test case verifies the requirement."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_spine_depth.py; tests/test_spine_depth.py::test_a_removed_rung_compares_by_its_place_in_the_unchanged_ladder; tests/test_spine_depth.py::test_the_review_set_reaches_an_sr_verified_directly_with_no_design_rows"

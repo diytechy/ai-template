@@ -162,6 +162,11 @@ PROCESS_ONLY_KEYS = {
     # but only on the routes that read the trunk; typed here, a bare
     # `trunk = 1` is refused at every guarded entry point, like every dial.
     ("policies", "trunk"): "str",
+    # The spine's depth (WI-1016): whether the implementation layer is kept.
+    # Its one reader (`kitlib.config.spine_depth`) reads anything outside its
+    # closed set as the full spine; typed and closed here, a bad value is
+    # refused by name at every guarded entry point.
+    ("spine", "depth"): "str",
 }
 
 # Dials whose value must also fall in a RANGE. Out of range is refused rather
@@ -180,7 +185,7 @@ PROCESS_KEY_RANGES = {
 # here, loudly, and fallen back on conservatively at the reader
 # (`acceptance_through`). Populated lazily below, where the rung vocabulary
 # is in scope.
-PROCESS_KEY_VOCAB = {}
+PROCESS_KEY_VOCAB = {("spine", "depth"): set(_kitconfig.SPINE_DEPTHS)}
 
 
 def _process_toml_path(docs):

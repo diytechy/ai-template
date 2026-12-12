@@ -52,8 +52,10 @@ code.
    and IF-038, and `kitlib/config.py` consumes it.
 4. **The stage** (P3, P11). `spine_rules.spine_stage` takes one more input,
    `llr_tier` (default `True`), travelling with the design rows like the
-   frame flags: `False` skips the DevStg-LLReqs arm. `load_spine` returns
-   it from the reader (`depth != "requirements"`). `derive_stage._stage_map`
+   frame flags: `False` skips the DevStg-LLReqs arm. The derivation supplies
+   it through `spine_rules.llr_tier_in_force` (`depth != "requirements"`),
+   beside `load_spine` rather than in it, since the loader reads declared
+   stage inputs only and `process.toml` is not one. `derive_stage._stage_map`
    passes it in the frame to the global and per-phase calls, and
    `derive_stage._spine_at` materializes `docs/process.toml` at the
    revision too, so a historical reading uses the depth of its own tree.
@@ -83,13 +85,13 @@ code.
    - SR-255 (under SN-012): a repository declares the spine's depth, the
      full spine by default, and with the implementation layer off the
      requirement tiers alone are traced, staged and gated.
-   - LLR-641: the one reader and its Trust ruling (constrains IF-338).
-   - LLR-642: the stage under the depth: the rung skipped, the fingerprint
+   - LLR-642: the one reader and its Trust ruling (constrains IF-338).
+   - LLR-643: the stage under the depth: the rung skipped, the fingerprint
      fold, P3.
-   - LLR-643: the orphan rules under the depth, and design rows refused
+   - LLR-644: the orphan rules under the depth, and design rows refused
      under `"requirements"`.
-   - LLR-644: back-link coverage over SR rows under `"requirements"`.
-   - TC-761 to TC-765, one per LLR above and one for P3 with the review set,
+   - LLR-645: back-link coverage over SR rows under `"requirements"`.
+   - TC-762 to TC-766, one per LLR above and one for P3 with the review set,
      each tagged from `tests/test_spine_depth.py` so the evidence column is
      generated.
    - Text amendments of `Accepted` rows: SR-186 (the required tiers are

@@ -279,6 +279,7 @@ try:
         coverage_line,
         delegation_findings,
         knowledge_pack_advisories,
+        design_rows_off_findings,
         spine_orphan_findings,
         status_criterion_findings,
     )
@@ -339,6 +340,7 @@ except ImportError:  # pragma: no cover - in-process fallback
         coverage_line,
         delegation_findings,
         knowledge_pack_advisories,
+        design_rows_off_findings,
         spine_orphan_findings,
         status_criterion_findings,
     )
@@ -5289,6 +5291,9 @@ class Registries:
     # The interfaces whose contract is realized (WI-1025), read at load: the
     # scan surface is an input. None when not judged (no surface, the opt-out).
     realized: object = None
+    # The declared spine depth and its reader's refusal (`[spine] depth`,
+    # WI-1016), read at load: a setting is an input, not a finding.
+    depth: tuple = ("full", None)
 
 
 @dataclass(frozen=True)
@@ -5580,6 +5585,7 @@ def load_registries(docs):
         if_parties=load_if_parties(docs),
         interfaces_check=check_trajectory.read_interfaces_check_enabled(docs.parent),
         realized=arch_interfaces.realized_interfaces(docs.parent),
+        depth=_kitconfig.spine_depth(docs.parent),
     )
 
 
@@ -5687,6 +5693,10 @@ def integrity_sweep(reg, raw):
     # The SN tier's duplicate protection (prose registry — see
     # sn_integrity_findings): integrity-class like a duplicated CSV id.
     integrity += reg.sn_integrity
+    # The declared spine depth (WI-1016): a value its reader refuses, and a
+    # design row left in place while the depth switches the tier off. Both
+    # integrity-class, so they gate at every stage, like a malformed row.
+    integrity += design_rows_off_findings(reg.llrs, *reg.depth)
     # SR/LLR citation coherence: a TC that cites an SR and an LLR
     # together must not pair an LLR with an SR it does not decompose. Integrity-
     # class (wrong at any stage), so it joins the --strict-integrity floor.
@@ -5807,6 +5817,7 @@ def _orphan_pass(reg, sr_ids, llr_ids):
         reg.sn_draft,
         {r["DA-ID"] for r in reg.das},
         realized=reg.realized,
+        llr_tier=reg.depth[0] != _kitconfig.SPINE_DEPTH_REQUIREMENTS,
     )
 
 

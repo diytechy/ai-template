@@ -685,13 +685,15 @@ def test_requirement_first_lifecycle_end_to_end(scaffold):
 # function reads, so a new input fails here until the table says where it holds.
 
 # The keywords that travel with a tier's rows rather than being a tier: the need
-# tier's draft set, the requirement set the need-coverage arm reads, and the two
-# frame applies-when flags.
+# tier's draft set, the requirement set the need-coverage arm reads, the two
+# frame applies-when flags, and whether the design tier is in force.
 _COMPANIONS = {
     "sn_draft": "sn_ids",
     "cited_srs": "srs",
     "have_bifs": "bifs",
     "have_cmps": "cmps",
+    # Whether the design tier is in force (`[spine] depth`, WI-1016).
+    "llr_tier": "llrs",
 }
 
 
@@ -717,6 +719,7 @@ def _settled():
         "cmps": [{"CMP-ID": "CMP-001", "Status": "Accepted"}],
         "have_bifs": True,
         "have_cmps": True,
+        "llr_tier": True,
         "das": [{"DA-ID": "DA-001", "Status": "Accepted"}],
         "surs": [{"SUR-ID": "SUR-001", "Status": "Accepted"}],
         "stks": [{"STK-ID": "STK-001", "Status": "Accepted"}],

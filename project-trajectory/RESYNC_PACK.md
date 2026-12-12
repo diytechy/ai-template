@@ -14529,6 +14529,41 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### A repository can declare its spine's depth; the default, the full spine, changes nothing [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** `docs/process.toml` takes a new table, `[spine]`, with one
+key, `depth`: `"full"` (the shipped value, and what an absent table or key
+reads) keeps every tier as before; `"requirements"` switches the design tier
+(the LLR registry) off. Under `"requirements"`: no design row is required,
+a test case verifying its system requirement decomposes it, the derived
+stage never sits at DevStg-LLReqs, back-link coverage counts the system
+requirements a design row was owed for, and a design row left in the
+registry is an integrity finding naming it (`trace.py --strict` exits 1)
+until it is retired or the depth goes back to `"full"`. Any other value
+reads as `"full"` and is refused by name, by `trace.py --strict` and by the
+loop's configuration check. The stage fingerprint folds the depth only when
+it is not `"full"`, so a full-spine repository's cached `docs/stage` does not
+move. Components, the code-level interfaces, the scaffold and the documents
+under `"requirements"` are later slices of the same work item; until they
+land, `"requirements"` turns off the design tier alone.
+
+**Forced migrations: none.**
+
+**What to do.** Overwrite the scripts. Optionally add the `[spine]` table
+from the template to your `docs/process.toml`, with `depth = "full"`; a file
+without it reads the same.
+
+**Kit-owned files — overwrite:** `scripts/trace.py`, `scripts/coherence.py`,
+`scripts/derive_stage.py`, `scripts/spine_rules.py`, `scripts/gen_arch_map.py`,
+`scripts/agent_policy.py`, `scripts/kitlib/config.py`,
+`scripts/kitlib/ladder.py`, `scripts/kitlib/spine.py`,
+`scripts/kitlib/stage.py`.
+
+**Project-owned files — edit:** `docs/process.toml` (optional: the `[spine]`
+table).
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

@@ -49,7 +49,7 @@
 #
 # Component: CMP-008
 #
-# Contracts: IF-037, IF-038 — the interface seams this file declares (process.md
+# Contracts: IF-037, IF-038, IF-338 — the interface seams this file declares (process.md
 # §8; rows of record in docs/requirements/interfaces.toml).
 #
 # Contract IF-037: the process settings, TOML: [authority] the
@@ -61,6 +61,8 @@
 #     commit-check failure cap
 #
 # Contract IF-038: [checks] subagent_gate: off · ask · deny
+#
+# Contract IF-338: [spine] depth: full · requirements
 #
 # What each dial reads as is LLR-031's and LLR-155's (with LLR-040's migration
 # window); the gate dial's values are LLR-040's.
@@ -334,3 +336,8 @@ landing = "landing"
 # The commit-check failure cap (WI-958). The shipped template's [build]
 # header carries the full reasoning. This repo keeps the shipped value.
 stop_lane_after_consecutive_commit_check_failures = 3
+
+[spine]
+# The spine's depth (WI-1016). The shipped template's [spine] header carries
+# the full reasoning. This repo keeps the full spine, the shipped value.
+depth = "full"

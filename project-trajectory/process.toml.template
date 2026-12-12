@@ -513,3 +513,22 @@ landing = "landing"
 # build still commits and the stall guard never trips. The key's earlier name,
 # `red_rounds_max`, is refused where it is still declared, never read.
 stop_lane_after_consecutive_commit_check_failures = 3
+
+[spine]
+# THE SPINE'S DEPTH: which requirement tiers this repository keeps.
+#
+#   "full"          every tier: needs, system requirements, the design rows
+#                   (LLRs) and the test cases. The shipped value.
+#   "requirements"  the requirement tiers without the implementation layer:
+#                   no design-row registry is required, a test case verifies
+#                   its system requirement directly, the stage derives
+#                   without the DevStg-LLReqs rung, and back-link coverage
+#                   counts system-requirement tags.
+#
+# Under "requirements", a design row left in the registry is refused by name
+# until it is retired: nothing is deleted or silently ignored. Switching back
+# to "full" applies the full spine's rules at once. Any other value reads as
+# "full", so a typo can never turn a gate off, and is refused by name
+# (`trace.py --strict`). The rungs the setting removes keep their place in
+# the ladder; a dial or `from-stage` naming one compares by that place.
+depth = "full"
