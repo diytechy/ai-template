@@ -67,6 +67,48 @@ when no skill is refused. It rides as snapshot drift until re-accepted. The
 six Drafted rows await their first acceptance, and until then the derived
 live stage reads `DevStg-LLReqs`.
 
+**Review round 1 (Opus, cloud): APPROVE**, with three minor findings and
+four nits, each adopted and fixed test-first in the commit after the
+close-out; the last item below is recorded as known limits, not fixed:
+
+- *Minor: plain values a YAML loader refuses read as text.* A plain
+  `name`, `description` or `compatibility` holding a colon before a space or
+  its line's end, or opening with `- `, `? `, `,`, `]`, `}`, `%`, `@` or a
+  backtick, is now refused naming the form. The `spine-authoring` skill's
+  description held `: `; it is quoted in the source and, through the kit's
+  sync, its `.claude/` and `.agents/` copies. LLR-701 (Drafted) names the
+  forms; TC-821 gains cases (h), (j).
+- *Minor: `bootstrap.py`'s `parse_skill_frontmatter` docstring claimed it was
+  kept in sync with `gen_skills_index.parse_frontmatter`.* It now says the
+  two agree only on what bootstrap reads (`scope` and the one-line list
+  fields); its parser is unchanged.
+- *Minor: the RESYNC entry implied the `antidote` link resolves everywhere.*
+  It now says the link resolves, from the source and every copy, only where
+  the kit sits at `<root>/project-trajectory/`, and names the
+  `spine-authoring` copies among the kit-owned overwrites.
+- *Nit: LLR-701's byte-order-mark clause and LLR-702's whitespace-stripped
+  length had no test.* Each gained one (TC-821 (l), TC-822).
+- *Nit: the log fragment's "58 of 80 failed" against an 81-test file.* Re-run
+  over the committed 81-test file against the module at `a8c6e378c`:
+  `59 failed, 22 passed`; the log fragment is corrected.
+- *Nit: a block scalar dropped content indented less than its first line.* A
+  line other than a blank or a comment after the content's end is refused as
+  a form (LLR-701; TC-821 (h), (k)).
+- *Nit: link check code spans and fences.* A code span now closes within its
+  paragraph (a blank line or a fenced block ends it), and a fenced block
+  closes only at a fence of its character at least as long as the opening,
+  with no info string (LLR-703; TC-823).
+- *Recorded, not fixed (known limits of the reader and the link check):*
+  double-quoted escapes beyond `\n`, `\t`, `\r`, `\0` and an escaped
+  character (`\uXXXX`, `\xXX`, `\U`, line-continuation `\`) are not decoded
+  as YAML decodes them; a block header with a comment not preceded by a space
+  (`|#c`) is accepted, where YAML refuses it; links inside HTML comments and
+  indented code blocks are read as links; a target holding `(` is cut there,
+  and a `?query` is not stripped before the file check.
+
+Ten one-line breakages of the fixes, each turning its test red, are quoted in
+the log fragment. The suites named there pass.
+
 Reviewed by an independent Claude Opus session only (cloud: no agy/Codex); a
 cross-family review is still owed before this merges to refactor_again.
 

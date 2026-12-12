@@ -14546,8 +14546,11 @@ comparison:
   floor stays);
 - a `compatibility` over 500 characters;
 - `name`, `description` or `compatibility` written as a flow collection, an
-  anchor, an alias, a tag, an unclosed quote, a quote followed by text, or an
-  indented mapping or sequence;
+  anchor, an alias, a tag, an unclosed quote, a quote followed by text, an
+  indented mapping or sequence, a block scalar with a line indented less than
+  its content, or a plain (unquoted) value a YAML loader refuses: one holding
+  a colon before a space or its line's end, or opening with `- `, `? `, `,`,
+  `%`, `@` or a backtick;
 - a relative Markdown link naming no file from the skill's folder (its
   `#fragment` stripped; absolute paths, `scheme:` addresses and bare `#anchor`s
   are not checked, nor links in code).
@@ -14567,19 +14570,24 @@ your own skills, run `python <kit>/scripts/gen_skills_index.py --skills
 <your skills> --check`, and `--check-agents --source <your skills>` from your
 repository root, and fix each refused skill at its source: make the folder and
 the `name` agree, shorten the field, write it as a plain, quoted or block
-scalar, and point a link at a path that resolves from every copy (each copy
-sits three folders below the repository root, so a root-relative
-`../../../<path>` resolves from the source and from every per-agent copy
-alike). Then refresh the copies with `bootstrap.py --dest . --sync`, which
-also brings the `antidote` skill's fixed link into your materialized copies.
+scalar (quote a value holding `: `), and point a link at a path that resolves
+from every copy (each copy sits three folders below the repository root, so a
+root-relative `../../../<path>` resolves from the source, where it too sits
+three folders down, and from every per-agent copy alike). Then refresh the
+copies with `bootstrap.py --dest . --sync`, which also brings the `antidote`
+skill's fixed link into your materialized copies.
 
 **Kit-owned files — overwrite:** your materialized `antidote` skill copies
 (`.claude/skills/antidote/SKILL.md`, and the `.gemini/` and `.agents/` copies
 where present; its process link now reads
-`../../../project-trajectory/PROCESS.md`, resolving from every copy where the
-kit sits at `project-trajectory/`), through `bootstrap.py --sync`;
+`../../../project-trajectory/PROCESS.md`) and your materialized
+`spine-authoring` copies (its description, which holds `: `, is now quoted),
+through `bootstrap.py --sync`;
 `scripts/gen_skills_index.py` only where your repository carries the kit's
-scripts.
+scripts. The `antidote` link resolves, from the kit's source skill as from
+every copy, only where the kit sits at `<root>/project-trajectory/`; with the
+kit under another folder, both checks refuse it until it is pointed at the
+kit's `PROCESS.md` from where the skills sit.
 
 **Project-owned files — edit:** any skill of your own the check now refuses.
 

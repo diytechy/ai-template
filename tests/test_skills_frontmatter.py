@@ -15,6 +15,8 @@ pytestmark = pytest.mark.smoke
 
 SKILLS = KIT / "skills"
 FLOOR_TEXT = "x" * 100
+PLAIN_COLON = "a plain scalar with a colon before a space or its line's end"
+BLOCK_STRAY = "a block scalar with a line indented less than its content"
 
 
 def _skill(skills, folder, front, body="body\n"):
@@ -107,9 +109,12 @@ def test_a_comment_after_a_plain_value_is_not_part_of_it():
 def test_a_comment_only_value_reads_as_empty(tmp_path, monkeypatch, capsys):
     """Implements: TC-821"""
     gen = load_script("gen_skills_index")
-    assert gen.parse_frontmatter("---\nname: one\ndescription: # todo\n---\n")[
-        "description"
-    ] == ""
+    assert (
+        gen.parse_frontmatter("---\nname: one\ndescription: # todo\n---\n")[
+            "description"
+        ]
+        == ""
+    )
     skills = tmp_path / "skills"
     _skill(skills, "one", "---\nname: one\ndescription: # todo\n---\n")
     code, refused = _check(gen, monkeypatch, capsys, skills)
@@ -180,6 +185,17 @@ def test_a_folded_plain_scalar_joins_its_lines():
         ('"one" two', "text after a closing quote"),
         ("\n  key: value", "a block collection"),
         ("\n  - item", "a block collection"),
+        ("one: two", PLAIN_COLON),
+        ("one:", PLAIN_COLON),
+        ("one\n  two: three", PLAIN_COLON),
+        ("- one", "a plain scalar opening with the indicator '-'"),
+        ("? one", "a plain scalar opening with the indicator '?'"),
+        ("%one", "a plain scalar opening with the indicator '%'"),
+        ("@one", "a plain scalar opening with the indicator '@'"),
+        ("`one`", "a plain scalar opening with the indicator '`'"),
+        (",one", "a plain scalar opening with the indicator ','"),
+        ("|\n    one\n  two", BLOCK_STRAY),
+        ("|2\n  one\n two", BLOCK_STRAY),
     ],
 )
 def test_a_validated_field_in_an_unsupported_form_is_refused(
@@ -198,6 +214,54 @@ def test_a_validated_field_in_an_unsupported_form_is_refused(
         "gen_skills_index: REFUSED - one: {} is written as {}, which the reader "
         "does not support".format(field, form)
     ]
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("one:two", "one:two"),
+        ("a -b ?c", "a -b ?c"),
+        ("-one", "-one"),
+        ("?one", "?one"),
+        (":one", ":one"),
+        ("one # note: here", "one"),
+        ('"one: two"', "one: two"),
+        ("'- one'", "- one"),
+    ],
+)
+def test_a_plain_or_quoted_value_a_yaml_loader_reads_passes(
+    tmp_path, monkeypatch, capsys, value, expected
+):
+    """Implements: TC-821"""
+    gen = load_script("gen_skills_index")
+    front = _front(extra="compatibility: {}\n".format(value))
+    assert gen.parse_frontmatter(front)["compatibility"] == expected
+    skills = tmp_path / "skills"
+    _skill(skills, "one", front)
+    assert _check(gen, monkeypatch, capsys, skills) == (0, [])
+
+
+def test_a_comment_line_below_a_block_scalar_ends_it(tmp_path, monkeypatch, capsys):
+    """Implements: TC-821"""
+    gen = load_script("gen_skills_index")
+    front = _front(extra="compatibility: |\n    first\n  # note\n\nscope: kit\n")
+    fm = gen.parse_frontmatter(front)
+    assert fm["compatibility"] == "first\n"
+    assert fm["scope"] == "kit"
+    skills = tmp_path / "skills"
+    _skill(skills, "one", front)
+    assert _check(gen, monkeypatch, capsys, skills) == (0, [])
+
+
+def test_a_byte_order_mark_before_the_opening_fence_is_skipped(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-821"""
+    gen = load_script("gen_skills_index")
+    assert gen.parse_frontmatter("\ufeff" + _front())["name"] == "one"
+    skills = tmp_path / "skills"
+    _skill(skills, "one", "\ufeff" + _front())
+    assert _check(gen, monkeypatch, capsys, skills) == (0, [])
 
 
 def test_other_fields_are_not_validated(tmp_path, monkeypatch, capsys):
@@ -267,6 +331,21 @@ def test_the_description_ceiling_is_1024_characters(tmp_path, monkeypatch, capsy
     level = tmp_path / "level" / "skills"
     _skill(level, "one", _front(description="x" * 1024))
     assert _check(gen, monkeypatch, capsys, level) == (0, [])
+
+
+def test_a_length_is_counted_with_its_surrounding_whitespace_removed(
+    tmp_path, monkeypatch, capsys
+):
+    """Implements: TC-822"""
+    gen = load_script("gen_skills_index")
+    skills = tmp_path / "skills"
+    front = _front(
+        description='"   {}   "'.format("x" * 1024),
+        extra='compatibility: "  {}  "\n'.format("c" * 500),
+    )
+    assert len(gen.parse_frontmatter(front)["description"]) == 1030
+    _skill(skills, "one", front)
+    assert _check(gen, monkeypatch, capsys, skills) == (0, [])
 
 
 def test_a_missing_description_is_refused(tmp_path, monkeypatch, capsys):
@@ -354,6 +433,9 @@ def test_a_link_naming_no_file_is_refused(tmp_path, monkeypatch, capsys):
         "`[a](missing.md)` in a code span\n",
         "```\n[a](missing.md)\n```\n",
         "~~~md\n[a](missing.md)\n~~~\n",
+        "````\n```\n[a](missing.md)\n````\n",
+        "```\n```python\n[a](missing.md)\n```\n",
+        "`a span\n[a](missing.md) over a line break`\n",
         "[^1]: a footnote, not a link\n",
     ],
 )
@@ -368,7 +450,14 @@ def test_links_that_resolve_or_are_not_checked_pass(
 
 @pytest.mark.parametrize(
     "body",
-    ["![img](missing.png)\n", "[ref]: missing.md\n", "[a](sub/missing.md)\n"],
+    [
+        "![img](missing.png)\n",
+        "[ref]: missing.md\n",
+        "[a](sub/missing.md)\n",
+        "```\ncode\n````\n[a](missing.md)\n",
+        "`a\n\n[a](missing.md)\n\nb`\n",
+        "`a\n```\ncode\n```\n[a](missing.md) b`\n",
+    ],
 )
 def test_images_and_reference_definitions_are_checked(
     tmp_path, monkeypatch, capsys, body

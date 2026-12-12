@@ -19,7 +19,9 @@ coordinator's brief; `planmode = "single"`, the
   resolving from the source and both fan-out copies (refreshed byte for byte).
 - **Tests.** `tests/test_skills_frontmatter.py` (new, smoke; TC-821 to
   TC-823). Red first: 58 of 80 failed on the code before the change, and the
-  two `antidote` tests failed until the link moved. One-line breakages of the
+  two `antidote` tests failed until the link moved. (Corrected in review
+  round 1: the committed file holds 81 tests; re-run against the module at
+  `a8c6e378c`, `59 failed, 22 passed`.) One-line breakages of the
   module, each restored (the harness under
   `review-tmp/2026-12-12-wi1155/breakages.py`, outside the tree), each
   turning its test red:
@@ -106,6 +108,61 @@ coordinator's brief; `planmode = "single"`, the
   (the RESYNC entry's adopter wording sharpened, the spec closed)
   `2 failed, 164 passed, 1 skipped in 73.60s (0:01:13)`, the same two.
 <!-- fig: derived="pytest summary lines of the runs named, the focused set and the first iterate over the staged tree committed as 7bde067c4, the close-out iterate over the staged close-out tree" -->
+- **Review round 1 (Opus, cloud): APPROVE**, three minor findings and four
+  nits, each fixed test-first in the commit after the close-out (the spec's
+  Deliverable holds the per-finding record):
+  - plain `name`/`description`/`compatibility` values a YAML loader refuses
+    (a colon before a space or the line's end; opening `- `, `? `, `,`, `]`,
+    `}`, `%`, `@`, a backtick) are refused; `spine-authoring`'s description
+    is quoted in the source and both copies (LLR-701, TC-821);
+  - `bootstrap.parse_skill_frontmatter`'s docstring states it agrees with
+    the index reader only on `scope` and the one-line list fields;
+  - the RESYNC entry says the `antidote` link resolves only where the kit
+    sits at `<root>/project-trajectory/`;
+  - tests for LLR-701's byte-order mark and LLR-702's whitespace-stripped
+    length; the red-first count above corrected;
+  - a block scalar's line indented less than its content, other than a blank
+    or a comment, is refused (LLR-701);
+  - a code span closes within its paragraph and a fence closes only at a
+    fence of its character at least as long, with no info string (LLR-703,
+    TC-823).
+
+  Recorded as known limits, not fixed: double-quoted escapes beyond `\n`,
+  `\t`, `\r`, `\0` (`\uXXXX` and the like) are not decoded as YAML does; a
+  `|#c` header is accepted; links in HTML comments and indented code are
+  read; a target holding `(` is cut there; a `?query` is not stripped.
+
+  Red first: the new cases against the module at `676cd121f`,
+  `37 failed, 94 passed` (the byte-order-mark and whitespace tests pin
+  behaviour already there). One-line breakages, each restored (harness
+  outside the tree), each turning its test red:
+  - indicator check off: `FAILED ...::test_a_validated_field_in_an_unsupported_form_is_refused[- one-a plain scalar opening with the indicator '-'-name]`;
+  - colon check off: `FAILED ...::test_a_validated_field_in_an_unsupported_form_is_refused[one: two-a plain scalar with a colon before a space or its line's end-name]`;
+  - stray block line read (`if False:`): `FAILED ...::test_a_validated_field_in_an_unsupported_form_is_refused[|\n    one\n  two-a block scalar with a line indented less than its content-description]`;
+  - a comment after a block refused: `FAILED ...::test_a_comment_line_below_a_block_scalar_ends_it`;
+  - a shorter fence closes: `FAILED ...::test_links_that_resolve_or_are_not_checked_pass[...]`, its case the four-backtick block holding a three-backtick line;
+  - an info-string fence closes: `FAILED ...::test_links_that_resolve_or_are_not_checked_pass[...]`, its case the block holding a fence with the info string `python`;
+  - a span crossing a blank line (`.*?`): `FAILED ...::test_images_and_reference_definitions_are_checked[...]`, its case the backticks a fenced block apart;
+  - fence lines dropped from the prose: the same test id;
+  - the byte-order mark kept: `FAILED ...::test_a_byte_order_mark_before_the_opening_fence_is_skipped`;
+  - whitespace counted (`len(value)`): `FAILED ...::test_a_length_is_counted_with_its_surrounding_whitespace_removed`.
+
+  Checks: `test_skills_frontmatter` `131 passed`; the focused set
+  (`test_skills_frontmatter`, `test_skills_index`, `test_skills_sync`,
+  `test_generated_freshness_wiring`, `test_generated_freshness_census`,
+  `test_dogfood_sync`, `test_import_layers`, `test_module_size_ratchet`,
+  `test_skill_materialization`, `test_bootstrap`)
+  `307 passed, 1 skipped in 109.17s (0:01:49)`; `run_menu.py iterate`
+  over the staged tree `843 passed in 324.91s (0:05:24)`, its
+  `check_resync`, `check_docs`, `check_trajectory --strict` and
+  `trace.py --strict` steps ok; `gen_skills_index.py --skills
+  project-trajectory/skills --check` `OK - 34 skill(s), index fresh.`;
+  `--check-agents` `OK - 24 per-agent skill copy(ies) match source.`
+<!-- fig: derived="pytest summary lines and check output of the runs named in review round 1, over the staged review-fix tree" -->
+
+  Reviewed by an independent Claude Opus session only (cloud: no
+  agy/Codex); a cross-family review is still owed before this merges to
+  refactor_again.
 - Deferred open items: none — the spec settled every call the build needed,
   and the one rows-owed item (LLR-281) is a sitting's re-acceptance, not an
   operator decision.

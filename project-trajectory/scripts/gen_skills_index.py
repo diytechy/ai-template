@@ -72,6 +72,7 @@ LIST_FIELDS = ("stacks", "domains", "phases", "tags")
 # F5 rule). `.agents/` is Codex's AGENTS.md-mirror location.
 AGENT_SKILLS_DIRS = (".claude/skills", ".gemini/skills", ".agents/skills")
 
+
 def _skill_files(skill_dir):
     """Sorted POSIX-relative paths of every file under a skill dir."""
     return sorted(
@@ -152,6 +153,11 @@ UNSUPPORTED_MARKS = {
     "*": "an alias",
     "!": "a tag",
 }
+# A plain scalar a YAML loader refuses: one opening with an indicator it has no
+# other reading for (`-` and `?` only before a space or the end), or holding a
+# colon before a space or its line's end, which reads as a mapping.
+RESERVED_RE = re.compile(r"[,\]}%@`]|[-?](?:[ \t]|\Z)")
+PLAIN_COLON_RE = re.compile(r":(?:[ \t]|\Z)")
 
 
 def _fence_block(text):
@@ -214,16 +220,27 @@ def _fold(parts):
     return out
 
 
+def _plain_form(parts):
+    """The form a YAML loader refuses in a plain scalar's lines, or None."""
+    if RESERVED_RE.match(parts[0]):
+        return "a plain scalar opening with the indicator '{}'".format(parts[0][0])
+    if any(PLAIN_COLON_RE.search(part) for part in parts):
+        return "a plain scalar with a colon before a space or its line's end"
+    return None
+
+
 def _plain(first, rest):
-    """A plain scalar: its first line and each continuation line, folded, up to
-    a comment that follows text. A value that is only a comment reads empty."""
+    """`(value, form)` for a plain scalar: its first line and each continuation
+    line, folded, up to a comment that follows text. A value that is only a
+    comment reads empty; one a YAML loader refuses is named by its form."""
     parts = []
     for line in [first] + [r.strip() for r in rest]:
         text, cut = _cut_comment(line)
         parts.append(text)
         if cut and any(parts):
             break
-    return _fold(parts).strip()
+    form = _plain_form(parts)
+    return (None, form) if form else (_fold(parts).strip(), None)
 
 
 def _unescape(m):
@@ -247,21 +264,23 @@ def _quoted(first, rest):
 
 
 def _block_lines(rest, indent):
-    """A block scalar's content lines, de-indented by the header's digit or, with
-    none, by the first content line's own indentation; a line indented less
-    ends the content."""
+    """`(lines, stray)`: a block scalar's content lines, de-indented by the
+    header's digit or, with none, by the first content line's own indentation.
+    A line indented less ends the content; `stray` is whether any line other
+    than a blank or a comment follows it, which YAML refuses."""
     if not indent:
         depths = [len(r) - len(r.lstrip(" ")) for r in rest if r.strip()]
         indent = depths[0] if depths else 0
     out = []
-    for line in rest:
+    for i, line in enumerate(rest):
         if not line.strip():
             out.append("")
         elif len(line) - len(line.lstrip(" ")) < indent:
-            break
+            tail = (r.strip() for r in rest[i:])
+            return out, any(r and not r.startswith("#") for r in tail)
         else:
             out.append(line[indent:])
-    return out
+    return out, False
 
 
 def _chomp(text, mark, trailing):
@@ -280,7 +299,9 @@ def _block(header, rest):
     m = BLOCK_RE.match(header)
     if not m:
         return None, "a block scalar with an unsupported header"
-    lines = _block_lines(rest, int(m.group(2) or m.group(5) or 0))
+    lines, stray = _block_lines(rest, int(m.group(2) or m.group(5) or 0))
+    if stray:
+        return None, "a block scalar with a line indented less than its content"
     body = list(lines)
     while body and not body[-1]:
         body.pop()
@@ -309,7 +330,7 @@ def _scalar(first, rest):
         return None, "a block collection"
     if first[:1] in ("'", '"'):
         return _quoted(first, rest)
-    return _plain(first, rest), None
+    return _plain(first, rest)
 
 
 def _unvalidated(first):
@@ -342,7 +363,9 @@ def read_frontmatter(text):
                     key, form
                 )
             )
-        fields[key] = _unvalidated(first) if form and key not in VALIDATED_FIELDS else value
+        fields[key] = (
+            _unvalidated(first) if form and key not in VALIDATED_FIELDS else value
+        )
     return fields, problems
 
 
@@ -417,25 +440,42 @@ def limit_problems(fields, folder):
 
 # Markdown link syntax the link check reads, outside code.
 # Implements: LLR-703
-FENCE_RE = re.compile(r" {0,3}(`{3,}|~{3,})")
-CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+FENCE_RE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)\Z")
+# A code span closes within its paragraph: its text crosses no blank line.
+CODE_SPAN_RE = re.compile(
+    r"(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)*?(?<!`)\1(?!`)", re.DOTALL
+)
 INLINE_LINK_RE = re.compile(r"\]\(\s*(<[^>\n]*>|[^\s)]+)")
 REFERENCE_RE = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)", re.M)
 SCHEME_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 
 
+def _closes(m, fence):
+    """Whether a fence line `m` closes the open `fence`: the same character, at
+    least as long, and nothing after it but spaces."""
+    return bool(
+        m
+        and m.group(1)[0] == fence[0]
+        and len(m.group(1)) >= len(fence)
+        and not m.group(2).strip()
+    )
+
+
 def _prose(text):
     """The text outside fenced code blocks and inline code spans, where link
-    syntax is not a link."""
+    syntax is not a link; a fenced block's lines read as blank, so it ends the
+    paragraph a code span must close in."""
     kept, fence = [], None
     for line in text.splitlines():
         m = FENCE_RE.match(line)
         if fence is None and m:
-            fence = m.group(1)[0]
-        elif fence is not None and m and m.group(1)[0] == fence:
+            fence = m.group(1)
+        elif fence is not None and _closes(m, fence):
             fence = None
         elif fence is None:
             kept.append(line)
+            continue
+        kept.append("")
     return CODE_SPAN_RE.sub(" ", "\n".join(kept))
 
 
