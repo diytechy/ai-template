@@ -166,7 +166,10 @@ def test_repo_sensors_include_their_inputs():
             "docs/complexity-baseline",
             "project-trajectory/scripts/check_complexity.py",
         ],
-        "dupes-census": ["project-trajectory/scripts/check_dupes_census.py"],
+        "dupes-census": [
+            "project-trajectory/scripts/check_duplicates.py",
+            "project-trajectory/scripts/duplicates/python_reader.py",
+        ],
         "readability": [
             "docs/complexity-baseline",
             "docs/flag-axis-baseline",

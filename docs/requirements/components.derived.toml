@@ -23,7 +23,7 @@
 [derived]
 components = 4
 design_rows = 236
-design_rows_unplaced = 211
+design_rows_unplaced = 219
 seam_rows = 250
 requirements_placed = 98
 requirements_unplaced = 46
@@ -507,7 +507,7 @@ modules = [
   "project-trajectory/scripts/check_coverage.py",
   "project-trajectory/scripts/check_doc_refs.py",
   "project-trajectory/scripts/check_docs.py",
-  "project-trajectory/scripts/check_dupes_census.py",
+  "project-trajectory/scripts/check_duplicates.py",
   "project-trajectory/scripts/check_figures.py",
   "project-trajectory/scripts/check_flows.py",
   "project-trajectory/scripts/check_need_form.py",
@@ -518,6 +518,17 @@ modules = [
   "project-trajectory/scripts/check_test_first.py",
   "project-trajectory/scripts/check_vendored.py",
   "project-trajectory/scripts/check_vocab.py",
+  "project-trajectory/scripts/duplicates/__init__.py",
+  "project-trajectory/scripts/duplicates/declared.py",
+  "project-trajectory/scripts/duplicates/join.py",
+  "project-trajectory/scripts/duplicates/modes.py",
+  "project-trajectory/scripts/duplicates/python_reader.py",
+  "project-trajectory/scripts/duplicates/readers.py",
+  "project-trajectory/scripts/duplicates/report.py",
+  "project-trajectory/scripts/duplicates/rules.py",
+  "project-trajectory/scripts/duplicates/scope.py",
+  "project-trajectory/scripts/duplicates/suppress.py",
+  "project-trajectory/scripts/duplicates/units.py",
   "project-trajectory/scripts/flag_axis.py",
   "project-trajectory/scripts/iterate_checks.py",
   "project-trajectory/scripts/kitlib/landing.py",
@@ -1445,5 +1456,13 @@ llr_refs = [
   "LLR-637",
   "LLR-638",
   "LLR-639",
+  "LLR-709",
+  "LLR-710",
+  "LLR-711",
+  "LLR-712",
+  "LLR-713",
+  "LLR-714",
+  "LLR-715",
+  "LLR-716",
 ]
 seam_refs = []

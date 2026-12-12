@@ -735,8 +735,8 @@ def _sites():
             "ruled": {"bom": (scan_v, _Q1), "directory": (scan_d, _Q2)},
         },
         {
-            "name": "check_dupes_census._load_baseline",
-            "call": lambda root, ini, mp: _script("check_dupes_census")._load_baseline(
+            "name": "check_duplicates._load_baseline",
+            "call": lambda root, ini, mp: _script("check_duplicates")._load_baseline(
                 root
             ),
             "valid": "[dupes-census]\ngroups = 2\ncopies = 2\nlines = 32\n",

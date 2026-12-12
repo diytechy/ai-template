@@ -306,7 +306,10 @@ def _arch_mechanical(ctx):
             [py, _script("check_complexity.py"), "--root", r, "--mode", "report"],
         ),
         ("readability report", [py, _script("check_readability.py"), "--root", r]),
-        ("duplicates census", [py, _script("check_dupes_census.py"), "--root", r]),
+        (
+            "duplicates census",
+            [py, _script("check_duplicates.py"), "--root", r, "--census"],
+        ),
     ):
         _run(bundle, "arch", name, argv, root)
     arch_map = bundle.path / "arch-map.md"

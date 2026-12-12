@@ -40,7 +40,7 @@ _No chain on a rung the operator-acceptance dial holds owes an act; every chain 
 _Every owing row of these chains sits on a rung `[authority] operator_accepts_through` releases, so an adjudication session accepts them and this sitting does not. Shown in full for sight; collapsed by default._
 
 <details>
-<summary>Waiting for automated adjudication — 2 chain(s): SR-159, SR-162</summary>
+<summary>Waiting for automated adjudication — 4 chain(s): SR-159, SR-162, SR-182, SR-216</summary>
 
 ## SR-159 — Declared-architecture connectivity gaps are reported
 
@@ -78,5 +78,268 @@ _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_external_frame.py::test_a_clean_frame_produces_no_finding; tests/test_external_frame.py::test_a_crossing_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_a_relationship_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_tieback_naming_an_undeclared_crossing_is_a_FINDING; tests/test_external_frame.py::test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py::test_a_frame_declaring_NOTHING_stays_vacuous; tests/test_external_frame.py::test_the_frame_rules_are_VACUOUS_without_the_registry; tests/test_external_frame.py::test_an_SR_naming_an_undeclared_crossing_is_a_HARD_finding; tests/test_external_frame.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests/test_external_frame.py::test_SR_boundary_COVERAGE_is_a_summary_advisory_and_never_an_error; tests/test_external_frame.py::test_the_realization_gap_is_REPORTED_and_never_gated; tests/test_external_frame.py::test_the_SR_boundary_rule_is_vacuous_without_a_frame; tests/test_trace_interfaces.py::test_channel_refuses_an_unknown_value_as_a_warn
   - after: tests/test_external_frame.py::test_a_clean_frame_produces_no_finding; tests/test_external_frame.py::test_a_crossing_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_a_relationship_naming_an_undeclared_entity_is_a_FINDING; tests/test_external_frame.py::test_an_IF_tieback_naming_an_undeclared_crossing_is_a_FINDING; tests/test_external_frame.py::test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass; tests/test_external_frame.py::test_a_frame_declaring_NOTHING_stays_vacuous; tests/test_external_frame.py::test_the_frame_rules_are_VACUOUS_without_the_registry; tests/test_external_frame.py::test_an_SR_naming_an_undeclared_crossing_is_a_HARD_finding; tests/test_external_frame.py::test_an_SR_naming_a_DECLARED_crossing_is_clean; tests/test_external_frame.py::test_SR_boundary_COVERAGE_is_a_summary_advisory_and_never_an_error; tests/test_external_frame.py::test_the_realization_gap_is_REPORTED_and_never_gated; tests/test_external_frame.py::test_the_SR_boundary_rule_is_vacuous_without_a_frame; tests/test_external_frame.py::test_a_relationship_FROM_and_a_from_external_tieback_naming_undeclared_rows_are_FINDINGS; tests/test_external_frame.py::test_crossings_no_requirement_names_and_none_realizes_are_one_advisory_line_each; tests/test_trace_interfaces.py::test_a_missing_owner_is_the_required_field_rule_not_a_second_one; tests/test_trace_interfaces.py::test_the_far_side_names_the_direction_and_both_or_neither_is_a_warn; tests/test_external_frame.py::test_a_frame_declaring_entities_and_no_crossing_judges_every_reference; tests/test_external_frame.py::test_a_frame_registry_declaring_no_row_draws_nothing_from_the_frame; tests/test_external_frame.py::test_an_absent_frame_registry_draws_nothing_from_the_frame
+
+## SR-182 — Duplicated function bodies in the kit's own scripts are measured against a stamped baseline, never gated
+
+> **Requirement.** The delivered harness shall report the kit's own duplicated-function-body count against a stamped baseline at a warn-only severity, never gating a stage on it.
+
+> **Rationale.** Realizes SN-007 (the kit holds itself to its own standard): the consolidation doctrine states the goal in prose, and a number that moves is what proves it is not just prose. Deliberately narrower than an earlier, retired duplication-census step that GATED on an unbounded population where most of its findings registered as accepted idioms — that step was torn down and duplication left unbounded by design, and this row does not revisit that: the response clause's "never gating" is not a style choice, it is the boundary this row states as the obligation itself. One row because the standing measurement and its never-gating posture are one contract: a version of this check that gated would be a different requirement, not a stricter reading of this one.
+
+
+### LLR LLR-195
+- **Detail**
+  - before: The census walks every Python file under the kit's script tree (bytecode cache directories excluded), hashes each function's AST-dumped body (docstring stripped, bodies under 4 lines excluded) and groups identical hashes — one named function computing what used to be a one-line interpreter command re-typed into every measurement that needed it. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config.
+  - after: The census is the duplicate finder's identical mode run over every Python file under the kit's script tree (bytecode cache directories and directories whose names start with a dot excluded), the units and their normalization being those LLR-709 and LLR-710 state. It counts every identical class there as groups, redundant copies (each class's members after the first, in path and line order) and redundant lines (those members' spans from their definition line to their last line); it reads no reviewed entry, because the census measures and answers no finding. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config.
+
+### LLR LLR-709 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-709
+- **SR-Refs**: SR-182
+- **Title**: The duplicate finder reads functions, methods and nested functions as units through one reader per language, comparing a unit only within its language family and from three code lines
+- **Detail**: The finder walks the declared tree: the paths named on its command line, each of which must exist, else the source and test paths the stack profile declares, else the repository root; it skips bytecode cache directories, directories whose names start with a dot, and the files the rules file's exclude globs match. Each file goes to the reader its extension selects, and a file no reader claims is not read. The Python reader claims the .py and .pyw extensions and the python family, and yields one unit for each function, method and nested function, named by the file's root-relative path and the unit's qualified name, a repeated qualified name in one file numbered from 2. A unit's code lines are the distinct physical lines its body's statements occupy, its docstring excluded, and a unit of fewer than 3 is compared by no mode. A unit's body digest is the first 16 hexadecimal characters of the SHA-256 of its source text from its definition line to its last line. A file that fails to parse or to decode is reported as a notice naming it and is skipped. A unit is a test unit when its path has a directory part named tests or test, or its file name begins with test, ends with the word test before its extension, or is the pytest configuration file; a finding whose members are all test units is tagged as a test finding and listed after the others.
+- **Rationale**: Every mode works on the unit records alone and compares only within one family, so a second language is one more reader and changes no mode. The floor keeps one-line accessors and trivial wrappers, which match by construction, out of every finding and count. A finding among tests is real but cheaper than one in shipped code, so it is kept and listed last rather than dropped.
+- **TestRefs**: TC-836
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-710 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-710
+- **SR-Refs**: SR-182
+- **Title**: The identical mode reports each class of two or more units whose normalized parameters and bodies match
+- **Detail**: A unit's parameters and body are normalized before they are compared: the docstrings of the unit and of the functions and classes nested in it are dropped, annotations and type comments are dropped, an annotated assignment reads as a plain one, and each local name is renamed in order of first use. A local name is a parameter, an assigned or deleted name, an exception handler's name, an import alias and a name a match pattern binds, a mapping pattern's rest capture included; a name the unit declares global or nonlocal is not a local. Comments and layout are not part of what is compared. Units whose normalized forms match make one finding listing every member.
+- **Rationale**: Two bodies that differ only in their local names, their documentation or their annotations do the same work, so they are one copy for a maintainer. Renaming by first use keeps the order of the work, so two bodies that use one name set in different roles do not match.
+- **TestRefs**: TC-837
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-711 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-711
+- **SR-Refs**: SR-182
+- **Title**: The similar mode reports each pair of units whose token shingles overlap at 0.85 or more
+- **Detail**: A unit's token stream runs from its definition keyword to its last line, its decorators, its docstring, its comments and its layout left out; a local name becomes one placeholder, the unit's own name another, a string a third and a number a fourth. Each run of 5 consecutive tokens is a shingle, counted as often as it occurs. A pair of units of one family, each of at least 30 tokens, whose shingle multisets have a Jaccard similarity of 0.85 or more is one finding, carrying that similarity.
+- **Rationale**: A copy that was edited after it was made no longer matches exactly, and it is the copy most likely to drift further; overlapping runs of tokens find it while staying blind to renamed locals and changed literals, and the token floor keeps short units, whose shingles are few, from matching by chance.
+- **TestRefs**: TC-838
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-712 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-712
+- **SR-Refs**: SR-182
+- **Title**: The behaviour mode reports each pair of units whose rarity-weighted behaviour features overlap at 0.6 or more, found by an exact join
+- **Detail**: A unit's behaviour features are, each counted, the names it calls, the keyword argument names it passes, its own parameter names, the constants it holds other than its docstring and the attribute names it reads, each kind kept apart from the others. Each feature is weighted by the natural logarithm of the number of units plus one over the number of units holding it, times its count in the unit. A pair of units of one family, each holding at least 4 features and sharing at least 2, whose weighted Jaccard similarity is 0.6 or more is one finding, carrying that similarity. The similar and behaviour modes find their pairs through one exact self-join over weighted feature vectors: it orders features rarest first, considers only pairs sharing a feature in one unit's indexed prefix and whose total weights could reach the threshold, and verifies each candidate exactly; it samples nothing, so it reports the pairs an exhaustive comparison of every pair would.
+- **Rationale**: Two functions written differently can do one job, and what they call, pass and read shows it where their text does not; weighting by rarity keeps the calls every function makes from pairing everything. An exact join reports the same pairs a comparison of every pair would, at a cost that grows with the pairs found rather than with the square of the units, so a missed duplicate is never an artefact of sampling.
+- **TestRefs**: TC-839
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-713 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-713
+- **SR-Refs**: SR-182
+- **Title**: A pair a stricter mode reported, a nested pair and a wrapper pair are not reported
+- **Detail**: The pair modes run in the order identical, similar, behaviour, and a pair of units one of them reported is not reported again by a later one. A pair in which one unit's qualified name extends the other's within one file is nested and is skipped. A pair in which one unit calls the other is a wrapper pair and is skipped: a function is called by its bare name, and a method through the instance or class receiver; a call through any other receiver, such as a library module's function of the same name, is not a call of the unit.
+- **Rationale**: One duplication reported once keeps the report readable; a nested function and its enclosing function, or a wrapper and what it wraps, share their features because one holds or calls the other, not because the work is copied, so reporting them would train a reader to ignore the mode.
+- **TestRefs**: TC-840
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-714 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-714
+- **SR-Refs**: SR-182
+- **Title**: A reviewed entry suppresses its finding while its members' body digests hold, and a fork entry suppresses it for good
+- **Detail**: The reviewed file lists entries, each with an id, a pair mode, two or more distinct members, a reason, and exactly one of a digest for each member or a fork mark. An entry suppresses the finding of its mode whose member set equals its own. A digest entry whose pinned digest differs from a member's current body digest does not suppress: the finding is reported naming the entry and the changed member. A fork entry suppresses its finding whatever the bodies become. A finding whose member set strictly contains an entry's of the same mode is reported naming the entry it grew past. An entry matching no finding is listed as stale only on a full-tree run, one naming no path and no change base, and only for the modes that ran. Test findings, when asked to be skipped, are dropped after suppression, so an entry that suppressed one is not stale. The finder can print a ready entry for each open pair finding, numbered after the file's highest entry number, with its members' digests and a reason to replace. A missing file reads as empty and is named once; a file that fails to parse or has the wrong root shape is one problem and reads as empty; each malformed entry, an entry with both a fork mark and digests or with neither among them, is one problem naming it and is skipped.
+- **Rationale**: A reviewed duplicate stays answered only while the code reviewed stays the same; pinning each member's body makes any later edit bring the finding back for a fresh look, and a confirmed fork, two copies meant to diverge, is the one answer that no edit undoes. A stale entry is only knowable when the whole tree was read, so a scoped run lists none rather than false ones, and a broken file or entry is reported instead of raised so one bad line never hides the rest of the report.
+- **TestRefs**: TC-841; TC-844
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-715 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-715
+- **SR-Refs**: SR-182
+- **Title**: The rule mode reports a concern's fingerprint found outside its owners, and the code map renders each concern's owners and open overlaps
+- **Detail**: The rules file lists rules, each with an id, a concern, owner globs, allowed globs each with a reason, optional file-scope globs, fingerprints that are regular expressions, and a reason. The rule mode scans each file the walk reads, with its comments and docstrings blanked and its line count kept, and reports each line a rule's fingerprint matches in a file the rule's owner and allowed globs do not match and its scope globs, when it has any, do match, naming the rule, its concern and the line. A rule's owner glob that matches no file is reported on a full-tree run. The code map renders, in place of the findings report and in the chosen format, one entry for each rule giving its concern, its owner globs, the files they match, its allowed globs and how many open findings it has. A missing rules file reads as empty and is named once; a file that fails to parse or has the wrong root shape is one problem and reads as empty; a malformed rule, among them one with a fingerprint that is not a valid regular expression, is one problem naming it and is skipped.
+- **Rationale**: A concern with one registered home is only kept there if a second home is seen when it appears; a fingerprint inside a comment or a docstring describes the concern rather than implementing it, so it is not read. An owner glob that matches nothing is a registration gone stale, and the code map lets a reader see where each concern lives and how far it has leaked without reading the rules file.
+- **TestRefs**: TC-842
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-716 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-716
+- **SR-Refs**: SR-182;SR-216
+- **Title**: The finder scopes a report to a change on request, renders it as text, JSON or Markdown, and exits 0 on every report
+- **Detail**: Given a change base, the finder takes the merge base of that base and the current commit and keeps a finding only when one of its members' files changed since it: committed, staged and unstaged changes against the working tree, and untracked files not ignored, each read relative to the root given even when that root is a folder inside the repository, and with paths of any characters. The report renders as text, JSON or Markdown; the text form opens with a count line and gives one warning line per finding, then its problems, its stale entries, its notices and the optional inputs found absent. Every report exits 0, whatever it finds and with or without the strict flag. A change base that does not resolve, a root that version control cannot read for a change base, a named path that does not exist, or an argument error exits 2 and prints no report.
+- **Rationale**: A reviewer asks what a change added, not what the tree already held, so a scoped report answers SR-216's question for the duplication measures; the duplication findings inform and never gate, as the rulings keep them, so every report exits 0, and a request the finder cannot carry out is refused outright rather than answered with a report that looks clean.
+- **TestRefs**: TC-836; TC-843; TC-844
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-190
+_accepted — re-acceptance owed_
+- **Method**
+  - before: Synthetic script-tree fixtures in a temporary directory, the census run as a subprocess: no baseline stamped reports the bare reading and exits 0; a reading unchanged from a stamped baseline reports OK; a reading worse than baseline (new duplicate function added) prints a WARN naming the regression and exits 0 with and without the strict flag — the never-gates-even-under-strict pin; a reading better than baseline (duplicate removed) asks for a downward re-stamp and still exits 0; an absent script tree is vacuously OK. Two identical three-line functions make no group, and duplicated functions under a bytecode cache directory are not read. This repository's stack profile declares the census as a product-layer step from DevStg-Impl, run without the strict flag.
+  - after: Synthetic script-tree fixtures in a temporary directory, the duplicate finder's census run as a subprocess: no baseline stamped reports the bare reading and exits 0; a reading unchanged from a stamped baseline reports OK; a reading worse than baseline (new duplicate function added) prints a WARN naming the regression and exits 0 with and without the strict flag — the never-gates-even-under-strict pin; a reading better than baseline (duplicate removed) asks for a downward re-stamp and still exits 0; an absent script tree is vacuously OK. A copy whose locals are renamed is counted in its class, two identical functions of two code lines make no group, and duplicated functions under a bytecode cache directory are not read. This repository's stack profile declares the census as a product-layer step from DevStg-Impl, running the finder's census without the strict flag.
+_other trace cell — owes no act_
+- **Evidence**
+  - before: tests/test_check_dupes_census.py; tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs; tests/test_check_dupes_census.py::test_a_body_under_four_lines_is_not_counted; tests/test_check_dupes_census.py::test_a_bytecode_cache_directory_is_not_walked; tests/test_check_dupes_census.py::test_this_repository_runs_the_census_as_a_product_step_from_impl
+  - after: tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs; tests/test_check_duplicates_census.py; tests/test_check_duplicates_census.py::test_a_bytecode_cache_directory_is_not_walked; tests/test_check_duplicates_census.py::test_the_census_counts_the_identical_modes_classes; tests/test_check_duplicates_census.py::test_this_repository_runs_the_census_as_a_product_step_from_impl
+
+### TC TC-836 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-836
+- **Verifies**: SR-182;LLR-709;LLR-716
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory, the finder run in process with its JSON report: two identical functions of two code lines, then the same two with a third line; two files each holding a class with a method and a method holding a nested function, the classes named differently; a tree beside a file with a syntax error and a file whose bytes are not UTF-8; identical functions under a bytecode cache directory and under a directory whose name starts with a dot; then two identical functions in source files and two in test files, reported as text, as Markdown and as JSON.
+- **Tier**: Smoke
+- **Expected**: The two-line functions make no finding and the three-line ones one. The methods and the nested functions are named by their qualified names, one finding for each pair. The broken file and the undecodable file are each named in a notice and the other functions are still reported. The cache and hidden directories make no finding. Each format carries the finding and exits 0, and the test-only finding is tagged as one and listed after the source finding.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_body_under_three_code_lines_is_not_compared; tests/test_check_duplicates.py::test_a_cache_or_hidden_directory_is_not_walked; tests/test_check_duplicates.py::test_a_file_that_fails_to_parse_is_a_notice_and_is_skipped; tests/test_check_duplicates.py::test_every_format_reports_and_exits_0; tests/test_check_duplicates.py::test_units_are_named_by_qualified_name_and_nested_functions_count
+
+### TC TC-837 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-837
+- **Verifies**: SR-182;LLR-710
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory, the identical mode alone: three functions, the second a copy of the first with every local renamed, its docstring, comments and annotations changed, and the third a copy with one constant changed; then two functions differing only in the name a mapping pattern's rest capture binds.
+- **Tier**: Smoke
+- **Expected**: The first two make one finding and the third is in none; the two pattern functions make one finding.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_mapping_patterns_rest_capture_is_a_renamed_local; tests/test_check_duplicates.py::test_identical_matches_through_renamed_locals_docstrings_and_annotations
+
+### TC TC-838 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-838
+- **Verifies**: SR-182;LLR-711
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory: two functions of about a dozen lines differing in one called name, beside an unrelated function of the same size; then two functions of under 30 tokens differing in one constant, the similar mode alone.
+- **Tier**: Smoke
+- **Expected**: The first two make one similar finding, carrying a similarity of 0.85 or more, and no identical finding; the unrelated function is in none. The short functions make no similar finding.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_unit_under_thirty_tokens_is_not_paired_by_similar; tests/test_check_duplicates.py::test_similar_reports_a_near_identical_pair_and_not_an_unrelated_one
+
+### TC TC-839 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-839
+- **Verifies**: SR-182;LLR-712
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory, the behaviour mode alone: six functions in one file that each open a file, parse it as JSON and return one field, each written differently, beside two unrelated functions; then two functions holding the same three behaviour features; then two functions of four features each sharing only one, a call made forty times in each. The exact join alone, over sixty seeded random weighted vectors and fifteen near copies of them, at thresholds 0.3, 0.6 and 0.85, beside a comparison of every pair.
+- **Tier**: Smoke
+- **Expected**: The six make 15 behaviour findings, every pair of them, and the unrelated functions are in none. The three-feature pair and the one-shared pair make no finding. At each threshold the join returns exactly the pairs the comparison of every pair returns, and that set is not empty.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_six_way_behaviour_clone_gives_fifteen_pairs; tests/test_check_duplicates.py::test_behaviour_needs_four_features_and_two_shared; tests/test_check_duplicates.py::test_the_join_finds_every_pair_an_exhaustive_comparison_finds
+
+### TC TC-840 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-840
+- **Verifies**: SR-182;LLR-713
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory: a function named load beside a function doing the same work, each calling the JSON library's load function; a function that calls another doing the same work by its bare name, and a method that calls another through its instance; a function holding a nested function that does the same work as it, then a function holding a nested function and returning it; two identical functions run with every mode, then with the similar mode alone.
+- **Tier**: Smoke
+- **Expected**: The load pair is reported, the library call making no wrapper. The direct-call pair and the instance-call pair are not reported, while the method and the unrelated function doing the same work are. Neither nested pair is reported by the similar or the behaviour mode. The identical pair is one identical finding under every mode, and the similar mode alone still finds it.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_direct_call_pair_is_a_wrapper_and_is_skipped; tests/test_check_duplicates.py::test_a_library_call_never_makes_a_local_function_a_wrapper; tests/test_check_duplicates.py::test_a_looser_mode_never_repeats_a_stricter_modes_pair; tests/test_check_duplicates.py::test_a_nested_pair_is_skipped
+
+### TC TC-841 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-841
+- **Verifies**: SR-182;LLR-714
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory with a reviewed file: the emitted entries for an identical pair filed, then one member's body edited; a fork entry, then one member's body edited; an entry with both a fork mark and digests, then with neither; the emitted entry filed and a third copy added; a fork entry naming a member that no longer exists, run over the whole tree and over two named paths; a reviewed file that does not parse, one whose root is not a table of entries, and a well-formed entry beside one whose mode is the rule mode; a pair of identical test functions reviewed by an emitted entry, run skipping tests, then the same pair unreviewed, with and without skipping tests.
+- **Tier**: Smoke
+- **Expected**: The filed entry suppresses the pair and the edit re-opens it, the finding naming the entry and the edited member. The fork entry suppresses the pair before and after the edit. The both and the neither entries are each one problem naming the entry and the mark at fault, and suppress nothing. The grown group is reported, naming the entry it grew past. The stale entry is listed on the whole-tree run and not on the named-path run. The broken file and the wrong root are each one problem and the pair is reported; the rule-mode entry is one problem naming it while the good entry still suppresses. Skipping tests leaves no finding and no stale entry; the unreviewed pair is dropped when tests are skipped and reported as a test finding when they are not.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_fork_entry_never_reopens; tests/test_check_duplicates_declared.py::test_a_group_that_grows_names_the_entry_it_grew_past; tests/test_check_duplicates_declared.py::test_a_stale_entry_is_listed_on_a_full_tree_run_only; tests/test_check_duplicates_declared.py::test_an_emitted_entry_suppresses_and_a_body_edit_reopens_it; tests/test_check_duplicates_declared.py::test_an_entry_with_both_or_neither_mark_is_malformed; tests/test_check_duplicates_declared.py::test_malformed_entries_and_files_are_reported_not_raised; tests/test_check_duplicates_declared.py::test_skip_tests_drops_test_findings_after_suppression
+
+### TC TC-842 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-842
+- **Verifies**: SR-182;LLR-715
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory with a rules file: a rule whose fingerprint appears in its owner, in an allowed file, in code in another file, in a comment and a docstring of a fourth file and in an excluded file, beside a rule whose owner glob matches no file, run over the whole tree and over one named folder; the first rule given a file scope its files are outside; the fingerprint made an invalid regular expression; a rules file that does not parse; the code map as text and as JSON.
+- **Tier**: Smoke
+- **Expected**: The whole-tree run reports the fingerprint in the other file's code, with its line, and the owner glob matching no file; the named-folder run reports the fingerprint only. The comment, the docstring, the owner, the allowed file and the excluded file are reported by neither. The scoped rule reports nothing in the other file. The invalid expression is a problem naming the rule; the unparseable file is one problem and makes no finding. The code map gives the first rule's concern and owner with one open finding and the second rule's with none, in text and in JSON, and exits 0.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_malformed_rule_or_rules_file_is_reported_not_raised; tests/test_check_duplicates_declared.py::test_a_rule_with_file_scope_reads_only_its_scope; tests/test_check_duplicates_declared.py::test_the_code_map_renders_owners_and_open_overlaps; tests/test_check_duplicates_declared.py::test_the_rule_mode_reports_a_fingerprint_outside_its_owner
+
+### TC TC-843 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-843
+- **Verifies**: SR-216;LLR-716
+- **Level**: Integration
+- **Method**: Temporary git repositories: a root inside the repository holding a committed identical pair, then a new untracked file with a non-ASCII name that copies a third committed function and a committed file changed in the working tree to copy a fourth, the finder run against the current commit as change base and over the whole tree; a branch point, then one file changed and committed, a second changed and staged and a third changed in the working tree, each now identical to an unchanged committed function, beside an untouched identical pair, the finder run against the branch point.
+- **Tier**: Smoke
+- **Expected**: The scoped run reports the pair holding the non-ASCII file and the pair holding the changed tracked file, named relative to the inner root, and not the committed pair; the whole-tree run reports all three. The run against the branch point reports the committed, the staged and the unstaged pairs and not the untouched pair, which the whole-tree run reports.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_changed_since_keeps_findings_touching_a_changed_file; tests/test_check_duplicates_declared.py::test_changed_since_reads_committed_staged_and_unstaged_changes
+
+### TC TC-844 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-844
+- **Verifies**: SR-182;LLR-714;LLR-716
+- **Level**: Integration
+- **Method**: Run the finder as a subprocess in a temporary git repository holding an identical pair: with a change base that does not resolve, with a named path that does not exist, plainly, and with the strict flag; then run it in process over a tree with no rules file and no reviewed file.
+- **Tier**: Smoke
+- **Expected**: The unresolvable base and the missing path each exit 2, print nothing to standard output and name the base or the path on standard error; the plain run and the strict run each exit 0 and report the pair. The run without the declared files names both as absent and reports the pair.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_usage_error_exits_2_with_no_report; tests/test_check_duplicates_declared.py::test_absent_declared_files_are_named_and_read_as_empty
+
+## SR-216 — Each change is measured by the project's declared readability measures, and a worsening is reported with the part it worsens
+
+> **Requirement.** When a change is submitted for acceptance, the delivered harness shall report together every worsening that the project's declared readability and structure measures find in the parts the change touches, naming each measure and part.
+
+> **Rationale.** Code stays readable only if getting worse is visible when it happens; a report after the fact arrives once other work is already built on the worse code. Each measure keeps its own requirement and its own stamped baseline — cognitive complexity against a per-function baseline is one — and this row gathers what they find for the change in front of the reviewer, so no measure's comparison is restated here. A project with no declared measure has nothing to report, and that is itself reported, because the need's promise cannot be met by silence. Reporting rather than refusing keeps the process proportionate: a project opts a measure into gating when it wants that cost.
+
+
+### LLR LLR-716 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-716
+- **SR-Refs**: SR-182;SR-216
+- **Title**: The finder scopes a report to a change on request, renders it as text, JSON or Markdown, and exits 0 on every report
+- **Detail**: Given a change base, the finder takes the merge base of that base and the current commit and keeps a finding only when one of its members' files changed since it: committed, staged and unstaged changes against the working tree, and untracked files not ignored, each read relative to the root given even when that root is a folder inside the repository, and with paths of any characters. The report renders as text, JSON or Markdown; the text form opens with a count line and gives one warning line per finding, then its problems, its stale entries, its notices and the optional inputs found absent. Every report exits 0, whatever it finds and with or without the strict flag. A change base that does not resolve, a root that version control cannot read for a change base, a named path that does not exist, or an argument error exits 2 and prints no report.
+- **Rationale**: A reviewer asks what a change added, not what the tree already held, so a scoped report answers SR-216's question for the duplication measures; the duplication findings inform and never gate, as the rulings keep them, so every report exits 0, and a request the finder cannot carry out is refused outright rather than answered with a report that looks clean.
+- **TestRefs**: TC-836; TC-843; TC-844
+- **Status**: Drafted
+- **Phase**: 6
+
+### TC TC-836 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-836
+- **Verifies**: SR-182;LLR-709;LLR-716
+- **Level**: Integration
+- **Method**: Synthetic trees in a temporary directory, the finder run in process with its JSON report: two identical functions of two code lines, then the same two with a third line; two files each holding a class with a method and a method holding a nested function, the classes named differently; a tree beside a file with a syntax error and a file whose bytes are not UTF-8; identical functions under a bytecode cache directory and under a directory whose name starts with a dot; then two identical functions in source files and two in test files, reported as text, as Markdown and as JSON.
+- **Tier**: Smoke
+- **Expected**: The two-line functions make no finding and the three-line ones one. The methods and the nested functions are named by their qualified names, one finding for each pair. The broken file and the undecodable file are each named in a notice and the other functions are still reported. The cache and hidden directories make no finding. Each format carries the finding and exits 0, and the test-only finding is tagged as one and listed after the source finding.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates.py; tests/test_check_duplicates.py::test_a_body_under_three_code_lines_is_not_compared; tests/test_check_duplicates.py::test_a_cache_or_hidden_directory_is_not_walked; tests/test_check_duplicates.py::test_a_file_that_fails_to_parse_is_a_notice_and_is_skipped; tests/test_check_duplicates.py::test_every_format_reports_and_exits_0; tests/test_check_duplicates.py::test_units_are_named_by_qualified_name_and_nested_functions_count
+
+### TC TC-843 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-843
+- **Verifies**: SR-216;LLR-716
+- **Level**: Integration
+- **Method**: Temporary git repositories: a root inside the repository holding a committed identical pair, then a new untracked file with a non-ASCII name that copies a third committed function and a committed file changed in the working tree to copy a fourth, the finder run against the current commit as change base and over the whole tree; a branch point, then one file changed and committed, a second changed and staged and a third changed in the working tree, each now identical to an unchanged committed function, beside an untouched identical pair, the finder run against the branch point.
+- **Tier**: Smoke
+- **Expected**: The scoped run reports the pair holding the non-ASCII file and the pair holding the changed tracked file, named relative to the inner root, and not the committed pair; the whole-tree run reports all three. The run against the branch point reports the committed, the staged and the unstaged pairs and not the untouched pair, which the whole-tree run reports.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_changed_since_keeps_findings_touching_a_changed_file; tests/test_check_duplicates_declared.py::test_changed_since_reads_committed_staged_and_unstaged_changes
+
+### TC TC-844 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-844
+- **Verifies**: SR-182;LLR-714;LLR-716
+- **Level**: Integration
+- **Method**: Run the finder as a subprocess in a temporary git repository holding an identical pair: with a change base that does not resolve, with a named path that does not exist, plainly, and with the strict flag; then run it in process over a tree with no rules file and no reviewed file.
+- **Tier**: Smoke
+- **Expected**: The unresolvable base and the missing path each exit 2, print nothing to standard output and name the base or the path on standard error; the plain run and the strict run each exit 0 and report the pair. The run without the declared files names both as absent and reports the pair.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_check_duplicates_declared.py; tests/test_check_duplicates_declared.py::test_a_usage_error_exits_2_with_no_report; tests/test_check_duplicates_declared.py::test_absent_declared_files_are_named_and_read_as_empty
 
 </details>

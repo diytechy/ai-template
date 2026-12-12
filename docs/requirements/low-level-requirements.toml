@@ -1558,7 +1558,7 @@ phase = 5
 [design.LLR-195]
 sr_refs = ["SR-182"]
 title = "Standing duplicated-function-body census, warn-first forever"
-detail = """The census walks every Python file under the kit's script tree (bytecode cache directories excluded), hashes each function's AST-dumped body (docstring stripped, bodies under 4 lines excluded) and groups identical hashes — one named function computing what used to be a one-line interpreter command re-typed into every measurement that needed it. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config."""
+detail = """The census is the duplicate finder's identical mode run over every Python file under the kit's script tree (bytecode cache directories and directories whose names start with a dot excluded), the units and their normalization being those LLR-709 and LLR-710 state. It counts every identical class there as groups, redundant copies (each class's members after the first, in path and line order) and redundant lines (those members' spans from their definition line to their last line); it reads no reviewed entry, because the census measures and answers no finding. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config."""
 rationale = """The always-0 exit is the part that could silently regress toward gating the count it measures, so it is the one behavior this row states explicitly rather than leaving to the implementation's discretion: the parent realizes a measurement, never a floor, and a future edit that added a real strict-gating branch would be reopening the boundary this row's acceptance criterion refuses by construction."""
 test_refs = "(see TC-190)"
 status = "Accepted"
@@ -3662,3 +3662,75 @@ test_refs = "TC-760"
 status = "Accepted"
 phase = 6
 constrains = ["IF-288"]
+
+[design.LLR-709]
+sr_refs = ["SR-182"]
+title = "The duplicate finder reads functions, methods and nested functions as units through one reader per language, comparing a unit only within its language family and from three code lines"
+detail = "The finder walks the declared tree: the paths named on its command line, each of which must exist, else the source and test paths the stack profile declares, else the repository root; it skips bytecode cache directories, directories whose names start with a dot, and the files the rules file's exclude globs match. Each file goes to the reader its extension selects, and a file no reader claims is not read. The Python reader claims the .py and .pyw extensions and the python family, and yields one unit for each function, method and nested function, named by the file's root-relative path and the unit's qualified name, a repeated qualified name in one file numbered from 2. A unit's code lines are the distinct physical lines its body's statements occupy, its docstring excluded, and a unit of fewer than 3 is compared by no mode. A unit's body digest is the first 16 hexadecimal characters of the SHA-256 of its source text from its definition line to its last line. A file that fails to parse or to decode is reported as a notice naming it and is skipped. A unit is a test unit when its path has a directory part named tests or test, or its file name begins with test, ends with the word test before its extension, or is the pytest configuration file; a finding whose members are all test units is tagged as a test finding and listed after the others."
+rationale = "Every mode works on the unit records alone and compares only within one family, so a second language is one more reader and changes no mode. The floor keeps one-line accessors and trivial wrappers, which match by construction, out of every finding and count. A finding among tests is real but cheaper than one in shipped code, so it is kept and listed last rather than dropped."
+test_refs = "TC-836"
+status = "Drafted"
+phase = 6
+
+[design.LLR-710]
+sr_refs = ["SR-182"]
+title = "The identical mode reports each class of two or more units whose normalized parameters and bodies match"
+detail = "A unit's parameters and body are normalized before they are compared: the docstrings of the unit and of the functions and classes nested in it are dropped, annotations and type comments are dropped, an annotated assignment reads as a plain one, and each local name is renamed in order of first use. A local name is a parameter, an assigned or deleted name, an exception handler's name, an import alias and a name a match pattern binds, a mapping pattern's rest capture included; a name the unit declares global or nonlocal is not a local. Comments and layout are not part of what is compared. Units whose normalized forms match make one finding listing every member."
+rationale = "Two bodies that differ only in their local names, their documentation or their annotations do the same work, so they are one copy for a maintainer. Renaming by first use keeps the order of the work, so two bodies that use one name set in different roles do not match."
+test_refs = "TC-837"
+status = "Drafted"
+phase = 6
+
+[design.LLR-711]
+sr_refs = ["SR-182"]
+title = "The similar mode reports each pair of units whose token shingles overlap at 0.85 or more"
+detail = "A unit's token stream runs from its definition keyword to its last line, its decorators, its docstring, its comments and its layout left out; a local name becomes one placeholder, the unit's own name another, a string a third and a number a fourth. Each run of 5 consecutive tokens is a shingle, counted as often as it occurs. A pair of units of one family, each of at least 30 tokens, whose shingle multisets have a Jaccard similarity of 0.85 or more is one finding, carrying that similarity."
+rationale = "A copy that was edited after it was made no longer matches exactly, and it is the copy most likely to drift further; overlapping runs of tokens find it while staying blind to renamed locals and changed literals, and the token floor keeps short units, whose shingles are few, from matching by chance."
+test_refs = "TC-838"
+status = "Drafted"
+phase = 6
+
+[design.LLR-712]
+sr_refs = ["SR-182"]
+title = "The behaviour mode reports each pair of units whose rarity-weighted behaviour features overlap at 0.6 or more, found by an exact join"
+detail = "A unit's behaviour features are, each counted, the names it calls, the keyword argument names it passes, its own parameter names, the constants it holds other than its docstring and the attribute names it reads, each kind kept apart from the others. Each feature is weighted by the natural logarithm of the number of units plus one over the number of units holding it, times its count in the unit. A pair of units of one family, each holding at least 4 features and sharing at least 2, whose weighted Jaccard similarity is 0.6 or more is one finding, carrying that similarity. The similar and behaviour modes find their pairs through one exact self-join over weighted feature vectors: it orders features rarest first, considers only pairs sharing a feature in one unit's indexed prefix and whose total weights could reach the threshold, and verifies each candidate exactly; it samples nothing, so it reports the pairs an exhaustive comparison of every pair would."
+rationale = "Two functions written differently can do one job, and what they call, pass and read shows it where their text does not; weighting by rarity keeps the calls every function makes from pairing everything. An exact join reports the same pairs a comparison of every pair would, at a cost that grows with the pairs found rather than with the square of the units, so a missed duplicate is never an artefact of sampling."
+test_refs = "TC-839"
+status = "Drafted"
+phase = 6
+
+[design.LLR-713]
+sr_refs = ["SR-182"]
+title = "A pair a stricter mode reported, a nested pair and a wrapper pair are not reported"
+detail = "The pair modes run in the order identical, similar, behaviour, and a pair of units one of them reported is not reported again by a later one. A pair in which one unit's qualified name extends the other's within one file is nested and is skipped. A pair in which one unit calls the other is a wrapper pair and is skipped: a function is called by its bare name, and a method through the instance or class receiver; a call through any other receiver, such as a library module's function of the same name, is not a call of the unit."
+rationale = "One duplication reported once keeps the report readable; a nested function and its enclosing function, or a wrapper and what it wraps, share their features because one holds or calls the other, not because the work is copied, so reporting them would train a reader to ignore the mode."
+test_refs = "TC-840"
+status = "Drafted"
+phase = 6
+
+[design.LLR-714]
+sr_refs = ["SR-182"]
+title = "A reviewed entry suppresses its finding while its members' body digests hold, and a fork entry suppresses it for good"
+detail = "The reviewed file lists entries, each with an id, a pair mode, two or more distinct members, a reason, and exactly one of a digest for each member or a fork mark. An entry suppresses the finding of its mode whose member set equals its own. A digest entry whose pinned digest differs from a member's current body digest does not suppress: the finding is reported naming the entry and the changed member. A fork entry suppresses its finding whatever the bodies become. A finding whose member set strictly contains an entry's of the same mode is reported naming the entry it grew past. An entry matching no finding is listed as stale only on a full-tree run, one naming no path and no change base, and only for the modes that ran. Test findings, when asked to be skipped, are dropped after suppression, so an entry that suppressed one is not stale. The finder can print a ready entry for each open pair finding, numbered after the file's highest entry number, with its members' digests and a reason to replace. A missing file reads as empty and is named once; a file that fails to parse or has the wrong root shape is one problem and reads as empty; each malformed entry, an entry with both a fork mark and digests or with neither among them, is one problem naming it and is skipped."
+rationale = "A reviewed duplicate stays answered only while the code reviewed stays the same; pinning each member's body makes any later edit bring the finding back for a fresh look, and a confirmed fork, two copies meant to diverge, is the one answer that no edit undoes. A stale entry is only knowable when the whole tree was read, so a scoped run lists none rather than false ones, and a broken file or entry is reported instead of raised so one bad line never hides the rest of the report."
+test_refs = "TC-841; TC-844"
+status = "Drafted"
+phase = 6
+
+[design.LLR-715]
+sr_refs = ["SR-182"]
+title = "The rule mode reports a concern's fingerprint found outside its owners, and the code map renders each concern's owners and open overlaps"
+detail = "The rules file lists rules, each with an id, a concern, owner globs, allowed globs each with a reason, optional file-scope globs, fingerprints that are regular expressions, and a reason. The rule mode scans each file the walk reads, with its comments and docstrings blanked and its line count kept, and reports each line a rule's fingerprint matches in a file the rule's owner and allowed globs do not match and its scope globs, when it has any, do match, naming the rule, its concern and the line. A rule's owner glob that matches no file is reported on a full-tree run. The code map renders, in place of the findings report and in the chosen format, one entry for each rule giving its concern, its owner globs, the files they match, its allowed globs and how many open findings it has. A missing rules file reads as empty and is named once; a file that fails to parse or has the wrong root shape is one problem and reads as empty; a malformed rule, among them one with a fingerprint that is not a valid regular expression, is one problem naming it and is skipped."
+rationale = "A concern with one registered home is only kept there if a second home is seen when it appears; a fingerprint inside a comment or a docstring describes the concern rather than implementing it, so it is not read. An owner glob that matches nothing is a registration gone stale, and the code map lets a reader see where each concern lives and how far it has leaked without reading the rules file."
+test_refs = "TC-842"
+status = "Drafted"
+phase = 6
+
+[design.LLR-716]
+sr_refs = ["SR-182", "SR-216"]
+title = "The finder scopes a report to a change on request, renders it as text, JSON or Markdown, and exits 0 on every report"
+detail = "Given a change base, the finder takes the merge base of that base and the current commit and keeps a finding only when one of its members' files changed since it: committed, staged and unstaged changes against the working tree, and untracked files not ignored, each read relative to the root given even when that root is a folder inside the repository, and with paths of any characters. The report renders as text, JSON or Markdown; the text form opens with a count line and gives one warning line per finding, then its problems, its stale entries, its notices and the optional inputs found absent. Every report exits 0, whatever it finds and with or without the strict flag. A change base that does not resolve, a root that version control cannot read for a change base, a named path that does not exist, or an argument error exits 2 and prints no report."
+rationale = "A reviewer asks what a change added, not what the tree already held, so a scoped report answers SR-216's question for the duplication measures; the duplication findings inform and never gate, as the rulings keep them, so every report exits 0, and a request the finder cannot carry out is refused outright rather than answered with a report that looks clean."
+test_refs = "TC-836; TC-843; TC-844"
+status = "Drafted"
+phase = 6

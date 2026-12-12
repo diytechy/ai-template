@@ -14529,6 +14529,56 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### A shipped duplicate finder supersedes the dupes census [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** A new shipped command, `scripts/check_duplicates.py`, with
+its package `scripts/duplicates/`, finds duplication in your own Python tree
+four ways: `identical` (normalized AST hashes match, locals renamed in order
+of first use, docstrings, comments and annotations dropped), `similar`
+(5-token shingles at a Jaccard of 0.85 or more), `behavior` (functions
+written differently that do one job, by the rarity-weighted overlap of what
+they call, pass, hold and read, at 0.6 or more) and `rule` (a concern's regex
+fingerprints found outside its registered owner). A unit is a function,
+method or nested function with at least 3 code lines. It reads two optional
+TOML files: `docs/duplicates-rules.toml` (concerns, owner and allowed globs,
+fingerprints, `exclude` globs) and `docs/duplicates-reviewed.toml`
+(suppressions pinned to each member's body digest, so an edit re-opens the
+finding; `fork = true` records a confirmed fork). A missing file reads as
+empty; a malformed file or entry is reported, never raised. Every report
+exits 0; a usage error (an unresolvable `--changed-since` ref, a named path
+that does not exist) exits 2 with no report.
+
+`scripts/check_dupes_census.py` is retired. The census is now the finder's
+`--census`: the identical mode over `project-trajectory/scripts`, counted as
+groups, redundant copies and redundant lines against `docs/stack.ini`
+`[dupes-census]`, with the same OK, WARN, re-stamp and bare-reading lines and
+the same warn-only exit. Its reading differs from the retired body hash
+(renamed copies now match, and the floor is 3 code lines rather than 4
+physical lines), so a stamped baseline reads differently on the first run.
+
+**What to do.** Copy the new command and package. If your profile declares
+`[step:dupes-census]` with the retired command, change its command to
+`{py} scripts/check_duplicates.py --root . --census` (or the path your
+scripts live under), run it once, and re-stamp `[dupes-census]` in its own
+commit with the reason: the measure changed, not your code. If you never
+adopted the census, nothing is required; run the finder when you want a
+report, and add the two declared files only if you want rules or reviewed
+suppressions.
+
+**Kit-owned files — overwrite:** `scripts/check_duplicates.py`,
+`scripts/duplicates/__init__.py`, `scripts/duplicates/declared.py`,
+`scripts/duplicates/join.py`, `scripts/duplicates/modes.py`,
+`scripts/duplicates/python_reader.py`, `scripts/duplicates/readers.py`,
+`scripts/duplicates/report.py`, `scripts/duplicates/rules.py`,
+`scripts/duplicates/scope.py`, `scripts/duplicates/suppress.py`,
+`scripts/duplicates/units.py`, `scripts/kitlib/bootstrap_manifest.py`;
+delete `scripts/check_dupes_census.py` if you carry it.
+
+**Project-owned files — edit:** `docs/stack.ini` (`[step:dupes-census]`'s
+command and the `[dupes-census]` stamp), only if you adopted the census.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
