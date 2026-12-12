@@ -15,7 +15,10 @@ recognizers, by `Grammar`:
   * a keywordless declaration (Java, C#, C/C++): a name and its parameter
     list, with a type-like token before it (a name that is not a control
     word, `>`, `]`, `*`, `&` or `?`), or directly in a class body, or
-    qualified (C++ `Foo::Bar`, `Foo::~Foo`, `operator==`); generic methods'
+    qualified (C++ `Foo::Bar`, `Foo::~Foo`, `operator==`, a qualifier's
+    template arguments `Foo<T>::Bar` skipped); an annotation's name
+    (`@Name(...)`) is never one, nor (by the C family's `not_names`) a GCC
+    or MSVC attribute's; generic methods'
     `<...>` skipped;
   * JS/TS method shorthand, directly in a class body or an object literal;
   * a JS/TS arrow function with a block body bound to a name (`const f =`, a
@@ -419,13 +422,26 @@ def _decl_name(toks, i):
     return ("~" + name if _text(toks, i - 1) == "~" else name), j
 
 
+def _qualifier_name(toks, k):
+    """The index of the qualifier name ending at `k`, its template arguments
+    (`Foo<T>`) skipped, or None."""
+    if _text(toks, k) == ">":
+        opened = _generic_open(toks, k)
+        k = -1 if opened is None else opened - 1
+    return k if _is_name(toks, k) else None
+
+
 def _qualifier(toks, i, g):
-    """C++: `(("Foo",), first index)` for `Foo::Bar` named at `i`."""
+    """C++: `(("Foo",), first index)` for `Foo::Bar` or `Foo<T>::Bar` named
+    at `i`."""
     first = i - 1 if _text(toks, i - 1) == "~" else i
     parts = []
-    while g.qualified and _text(toks, first - 1) == "::" and _is_name(toks, first - 2):
-        parts.insert(0, toks[first - 2].text)
-        first -= 2
+    while g.qualified and _text(toks, first - 1) == "::":
+        k = _qualifier_name(toks, first - 2)
+        if k is None:
+            break
+        parts.insert(0, toks[k].text)
+        first = k
     return tuple(parts), first
 
 
@@ -445,7 +461,7 @@ def _declared(toks, i, g, enclosing, prefix, first):
 
 
 def _declaration(toks, i, match, g, enclosing):
-    if toks[i].text in g.not_names:
+    if toks[i].text in g.not_names or _text(toks, i - 1) == "@":
         return None
     named = _decl_name(toks, i)
     if named is None:

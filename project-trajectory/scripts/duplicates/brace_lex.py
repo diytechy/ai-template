@@ -21,7 +21,17 @@ What it reads, by option:
     its nesting depth;
   * raw and verbatim strings: Rust `r"..."`, `r#"..."#` and their byte forms,
     C++ `R"delim(...)delim"`, C# `@"..."` (a doubled quote escapes) and
-    `\"\"\"` raw strings, Java and Kotlin text blocks, Go raw backtick strings.
+    `\"\"\"` raw strings, Java and Kotlin text blocks, Go raw backtick strings;
+  * C++14 digit separators, a quote between two digits (`1'000`), as part
+    of the number;
+  * JSX (`.js`, `.jsx`, `.mjs`, `.cjs` and `.tsx`): a `<` where an operand
+    can start (where a `/` would open a regex) and a name or `>` follows
+    opens an element or fragment, read to its closing tag: its tag and
+    attribute names as words, its attribute strings and its text (layout
+    collapsed) as strings, so a quote or `//` in it is text, and each
+    `{...}` as nested code between the markers `${` and `}$`. An element
+    that does not close is no element: the `<` is read again as an
+    operator, so a TypeScript generic arrow (`<T,>(x) =>`) is unchanged.
 
 An unterminated string, comment or interpolation raises `ReadError`.
 
@@ -34,6 +44,7 @@ import re
 from dataclasses import dataclass
 
 from duplicates.token_units import TextLexer
+from duplicates.units import ReadError
 
 
 @dataclass(frozen=True)
@@ -52,6 +63,8 @@ class Options:
     nested_comments: bool = False
     dollar_ident: bool = False
     multiline_strings: bool = False
+    digit_quotes: bool = False
+    jsx: bool = False
 
 
 _OPS = sorted(
@@ -95,11 +108,15 @@ _OPS = sorted(
     key=len,
     reverse=True,
 )
-_NUMBER = re.compile(
-    r"(?:\.\d|\d)(?:[\w]|\.(?![.\w]*\()(?!\.))*(?:(?<=[eEpP])[+-]\w+)?"
-)
+_NUMBER_BODY = r"(?:\.\d|\d)(?:[\w]|\.(?![.\w]*\()(?!\.){})*(?:(?<=[eEpP])[+-]\w+)?"
+_NUMBER = re.compile(_NUMBER_BODY.format(""))
+# C++14 digit separators: a quote between two digits (`1'000`, `0xFF'FF`).
+_NUMBER_QUOTED = re.compile(_NUMBER_BODY.format("|(?<=[0-9A-Fa-f])'(?=[0-9A-Fa-f])"))
 _IDENT = re.compile(r"[^\W\d]\w*")
 _IDENT_DOLLAR = re.compile(r"(?:[^\W\d]|\$)(?:\w|\$)*")
+_JSX_NAME = re.compile(r"[A-Za-z_$][\w$.:-]*")
+_JSX_ATTR = re.compile(r"[A-Za-z_$][\w$:-]*")
+_JSX_CLOSE = re.compile(r"</\s*([\w$.:-]*)\s*>")
 _RUST_RAW = re.compile(r'b?r(#*)"')
 _CSHARP_QUOTE = re.compile(r'(\$@|@\$|@|\$)?("""|")')
 _CPP_RAW = re.compile(r'(?:u8|u|U|L)?R"([^()\\\s]{0,16})\(')
@@ -132,6 +149,7 @@ class _Lexer(TextLexer):
         self.o = opts
         self.nest = 0
         self.ident = _IDENT_DOLLAR if opts.dollar_ident else _IDENT
+        self.number = _NUMBER_QUOTED if opts.digit_quotes else _NUMBER
         self.handlers = self._handlers()
 
     def _handlers(self):
@@ -145,6 +163,7 @@ class _Lexer(TextLexer):
         chosen += [self._template] if o.template else []
         chosen += [self._go_raw] if o.go_raw else []
         chosen += [self._regex] if o.regex else []
+        chosen += [self._jsx] if o.jsx else []
         return chosen + [self._string, self._number, self._name]
 
     # --- the frame ------------------------------------------------------------
@@ -240,8 +259,14 @@ class _Lexer(TextLexer):
         if opener == "{" and self.s.startswith("{{", j):
             return j + 2
         self.emit("str", piece, j)
-        self.emit("op", j, j + len(opener), "${")
-        self.i = j + len(opener)
+        return self._nested_code(j, len(opener))
+
+    def _nested_code(self, j, width):
+        """Lex the code after the opener at `j` (`width` long) to its closing
+        `}` as tokens one level deeper, between the markers `${` and `}$`;
+        return the offset after the `}`."""
+        self.emit("op", j, j + width, "${")
+        self.i = j + width
         self.nest += 1
         depth = 0
         while self.i < self.n:
@@ -373,10 +398,107 @@ class _Lexer(TextLexer):
             j += 1
         return None
 
+    # --- JSX ------------------------------------------------------------------
+
+    def _jsx(self):
+        """A JSX element at an operand's start; when it does not close, no
+        element, and the `<` is left for the operator reading."""
+        nxt = self.s[self.i + 1 : self.i + 2]
+        if self.s[self.i] != "<" or not (nxt == ">" or _JSX_NAME.match(nxt)):
+            return False
+        if not self._regex_allowed():
+            return False
+        mark = (self.i, len(self.out), len(self.comments), self.nest)
+        try:
+            self.i = self._element(self.i)
+        except ReadError:
+            self.i, self.nest = mark[0], mark[3]
+            del self.out[mark[1] :], self.comments[mark[2] :]
+            return False
+        return True
+
+    def _jsx_fail(self, j):
+        self.i = j
+        self.fail("JSX element")
+
+    def _space(self, j):
+        while j < self.n and self.s[j].isspace():
+            j += 1
+        return j
+
+    def _element(self, j):
+        """Read the element or fragment whose `<` is at `j`; return its end."""
+        m = _JSX_NAME.match(self.s, j + 1)
+        name, end = (m.group(0), m.end()) if m else ("", j + 1)
+        self.emit("kw", j, end)
+        end, closed = self._jsx_attributes(end)
+        return end if closed else self._jsx_children(end, name)
+
+    def _jsx_attributes(self, j):
+        """`(end, self-closed)` after a tag's attributes and its `>` or `/>`."""
+        first = True
+        while True:
+            j = self._space(j)
+            for end, closed in (("/>", True), (">", False)):
+                if self.s.startswith(end, j):
+                    self.emit("kw", j, j + len(end))
+                    return j + len(end), closed
+            if self.s.startswith("{", j):
+                j = self._nested_code(j, 1)
+                continue
+            m = _JSX_ATTR.match(self.s, j)
+            if not m or (first and m.group(0) == "extends"):
+                self._jsx_fail(j)
+            self.emit("kw", j, m.end())
+            j, first = self._space(m.end()), False
+            if self.s.startswith("=", j):
+                j = self._jsx_value(self._space(j + 1))
+
+    def _jsx_value(self, j):
+        quote = self.s[j : j + 1]
+        if quote and quote in "\"'":
+            end = self.s.find(quote, j + 1)
+            if end < 0:
+                self._jsx_fail(j)
+            self.emit("str", j, end + 1)
+            return end + 1
+        if quote == "{":
+            return self._nested_code(j, 1)
+        if quote == "<":
+            return self._element(j)
+        return self._jsx_fail(j)
+
+    def _jsx_children(self, j, name):
+        """Read an element's children and its closing tag; return its end."""
+        while j < self.n:
+            if self.s.startswith("</", j):
+                m = _JSX_CLOSE.match(self.s, j)
+                if not m or m.group(1) != name:
+                    self._jsx_fail(j)
+                self.emit("kw", j, m.end())
+                return m.end()
+            if self.s[j] == "<":
+                j = self._element(j)
+            elif self.s[j] == "{":
+                j = self._nested_code(j, 1)
+            else:
+                j = self._jsx_text(j)
+        return self._jsx_fail(j)
+
+    def _jsx_text(self, j):
+        ends = [k for k in (self.s.find("<", j), self.s.find("{", j)) if k >= 0]
+        end = min(ends) if ends else self.n
+        raw = self.s[j:end]
+        words = " ".join(raw.split())
+        if words:
+            lo = j + len(raw) - len(raw.lstrip())
+            self.emit("str", lo, j + len(raw.rstrip()), text=words)
+        return end
+
     # --- the rest ---------------------------------------------------------------
 
     def _number(self):
-        m = _NUMBER.match(self.s, self.i)
+        m = self.number.match(self.s, self.i)
         if not m or not (self.s[self.i].isdigit() or self.s[self.i] == "."):
             return False
         self.emit("num", self.i, m.end())

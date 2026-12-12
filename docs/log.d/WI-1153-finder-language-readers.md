@@ -3,9 +3,9 @@
 Built on `maint/wi-1153`, cut from `claude_online` at `79143a31e` (which holds
 WI-1152's finder and WI-1156). The builder wrote the single plan
 (`docs/plans/WI-1153/plan.md`, `1ab50de59`) and the build (`6223d16f0`). One
-builder. The spec's Deliverable holds the per-item record. Not yet reviewed:
-a build review is owed, Opus-only on this box, with a cross-family pass (agy,
-Codex) still owed before the merge.
+builder. The spec's Deliverable holds the per-item record. Reviewed once,
+Opus only (round 1, below); a cross-family pass (agy, Codex) is still owed
+before the merge.
 
 - **The readers.** JS/TS (one family), C#, Java, Kotlin, Go, Rust and C/C++
   through one lexer with per-family options. Shell and PowerShell each have
@@ -28,11 +28,21 @@ Codex) still owed before the merge.
   skips are real-`pwsh` cases ("pwsh not installed"). `trace.py --strict` and
   `check_trajectory.py --strict` are clean. Complexity and the census are
   unchanged from baseline. Each Done-when test went red under a one-line
-  breakage, 21 in all, then was restored. `iterate` failed only on the
-  known environmental `test_minimal_project_passes`, an anchor-history test
-  that fails on the base too, and the `check_resync.py` lint, which measures
-  from the stale local `refactor_again`. Measured from the branch base,
+  breakage, 21 in all, then was restored. `iterate` failed only on two
+  known environmental tests that fail on the base too,
+  `test_check_harness.py::test_minimal_project_passes` and
+  `test_resync_pack.py::test_every_anchor_names_a_commit_that_really_exists`,
+  and on the `check_resync.py` lint, which measures from the stale local
+  `refactor_again`. Measured from the branch base,
   `check_resync.py` passes.
+- **Review, round 1.** An Opus-only build review
+  (`docs/reviews/2026-12-12-wi-1153-review/001-REVIEW.md`) asked for
+  changes: 14 findings, 3 MAJOR. All were handled, each fix test-first; the
+  spec's Deliverable gives each one. Redefinition now counts only
+  definitions in one block, so a platform shim's `if`/`else` is no finding.
+  Java annotations are no longer read as the method, and JSX element text
+  is read. Two lexer limits were recorded rather than fixed. The
+  cross-family pass (agy, Codex) is still owed.
 - **Owed to a machine with `pwsh`.** The six real-`pwsh` test cases, and with
   them the first run of `ps_helper.ps1`. Here the PowerShell side is proved
   only against the test-only stub `tests/fake_pwsh.py`.

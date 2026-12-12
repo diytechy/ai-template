@@ -14,10 +14,13 @@ their bodies reach the code-line floor.
 And one report that is not a pair (WI-1153):
 
   * redefinition: in a PowerShell or shell file, two or more units with one
-    qualified name (PowerShell's compared case-insensitively), whatever
-    their size, are one finding naming every definition's line: only the
-    later definition runs. A nested function is qualified by its outer, so
-    same-named inner functions of two outers are not one name.
+    qualified name (PowerShell's compared case-insensitively) in one scope
+    (`units.Unit.scope`: the same block, so the same branch of every
+    enclosing conditional), whatever their size, are one finding naming
+    every definition's line: only the later definition runs. A nested
+    function is qualified by its outer, so same-named inner functions of two
+    outers are not one name; definitions in two branches of one conditional
+    are alternatives, not a redefinition.
 
 Implements: SR-182, LLR-710, LLR-711, LLR-712, LLR-713, LLR-678
 
@@ -202,13 +205,13 @@ REDEFINED = {"powershell": str.casefold, "shell": str}
 
 
 def redefinitions(units):
-    """One finding per qualified name defined twice or more in one
-    PowerShell or shell file."""
+    """One finding per qualified name defined twice or more in one scope
+    of one PowerShell or shell file."""
     groups = defaultdict(list)
     for unit in units:
         fold = REDEFINED.get(unit.family)
         if fold is not None:
-            groups[(unit.path, fold(unit.qualname))].append(unit)
+            groups[(unit.path, unit.scope, fold(unit.qualname))].append(unit)
     found = []
     for group in groups.values():
         if len(group) < 2:

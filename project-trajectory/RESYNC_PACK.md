@@ -14756,9 +14756,12 @@ family:
 
 `.psd1`, `.cmd` and `.bat` files are scanned for rule fingerprints and hold
 no units. Any other extension is not read. A file whose lexing fails is a
-notice, and its units are skipped. A new mode, `redefinition`, runs by
-default: a function defined twice in one PowerShell or shell file is
-reported with both lines, since only the later definition runs. It is never
+notice, and its units are skipped. JSX is read in `.js`, `.mjs`, `.cjs`,
+`.jsx` and `.tsx` files (element text is text). A new mode,
+`redefinition`, runs by default: a function defined twice in one block of
+one PowerShell or shell file is reported with both lines, since only the
+later definition runs; definitions in two branches of a conditional, or in
+a child scope, are alternatives and are not reported. It is never
 suppressed; a reviewed entry of that mode is reported as a problem.
 
 **`pwsh` is optional.** When it is installed, the finder runs it once per

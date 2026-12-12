@@ -22,10 +22,9 @@ record was `docs/specs/modularity-port.md`, "WI-1153: the finder's readers for
 other languages" (the specref is cleared at close, as a terminal work item's
 is).
 
-**Review owed.** Not yet reviewed. The builder did not review its own work. A
-build review is owed: an Opus-only pass is all this cloud box can run, and a
-cross-family pass (agy, Codex) is still owed before this merges to
-`refactor_again`.
+**Review.** The builder did not review its own work. One Opus-only build
+review has run ("Review, round 1", below); a cross-family pass (agy, Codex)
+is still owed before this merges to `refactor_again`.
 
 **`pwsh` was not installed on the build machine** and was not installed (the
 operator has not said yes to that). Everything that needs real `pwsh` is owed
@@ -201,7 +200,7 @@ PowerShell's parser.
 
 **Left as recorded limits:**
 
-- the effort doc's three known limits;
+- the effort doc's known limits: its three, and the two round 1 added;
 - PowerShell class methods, which are not units (the helper lists function
   definitions only);
 - a C++ initializer-list member, such as `a_(a)`, counts as a call;
@@ -209,6 +208,80 @@ PowerShell's parser.
   `_backtick` (similar); `_cpp_raw` and `_rust_raw`, `_go_raw` and
   `_template`, and the two `blank` functions (behaviour). They are warn-only,
   and this repo keeps no reviewed file.
+
+**Review, round 1.** An independent Claude Opus 5.5 sub-agent reviewed the
+spec and the diff at `5b9f9131e`: CHANGES-REQUESTED, 14 findings (3 MAJOR,
+3 MINOR, 8 NIT), recorded in
+`docs/reviews/2026-12-12-wi-1153-review/001-REVIEW.md`. Opus only: the
+cross-family pass (agy, Codex) is still owed. Every probe was reproduced
+first. Each fix went test-first; the red line before the fix is quoted.
+
+- **MAJOR, redefinition across branches or a child scope: fixed.** A unit
+  gains a `scope`, and two definitions are one redefinition only within one
+  scope. In shell, the scope is the frames around the definition: each `if`
+  branch, `case` clause, loop body, brace group, subshell and substitution,
+  plus a definition after `&&`, `||` or `|`. In PowerShell, it is the
+  innermost brace block (an `if` or `else` branch, a script block, a
+  function body). LLR-678 states the rule. TC-797 gains two tests: the
+  platform-shim file in shell, red `AssertionError: assert
+  [['alt.sh::cl...t.sh::sub#2']] == [['alt.sh::du...t.sh::dup#2']]`, and in
+  PowerShell `if`/`else` and `& { }`, red `AssertionError: assert
+  [['alt.ps1::G...ps1::Pair#2']] == [['alt.ps1::P...ps1::Pair#2']]`. The
+  PowerShell scope is computed in Python from the helper's brace tokens, so it
+  is proved against the stub only; the real-`pwsh` case is owed with the
+  others.
+- **MAJOR, Java annotations with arguments read as the method: fixed.** An
+  `@`-prefixed name is never a declaration's. The C family's `not_names`
+  also gains `__attribute__` and `__declspec`, the same defect for a
+  method under a GCC attribute in a class body (found while checking the
+  other families; C#, TypeScript and Kotlin were already safe). TC-792
+  case: red `AssertionError: assert ['Api.GetMapp...', 'Api.Test'] ==
+  ['Api.fails',...', 'Api.load']`, and for the attribute `assert
+  ['Fast.__attr...get', 'total'] == ['Fast.now', ...get', 'total']`.
+- **MAJOR, JSX text: fixed with a JSX state, not recorded as a limit.** It
+  is contained and safe. It runs only where a `/` would open a regex (an
+  operand's start) and a name or `>` follows the `<`. It is enabled only for
+  `.js`, `.mjs`, `.cjs`, `.jsx` and `.tsx`; a new `TS` reader of the same
+  family reads `.ts`, `.mts` and `.cts` without it, since `<T>x` is a type
+  assertion there. An element that does not close restores the lexer and
+  reads the `<` as before, so the change can only turn a failed read into a
+  read. Text and attribute strings are strings, and `{...}` is nested code
+  between the template markers (the shared `_nested_code`, extracted from
+  `_interpolation`). LLR-672, LLR-674 and the RESYNC entry say where JSX is
+  read. TC-792 case: red `duplicates.units.ReadError: string not closed
+  (line 5)`.
+- **MINOR, C++ `Foo<T>::get`: fixed.** A qualifier's template arguments are
+  skipped, so LLR-673's "wherever they stand" holds (its text now names the
+  form). Red: `AssertionError: assert ['total'] == ['Foo.Foo', '...get',
+  'total']`.
+- **MINOR, C++14 digit separators: fixed** for the c family (a quote between
+  two hex digits). Red: `duplicates.units.ReadError: string not closed (line
+  10)`.
+- **MINOR, LLR-671's named arguments: text fixed.** The clause is dropped;
+  LLR-676 states it for PowerShell.
+- **NIT, the cache stamp: fixed.** The stamps are taken before `run_helper`.
+  TC-796 case: red `AssertionError: assert 1 == 2`.
+- **NIT, LLR-672's preprocessor lines** now name C#.
+- **NIT, Implements tags:** `declared.py` names LLR-678 and
+  `check_duplicates.py` names LLR-677.
+- **NIT, LLR-709's verifiers:** TC-795 and TC-796 now verify LLR-709.
+- **NIT, one home of the helper's output:** `ps_reader.py` cites
+  `ps_helper.ps1`'s header and no longer restates the shape. The helper is
+  unchanged, so its digest and the cache key are too.
+- **NIT, the log's Checks bullet:** it names both environmental failures.
+- **NIT, unrecorded lexer limits: recorded**, not fixed, in the effort doc's
+  known limits: a regex literal straight after `)` (`if (s) /}'/.test(s)`),
+  and alternative C function headers under `#ifdef` / `#else`. Both still
+  skip the file with a notice.
+- **NIT, shell `case` patterns and `local x=$(...)`: fixed.** A `case`
+  clause's patterns are text, and a substitution resets the declaring
+  state. TC-793 case: red `assert not ({'call:a', 'call:b', 'call:c'} &
+  {...})`, and, for the substitution under a one-line breakage, `assert 1 ==
+  2`.
+
+`_Lexer._settle` reached cognitive complexity 18 with the `case` state; it
+was decomposed outward (`_expected_word`, `_case_word`), not bumped. The
+finder's own advisory pairs and the census are unchanged.
 
 ## Context
 

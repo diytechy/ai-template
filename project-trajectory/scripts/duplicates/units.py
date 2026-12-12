@@ -30,6 +30,12 @@ What a reader must fill on each `Unit`, for the wrapper filter:
   * `is_method` — the unit is defined directly in a class body, its class
     being its qualified name less the last part.
 
+And, for a family whose redefinition is reported (`modes.REDEFINED`):
+
+  * `scope` — the block the definition stands in, as a tuple a reader
+    builds: two definitions of one name are one redefinition only when their
+    scopes are equal (WI-1153).
+
 The walk skips only `__pycache__` and dot directories, so a vendored tree a
 new language brings (`node_modules`, `vendor`) is read unless the rules
 file's `exclude` globs cover it; a reader never skips paths itself.
@@ -100,6 +106,7 @@ class Unit:
     is_method: bool = False
     member: str = ""
     test: bool = False
+    scope: tuple = ()
 
     @property
     def name(self):

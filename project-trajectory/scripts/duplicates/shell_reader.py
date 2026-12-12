@@ -16,10 +16,19 @@ A lexer plus brace matching, as for the brace languages:
     line runs to the end of the file, as bash reads it;
   * the first word of a command is the command it calls, or a keyword, or
     `{` / `}`; a leading `name=` is an assignment, and `for`'s and
-    `select`'s word is a variable.
+    `select`'s word is a variable;
+  * a `case` clause's patterns (after `in` or a clause's `;;`, `;&` or
+    `;;&`, up to `)`) are text, never commands, and a substitution inside a
+    declaring builtin's argument (`local x=$(cmd)`) reads its own command.
 
 A FUNCTION is `name () { ... }`, `function name { ... }` or
-`function name () { ... }`; one inside another's body is `Outer.Inner`. A
+`function name () { ... }`; one inside another's body is `Outer.Inner`.
+Its SCOPE (`units.Unit.scope`) is the compound commands around it, each
+branch of an `if` (`then`, `elif`, `else`) or a `case` (each clause) its
+own, a `do ... done` body, a `{ ... }` group or body, a `( ... )` subshell
+or a `$( ... )` substitution, and a definition after `&&`, `||` or `|` a
+scope of its own; two definitions of one name are one redefinition only
+within one scope. A
 variable whose name starts with a lowercase letter or `_` is a likely local.
 A newline is a command separator, so layout is ignored but two commands
 never read as one. An unterminated quote or substitution, or unbalanced
@@ -30,6 +39,7 @@ Implements: SR-182, LLR-671, LLR-675
 Component: CMP-007
 """
 
+import itertools
 import re
 
 from duplicates.brace_lex import blank_spans
@@ -118,6 +128,7 @@ class _Lexer(TextLexer):
         self.cmd_pos, self.expect_var, self.after_function = True, False, False
         self.declaring = False
         self.heredoc_next = ""
+        self.cases, self.case_wait_in, self.in_pattern = 0, False, False
 
     def step(self):
         ch = self.s[self.i]
@@ -145,6 +156,10 @@ class _Lexer(TextLexer):
         self.i += len(op)
         if op in ("<<", "<<-"):
             self.heredoc_next = op
+        if op == ")" and self.in_pattern:
+            self.in_pattern = False
+        elif op in (";;", ";&", ";;&") and self.cases:
+            self.in_pattern = True
         if op in _CMD_AFTER_OPS:
             self.cmd_pos, self.declaring = True, False
         elif op in _REDIRECTS or op in ("<<", "<<-"):
@@ -230,22 +245,43 @@ class _Lexer(TextLexer):
         if self.i > start:
             self.emit("str", start, min(self.i, self.n))
 
+    def _case_word(self, word, text):
+        """True when the word is `case`'s `in`, a pattern or the `esac`
+        ending a pattern list, each settled here."""
+        if self.case_wait_in and text == "in":
+            word.kind, self.case_wait_in, self.in_pattern = "kw", False, True
+        elif not self.in_pattern:
+            return False
+        elif text == "esac":
+            word.kind, self.in_pattern = "kw", False
+            self.cases = max(0, self.cases - 1)
+        self.cmd_pos = False
+        return True
+
+    def _expected_word(self, word, text):
+        """True when the word is one a word before it announced: a declared
+        variable, a `for` or `select` variable, or a function's name."""
+        if self.declaring and _IDENT.match(text):
+            word.kind, word.local = "var", _local(text)
+        elif self.expect_var:
+            word.kind, word.local = "var", _local(text)
+            self.expect_var, self.cmd_pos = False, False
+        elif self.after_function:
+            word.kind, word.role = "name", "call"
+            self.after_function, self.cmd_pos = False, True
+        else:
+            return False
+        return True
+
     def _settle(self, pieces, at_cmd, assigned):
         """Give the word just read its role and move the command position."""
         word = pieces[0] if len(pieces) == 1 and pieces[0].kind == "str" else None
         if word is not None and word.text[:1] in "'\"$`":
             word = None
         text = word.text if word is not None else None
-        if word is not None and self.declaring and _IDENT.match(text):
-            word.kind, word.local = "var", _local(text)
+        if (self.in_pattern or self.case_wait_in) and self._case_word(word, text):
             return
-        if self.expect_var and word is not None:
-            word.kind, word.local = "var", _local(text)
-            self.expect_var, self.cmd_pos = False, False
-            return
-        if self.after_function and word is not None:
-            word.kind, word.role = "name", "call"
-            self.after_function, self.cmd_pos = False, True
+        if word is not None and self._expected_word(word, text):
             return
         if assigned:
             self.cmd_pos = self.cmd_pos and not self.declaring
@@ -263,9 +299,16 @@ class _Lexer(TextLexer):
             self.cmd_pos = text in _CMD_AFTER_KW
             self.expect_var = text in ("for", "select")
             self.after_function = text == "function"
+            self._case_keyword(text)
         else:
             word.kind, word.role = "name", "call"
             self.declaring = text in _DECLARING
+
+    def _case_keyword(self, text):
+        if text == "case":
+            self.cases, self.case_wait_in = self.cases + 1, True
+        elif text == "esac":
+            self.cases, self.in_pattern = max(0, self.cases - 1), False
 
     # --- quotes and substitutions -----------------------------------------------
 
@@ -381,13 +424,14 @@ class _Lexer(TextLexer):
     def _substitution(self):
         self.emit("op", self.i, self.i + 2)
         self.i += 2
-        saved = self.cmd_pos, self.expect_var, self.after_function
-        self.cmd_pos, depth = True, 0
+        saved = self.cmd_pos, self.expect_var, self.after_function, self.declaring
+        self.cmd_pos, self.declaring, depth = True, False, 0
         while self.i < self.n:
             if self.s[self.i] == ")" and depth == 0:
                 self.emit("op", self.i, self.i + 1)
                 self.i += 1
-                self.cmd_pos, self.expect_var, self.after_function = saved
+                self.cmd_pos, self.expect_var, self.after_function = saved[:3]
+                self.declaring = saved[3]
                 return
             before = len(self.out)
             self.step()
@@ -471,6 +515,59 @@ def functions(toks):
     return found
 
 
+# --- scopes -------------------------------------------------------------------
+
+_FRAME_OPEN = {"if": "if", "case": "case", "do": "do", "{": "{", "(": "(", "$(": "("}
+_FRAME_BRANCH = {"elif": "if", "else": "if", ";;": "case", ";&": "case", ";;&": "case"}
+_FRAME_CLOSE = {"fi": "if", "esac": "case", "done": "do", "}": "{", ")": "("}
+_LIST_OPS = frozenset(("&&", "||", "|", "|&"))
+
+
+def _close(frames, kind, fresh=None):
+    """Close the innermost frame of `kind` (a `)` only the innermost frame,
+    so a `case` pattern's `)` closes nothing); reopen it as a new branch
+    when `fresh` is given."""
+    if kind == "(":
+        at = len(frames) - 1 if frames and frames[-1][0] == "(" else -1
+    else:
+        kinds = [k for k, _ in frames]
+        at = len(kinds) - 1 - kinds[::-1].index(kind) if kind in kinds else -1
+    if at < 0:
+        return
+    del frames[at:]
+    if fresh is not None:
+        frames.append((kind, next(fresh)))
+
+
+def _move(frames, text, fresh):
+    if text in _FRAME_OPEN:
+        frames.append((_FRAME_OPEN[text], next(fresh)))
+    elif text in _FRAME_BRANCH:
+        _close(frames, _FRAME_BRANCH[text], fresh)
+    elif text in _FRAME_CLOSE:
+        _close(frames, _FRAME_CLOSE[text])
+
+
+def scopes(toks, starts):
+    """`{index: scope}` for each definition starting at an index in
+    `starts`: the ids of the frames around it, one more when an `&&`, `||`
+    or `|` comes just before it. An arithmetic expansion opens no frame."""
+    frames, fresh, found, arith = [], itertools.count(1), {}, False
+    for i, tok in enumerate(toks):
+        text = tok.text if tok.kind in ("op", "kw") else ""
+        if text == "$((":
+            arith = True
+        if arith:
+            arith = text != "))"
+            continue
+        if i in starts:
+            scope = tuple(ident for _, ident in frames)
+            listed = i and toks[i - 1].kind == "op" and toks[i - 1].text in _LIST_OPS
+            found[i] = scope + ((next(fresh),) if listed else ())
+        _move(frames, text, fresh)
+    return found
+
+
 def _significant(toks):
     """The span's tokens with each newline read as a separator, dropped where
     one already stands."""
@@ -484,7 +581,7 @@ def _significant(toks):
     return out
 
 
-def _span(rel, toks, item):
+def _span(rel, toks, item, scope):
     start, name_at, body, end, outer = item
     kept = _significant(toks[start : end + 1])
     open_at = next(k for k, t in enumerate(kept) if t is toks[body])
@@ -497,6 +594,7 @@ def _span(rel, toks, item):
         body_hi=len(kept) - 1,
         line=toks[start].line,
         end_line=toks[end].last_line,
+        scope=scope,
     )
 
 
@@ -508,7 +606,8 @@ def read(rel, text):
     for item in found:
         toks[item[1]].role = "def"
     lines = text.split("\n")
-    return [build_unit(_span(rel, toks, item), lines) for item in found]
+    scope = scopes(toks, {item[0] for item in found})
+    return [build_unit(_span(rel, toks, item, scope[item[0]]), lines) for item in found]
 
 
 def blank(text):

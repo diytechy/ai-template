@@ -6,23 +6,15 @@ result is missing or stale, runs `ps_helper.ps1` over the list in ONE `pwsh`
 process, and keeps each file's result; `read` then builds the file's units
 from its result in Python, through `token_units`.
 
-THE HELPER'S OUTPUT (UTF-8 JSON, written to `-OutPath`), per listed path:
-
-    {"files": {"<path as listed>": {
-        "errors":    ["<line>: <message>", ...],
-        "tokens":    [[kind, text, start, end, line, end_line, flags, var], ...],
-        "functions": [{"name", "start", "end", "line", "end_line",
-                       "params", "body_start", "body_end"}, ...]}}}
-
-`kind` is the token's `TokenKind` name and `flags` its `TokenFlags` as text;
-`var` is a variable token's path (`VariablePath.UserPath`), else "". Offsets
-are the parser's. An expandable string's nested tokens follow it, flattened,
-so a `$(...)` inside a string keeps its own tokens. A function's extent runs
-from its `function` (or `filter`) keyword, so its header parameters count;
-`params` lists the header's and the `param()` block's names.
+THE HELPER'S OUTPUT, its JSON shape, is stated once, in `ps_helper.ps1`'s
+header: per listed path, its parse errors, its tokens (an expandable
+string's nested tokens following it) and its function definitions, each
+function's extent running from its `function` keyword.
 
 From that, the reader names a nested function by its outer (`Outer.Inner`,
-by extent nesting) and classifies each token: a variable that is neither
+by extent nesting), gives each function the brace block around it as its
+scope, so definitions in two branches of an `if` or in a child script block
+are not one redefinition, and classifies each token: a variable that is neither
 automatic (`$_`, `$args`, `$PSItem`, a `*Preference` variable, ...) nor
 scope- or drive-qualified (`$script:x`, `$env:PATH`) is a LIKELY LOCAL,
 compared case-insensitively; a command name is a call (written as the file
@@ -32,8 +24,9 @@ literal text only, its nested tokens counted on their own. Names, keywords
 and operators compare case-insensitively.
 
 THE CACHE: `<system temp>/kit-duplicates/<hash of the root path>/powershell.json`,
-each file's result keyed on its modification time (ns) and size, the whole
-cache keyed on the helper's digest. A corrupt or unwritable cache is ignored;
+each file's result keyed on its modification time (ns) and size as they
+were before the run (so a file edited during it is stale next time), the
+whole cache keyed on the helper's digest. A corrupt or unwritable cache is ignored;
 it is disposable at any time. A cached result is read without `pwsh`.
 
 NOT READ, never a silent pass: `pwsh` absent, a failing run (a non-zero exit,
@@ -215,6 +208,25 @@ def _qualnames(functions):
     return names
 
 
+def _scopes(raws, functions):
+    """Each function's scope (`units.Unit.scope`): the start offset of the
+    innermost brace block around its `function` keyword (an `if` or `else`
+    branch, a script block, a function body), `()` at the top level."""
+    pairs, open_ = [], []
+    for raw in raws:
+        if raw[0] in _STRINGS or raw[0] in _VARIABLES:
+            continue
+        if raw[1] in ("{", "@{"):
+            open_.append(raw[2])
+        elif raw[1] == "}" and open_:
+            pairs.append((open_.pop(), raw[3]))
+    found = []
+    for fn in functions:
+        around = [lo for lo, hi in pairs if lo < fn["start"] < hi]
+        found.append((max(around),) if around else ())
+    return found
+
+
 def _extents(nested, start):
     """The string-relative extents its nested tokens cover, a subexpression
     `$(...)` read as one extent from its `$(` to its closing parenthesis."""
@@ -290,7 +302,7 @@ def tokens(raws, defined):
     return out
 
 
-def _span(rel, toks, fn, qualname):
+def _span(rel, toks, fn, qualname, scope):
     held = [(s, t) for s, e, t in toks if s >= fn["start"] and e <= fn["end"]]
     starts, inside = [s for s, _ in held], [t for _, t in held]
     if len(inside) > 1:
@@ -309,6 +321,7 @@ def _span(rel, toks, fn, qualname):
         line=fn["line"],
         end_line=fn["end_line"],
         params=params,
+        scope=scope,
     )
 
 
@@ -317,10 +330,13 @@ def units_of(rel, text, result):
     functions = sorted(result.get("functions") or [], key=lambda f: f["start"])
     defined = {f["name"].lower(): f["name"] for f in functions}
     lines = split_lines(text)
-    toks = tokens(result.get("tokens") or [], defined)
+    raws = result.get("tokens") or []
+    toks = tokens(raws, defined)
     spans = [
-        _span(rel, toks, fn, qualname)
-        for fn, qualname in zip(functions, _qualnames(functions))
+        _span(rel, toks, fn, qualname, scope)
+        for fn, qualname, scope in zip(
+            functions, _qualnames(functions), _scopes(raws, functions)
+        )
     ]
     return [build_unit(span, lines) for span in spans]
 
@@ -341,18 +357,18 @@ class PowerShellReader(Reader):
         rest from one `pwsh` run."""
         self._results, self._failed = {}, {}
         cache = load_cache(root)
-        fresh, stale = {}, []
+        fresh, stale = {}, {}
         for rel in rels:
             entry = cache.get(rel)
             stamp = _stamp(root, rel)
             if isinstance(entry, dict) and entry.get("stamp") == stamp:
                 fresh[rel] = entry
             else:
-                stale.append(rel)
+                stale[rel] = stamp
         if stale:
             try:
-                for rel, result in run_helper(root, stale).items():
-                    fresh[rel] = {"stamp": _stamp(root, rel), "result": result}
+                for rel, result in run_helper(root, list(stale)).items():
+                    fresh[rel] = {"stamp": stale[rel], "result": result}
             except _Failed as exc:
                 self._failed = {rel: str(exc) for rel in stale}
             save_cache(root, {**cache, **fresh})

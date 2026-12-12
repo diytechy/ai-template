@@ -211,7 +211,8 @@ read with a lexer plus brace matching.
 - Units are compared only within one family; JS and TS are one family.
 - The lexer handles regex literals, template literals with `${...}` nesting,
   Rust raw strings, shell heredocs (their bodies are another program's text),
-  and `void` C functions.
+  and `void` C functions. JSX element text is text in `.js`, `.mjs`, `.cjs`,
+  `.jsx` and `.tsx` files (not `.ts`, where `<T>x` is a type assertion).
 - It handles JS/TS object-literal members, typed and defaulted arrow
   functions, generic methods and constraints, C++ `Foo::Bar` and initializer
   lists, and statements written without semicolons.
@@ -219,10 +220,22 @@ read with a lexer plus brace matching.
   - a function inside a template's `${...}` is not a unit;
   - in JS/TS without semicolons, a binding named after a keyword, or starting
     with `#` or `[`, can take an earlier name;
-  - a `>` comparison ending a line reads as the end of type arguments.
+  - a `>` comparison ending a line reads as the end of type arguments;
+  - in JS/TS, a regex literal straight after a closing parenthesis
+    (`if (s) /}'/.test(s)`) reads as a division, and a quote or brace in it
+    can fail the file's read;
+  - in C/C++, alternative function headers under `#ifdef` / `#else` (the
+    preprocessor lines are left out, so both headers' braces count) fail
+    bracket matching.
+
+  A file whose read fails on one of these is skipped with a notice, never
+  misread silently.
 
 **Redefinition.** A function defined twice in one PowerShell or shell file is
-reported with both lines: only the later definition runs.
+reported with both lines: only the later definition runs. Only two
+definitions in one block count: definitions in two branches of one
+conditional, or in a child scope, are alternatives (the platform-shim idiom),
+not a redefinition.
 
 **Rule scanning** blanks comments with each language's own scanner. `.psd1`
 data files use the PowerShell scanner. Launcher files (`.cmd`, `.bat`) and

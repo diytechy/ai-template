@@ -19,7 +19,7 @@ valid. A second entry with an earlier one's mode and member set is a problem
 naming both, and only the earlier applies. Nothing here raises on a file's
 content.
 
-Implements: SR-182, LLR-714, LLR-715
+Implements: SR-182, LLR-714, LLR-715, LLR-678
 
 Component: CMP-007
 """

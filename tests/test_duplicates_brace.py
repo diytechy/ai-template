@@ -251,6 +251,114 @@ def test_c_void_functions_cpp_qualified_names_and_initializer_lists():
     assert found["Foo.Bar"].is_method
 
 
+JSX = """function Card({ title, items }) {
+  return (
+    <div className="card" data-x='a'>
+      <h1>{title}</h1>
+      Don't "quote" // no comment {/* a comment */}
+      {items.map((item) => <Item key={item.id} {...item} />)}
+      <>
+        <p>{`a ${title}`}</p>
+      </>
+    </div>
+  );
+}
+const after = (x) => {
+  return x < 2 ? <b>small</b> : x / 2;
+};
+"""
+
+TSX = """const first = <T,>(xs: T[]): T => {
+  return xs[0];
+};
+function View(props: Props) {
+  return <span title="it's">it's {props.n > 1 ? "many" : "one"}</span>;
+}
+"""
+
+
+def test_jsx_element_text_is_text_and_its_expressions_are_code():
+    """JSX element text and attribute strings are text, an expression
+    container is code, and a generic arrow in `.tsx` is not an element.
+
+    Implements: TC-792
+    """
+    found = units_of("c.jsx", JSX)
+    assert sorted(found) == ["Card", "after"]
+    assert (found["Card"].line, found["Card"].end_line) == (1, 12)
+    assert found["Card"].features["call:map"] == 1
+    assert "const:Don't " + '"quote" // no comment' in found["Card"].features
+    assert (found["after"].line, found["after"].end_line) == (13, 15)
+    assert sorted(units_of("v.tsx", TSX)) == ["View", "first"]
+    blanked = readers.reader_for("c.jsx").blank(JSX)
+    assert "// no comment" in blanked and "a comment" not in blanked
+
+
+TEMPLATED_CPP = """template <typename T>
+T Foo<T>::get() const {
+    return a_;
+}
+Foo<int>::Foo() : a_(1) {
+    b_ = 2;
+}
+int total() {
+    int b = 1'000'000;
+    return b + 0x7FFF'FFFF;
+}
+struct Fast {
+    __attribute__((always_inline)) int now() {
+        return 1;
+    }
+};
+"""
+
+
+def test_cpp_template_qualifiers_and_digit_separators_are_read():
+    """A qualified name with template arguments, C++14 digit separators,
+    and a method under a GCC attribute with arguments.
+
+    Implements: TC-792
+    """
+    found = units_of("t.cpp", TEMPLATED_CPP)
+    assert sorted(found) == ["Fast.now", "Foo.Foo", "Foo.get", "total"]
+    assert (found["Foo.get"].line, found["Foo.get"].end_line) == (2, 4)
+    assert found["Foo.Foo"].is_method
+    assert found["total"].features["const:1'000'000"] == 1
+
+
+ANNOTATED_JAVA = """class Api {
+    @SuppressWarnings("unchecked")
+    void load() {
+        run();
+    }
+    @GetMapping(value = "/x", produces = "json")
+    @Deprecated
+    public String fetch(int id) {
+        return "x";
+    }
+    @Test(expected = IOException.class)
+    void fails() throws IOException {
+        open();
+    }
+}
+@interface Marker {
+    String value() default "";
+}
+"""
+
+
+def test_a_java_annotation_with_arguments_is_not_read_as_the_method():
+    """An annotation with arguments before a method names nothing; the
+    method under it is the unit.
+
+    Implements: TC-792
+    """
+    found = units_of("Api.java", ANNOTATED_JAVA)
+    assert sorted(found) == ["Api.fails", "Api.fetch", "Api.load"]
+    assert (found["Api.load"].line, found["Api.load"].end_line) == (3, 5)
+    assert (found["Api.fetch"].line, found["Api.fetch"].end_line) == (8, 10)
+
+
 GENERICS = {
     "g.cs": (
         """class C {

@@ -80,6 +80,7 @@ class Span:
     is_method: bool = False
     owner: str = ""
     bare_self: bool = False
+    scope: tuple = ()
 
 
 def _key_text(tok, renamed):
@@ -160,6 +161,7 @@ def build_unit(span, lines):
         features=dict(Counter(features)),
         calls=frozenset(calls),
         is_method=span.is_method,
+        scope=span.scope,
     )
 
 

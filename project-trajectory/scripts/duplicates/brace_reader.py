@@ -1,5 +1,6 @@
 """The duplicate finder's readers for the brace languages (WI-1153): JS/TS,
-C#, Java, Kotlin, Go, Rust and C/C++, one reader per family.
+C#, Java, Kotlin, Go, Rust and C/C++, one reader per family, the js family's
+two (`JS` reads JSX, `TS` the `.ts` files, where `<T>x` is a type assertion).
 
 Each reader lexes a file (`brace_lex`), recognizes its functions
 (`brace_units`), classifies every name once and builds each unit through
@@ -204,18 +205,29 @@ def _grammar(**kw):
     )
 
 
+_JS_GRAMMAR = _grammar(
+    containers=_words("class interface"),
+    fn_keywords=_words("function"),
+    not_names=_words("function with await yield import super"),
+    decl_stops=_words("const let var return"),
+    stops=frozenset((";", "=", "=>", ")", "]", "}", ",")),
+    shorthand=True,
+)
+# JS and TS are one family; JSX is read where it may stand, not in `.ts`
+# files, whose `<T>x` is a type assertion.
 JS = BraceReader(
     "js",
-    (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"),
+    (".js", ".mjs", ".cjs", ".jsx", ".tsx"),
+    Options(regex=True, template=True, dollar_ident=True, jsx=True),
+    _JS_GRAMMAR,
+    _JS_KEYWORDS,
+    test_marks=(".test.", ".spec."),
+)
+TS = BraceReader(
+    "js",
+    (".ts", ".mts", ".cts"),
     Options(regex=True, template=True, dollar_ident=True),
-    _grammar(
-        containers=_words("class interface"),
-        fn_keywords=_words("function"),
-        not_names=_words("function with await yield import super"),
-        decl_stops=_words("const let var return"),
-        stops=frozenset((";", "=", "=>", ")", "]", "}", ",")),
-        shorthand=True,
-    ),
+    _JS_GRAMMAR,
     _JS_KEYWORDS,
     test_marks=(".test.", ".spec."),
 )
@@ -292,12 +304,13 @@ RUST = BraceReader(
 C_CPP = BraceReader(
     "c",
     (".c", ".h", ".cc", ".cpp", ".cxx", ".hpp"),
-    Options(cpp_raw=True, preprocessor=True),
+    Options(cpp_raw=True, preprocessor=True, digit_quotes=True),
     _grammar(
         containers=_words("class struct union"),
         not_names=_words(
             "constexpr alignas alignof decltype noexcept static_assert requires "
-            "static_cast dynamic_cast reinterpret_cast const_cast defined"
+            "static_cast dynamic_cast reinterpret_cast const_cast defined "
+            "__attribute__ __declspec"
         ),
         keywordless=True,
         init_lists=True,
@@ -308,4 +321,4 @@ C_CPP = BraceReader(
     bare_self=True,
 )
 
-READERS = (JS, CSHARP, JAVA, KOTLIN, GO, RUST, C_CPP)
+READERS = (JS, TS, CSHARP, JAVA, KOTLIN, GO, RUST, C_CPP)

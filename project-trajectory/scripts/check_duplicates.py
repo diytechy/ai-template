@@ -77,7 +77,7 @@ command line the parser refuses.
 
 Stdlib only.
 
-Implements: SR-182, SR-216, LLR-195, LLR-709, LLR-713, LLR-714, LLR-715, LLR-716, LLR-678, LLR-679
+Implements: SR-182, SR-216, LLR-195, LLR-709, LLR-713, LLR-714, LLR-715, LLR-716, LLR-677, LLR-678, LLR-679
 
 Component: CMP-007
 """

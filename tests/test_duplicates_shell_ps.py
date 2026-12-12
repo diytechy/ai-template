@@ -94,6 +94,32 @@ def test_a_heredoc_body_is_text_and_never_a_unit_or_a_brace():
     assert "call:neither" not in found["emit"].features
 
 
+CASE_AND_DECLARING = """pick() {
+  case "$1" in
+    a) echo x ;;
+    (b|c) echo y ;;
+  esac
+  local x=$(cat <<EOF
+hi
+EOF
+)
+  y=$(cat foo)
+}
+"""
+
+
+def test_case_patterns_are_no_calls_and_a_declared_substitution_keeps_its_call():
+    """A `case` pattern is no command, and a substitution in a declaring
+    builtin's argument reads its own command.
+
+    Implements: TC-793
+    """
+    (unit,) = shell_reader.READER.read("p.sh", CASE_AND_DECLARING)
+    assert not {"call:a", "call:b", "call:c"} & set(unit.features)
+    assert unit.features["call:cat"] == 2
+    assert unit.features["call:echo"] == 2
+
+
 REDEFINED_SHELL = """setup() {
   echo one
 }
@@ -121,6 +147,44 @@ def test_a_shell_function_defined_twice_is_reported_with_both_lines(tmp_path):
     found = report(tmp_path, "--mode", "redefinition")["findings"]
     assert [f["members"] for f in found] == [["run.sh::setup", "run.sh::setup#2"]]
     assert "defined at lines 1, 12" in found[0]["note"]
+
+
+ALTERNATIVE_SHELL = """if command -v gdate >/dev/null; then
+  now() {
+    gdate +%s
+  }
+else
+  now() {
+    date +%s
+  }
+fi
+case "$OSTYPE" in
+  darwin*) open_url() { open "$1"; } ;;
+  *) open_url() { xdg-open "$1"; } ;;
+esac
+command -v pbcopy >/dev/null || clip() { xclip; }
+clip() { cat; }
+( sub() { echo a; } )
+sub() { echo b; }
+if true; then
+  dup() { echo 1; }
+  dup() { echo 2; }
+fi
+"""
+
+
+def test_alternative_shell_definitions_in_other_blocks_are_not_redefinitions(
+    tmp_path,
+):
+    """Definitions in two branches of a conditional, a `case`, an `||` list
+    or a subshell are alternatives; two in one branch are a redefinition.
+
+    Implements: TC-797
+    """
+    write_tree(tmp_path, {"alt.sh": ALTERNATIVE_SHELL})
+    found = report(tmp_path, "--mode", "redefinition")["findings"]
+    assert [f["members"] for f in found] == [["alt.sh::dup", "alt.sh::dup#2"]]
+    assert "defined at lines 19, 20" in found[0]["note"]
 
 
 def test_a_redefinition_is_never_suppressed_or_emitted(tmp_path):
@@ -332,6 +396,36 @@ def test_a_powershell_function_defined_twice_is_reported_case_blind(pwsh, tmp_pa
     assert "defined at lines 1, 10" in found[0]["note"]
 
 
+ALTERNATIVE_PS = """if ($IsWindows) {
+    function Get-Home { $env:USERPROFILE }
+} else {
+    function Get-Home { $env:HOME }
+}
+& {
+    function Get-Home { 'child' }
+}
+if ($true) {
+    function Pair { 1 }
+    function Pair { 2 }
+}
+"""
+
+
+def test_alternative_powershell_definitions_in_other_blocks_are_not_redefinitions(
+    pwsh, tmp_path
+):
+    """Definitions in two branches of an `if`, or in a child script block,
+    are alternatives; two in one block are a redefinition. Against the stub
+    this proves the Python side only; the real-`pwsh` case is owed.
+
+    Implements: TC-797
+    """
+    write_tree(tmp_path, {"alt.ps1": ALTERNATIVE_PS})
+    found = report(tmp_path, "--mode", "redefinition")["findings"]
+    assert [f["members"] for f in found] == [["alt.ps1::Pair", "alt.ps1::Pair#2"]]
+    assert "defined at lines 10, 11" in found[0]["note"]
+
+
 # --- PowerShell not read ------------------------------------------------------
 
 
@@ -430,6 +524,30 @@ def test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored(
     ps_reader.cache_path(tmp_path / "tree").write_text("{not json", encoding="utf-8")
     ps_units(tmp_path, {"a.ps1": NESTED})
     assert runs(log) == 3
+
+
+def test_a_file_changed_during_the_pwsh_run_is_read_again(stub, monkeypatch, tmp_path):
+    """The cache keeps the stamp a file had before the `pwsh` run, so a file
+    edited during the run is stale on the next.
+
+    Implements: TC-796
+    """
+    log = tmp_path / "runs.log"
+    monkeypatch.setenv("FAKE_PWSH_LOG", str(log))
+    tree = tmp_path / "tree"
+    write_tree(tree, {"a.ps1": NESTED})
+    real = ps_reader.run_helper
+
+    def edited_during(root, rels):
+        results = real(root, rels)
+        (tree / "a.ps1").write_text(NESTED + "\n", encoding="utf-8")
+        return results
+
+    monkeypatch.setattr(ps_reader, "run_helper", edited_during)
+    ps_reader.READER.prepare(tree, ["a.ps1"])
+    monkeypatch.setattr(ps_reader, "run_helper", real)
+    ps_reader.READER.prepare(tree, ["a.ps1"])
+    assert runs(log) == 2
 
 
 # --- the rule-scan-only files and the extension table -------------------------
