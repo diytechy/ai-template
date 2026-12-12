@@ -575,8 +575,7 @@ def test_the_landing_files_every_stale_row_finding_the_lane_recorded():
             "was recorded",
             "The default is to file.",
             "at a lane's landing and at any other branch's merge to trunk,",
-            "reaches only findings the lane recorded, not stale text nobody "
-            "wrote down",
+            "reaches only findings the lane recorded, not stale text nobody wrote down",
             "a stale-row one is filed as above, and any other goes to "
             "status.md's unfiled list",
         ):
