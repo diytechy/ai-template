@@ -22,6 +22,13 @@ one is untraced), LLR-338's first-acceptance outcome (ACCEPT), and IF-231's
 notes (the two reach derivations). B4 (LLR-362) was named and skipped,
 fixed by WI-1025's slice 3 (`8fe905d70`).
 
+The build review (one Claude Opus reviewer, round 1) returned three MINORs
+and three NITs, all adopted: the route into a claimed row only before its
+gate and as a Done-when item; "any other branch's merge to trunk" in place
+of this repository's own "maintenance branch"; source (c) bounded to row
+text behind its code; the Deliverable's hashes and quotes corrected; three
+more clauses pinned by the test.
+
 Tests: the iterate checks' lints clean, its tests `1 failed, 255 passed in
 102.07s` (the canary `test_check_harness::test_minimal_project_passes`,
 red because ruff and pytest_cov are not installed in this venv); the recipe

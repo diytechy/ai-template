@@ -13,15 +13,19 @@ planmode = "single"
 
 ## Deliverable
 
-Built on `maint/wi-1018` (base `a8c6e378c`) after its scope critique
+Built on `maint/wi-1018` after its scope critique
 ([round 1](../../../reviews/2026-12-12-scope-critiques/WI-1018.md): one Claude
 Opus critic, CHANGES-REQUESTED, six findings, every one adopted pending the
 operator's confirmation) and its plan
 ([`docs/plans/WI-1018/plan.md`](../../../plans/WI-1018/plan.md),
-`planmode = "single"`, written by the builder session). Commits: `e3367fc60`
-(the critique record and the spec's dispositions), `cd6103450` (the plan),
-`b7bdb0969` (the rule, its test, the amendments and the regenerated views),
-then this close-out. No script changed and no id was minted. The spec of
+`planmode = "single"`, written by the builder session). It was built on
+`a8c6e378c` and rebased onto `956e3f678`, the operator's push of the same
+night; no script or registry changed between the two, so the row reads
+below hold at both. Commits on the rebased branch: `03fd95bdf` (the
+critique record and the spec's dispositions), `9b133ef96` (the plan),
+`2f8f1cacd` (the rule, its test, the amendments and the regenerated views),
+`95d426b6d` (this close-out), `7c50b7d53` (the views regenerated after the
+rebase), then the review fixes recorded below. No script changed and no id was minted. The spec of
 record was WI-1017's Deliverable
 (`docs/archive/work/complete/WI-1017-llrs-yield-to-design.md`), cleared from
 `specref` at this close as a terminal row's is.
@@ -40,14 +44,15 @@ states each part the Done-when lists:
 - the three sources the landing reads over the landed range: (a) a gate or
   review verdict's finding; (b) a decisions-record entry that names a row's
   text as stale and leaves it; (c) a Deliverable's "Found, not fixed" or
-  "Left undone" line naming a row; and "Any other stale-row finding the lane
-  recorded is filed too";
-- the route, a closed choice made at the landing: into an existing queued or
-  claimed row whose spec names that registry row, else a queued row filed on
+  "Left undone" line naming a row's text as behind its code; and "Any other
+  stale-row finding the lane recorded is filed too";
+- the route, a closed choice made at the landing: into an existing queued
+  row, or a claimed row not yet past its gate, whose spec names that
+  registry row, as a Done-when item of its spec; else a queued row filed on
   trunk citing where the finding was recorded (§1, "Filing a row by hand");
   "The default is to file";
-- both landings: "at a lane's landing and at a maintenance branch's merge
-  alike";
+- both landings: "at a lane's landing and at any other branch's merge to
+  trunk";
 - the bound: "reaches only findings the lane recorded, not stale text nobody
   wrote down".
 
@@ -101,6 +106,20 @@ flipped to `Accepted`, and no snapshot was taken.
   and "held APPROVE" become "ACCEPT" in both places: a first-acceptance
   verdict rules a row ACCEPT or RETURN, and the act flips an ACCEPT row.
 
+**Review, round 1 (Claude Opus only, handed the spec and the diff):**
+CHANGES-REQUESTED, three MINORs and three NITs, all adopted
+(`docs/reviews/2026-12-12-wi-1018-review/001-REVIEW.md`). The route into a
+claimed row now holds only before its gate and as a Done-when item, so the
+finding cannot lapse in a lane past its gate; "a maintenance branch", this
+repository's own term, became "any other branch's merge to trunk", which an
+adopter can read; source (c) names a row's text as behind its code, so a
+clarity note does not file; the pre-rebase hashes above were replaced; the
+docstring quotes below were corrected; and the test now also pins "over the
+landed range", "as a Done-when item of its spec" and "citing where the
+finding was recorded". The reviewer confirmed each amended row against its
+code and B4's earlier fix. A cross-family pass (Sol or an agy model) is
+still owed.
+
 **Owed to an adjudication sitting** (amendments of `Accepted` rows, text
 only, each read as drift until it is re-accepted): LLR-038 (`detail`),
 LLR-123 (`rationale`), LLR-150 (`detail`), LLR-153 (`detail`) and LLR-338
@@ -109,9 +128,10 @@ acceptance.
 
 **Found, not fixed.**
 - Three code docstrings carry the same stale words as the rows above: the act
-  assembler's module docstring ("a held MEANING or APPROVE row"), and the
-  dispatcher's lane record and the integrator's finished-branch reader
-  ("specs moved out of active/<branch>/"). They are not row text, so the
+  assembler's module docstring ("a held MEANING or APPROVE row"), the
+  dispatcher's lane record ("every spec out of active/") and the
+  integrator's finished-branch reader ("moved every spec out of
+  active/<branch>/"), each still in the plural of before one-item lanes. They are not row text, so the
   filing rule does not reach them; the nearest home is the hand-off's R4
   hygiene group (§3.8).
 - LLR-149 still repeats its keep-nondependent sentence (wi-977 review 008

@@ -975,13 +975,14 @@ commit of its own, move it to trunk's tip
   lapse. The landing reads three sources over the landed range: (a) a gate
   or review verdict's finding; (b) a decisions-record entry that names a
   row's text as stale and leaves it; (c) a Deliverable's "Found, not fixed"
-  or "Left undone" line naming a row. Any other stale-row finding the lane
-  recorded is filed too. Each is routed by a closed choice made at the
-  landing: into an existing queued or claimed row whose spec names that
-  registry row, its spec gaining the finding, else into a queued row filed
-  on trunk citing where the finding was recorded (§1, "Filing a row by
-  hand"). The default is to file. This holds at a lane's landing and at a
-  maintenance branch's merge alike, and reaches only findings the lane
+  or "Left undone" line naming a row's text as behind its code. Any other
+  stale-row finding the lane recorded is filed too. Each is routed by a
+  closed choice made at the landing: into an existing queued row, or a
+  claimed row not yet past its gate, whose spec names that registry row,
+  as a Done-when item of its spec; else into a queued row filed on trunk
+  citing where the finding was recorded (§1, "Filing a row by hand"). The
+  default is to file. This holds alike at a lane's landing and at any
+  other branch's merge to trunk, and reaches only findings the lane
   recorded, not stale text nobody wrote down.
 - **A gate MINOR** whose fix would move the tip off the gated one, or
   whose wording lives in homes outside the lane, is a follow-up, never a

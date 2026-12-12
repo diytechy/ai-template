@@ -547,7 +547,7 @@ def test_the_landing_files_every_stale_row_finding_the_lane_recorded():
     # coordinator-cycle recipes in all three copies: at a landing, a
     # stale-row finding the lane recorded and did not fix is filed, from three
     # named sources, by a closed route that defaults to filing, at a lane's
-    # landing and a maintenance branch's merge alike, bounded to what the lane
+    # landing and any other branch's merge to trunk alike, bounded to what the lane
     # recorded; and the gate-MINOR rule, which stated the post-gate route,
     # points at it. Adequacy witness: a recipe that still sends every gate
     # MINOR to status.md's unfiled list lacks the rule's lead.
@@ -564,14 +564,17 @@ def test_the_landing_files_every_stale_row_finding_the_lane_recorded():
             "(a) a gate or review verdict's finding;",
             "(b) a decisions-record entry that names a row's text as stale and "
             "leaves it;",
+            "The landing reads three sources over the landed range:",
             '(c) a Deliverable\'s "Found, not fixed" or "Left undone" line '
-            "naming a row.",
+            "naming a row's text as behind its code.",
             "Any other stale-row finding the lane recorded is filed too.",
-            "into an existing queued or claimed row whose spec names that "
-            "registry row",
-            "else into a queued row filed on trunk",
+            "into an existing queued row, or a claimed row not yet past its "
+            "gate, whose spec names that registry row, as a Done-when item of "
+            "its spec;",
+            "else into a queued row filed on trunk citing where the finding "
+            "was recorded",
             "The default is to file.",
-            "at a lane's landing and at a maintenance branch's merge alike",
+            "at a lane's landing and at any other branch's merge to trunk,",
             "reaches only findings the lane recorded, not stale text nobody "
             "wrote down",
             "a stale-row one is filed as above, and any other goes to "
