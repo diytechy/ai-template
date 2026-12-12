@@ -298,6 +298,9 @@ def _resolved(calls, imports, owner):
     return frozenset(out)
 
 
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
 def _walk_code(stmt):
     """Every node under `stmt` but the docstrings of the scopes in it."""
     stack = [stmt]
@@ -313,7 +316,10 @@ def _node_facts(node, facts):
     features, calls, lines = facts
     if hasattr(node, "lineno"):
         lines.add(node.lineno)
-        lines.add(getattr(node, "end_lineno", node.lineno))
+        if not isinstance(node, _SCOPES):
+            # A nested scope's own statements add its lines; its end line can
+            # be its docstring's, which counts no code line.
+            lines.add(getattr(node, "end_lineno", node.lineno))
     if isinstance(node, ast.Call):
         _call_facts(node, features, calls)
     elif isinstance(node, ast.Constant):

@@ -48,3 +48,12 @@ spec's Deliverable holds the per-condition record and the rows owed;
 - **Review:** Reviewed by an independent Claude Opus session only (cloud: no
   agy/Codex); a cross-family review is still owed before this merges to
   `refactor_again`.
+
+Review round 2 (Opus, cloud, narrow): APPROVE. Its MINOR, fixed: a nested
+scope ending in its docstring still added the docstring's last line to the
+outer unit's code lines through the scope node's end line; a nested scope
+now adds only its own first line (red without the fix: `assert 4 == 3`).
+Its NIT, recorded: bare-name import resolution reads every `from` import in
+the file and does not follow a package `__init__` re-export; both only make
+the finder report more pairs, never fewer. The census still reads 5/5/45. A
+cross-family review is still owed before this merges to refactor_again.

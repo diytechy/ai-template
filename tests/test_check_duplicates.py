@@ -715,6 +715,29 @@ def test_a_nested_scopes_docstring_adds_no_code_line_or_feature():
     assert not [f for f in outer.features if "docstring" in f], outer.features
 
 
+STUB_LAST = '''def f(a):
+    x = 1
+
+    def g():
+        """doc
+        more
+        """
+
+    return x
+'''
+
+
+def test_a_nested_scope_ending_in_its_docstring_adds_no_code_line():
+    """A nested stub whose body is only its docstring counts its `def` line
+    alone, not the docstring's last line (round 2's finding).
+
+    Implements: TC-836
+    """
+    unit = python_reader.read("a.py", STUB_LAST)[0]
+    assert unit.qualname == "f"
+    assert unit.code_lines == 3, unit.code_lines
+
+
 def test_the_test_tag_is_the_readers_own_predicate(tmp_path, monkeypatch):
     """Each reader says which of its paths are tests; the default knows
     `tests`/`test` directories and `test_*`/`*_test` names, and the Python
