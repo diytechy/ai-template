@@ -24,6 +24,7 @@ from conftest import (
     set_process_key,
     skip_without_env_gates,
 )
+from test_open_item_queue import _registry, _section1
 
 gen = load_script("gen_open_items")
 pending = load_script("pending")
@@ -41,29 +42,11 @@ def _queue(work, ois, **kw):
     )
 
 
-def _registry(root, rows):
-    path = root / OI_REL
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        "".join(
-            '[open_item.{o}]\ntitle = "{o} title"\nstatus = "{s}"\n'
-            'one_line = "rule {o}"\n\n'.format(o=o, s=s)
-            for o, s in rows
-        ),
-        encoding="utf-8",
-    )
-
-
 def _light(root):
     """Declare the repository's work-item layer off, the light spine's dial."""
     path = root / "docs/process.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("[checks]\ntrajectory_check = false\n", encoding="utf-8")
-
-
-def _section1(root):
-    page = gen.render(root)
-    return page.split("1 · Pending decisions", 1)[1].split("2 · Acceptance", 1)[0]
 
 
 # --- TC-886: the projection and its renders -----------------------------------
