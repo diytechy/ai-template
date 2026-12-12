@@ -276,3 +276,4 @@ Each line below is a human's citation of the act that authorised a refresh absor
 - 2026-12-10 — refresh under acceptance. Copied: test-cases.toml (re-accepted: TC-071). Registries and rows not named by this act keep their recorded text.
 - 2026-12-10 — refresh under acceptance. Copied: system-requirements.toml (re-accepted: SR-162). Registries and rows not named by this act keep their recorded text; left owed: SR-159.
 - 2026-12-11 — refresh under acceptance. Copied: system-requirements.toml (re-accepted: SR-159); low-level-requirements.toml (re-accepted: LLR-187). Registries and rows not named by this act keep their recorded text.
+- 2026-12-11 — refresh under acceptance. Copied: test-cases.toml (re-accepted: TC-182). Registries and rows not named by this act keep their recorded text.
