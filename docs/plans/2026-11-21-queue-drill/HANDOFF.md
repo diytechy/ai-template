@@ -63,15 +63,57 @@ at its close).** Resumed at `a8c6e378c`, run from the repository root.
   corrected. It names both render paths: `_judged_cells` for a
   requirement, design row or case, and `_unchained_amended_rows` for a
   need, assumption or surrogate.
-- **Critiques running:** WI-1149 round 2 and WI-1159 round 1, each on Sol
-  and Hydrogen high. Bundles and verdicts are in `D:/rt1158/crit1149b/`
-  and `D:/rt1158/crit1159/` (code excerpts from `D:/rt1158/mkcode2.py`).
-- **Drifting now:** SN-037 (the operator's signature) and TC-182 (owed
-  WI-1159, then the forty-eighth sitting).
+- **Critiqued:** WI-1159 (`f74cee659`; Sol and Hydrogen high both
+  APPROVE) and WI-1149 round 2 (`cf468ca8e`; Sol APPROVE, Hydrogen high
+  two MINORs on S3 and S4, both adopted). Bundles and verdicts are in
+  `D:/rt1158/crit1149b/` and `D:/rt1158/crit1159/` (code excerpts from
+  `D:/rt1158/mkcode2.py`).
+- **WI-1159 landed.** Built in two commits, reviewed round 1 (Sol and
+  Hydrogen high APPROVE, no findings; record `c7b0564ad`), merged
+  `e6a110b36` (`9652 passed, 31 skipped` in 42 minutes, no new escape),
+  regen `8ffea746b`; worktree removed, branch kept.
+- **The forty-eighth sitting, WI-1160:** filed `be12cc311` (dry run clean
+  on a clone at `8ffea746b`), a 36K bundle (TC-182 whole, then SR-162 and
+  LLR-187 whole; scratch `D:/rt1159/sit/mkctx48.py`), one read of the
+  bundle, about 1.5 minutes. TC-182 MEANING+BLESS, verdict `329953801`,
+  recorded `5d8089f21`, re-accepted `79692b535`, closed `27542f654`.
+  SR-162's chain and SR-159 are accepted whole again.
+- **WI-1149 planned** by an Opus planner, about 34 minutes; plan revision 1
+  committed on its branch `f87d40a08` and approved with D1 to D19 as
+  recommended (plan §13). D3: trace cells such as a case's `Evidence` stay
+  unshown, reading the operator's "shown whole" as the row's whole judged
+  text; D3's alternative would reverse an accepted clause of LLR-167. New
+  rows LLR-641 and TC-761. Built in `D:/ai-template-wt-wi1149` (brief
+  `D:/rt1149/brief-1149.md`): four commits, close-out `54db94f3d`.
+- **WI-1149 reviewed.** Round 1 over `cf468ca8e..54db94f3d` (Sol, Hydrogen
+  high): three MINORs, all adopted (the hand-over key an amendment-only
+  `compose` could carry; TC-761's Expected on the second compact run; the
+  template's CONTEXT paragraph missing a need no requirement names). The
+  session applied the fixes and passed iterate (`1150 passed`), the strict
+  lints and complexity, then hit its usage limit before committing; the
+  operator committed them as `7a00a1c77` on `maint/wi-1149`. A cloud session
+  (2026-12-12) re-ran the checks at `7a00a1c77` (iterate `1150 passed`; the
+  39 modules' ten failures are the container's, the same at `54db94f3d`),
+  ran round 2 narrow over `54db94f3d..7a00a1c77` on an independent Opus
+  session (APPROVE; one NIT on TC-761's "at 60,001" clause, left for the
+  sitting) and recorded both rounds on branch `claude/wi-1149-wrapup-plc3nx`
+  (`maint/wi-1149` plus the review record and this hand-off; build record
+  section 10). **A cross-family pass over `54db94f3d..7a00a1c77` is still
+  owed** (Sol and Hydrogen are not reachable from the cloud).
+- **Drifting now:** SN-037 alone (the operator's signature).
+- **Found, not yet rows** (from WI-1149's plan, D11 and D13): an amended
+  case or design row that no requirement chain holds is never briefed for
+  judgement (none on trunk today; asked the operator whether to file it);
+  and IF-075's contract text does not name the whole-chain read the
+  composer already makes under it (optional row).
 
-Next: record the critiques under `docs/reviews/2026-12-11-scope-critiques/`
-and apply their dispositions. Then WI-1159's builder (`planmode = "none"`)
-and WI-1149's Opus planner.
+Next: run the owed cross-family pass over WI-1149's fixes (Sol code,
+Hydrogen high prose, `54db94f3d..7a00a1c77`), land WI-1149 from the cloud
+branch (it carries `maint/wi-1149` whole, so merge that branch onto trunk; a
+`HANDOFF.md` conflict takes this branch's side), then its own combined sitting (amendments LLR-167 and
+TC-161, first acceptances LLR-641 and TC-761), with no stopgap appendix.
+At its landing, retire §9's appended-chain gotcha and the stopgap notes
+above.
 
 **The twentieth session (2026-12-10 to 2026-12-11).** Resumed at the
 nineteenth's close (`f0d851df8`), run from the repository root. It ended
