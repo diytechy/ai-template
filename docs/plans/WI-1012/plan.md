@@ -221,7 +221,9 @@ A cross-family review is still owed before this merges to `refactor_again`.
 new items are OI-161 and OI-162 when the mark stood at 130. That was
 deliberate: parallel cloud sessions minted ids from the same trunk on
 2026-12-12, so the coordinator reserved this thread a high block (OI-161 to
-OI-165) to keep the two from colliding; OI-131 to OI-160 stay free for the
-other sessions under the mark rule. Its NIT ("owed to a sitting" for
+OI-165) to keep the two from colliding. If no other session mints OI-131 to
+OI-160 before this merges, those numbers are skipped for good, since a mint
+counts from the mark; the operator may prefer a renumber to OI-131 and OI-132
+at merge. Its NIT ("owed to a sitting" for
 LLR-370 and TC-430) is reworded above. A cross-family review is still owed
 before this merges to refactor_again.
