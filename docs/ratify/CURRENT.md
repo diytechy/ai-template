@@ -101,11 +101,101 @@ _Every owing row of these chains sits on a rung `[authority] operator_accepts_th
   - before: The census walks every Python file under the kit's script tree (bytecode cache directories excluded), hashes each function's AST-dumped body (docstring stripped, bodies under 4 lines excluded) and groups identical hashes — one named function computing what used to be a one-line interpreter command re-typed into every measurement that needed it. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config.
   - after: The census is the duplicate finder's identical mode run over every Python file under the kit's script tree (bytecode cache directories and directories whose names start with a dot excluded), the units and their normalization being those LLR-709 and LLR-710 state. It counts every identical class there as groups, redundant copies (each class's members after the first, in path and line order) and redundant lines (those members' spans from their definition line to their last line); it reads no reviewed entry, because the census measures and answers no finding. Its command reads the stamped baseline (groups, copies, lines) from the duplicate-census section of docs/stack.ini and prints OK/WARN accordingly; a missing baseline is reported as a bare reading, never a finding. The strict flag is accepted (for the declared-step convention's uniform command shape) but never changes the exit code — the command always exits 0, which is what makes this check warn-first FOREVER rather than warn-first-until-strict like the figures check beside it. Wired as the declared dupes-census step (product layer, from DevStg-Impl) in docs/stack.ini. A step with declared paths runs at or above its from-stage rung OR when a changed path matches a declared pattern; an unknown change (failed reads, or no staged diff and no usable lane-base diff) runs it. Without paths, selection remains rung-only. Patterns are per stack and include the baseline, script and config.
 
+### LLR LLR-671 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-671
+- **SR-Refs**: SR-182
+- **Title**: The lexer-based readers build each unit from its token span: likely locals renamed for the identical key, literals kept, and the token stream, behaviour features, direct calls and code lines the modes read
+- **Detail**: The brace-language and shell readers classify each token of a file once and build each function's unit from its span, which runs from its first header token (its function keyword; its name, for a declaration without one; its parameter list, for an arrow function) to its body's closing brace, comments and layout left out. The identical key is the span's tokens in order, the unit's own name read as one placeholder, each likely local renamed in order of first use and every other token kept with its kind, so a changed constant or operator gives another key. A likely local is a name that begins with a lowercase letter or an underscore and is not a keyword or primitive type of its family, not called, not reached through a member access and not the head of a namespace path; in shell, a variable whose name begins with a lowercase letter or an underscore. The token stream reads a likely local, a string, a number and the own name each as one placeholder. The behaviour features are, each counted, the names called, the member names read, the literals held, the named arguments passed and the likely locals of the parameter list. The direct calls are each bare-name call, as a call to a function of the same file, and each call through the unit's own instance (this or self, or a bare call inside a class body where the family reads one as the class's own) as a call to its class. A unit's code lines are the distinct lines on which a token strictly inside its body's braces starts or ends.
+- **Rationale**: Every mode reads the unit records alone, so a reader that fills them as the Python reader does joins every mode unchanged. Without a parser, which names are locals is a guess; renaming only lowercase names that are neither called nor reached through a member is the blind renaming clone detectors use, and it never makes two bodies that call different functions match.
+- **TestRefs**: TC-791; TC-793
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-672 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-672
+- **SR-Refs**: SR-182
+- **Title**: The brace-language lexer reads each family's comments and string forms, so a quote, brace or slash inside them is text
+- **Detail**: The lexer reads line and block comments (Rust and Kotlin block comments nesting), double- and single-quoted strings with their escapes, and per family: JavaScript and TypeScript regular expression literals (a slash after an operator, an opening bracket, a keyword or the start of the file opening one, when the line closes it; otherwise a division) and template literals whose ${...} holds code that may itself hold templates and braces; C# verbatim, interpolated and raw strings with doubled braces as text; Java and Kotlin text blocks and Kotlin string templates; Go raw strings; Rust raw strings with any number of hashes, character literals told apart from lifetimes, and the exclamation mark of a macro call; C and C++ raw strings and preprocessor lines, a continued line included. An unterminated string, comment, template or raw string, or brackets that do not balance, fails the file's read.
+- **Rationale**: A brace or quote inside a string, comment or regular expression is the commonest way a lexer-based reader mismatches a body's end and swallows or splits a function; each form listed is one a downstream review found reading wrongly.
+- **TestRefs**: TC-791; TC-792
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-673 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-673
+- **SR-Refs**: SR-182
+- **Title**: The brace readers recognize functions, methods, members and arrow functions in each family's declaration forms, named by their enclosing containers
+- **Detail**: Over the lexed tokens, with brackets matched, a function is recognized at its keyword (function, fn, fun, func), at a declaration with no keyword (a name followed by a parameter list and a body, in C#, Java and C and C++, a void function, a function returning a struct type, an operator, a destructor and a C++ qualified name Foo::Bar included, the parameter list followed by modifiers, a throws clause, generic constraints or a C++ initializer list before the body), at a method or member written in shorthand in a class body or an object literal, at a function expression bound to a name, and at an arrow function bound to a name, typed, async or with defaulted parameters. Generic parameter lists are skipped wherever they stand, an object type inside them included. A class, struct, interface, enum, record, object, trait, Rust impl block or named object literal encloses what it holds, so a unit is named by its enclosing containers and functions joined with dots, a C++ qualified name or a Go receiver type naming its class; a function recognized directly in a named container is a method of it. Tokens inside a template's ${...} are never recognized as a unit. Statements need no semicolons: a header ends where a new declaration, a body, or a statement the family stops at begins.
+- **Rationale**: These are the declaration forms adopters write in each family and the ones a downstream review found missed or mis-split; naming a unit by its containers gives two methods of one name in two classes two members, as the Python reader does.
+- **TestRefs**: TC-792
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-674 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-674
+- **SR-Refs**: SR-182
+- **Title**: Each brace family has its own reader and keyword set, and JavaScript and TypeScript are one family
+- **Detail**: The js family reads JavaScript and TypeScript, the csharp family C#, the java family Java, the kotlin family Kotlin, the go family Go, the rust family Rust and the c family C and C++, each with its own keywords and primitive type names, which are never likely locals, and its own lexer options. A unit compares only with units of its own family. A file whose lexing or bracket matching fails is a notice naming it and its units are skipped. Each reader's comment blanking for the rule mode blanks the same comments its lexer reads and keeps every line.
+- **Rationale**: A TypeScript file is JavaScript with types, and a copy moved between the two is still a copy; across other families a match of identical token shapes is a coincidence of syntax, not a duplicate to consolidate.
+- **TestRefs**: TC-791
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-675 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-675
+- **SR-Refs**: SR-182
+- **Title**: The shell reader reads functions in either declaration form, nested functions named by their outer, a heredoc body read as text
+- **Detail**: The shell reader recognizes a function declared as function NAME with or without parentheses, or as NAME (), followed by a brace body; a function defined inside another's body is named by the outer's name and its own, joined with a dot. It reads single and double quotes, ANSI-C quotes, backquotes, command substitutions (nested), arithmetic expansions (whose names are variables) and parameter expansions; a heredoc's body, quoted delimiter or not and with leading tabs stripped or not, is one string to its delimiter line, or to the end of the file when the delimiter never comes. A command is a call, an assignment's target and a for loop's variable are variables, and the declaring builtins (local, declare, export, readonly, typeset, read) declare variables.
+- **Rationale**: A heredoc body is another program's text, usually a file, a script or a message; a brace or a function keyword in it is not the shell's, and reading it as code ends a function early or invents one.
+- **TestRefs**: TC-793
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-676 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-676
+- **SR-Refs**: SR-182
+- **Title**: PowerShell is read through PowerShell's own parser in one pwsh run, cached per file, and reported as not read, never silently passed, when pwsh is absent or fails
+- **Detail**: Before reading, the PowerShell reader lists every .ps1 and .psm1 file of the run whose cached result is missing or stale and runs the shipped helper over the list in one pwsh process; the helper returns, for each file, its parse errors, its tokens (an expandable string's nested tokens following it, so a subexpression inside a string keeps its own tokens) and its function definitions. A unit's span runs from its function keyword, so its header parameters count; a function defined in another is named by the outer's name and its own, joined with a dot. A variable that is neither an automatic variable nor scope- or drive-qualified is a likely local, compared without regard to case, and is renamed inside expandable strings as elsewhere; a command name is a call, a parameter name a named argument, a member name read through a dot an attribute or, called, a call; names, keywords and operators compare without regard to case. The cache is one file under the system temporary folder for each repository root, holding each file's result keyed on its modification time and size and the whole keyed on the helper's digest; a cached result is read without pwsh, and a cache that cannot be read or written is ignored. A file is not read, with a notice naming it and saying PowerShell was not read and why, when pwsh is absent, when the run fails (a nonzero exit, a timeout, output that cannot be read) or when the file's parse has errors.
+- **Rationale**: A PowerShell grammar written in Python would be a second, weaker parser; PowerShell's own is exact, and one process for the whole run keeps its start-up cost paid once. pwsh is optional, so its absence has to be visible: a repository with PowerShell and no pwsh would otherwise read as having no duplicates.
+- **TestRefs**: TC-794; TC-795; TC-796
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-677 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-677
+- **SR-Refs**: SR-182
+- **Title**: The rule scan blanks PowerShell comments with a scanner that needs no pwsh, and reads .psd1, .cmd and .bat files for fingerprints only
+- **Detail**: The rule mode blanks each file's comments, keeping its line count, whether or not the file's units could be read. .ps1, .psm1 and .psd1 files are blanked by a PowerShell scanner written in Python: a number sign that starts a token begins a comment to the line's end, block comments run between their markers, and single-quoted, double-quoted (a subexpression inside read as code) and here-strings, an empty here-string included, are text. .cmd and .bat files have their REM and double-colon lines blanked. .psd1, .cmd and .bat files hold no units. A blanking failure on a file whose units were read is a notice that the file was not scanned.
+- **Rationale**: A fingerprint named in a comment describes a concern rather than implementing it, and a PowerShell data file or a launcher carries configuration a concern can leak into; the rule scan must not depend on pwsh, which is optional.
+- **TestRefs**: TC-795; TC-798
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-678 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-678
+- **SR-Refs**: SR-182
+- **Title**: A function defined twice in one PowerShell or shell file is reported with every definition's line, and never suppressed
+- **Detail**: The redefinition mode, run by default and selectable by name, reports each qualified name that two or more units of one PowerShell or shell file share, PowerShell names compared without regard to case, as one finding listing every member and naming each definition's line, whatever the units' sizes. A nested function is qualified by its outer, so same-named functions nested in two different outers are not one name. The reviewed file answers no redefinition: an entry of that mode is a problem naming it, and the finder prints no ready entry for one.
+- **Rationale**: In PowerShell and shell the later definition replaces the earlier one when the file runs, so the earlier body is dead code that still reads as live; that is a defect to remove, not a judged copy to keep.
+- **TestRefs**: TC-797
+- **Status**: Drafted
+- **Phase**: 6
+
+### LLR LLR-679 — ADDED since the snapshot, Drafted — never accepted
+- **LLR-ID**: LLR-679
+- **SR-Refs**: SR-182
+- **Title**: Each listed extension is read into its comparison family, and any other extension is not read
+- **Detail**: The readers claim, case-insensitively: .py and .pyw (python); .ps1 and .psm1 (powershell); .js, .mjs, .cjs, .jsx, .ts, .tsx, .mts and .cts (js); .cs (csharp); .java (java); .kt and .kts (kotlin); .go (go); .rs (rust); .c, .h, .cc, .cpp, .cxx and .hpp (c); .sh and .bash (shell); and .psd1, .cmd and .bat for the rule scan only. A file with any other extension is not read by any mode.
+- **Rationale**: One table states what the finder reads, so a reader knows what a clean report covers; an unlisted language is left out rather than read by the nearest grammar.
+- **TestRefs**: TC-799
+- **Status**: Drafted
+- **Phase**: 6
+
 ### LLR LLR-709 — ADDED since the snapshot, Drafted — never accepted
 - **LLR-ID**: LLR-709
 - **SR-Refs**: SR-182
 - **Title**: The duplicate finder reads functions, methods and nested functions as units through one reader per language, comparing a unit only within its language family and from three code lines
-- **Detail**: The finder walks the declared tree: the paths named on its command line, each of which must exist, else the source and test paths the stack profile declares, else the repository root; it skips bytecode cache directories, directories whose names start with a dot, and the files the rules file's exclude globs match. Each file goes to the reader its extension selects, and a file no reader claims is not read; the walk skips no vendored tree by itself, so a tree of third-party code is left out only by an exclude glob. The Python reader claims the .py and .pyw extensions and the python family, and yields one unit for each function, method and nested function, named by the file's root-relative path and the unit's qualified name, a repeated qualified name in one file numbered from 2. A unit's code lines are the distinct lines on which a node of its body starts or ends, its docstring and the docstrings of the functions and classes nested in it excluded, lines counted as the parser counts them (a carriage return, alone or before a line feed, ends a line; a form feed or a Unicode line separator does not), and a unit of fewer than 3 is compared by no mode. A unit's body digest is the first 16 hexadecimal characters of the SHA-256 of its source text from its definition line to its last line. A file that fails to parse or to decode, or is nested too deeply to read, is reported as a notice naming it and is skipped. Each reader says which of its paths are tests: by default a path with a direc… [362 more chars — read the registry row]
+- **Detail**: The finder walks the declared tree: the paths named on its command line, each of which must exist, else the source and test paths the stack profile declares, else the repository root; it skips bytecode cache directories, directories whose names start with a dot, and the files the rules file's exclude globs match. Each file goes to the reader its extension selects (the family table LLR-679 states), and a file no reader claims is not read; a reader may read its files of the run in one bulk step before any is read (the PowerShell reader, LLR-676), and a file it could not read for want of a tool is a notice naming the file and the reason; the walk skips no vendored tree by itself, so a tree of third-party code is left out only by an exclude glob. The Python reader claims the .py and .pyw extensions and the python family, and yields one unit for each function, method and nested function, named by the file's root-relative path and the unit's qualified name, a repeated qualified name in one file numbered from 2. A unit's code lines are the distinct lines on which a node of its body starts or ends, its docstring and the docstrings of the functions and classes nested in it excluded, lines counted as the parser counts them (a carriage return, alone or before a line feed, ends a line; a form feed or a Unicode line separator does not), and a unit of fewer than 3 is compared by no mode. A unit's body digest is the first 16 hexadecimal characters of the SHA-256 of its source text from its … [597 more chars — read the registry row]
 - **Rationale**: Every mode works on the unit records alone and compares only within one family, so a second language is one more reader and changes no mode. The floor keeps one-line accessors and trivial wrappers, which match by construction, out of every finding and count. A finding among tests is real but cheaper than one in shipped code, so it is kept and listed last rather than dropped.
 - **TestRefs**: TC-836
 - **Status**: Drafted
@@ -190,6 +280,114 @@ _other trace cell — owes no act_
 - **Evidence**
   - before: tests/test_check_dupes_census.py; tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs; tests/test_check_dupes_census.py::test_a_body_under_four_lines_is_not_counted; tests/test_check_dupes_census.py::test_a_bytecode_cache_directory_is_not_walked; tests/test_check_dupes_census.py::test_this_repository_runs_the_census_as_a_product_step_from_impl
   - after: tests/test_rule_sync.py::test_the_leading_docstring_test_is_the_stdlibs; tests/test_check_duplicates_census.py; tests/test_check_duplicates_census.py::test_a_bytecode_cache_directory_is_not_walked; tests/test_check_duplicates_census.py::test_the_census_counts_the_identical_modes_classes; tests/test_check_duplicates_census.py::test_this_repository_runs_the_census_as_a_product_step_from_impl
+
+### TC TC-791 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-791
+- **Verifies**: SR-182;LLR-671;LLR-672;LLR-674
+- **Level**: Unit
+- **Method**: For each brace family (JavaScript, TypeScript, C#, Java, Kotlin, Go, Rust, C++), one function summing a field of a list's items with one operator and one constant, read four ways: as written, with the function and every local renamed, with the operator changed, and with the constant changed. Then a tree holding a JavaScript function and its renamed copy as TypeScript, and a Go function and its renamed copy, run through the finder's identical mode.
+- **Tier**: Smoke
+- **Expected**: In every family the renamed copy has the original's identical key and the changed operator and the changed constant each have another. The finder reports the JavaScript and TypeScript pair as one identical finding and the Go pair as another, and pairs neither across families.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_brace.py::test_a_renamed_copy_matches_and_a_changed_operator_or_constant_does_not; tests/test_duplicates_brace.py::test_js_and_ts_copies_are_one_family_and_reported_identical
+
+### TC TC-792 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-792
+- **Verifies**: SR-182;LLR-672;LLR-673
+- **Level**: Unit
+- **Method**: The brace readers over one source per construct: a JavaScript function holding a regular expression literal with quotes and braces and a chained division; a TypeScript function holding a template nested in a template's ${...} with an object literal inside; Rust with a macro definition, a raw string holding a quote and a brace, a brace character literal, macro calls and a lifetime; C++ with a void (void) function, a constructor Foo::Foo with an initializer list holding a braced initializer, and Foo::Bar const noexcept; a generic method with constraints in C#, Java, Kotlin and TypeScript (an object type in its constraint); an object literal with shorthand, function-valued, arrow-valued and async members; typed, async and defaulted arrow functions bound to names; JavaScript without semicolons; and each family's comment blanking over a line comment and a block comment.
+- **Tier**: Smoke
+- **Expected**: Each function is a unit with its own first and last lines and no other unit is read: the regular expression keeps its text as one literal, the nested template's member read is counted, the macro definition is no unit and each macro call is a call, the C++ units are named reset, Foo.Foo and Foo.Bar with init counted as a call, each generic method is a method of its class, the object members are named api.get, api.post, api.put and api.del, the arrow functions are add and scale with their parameters counted, and the semicolon-free file reads first, second and third apart. Blanking keeps every line and removes the comments' text.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_brace.py::test_a_generic_method_with_constraints_is_read; tests/test_duplicates_brace.py::test_a_nested_template_literal_is_read_to_its_end; tests/test_duplicates_brace.py::test_a_regex_literal_holding_quotes_and_braces_is_read; tests/test_duplicates_brace.py::test_c_void_functions_cpp_qualified_names_and_initializer_lists; tests/test_duplicates_brace.py::test_every_brace_family_blanks_comments_and_keeps_its_lines; tests/test_duplicates_brace.py::test_object_literal_members_are_units_named_by_their_object; tests/test_duplicates_brace.py::test_rust_raw_strings_char_literals_and_macros_are_read; tests/test_duplicates_brace.py::test_statements_without_semicolons_keep_every_function_apart; tests/test_duplicates_brace.py::test_typed_and_defaulted_arrow_functions_are_units
+
+### TC TC-793 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-793
+- **Verifies**: SR-182;LLR-671;LLR-675
+- **Level**: Unit
+- **Method**: The shell reader over a function using local, a for loop, an arithmetic expansion and a quoted parameter expansion, read as written, renamed, with its operator changed and with its constant changed; then a file whose first function holds a heredoc whose body holds a function header and a closing brace, and a tab-stripped heredoc with a quoted delimiter whose body holds a brace and a command substitution, followed by a second function.
+- **Tier**: Smoke
+- **Expected**: The renamed copy has the original's key and the two changed copies do not. The heredoc file reads two units, the first from its first line to its tenth, and the command substitution inside the quoted heredoc is no call.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_a_heredoc_body_is_text_and_never_a_unit_or_a_brace; tests/test_duplicates_shell_ps.py::test_a_renamed_shell_copy_matches_and_a_changed_operator_or_constant_does_not
+
+### TC TC-794 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-794
+- **Verifies**: SR-182;LLR-676
+- **Level**: Integration
+- **Method**: The PowerShell reader, once through a test-only stand-in for pwsh that writes the helper's documented output and once through the real helper and pwsh (skipped where pwsh is not installed), over: a function with a param block, a foreach loop and an expandable string holding a subexpression and a variable, as written, renamed, with its operator changed and with its constant changed; two functions differing only in the command called inside a string's subexpression; a function defining a nested function and calling it; a function holding an empty double-quoted and an empty single-quoted here-string, followed by another function.
+- **Tier**: Smoke
+- **Expected**: The renamed copy has the original's key and the changed copies do not. The two subexpression functions have the same token count but different keys, the first counting its inner command as a call. The nested function is named Outer.Inner and the outer's call to it is a direct call. The here-string file reads two units, the first from its first line to its seventh, with no notice, and the PowerShell scanner keeps its line count.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_a_nested_powershell_function_is_named_by_its_outer; tests/test_duplicates_shell_ps.py::test_a_renamed_powershell_copy_matches_and_a_change_does_not; tests/test_duplicates_shell_ps.py::test_a_subexpression_inside_a_string_keeps_its_tokens; tests/test_duplicates_shell_ps.py::test_empty_here_strings_are_read
+
+### TC TC-795 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-795
+- **Verifies**: SR-182;LLR-676;LLR-677
+- **Level**: Integration
+- **Method**: The finder over a tree with a .ps1 and a .psm1 file and no pwsh; the reader through the stand-in made to exit nonzero, and made to write output that is not JSON; the reader over a file with an unclosed function body; and the finder's file reading, with no pwsh, over a .ps1 file holding a fingerprint in a comment and in code, with blanking asked for.
+- **Tier**: Smoke
+- **Expected**: Each PowerShell file is one notice saying PowerShell was not read because pwsh was not found, the run exits 0; the failing runs give each file a notice naming the exit or the unreadable output; the unclosed file is a notice naming a parse error; the .ps1 file yields no units and its comment is blanked while the code line is kept.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_a_failing_pwsh_run_reports_its_files_not_read; tests/test_duplicates_shell_ps.py::test_a_file_with_parse_errors_is_not_read; tests/test_duplicates_shell_ps.py::test_pwsh_absent_reports_every_file_not_read; tests/test_duplicates_shell_ps.py::test_the_rule_scan_blanks_powershell_without_pwsh
+
+### TC TC-796 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-796
+- **Verifies**: SR-182;LLR-676
+- **Level**: Integration
+- **Method**: The reader through the stand-in, which logs each run, over two files; then again over the same unchanged files with pwsh absent; then a file read, changed and read again; then the cache file overwritten with text that is not JSON and the file read again.
+- **Tier**: Smoke
+- **Expected**: The first read is one run for both files; the second is no run, no notice and the same units; the changed file is read in a second run and its new function is read; the corrupt cache is ignored and the file is read in a third run.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored; tests/test_duplicates_shell_ps.py::test_one_pwsh_run_per_run_and_a_fresh_cache_needs_none
+
+### TC TC-797 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-797
+- **Verifies**: SR-182;LLR-678
+- **Level**: Integration
+- **Method**: The finder's redefinition mode over a shell file defining one function on lines 1 and 12 and, between them, two outer functions each defining an inner function of one name; then the same with a reviewed file holding a fork entry of the redefinition mode for the pair, and the finder asked for its ready entries; then a PowerShell file (through the stand-in and through real pwsh, skipped where absent) defining one function on lines 1 and 10, the second time in another case, and two outers each defining an inner function of one name.
+- **Tier**: Smoke
+- **Expected**: Each file gives one finding listing both definitions and naming lines 1 and 12 (shell) or 1 and 10 (PowerShell); the inner functions are in no finding. The reviewed entry is one problem saying a redefinition is answered by removing the earlier definition, the finding is still reported, and no ready entry is printed for it.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_a_powershell_function_defined_twice_is_reported_case_blind; tests/test_duplicates_shell_ps.py::test_a_redefinition_is_never_suppressed_or_emitted; tests/test_duplicates_shell_ps.py::test_a_shell_function_defined_twice_is_reported_with_both_lines
+
+### TC TC-798 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-798
+- **Verifies**: SR-182;LLR-677
+- **Level**: Integration
+- **Method**: The finder's rule mode, with no pwsh, over a rule whose fingerprint is a command name and whose owner is one .ps1 file, and: a .psd1 file naming the fingerprint in a line comment, a trailing comment and a block comment, beside a double-quoted string holding a number sign; a .cmd file naming it in a REM line and a double-colon line; and a .psd1 file naming it in a string.
+- **Tier**: Smoke
+- **Expected**: One finding: the .psd1 file whose string names the fingerprint, at line 1. The PowerShell scanner keeps the data file's line count and the string with the number sign.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_psd1_comments_are_blanked_before_the_rule_scan
+
+### TC TC-799 — ADDED since the snapshot, Drafted — never accepted
+- **TC-ID**: TC-799
+- **Verifies**: SR-182;LLR-679
+- **Level**: Unit
+- **Method**: The reader registry asked for each extension of the family table, written in upper case under a directory, for .psd1, .cmd and .bat, and for .txt, .rb, .php, .swift, .ps1xml and .md.
+- **Tier**: Smoke
+- **Expected**: Each table extension has a reader of its family; .psd1, .cmd and .bat have readers that read no units; the others have none.
+- **Automated**: Yes
+- **Status**: Drafted
+- **Phase**: 6
+- **Evidence**: tests/test_duplicates_shell_ps.py::test_every_listed_extension_is_read_into_its_family_and_no_other
 
 ### TC TC-836 — ADDED since the snapshot, Drafted — never accepted
 - **TC-ID**: TC-836

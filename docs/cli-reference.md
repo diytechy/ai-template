@@ -205,7 +205,7 @@ Contracts (interfaces): IF-002, IF-077
 | `--stale` | also warn on docs older than the non-doc files they link (needs git) |
 
 ### `scripts/check_duplicates`
-_check_duplicates.py — the duplicate finder (WI-1152): identical, similar,_
+_check_duplicates.py — the duplicate finder (WI-1152, WI-1153): identical,_
 
 | Option | Help |
 |---|---|

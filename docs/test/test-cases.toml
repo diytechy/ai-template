@@ -5451,6 +5451,105 @@ status = "Accepted"
 phase = 6
 evidence = "tests/test_component_context.py::test_the_context_command_refuses_a_work_item_with_no_spec; tests/test_component_context.py::test_the_context_command_writes_the_block_and_exits_0"
 
+[test.TC-791]
+verifies = ["SR-182", "LLR-671", "LLR-672", "LLR-674"]
+level = "Unit"
+method = "For each brace family (JavaScript, TypeScript, C#, Java, Kotlin, Go, Rust, C++), one function summing a field of a list's items with one operator and one constant, read four ways: as written, with the function and every local renamed, with the operator changed, and with the constant changed. Then a tree holding a JavaScript function and its renamed copy as TypeScript, and a Go function and its renamed copy, run through the finder's identical mode."
+tier = "Smoke"
+expected = "In every family the renamed copy has the original's identical key and the changed operator and the changed constant each have another. The finder reports the JavaScript and TypeScript pair as one identical finding and the Go pair as another, and pairs neither across families."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_brace.py::test_a_renamed_copy_matches_and_a_changed_operator_or_constant_does_not; tests/test_duplicates_brace.py::test_js_and_ts_copies_are_one_family_and_reported_identical"
+
+[test.TC-792]
+verifies = ["SR-182", "LLR-672", "LLR-673"]
+level = "Unit"
+method = "The brace readers over one source per construct: a JavaScript function holding a regular expression literal with quotes and braces and a chained division; a TypeScript function holding a template nested in a template's ${...} with an object literal inside; Rust with a macro definition, a raw string holding a quote and a brace, a brace character literal, macro calls and a lifetime; C++ with a void (void) function, a constructor Foo::Foo with an initializer list holding a braced initializer, and Foo::Bar const noexcept; a generic method with constraints in C#, Java, Kotlin and TypeScript (an object type in its constraint); an object literal with shorthand, function-valued, arrow-valued and async members; typed, async and defaulted arrow functions bound to names; JavaScript without semicolons; and each family's comment blanking over a line comment and a block comment."
+tier = "Smoke"
+expected = "Each function is a unit with its own first and last lines and no other unit is read: the regular expression keeps its text as one literal, the nested template's member read is counted, the macro definition is no unit and each macro call is a call, the C++ units are named reset, Foo.Foo and Foo.Bar with init counted as a call, each generic method is a method of its class, the object members are named api.get, api.post, api.put and api.del, the arrow functions are add and scale with their parameters counted, and the semicolon-free file reads first, second and third apart. Blanking keeps every line and removes the comments' text."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_brace.py::test_a_generic_method_with_constraints_is_read; tests/test_duplicates_brace.py::test_a_nested_template_literal_is_read_to_its_end; tests/test_duplicates_brace.py::test_a_regex_literal_holding_quotes_and_braces_is_read; tests/test_duplicates_brace.py::test_c_void_functions_cpp_qualified_names_and_initializer_lists; tests/test_duplicates_brace.py::test_every_brace_family_blanks_comments_and_keeps_its_lines; tests/test_duplicates_brace.py::test_object_literal_members_are_units_named_by_their_object; tests/test_duplicates_brace.py::test_rust_raw_strings_char_literals_and_macros_are_read; tests/test_duplicates_brace.py::test_statements_without_semicolons_keep_every_function_apart; tests/test_duplicates_brace.py::test_typed_and_defaulted_arrow_functions_are_units"
+
+[test.TC-793]
+verifies = ["SR-182", "LLR-671", "LLR-675"]
+level = "Unit"
+method = "The shell reader over a function using local, a for loop, an arithmetic expansion and a quoted parameter expansion, read as written, renamed, with its operator changed and with its constant changed; then a file whose first function holds a heredoc whose body holds a function header and a closing brace, and a tab-stripped heredoc with a quoted delimiter whose body holds a brace and a command substitution, followed by a second function."
+tier = "Smoke"
+expected = "The renamed copy has the original's key and the two changed copies do not. The heredoc file reads two units, the first from its first line to its tenth, and the command substitution inside the quoted heredoc is no call."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_a_heredoc_body_is_text_and_never_a_unit_or_a_brace; tests/test_duplicates_shell_ps.py::test_a_renamed_shell_copy_matches_and_a_changed_operator_or_constant_does_not"
+
+[test.TC-794]
+verifies = ["SR-182", "LLR-676"]
+level = "Integration"
+method = "The PowerShell reader, once through a test-only stand-in for pwsh that writes the helper's documented output and once through the real helper and pwsh (skipped where pwsh is not installed), over: a function with a param block, a foreach loop and an expandable string holding a subexpression and a variable, as written, renamed, with its operator changed and with its constant changed; two functions differing only in the command called inside a string's subexpression; a function defining a nested function and calling it; a function holding an empty double-quoted and an empty single-quoted here-string, followed by another function."
+tier = "Smoke"
+expected = "The renamed copy has the original's key and the changed copies do not. The two subexpression functions have the same token count but different keys, the first counting its inner command as a call. The nested function is named Outer.Inner and the outer's call to it is a direct call. The here-string file reads two units, the first from its first line to its seventh, with no notice, and the PowerShell scanner keeps its line count."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_a_nested_powershell_function_is_named_by_its_outer; tests/test_duplicates_shell_ps.py::test_a_renamed_powershell_copy_matches_and_a_change_does_not; tests/test_duplicates_shell_ps.py::test_a_subexpression_inside_a_string_keeps_its_tokens; tests/test_duplicates_shell_ps.py::test_empty_here_strings_are_read"
+
+[test.TC-795]
+verifies = ["SR-182", "LLR-676", "LLR-677"]
+level = "Integration"
+method = "The finder over a tree with a .ps1 and a .psm1 file and no pwsh; the reader through the stand-in made to exit nonzero, and made to write output that is not JSON; the reader over a file with an unclosed function body; and the finder's file reading, with no pwsh, over a .ps1 file holding a fingerprint in a comment and in code, with blanking asked for."
+tier = "Smoke"
+expected = "Each PowerShell file is one notice saying PowerShell was not read because pwsh was not found, the run exits 0; the failing runs give each file a notice naming the exit or the unreadable output; the unclosed file is a notice naming a parse error; the .ps1 file yields no units and its comment is blanked while the code line is kept."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_a_failing_pwsh_run_reports_its_files_not_read; tests/test_duplicates_shell_ps.py::test_a_file_with_parse_errors_is_not_read; tests/test_duplicates_shell_ps.py::test_pwsh_absent_reports_every_file_not_read; tests/test_duplicates_shell_ps.py::test_the_rule_scan_blanks_powershell_without_pwsh"
+
+[test.TC-796]
+verifies = ["SR-182", "LLR-676"]
+level = "Integration"
+method = "The reader through the stand-in, which logs each run, over two files; then again over the same unchanged files with pwsh absent; then a file read, changed and read again; then the cache file overwritten with text that is not JSON and the file read again."
+tier = "Smoke"
+expected = "The first read is one run for both files; the second is no run, no notice and the same units; the changed file is read in a second run and its new function is read; the corrupt cache is ignored and the file is read in a third run."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_a_changed_file_is_read_again_and_a_corrupt_cache_ignored; tests/test_duplicates_shell_ps.py::test_one_pwsh_run_per_run_and_a_fresh_cache_needs_none"
+
+[test.TC-797]
+verifies = ["SR-182", "LLR-678"]
+level = "Integration"
+method = "The finder's redefinition mode over a shell file defining one function on lines 1 and 12 and, between them, two outer functions each defining an inner function of one name; then the same with a reviewed file holding a fork entry of the redefinition mode for the pair, and the finder asked for its ready entries; then a PowerShell file (through the stand-in and through real pwsh, skipped where absent) defining one function on lines 1 and 10, the second time in another case, and two outers each defining an inner function of one name."
+tier = "Smoke"
+expected = "Each file gives one finding listing both definitions and naming lines 1 and 12 (shell) or 1 and 10 (PowerShell); the inner functions are in no finding. The reviewed entry is one problem saying a redefinition is answered by removing the earlier definition, the finding is still reported, and no ready entry is printed for it."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_a_powershell_function_defined_twice_is_reported_case_blind; tests/test_duplicates_shell_ps.py::test_a_redefinition_is_never_suppressed_or_emitted; tests/test_duplicates_shell_ps.py::test_a_shell_function_defined_twice_is_reported_with_both_lines"
+
+[test.TC-798]
+verifies = ["SR-182", "LLR-677"]
+level = "Integration"
+method = "The finder's rule mode, with no pwsh, over a rule whose fingerprint is a command name and whose owner is one .ps1 file, and: a .psd1 file naming the fingerprint in a line comment, a trailing comment and a block comment, beside a double-quoted string holding a number sign; a .cmd file naming it in a REM line and a double-colon line; and a .psd1 file naming it in a string."
+tier = "Smoke"
+expected = "One finding: the .psd1 file whose string names the fingerprint, at line 1. The PowerShell scanner keeps the data file's line count and the string with the number sign."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_psd1_comments_are_blanked_before_the_rule_scan"
+
+[test.TC-799]
+verifies = ["SR-182", "LLR-679"]
+level = "Unit"
+method = "The reader registry asked for each extension of the family table, written in upper case under a directory, for .psd1, .cmd and .bat, and for .txt, .rb, .php, .swift, .ps1xml and .md."
+tier = "Smoke"
+expected = "Each table extension has a reader of its family; .psd1, .cmd and .bat have readers that read no units; the others have none."
+automated = "Yes"
+status = "Drafted"
+phase = 6
+evidence = "tests/test_duplicates_shell_ps.py::test_every_listed_extension_is_read_into_its_family_and_no_other"
+
 [test.TC-821]
 verifies = ["SR-224", "LLR-701", "IF-254"]
 level = "Unit"

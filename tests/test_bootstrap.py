@@ -158,6 +158,10 @@ def test_scaffold_contains_expected_files(scaffold):
         "scripts/duplicates/__init__.py",
         "scripts/duplicates/python_reader.py",
         "scripts/duplicates/readers.py",
+        # ... and its other languages' readers and PowerShell helper (WI-1153).
+        "scripts/duplicates/brace_reader.py",
+        "scripts/duplicates/ps_reader.py",
+        "scripts/duplicates/ps_helper.ps1",
         "scripts/check_test_first.py",
         "scripts/check_assumption_gate.py",
         "scripts/check_need_form.py",

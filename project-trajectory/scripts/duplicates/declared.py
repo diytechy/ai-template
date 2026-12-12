@@ -220,6 +220,8 @@ def _entry_problems(table, seen):
         problems.append(
             "a rule finding is answered by an allowed glob in the rules file"
         )
+    elif mode == "redefinition":
+        problems.append("a redefinition is answered by removing the earlier definition")
     elif mode not in ENTRY_MODES:
         problems.append("mode is not one of " + ", ".join(ENTRY_MODES))
     members = table.get("members")

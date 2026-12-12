@@ -165,12 +165,14 @@ def test_the_checker_gates_a_malformed_entry():
 
 # Every registry, template, configuration file and launcher the kit ships is a
 # boundary file; the scripts, their package, the shell implementation scripts
-# and the commit hooks are code.
+# and the commit hooks are code. The duplicate finder's PowerShell helper
+# (WI-1153) is part of its package, so code too.
 _CODE_SHELL = {
     "scripts/setup.sh",
     "scripts/setup.ps1",
     "scripts/check.sh",
     "scripts/check.ps1",
+    "scripts/duplicates/ps_helper.ps1",
 }
 
 

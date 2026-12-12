@@ -14737,6 +14737,58 @@ your own text cites one of this skill's steps by number, re-point it.
 through `bootstrap.py --sync`.
 
 **Project-owned files — edit:** none.
+
+### The duplicate finder reads PowerShell, the brace languages and shell, and reports a function defined twice [since 79143a31e]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** `scripts/check_duplicates.py` now reads more than Python.
+Every mode applies to every language, and units compare only within one
+family:
+
+- PowerShell (`.ps1`, `.psm1`), read through PowerShell's own parser.
+- JS/TS as one family (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.mts`,
+  `.cts`).
+- C# (`.cs`), Java (`.java`), Kotlin (`.kt`, `.kts`), Go (`.go`) and Rust
+  (`.rs`).
+- C/C++ (`.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`) and shell (`.sh`,
+  `.bash`).
+
+`.psd1`, `.cmd` and `.bat` files are scanned for rule fingerprints and hold
+no units. Any other extension is not read. A file whose lexing fails is a
+notice, and its units are skipped. A new mode, `redefinition`, runs by
+default: a function defined twice in one PowerShell or shell file is
+reported with both lines, since only the later definition runs. It is never
+suppressed; a reviewed entry of that mode is reported as a problem.
+
+**`pwsh` is optional.** When it is installed, the finder runs it once per
+run over every PowerShell file. It caches each file's result under the
+system temp folder, keyed on the file's modification time and size; the
+cache is disposable at any time. When `pwsh` is absent or fails, each
+PowerShell file is a notice, "PowerShell not read", never a silent pass. A
+cached result is read without `pwsh`, and the rule scan blanks PowerShell
+comments without it. If your tree holds third-party code in these languages
+(`node_modules`, `vendor`), the finder now reads it unless an `exclude` glob
+in `docs/duplicates-rules.toml` covers it.
+
+**What to do.** Overwrite the files below. Install `pwsh` only if you want
+PowerShell read. If a vendored tree of a newly read language sits in your
+scanned paths, add an `exclude` glob for it. If you call the finder with no
+`--mode` and parse its JSON, expect the `redefinition` mode among the
+findings.
+
+**Kit-owned files — overwrite:** `scripts/check_duplicates.py`,
+`scripts/duplicates/__init__.py`, `scripts/duplicates/declared.py`,
+`scripts/duplicates/modes.py`, `scripts/duplicates/readers.py`,
+`scripts/duplicates/report.py`, `scripts/duplicates/suppress.py`,
+`scripts/duplicates/units.py`, and the new `scripts/duplicates/brace_lex.py`,
+`scripts/duplicates/brace_reader.py`, `scripts/duplicates/brace_units.py`,
+`scripts/duplicates/ps_helper.ps1`, `scripts/duplicates/ps_reader.py`,
+`scripts/duplicates/ps_scan.py`, `scripts/duplicates/scan_only.py`,
+`scripts/duplicates/shell_reader.py`, `scripts/duplicates/token_units.py`,
+and `scripts/kitlib/bootstrap_manifest.py`.
+
+**Project-owned files — edit:** none.
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

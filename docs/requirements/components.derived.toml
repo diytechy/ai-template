@@ -23,7 +23,7 @@
 [derived]
 components = 4
 design_rows = 240
-design_rows_unplaced = 225
+design_rows_unplaced = 234
 seam_rows = 250
 requirements_placed = 99
 requirements_unplaced = 47
@@ -520,15 +520,24 @@ modules = [
   "project-trajectory/scripts/check_vendored.py",
   "project-trajectory/scripts/check_vocab.py",
   "project-trajectory/scripts/duplicates/__init__.py",
+  "project-trajectory/scripts/duplicates/brace_lex.py",
+  "project-trajectory/scripts/duplicates/brace_reader.py",
+  "project-trajectory/scripts/duplicates/brace_units.py",
   "project-trajectory/scripts/duplicates/declared.py",
   "project-trajectory/scripts/duplicates/join.py",
   "project-trajectory/scripts/duplicates/modes.py",
+  "project-trajectory/scripts/duplicates/ps_helper.ps1",
+  "project-trajectory/scripts/duplicates/ps_reader.py",
+  "project-trajectory/scripts/duplicates/ps_scan.py",
   "project-trajectory/scripts/duplicates/python_reader.py",
   "project-trajectory/scripts/duplicates/readers.py",
   "project-trajectory/scripts/duplicates/report.py",
   "project-trajectory/scripts/duplicates/rules.py",
+  "project-trajectory/scripts/duplicates/scan_only.py",
   "project-trajectory/scripts/duplicates/scope.py",
+  "project-trajectory/scripts/duplicates/shell_reader.py",
   "project-trajectory/scripts/duplicates/suppress.py",
+  "project-trajectory/scripts/duplicates/token_units.py",
   "project-trajectory/scripts/duplicates/units.py",
   "project-trajectory/scripts/flag_axis.py",
   "project-trajectory/scripts/iterate_checks.py",
@@ -1463,6 +1472,15 @@ llr_refs = [
   "LLR-637",
   "LLR-638",
   "LLR-639",
+  "LLR-671",
+  "LLR-672",
+  "LLR-673",
+  "LLR-674",
+  "LLR-675",
+  "LLR-676",
+  "LLR-677",
+  "LLR-678",
+  "LLR-679",
   "LLR-709",
   "LLR-710",
   "LLR-711",

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""check_duplicates.py — the duplicate finder (WI-1152): identical, similar,
-behaviour and rule modes, digest-pinned suppressions, and the standing
+"""check_duplicates.py — the duplicate finder (WI-1152, WI-1153): identical,
+similar, behaviour, rule and redefinition modes over Python, PowerShell, the
+brace languages and shell, digest-pinned suppressions, and the standing
 duplication census it supersedes `check_dupes_census.py` with.
 
 WARN-FIRST, BY RULING. Every report exits 0, whatever it finds: D-7 tore
@@ -13,7 +14,7 @@ uniform command shape and changes nothing.
         [--changed-since REF] [--skip-tests] [--format text|json|md]
         [--code-map] [--emit-suppressions] [--census] [--strict]
 
-THE MODES (all four by default; `--mode` picks, repeatable):
+THE MODES (all five by default; `--mode` picks, repeatable):
 
   * identical — normalized AST hashes match (locals renamed in order of first
     use; docstrings, comments and annotations dropped);
@@ -21,7 +22,17 @@ THE MODES (all four by default; `--mode` picks, repeatable):
   * behavior — functions written differently that do one job: the
     rarity-weighted Jaccard of what they call, pass, hold and read is 0.6 or
     more;
-  * rule — a concern's fingerprints found outside its registered owner.
+  * rule — a concern's fingerprints found outside its registered owner;
+  * redefinition — a function defined twice in one PowerShell or shell file,
+    every definition's line named: only the later one runs. Never suppressed.
+
+THE LANGUAGES (`duplicates/readers.py` holds the extension table): units
+compare only within one family; an extension outside the table is not read.
+PowerShell is read through `pwsh`, once per run, cached under the system temp
+folder; `pwsh` absent or failing, each PowerShell file is a notice,
+"PowerShell not read", never a silent pass. `.psd1`, `.cmd` and `.bat` are
+scanned for rule fingerprints and hold no units. A file a reader cannot lex
+is a notice and its units are skipped.
 
 A unit is a function, method or nested function with at least 3 code lines,
 named `<path>::<Qual.name>`. A looser mode never repeats a stricter mode's
@@ -51,9 +62,9 @@ full-tree run. `--skip-tests` drops findings whose members are all tests.
 `--code-map` prints the rules file's ownership table with each concern's
 open overlaps, then the problems, notices and absent inputs.
 
-THE CENSUS (`--census`): the identical mode over `project-trajectory/scripts`,
-its classes counted as groups, redundant copies and redundant lines and
-compared against `docs/stack.ini` `[dupes-census]`: above is a WARN, below
+THE CENSUS (`--census`): the identical mode over the Python files of
+`project-trajectory/scripts` (no other reader runs there), its classes
+counted as groups, redundant copies and redundant lines and compared against `docs/stack.ini` `[dupes-census]`: above is a WARN, below
 asks for a downward re-stamp, unstamped prints the bare reading. The stamp
 is hand-kept and re-stamped only in a reviewed commit with its reason.
 
@@ -66,7 +77,7 @@ command line the parser refuses.
 
 Stdlib only.
 
-Implements: SR-182, SR-216, LLR-195, LLR-709, LLR-713, LLR-714, LLR-715, LLR-716
+Implements: SR-182, SR-216, LLR-195, LLR-709, LLR-713, LLR-714, LLR-715, LLR-716, LLR-678, LLR-679
 
 Component: CMP-007
 """
@@ -75,16 +86,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from duplicates import declared, modes, report, rules, scope, suppress
+from duplicates import declared, modes, python_reader, report, rules, scope, suppress
 from duplicates.readers import reader_for
-from duplicates.units import ReadError, name_members
+from duplicates.units import NotRead, ReadError, name_members
 from kitlib import config as _kitconfig
 from kitlib.config import utf8_console as _utf8_console
 
 STACK_INI = _kitconfig.STACK_INI
 SECTION = "dupes-census"
 CENSUS_TREE = "project-trajectory/scripts"
-ALL_MODES = ("identical", "similar", "behavior", "rule")
+ALL_MODES = ("identical", "similar", "behavior", "rule", "redefinition")
 
 
 def _parser():
@@ -141,28 +152,66 @@ def _read_text(root, rel):
     return data.decode("utf-8-sig")
 
 
-def read_units(root, files, notices, blank=False):
-    """`(units, {rel: blanked text})` of every file a reader claims; the
-    blanked text (comments and docstrings out) only when `blank` asks."""
-    units, blanked = [], {}
+def _units_of(reader, rel, text, notices):
+    """The file's units, or None (with a notice) when they cannot be read."""
+    try:
+        return reader.read(rel, text)
+    except NotRead as exc:
+        notices.append("{}: {}".format(rel, exc))
+    except ReadError as exc:
+        notices.append("{}: not read ({})".format(rel, exc))
+    return None
+
+
+def _blanked(reader, rel, text, read_ok, notices):
+    """The file blanked for the rule scan, or None; a blanking failure is a
+    notice only when the units were read (else the read's notice says it)."""
+    try:
+        return reader.blank(text)
+    except ReadError as exc:
+        if read_ok:
+            notices.append("{}: not scanned ({})".format(rel, exc))
+    return None
+
+
+def _claimed(files):
+    """`{reader: [rel, ...]}` of the files some reader claims, in order."""
+    claimed = {}
     for rel in files:
         reader = reader_for(rel)
-        if reader is None:
-            continue
-        try:
-            text = _read_text(root, rel)
-            file_units = reader.read(rel, text)
-            if blank:
-                blanked[rel] = reader.blank(text)
-        except (OSError, UnicodeDecodeError) as exc:
-            notices.append("{}: not read ({})".format(rel, exc.__class__.__name__))
-            continue
-        except ReadError as exc:
-            notices.append("{}: not read ({})".format(rel, exc))
-            continue
-        for unit in file_units:
-            unit.test = reader.is_test(rel)
-        units += file_units
+        if reader is not None:
+            claimed.setdefault(reader, []).append(rel)
+    return claimed
+
+
+def _read_file(root, reader, rel, notices, blanked):
+    """The units of one file, `blanked[rel]` set when `blanked` is a dict;
+    an unreadable file is a notice and no units."""
+    try:
+        text = _read_text(root, rel)
+    except (OSError, UnicodeDecodeError) as exc:
+        notices.append("{}: not read ({})".format(rel, exc.__class__.__name__))
+        return []
+    file_units = _units_of(reader, rel, text, notices)
+    if blanked is not None:
+        done = _blanked(reader, rel, text, file_units is not None, notices)
+        if done is not None:
+            blanked[rel] = done
+    for unit in file_units or []:
+        unit.test = reader.is_test(rel)
+    return file_units or []
+
+
+def read_units(root, files, notices, blank=False):
+    """`(units, {rel: blanked text})` of every file a reader claims; the
+    blanked text (comments and docstrings out) only when `blank` asks, and
+    whether or not the file's units could be read. Each reader's `prepare`
+    runs once, before its files are read."""
+    units, blanked = [], {}
+    for reader, rels in _claimed(files).items():
+        reader.prepare(root, rels)
+        for rel in rels:
+            units += _read_file(root, reader, rel, notices, blanked if blank else None)
     return name_members(units), blanked
 
 
@@ -255,9 +304,11 @@ def _load_baseline(root):
 
 
 def census_classes(root):
-    """The identical classes over the census tree, as lists of units."""
+    """The identical classes over the census tree's Python files (LLR-195
+    counts Python; no other reader runs here), as lists of units."""
     tree = Path(root) / CENSUS_TREE
     files = scope.tree_files(root, [tree], [])
+    files = [f for f in files if reader_for(f) is python_reader.READER]
     units, _ = read_units(root, files, [])
     return modes.identical_classes(units)
 

@@ -11,9 +11,10 @@ that ran. `--skip-tests` drops test findings after this step, so an entry
 that suppressed one is matched, not stale. `emit` writes a ready entry for
 each open finding: for a re-opened one, the entry it re-opened, same id and
 reason, with fresh digests, to file in that entry's place; for any other, a
-new entry numbered after the file's highest id.
+new entry numbered after the file's highest id. A rule finding and a
+redefinition (WI-1153) are never suppressed and never emitted.
 
-Implements: SR-182, LLR-714
+Implements: SR-182, LLR-714, LLR-678
 
 Component: CMP-007
 """
@@ -22,6 +23,9 @@ import json
 import re
 
 PLACEHOLDER_REASON = "state why these copies stay separate"
+# Reports the reviewed file never answers: a rule finding is answered by an
+# allowed glob, a redefinition by removing the earlier definition.
+UNSUPPRESSED = ("rule", "redefinition")
 
 
 def _changed(entry, digests):
@@ -55,7 +59,9 @@ def apply(findings, entries, digests):
     current body digest."""
     matched, open_findings = set(), []
     for finding in findings:
-        if finding.mode == "rule" or not _judge(finding, entries, digests, matched):
+        if finding.mode in UNSUPPRESSED or not _judge(
+            finding, entries, digests, matched
+        ):
             open_findings.append(finding)
     return open_findings, matched
 
@@ -104,7 +110,7 @@ def emit(findings, digests, raw_ids):
     number = _next_number(raw_ids)
     blocks = []
     for finding in findings:
-        if finding.mode == "rule":
+        if finding.mode in UNSUPPRESSED:
             continue
         entry = finding.reopens
         if entry is not None:

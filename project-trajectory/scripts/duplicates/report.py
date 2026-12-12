@@ -17,7 +17,7 @@ NAME = "check_duplicates"
 
 def ordered(findings):
     """Non-test findings first, then by mode and members."""
-    rank = {"identical": 0, "similar": 1, "behavior": 2, "rule": 3}
+    rank = {"identical": 0, "similar": 1, "behavior": 2, "rule": 3, "redefinition": 4}
     return sorted(
         findings,
         key=lambda f: (f.test, rank.get(f.mode, 9), f.members, f.line or 0),
@@ -34,7 +34,7 @@ def _describe(finding):
         text = "{}{}: {}".format(tag, head, where)
     else:
         head = finding.mode
-        if finding.mode != "identical":
+        if finding.mode in ("similar", "behavior"):
             head += " {:.2f}".format(finding.score)
         text = "{}{}: {}".format(tag, head, ", ".join(finding.members))
     return text + (" ({})".format(finding.note) if finding.note else "")

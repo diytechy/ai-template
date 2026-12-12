@@ -5,11 +5,15 @@ Every mode reads units alone: the identical key, the token stream, the
 behaviour features and the direct calls. So a language is one READER, a
 `Reader` subclass with `family`, `extensions`, `read(rel, text)` returning
 the file's units (raising `ReadError` when the file cannot be read as that
-language, too deeply nested included), `blank(text)` returning the text with
+language, too deeply nested included, or `NotRead` when a tool the reader
+needs is missing or failed), `blank(text)` returning the text with
 comments and docstrings blanked and its line count kept, for the rule mode,
 and `is_test(rel)`, whether a path of its language is a test (the default
-knows `tests`/`test` directories and `test_*`/`*_test` file names).
-`readers.READERS` lists them. Units compare only within one family.
+knows `tests`/`test` directories and `test_*`/`*_test` file names). An
+optional `prepare(root, rels)` runs once before any `read` with every path
+the reader claims in the run (the PowerShell reader runs `pwsh` there, once;
+WI-1153). The rule scan blanks a file whether or not its units could be
+read. `readers.READERS` lists them. Units compare only within one family.
 
 What a reader must fill on each `Unit`, for the wrapper filter:
 
@@ -30,7 +34,7 @@ The walk skips only `__pycache__` and dot directories, so a vendored tree a
 new language brings (`node_modules`, `vendor`) is read unless the rules
 file's `exclude` globs cover it; a reader never skips paths itself.
 
-Implements: SR-182, LLR-709
+Implements: SR-182, LLR-709, LLR-676
 
 Component: CMP-007
 """
@@ -47,11 +51,20 @@ class ReadError(Exception):
     """A file a reader claims but cannot read (it does not parse or decode)."""
 
 
+class NotRead(ReadError):
+    """A file its reader could not read for a reason outside the file (a
+    missing or failing tool); the message is the whole notice."""
+
+
 class Reader:
     """The seam a language implements; `is_test` has a default."""
 
     family = ""
     extensions = ()
+
+    def prepare(self, root, rels):
+        """Called once per run, before any `read`, with every path of the
+        run this reader claims; a no-op unless the reader reads in bulk."""
 
     def read(self, rel, text):
         raise NotImplementedError

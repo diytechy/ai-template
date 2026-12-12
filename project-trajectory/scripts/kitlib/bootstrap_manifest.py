@@ -616,6 +616,33 @@ MAPPING = [
     ("scripts/duplicates/scope.py", "scripts/duplicates/scope.py", "SR-182"),
     ("scripts/duplicates/suppress.py", "scripts/duplicates/suppress.py", "SR-182"),
     ("scripts/duplicates/units.py", "scripts/duplicates/units.py", "SR-182"),
+    # The other languages' readers (WI-1153), the PowerShell helper among
+    # them: `pwsh` runs it when present; absent, PowerShell is not read.
+    ("scripts/duplicates/brace_lex.py", "scripts/duplicates/brace_lex.py", "SR-182"),
+    (
+        "scripts/duplicates/brace_reader.py",
+        "scripts/duplicates/brace_reader.py",
+        "SR-182",
+    ),
+    (
+        "scripts/duplicates/brace_units.py",
+        "scripts/duplicates/brace_units.py",
+        "SR-182",
+    ),
+    ("scripts/duplicates/ps_helper.ps1", "scripts/duplicates/ps_helper.ps1", "SR-182"),
+    ("scripts/duplicates/ps_reader.py", "scripts/duplicates/ps_reader.py", "SR-182"),
+    ("scripts/duplicates/ps_scan.py", "scripts/duplicates/ps_scan.py", "SR-182"),
+    ("scripts/duplicates/scan_only.py", "scripts/duplicates/scan_only.py", "SR-182"),
+    (
+        "scripts/duplicates/shell_reader.py",
+        "scripts/duplicates/shell_reader.py",
+        "SR-182",
+    ),
+    (
+        "scripts/duplicates/token_units.py",
+        "scripts/duplicates/token_units.py",
+        "SR-182",
+    ),
     # The test-first order (WI-640): check.py's built-in `test-first` step runs
     # it at every rung, so a scaffold without it would fail that step.
     ("scripts/check_test_first.py", "scripts/check_test_first.py", "SR-217"),
