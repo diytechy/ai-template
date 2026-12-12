@@ -14529,6 +14529,52 @@ declare the crossing it names in `external.toml`.
 
 **Project-owned files — edit:** none.
 
+### The skills check refuses a name that is not its folder, a description over 1,024 characters and a link naming no file [since a8c6e378c]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** `gen_skills_index.py --check` now reads each source skill's
+frontmatter with a stricter reader and refuses, on one `REFUSED - <skill>:
+<case>` line per case and exit 1, before the description floor and the index
+comparison:
+
+- a frontmatter not opened by `---` on the first line, or never closed;
+- a `name` that is blank, over 64 characters, not kebab-case (lowercase
+  letters, digits and single hyphens, none leading or trailing) or not its
+  folder's name;
+- a `description` that is blank or over 1,024 characters (the 100-character
+  floor stays);
+- a `compatibility` over 500 characters;
+- `name`, `description` or `compatibility` written as a flow collection, an
+  anchor, an alias, a tag, an unclosed quote, a quote followed by text, or an
+  indented mapping or sequence;
+- a relative Markdown link naming no file from the skill's folder (its
+  `#fragment` stripped; absolute paths, `scheme:` addresses and bare `#anchor`s
+  are not checked, nor links in code).
+
+`gen_skills_index.py --check-agents` also judges each per-agent copy's relative
+links from that copy's own folder, once no copy has drifted, and refuses each
+failing one on a `LINK - <copy>: <case>` line and exit 1. The reader now also
+reads quoted values, ` #` comments, folded continuation lines and `|`/`>` block
+scalars, where the old one read a value's raw text; the kit's own skills read
+the same either way, so `skills/INDEX.csv` is unchanged.
+
+**What to do.** An adopter skill breaking a limit now fails the step. Run
+`python <kit>/scripts/gen_skills_index.py --skills <kit>/skills --check` and
+`--check-agents` from your repository root, and fix each refused skill at its
+source: rename the folder or the `name` so they agree, shorten the field, quote
+nothing exotic, and point a link at a path that resolves from every copy (a
+copy sits three folders below the repository root, so a root-relative
+`../../../<path>` resolves from the source and from each per-agent copy alike).
+Then refresh the copies with `bootstrap.py --dest . --sync`.
+
+**Kit-owned files — overwrite:** `scripts/gen_skills_index.py`,
+`skills/antidote/SKILL.md` (its process link now reads
+`../../../project-trajectory/PROCESS.md`, resolving from every copy where the
+kit sits at `project-trajectory/`).
+
+**Project-owned files — edit:** any skill of your own the check now refuses.
+
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is

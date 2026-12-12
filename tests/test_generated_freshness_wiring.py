@@ -143,8 +143,23 @@ def _kit_copy(tmp_path, *, prompts=False, skills=False):
         shutil.copytree(KIT / "prompts", dest / "prompts")
     if skills:
         shutil.copytree(KIT / "skills", dest / "skills")
+        _copy_link_targets(tmp_path)
     (tmp_path / "docs").mkdir()
     return dest
+
+
+def _copy_link_targets(tmp_path):
+    """Each file the kit's skills link to, placed under `tmp_path` where it sits
+    under the repository root, so the copy's links resolve as the live tree's
+    do: the skills check refuses a link naming no file (WI-1155, LLR-703)."""
+    gen = load_script("gen_skills_index")
+    for skill_md in sorted((KIT / "skills").glob("*/SKILL.md")):
+        for target in gen.relative_targets(skill_md.read_text(encoding="utf-8")):
+            found = (skill_md.parent / target.split("#", 1)[0]).resolve()
+            placed = tmp_path / found.relative_to(ROOT)
+            if found.is_file() and not placed.exists():
+                placed.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(found, placed)
 
 
 def _run_step(kit, name, cwd):

@@ -2239,7 +2239,7 @@ constrains = ["IF-253"]
 [design.LLR-281]
 sr_refs = ["SR-224"]
 title = "The skills-index check refuses a description under the floor, by name"
-detail = "The shortest skill description the skills index check accepts is one declared floor of 100 characters, room for a trigger and an effect (\"Use when <trigger> - <what>\"). The check applies the floor before it compares the index: it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index; a description at the floor passes. Regenerating the index does not apply the floor, so a short description is refused where the index is checked rather than silently written. The index is compared row by row, line endings aside: a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0; a project with no skills directory passes the check, saying so."
+detail = "The shortest skill description the skills index check accepts is one declared floor of 100 characters, room for a trigger and an effect (\"Use when <trigger> - <what>\"). The check applies the floor once no skill is refused for its frontmatter, a stated limit or a link, and before it compares the index: it prints one line marked SHORT for each skill whose description is under the floor, naming the skill, its length and the floor, and then exits 1 without comparing the index; a description at the floor passes. Regenerating the index does not apply the floor, so a short description is refused where the index is checked rather than silently written. The index is compared row by row, line endings aside: a stale index fails the check with exit 1 on a line naming the index's path, and a current one passes with exit 0 when no skill is refused; a project with no skills directory passes the check, saying so."
 rationale = "The floor is one declared number, so the check and its tests agree on it; a length written into the message and the comparison separately would drift. Refusing at the check rather than at regeneration keeps the generator total: the index still renders, and the gate that reads the check's exit code is the one that says the description needs rewriting."
 test_refs = "(see TC-291)"
 status = "Accepted"
@@ -3662,3 +3662,33 @@ test_refs = "TC-760"
 status = "Accepted"
 phase = 6
 constrains = ["IF-288"]
+
+[design.LLR-701]
+sr_refs = ["SR-224"]
+title = "The skills check reads a skill's frontmatter in its supported forms and refuses a block or a validated field it cannot read"
+detail = "The skills index check and the index read a skill's frontmatter through one reader. The block opens with a three-hyphen fence on the entry document's first line, a leading byte-order mark aside, and closes with a second fence line; a block not opened there, or never closed, is refused naming the case, and no field of it is judged. Within the block a key line starts in the first column, and the indented and blank lines below it belong to that key; a comment line in the first column, or indented between keys, is skipped. A value reads as a single- or double-quoted scalar, its closing quote found by its quoting rules and followed by nothing or a comment; as a plain scalar cut at a comment that follows a space, its indented continuation lines folded with one space, a value that is only a comment reading as empty; or as a literal or folded block scalar with an optional chomping mark and indentation digit, a hash line within its content being content, chomped by the clip, strip and keep rules. A value of the three validated fields - name, description and compatibility - written in any other form is refused naming the field and the form: a flow collection, an anchor, an alias, a tag, a quoted scalar with no closing quote or with text after it, or an empty value with an indented mapping or sequence below it. Any other field is not validated: a one-line bracketed list reads as a list and any other form as its text. A field refused for its form is not judged again as missing."
+rationale = "An agent's loader that read a validated field another way than the check did would load a skill the check passed under another name or description; refusing a form the reader does not support, rather than guessing a value, keeps the check and every loader reading the same text. A failed write leaves a frontmatter cut short, so the unopened and unclosed block and the unclosed quote are the shapes it takes."
+test_refs = "TC-821"
+status = "Drafted"
+phase = 6
+constrains = ["IF-254"]
+
+[design.LLR-702]
+sr_refs = ["SR-224"]
+title = "The skills check refuses a skill whose frontmatter breaks a stated limit, by name, before the description floor"
+detail = "Under the skills index check a skill's name is present and not blank, at most 64 characters, lowercase letters, digits and hyphens with no leading, trailing or doubled hyphen, and equal to its folder's name; its description is present, not blank and at most 1,024 characters; and its compatibility note, when present, is at most 500 characters, each length counted in characters with the value's surrounding whitespace removed. The check prints one line marked REFUSED for each case each skill draws - a broken limit, a frontmatter case or a link case - naming the skill's folder and the case, and then exits 1 before it applies the description floor or compares the index; a skill within every limit draws no line. Regenerating the index applies none of these refusals."
+rationale = "These are the limits an agent's skill loader applies (the agentskills.io format): a skill breaking one loads in some agents and not in others, so the check refuses it where the skills are checked rather than leaving it to the first agent that skips it. Naming the folder rather than the name keeps the line useful when the name is what is wrong, and refusing before the floor and the index keeps the check's order one order."
+test_refs = "TC-822"
+status = "Drafted"
+phase = 6
+constrains = ["IF-254"]
+
+[design.LLR-703]
+sr_refs = ["SR-224", "SR-112"]
+title = "The skills checks refuse a relative link that names no file from the copy that holds it"
+detail = "A relative link in a skill's entry document - an inline link or image target, or a reference definition other than a footnote - must name an existing file or folder from that copy's own location, its fragment stripped and its percent-escapes decoded. Absolute paths, targets opening with a URI scheme (web and mail addresses among them) and bare in-page anchors are not checked, and text inside a fenced code block or an inline code span is not read as a link. The skills index check judges each source skill's links and refuses each failing one on a REFUSED line naming the skill and the link. The fan-out identity check, once no copy has drifted, judges each per-agent copy that has a source skill from that copy's own location, prints one line marked LINK for each failing link naming the copy and the link, and exits 1; an orphan copy is not judged and stays a warning."
+rationale = "A copy is byte-identical to its source, so a link that resolves only beside the source is broken in every copy an agent loads, and judging each copy where it sits is the only way to see it. Judging links once no copy has drifted keeps one fix per run: a drifted copy is refreshed first, and its links are then judged as the source wrote them."
+test_refs = "TC-823"
+status = "Drafted"
+phase = 6
+constrains = ["IF-254"]
