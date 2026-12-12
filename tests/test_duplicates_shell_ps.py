@@ -19,7 +19,11 @@ from duplicates import ps_reader, ps_scan, readers, scan_only, shell_reader
 from test_check_duplicates import report, write_tree
 from test_check_duplicates_declared import RULES
 
-from conftest import load_script
+# skip_without_env_gates is imported, not called: `pwsh` is not a declared
+# environment gate, so the real-pwsh cases probe and skip locally, the shape
+# test_env_gates.py exempts for an ungated tool once a module imports a
+# declared-gate helper.
+from conftest import load_script, skip_without_env_gates  # noqa: F401
 
 pytestmark = pytest.mark.smoke
 

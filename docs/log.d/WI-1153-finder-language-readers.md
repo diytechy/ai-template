@@ -43,6 +43,10 @@ before the merge.
   Java annotations are no longer read as the method, and JSX element text
   is read. Two lexer limits were recorded rather than fixed. The
   cross-family pass (agy, Codex) is still owed.
+- **After the merge.** The whole suite on the combined branch found one red
+  of this item's: `test_env_gates.py` refused `test_duplicates_shell_ps.py` for
+  probing `pwsh` without importing a declared-gate helper. The module now
+  imports one, the exemption the guard gives an ungated tool.
 - **Owed to a machine with `pwsh`.** The six real-`pwsh` test cases, and with
   them the first run of `ps_helper.ps1`. Here the PowerShell side is proved
   only against the test-only stub `tests/fake_pwsh.py`.
