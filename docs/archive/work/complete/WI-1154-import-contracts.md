@@ -149,7 +149,7 @@ was proved by a one-line breakage (quoted).
   `.format()`, which the CLI-reference generator reads as empty. Fix: a
   literal help string; `docs/cli-reference.md` regenerated.
 - **NIT — a literal U+FFFF in the source bytes** of the identifier pattern.
-  Fix: written as the escape `￿`.
+  Fix: written as the escape `\uffff`.
 - **NIT — `Implements: LLR-724`** on `python_graph` and `strongly_connected`
   (LLR-724 is the ratchet's row, implemented by its test). Fix: dropped.
 - Also: `check_imports.py` and its test brought to `ruff format` (the
