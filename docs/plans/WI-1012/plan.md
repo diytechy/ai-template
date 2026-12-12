@@ -203,7 +203,8 @@ coordinator adopted all four, and each is fixed on the branch.
    The cover rule's light-spine home is ADOPTING.md §8, "What carries a ruled
    item"; the open-items template points there instead of restating it.
    LLR-370's detail and TC-430's method (both Accepted) are amended in text,
-   owed to a sitting; IF-073's cover sentence is left to OI-161.
+   owed a re-accept (SR-148's chain, which the ratify page lists for
+   adjudication); IF-073's cover sentence is left to OI-161.
 3. **NIT:** `gen_open_items.py`'s module docstring names the light-spine
    exception, citing LLR-737.
 4. **NIT:** `traj_status._open_item_lines`' docstring names the light-spine
@@ -215,3 +216,12 @@ had moved it without updating the pin; the round's docstring clause adds the
 rest).
 
 A cross-family review is still owed before this merges to `refactor_again`.
+
+**Review round 2 (Opus, cloud, narrow): APPROVE.** Its MINOR asked why the
+new items are OI-161 and OI-162 when the mark stood at 130. That was
+deliberate: parallel cloud sessions minted ids from the same trunk on
+2026-12-12, so the coordinator reserved this thread a high block (OI-161 to
+OI-165) to keep the two from colliding; OI-131 to OI-160 stay free for the
+other sessions under the mark rule. Its NIT ("owed to a sitting" for
+LLR-370 and TC-430) is reworded above. A cross-family review is still owed
+before this merges to refactor_again.

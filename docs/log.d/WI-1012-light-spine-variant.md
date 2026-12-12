@@ -67,3 +67,7 @@ commit through the hooks.
     the pin; found red while running the round's importers.
   - A cross-family review is still owed before this merges to
     `refactor_again`.
+
+Review round 2 (Opus, cloud, narrow): APPROVE. The OI-161 and OI-162 numbering
+is deliberate: the coordinator reserved this thread a high id block so
+parallel cloud sessions minting from the same trunk would not collide.
