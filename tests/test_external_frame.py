@@ -283,6 +283,41 @@ def test_crossings_with_NO_entity_declared_is_a_FINDING_not_a_vacuous_pass(scaff
     assert "IF tie-back resolves" not in report.replace("\n", " ")
 
 
+def _the_guard_fires_over(scaffold, frame):
+    """The no-entity guard over one frame: the finding, the strict exit, and the
+    report's frame section listing it without the clean line over it."""
+    make_minimal_project(scaffold)
+    _frame(scaffold, frame)
+    proc = _run(scaffold, "--strict")
+    assert "but NO entity" in proc.stdout
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    report = (scaffold / "docs" / "test" / "report.md").read_text(encoding="utf-8")
+    assert "but NO entity" in report.replace("\n", " ")
+    assert not _frame_section_prints_its_clean_line(scaffold)
+
+
+def test_crossings_alone_with_NO_entity_declared_is_a_FINDING(scaffold):
+    """The guard's crossing arm on its own: a frame of one crossing, with no
+    entity and no relationship. The test above declares both, so a guard that
+    fired only when both were present would pass it and fail this.
+
+    Implements: TC-182
+    """
+    _, rest = CLEAN_FRAME.split("[boundary.B-01]", 1)
+    crossing, _ = rest.split("[relationship.REL-001]", 1)
+    _the_guard_fires_over(scaffold, "[boundary.B-01]" + crossing)
+
+
+def test_relationships_alone_with_NO_entity_declared_is_a_FINDING(scaffold):
+    """The guard's relationship arm on its own: a frame of one relationship,
+    with no entity and no crossing.
+
+    Implements: TC-182
+    """
+    _, relationship = CLEAN_FRAME.split("[relationship.REL-001]", 1)
+    _the_guard_fires_over(scaffold, "[relationship.REL-001]" + relationship)
+
+
 def test_a_frame_declaring_NOTHING_stays_vacuous(scaffold):
     """The other side of the rule above, so the fix cannot over-correct into "an
     empty external.toml is broken" — an adopter who creates the file before
