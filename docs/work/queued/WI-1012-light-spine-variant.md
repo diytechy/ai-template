@@ -4,6 +4,7 @@ title = "A light-spine variant an adopter can take: stakeholder needs and open i
 workstream = "docs"
 sr_refs = ["SR-009"]
 specref = "docs/plans/2026-11-11-test-tiers/HANDOFF.md#126-progress-log"
+needs = ["OI-161", "OI-162"]
 buildtier = "medium"
 safety_class = "ordinary"
 priority = 2
@@ -55,8 +56,9 @@ decides whether it is a bootstrap profile, a documented subset in
       without a work-item registry, and the checks it runs do not report the
       missing placeholder rows as errors.
 - [ ] Whether IF-073 should name `implemented` is put to the operator, since
-      it changes an accepted contract.
+      it changes an accepted contract (filed as OI-161; its ruling ticks
+      this box).
 - [x] The open-items template's light-spine comment, which today says the
       variant does not exist yet, describes the variant as built.
 - [ ] HomeHub, or a scratch copy of it, adopts the variant and its checks
-      pass.
+      pass (an operator act, filed as OI-162; its ruling ticks this box).

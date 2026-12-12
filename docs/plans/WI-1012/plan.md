@@ -100,7 +100,11 @@ batched floor (`check.py --run-steps ...`, the line the hook runs):
    honest to-do list. LLR-370's rule is unchanged: it already judges only
    `ruled` items, and with no work items it reads the other two covers. So the
    lifecycle is `pending -> ruled -> implemented`, with `follow_up` for a
-   ruling that needed no work.
+   ruling that needed no work. *(Corrected in review round 1: the rule was
+   not quite enough. It counted a later item only when pending, or ruled and
+   covered, so a handed-on item whose successor reached `implemented` read
+   uncovered; LLR-370 now counts a later `implemented` item like a pending
+   one.)*
 
 5. **IF-073 is not amended.** It is an accepted contract, and its `data` names
    `status (pending or ruled)` while its notes require every pending item to
@@ -151,7 +155,12 @@ batched floor (`check.py --run-steps ...`, the line the hook runs):
 
 ## Owed to Peter
 
-- **Should IF-073 name `implemented`?** Recommendation: yes, option (a), at
+The two operator-held boxes are filed as pending open items that WI-1012's
+`needs` cites (review round 1, below): OI-161 (the IF-073 question) and OI-162
+(HomeHub's adoption). The cards on `docs/open-items.html` are their record;
+the text here is what they were filed from.
+
+- **Should IF-073 name `implemented`?** Filed as OI-161. Recommendation: yes, option (a), at
   the next sitting that reopens IF-073: its `data` reads "status (pending,
   ruled, or, in a repository that declares no work-item layer, implemented)",
   and its notes scope "a pending item has at least one queued or claimed
@@ -167,4 +176,42 @@ batched floor (`check.py --run-steps ...`, the line the hook runs):
   cover seen (OI-79, 2026-11-19) was found by reading. If false covers recur,
   the stronger rule would read a Done-when line citing the item rather than
   any text.
-- **HomeHub, or a scratch copy, adopts the variant** (the last box).
+- **HomeHub, or a scratch copy, adopts the variant** (the last box). Filed
+  as OI-162, an operator act: HomeHub is not reachable from the cloud session.
+
+## Review round 1 (Opus, cloud)
+
+An independent Opus review returned CHANGES-REQUESTED with four findings; the
+coordinator adopted all four, and each is fixed on the branch.
+
+1. **MAJOR: the operator-held boxes were not open items.** Process.md §5,
+   "Open items", files an operator decision or act that holds a row as a
+   pending item the held row's `needs` cites; the two boxes lived only in
+   "Owed to Peter", and the log fragment declared none. Fix: OI-161 (whether
+   IF-073 and IF-074 name `implemented`, with pointers in LLR-118 and
+   LLR-299; options (a)/(b), recommendation (a)) and OI-162 (HomeHub, or a
+   scratch copy, adopts the variant; an operator act) are filed pending, cited
+   from WI-1012's `needs` in the same commit, and each open Done-when box
+   names its item, so each ruling ticks its box (LLR-298). The row reads
+   blocked. The log's "Deferred open items" line names both. Decision 8's
+   reason for leaving the spec in `docs/work/queued/` is unchanged.
+2. **MINOR: a later `implemented` item did not cover.** `_covered_ruled`
+   counted a later item as cover only when it was pending, or ruled and
+   covered, so an item handed on to a later light-spine item that then read
+   `implemented` came back uncovered. Fix: a later `implemented` item covers
+   like a pending one (decision 4 carries the correction).
+   The cover rule's light-spine home is ADOPTING.md §8, "What carries a ruled
+   item"; the open-items template points there instead of restating it.
+   LLR-370's detail and TC-430's method (both Accepted) are amended in text,
+   owed to a sitting; IF-073's cover sentence is left to OI-161.
+3. **NIT:** `gen_open_items.py`'s module docstring names the light-spine
+   exception, citing LLR-737.
+4. **NIT:** `traj_status._open_item_lines`' docstring names the light-spine
+   clause.
+
+Also fixed while running the round's importers: `test_generated_newlines`'
+pinned site in `gen_open_items.py` moved 1640 -> 1645 (the build's card guard
+had moved it without updating the pin; the round's docstring clause adds the
+rest).
+
+A cross-family review is still owed before this merges to `refactor_again`.

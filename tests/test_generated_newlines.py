@@ -294,8 +294,11 @@ def test_the_one_non_literal_site_in_the_kit_is_lf():
     # shrank the module docstring's contract body to its form (2026-11-29,
     # maintenance branch), a docstring-only subtraction above the site.
     # 1638 -> 1640 when WI-1026 gave the module docstring its two role-tag
-    # lines below `Component:` (2026-12-01, maintenance branch).
-    assert sites == [("gen_open_items.py", 1640)], sites
+    # lines below `Component:` (2026-12-01, maintenance branch). 1640 -> 1645
+    # when WI-1012 gave the decision card its light-spine docstring line and
+    # its `if citers:` guard, and its review round 1 named the exception in the
+    # module docstring, all above the site (2026-12-12, maintenance branch).
+    assert sites == [("gen_open_items.py", 1645)], sites
     source = (SCRIPTS / "gen_open_items.py").read_text(encoding="utf-8").splitlines()
     # Derived from the pinned site above rather than hand-carried: two numbers
     # for one fact drifted apart the moment the line moved (the second still

@@ -14544,7 +14544,10 @@ cites carries no "Holds" field, and the status block lists such an item
 with no "(holds ...)" note. With the dial on, which is the shipped default,
 nothing changes: the page and the status block are byte-identical, and a
 pending item no queued or claimed row cites is still an error. The
-open-items template's header and the dial's comment in
+warn-only ruled-cover report (`gen_open_items.py --ruled-cover`) now counts a
+later `implemented` item as cover for the ruled items it names, as it counts a
+pending one; a full-spine repository writes no `implemented` and sees no
+change. The open-items template's header and the dial's comment in
 `process.toml.template` describe the variant.
 
 **What to do.** Nothing beyond the overwrite, unless your repository already

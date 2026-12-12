@@ -184,7 +184,10 @@ def _open_item_lines(root, queue):
     claimed row cites, naming the rows it holds; the uncited pending items,
     which no such row surfaces (a `check_trajectory` ERROR); and the count of
     delegated decisions not yet seen, linked to the records the operator reads
-    them in (WI-1009). Empty when there is nothing to say."""
+    them in (WI-1009). On the light spine (no work-item layer declared,
+    LLR-737) a bullet lists every pending item, one no row cites with no holds
+    note, the lead-in names no citing work item, and none is uncited. Empty
+    when there is nothing to say."""
     ois = _open_item_oneliners(root, queue)
     unseen = decision_records(root)[0]
     if not ois and not queue["uncited"] and unseen is None:

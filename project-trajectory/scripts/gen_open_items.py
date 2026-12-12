@@ -22,7 +22,10 @@ WHAT IT RENDERS, in the order an operator needs it:
      recommendation, and the rows it holds. A pending row NO such row cites
      is not a card; it is named in an integrity notice above the cards,
      linked to its registry record, and while one exists the section never
-     claims the operator queue is empty.
+     claims the operator queue is empty. The light spine is the exception
+     (LLR-737, ADOPTING.md §8): where `[checks] trajectory_check = false`
+     declares no work-item layer, every pending row is a card, one no row
+     cites has no holds field, and nothing is named uncited.
   2. ACCEPTANCE & RE-ACCEPTANCE — every SR whose `Status` is `Drafted` (owes a
      first acceptance) or whose chain has DRIFTED from the accepted snapshot
      (owes a re-accept — D-9 step 7 retired the `Modified` marker and left the

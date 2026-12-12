@@ -420,11 +420,16 @@ itself:
   `ruled_date` and `ruling_ref` set. It leaves the decision page.
 - `implemented` once what the ruling asked for is done.
 
-A ruled item counts as carried when it reads `implemented`, when its
-`follow_up` cell says what carried it out (or `none — <why>`, for a ruling that
-asked for no change), or when a later open item names it and carries it on.
-The ruled-cover report names each other ruled item. That list is the light
-spine's to-do list: decisions taken whose work has not been done.
+**What carries a ruled item** (this is the rule's home for the light spine;
+the open-items template points here). The ruled-cover report judges only
+`ruled` items, so an `implemented` one is settled. A `ruled` item is carried
+when its `follow_up` cell says what carried it out (or `none — <why>`, for a
+ruling that asked for no change), or when a later open item (one with a higher
+number) names it and that item is `pending` or `implemented`, or is `ruled` and
+itself carried. A decision handed on to a later item is therefore still
+carried once that later item's work is done and it reads `implemented`. The
+report names each other ruled item. That list is the light spine's to-do list:
+decisions taken whose work has not been done.
 
 Moving to the full spine later is additive: file work items, cite each pending
 item from a queued row, and set the dial back to `true`.

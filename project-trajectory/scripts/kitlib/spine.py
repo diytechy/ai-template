@@ -446,8 +446,8 @@ def open_item_numbers(text):
 def ruled_uncovered(oi_rows, named):
     """`[(OI id, row)]`, in id order, for each real `ruled` open item whose
     action nothing carries: no work item names it, no LATER open item (one
-    with a higher number) that is `pending`, or `ruled` and itself covered,
-    names it, and its `follow_up` cell is blank or absent.
+    with a higher number) that is `pending` or `implemented`, or `ruled` and
+    itself covered, names it, and its `follow_up` cell is blank or absent.
 
     `oi_rows` are open-item rows (`OI-ID`, `Status`, the other cells) and
     `named` maps an item NUMBER to the statuses of the work items whose text
@@ -499,11 +499,17 @@ def _earlier_items(oid, row):
     return {number for number in open_item_numbers(text) if number < own}
 
 
+# The open-item statuses that cover every earlier ruled item they name, unlike
+# `ruled`, which covers only once it is covered itself.
+_HANDING_STATES = frozenset({"pending", "implemented"})
+
+
 def _covered_ruled(items, names, named):
     """The numbers of the covered ruled items: those a covering work item names,
-    those with a `follow_up` cell, those a later pending item names, and then
-    each earlier ruled item a covered ruled item names, until nothing changes.
-    `names` holds only earlier items, so both arms read "later" from it.
+    those with a `follow_up` cell, those a later pending or `implemented` item
+    names (a light-spine item handed on ends at `implemented`, ADOPTING.md §8),
+    and then each earlier ruled item a covered ruled item names, until nothing
+    changes. `names` holds only earlier items, so both arms read "later" from it.
 
     Implements: SR-148, LLR-370
     """
@@ -517,7 +523,7 @@ def _covered_ruled(items, names, named):
         or COVERING_STATUSES & set(named.get(number, ()))
     }
     for oid, (state, _row) in items.items():
-        if state == "pending":
+        if state in _HANDING_STATES:
             covered |= names[oid] & ruled.keys()
     frontier = list(covered)
     while frontier:
