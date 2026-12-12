@@ -1,6 +1,14 @@
+> **ARCHIVE** — design history as of 2026-12-12; not current guidance.
+
 # Modularity port — effort doc (spec of record for WI-1152 to WI-1157)
 
-**WIs:** WI-1152, WI-1153, WI-1154, WI-1155, WI-1156, WI-1157 · **Status:** queued
+> **ARCHIVED 2026-12-12 — effort complete.** This was the spec of record for
+> work items **WI-1152, WI-1153, WI-1154, WI-1155, WI-1156 and WI-1157**, all
+> complete, each with its Deliverable under `docs/archive/work/complete/`.
+> Archived at WI-1157's close, the last of them, with the close date appended
+> to the file name.
+
+**WIs:** WI-1152, WI-1153, WI-1154, WI-1155, WI-1156, WI-1157 · **Status:** complete
 
 Filed on trunk on 2026-12-11 at the operator's word, given in a session working
 in a downstream repo. The operator asked for the kit's modularity and

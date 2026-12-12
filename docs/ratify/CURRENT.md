@@ -19,7 +19,7 @@ _Acceptance provenance: the last acceptance act is the act ledger's seq 255, dat
 
 _Off-spine registries get no per-row rendering here; `intake.py snapshot` copies one only when a row in it moves into acceptance or arrives accepted, `--accepts` names it or `--reaccepts` names one of its rows, and writes only the rows it names and those that follow live. What moved since the record:_
 
-- `docs/requirements/interfaces.toml` — 237 changed, 14 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1016, WI-1018, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1154, WI-1155.
+- `docs/requirements/interfaces.toml` — 237 changed, 14 added, 31 removed since the snapshot; ruling(s): OI-43, WI-1014, WI-1016, WI-1018, WI-1021, WI-1022, WI-1023, WI-1024, WI-1025, WI-1026, WI-1028, WI-1029, WI-1030, WI-1042, WI-1045, WI-1048, WI-1052, WI-1059, WI-1060, WI-1069, WI-1075, WI-1078, WI-1104, WI-1111, WI-1125, WI-1154, WI-1155, WI-1157.
 - `docs/requirements/components.toml` — 4 changed, 0 added, 0 removed since the snapshot; ruling(s): WI-1021, WI-1022, WI-1028.
 
 ## Stakeholder needs and stakeholders owing an act
