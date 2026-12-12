@@ -14701,6 +14701,41 @@ result. To adopt the light spine, follow `ADOPTING.md` §8.
 comment only; your dial values are yours to re-apply).
 
 **Project-owned files — edit:** none.
+
+### deep-module-design gains the deletion test, the Rule of Three, proving equivalence, recording forks, independent repositories and the duplicate finder's triage [since dd8359270]
+
+*(Anchored at the branch's base: the change lands in the commits after it.)*
+
+**What changed.** The `deep-module-design` skill states five more rules and a
+triage. **The deletion test** (a new procedure step): before adding a layer,
+imagine deleting it; complexity that would collapse into one place marks a
+pass-through, complexity that would scatter across callers earns the layer its
+keep. **The Rule of Three** (a new procedure step, which now carries the "never
+fuse behind a mode flag to lower a count" clause the shared-step step held):
+two look-alikes that change for different reasons wait for a third occurrence
+or for proof of a shared reason to change. **Prove equivalence before deleting
+a duplicate**, **record an intentional fork and ask before merging it** (an
+entry with `fork = true` in the duplicate finder's `docs/duplicates-reviewed.toml`)
+and **repositories stay independent** (a pinned vendored copy with a hash
+manifest, or a mirrored skill with a drift check, never a relative import
+across checkouts). **The triage** gives each finding of
+`scripts/check_duplicates.py` one of four answers: consolidate, record as
+reviewed, record as a fork, or add a rule. The skill's procedure steps are
+renumbered (1 to 8, from 1 to 6), its description now also names triaging a
+duplicate finding, so `skills/INDEX.csv`'s row changes, and its PROCESS.md §3
+reference is now a link, `../../../project-trajectory/PROCESS.md`, resolving
+from every copy where the kit sits at `project-trajectory/`.
+
+**What to do.** Nothing beyond the overwrite. Refresh your materialized copies
+with `bootstrap.py --dest . --sync` and regenerate your `skills/INDEX.csv`. If
+your own text cites one of this skill's steps by number, re-point it.
+
+**Kit-owned files — overwrite:** `skills/deep-module-design/SKILL.md`,
+`skills/INDEX.csv`, and your materialized `deep-module-design` copies
+(`.claude/skills/`, and the `.gemini/` and `.agents/` copies where present),
+through `bootstrap.py --sync`.
+
+**Project-owned files — edit:** none.
 ## 5. Promotion: when this pack stops being prose
 
 This pack is deliberately **not** mechanized. Re-syncs are rare, every adopter is
