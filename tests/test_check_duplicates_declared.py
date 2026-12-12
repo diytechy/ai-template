@@ -209,6 +209,60 @@ def test_skip_tests_drops_test_findings_after_suppression(tmp_path):
     assert [f["test"] for f in data["findings"]] == [True]
 
 
+def test_a_reopened_entry_is_emitted_as_its_replacement(tmp_path):
+    """`--emit-suppressions` for a re-opened finding prints the entry it
+    re-opened, same id and reason, with fresh digests; filed in its place,
+    the finding is suppressed again with no problem and nothing stale.
+
+    Implements: TC-841
+    """
+    twins(tmp_path)
+    write_tree(tmp_path, {REVIEWED: emitted(tmp_path)})
+    write_tree(tmp_path, {"g.py": EDITED_G})
+    replacement = emitted(tmp_path)
+    assert 'id = "DUP-1"' in replacement and "DUP-2" not in replacement
+    assert "replaces" in replacement
+    write_tree(tmp_path, {REVIEWED: replacement})
+    data = report(tmp_path)
+    assert data["findings"] == [] and data["problems"] == [] and data["stale"] == []
+
+
+def test_two_entries_with_one_member_set_are_a_problem(tmp_path):
+    """A second entry of one mode naming the same members as an earlier one
+    is a problem naming both, and only the earlier one applies.
+
+    Implements: TC-841
+    """
+    twins(tmp_path)
+    first = emitted(tmp_path)
+    write_tree(tmp_path, {"g.py": EDITED_G})
+    second = FORK.replace("DUP-1", "DUP-2")
+    write_tree(tmp_path, {REVIEWED: first + "\n" + second})
+    data = report(tmp_path)
+    (problem,) = data["problems"]
+    assert "DUP-2" in problem and "DUP-1" in problem, problem
+    (finding,) = data["findings"]
+    assert "re-opens DUP-1" in finding["note"]
+
+
+def test_a_repeated_id_is_caught_beside_a_malformed_entry_or_rule(tmp_path):
+    """An id is repeated whether or not the earlier table holding it was
+    valid.
+
+    Implements: TC-841
+    """
+    twins(tmp_path)
+    good = emitted(tmp_path)
+    malformed = '[[entry]]\nid = "DUP-1"\nmode = "identical"\n\n'
+    write_tree(tmp_path, {REVIEWED: malformed + good})
+    problems = report(tmp_path)["problems"]
+    assert len(problems) == 2 and "repeated id" in problems[1], problems
+    rules = '[[rule]]\nid = "R-1"\n\n' + RULES_TEXT.split("\n", 2)[2]
+    write_tree(tmp_path, {RULES: rules})
+    problems = report(tmp_path, "--mode", "rule")["problems"]
+    assert any("R-1" in p and "repeated id" in p for p in problems), problems
+
+
 # --- the rules file -----------------------------------------------------------
 
 RULES_TEXT = r"""exclude = ["vendor/*"]
@@ -317,6 +371,44 @@ def test_the_code_map_renders_owners_and_open_overlaps(tmp_path):
     code, out = run_finder(tmp_path, "--code-map", "--format", "json")
     rows = {row["id"]: row for row in json.loads(out)["code_map"]}
     assert rows["R-1"]["open"] == 1 and rows["R-1"]["owner"] == ["pkg/config.py"]
+
+
+def test_the_code_map_carries_problems_notices_and_absent_inputs(tmp_path):
+    """A rules file that does not parse, a file that does not parse and an
+    absent reviewed file are each named by the code map in text and in
+    Markdown, as the findings report names them.
+
+    Implements: TC-842
+    """
+    write_tree(tmp_path, {RULES: "[[rule\n", "broken.py": "def f(:\n"})
+    code, text = run_finder(tmp_path, "--code-map")
+    assert code == 0
+    assert "WARN - docs/duplicates-rules.toml: does not parse" in text, text
+    assert "NOTICE - broken.py: not read" in text, text
+    assert "no reviewed file at docs/duplicates-reviewed.toml" in text, text
+    code, md = run_finder(tmp_path, "--code-map", "--format", "md")
+    for heading in ("## Problems", "## Notices", "## Absent inputs"):
+        assert heading in md, md
+    assert "broken.py" in md and "does not parse as TOML" in md
+
+
+def test_a_form_feed_never_shifts_the_rule_scans_blanking(tmp_path):
+    """A form feed on a line of its own, and a line separator inside a
+    string, are no line breaks to the rule scan: the comment after them is
+    blanked and the code fingerprint is reported on its own line.
+
+    Implements: TC-842
+    """
+    text = (
+        "import configparser\n"
+        "\x0c\n"
+        "NOTE = 'caf e'\n"
+        "# ConfigParser( in a comment\n"
+        "CP = configparser.ConfigParser()\n"
+    )
+    write_tree(tmp_path, {RULES: RULES_TEXT, "pkg/other.py": text})
+    data = report(tmp_path, "--mode", "rule", "pkg")
+    assert rule_findings(data) == [("R-1", "pkg/other.py", 5)]
 
 
 # --- scope and exit codes -----------------------------------------------------

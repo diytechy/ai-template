@@ -1,14 +1,12 @@
-"""The duplicate finder's scope (WI-1152): the tree it reads, which units are
-tests, and `--changed-since`.
+"""The duplicate finder's scope (WI-1152): the tree it reads and
+`--changed-since`.
 
 THE TREE is the named paths when any are given (each must exist), else the
 stack profile's `[paths] src` and `[paths] tests` when declared, else the
 root. The walk skips `__pycache__` and every directory whose name starts with
 a dot, then the rules file's `exclude` globs. Globs match the `/`-separated
-root-relative path with `fnmatch`, where `*` spans `/`.
-
-A TEST unit's path has a `tests` or `test` directory part, or its file is
-`test_*`, `*_test.<ext>` or `conftest.py`.
+root-relative path with `fnmatch`, where `*` spans `/`. Which paths are tests
+is each reader's own `is_test` (`units.Reader`).
 
 `--changed-since REF` lists, relative to the root, every file changed since
 the merge base of REF and HEAD: committed, staged and unstaged changes
@@ -24,7 +22,7 @@ Component: CMP-007
 import fnmatch
 import os
 import re
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from kitlib import config as kitconfig
 from kitlib import git as kitgit
@@ -36,15 +34,6 @@ class UsageError(Exception):
 
 def matches(rel, globs):
     return any(fnmatch.fnmatchcase(rel, g) for g in globs)
-
-
-def is_test(rel):
-    parts = PurePosixPath(rel).parts
-    name = parts[-1] if parts else ""
-    if any(p in ("tests", "test") for p in parts[:-1]):
-        return True
-    stem = name.rsplit(".", 1)[0]
-    return name.startswith("test_") or stem.endswith("_test") or name == "conftest.py"
 
 
 def _declared_roots(root, notices):

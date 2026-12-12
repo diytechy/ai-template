@@ -14550,22 +14550,20 @@ empty; a malformed file or entry is reported, never raised. Every report
 exits 0; a usage error (an unresolvable `--changed-since` ref, a named path
 that does not exist) exits 2 with no report.
 
-`scripts/check_dupes_census.py` is retired. The census is now the finder's
-`--census`: the identical mode over `project-trajectory/scripts`, counted as
-groups, redundant copies and redundant lines against `docs/stack.ini`
-`[dupes-census]`, with the same OK, WARN, re-stamp and bare-reading lines and
-the same warn-only exit. Its reading differs from the retired body hash
-(renamed copies now match, and the floor is 3 code lines rather than 4
-physical lines), so a stamped baseline reads differently on the first run.
+The kit's own census moves into the finder. `scripts/check_dupes_census.py`
+is retired from the kit, and this repo now reads its `[dupes-census]` stamp
+through the finder's `--census`. That census is this repo's own sensor: it
+reads the kit's script tree (`project-trajectory/scripts`) and nothing else,
+so in your repo it prints that no such tree is here. It is not a step for
+you.
 
-**What to do.** Copy the new command and package. If your profile declares
-`[step:dupes-census]` with the retired command, change its command to
-`{py} scripts/check_duplicates.py --root . --census` (or the path your
-scripts live under), run it once, and re-stamp `[dupes-census]` in its own
-commit with the reason: the measure changed, not your code. If you never
-adopted the census, nothing is required; run the finder when you want a
-report, and add the two declared files only if you want rules or reviewed
-suppressions.
+**What to do.** Nothing is required. Copy the new command and package as a
+tool; run it when you want a report, and add the two declared files only if
+you want rules or reviewed suppressions. You have no command to switch and
+no stamp to re-stamp. If you adopted `[step:dupes-census]` with
+`scripts/check_dupes_census.py`, keep both as they are: the kit no longer
+ships that file, so your copy is yours and keeps measuring your `scripts/`
+tree against your own stamp.
 
 **Kit-owned files — overwrite:** `scripts/check_duplicates.py`,
 `scripts/duplicates/__init__.py`, `scripts/duplicates/declared.py`,
@@ -14573,11 +14571,9 @@ suppressions.
 `scripts/duplicates/python_reader.py`, `scripts/duplicates/readers.py`,
 `scripts/duplicates/report.py`, `scripts/duplicates/rules.py`,
 `scripts/duplicates/scope.py`, `scripts/duplicates/suppress.py`,
-`scripts/duplicates/units.py`, `scripts/kitlib/bootstrap_manifest.py`;
-delete `scripts/check_dupes_census.py` if you carry it.
+`scripts/duplicates/units.py`, `scripts/kitlib/bootstrap_manifest.py`.
 
-**Project-owned files — edit:** `docs/stack.ini` (`[step:dupes-census]`'s
-command and the `[dupes-census]` stamp), only if you adopted the census.
+**Project-owned files — edit:** none.
 
 ## 5. Promotion: when this pack stops being prose
 

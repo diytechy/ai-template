@@ -17,7 +17,8 @@ Component: CMP-007
 """
 
 from duplicates.modes import Finding
-from duplicates.scope import is_test, matches
+from duplicates.readers import reader_for
+from duplicates.scope import matches
 
 
 def _allowed_globs(rule):
@@ -45,7 +46,7 @@ def _file_hits(rule, rel, blanked):
             rule=rule.id,
             concern=rule.concern,
             line=line,
-            test=is_test(rel),
+            test=reader_for(rel).is_test(rel),
             paths=[rel],
         )
         for line in sorted(lines)

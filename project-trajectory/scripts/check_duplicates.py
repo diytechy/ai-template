@@ -25,8 +25,9 @@ THE MODES (all four by default; `--mode` picks, repeatable):
 
 A unit is a function, method or nested function with at least 3 code lines,
 named `<path>::<Qual.name>`. A looser mode never repeats a stricter mode's
-pair; a nested pair and a wrapper pair (`f()`, `self.f()`, `cls.f()`) are
-skipped.
+pair; a nested pair and a wrapper pair (`f()` resolving to the callee's
+own file or the module it is imported from, `self.f()` / `cls.f()` to the
+caller's own class) are skipped.
 
 THE DECLARED FILES, both optional TOML under the root (a missing one reads
 as empty; a malformed file or entry is reported, never raised):
@@ -37,8 +38,10 @@ as empty; a malformed file or entry is reported, never raised):
   * `docs/duplicates-reviewed.toml` — `[[entry]]` tables (`id`, `mode`,
     `members`, `reason`, and `digests` = {member = digest} or `fork = true`).
     An entry suppresses its finding; an edit to a member's body re-opens it;
-    a fork never re-opens; a grown group names the entry. `--emit-suppressions`
-    prints a ready entry for each open finding.
+    a fork never re-opens; a grown group names the entry; a second entry
+    naming an earlier one's members is a problem. `--emit-suppressions`
+    prints a ready entry for each open finding, a re-opened one's under its
+    own id and reason, to file in its place.
 
 SCOPE AND OUTPUT. The tree is the named paths, else the stack profile's
 `[paths] src` and `tests`, else the root. `--changed-since REF` keeps the
@@ -46,7 +49,7 @@ findings touching a file changed since the merge base with REF (committed,
 staged, unstaged and untracked). Stale reviewed entries are listed only on a
 full-tree run. `--skip-tests` drops findings whose members are all tests.
 `--code-map` prints the rules file's ownership table with each concern's
-open overlaps.
+open overlaps, then the problems, notices and absent inputs.
 
 THE CENSUS (`--census`): the identical mode over `project-trajectory/scripts`,
 its classes counted as groups, redundant copies and redundant lines and
@@ -158,7 +161,7 @@ def read_units(root, files, notices, blank=False):
             notices.append("{}: not read ({})".format(rel, exc))
             continue
         for unit in file_units:
-            unit.test = scope.is_test(rel)
+            unit.test = reader.is_test(rel)
         units += file_units
     return name_members(units), blanked
 

@@ -18,8 +18,15 @@ For each unit it computes what the modes read:
     called name, `kw:` each keyword argument passed, `param:` each own
     parameter, `const:` each constant but the docstring, `attr:` each
     attribute read; counted.
-  * the DIRECT CALLS a wrapper pair is judged by: `f()` and `self.f()` /
-    `cls.f()`; a call through any other receiver (`json.load`) is not one.
+  * the DIRECT CALLS a wrapper pair is judged by: `f()`, resolved through
+    the file's `from ... import` names (`units.py` states the contract), and
+    `self.f()` / `cls.f()`, resolved to the class holding the caller; a call
+    through any other receiver (`json.load`) is not one.
+
+Docstrings of the scopes nested in a unit add neither code lines nor
+features. Lines are counted as the parser counts them: CRLF and a lone CR
+are newlines, a form feed or a Unicode line separator is not. A file too
+deeply nested to normalize raises `ReadError`.
 
 Implements: SR-182, LLR-709, LLR-710, LLR-711, LLR-712
 
@@ -33,7 +40,7 @@ import io
 import tokenize
 from collections import Counter
 
-from duplicates.units import ReadError, Unit
+from duplicates.units import Reader, ReadError, Unit
 
 FAMILY = "python"
 EXTENSIONS = (".py", ".pyw")
@@ -260,6 +267,47 @@ def _call_facts(node, features, calls):
             calls.add(("self", func.attr))
 
 
+def _imported_names(tree, rel):
+    """`{local name: (imported name, origin)}` for every `from ... import`
+    in the file, the origin as `units.Unit.calls` states it."""
+    package = rel.split("/")[:-1]
+    names = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        module = (node.module or "").replace(".", "/")
+        if node.level:
+            base = package[: max(len(package) - node.level + 1, 0)]
+            origin = "/" + "/".join(base + ([module] if module else []))
+        else:
+            origin = module
+        for alias in node.names:
+            names[alias.asname or alias.name] = (alias.name, origin)
+    return names
+
+
+def _resolved(calls, imports, owner):
+    """The unit's raw calls with each bare name resolved to its origin and
+    each `self.`/`cls.` call to the class holding the caller."""
+    out = set()
+    for kind, name in calls:
+        if kind == "self":
+            out.add(("self", name, owner))
+        else:
+            out.add(("name",) + imports.get(name, (name, "")))
+    return frozenset(out)
+
+
+def _walk_code(stmt):
+    """Every node under `stmt` but the docstrings of the scopes in it."""
+    stack = [stmt]
+    while stack:
+        node = stack.pop()
+        yield node
+        doc = _docstring_node(node)
+        stack.extend(c for c in ast.iter_child_nodes(node) if c is not doc)
+
+
 def _node_facts(node, facts):
     """Fold one node into `facts` (features, calls, code lines)."""
     features, calls, lines = facts
@@ -284,7 +332,7 @@ class Facts:
             names.update(_bound_names(node))
         features, calls, lines = list(_own_params(fn)), set(), set()
         for stmt in _body(fn):
-            for node in ast.walk(stmt):
+            for node in _walk_code(stmt):
                 names.update(_bound_names(node))
                 if isinstance(node, (ast.Global, ast.Nonlocal)):
                     declared.update(node.names)
@@ -303,18 +351,25 @@ def _source_digest(lines, fn):
     return hashlib.sha256(text.encode("utf-8", "surrogateescape")).hexdigest()[:16]
 
 
-def _walk_defs(node, prefix, in_class):
-    """`(qualname, function node, is_method)` for every function under
-    `node`, in source order."""
+def _walk_defs(node, prefix, in_class, owner=""):
+    """`(qualname, function node, is_method, owner)` for every function under
+    `node`, in source order; `owner` is the qualified name of the nearest
+    class holding it, "" for none."""
     for child in ast.iter_child_nodes(node):
         if isinstance(child, _FUNCS):
             qual = prefix + child.name
-            yield qual, child, in_class
-            yield from _walk_defs(child, qual + ".", False)
+            yield qual, child, in_class, owner
+            yield from _walk_defs(child, qual + ".", False, owner)
         elif isinstance(child, ast.ClassDef):
-            yield from _walk_defs(child, prefix + child.name + ".", True)
+            qual = prefix + child.name
+            yield from _walk_defs(child, qual + ".", True, qual)
         else:
-            yield from _walk_defs(child, prefix, in_class)
+            yield from _walk_defs(child, prefix, in_class, owner)
+
+
+def _newlines(text):
+    """`text` with CRLF and a lone CR read as LF, as the parser reads them."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _parse(text, rel):
@@ -322,15 +377,26 @@ def _parse(text, rel):
         return ast.parse(text, filename=rel)
     except (SyntaxError, ValueError) as exc:
         raise ReadError("does not parse ({})".format(exc.__class__.__name__)) from exc
+    except RecursionError as exc:
+        raise ReadError("too deeply nested to read (RecursionError)") from exc
 
 
 def read(rel, text):
     """Every unit of one Python file."""
+    text = _newlines(text)
     tree = _parse(text, rel)
+    try:
+        return _units(rel, text, tree)
+    except RecursionError as exc:
+        raise ReadError("too deeply nested to read (RecursionError)") from exc
+
+
+def _units(rel, text, tree):
     tokens = FileTokens(text)
-    lines = text.splitlines()
+    lines = text.split("\n")
+    imports = _imported_names(tree, rel)
     units = []
-    for qual, fn, is_method in _walk_defs(tree, "", False):
+    for qual, fn, is_method, owner in _walk_defs(tree, "", False):
         facts = Facts(fn)
         units.append(
             Unit(
@@ -344,7 +410,7 @@ def read(rel, text):
                 key=identical_key(fn, facts.local),
                 tokens=token_stream(tokens.span(fn), fn, facts.local),
                 features=facts.features,
-                calls=facts.calls,
+                calls=_resolved(facts.calls, imports, owner),
                 is_method=is_method,
             )
         )
@@ -368,27 +434,32 @@ def _blank_span(lines, start, end):
     for row in range(srow, erow + 1):
         line = lines[row - 1]
         lo = scol if row == srow else 0
-        hi = ecol if row == erow else len(line.rstrip("\r\n"))
+        hi = ecol if row == erow else len(line)
         lines[row - 1] = line[:lo] + " " * (hi - lo) + line[hi:]
 
 
 def blank(text):
     """`text` with its comments and docstrings blanked to spaces, every line
     kept; raises `ReadError` when it does not parse."""
+    text = _newlines(text)
     tree = _parse(text, "<rule scan>")
     docs = _docstring_starts(tree)
-    lines = text.splitlines(keepends=True)
+    lines = text.split("\n")
     for tok in tokenize.generate_tokens(io.StringIO(text).readline):
         if tok.type == tokenize.COMMENT or (
             tok.type == tokenize.STRING and tok.start in docs
         ):
             _blank_span(lines, tok.start, tok.end)
-    return "".join(lines)
+    return "\n".join(lines)
 
 
-class _PythonReader:
+class _PythonReader(Reader):
     family = FAMILY
     extensions = EXTENSIONS
+
+    def is_test(self, rel):
+        """The default, and pytest's `conftest.py`."""
+        return super().is_test(rel) or rel.rsplit("/", 1)[-1] == "conftest.py"
 
     @staticmethod
     def read(rel, text):

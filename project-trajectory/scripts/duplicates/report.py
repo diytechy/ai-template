@@ -40,15 +40,20 @@ def _describe(finding):
     return text + (" ({})".format(finding.note) if finding.note else "")
 
 
+def _trailer_text(result):
+    """The lines after the findings or the code map: problems, stale
+    entries, notices and absent inputs."""
+    lines = ["WARN - " + p for p in result["problems"]]
+    lines += ["WARN - stale reviewed entry: " + s for s in result.get("stale", [])]
+    lines += ["NOTICE - " + n for n in result["notices"]]
+    return lines + ["{}: {}".format(NAME, a) for a in result["absent"]]
+
+
 def _text(result):
     findings = ordered(result["findings"])
     lines = ["{}: {} finding(s)".format(NAME, len(findings))]
     lines += ["WARN - " + _describe(f) for f in findings]
-    lines += ["WARN - " + p for p in result["problems"]]
-    lines += ["WARN - stale reviewed entry: " + s for s in result["stale"]]
-    lines += ["NOTICE - " + n for n in result["notices"]]
-    lines += ["{}: {}".format(NAME, a) for a in result["absent"]]
-    return "\n".join(lines)
+    return "\n".join(lines + _trailer_text(result))
 
 
 def _json(result):
@@ -73,15 +78,21 @@ def _md(result):
             lines.append(
                 "| {} | {} | {} |".format(_cell(mode), _cell(where), _cell(f.note))
             )
+    return "\n".join(lines + _trailer_md(result))
+
+
+def _trailer_md(result):
+    """The Markdown sections after the findings or the code map."""
+    lines = []
     for title, key in (
         ("Problems", "problems"),
         ("Stale entries", "stale"),
         ("Notices", "notices"),
         ("Absent inputs", "absent"),
     ):
-        if result[key]:
+        if result.get(key):
             lines += ["", "## " + title, ""] + ["- " + _cell(x) for x in result[key]]
-    return "\n".join(lines)
+    return lines
 
 
 RENDER = {"text": _text, "json": _json, "md": _md}
@@ -94,7 +105,7 @@ def render(result, fmt):
 # --- the code map -------------------------------------------------------------
 
 
-def _map_text(rows):
+def _map_text(rows, extra):
     lines = ["{}: code map, {} concern(s)".format(NAME, len(rows))]
     for row in rows:
         lines.append(
@@ -106,10 +117,10 @@ def _map_text(rows):
                 row["open"],
             )
         )
-    return "\n".join(lines)
+    return "\n".join(lines + _trailer_text(extra))
 
 
-def _map_md(rows):
+def _map_md(rows, extra):
     lines = [
         "# Code map",
         "",
@@ -125,13 +136,15 @@ def _map_md(rows):
             row["open"],
         )
         lines.append("| " + " | ".join(_cell(c) for c in cells) + " |")
-    return "\n".join(lines)
+    return "\n".join(lines + _trailer_md(extra))
 
 
 def render_map(rows, extra, fmt):
+    """The code map; `extra` carries the problems, notices and absent inputs
+    the findings report would name, and every format names them."""
     if fmt == "json":
         return json.dumps(dict(extra, code_map=rows), indent=2, ensure_ascii=False)
-    return (_map_md if fmt == "md" else _map_text)(rows)
+    return (_map_md if fmt == "md" else _map_text)(rows, extra)
 
 
 # --- the census ---------------------------------------------------------------

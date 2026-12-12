@@ -15,6 +15,8 @@ import json
 
 import pytest
 from conftest import load_script
+from duplicates import python_reader, readers
+from duplicates import units as units_module
 
 pytestmark = pytest.mark.smoke
 
@@ -571,6 +573,181 @@ def test_a_looser_mode_never_repeats_a_stricter_modes_pair(tmp_path):
     assert pairs(report(tmp_path, "--mode", "similar"), "similar") == [
         ("a.py::build", "b.py::compose")
     ]
+
+
+# A wrapper is judged by where the call resolves, not by the bare name: the
+# callee lives in b.py, and each caller below calls a function of its name.
+CALLEE = """import json
+
+
+def validate(path):
+    handle = open(path, encoding="utf-8")
+    loaded = json.load(handle)
+    return loaded.get("name", "")
+"""
+
+CALLER = """import json
+{imports}
+
+def check(path):
+    with open(path, encoding="utf-8") as fh:
+        value = json.load(fh).get("name", "")
+    return validate(path) or value
+"""
+
+OTHER_CLASS = """import json
+
+
+class Checker:
+    def validate(self, path):
+        handle = open(path, encoding="utf-8")
+        loaded = json.load(handle)
+        return loaded.get("name", "")
+
+
+class Runner:
+    def run(self, path):
+        with open(path, encoding="utf-8") as fh:
+            value = json.load(fh).get("name", "")
+        return self.validate(path) or value
+"""
+
+
+def behaviour_pairs_for(root, files):
+    write_tree(root, dict(files, **{"c.py": UNRELATED}))
+    return pairs(report(root, "--mode", "behavior"), "behavior")
+
+
+def test_a_call_is_a_wrapper_only_where_it_resolves_to_the_callee(tmp_path):
+    """A bare-name call makes a wrapper only of a function in the caller's
+    own file or in the module it imports the name from; `self.f()` only of a
+    method of the caller's own class. A same-named function elsewhere, or a
+    same-named method of another class, still pairs.
+
+    Implements: TC-840
+    """
+    elsewhere = CALLER.format(imports="from helpers import validate\n")
+    found = behaviour_pairs_for(tmp_path / "e", {"a.py": elsewhere, "b.py": CALLEE})
+    assert ("a.py::check", "b.py::validate") in found
+    unimported = CALLER.format(imports="")
+    found = behaviour_pairs_for(tmp_path / "u", {"a.py": unimported, "b.py": CALLEE})
+    assert ("a.py::check", "b.py::validate") in found
+    found = behaviour_pairs_for(tmp_path / "k", {"a.py": OTHER_CLASS})
+    assert ("a.py::Checker.validate", "a.py::Runner.run") in found
+    resolved = CALLER.format(imports="from b import validate\n")
+    found = behaviour_pairs_for(tmp_path / "r", {"a.py": resolved, "b.py": CALLEE})
+    assert ("a.py::check", "b.py::validate") not in found
+    relative = CALLER.format(imports="from .b import validate as validate\n")
+    found = behaviour_pairs_for(
+        tmp_path / "p", {"pkg/a.py": relative, "pkg/b.py": CALLEE}
+    )
+    assert ("pkg/a.py::check", "pkg/b.py::validate") not in found
+
+
+# --- the reader ---------------------------------------------------------------
+
+FUNC = """def f(a):
+    b = a + 1
+    b = b * 2
+    return b
+"""
+
+
+def test_a_form_feed_or_unicode_line_break_never_shifts_a_unit():
+    """The reader counts lines as the parser does: a form feed, an
+    information separator, NEL or a Unicode line separator is no line break,
+    and CRLF or a lone CR is one. So a unit's line and its body digest hold,
+    and an edit to its last line still changes the digest.
+
+    Implements: TC-836
+    """
+    (plain,) = python_reader.read("a.py", FUNC)
+    head = "x = 1\n\x0c\ns = 'caf e\x85'\n# a \x1c note\n"
+    (unit,) = python_reader.read("a.py", head + FUNC)
+    assert unit.line == 5 and unit.end_line == 8
+    assert unit.digest == plain.digest
+    edited = (head + FUNC).replace("    return b\n", "    return b + 0\n")
+    assert python_reader.read("a.py", edited)[0].digest != unit.digest
+    (crlf,) = python_reader.read("a.py", FUNC.replace("\n", "\r\n"))
+    assert crlf.digest == plain.digest
+    (lone,) = python_reader.read("a.py", "x = 1\ry = 2\n" + FUNC)
+    assert lone.line == 3 and lone.digest == plain.digest
+
+
+def test_a_unit_nested_too_deep_to_normalize_is_a_read_notice(tmp_path):
+    """A file that parses but is too deeply nested to normalize is named in a
+    notice and skipped; the rest of the tree is still reported, exit 0.
+
+    Implements: TC-836
+    """
+    deep = "def deep(a):\n    b = " + " + ".join(["a"] * 1200) + "\n    return b\n"
+    write_tree(
+        tmp_path,
+        {"a.py": FUNC, "b.py": FUNC.replace("def f", "def g"), "deep.py": deep},
+    )
+    data = report(tmp_path)
+    assert groups(data, "identical") == [["a.py::f", "b.py::g"]]
+    assert any("deep.py" in n for n in data["notices"]), data["notices"]
+
+
+NESTED_DOCS = '''def outer(a):
+    class Holder:
+        """A nested class docstring."""
+        value = 1
+    def inner(b):
+        """A nested function docstring
+        over two lines."""
+        return b
+    return inner(a) + Holder.value
+'''
+
+
+def test_a_nested_scopes_docstring_adds_no_code_line_or_feature():
+    """Docstrings of the functions and classes nested in a unit count toward
+    neither its code lines (the lines a body node starts or ends on) nor its
+    behaviour features.
+
+    Implements: TC-836
+    """
+    outer = python_reader.read("a.py", NESTED_DOCS)[0]
+    assert outer.qualname == "outer"
+    assert outer.code_lines == 5, outer.code_lines
+    assert not [f for f in outer.features if "docstring" in f], outer.features
+
+
+def test_the_test_tag_is_the_readers_own_predicate(tmp_path, monkeypatch):
+    """Each reader says which of its paths are tests; the default knows
+    `tests`/`test` directories and `test_*`/`*_test` names, and the Python
+    reader adds `conftest.py`. A reader with its own rule tags its units by it.
+
+    Implements: TC-836
+    """
+    base = units_module.Reader()
+    assert base.is_test("tests/x.js") and base.is_test("pkg/test_x.go")
+    assert base.is_test("pkg/x_test.go") and not base.is_test("pkg/conftest.py")
+    assert python_reader.READER.is_test("pkg/conftest.py")
+    assert not python_reader.READER.is_test("pkg/contest.py")
+
+    class SpecReader(units_module.Reader):
+        family = "spec"
+        extensions = (".fake",)
+
+        def read(self, rel, text):
+            return python_reader.read(rel, text)
+
+        def blank(self, text):
+            return python_reader.blank(text)
+
+        def is_test(self, rel):
+            return rel.endswith(".spec.fake")
+
+    monkeypatch.setattr(readers, "READERS", readers.READERS + (SpecReader(),))
+    write_tree(
+        tmp_path,
+        {"x.spec.fake": FUNC, "y.spec.fake": FUNC.replace("def f", "def g")},
+    )
+    data = report(tmp_path, "--mode", "identical")
+    assert [f["test"] for f in data["findings"]] == [True]
 
 
 # --- output -------------------------------------------------------------------

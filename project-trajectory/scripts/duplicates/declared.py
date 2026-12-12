@@ -14,7 +14,10 @@ Both are TOML, optional, under the root's `docs/`:
 A missing file reads as empty and is named once. A file that fails to parse,
 or whose root has the wrong shape, is one problem and reads as empty. Each
 rule or entry is validated alone: a malformed one is one problem, naming it,
-and is skipped. Nothing here raises on a file's content.
+and is skipped; an id repeats whether or not the table first holding it was
+valid. A second entry with an earlier one's mode and member set is a problem
+naming both, and only the earlier applies. Nothing here raises on a file's
+content.
 
 Implements: SR-182, LLR-714, LLR-715
 
@@ -103,11 +106,14 @@ def _load(root, rel, key):
 
 
 def _id_problems(table, seen):
+    """The table's id problems; every id is remembered, a malformed table's
+    too, so a later table repeating it is caught."""
     rid = table.get("id")
     if not _text(rid):
         return ["no id"]
     if rid in seen:
         return ["a repeated id"]
+    seen.add(rid)
     return []
 
 
@@ -168,7 +174,6 @@ def load_rules(root):
                 "{}: {}: {}".format(RULES_FILE, label, "; ".join(problems))
             )
             continue
-        seen.add(table["id"])
         out.items.append(
             Rule(
                 id=table["id"],
@@ -226,19 +231,37 @@ def _entry_problems(table, seen):
     return problems + _mark_problems(table, members if ok else [])
 
 
+def _same_members(table, first):
+    """The id of an earlier valid entry of this mode naming the same
+    members, or None; remembers this one's set otherwise."""
+    key = (table["mode"], frozenset(table["members"]))
+    if key in first:
+        return first[key]
+    first[key] = table["id"]
+    return None
+
+
 def load_reviewed(root):
-    """The reviewed file as a `Declared` whose items are `Entry`s."""
+    """The reviewed file as a `Declared` whose items are `Entry`s. A second
+    entry naming an earlier one's mode and members is one problem naming
+    both, and only the earlier applies."""
     tables, out = _load(root, REVIEWED_FILE, "entry")
-    seen = set()
+    seen, first = set(), {}
     for table in tables or []:
         problems = _entry_problems(table, seen)
         label = table.get("id") if _text(table.get("id")) else "an entry"
+        earlier = None if problems else _same_members(table, first)
+        if earlier:
+            problems = [
+                "names the same {} members as {}, which alone applies".format(
+                    table["mode"], earlier
+                )
+            ]
         if problems:
             out.problems.append(
                 "{}: {}: {}".format(REVIEWED_FILE, label, "; ".join(problems))
             )
             continue
-        seen.add(table["id"])
         out.items.append(
             Entry(
                 id=table["id"],

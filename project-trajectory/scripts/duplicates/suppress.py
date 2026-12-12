@@ -9,7 +9,9 @@ and names the entry it GREW past. An entry no finding matched is STALE; the
 caller lists stale entries only on a full-tree run and only for the modes
 that ran. `--skip-tests` drops test findings after this step, so an entry
 that suppressed one is matched, not stale. `emit` writes a ready entry for
-each open finding.
+each open finding: for a re-opened one, the entry it re-opened, same id and
+reason, with fresh digests, to file in that entry's place; for any other, a
+new entry numbered after the file's highest id.
 
 Implements: SR-182, LLR-714
 
@@ -37,6 +39,7 @@ def _judge(finding, entries, digests, matched):
         if not changed:
             return True
         finding.note = "re-opens {}: {} changed".format(entry.id, ", ".join(changed))
+        finding.reopens = entry
         return False
     grown = [
         e.id for e in entries if e.mode == finding.mode and frozenset(e.members) < mset
@@ -73,30 +76,45 @@ def _toml_string(text):
     return json.dumps(text, ensure_ascii=False)
 
 
+def _entry_text(finding, digests, entry_id, reason):
+    pins = ", ".join(
+        "{} = {}".format(_toml_string(m), _toml_string(digests.get(m, "")))
+        for m in finding.members
+    )
+    return (
+        "[[entry]]\n"
+        "id = {}\n"
+        "mode = {}\n"
+        "members = [{}]\n"
+        "reason = {}\n"
+        "digests = {{ {} }}\n".format(
+            _toml_string(entry_id),
+            _toml_string(finding.mode),
+            ", ".join(_toml_string(m) for m in finding.members),
+            _toml_string(reason),
+            pins,
+        )
+    )
+
+
 def emit(findings, digests, raw_ids):
-    """A ready `[[entry]]` for each open pair-mode finding, as TOML text."""
+    """A ready `[[entry]]` for each open pair-mode finding, as TOML text: a
+    re-opened finding's entry keeps its id and reason, marked as replacing
+    it; any other is numbered after the file's highest id."""
     number = _next_number(raw_ids)
     blocks = []
     for finding in findings:
         if finding.mode == "rule":
             continue
-        pins = ", ".join(
-            "{} = {}".format(_toml_string(m), _toml_string(digests.get(m, "")))
-            for m in finding.members
-        )
-        blocks.append(
-            "[[entry]]\n"
-            'id = "DUP-{}"\n'
-            "mode = {}\n"
-            "members = [{}]\n"
-            "reason = {}\n"
-            "digests = {{ {} }}\n".format(
-                number,
-                _toml_string(finding.mode),
-                ", ".join(_toml_string(m) for m in finding.members),
-                _toml_string(PLACEHOLDER_REASON),
-                pins,
+        entry = finding.reopens
+        if entry is not None:
+            head = "# replaces the entry {} re-opened: file it in that entry's place\n".format(
+                entry.id
             )
+            blocks.append(head + _entry_text(finding, digests, entry.id, entry.reason))
+            continue
+        blocks.append(
+            _entry_text(finding, digests, "DUP-{}".format(number), PLACEHOLDER_REASON)
         )
         number += 1
     return "\n".join(blocks)

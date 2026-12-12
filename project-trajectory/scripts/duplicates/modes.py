@@ -8,7 +8,7 @@
 
 A looser mode never repeats a pair a stricter one reported, and a nested
 pair (one unit inside the other) or a wrapper pair (one calls the other
-directly) is skipped. Units compare only within one family and only when
+directly, the call resolved as `units.Unit.calls` states) is skipped. Units compare only within one family and only when
 their bodies reach the code-line floor.
 
 Implements: SR-182, LLR-710, LLR-711, LLR-712, LLR-713
@@ -44,6 +44,7 @@ class Finding:
     concern: str = ""
     line: object = None
     paths: list = field(default_factory=list)
+    reopens: object = None
 
     def as_dict(self):
         return {
@@ -131,10 +132,38 @@ def nested(a, b):
     )
 
 
+def _module_of(path):
+    """A path's module as `/`-separated parts, `__init__` naming its folder."""
+    stem = path.lstrip("/").rsplit(".", 1)[0]
+    return stem[: -len("/__init__")] if stem.endswith("/__init__") else stem
+
+
+def _from_module(origin, path):
+    """True when an import origin (`units.Unit.calls`) names `path`'s module:
+    exactly when anchored, else as a whole-segment suffix."""
+    module = _module_of(path)
+    if origin.startswith("/"):
+        return origin[1:] == module
+    return ("/" + module).endswith("/" + origin)
+
+
 def _calls(caller, callee):
+    """True when `caller` calls `callee` directly: a method through the
+    caller's own class receiver, in one file; a function by bare name, defined
+    in the caller's file or imported from the callee's module."""
     if callee.is_method:
-        return ("self", callee.name) in caller.calls
-    return ("name", callee.name) in caller.calls
+        owner = callee.qualname.rsplit(".", 1)[0]
+        return (
+            caller.path == callee.path and ("self", callee.name, owner) in caller.calls
+        )
+    for kind, name, origin in caller.calls:
+        if kind != "name" or name != callee.name:
+            continue
+        if (origin == "" and caller.path == callee.path) or (
+            origin and _from_module(origin, callee.path)
+        ):
+            return True
+    return False
 
 
 def wrapper(a, b):
