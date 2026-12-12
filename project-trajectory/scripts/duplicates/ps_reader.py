@@ -27,7 +27,11 @@ THE CACHE: `<system temp>/kit-duplicates/<hash of the root path>/powershell.json
 each file's result keyed on its modification time (ns) and size as they
 were before the run (so a file edited during it is stale next time), the
 whole cache keyed on the helper's digest. A corrupt or unwritable cache is ignored;
-it is disposable at any time. A cached result is read without `pwsh`.
+it is disposable at any time. A cached result is read without `pwsh`. The
+temporary folder may be shared, so a cache file another user owns (where the
+platform has user ids) is ignored too, and the cache is written to a file
+beside it and moved into place, so a concurrent run (the finder and the
+census under `check.py --jobs 0`) never reads half of one.
 
 NOT READ, never a silent pass: `pwsh` absent, a failing run (a non-zero exit,
 a timeout, no readable output) or a file whose parse has errors raises
@@ -36,8 +40,8 @@ reports as a notice and skips. `not_read` is that rule's one statement.
 
 THE COMPLEXITY CENSUS (WI-1157) reads the same results: `check_complexity`
 calls `read_results` and `not_read` and takes each function's `top`,
-`cognitive` and `sloc`, which the helper computes in the same parse. One
-cache serves both.
+`cognitive` and `sloc`, and each file's `lines`, which the helper computes
+in the same parse. One cache serves both.
 
 Implements: SR-182, LLR-676, LLR-647
 
@@ -136,11 +140,20 @@ def _stamp(root, rel):
     return [info.st_mtime_ns, info.st_size]
 
 
+def _foreign(path):
+    """True when another user owns `path`, on a platform with user ids."""
+    getuid = getattr(os, "getuid", None)
+    return getuid is not None and path.stat().st_uid != getuid()
+
+
 def load_cache(root):
     """`{rel: {"stamp", "result"}}` from the cache, empty when it is absent,
-    corrupt or written by another helper."""
+    corrupt, owned by another user or written by another helper."""
+    path = cache_path(root)
     try:
-        data = json.loads(cache_path(root).read_text(encoding="utf-8"))
+        if _foreign(path):
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     if not isinstance(data, dict) or data.get("helper") != helper_digest():
@@ -149,12 +162,25 @@ def load_cache(root):
     return files if isinstance(files, dict) else {}
 
 
+def _replace(path, text):
+    """Write `text` to a new file beside `path`, then move it over `path`;
+    the new file is removed when either step fails."""
+    handle, temp = tempfile.mkstemp(dir=path.parent, prefix=".powershell-")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            out.write(text)
+        os.replace(temp, path)
+    except OSError:
+        os.unlink(temp)
+        raise
+
+
 def save_cache(root, files):
     path = cache_path(root)
     payload = {"helper": helper_digest(), "files": files}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload), encoding="utf-8")
+        _replace(path, json.dumps(payload))
     except OSError:
         pass
 

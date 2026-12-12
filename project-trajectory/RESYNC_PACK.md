@@ -14848,14 +14848,19 @@ cognitive complexity and SLOC, compared under the same threshold, baseline
 and modes as a Python row. A nested function is scored into its enclosing
 one; a file's top-level functions are its public symbols. The scores come
 from the duplicate finder's `pwsh` reader: `scripts/duplicates/ps_helper.ps1`
-now computes each function's score and SLOC in the pass that parses it, by
-SonarSource's rules (a `switch` once, whatever its case count), and states
-them in its header. The finder and the census share one cache; the changed
-helper re-reads every file once.
+now computes each function's score and SLOC, and each file's line count, in
+the pass that parses it, by SonarSource's rules (a `switch` once, whatever
+its case count; a labelled `break` or `continue` and a direct recursive call
+1 flat), and states them in its header. The census never decodes a
+PowerShell file itself, so a UTF-16 or ANSI file `pwsh` reads is measured.
+The finder and the census share one cache; the changed helper re-reads every
+file once. The cache is now written to a file beside it and moved into
+place, and a cache file another user owns is ignored.
 
 When PowerShell cannot be read (`pwsh` absent or failing, or a file failing
 to parse), every mode prints `check_complexity: NOTICE - <path>: PowerShell
-not read (<why>); its rows are not measured`, and nothing fails on it: a
+not read (<why>); its rows are not measured` on stderr, and nothing fails on
+it: a
 gating run leaves that file's stamped rows out of the comparison and compares
 the rest, and `--restamp` carries its stamped rows over unchanged. A tree with
 no PowerShell file sees no change and no notice. `census()` takes an optional

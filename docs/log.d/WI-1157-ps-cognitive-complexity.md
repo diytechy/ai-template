@@ -44,5 +44,15 @@ merge.
 - **Outside the row.** `312f60920` joins one string in `test_prompts.py`.
   The base failed the hook's format step under ruff 0.15, which refused every
   commit.
+- **Review, round 1.** An Opus-only build review
+  (`docs/reviews/2026-12-12-wi-1157-review/001-REVIEW.md`) asked for
+  changes: 9 findings, 1 MAJOR. Eight were fixed, each test-first, and the
+  ninth (D-001's edit before review) needs no action if the operator
+  confirms D-001. The census now takes a PowerShell file's line count from
+  the helper, so a UTF-16 or ANSI file no longer crashes it. The helper
+  charges a labelled jump and direct recursion as the Python census and
+  Sonar do. Six more nesting and row rules are pinned. The cache is written
+  atomically and ignores a file another user owns. Notices go to stderr. The
+  spec's Deliverable holds the record; a cross-family pass is still owed.
 
 Deferred open items: none — the work item raised no open decision; LLR-206's text amendment waits for a sitting.

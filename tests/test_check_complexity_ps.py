@@ -271,6 +271,146 @@ def test_sloc_counts_the_code_lines_alone(real, tmp_path):
     assert sloc == {"F": 5}
 
 
+HERE = """function F {
+    $s = @"
+line one
+
+    line two
+"@
+    return $s
+}
+"""
+
+
+def test_sloc_counts_every_line_a_string_spans_save_its_blank_ones(real, tmp_path):
+    """A here-string's lines are code, its blank lines are not, as the
+    Python census counts a multi-line string: seven of the eight lines.
+
+    Implements: TC-768
+    """
+    _, sloc = measure(tmp_path, HERE)
+    assert sloc == {"F": 7}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "switch ($v) { 1 { if ($b) { 1 } } }",
+        "switch ($v) { default { if ($b) { 1 } } }",
+        "try { 1 } catch { if ($b) { 1 } }",
+        "trap { if ($b) { continue } }\n    1",
+        "$x = $a ? ($b ? 1 : 2) : 3",
+        "$x = $a ? 1 : ($b ? 1 : 2)",
+    ],
+    ids=[
+        "switch-clause",
+        "switch-default",
+        "catch",
+        "trap",
+        "ternary-true",
+        "ternary-false",
+    ],
+)
+def test_each_structure_nests_what_its_body_holds(real, tmp_path, body):
+    """The structure scores 1 at the top; the inner one stands at nesting 1
+    and scores 2.
+
+    Implements: TC-768
+    """
+    assert score(tmp_path, "    " + body) == 3
+
+
+CLASS = """class K {
+    [int] M([int] $b) {
+        if ($b) { return 1 }
+        return 2
+    }
+}
+
+function F { 1 }
+"""
+
+
+def test_a_class_method_has_no_row(real, tmp_path):
+    """Implements: TC-768"""
+    scores, _ = measure(tmp_path, CLASS)
+    assert scores == {"F": 0}
+
+
+@pytest.mark.parametrize(
+    "name, call, expected",
+    [
+        ("Rec", "Rec ($n - 1)", 2),
+        ("Rec", "rec ($n - 1)", 2),
+        ("Rec", "Get-Rec ($n - 1)", 1),
+        ("Rec", "$n.Rec()", 1),
+    ],
+    ids=["recursion", "recursion-any-case", "another-command", "a-method"],
+)
+def test_a_direct_recursive_call_scores_one(real, tmp_path, name, call, expected):
+    """The `if` is 1; a call of the function by its own name adds 1 flat, as
+    the Python census's recursion does; any other call adds nothing.
+
+    Implements: TC-768
+    """
+    text = "function {} {{\n    param($n)\n    if ($n) {{ {} }}\n}}\n".format(
+        name, call
+    )
+    scores, _ = measure(tmp_path, text)
+    assert scores == {name: expected}
+
+
+@pytest.mark.parametrize(
+    "jump, expected",
+    [("break outer", 7), ("continue outer", 7), ("break", 6), ("continue", 6)],
+)
+def test_a_labelled_jump_scores_one_flat(real, tmp_path, jump, expected):
+    """Two loops and an `if` score 1 + 2 + 3; a jump to a label adds 1 with
+    no nesting, as Sonar's rules charge it; a jump with no label adds
+    nothing.
+
+    Implements: TC-768
+    """
+    body = (
+        "    :outer foreach ($a in $l) {\n"
+        "        foreach ($b in $a) {\n"
+        "            if ($b) { " + jump + " }\n"
+        "        }\n"
+        "    }"
+    )
+    assert score(tmp_path, body) == expected
+
+
+ENCODED = "function Get-A {\r\n    if ($x) { 'café' }\r\n}\r\n"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [b"\xff\xfe" + ENCODED.encode("utf-16-le"), ENCODED.encode("cp1252")],
+    ids=["utf-16-le-bom", "cp1252"],
+)
+def test_a_file_in_another_encoding_is_measured_from_pwsh_alone(
+    real, tmp_path, capsys, data
+):
+    """A file Windows PowerShell wrote (UTF-16 with a byte-order mark) or an
+    ANSI file is read by `pwsh`, and its line count comes from the helper,
+    so the census never decodes PowerShell itself.
+
+    Implements: TC-769
+    """
+    root = tmp_path / "repo"
+    (root / MOD).parent.mkdir(parents=True)
+    (root / MOD).write_bytes(data)
+    unread = []
+    rows, modules = cc.census(root, cc.POWERSHELL_INCLUDE, unread)
+    assert unread == []
+    assert rows == [(MOD, "Get-A", 1, 3)]
+    assert modules == [(MOD, 1, 3)]
+    for args in (["--report"], ["--mode", "enforce"]):
+        assert cc.main(["--root", str(root)] + args) == 0
+    assert MOD + "\tGet-A\t1\t3" in capsys.readouterr().out
+
+
 # --- the census and its modes (stub and real pwsh) ----------------------------
 
 TANGLED = """function Get-Tangled {
@@ -401,12 +541,17 @@ def test_report_mode_notes_powershell_not_read(
     root = repo(tmp_path)
     why = _unread(root, monkeypatch, cause)
     assert cc.main(["--root", str(root), "--report"]) == 0
-    out = capsys.readouterr().out
+    out = capsys.readouterr()
     assert (
-        "check_complexity: NOTICE - {}: PowerShell not read ({}".format(MOD, why) in out
+        "check_complexity: NOTICE - {}: PowerShell not read ({}".format(MOD, why)
+        in out.err
     )
-    assert "Get-Tangled" not in out
-    assert PY + "\tsimple\t0\t" in out
+    assert "Get-Tangled" not in out.out
+    assert PY + "\tsimple\t0\t" in out.out
+    # The report's stdout stays rows and `#` lines: the notice is not one.
+    assert all(
+        line.startswith("#") or line.count("\t") == 3 for line in out.out.splitlines()
+    )
 
 
 @CAUSES
@@ -427,7 +572,7 @@ def test_gating_leaves_the_unread_files_out_and_does_not_fail(
     out = capsys.readouterr()
     assert (
         "check_complexity: NOTICE - {}: PowerShell not read ({}".format(MOD, why)
-        in out.out
+        in out.err
     )
     assert "unchanged from baseline" in out.out
     assert "FAIL" not in out.out + out.err and "WARN" not in out.err
@@ -444,7 +589,7 @@ def test_gating_still_compares_every_row_it_measured(
     assert cc.main(["--root", str(root), "--threshold", "0", "--mode", "enforce"]) == 1
     err = capsys.readouterr().err
     assert "FAIL - " + PY + "::simple cognitive 1 -> 3" in err
-    assert MOD not in err
+    assert "FAIL - " + MOD not in err
 
 
 @CAUSES
@@ -464,14 +609,65 @@ def test_a_restamp_carries_the_stamped_rows_of_unread_files(
     assert "1 row(s) of PowerShell not read carried over" in capsys.readouterr().out
 
 
+READ = "project-trajectory/scripts/a.ps1"
+UNREAD = "project-trajectory/scripts/b.ps1"
+FUNCTION_A = "function A {\n    # cognitive: 3\n    'a'\n}\n"
+FUNCTION_B = "function B {\n    # cognitive: 4\n    'b'\n}\n"
+
+
+def two_files(tmp_path):
+    """A tree of two PowerShell files, both stamped; then `a.ps1` grows and
+    `b.ps1` stops parsing, so one file is read and the other is not."""
+    root = tmp_path / "repo"
+    write(root, READ, FUNCTION_A)
+    write(root, UNREAD, FUNCTION_B)
+    assert cc.main(["--root", str(root), "--threshold", "0", "--restamp"]) == 0
+    write(root, READ, FUNCTION_A.replace("cognitive: 3", "cognitive: 6"))
+    write(root, UNREAD, FUNCTION_B + "function Broken {\n")
+    return root
+
+
+def test_gating_judges_the_read_file_beside_an_unread_one(stub, tmp_path, capsys):
+    """The unread file is noted and left out; the read file's growth fails.
+
+    Implements: TC-770
+    """
+    root = two_files(tmp_path)
+    capsys.readouterr()
+    assert cc.main(["--root", str(root), "--threshold", "0", "--mode", "enforce"]) == 1
+    err = capsys.readouterr().err
+    notice = "check_complexity: NOTICE - {}: PowerShell not read (parse error: "
+    assert notice.format(UNREAD) in err
+    assert READ + ": PowerShell not read" not in err
+    assert "FAIL - " + READ + "::A cognitive 3 -> 6" in err
+    assert "::B" not in err
+
+
+def test_a_restamp_writes_the_read_file_and_carries_the_unread_one(
+    stub, tmp_path, capsys
+):
+    """Implements: TC-770"""
+    root = two_files(tmp_path)
+    before = cc.read_baseline(root / cc.BASELINE)
+    capsys.readouterr()
+    assert cc.main(["--root", str(root), "--threshold", "0", "--restamp"]) == 0
+    after = cc.read_baseline(root / cc.BASELINE)
+    assert after[(READ, "A")][0] == 6
+    assert after[(UNREAD, "B")] == before[(UNREAD, "B")]
+    assert set(after) == {(READ, "A"), (UNREAD, "B")}
+    out = capsys.readouterr().out
+    assert "re-stamped 1 row(s)" in out
+    assert "1 row(s) of PowerShell not read carried over" in out
+
+
 def test_an_unstamped_repo_notes_and_reports_bare(stub, monkeypatch, tmp_path, capsys):
     """Implements: TC-770"""
     root = repo(tmp_path)
     _unread(root, monkeypatch, _absent)
     assert cc.main(["--root", str(root), "--mode", "enforce"]) == 0
-    out = capsys.readouterr().out
-    assert NOTICE.format(MOD, "pwsh not found") in out
-    assert "no baseline at docs/complexity-baseline" in out
+    out = capsys.readouterr()
+    assert NOTICE.format(MOD, "pwsh not found") in out.err
+    assert "no baseline at docs/complexity-baseline" in out.out
 
 
 @pytest.mark.parametrize("args", [["--report"], ["--mode", "enforce"], ["--restamp"]])

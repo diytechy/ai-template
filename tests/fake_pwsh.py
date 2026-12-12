@@ -17,7 +17,8 @@ Run as `python fake_pwsh.py <the arguments ps_reader gives pwsh>`; it reads
 
 Unbalanced braces in a file are its one parse error.
 
-The complexity census's fields (WI-1157) are filled without parsing: `top` by
+The complexity census's fields (WI-1157) are filled without parsing: `lines`
+as Python splits the decoded text, `top` by
 extent nesting, `sloc` as the lines of the function's extent that a token
 other than a comment or newline touches, and `cognitive` from the first
 `# cognitive: N` comment inside the function (0 without one). A test source
@@ -392,7 +393,8 @@ def read_file(path):
     fns, errors = functions(text, tokens)
     if text.count("{") != text.count("}") and not errors:
         errors.append("1: Missing closing '}'")
-    return {"errors": errors, "tokens": tokens, "functions": fns}
+    lines = len(text.splitlines())
+    return {"lines": lines, "errors": errors, "tokens": tokens, "functions": fns}
 
 
 def main(argv):

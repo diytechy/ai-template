@@ -24,8 +24,8 @@ finder's `pwsh` reader (`duplicates/ps_reader.py`), whose helper,
 the pass that parses it; its header states the PowerShell increments. A row
 per top-level function (inside no other function or class method), keyed
 `path::name`, compared like a Python row. A PowerShell file NOT READ (`pwsh`
-absent or failing, a parse error) is a NOTICE in every mode and never a
-finding, by the operator's ruling of 2026-12-12 ("Why not just skip as not
+absent or failing, a parse error) is a NOTICE on stderr in every mode and
+never a finding, by the operator's ruling of 2026-12-12 ("Why not just skip as not
 applicable?"): gating leaves its stamped rows out of the comparison, and a
 re-stamp carries them over unchanged. A tree with no PowerShell sees nothing.
 
@@ -98,7 +98,6 @@ POWERSHELL_INCLUDE = (
     "tests/**/*.ps1",
     "tests/**/*.psm1",
 )
-POWERSHELL = (".ps1", ".psm1")
 NOTICE = "check_complexity: NOTICE - {}: {}; its rows are not measured"
 COLUMNS = ("path", "function", "cognitive", "sloc", "reason")
 HEADER = "# " + "\t".join(COLUMNS)
@@ -437,8 +436,10 @@ def _powershell(root, found, unread):
     """The rows and module rows of the PowerShell files `found`, read in one
     `pwsh` pass: a row per top-level function, scored by the helper
     (`duplicates/ps_helper.ps1` states the rules); a file's distinct
-    top-level function names, case-blind, are its public symbols. Each file
-    not read is appended to `unread` as `(path, why)` and gives no row."""
+    top-level function names, case-blind, are its public symbols, and its
+    line count is the helper's, so no PowerShell file is decoded here. Each
+    file not read is appended to `unread` as `(path, why)` and gives no
+    row."""
     results, failed = ps_reader.read_results(root, [rel for rel, _ in found])
     rows, modules = [], []
     for rel, path in found:
@@ -449,8 +450,7 @@ def _powershell(root, found, unread):
         tops = [f for f in results[rel].get("functions") or [] if f.get("top")]
         rows += [(rel, f["name"], f["cognitive"], f["sloc"]) for f in tops]
         public = len({f["name"].lower() for f in tops})
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
-        modules.append((rel, public, len(lines)))
+        modules.append((rel, public, results[rel]["lines"]))
     return rows, modules
 
 
@@ -462,7 +462,7 @@ def census(root, includes, unread=None):
     read is appended to `unread` as `(path, why)` when a list is given."""
     rows, modules, powershell = [], [], []
     for rel, path in source_paths(root, includes):
-        if rel.lower().endswith(POWERSHELL):
+        if rel.lower().endswith(ps_reader.EXTENSIONS):
             powershell.append((rel, path))
             continue
         found, module = _python(rel, path)
@@ -540,11 +540,12 @@ def _findings(grew, improved, label):
 
 
 def _notices(unread):
-    """One notice per PowerShell file not read. Not a finding in any mode
-    (the operator's ruling, 2026-12-12): what could not be read is not
-    applicable here, and a repo with no PowerShell prints nothing."""
+    """One notice per PowerShell file not read, on stderr, so the report's
+    stdout stays rows and `#` lines. Not a finding in any mode (the
+    operator's ruling, 2026-12-12): what could not be read is not applicable
+    here, and a repo with no PowerShell prints nothing."""
     for rel, why in unread:
-        print(NOTICE.format(rel, why))
+        print(NOTICE.format(rel, why), file=sys.stderr)
 
 
 def _measured(old, unread):

@@ -31,8 +31,9 @@ wording, and supersedes that part of the 2026-12-11 critique disposition
 (S2). The effort doc and the `pwsh` row of `docs/dependencies.md` now say the
 same.
 
-**Review.** The builder did not review its own work. A build review is owed
-before the merge.
+**Review.** The builder did not review its own work. An Opus-only build
+review has run ("Review, round 1", below); a cross-family pass (agy, Codex)
+is still owed before the merge.
 
 **Commits.**
 
@@ -56,7 +57,8 @@ before the merge.
   so no second `pwsh` process runs. Its header states the scoring rules.
   The reader's cache is keyed on the helper's digest, so the changed helper
   reads every file again once. The helper's functions are in the census
-  themselves, and the highest scores 6.
+  themselves, and the highest scores 7 (`Add-Token`, which calls itself,
+  since review round 1 charges recursion).
 - **`duplicates/ps_reader.py`.** It gains `read_results` (the cache, then one
   run, which `prepare` did) and `not_read`, the one statement of when a file
   is not read and why. The finder and the census both call them.
@@ -208,6 +210,103 @@ CI is unchanged.
 Python functions (its `.py` filter), so a PowerShell change gets no
 per-change complexity line. Class methods (`FunctionMemberAst`) get no row.
 Neither was asked for.
+
+**Review, round 1.** An independent Claude Opus 5.5 sub-agent reviewed the
+spec and the diff at `7c5e11860` (`1a8763869..7c5e11860`):
+CHANGES-REQUESTED, 9 findings (1 MAJOR, 3 MINOR, 5 NIT), recorded in
+`docs/reviews/2026-12-12-wi-1157-review/001-REVIEW.md`. Opus only: the
+cross-family pass (agy, Codex) is still owed. Every probe was reproduced
+first. Each fix went test-first, and the red line before it is quoted. The
+fixes are one commit after `7c5e11860`.
+
+- **MAJOR, a UTF-16 or ANSI file crashed every mode: fixed as preferred.**
+  `_powershell` decoded each file in Python, as UTF-8, to count its lines.
+  The helper now records each file's `lines` from its own parse: the end of
+  input's line, less one after a final line break, and 0 for an empty file.
+  The census reads that count and never decodes PowerShell. The stub emits
+  `lines` too. TC-769 gains a real-`pwsh` case for a UTF-16 LE file with a
+  byte-order mark and CRLF, and for a cp1252 file with `é`. Each gives one
+  row scoring 1 over 3 SLOC, a module row of 3 lines, and exit 0 in report
+  and enforce mode. Red before the fix: `UnicodeDecodeError: 'utf-8' codec
+  can't decode byte 0xff in position 0: invalid start byte`, and for cp1252
+  `... byte 0xe9 in position 36: invalid continuation byte`. The reviewer's
+  probe tree now reports exit 0. This repository's module line counts are
+  the same as before. LLR-646 and LLR-647 say where the count comes from.
+- **MINOR, half the nesting rules unpinned: fixed.** TC-768 gains six
+  parametrized cases, each scoring 3: an `if` inside a switch clause, a
+  switch default, a catch body and a trap body, and a ternary inside each
+  arm of a ternary. It also gains a class whose method holds an `if`
+  (beside a function `F`) and a here-string with a blank line. Each of the
+  reviewer's six mutations now fails, and each was restored:
+  - switch body not nested: `AssertionError: assert 2 == 3`
+    (`[switch-clause]`);
+  - catch body not nested: `AssertionError: assert 2 == 3` (`[catch]`);
+  - trap body not nested: `AssertionError: assert 2 == 3` (`[trap]`);
+  - ternary arms not nested: `AssertionError: assert 2 == 3`
+    (`[ternary-true]`);
+  - `FunctionMemberAst` dropped from `Test-TopLevel`: `AssertionError: assert
+    {'F': 0, 'M': 1} == {'F': 0}`. A method is a `FunctionDefinitionAst`
+    under a `FunctionMemberAst`, so the clause is what keeps a method out;
+  - a token spanning lines counted on its first line only: `AssertionError:
+    assert {'F': 4} == {'F': 7}`.
+- **MINOR, no two-file case: fixed.** TC-770 gains a tree of two
+  PowerShell files, both stamped, through the stub. `a.ps1` then grows from 3
+  to 6 and `b.ps1` stops parsing. Enforce notes `b.ps1` alone and fails
+  naming only `a.ps1::A cognitive 3 -> 6`. A re-stamp writes `A` at 6,
+  carries `B` unchanged, and says `re-stamped 1 row(s)` and `1 row(s) of
+  PowerShell not read carried over`. The behaviour was already right, so
+  these cases pin it. A mutation that leaves every PowerShell row out once
+  any file is unread passes every earlier case but fails this one:
+  `AssertionError: assert (('FAIL - ' + 'project-trajectory/scripts/a.ps1') +
+  '::A cognitive 3 -> 6') in ...`.
+- **MINOR, the parity claim overstated: fixed by adding both increments, so
+  no D-003.** The helper charges 1 flat for a `break` or `continue` that
+  names a label (Sonar's rule) and for each direct recursive call. A
+  recursive call is a command whose name equals the measured function's,
+  compared without regard to case, as the Python census's `_h_call` charges
+  a bare call of the row's own name. A method call is not one. TC-768
+  gains:
+  - `Rec`, `rec`, `Get-Rec` and `$n.Rec()` calls, scoring 2, 2, 1 and 1.
+    Red before the fix: `AssertionError: assert {'Rec': 1} == {'Rec': 2}`;
+  - labelled and unlabelled `break` and `continue` in two loops and an
+    `if`, scoring 7 and 6. Red before the fix: `AssertionError: assert 6 ==
+    7`.
+
+  One-line breakages after the fix: recursion returning 0, `assert {'Rec':
+  1} == {'Rec': 2}`; the label ignored, `assert 6 == 7`. LLR-646 now states
+  both; its "a labelled jump and recursion add nothing" is gone. The claims
+  at `check_complexity.py:23` and in LLR-206 now hold as written, so they
+  are unchanged. The reviewer's probes score 2 and 7. In this repository
+  only `ps_helper.ps1::Add-Token` moves, 6 to 7, being recursive.
+- **NIT 5, SLOC counted blank lines inside a here-string: fixed.** A token
+  spanning lines counts only those of its lines that are not blank, as the
+  Python census's line rule reads a multi-line string. Red: `AssertionError:
+  assert {'F': 8} == {'F': 7}`. Breakage, blank lines counted again: the
+  same line. One gap stays, stated here rather than copied: the Python rule
+  is textual, so a string line starting with `#` is not code there, while
+  the helper counts it.
+- **NIT 6, `POWERSHELL` duplicated `ps_reader.EXTENSIONS`: fixed.** The
+  census uses `ps_reader.EXTENSIONS`, and the constant is gone.
+- **NIT 7, report-mode notices among the TSV rows: fixed.** The notice goes
+  to stderr in every mode, so the report's stdout is rows and `#` lines. The
+  TC-770 tests read it there, and the report case checks every stdout line.
+  Red: `AssertionError: assert 'check_complexity: NOTICE - ...: PowerShell
+  not read (pwsh not found' in ''`. `check.py` merges a step's stderr into
+  its captured output, so the step's log is unchanged. LLR-647 says
+  "on the error stream".
+- **NIT 8, the shared-temp cache: fixed.** `save_cache` writes a new file
+  beside the cache and moves it into place with `os.replace`. A failed
+  write removes the new file and leaves the old cache whole. `load_cache`
+  ignores a cache file another user owns, where `os.getuid` exists. TC-796
+  gains both cases. Red: `AssertionError: assert {'a.ps1': {...}} == {}`,
+  and `assert b'{"helper": ...esult": {}}}}' == b'{"helper":
+  ...ive": 0}]}}}}'`. LLR-676 (Drafted) states both.
+- **NIT 9, the effort doc's switch line edited to match D-001 before
+  review: no action.** It stands if the operator accepts D-001, which the
+  reviewer agreed with. The operator's confirmation of D-001 is owed.
+
+The changed helper's digest changes the reader's cache key, so every file is
+read again once. Checks after the fixes are in the log fragment.
 
 ## Context
 

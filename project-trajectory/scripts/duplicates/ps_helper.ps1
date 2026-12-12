@@ -15,6 +15,7 @@
     writes UTF-8 JSON (no BOM) to -OutPath:
 
         {"files": {"<path as listed>": {
+            "lines":     <the file's line count>,
             "errors":    ["<line>: <message>", ...],
             "tokens":    [[kind, text, start, end, line, end_line, flags, var], ...],
             "functions": [{"name", "start", "end", "line", "end_line",
@@ -27,12 +28,15 @@
     own tokens. A function's extent starts at its function or filter
     keyword; params lists the header's and the param() block's names.
 
-    The complexity census's fields (WI-1157), from the same parse: top is
-    true for a function inside no other function or class method (it gets a
-    census row); sloc counts the lines of its extent that hold a token other
-    than a comment, a newline, a line continuation or the end of input;
-    cognitive is its SonarSource cognitive complexity, every node under it
-    scored:
+    The complexity census's fields (WI-1157), from the same parse: lines is
+    the file's line count as PowerShell decoded it (the end of input's line,
+    less one when the text ends in a line break), so the census never
+    decodes a PowerShell file itself; top is true for a function inside no
+    other function or class method (it gets a census row); sloc counts the
+    lines of its extent that hold a token other than a comment, a newline, a
+    line continuation or the end of input, a token spanning lines (a
+    here-string) counting each of its lines that is not blank; cognitive is
+    its SonarSource cognitive complexity, every node under it scored:
 
       * if: 1 plus nesting, and 1 for each elseif and for an else;
       * for, foreach, while, do-while, do-until, each catch, trap, the
@@ -41,6 +45,8 @@
       * -and, -or, -xor: 1 for each run of one operator, a run being a
         binary expression whose parent is not one with the same operator
         (so a parenthesis starts a new run);
+      * a break or continue to a label, and a command calling the measured
+        function by its own name (direct recursion): 1 flat, no nesting;
       * nesting counts the enclosing structures whose nested part holds the
         node: the clause bodies and else of an if, a loop's body, a switch's
         clause bodies and default, a catch or trap body, a ternary's two
@@ -63,6 +69,7 @@ $script:Layout = @('Comment', 'NewLine', 'LineContinuation', 'EndOfInput')
 $script:Loops = @('ForStatementAst', 'ForEachStatementAst', 'WhileStatementAst', 'DoWhileStatementAst', 'DoUntilStatementAst')
 $script:Branching = $script:Loops + @('IfStatementAst', 'SwitchStatementAst', 'CatchClauseAst', 'TrapStatementAst', 'TernaryExpressionAst')
 $script:Logical = @('And', 'Or', 'Xor')
+$script:Jumps = @('BreakStatementAst', 'ContinueStatementAst')
 
 function Get-VariableName {
     param($Token)
@@ -159,6 +166,16 @@ function Get-RunStart {
     return [int]($script:Logical -contains $op -and -not $continues)
 }
 
+function Get-FlatIncrement {
+    # A jump to a label, or a call of $Root by its own name: 1, no nesting.
+    param($Node, $Root)
+    if ($script:Jumps -contains $Node.GetType().Name) { return [int]($null -ne $Node.Label) }
+    if ($Node -is [System.Management.Automation.Language.CommandAst]) {
+        return [int]($Node.GetCommandName() -eq $Root.Name)
+    }
+    return 0
+}
+
 function Get-Increment {
     param($Node, $Root)
     $kind = $Node.GetType().Name
@@ -166,7 +183,7 @@ function Get-Increment {
         return 1 + (Get-Nesting -Node $Node -Root $Root) + (Get-FlatArms -Node $Node)
     }
     if ($kind -eq 'BinaryExpressionAst') { return Get-RunStart -Node $Node }
-    return 0
+    return Get-FlatIncrement -Node $Node -Root $Root
 }
 
 function Measure-Cognitive {
@@ -181,13 +198,25 @@ function Measure-Cognitive {
 }
 
 function Get-CodeLines {
-    # The set of line numbers a token other than layout or a comment touches.
+    # The set of line numbers a token other than layout or a comment touches,
+    # a token spanning lines touching those of its lines that are not blank.
     param($Tokens)
     $lines = [System.Collections.Generic.HashSet[int]]::new()
     foreach ($token in $Tokens | Where-Object { $script:Layout -notcontains $_.Kind.ToString() }) {
-        foreach ($n in $token.Extent.StartLineNumber..$token.Extent.EndLineNumber) { $null = $lines.Add($n) }
+        $pieces = $token.Extent.Text -split '\r\n|\r|\n'
+        foreach ($i in 0..($pieces.Count - 1)) {
+            if ($pieces[$i].Trim()) { $null = $lines.Add($token.Extent.StartLineNumber + $i) }
+        }
     }
     return , $lines
+}
+
+function Measure-Lines {
+    # The file's line count: the end of input's line, less one after a final line break.
+    param($Ast, $Tokens)
+    $text = $Ast.Extent.Text
+    if ($text.Length -eq 0) { return 0 }
+    return $Tokens[-1].Extent.StartLineNumber - [int]($text[-1] -in "`r", "`n")
 }
 
 function Measure-Sloc {
@@ -242,7 +271,8 @@ function Read-ScriptFile {
     foreach ($e in $errors) {
         $null = $messages.Add(('{0}: {1}' -f $e.Extent.StartLineNumber, $e.Message))
     }
-    return [ordered]@{ errors = $messages; tokens = $list; functions = $functions }
+    $lines = Measure-Lines -Ast $ast -Tokens $tokens
+    return [ordered]@{ lines = $lines; errors = $messages; tokens = $list; functions = $functions }
 }
 
 $files = [ordered]@{}
