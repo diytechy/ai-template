@@ -14547,7 +14547,8 @@ retained-session identity, so a retained adjudicator whose classes include
 the amendment brief drains once.
 
 **Kit-owned files — overwrite:** `scripts/amendment_brief.py`,
-`prompts/adjudicate-amendment.template.md`, `prompts/CATALOG.md`.
+`scripts/adjudicate_brief.py`, `prompts/adjudicate-amendment.template.md`,
+`prompts/CATALOG.md`.
 
 **Project-owned files — edit:** none.
 

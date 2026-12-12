@@ -17,7 +17,9 @@ WHAT ELSE LIVES HERE, AND WHY. The arm reads five things the first-acceptance
 arm reads as well: the row's declared scope (`adjudicates`), the tier
 questions' one home (`tier_questions`), the tier -> registry join
 (`_REGISTRY_OF`, whose unchained tiers are this arm's) with the dial per tier
-(`_loop_accepts`), and the copy stamps (`_copy_stamp_lines`). They sit here
+(`_loop_accepts`), and the copy stamps (`_copy_stamp_lines`); and it renders
+a requirement chain as that arm does (`chain_head`, `chain_row_lines`,
+`first_acceptance_judges`, WI-1149). They sit here
 rather than in the composer because the import runs one way: the composer
 imports this module, and nothing here imports the composer (the import graph
 admits no cycle, a deferred import included). `JUDGED_TEXT` is the identity
@@ -774,6 +776,49 @@ def _loop_accepts(root, kind):
     return not ac.operator_accepts_spine(
         Path(root) / "docs", spine_carrier.stem(registry)
     )
+
+
+# --- a requirement chain as the first-acceptance brief renders it ------------
+#
+# The chain's head, one row of it whole, and whether a first acceptance judges
+# a row: the composer's first-acceptance arm renders each chain it shows with
+# these. They live here, beside `_loop_accepts`, because the import runs one
+# way (the composer imports this module), so a chain this module renders
+# reads as that arm renders it (WI-1149).
+
+
+def chain_head(sid, title):
+    """A requirement chain's head line: `- chain of <id> — <title>`.
+
+    Implements: SR-146, LLR-167"""
+    return "- chain of {} — {}".format(sid, title)
+
+
+def chain_row_lines(kind, rid, full, label):
+    """One chain row whole: its head, `  - <tier> <id> [<label>]`, then each
+    nonempty cell of `full`, sorted by name and stripped, as
+    `    - <name>: <text>`.
+
+    Implements: SR-146, LLR-167"""
+    lines = ["  - {} {} [{}]".format(kind, rid, label)]
+    lines += [
+        "    - {}: {}".format(name, str(full[name]).strip())
+        for name in sorted(full)
+        if str(full[name] or "").strip()
+    ]
+    return lines
+
+
+def first_acceptance_judges(root, kind, rid, full, scope):
+    """Does a first acceptance scoped to `scope` judge this chain row?
+
+    THE INTERSECTION, in one expression: `Drafted` (the live model's answer),
+    IN SCOPE (the mint's question) and RELEASED (the dial's). Nothing
+    downstream can promote a row that fails any of the three, because this
+    answer is what mints both the row's label and its registry.
+
+    Implements: SR-146, LLR-167"""
+    return kspine.is_drafted(full) and rid in scope and _loop_accepts(root, kind)
 
 
 def _aftermath(root, tiers):

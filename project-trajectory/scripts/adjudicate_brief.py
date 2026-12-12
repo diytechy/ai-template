@@ -820,7 +820,7 @@ def _render_chain(root, entry, scope, srs, llrs_by_sr, tcs_by_ref, registries):
     accumulated through rather than returned so the caller's `--accepts` set has
     one home; a chain the caller then DROPS contributes none, because a dropped
     chain has no `yours` row by construction."""
-    lines = ["- chain of {} — {}".format(entry["id"], entry.get("title") or "")]
+    lines = [amendment_brief.chain_head(entry["id"], entry.get("title") or "")]
     import trace as tr
 
     body, mine, drafted_ids = _render_acceptance_rows(
@@ -839,22 +839,14 @@ def _render_acceptance_rows(root, rows, scope, registries):
     lines, mine, drafted_ids = [], False, set()
     for kind, rid, full in rows:
         drafted = tr.is_drafted(full)
-        # THE INTERSECTION, in one expression: `Drafted` (the live model's
-        # answer), IN SCOPE (the mint's question) and RELEASED (the dial's).
-        # Nothing downstream can promote a row that fails any of the three,
-        # because `yours` is what mints both the label and the registry.
+        # THE INTERSECTION, in one expression (`first_acceptance_judges`):
+        # `yours` is what mints both the label and the registry.
         in_scope = rid in scope
-        yours = drafted and in_scope and amendment_brief._loop_accepts(root, kind)
+        yours = amendment_brief.first_acceptance_judges(root, kind, rid, full, scope)
         if drafted:
             drafted_ids.add(rid)
-        lines.append(
-            "  - {} {} [{}]".format(kind, rid, _chain_label(drafted, in_scope, yours))
-        )
-        lines += [
-            "    - {}: {}".format(name, str(full[name]).strip())
-            for name in sorted(full)
-            if str(full[name] or "").strip()
-        ]
+        label = _chain_label(drafted, in_scope, yours)
+        lines += amendment_brief.chain_row_lines(kind, rid, full, label)
         if yours:
             mine = True
             # The ROWS each `--accepts` token covers, not just that the token
